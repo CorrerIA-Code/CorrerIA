@@ -116,7 +116,7 @@ def serpapi_pede(url, params):
             raise ErroSerpApi("O SerpApi recusou a chave. Confira em serpapi.com.")
         if "run out" in lo or "exceeded" in lo or "limit" in lo:
             raise ErroSerpApi("Acabou o limite de buscas do SerpApi por agora. Tente de novo mais tarde.")
-        raise ErroSerpApi(settings.com_motivo("O SerpApi recusou a consulta. Veja o motivo no Registro do app.", erro))
+        raise ErroSerpApi(settings.com_motivo("O SerpApi recusou a consulta. Veja o motivo no Registro do EconomIA.", erro))
     return d
 
 

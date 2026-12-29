@@ -18,10 +18,10 @@ TELAS = {  # tela: (título, as seções)
     'beneficios': ('Benefícios', ['Benefícios Gerais', 'Benefícios de Cartões', 'Assinaturas em promoção', 'Para ganhar mais']),  # Gerais e de Cartões; O Identificar # 1.54: as oportunidades embaixo; Os benefícios com o cabeçalho; Cada grupo um cartão
 }
 ABAS = {
-    'Integrações': ['Integrações com outros apps', 'Bens no InventarIA', 'CorrerIA', 'IA', 'Memória da IA', 'Falar', 'Uso da IA', 'Faturas por e-mail', 'Senhas dos PDFs', 'Compras do cartão', 'Bancos pelo Open Finance', 'Conta de luz', 'Salário por hora', 'Cotações da B3', 'Sensores no Home Assistant'],
+    'Integrações': ['Integrações com outros módulos', 'Bens no InventarIA', 'CorrerIA', 'IA', 'Memória da IA', 'Falar', 'Uso da IA', 'Faturas por e-mail', 'Senhas dos PDFs', 'Compras do cartão', 'Bancos pelo Open Finance', 'Conta de luz', 'Salário por hora', 'Cotações da B3', 'Sensores no Home Assistant'],
     'Dados': ['Exportar', 'Backup na pasta share', 'Importar', 'Versões anteriores', 'Onde ficam os dados', 'Começar do zero'],
-    'Aparência': ['Tema', 'Cor do app'],
-    'Opções': ['Agora', 'Dicas de economia', 'Fluxo de caixa', 'Investimentos', 'Oportunidades', 'Benefícios', 'Quem abre este app'],  # O Procurar sozinho
+    'Aparência': ['Tema', 'Cor do módulo'],
+    'Opções': ['Agora', 'Dicas de economia', 'Fluxo de caixa', 'Investimentos', 'Oportunidades', 'Benefícios', 'Quem abre este módulo'],  # O Procurar sozinho
 }
 def cheia(pg, nome):
     h=pg.evaluate('document.documentElement.scrollHeight')
@@ -75,7 +75,7 @@ with sync_playwright() as p:
         nome=abas.nth(i).inner_text().strip()
         if nome=='Dados':
             pg.click('[data-a="backup"]'); pg.wait_for_timeout(900)
-            igual(pg.inner_text('#versoes .painel-lead'), 'O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.', 'Dados: quando as versões anteriores são guardadas')
+            igual(pg.inner_text('#versoes .painel-lead'), 'O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.', 'Dados: quando as versões anteriores são guardadas')
             sim(len(get('api/backups')['backups']) >= 1, 'Dados: Criar backup grava o .zip na pasta share', get('api/backups'))
         cheia(pg, f'm{4+i}-Config-{nome}')
         igual(pg.locator('.mais-painel .mais-head h2').all_inner_texts(), ABAS.get(nome), f'Mais › Configurações › {nome}: as seções')

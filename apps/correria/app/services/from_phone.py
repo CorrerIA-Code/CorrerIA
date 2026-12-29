@@ -112,7 +112,7 @@ def guardar_do_celular(mid, login, onde, nome=""):
             raise ValueError("Isso já foi guardado ou saiu da lista.")
         app = next((a for a in context.APPS.lista() if a.get("ferramentas") and a["app"] == GUARDAR_EM.get(onde, ("",))[0]), None)
         if not app:
-            raise ValueError("Esse app não está ligado ao CorrerIA.")
+            raise ValueError("Esse módulo não está ligado ao CorrerIA.")
         x = {**x, "nome": celular.limpa_nome(nome) or x["nome"]}
         eu = next((p for p in home_assistant.pessoas_ha() if p.get("usuario") == login), None)
 

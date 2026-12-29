@@ -1,5 +1,5 @@
 """IN-Q03 («Vendeu? O resto vai junto»): a chave em Integrações › CorrerIA (com o CorrerIA de antes, o motivo); na janela Vendido, o que era do item
-nos outros apps, sem nada marcado, e o que fazer antes de entregar; parar, o Desfazer que traz de volta, o que não deu e o Parar o resto de um
+nos outros módulos, sem nada marcado, e o que fazer antes de entregar; parar, o Desfazer que traz de volta, o que não deu e o Parar o resto de um
 vendido. O CorrerIA é de mentira e a casa é inventada."""
 import json
 import os
@@ -89,7 +89,7 @@ async def body(r, p):
     # -- a janela Vendido do carro: a espera, a lista sem nada marcado, o antes de entregar
     Correria.espera = 0.6
     dlg = await vendido(pg, carro)
-    r.check(await dlg.get_by_text("Procurando nos outros apps").is_visible(), "a espera")
+    r.check(await dlg.get_by_text("Procurando nos outros módulos").is_visible(), "a espera")
     await dlg.locator("[data-ficou]").first.wait_for(timeout=8000)
     Correria.espera = 0
     r.eq(await dlg.locator("[data-ficou] .nm").all_inner_texts(), [i["nome"] for i in ITENS], "o que era do carro, de cada app")
@@ -113,18 +113,18 @@ async def body(r, p):
     await r.shot(pg, "marcados-cel390-dark")
     await dlg.locator("[name=valor]").fill("55000")
     await dlg.locator("[data-ok]").click()
-    t = pg.locator("#toasts .toast, .toast", has_text="2 coisas pararam nos outros apps.").first
+    t = pg.locator("#toasts .toast, .toast", has_text="2 coisas pararam nos outros módulos.").first
     await t.wait_for(timeout=8000)
     r.eq(Correria.pedidos[-1][1]["ids"], [ITENS[0]["id"], ITENS[2]["id"]], "só o escolhido")
     r.eq(len(r.data()["sold"][0]["soldParou"]), 2, "guardado para voltar")
     await t.get_by_role("button", name="Desfazer").click()
-    await pg.locator(".toast", has_text="O que tinha parado nos outros apps também voltou.").first.wait_for(timeout=8000)
+    await pg.locator(".toast", has_text="O que tinha parado nos outros módulos também voltou.").first.wait_for(timeout=8000)
     r.eq((Correria.pedidos[-1][0], len(Correria.pedidos[-1][1]["feitos"]), len(r.data()["sold"])), ("voltar", 2, 0), "o Desfazer traz de volta lá e aqui")
 
-    # -- o celular vendido: nada nos outros apps; um que não deu; o app mudo e o CorrerIA fora do ar
+    # -- o celular vendido: nada nos outros módulos; um que não deu; o app mudo e o CorrerIA fora do ar
     Correria.ver = {"itens": [], "mudos": []}
     dlg = await vendido(pg, cel)
-    await dlg.get_by_text("Nada deste item nos outros apps.").wait_for(timeout=8000)
+    await dlg.get_by_text("Nada deste item nos outros módulos.").wait_for(timeout=8000)
     r.eq(await dlg.locator('[data-f="antes"] .help').inner_text(), "Saia das contas do aparelho e apague os dados.", "de um aparelho")
     await dlg.locator("[data-x]").click()
     Correria.ver = {"itens": ITENS[:1], "mudos": ["GerencIA", "ResolvIA"]}
@@ -164,11 +164,11 @@ async def body(r, p):
         r.check(all(x and x >= 4.5 for x in ct), f"{tam}: se lê ({ct})")
         await r.shot(pg, f"resto-{tam}-light")
         await ok.click()
-        t = pg.locator(".toast", has_text="1 coisa parou nos outros apps").first
+        t = pg.locator(".toast", has_text="1 coisa parou nos outros módulos").first
         await t.wait_for(timeout=8000)
         n = len(r.data()["sold"][0]["soldParou"])
         await t.get_by_role("button", name="Desfazer").click()
-        await pg.locator(".toast", has_text="De volta nos outros apps").first.wait_for(timeout=8000)
+        await pg.locator(".toast", has_text="De volta nos outros módulos").first.wait_for(timeout=8000)
         r.eq((len(r.data()["sold"][0]["soldParou"]), len(Correria.pedidos[-1][1]["feitos"])), (n - 1, 1), f"{tam}: o Desfazer volta só o último")
         await ctx.close()
     await b.close()

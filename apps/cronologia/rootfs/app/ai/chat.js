@@ -108,7 +108,7 @@ const section = (title, list, line, total = 0) =>
 /** The instructions for one turn: who the AI is, today, the screen, what the app shows and the conversation so far. */
 // The context of the family, the same in every app: the AI only sees the data of this app and says in which app the rest is
 export const FAMILIA =
-  "Este app é um dos apps da casa (os módulos do CorrerIA), cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os apps no WhatsApp e em outras IAs). Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar.";
+  "O CronologIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.";
 
 export function chatInstructions({ messages, context: c, arquivos = 0, manual = "" }, now = new Date()) {
   const parts = [
@@ -135,7 +135,7 @@ export function chatInstructions({ messages, context: c, arquivos = 0, manual = 
     FAMILIA,
     `Hoje é ${whenText(now)} (${ymd(now)}).`,
     // Quem usa e de quem é cada coisa: "você" é só o que é dessa pessoa ou da casa
-    c.eu ? `Quem está usando o app agora: ${c.eu}. "Você" é essa pessoa: o compromisso, a rotina ou o remédio de outra pessoa é dela (diga de quem é), não de quem pergunta.` : "",
+    c.eu ? `Quem está usando o CronologIA agora: ${c.eu}. "Você" é essa pessoa: o compromisso, a rotina ou o remédio de outra pessoa é dela (diga de quem é), não de quem pergunta.` : "",
     c.tela ? `A pessoa está na tela: ${c.tela}.` : "",
     parts.length ? parts.join("\n") : "(nada na agenda)",
     `Quando a pessoa pedir para ${c.criar ? "marcar um compromisso, " : ""}marcar uma rotina como feita ou um remédio como tomado, escreva em "acoes" uma linha por ação e, na resposta, diga o que vai fazer: ela confirma na tela antes. Datas relativas ("amanhã", "sexta") contam a partir de hoje. Sem pedido, deixe "acoes" vazio.`,

@@ -18,5 +18,5 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 - **Menor preço** (num jogo em Quero jogar, com o Menor preço ligado): o melhor preço de agora, a loja, o desconto e o menor preço de todos.
 - **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto já se jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
 - **Notas**: o que vocês acharam, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
-- **Atualizar** busca de novo os dados. O app já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
+- **Atualizar** busca de novo os dados. O OdisseIA já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
 - **Apagar** tira da lista. O **Desfazer** põe de volta, com as notas e o episódio.

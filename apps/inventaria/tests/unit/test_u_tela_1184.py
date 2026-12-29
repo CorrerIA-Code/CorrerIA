@@ -45,7 +45,7 @@ class Tela1184(unittest.TestCase):
         f = corpo(self.js, "function renderUsage(slot)", 7000)
         self.assertIn('${IA_CENTRAL[c.entity] ? "" : "≈ "}${milTokens(c.tokens)} tokens', f, "os tokens de verdade, sem o ≈")
         self.assertIn("c.custo_usd > 0 && usdPedido(c.custo_usd)", f)
-        self.assertIn("Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps.", self.js)
+        self.assertIn("Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.", self.js)
         self.assertIn("daCentral: (id) => !!IA_CENTRAL[id] || Object.values(IA_CENTRAL).includes(id)", self.js, "1.188.0: também a busca com fonte")
         self.assertIn("ids = todas.filter(id => !daCentral(id))", self.js, "o Claude pelo CorrerIA não leva ao Claude Console")
         self.assertIn("const usdPedido = v => `US$\\u00a0${(v >= 0.01 ? v.toFixed(2) : v.toFixed(4)).replace('.', ',')}`;", self.js)

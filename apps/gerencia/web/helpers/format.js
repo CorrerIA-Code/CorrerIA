@@ -3,7 +3,6 @@ import { S } from "../core/state.js";
 import { intercalar } from "../shared/lit.js";
 import { feriadosDoAno } from "./cash-math.js";
 
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 export const clone = o => structuredClone(o);
 export const corOk = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);

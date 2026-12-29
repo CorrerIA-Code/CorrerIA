@@ -1,4 +1,5 @@
 /* A câmera dentro do app: ligar, fotografar e desligar. */
+import { buildElement, html } from "./lit.js";
 /* global $, daCasa, ic, pintarCamera -- de cada app */
 /* A câmera aqui dentro, como no ResolvIA. O CAM é o estado dela ({ status: 'abrindo', 'ao-vivo' ou 'erro', erro, stream, temLuz }), ou
    null, fechada; o pintarCamera de cada app desenha */
@@ -29,15 +30,13 @@ export function caixaCamera(titulo) {
   let el = $('#camera');
   if (!CAM) { if (el) el.remove(); return null; }
   if (!el) {
-    el = document.createElement('div');
-    el.id = 'camera'; el.className = 'cam'; el.setAttribute('role', 'dialog');
-    el.innerHTML = '<video playsinline muted autoplay></video><div class="cam-ui"></div>';
+    el = buildElement(html`<div id="camera" class="cam" role="dialog"><video playsinline muted autoplay></video><div class="cam-ui"></div></div>`);
     document.body.appendChild(el);
   }
   el.setAttribute('aria-label', titulo);
   return $('.cam-ui', el);
 }
-export const camTopo = (titulo, direita = '<span class="cam-btn vazio"></span>') => `<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${titulo}</span>${direita}</div>`;
+export const camTopo = (titulo, direita = html`<span class="cam-btn vazio"></span>`) => html`<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${titulo}</span>${direita}</div>`;
 export function desligarCamera() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
   CAM = null;

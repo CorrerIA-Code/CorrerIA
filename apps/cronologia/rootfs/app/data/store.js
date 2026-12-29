@@ -2,7 +2,7 @@
 // color, hidden), the app settings (people and phone alerts too), which
 // doses/chores/bills were marked done, and what was already sent to phones.
 // Events stay in Home Assistant.
-import { ufDe } from "../integrations/inmet.js";
+import { cleanTown, ufDe } from "../integrations/inmet.js";
 import fs from "node:fs";
 import path from "node:path";
 import { actor } from "../helpers/actor.js";
@@ -169,7 +169,6 @@ function cleanApp(raw) {
   // 1.193.0 (os Anexos): Opções › Anexos › Permitir mandar receitas ao Gemini Notebook (dado de saúde: desligado de início): a pessoa do calendário
   // fica sabendo quando outra muda um compromisso dela
   if ("agenda_mudou" in raw) out.agenda_mudou = raw.agenda_mudou === true ? true : null;
-  // Integrações › Tempo: a previsão nos compromissos, o aviso da véspera e a região do INMET ("" ou desconhecida: nenhuma)
   if ("tempo_on" in raw) out.tempo_on = raw.tempo_on === true ? true : null;
   // Integrações › Hora de sair
   if ("sair_on" in raw) out.sair_on = raw.sair_on === true ? true : null;
@@ -202,6 +201,7 @@ function cleanApp(raw) {
   if ("carros_on" in raw) out.carros_on = raw.carros_on === true ? true : null;
   if ("chuva_vespera" in raw) out.chuva_vespera = raw.chuva_vespera === true ? true : null;
   if ("inmet" in raw) out.inmet = ufDe(raw.inmet) ? raw.inmet : null;
+  if ("defesa" in raw) out.defesa = cleanTown(raw.defesa);
   if ("notebook_receitas" in raw) out.notebook_receitas = raw.notebook_receitas === true ? true : null;
   // Mais › Configurações › Integrações › Usar IA: off hides the AI import (and the server refuses to read with AI)
   if ("ai_off" in raw) out.ai_off = raw.ai_off ? true : null;

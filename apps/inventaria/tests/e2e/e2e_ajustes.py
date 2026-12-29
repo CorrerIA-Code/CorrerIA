@@ -75,7 +75,7 @@ async def body(r, p):
     r.eq(st, "Pronto para ouvir Transcreve com Home Assistant Cloud.", "Falar: quem transcreve, como nos outros apps")
     r.eq((await pg.text_content("#p-voice > .lead")).strip(), "Quem transforma a sua fala em texto, na Conversa.", "Falar: o mesmo texto dos outros apps")
     r.eq(await pg.locator("#p-correria > .lead").count(), 0, "1.186.0: CorrerIA sem o texto de cima (a frase da chave diz tudo)")
-    r.eq((await pg.text_content("#p-usage > .lead")).strip(), "Quantas vezes o app usou a IA, dia a dia.", "Uso da IA: o mesmo texto dos outros apps")
+    r.eq((await pg.text_content("#p-usage > .lead")).strip(), "Quantas vezes o InventarIA usou a IA, dia a dia.", "Uso da IA: o mesmo texto dos outros apps")
     r.eq(await pg.locator("#p-voice .steps-box").count(), 0, "pronto: sem o Como configurar")
     engines = await pg.evaluate("[...document.querySelectorAll('[data-input=voice-stt] option')].map(o => o.textContent)")
     r.eq(engines, ["Automático: Home Assistant Cloud", "faster-whisper", "Home Assistant Cloud"], "Fala para texto: o automático (com quem é) e as do Home Assistant, em ordem")
@@ -195,7 +195,7 @@ async def body(r, p):
         r.check(await daily.is_checked(), "Cor do dia vem ligada")
         r.eq(await pg.evaluate("[...document.querySelectorAll('#p-look .lead, #p-accent .lead')].map(e => e.textContent)"),
              ["Cada aparelho guarda a sua escolha.", "Vale para todos os aparelhos."], "o tema é do aparelho; a cor, da casa")
-        r.eq(await pg.evaluate("[...document.querySelectorAll('#p-accent .opts .ot > *')].map(e => e.textContent)"), ["Cor do dia", "Muda a cor do app todo dia."], "Cor do dia, com a dica curta, junto da cor do app")
+        r.eq(await pg.evaluate("[...document.querySelectorAll('#p-accent .opts .ot > *')].map(e => e.textContent)"), ["Cor do dia", "Muda a cor do módulo todo dia."], "Cor do dia, com a dica curta, junto da cor do app")
         r.eq(await pg.evaluate(ACC), "ouro", "3 de novembro de 2026: Ouro")
         r.eq(await pg.evaluate(CHECKED), "ouro", "a cor do dia é a marcada")
         r.eq(r.data()["settings"]["accent"], None, "ninguém escolheu: a casa continua sem cor gravada")

@@ -234,7 +234,7 @@ def _fonte_ia(corpo, rotulo, vazio=False):
             settings.log(f"{rotulo}: não abriu", url, e)
             raise ValueError("Não consegui abrir a página. Tente um print dela.") from None
         if len(re.findall(r"[A-Za-zÀ-ÿ]", texto)) < 40:
-            raise ValueError("A página não mostrou o texto para o app (pode depender do navegador). Tente um print dela.")
+            raise ValueError("A página não mostrou o texto para o GerencIA (pode depender do navegador). Tente um print dela.")
     if not arquivos and not texto and not vazio:
         raise ValueError("Envie um print, uma foto ou um PDF, ou cole o texto ou o endereço da página.")
     if not savings_tips.ia_disponivel(d):

@@ -164,7 +164,7 @@ class OQuadro(DaTela):
     def test_de_quem(self):
         self.com_emails()
         self.cartao()
-        self.ve("#google .sub-box", "O app lê só os e-mails de quem está marcado.")
+        self.ve("#google .sub-box", "O CorrerIA lê só os e-mails de quem está marcado.")
         # o Outro abre e fecha o campo; vazio, diz e não grava
         self.pg.click('[data-a="emails-outro"]')
         self.ve("#google .sub-box", "Um endereço, ou só o que vem depois do @.")
@@ -632,7 +632,7 @@ class OsOutrosTextos(DaTela):
         self.com_emails()
         self.abrir()
         self.opcoes("dados")
-        t = self.ve("#app", "A Conta do Google sai. Os E-mails do governo desligam. Antes, o app guarda uma cópia")
+        t = self.ve("#app", "A Conta do Google sai. Os E-mails do governo desligam. Antes, o CorrerIA guarda uma cópia")
         self.assertNotIn("planilhas continuam", t)
         S.salvar_config({"planilhas_on": True})
         self.recarregar()

@@ -102,7 +102,7 @@ export async function cliqueContas(a, el, ev) {
     await acao('config', { sentido: !on }, on ? 'Ajuda do Gemini desligada' : 'Ajuda do Gemini ligada');
   } else if (a === 'central-ligar') {
     const on = !!(S.e.central && S.e.central.apps !== false);
-    await acao('config', { central_apps: !on }, on ? 'Os outros apps não usam mais as chaves daqui' : 'Os outros apps usam as chaves daqui');
+    await acao('config', { central_apps: !on }, on ? 'Os outros módulos não usam mais as chaves daqui' : 'Os outros módulos usam as chaves daqui');
   } else if (a === 'nb-ligar') {  // O Gemini Notebook
     const on = !!(S.e.notebook && S.e.notebook.ligado);
     S.nbLista = null;

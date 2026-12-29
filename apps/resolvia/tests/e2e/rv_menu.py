@@ -90,7 +90,7 @@ async def main():
         titles = [t.strip() for t in await rows.locator("b").all_inner_texts()]
         check(titles == ["Listas", "Gráficos", "Relatório", "Configurações", "Sobre"], f"the rows: Listas, Gráficos, Relatório (2.45), Configurações and, last, Sobre ({titles})")
         lines = [t.strip() for t in await rows.locator(".mb > span").all_inner_texts()]
-        check(lines == ["Nome, cor, ícone e quais aparecem.", "Itens pendentes por lista e prazo.", "O que falta fazer, para imprimir ou salvar em PDF.", "Integrações, dados e backup, aparência e opções.", "CorrerIA Code, os apps e o GitHub."], f"one short line each ({lines})")
+        check(lines == ["Nome, cor, ícone e quais aparecem.", "Itens pendentes por lista e prazo.", "O que falta fazer, para imprimir ou salvar em PDF.", "Integrações, dados e backup, aparência e opções.", "CorrerIA Code, os módulos e o GitHub."], f"one short line each ({lines})")
         check(await rows.locator(".mais-ic svg").count() == 5 and await rows.locator("svg.chev").count() == 5, "each row: the icon in the soft square and the arrow")
         check(await a.locator(".more-tabs").count() == 0 and await a.locator(".uplink").count() == 0 and await a.locator(".mais-head").count() == 0, "the menu: no tabs, no settings, no ‹ Mais")
         xs = {round((await rows.nth(i).locator(".mb").bounding_box())["x"]) for i in range(5)}
@@ -129,7 +129,7 @@ async def main():
         await rows.nth(3).click(); await pg.wait_for_timeout(450)
         await a.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(400)
         heads = [h.strip() for h in await a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
-        check(heads == ["Prazos", "Exibição", "No Agora", "Quem faz", "Repetição", "Quem abre este app"], f"Opções: Prazos, Exibição, Quem faz and Repetição; the order of the Gráficos is in the Gráficos (2.165.2) ({heads})")
+        check(heads == ["Prazos", "Exibição", "No Agora", "Quem faz", "Repetição", "Quem abre este módulo"], f"Opções: Prazos, Exibição, Quem faz and Repetição; the order of the Gráficos is in the Gráficos (2.165.2) ({heads})")
         check(await a.locator("input[aria-label='Observações']").count() == 1 and await a.locator("#quem-faz input[aria-label='Serviços externos']").count() == 1, "Opções: the switches Observações and Serviços externos")
         check(await a.locator("#repeticao input[aria-label='Repetir tarefas']").count() == 1, "Repetição: the switch")
         await pg.screenshot(path=f"{SP}/shots/rvmn-opcoes-dark.png")
@@ -146,7 +146,7 @@ async def main():
         check(await depth() == 2, "the tabs replace each other in the history")
         await a.get_by_role("tab", name="Dados", exact=True).click(); await pg.wait_for_timeout(600)
         vers = await a.locator(".panel", has_text="Versões anteriores").first.locator(".panel-lead").inner_text()  # o Começar do zero também fala delas, depois
-        check(vers == "O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.", f"Versões anteriores: like the InventarIA ({vers})")
+        check(vers == "O ResolvIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.", f"Versões anteriores: like the InventarIA ({vers})")
         await pg.go_back(); await pg.wait_for_timeout(450)
         check(await view() == "more", "Back from a tab of Configurações: the menu, not the tab before")
 

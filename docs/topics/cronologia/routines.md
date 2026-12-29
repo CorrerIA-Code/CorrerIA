@@ -52,7 +52,7 @@ O **Depois de feita**, em **Repete**, serve para o que conta a partir da última
 - **Feito** leva a próxima vez para hoje mais os dias, guarda o dia em «Feito em» e dá os pontos. Ela fica marcada como feita na lista de hoje («feito por Beto · volta terça»). **Desmarcar** (ou **Desfazer**) volta tudo.
 - Já feita hoje, por outra pessoa ou em outro aparelho: o aviso diz quem fez, sem repetir os pontos.
 - Duas pessoas podem ter a mesma rotina, com o mesmo nome: cada uma tem o seu **Feito**.
-- Funciona em qualquer calendário que cria e apaga eventos. No Google, o app cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
+- Funciona em qualquer calendário que cria e apaga eventos. No Google, o CronologIA cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
 - Ao editar, dá para mudar os dias e a próxima vez. Uma rotina que se repete por calendário não vira «Depois de feita» pela edição: crie uma nova.
 - Com **Levar para o ResolvIA** ligado, ela vai para a lista com a próxima data. Concluir lá vale como Feito aqui.
 
@@ -83,7 +83,7 @@ Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pont
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/rotinas-hoje.webp" width="260" alt="As rotinas de hoje"></p>
 
-A faixa **25% · 50% · 75% · Tudo** fica acima das rotinas e começa em **Tudo**. Para uma rotina feita só em parte, escolha a porcentagem e toque em quem fez. O app pergunta o que fazer com o resto:
+A faixa **25% · 50% · 75% · Tudo** fica acima das rotinas e começa em **Tudo**. Para uma rotina feita só em parte, escolha a porcentagem e toque em quem fez. O CronologIA pergunta o que fazer com o resto:
 
 - **Concluir com 50%**: a rotina fica feita hoje, só com aquela parte dos pontos (50% de +20 = +10).
 - **O resto amanhã**: quem fez ganha aquela parte, e a rotina aparece amanhã com «falta 50%» e os pontos que faltam, para quem terminar. As partes somam; escolher mais do que falta termina a rotina.
@@ -103,7 +103,7 @@ A chave **Mais › Configurações › Opções › Feriados** vem ligada. Os fe
 
 Na janela da rotina, em **Opções**, a chave **Pular feriados** faz o feriado não contar: nesse dia a rotina não aparece para fazer nem fica atrasada depois. Feita mesmo assim, aparece como feita e ganha os pontos.
 
-Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o app calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. Com a chave **Feriados** desligada, o app não busca nada, os feriados somem, e o **Pular feriados** some da rotina; o que estava marcado volta quando você ligar de novo.
+Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o CronologIA calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. Com a chave **Feriados** desligada, o CronologIA não busca nada, os feriados somem, e o **Pular feriados** some da rotina; o que estava marcado volta quando você ligar de novo.
 
 ### Etiqueta de encostar
 
@@ -117,7 +117,7 @@ Sem o Home Assistant, com o aplicativo CorrerIA do Android:
 2. Encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada. No **Editar**, ela já fica valendo; no **Adicionar**, vale ao salvar.
 3. Daí em diante, encoste o celular desbloqueado na etiqueta. O aplicativo pode estar fechado: ele marca e mostra o que foi feito.
 
-- **Etiqueta com outra coisa gravada**: o app pergunta antes. O **Gravar por cima** apaga o que está nela.
+- **Etiqueta com outra coisa gravada**: o CronologIA pergunta antes. O **Gravar por cima** apaga o que está nela.
 - **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
 - **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale por 7 dias, e a resposta chega num aviso.
 - **O que fica na etiqueta**: só um código sorteado. Quem achar a etiqueta não descobre nada da casa, e o toque só vale no celular de quem entrou no site.

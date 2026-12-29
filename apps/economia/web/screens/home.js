@@ -85,7 +85,7 @@ export function pintaHero(){
   $('comecar').hidden = !!DADOS.nao_abriu || !novoDeVerdade();
   // o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do perfil (as pessoas e os pets)
   var temCep = !!estado.cep, cepB = $('comecarCep'), itemB = $('comecarItem');
-  $('comecarTxt').textContent = temCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o app acha as lojas perto de casa.';
+  $('comecarTxt').textContent = temCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
   $('comecarCepTxt').textContent = temCep ? 'Preencher o perfil' : 'Salvar o CEP';
   cepB.className = temCep ? 'ghost big' : 'btn'; itemB.className = temCep ? 'btn nova' : 'ghost big';
   cepB.parentNode.insertBefore(temCep ? itemB : cepB, cepB.parentNode.firstChild);

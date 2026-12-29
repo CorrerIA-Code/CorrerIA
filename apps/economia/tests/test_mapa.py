@@ -145,7 +145,7 @@ class Mapa(BaseMapa):
             S.google_lojas(LAT, LON, 1000, ["farmacias"], "errada")
         self.assertEqual(S.testar_google(), {"ok": False, "msg": "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço."})
         self.assertTrue(any("(403: API key not valid)" in str(m) for m in self.log), "1.144.0: o código e o texto do Google só no Registro")
-        with self.assertRaisesRegex(S.ErroBusca, r"^O Google recusou o pedido. Veja o motivo no Registro do app.$"):
+        with self.assertRaisesRegex(S.ErroBusca, r"^O Google recusou o pedido. Veja o motivo no Registro do EconomIA.$"):
             S.google_post(self.lojas.base + "/google/nao-existe", {}, "k", "places.id")
 
     def test_testar_google(self):

@@ -13,7 +13,7 @@ As tarefas **com prazo** aparecem:
 Com **Mais › Configurações › Integrações › Tarefas do ResolvIA › Tarefas sem prazo no Agora** ligado, aparecem também as sem data, num grupo **Sem prazo**. No mesmo dia, vêm primeiro as que se repetem mais: todo dia, a cada 2 dias, toda semana…
 
 - **Concluir** aqui marca a tarefa no ResolvIA na hora, e a repetição de lá continua valendo. Nas que valem pontos, um toque na inicial de uma pessoa conclui e dá os pontos para ela.
-- **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O app lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
+- **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O CronologIA lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
 - **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa cadastrada, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
 - A data que a própria integração da lista preenche, como a da Problem List, não conta como prazo. Com os prazos desligados no ResolvIA, aqui também não há prazo, e a opção do cartão vira **Tarefas na Agora**.
 - Com a integração desligada, nenhuma tarefa aparece aqui, o **Levar para o ResolvIA** tira as que tinha posto na lista, e os pontos de lá não contam.
@@ -28,7 +28,7 @@ As **manutenções** e as **rotinas da casa** podem aparecer também como tarefa
 - **Concluir no ResolvIA vale como Feito aqui**, e quem concluiu ganha os pontos. Logo depois, a tarefa volta com a data seguinte. **Foi Ana** passa os pontos; **Desfazer** desfaz aqui também. Concluída pela tela do Home Assistant ou pela Alexa, conta como feita, sem pontos.
 - O nome, a data, as observações e os pontos se mudam aqui, no evento, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
 - **Apagar** a tarefa no ResolvIA tira da lista até a próxima data. Trocar de lista leva todas para a nova.
-- **Com um dos dois apps fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
+- **Com um dos dois módulos fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
 
 ### Trazer uma lista para o CronologIA
 

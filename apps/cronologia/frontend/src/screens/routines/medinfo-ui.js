@@ -25,17 +25,6 @@ const icon = (name, cls = "") =>
 
 const FREQ_TEXTO = { diario: "Todo dia", alternado: "Dia sim, dia não", semana: "Dias da semana", intervalo: "A cada alguns dias", uma: "Só uma vez" };
 
-/** Resumo curto do contexto enviado à IA ("Para cachorro · 1 comprimido · 2x por dia (08:00, 20:00)"). */
-export function medContextSummary({ perfil = "", pet = false, dose = "", horarios = [], frequencia = "" } = {}) {
-  const bits = [];
-  if (perfil && PERFIL_LABEL[perfil]) bits.push(`Para ${PERFIL_LABEL[perfil].toLowerCase()}`);
-  else if (pet) bits.push("Para pet");
-  if (dose) bits.push(dose);
-  if (horarios.length) bits.push(`${horarios.length}x por dia (${horarios.join(", ")})`);
-  if (frequencia && !horarios.length) bits.push(frequencia);
-  return bits.join(" · ");
-}
-
 export const MedInfoMixin = (Base) =>
   class extends Base {
     _medInfoOf(nome, quem = "") {

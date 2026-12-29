@@ -108,7 +108,7 @@ class Vender(Base):
         self.assertEqual((v["soldTag"], bool(v["soldRoom"])), (self.store.tag(antes), True))
         self.assertIsNone(self.store.item(antes["id"]))
         self.assertEqual(len(self.store.data["items"]), n - 1)
-        self.assertNotIn(antes["id"], [i["id"] for i in S.visible_data()[1]], "fora do patrimônio e dos outros apps")
+        self.assertNotIn(antes["id"], [i["id"] for i in S.visible_data()[1]], "fora do patrimônio e dos outros módulos")
         self.assertEqual([i["id"] for i in self.store.public()["sold"]], [antes["id"]])
         # um item novo pega o número seguinte, não o do vendido
         novo = self.store.create_items([{"room": antes["room"], "name": "Item novo de exemplo"}], "Ana")[0]

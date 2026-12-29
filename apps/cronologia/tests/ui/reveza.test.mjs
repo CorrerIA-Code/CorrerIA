@@ -41,7 +41,7 @@ async function abrir(ordem = null) {
   app.api.prefs.app.people = { ...app.api.prefs.app.people, Mimi: { pet: true } };
   if (ordem) for (const c of Object.values(app.api.model.calendars)) for (const e of c.events) if (e.summary === LOUCA) e.description = `#rotina\nPontos: 10\nReveza: ${ordem.join("; ")}`;
   await app._start();
-  await quando(() => app._ready, "o app");
+  await quando(() => app._ready, "o CronologIA");
   await quando(() => (app._ix().routines || []).length, "o índice da casa");
   app._avisos = [];
   app._showToast = (msg, acao) => app._avisos.push(acao ? [msg, acao] : [msg]);

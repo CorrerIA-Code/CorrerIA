@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.211.0
+
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Hoje nos módulos**, **Chaves para os módulos**, **Módulo parado**, **Cor do módulo** e **Quem abre este módulo**. Em **Integrações**, o cartão **Apps** agora é **Módulos**, e no **Sobre**, **Os módulos**.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+- **Tema claro**: o verde de **funcionando** e de **em dia** ficou mais fácil de ler.
+- **Adicionar** e **Hoje nos módulos**: o InventarIA volta a aparecer com o ícone dele.
+
 ## 1.210.1
 
 - **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.

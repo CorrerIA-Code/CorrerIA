@@ -203,7 +203,7 @@ export const calendarNotesStyles = css`
     font-size: 16px;
     color: var(--rv-text);
     background-color: var(--rv-surface-2);
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     border-radius: var(--rv-r-ctl);
     padding: 12px 40px 12px 14px;
     appearance: none;

@@ -31,6 +31,7 @@ GRAY = "#768390"  # a dos assuntos de todos: aparece no claro e no escuro
 HEAD = "<!-- Compilado por tools/build_docs.py; origem: docs/topics -->\n\n"
 MARK = re.compile(r"###### (?:(Só|Menos): (.+)|Em todos)$")
 COLUMNS = 3  # do índice
+WIDTH = 900  # de toda tabela, em pontos: o GitHub encolhe a que não diz a largura das colunas
 NOTE = "> Este arquivo monta o manual de vários módulos."
 WORD = re.compile(r"\{\{([a-z_]+)\}\}")  # as contas do Home Assistant, «{{ states(...) }}», têm espaço e ficam como estão
 
@@ -90,9 +91,9 @@ def icon(title, folder, size=18):
 
 
 def columns(links):
-    """Uma tabela de links em colunas, numa linha só."""
+    """Os links em três colunas iguais, numa linha só; a que sobra fica vazia, para toda tabela ter a mesma largura."""
     rows = -(-len(links) // COLUMNS)
-    return "".join(f'<td width="{100 // COLUMNS}%" valign="top">{"<br>".join(links[i:i + rows])}</td>' for i in range(0, len(links), rows))
+    return "".join(f'<td width="{WIDTH // COLUMNS}" valign="top">{"<br>".join(links[i * rows:(i + 1) * rows])}</td>' for i in range(COLUMNS))
 
 
 def with_index(text, app=""):
@@ -172,7 +173,7 @@ def topic_icon(topic):
 def readme(apps):
     """A parte do docs/README.md que sai dos assuntos: os 8 manuais, os assuntos de cada um e os de todos."""
     about = {a: re.search(r"<p align=\"center\">([^<]+)</p>", (ROOT / "apps" / a / "README.md").read_text(encoding="utf-8"))[1] for a in apps}
-    card = lambda a, c: (f'<td width="25%" align="center" valign="top"><a href="../apps/{a}/DOCS.md"><img src="../apps/{a}/icon.png" width="64" alt=""><br><b>{c["words"]["nome"]}</b></a><br><sub>{about[a]}</sub></td>')
+    card = lambda a, c: (f'<td width="{WIDTH // 4}" align="center" valign="top"><a href="../apps/{a}/DOCS.md"><img src="../apps/{a}/icon.png" width="64" alt=""><br><b>{c["words"]["nome"]}</b></a><br><sub>{about[a]}</sub></td>')
     cards, titles_of = [card(a, c) for a, c in apps.items()], json.loads((TOPICS / "index.json").read_text(encoding="utf-8"))["titles"]
     out = ["## Os manuais", "", "<table>", *(f"<tr>\n{chr(10).join(cards[i:i + 4])}\n</tr>" for i in range(0, len(cards), 4)), "</table>", "", "## Os assuntos de cada módulo", ""]
     link = lambda t, folder: f'<img src="{folder}/{topic_icon(t)}.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/{t}.md">{html.escape(titles_of[t])}</a>'

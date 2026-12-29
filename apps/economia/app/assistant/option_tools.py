@@ -46,7 +46,7 @@ def _ferr_como_usar(a, cfg, of):
     """O que o manual diz, com as telas de que ele fala e o que está ligado."""
     pergunta = str(a.get("pergunta") or "").strip()[:500]
     if not pergunta:
-        raise schema.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no app.")
+        raise schema.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no EconomIA.")
     return schema.MANUAL.resposta(pergunta, _ferr_opcoes({}, cfg, of))
 
 

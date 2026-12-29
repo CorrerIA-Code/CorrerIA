@@ -1,10 +1,10 @@
 /* O cartão da IA, a Memória da IA e o Falar nas Configurações. */
 import { api, mudou } from "../api/server.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
 import { quando } from "../screens/conversations.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { attrs, desenhar, emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
@@ -26,8 +26,8 @@ export function cardIA(e) {
   const Q = e.conversa_ia || {}, QO = Q.opcoes || [], quem = QO.find(o => o.id === Q.escolhida && o.id !== 'ha');
   // Na IA do Home Assistant, com a chave do Gemini: escolher as ferramentas pelo sentido (a pergunta vai ao Google)
   const SN = Q.sentido || {};
-  const swSentido = SN.pode && !quem && daCasa().ha ? html`<div class="linha-sw" id="ia-sentido"><div>${tituloLinha('gauge', 'Entender de qual app é cada pergunta')}<span>O Gemini ajuda a IA do Home Assistant a usar o app do assunto em cada pergunta. Cada pergunta também vai para o Google.</span></div>
-        <button class="sw${SN.ligado ? ' on' : ''}" data-a="ia-sentido" role="switch" aria-checked="${!!SN.ligado}" aria-label="Entender de qual app é cada pergunta"></button></div>` : '';
+  const swSentido = SN.pode && !quem && daCasa().ha ? html`<div class="linha-sw" id="ia-sentido"><div>${tituloLinha('gauge', 'Entender de qual módulo é cada pergunta')}<span>O Gemini ajuda a IA do Home Assistant a usar o módulo do assunto em cada pergunta. Cada pergunta também vai para o Google.</span></div>
+        <button class="sw${SN.ligado ? ' on' : ''}" data-a="ia-sentido" role="switch" aria-checked="${!!SN.ligado}" aria-label="Entender de qual módulo é cada pergunta"></button></div>` : '';
   const stQuem = quem ? html`<div class="status"><span><b>Pronta para conversar</b> · ${quem.nome}${quem.modelo ? `, com o ${emTexto(quem.modelo)}` : ''}.</span></div>` : '';
   /* As três escolhas dos outros apps. Para conversar: as IAs do Home Assistant e, com a chave, o Claude API, o Gemini API e o ChatGPT API (o Resumo
      e as Rondas vão por ela). Para ler fotos e PDFs e Para pesquisar na internet: vazias, iguais à de conversar; a de fotos só com as que leem foto. */
@@ -44,7 +44,7 @@ export function cardIA(e) {
   // A chave Usar IA; desligada, some o resto deste cartão, a Memória da IA, o Falar, o Uso da IA, o Resumo, as Rondas e a Conversa
   const on = e.ia_on !== false;
   // Cada frase embaixo de uma chave diz o que a pessoa ganha ao ligar, como no ResolvIA
-  const chave = html`<div class="linha-sw" id="ia-chave"><div>${tituloLinha('sparkles', 'Usar IA')}<span>Você conversa com os apps aqui e no WhatsApp e usa o Resumo e as Rondas.</span></div>
+  const chave = html`<div class="linha-sw" id="ia-chave"><div>${tituloLinha('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui e no WhatsApp e usa o Resumo e as Rondas.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="ia-ligar" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
   if (!on) return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}</section>`;
   return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}<div class="sub-op"><div class="sub-box">${stQuem || st}

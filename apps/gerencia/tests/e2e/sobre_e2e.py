@@ -35,7 +35,7 @@ with sync_playwright() as p:
         nome = f'{tema} {w}px'
         pg.click('#lado [data-v="mais"]' if w >= 1000 else '#nav [data-v="mais"]'); pg.wait_for_timeout(500)
         ultima = pg.locator('#app .menu-row').last
-        igual((ultima.get_attribute('data-v'), junta(ultima.inner_text())), ('sobre', 'Sobre CorrerIA Code, os apps e o GitHub.'), f'{nome}: Sobre é a última linha do menu')
+        igual((ultima.get_attribute('data-v'), junta(ultima.inner_text())), ('sobre', 'Sobre CorrerIA Code, os módulos e o GitHub.'), f'{nome}: Sobre é a última linha do menu')
         ultima.click(); pg.wait_for_timeout(600)
         igual((pg.inner_text('#app .cab h1'), pg.inner_text('#app .uplink').strip()), ('Sobre', 'Mais'), f'{nome}: Sobre, com ‹ Mais')
         topo = junta(pg.inner_text('.sobre-topo'))
@@ -46,12 +46,12 @@ with sync_playwright() as p:
         linhas = pg.locator('#os-apps .sb-app')
         igual([linhas.nth(k).get_attribute('href') for k in range(linhas.count())], [page_of(r) for _, r in APPS], f'{nome}: os oito apps, cada um no seu GitHub')
         nomes = [junta(t) for t in linhas.locator('b').all_inner_texts()]
-        igual([n.split(' Este app')[0] for n in nomes], [n for n, _ in APPS], f'{nome}: os nomes')
+        igual([n.split(' Este módulo')[0] for n in nomes], [n for n, _ in APPS], f'{nome}: os nomes')
         txt = linhas.locator('.mb > span').all_inner_texts()
         # a frase do CorrerIA, igual nos 8 («Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.»), tem 59 letras
         sim(len(txt) == 8 and all(0 < len(t) <= 60 for t in txt), f'{nome}: uma linha curta cada', txt)
         aqui = pg.locator('#os-apps .sb-app.aqui')
-        igual((aqui.count(), aqui.get_attribute('href'), junta(aqui.locator('.sb-aqui').inner_text())), (1, page_of('gerencia'), f'Este app · v{VERSAO}'),
+        igual((aqui.count(), aqui.get_attribute('href'), junta(aqui.locator('.sb-aqui').inner_text())), (1, page_of('gerencia'), f'Este módulo · v{VERSAO}'),
               f'{nome}: este app marcado, com a v{VERSAO}')
         alvos = pg.locator('.sb-pagina a').evaluate_all("xs => xs.map(x => x.target + ' ' + x.rel)")
         igual(alvos, ['_blank noopener'] * 10, f'{nome}: os 10 links abrem fora (os 8 apps, o Relatar problema e o Meu GitHub)')

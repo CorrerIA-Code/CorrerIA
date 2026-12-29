@@ -127,7 +127,7 @@ describe("as chegadas", () => {
   });
 });
 
-describe("o que o app guarda", () => {
+describe("o que o ResolvIA guarda", () => {
   it("os lugares de cada tarefa, pelo nome dela: pôr, mudar o nome, tirar, apagar, a lista que troca de id e o arquivo sujo", () => {
     const dir = tmpDir("rv-chegar-st-");
     const st = new Store(dir, fakeLog());

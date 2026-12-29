@@ -13,7 +13,7 @@ from _boot import server as S
 
 M = S.memoria_ia
 # o memoria_ia.py é igual em vários apps: no mais novo, o motivo (o texto do programa) vai só para o Registro; no de antes, fica na frase
-NO_REGISTRO = "Veja o motivo no Registro do app." in inspect.getsource(M)
+NO_REGISTRO = "Veja o motivo no Registro do módulo." in inspect.getsource(M)
 
 
 class TestMemoria(unittest.TestCase):
@@ -29,7 +29,7 @@ class TestMemoria(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as registro, self.assertRaises(M.ErroMemoria) as e:
             faz()
         if NO_REGISTRO:
-            self.assertEqual(str(e.exception), f"Não consegui {verbo} a memória na pasta share.{fim} Veja o motivo no Registro do app.")
+            self.assertEqual(str(e.exception), f"Não consegui {verbo} a memória na pasta share.{fim} Veja o motivo no Registro do módulo.")
             self.assertIn(f"[memória da IA] não {fez} {self.arq}: {motivo}", registro.getvalue())
         else:
             self.assertEqual(str(e.exception), f"Não consegui {verbo} a memória na pasta share ({motivo}).{fim}")

@@ -93,7 +93,7 @@ class Conversa(Cenario):
         self.prepara()
         t = S.contexto_chat("lista")
         self.assertIn("Hoje é segunda, 02/11/2026.", t)
-        self.assertIn("Tela aberta no app: Agora.", t)
+        self.assertIn("Tela aberta no EconomIA: Agora.", t)
         self.assertIn("Preços da última busca, de 01/11/2026.", t)
         self.assertIn("Casa: 2 adulto(s); 1 criança(s) e 0 bebê(s); pets: 1 gato; restrições: lactose.", t)
         self.assertIn("Participa dos clubes de desconto: Mercado Lua.", t)
@@ -121,8 +121,8 @@ class Conversa(Cenario):
         self.assertIn("- Mercado Sol: 20% em Colgate até 01/12/2026, guardado pela pessoa", t)
         self.assertNotIn("vencido", t)
         self.assertNotIn("sem confirmar", t)
-        self.assertIn("Tela aberta no app: Ofertas.", S.contexto_chat("ofertas"))
-        self.assertIn("Tela aberta no app: Agora.", S.contexto_chat("outra"), "tela desconhecida: a lista")
+        self.assertIn("Tela aberta no EconomIA: Ofertas.", S.contexto_chat("ofertas"))
+        self.assertIn("Tela aberta no EconomIA: Agora.", S.contexto_chat("outra"), "tela desconhecida: a lista")
 
     def test_quantas_ofertas_e_itens_vao(self):
         S = self.S
@@ -252,14 +252,14 @@ class Conversa(Cenario):
         self.assertIn("Você é a IA do EconomIA", t)
         # O contexto da família (a mesma frase em todos os apps)
         self.assertIn(S.FAMILIA_IA, t)
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"):
             self.assertIn(app, S.FAMILIA_IA)
-        self.assertTrue(S.FAMILIA_IA.endswith("Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar."))
+        self.assertTrue(S.FAMILIA_IA.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
         self.assertIn("com todos os acentos e o ç (você, às, não, alimentação)", t, "1.42.0: com os acentos (uma IA respondia sem eles)")
         self.assertIn("Você não muda nada sozinho.", t)
         for tipo in ("por_na_lista", "tirar_da_lista", "comprei", "buscar", "abrir"):
             self.assertIn(f"- {tipo} (", t)
-        self.assertIn("Tela aberta no app: Ofertas.", t)
+        self.assertIn("Tela aberta no EconomIA: Ofertas.", t)
         self.assertNotIn("mensagem 3\n", t, "só as últimas 12 mensagens")
         self.assertIn("(responda à última mensagem da pessoa):\nPessoa: mensagem 4\nEconomIA: mensagem 5\n", t)
         ultima = t[t.rindex("Pessoa: e agora?"):]
@@ -409,7 +409,7 @@ class ConversaPelaAPI(Servidor):
         self.config(lista=[{"produto": "Café Pilão 500 g"}])
         st, d = self.pede("POST", "/api/chat", {"mensagens": [{"de": "eu", "texto": "tem churrasco?"}], "tela": "ofertas"})
         self.assertEqual((st, d), (200, {"resposta": "Tem picanha em oferta.", "acoes": [{"tipo": "por_na_lista", "produto": "Picanha kg"}]}))
-        self.assertIn("Tela aberta no app: Ofertas.", ha.chamadas_ia[-1]["instructions"])
+        self.assertIn("Tela aberta no EconomIA: Ofertas.", ha.chamadas_ia[-1]["instructions"])
         self.assertIn("- Café Pilão 500 g", ha.chamadas_ia[-1]["instructions"])
         st, d = self.pede("POST", "/api/chat", {"mensagens": []})
         self.assertEqual((st, d["erro"]), (400, "Escreva a sua pergunta."))

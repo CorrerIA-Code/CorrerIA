@@ -45,7 +45,7 @@ with sync_playwright() as p:
     el = pg.locator('#ia'); el.scroll_into_view_if_needed(); foto(pg, el, f'{SP}/shots/central-escolhido.png')
     os.remove(ARQ)  # a chave saiu do CorrerIA
     pg.click('#ia [data-a="ia-verificar"]'); pg.wait_for_timeout(1500)
-    igual(status(pg), 'O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.', 'o cartão diz que saiu')
+    igual(status(pg), 'O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.', 'o cartão diz que saiu')
     igual(opcoes(pg, '#ia-ent'), ['Padrão do Home Assistant', 'IA simulada (teste)', 'Claude pelo CorrerIA'], 'a caixa fica com ela, só o nome')
     igual(pg.eval_on_selector('#ia-ent', 'e => e.value'), 'correria.claude', 'nunca outra no lugar')
     st = get('api/ia/status')
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     igual(get('api/ia/status')['pronta'], True, 'pronta com o Gemini para pesquisar')
     central()  # o CorrerIA voltou a ser o antigo
     pg.click('#ia [data-a="ia-verificar"]'); pg.wait_for_timeout(1500)
-    igual(status(pg), 'O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.', 'o cartão diz que a de pesquisar saiu')
+    igual(status(pg), 'O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.', 'o cartão diz que a de pesquisar saiu')
     igual(opcoes(pg, '#ia-pesquisa'), ['Igual à de conversar', 'IA simulada (teste)', 'Gemini pelo CorrerIA'], 'a caixa fica com ela, só o nome')
     igual(pg.eval_on_selector('#ia-pesquisa', 'e => e.value'), 'correria.gemini', 'nunca outra no lugar')
     igual(' '.join(pg.locator('#ia .nota').first.inner_text().split()), 'Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.', 'a nota de antes')

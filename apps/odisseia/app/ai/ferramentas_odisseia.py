@@ -27,7 +27,7 @@ INSTRUCOES = ("OdisseIA: os filmes, as séries, os jogos e os livros da casa: o 
               "marcar com jogando true (false volta para Quero jogar).")
 SIT = list(R.SITUACOES)
 # Com Opções › Guardar o que foi concluído desligado, o que vale também (no GET das ferramentas e na Conversa)
-SEM_HISTORICO = (" O Guardar o que foi concluído está desligado na casa: o app serve só para o que está acontecendo agora, e o "
+SEM_HISTORICO = (" O Guardar o que foi concluído está desligado na casa: o OdisseIA serve só para o que está acontecendo agora, e o "
                  "título só está na lista (sem situação: nada de Visto, Jogado ou Lido). Terminou um título: apagar tira da lista "
                  "(o desfazer_apagar traz de volta). O que foi concluído antes não aparece nas ferramentas.")
 # Sem guardar o que foi concluído, os textos não falam das situações e as ferramentas não têm a situacao (o livro continua com a página: Lendo)
@@ -125,7 +125,7 @@ FERRAMENTAS = [
         "jogando": {"type": "boolean", "description": "Num jogo, true põe em Jogando; false volta para Quero jogar."},
         "acompanhando": {"type": "boolean", "description": "Num jogo, true põe em Acompanhando (zerado, aguardando atualizações/expansões); false tira."},
         "plataforma": {"type": "string", "description": "Num jogo, a plataforma onde a casa joga; num filme ou série, o serviço onde assiste (uma das do título; vazio tira)."},
-        "terminar_ate": {"type": "string", "description": "Num livro ou numa série, o dia em que a casa quer terminar (AAAA-MM-DD): o app diz quanto por dia; vazio tira."},
+        "terminar_ate": {"type": "string", "description": "Num livro ou numa série, o dia em que a casa quer terminar (AAAA-MM-DD): o OdisseIA diz quanto por dia; vazio tira."},
         "quem": _QUEM,
         "notas": {"type": "string"}}, ["titulo"], grava=True),
     _f("marcar_varios", "Marcar vários", "Muda de uma vez a categoria, quem vê e a situação de vários títulos (os ids ou os "
@@ -153,7 +153,7 @@ FERRAMENTAS = [
        {"titulos": {"type": "array", "items": {"type": "string"}, "description": "Os ids (t…) ou os nomes."}}, ["titulos"],
        grava=True, apaga=True),
     _f("apagar", "Apagar", "Tira um título da lista da casa.", {"titulo": _TIT}, ["titulo"], grava=True, apaga=True),
-    _f("opcoes", "Opções do app", "As opções de agora do OdisseIA: o que a casa controla (filmes, séries, jogos e livros), as "
+    _f("opcoes", "Opções do OdisseIA", "As opções de agora do OdisseIA: o que a casa controla (filmes, séries, jogos e livros), as "
        "Categorias únicas, o Marcar quem vê, os sensores, o Guardar o que foi concluído, as Novidades dos jogos e se o TMDB e o "
        "IGDB estão ligados, as lojas das bibliotecas de jogos (ligada e conectada), o Menor preço e o Grátis na Epic; "
        "avisar_o_que_sai é o aviso no celular no dia em que sai algo da lista; streamings_da_casa são os serviços que a casa assina (os do "
@@ -166,20 +166,20 @@ FERRAMENTAS = [
        "guardar_concluidos (desligado, concluir tira o título da lista e o que foi concluído antes fica guardado, escondido, até "
        "ligar de novo), novidades_dos_jogos (a IA procura na internet as novidades dos jogos acompanhados; precisa do Usar IA e "
        "dos jogos), menor_preco (o menor preço dos jogos que a casa quer, com o aviso de promoção), novidades_a_cada e "
-       "menor_preco_a_cada (de quantos em quantos dias o app confere sozinho, de 1 a 365; 0: só quando pedir), gratis_na_epic (os jogos "
+       "menor_preco_a_cada (de quantos em quantos dias o OdisseIA confere sozinho, de 1 a 365; 0: só quando pedir), gratis_na_epic (os jogos "
        "grátis da Epic), avisar_o_que_sai (um aviso no celular no dia em que sai um episódio, um filme ou um jogo da lista; Quem recebe se "
        "escolhe na tela), marcar_streamings e desmarcar_streamings (os serviços que a casa assina: o sugerir usa só o que está neles), "
        "avisar_quando_entra (um aviso no celular quando um título do Quero ver entra num deles; Quem recebe se escolhe na tela), avisar_antes_de_sair (uma vez por semana, o que vai sair deles; precisa da chave do Movie of the Night, que se cola na tela), "
        "continuacao_das_sagas (a parte nova dos filmes e jogos que a casa já viu; as de agora em odisseia_continuacoes), parar_saga e voltar_saga (o nome de uma saga "
-       "que a casa não quer mais acompanhar, ou que volta), backup_sozinho (um backup por semana na pasta share, sem ninguém tocar), a cor do app e a cor_do_dia (uma cor "
-       "por dia, a mesma em todos os apps). As lojas (Steam e as outras) só "
+       "que a casa não quer mais acompanhar, ou que volta), backup_sozinho (um backup por semana na pasta share, sem ninguém tocar), a cor do módulo e a cor_do_dia (uma cor "
+       "por dia, a mesma em todos os módulos). As lojas (Steam e as outras) só "
        "se conectam pela tela.",
        {**{k: {"type": "boolean"} for k in ("filmes", "series", "jogos", "livros", "categorias_unicas", "marcar_quem_ve", "sensores", "guardar_concluidos",
                                             "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")},
          **{k: {"type": "string", "description": "O nome da coleção, como em odisseia_continuacoes."} for k in ("parar_saga", "voltar_saga")},
          **{k: {"type": "array", "items": {"type": "string"}, "description": "Os nomes: Netflix, Prime Video, Max…"} for k in ("marcar_streamings", "desmarcar_streamings")},
          **{k: {"type": "integer", "minimum": 0, "maximum": R.CADA_MAX} for k in ("novidades_a_cada", "menor_preco_a_cada")},
-        "cor": {"type": "string", "enum": list(R.CORES), "description": "A cor do app (Aparência), da paleta; desliga a Cor do dia."}}, grava=True),
+        "cor": {"type": "string", "enum": list(R.CORES), "description": "A cor do módulo (Aparência), da paleta; desliga a Cor do dia."}}, grava=True),
     # O que a tela Gráficos mostra
     _f("graficos", "Gráficos", "Os números e os gráficos da tela Gráficos e do Relatório, em texto: quantos na lista, "
        "em Quero ver, concluídos e em andamento; quantos entraram e quantos foram concluídos por mês, o que está parado e há quanto tempo a lista espera (cada um "
@@ -229,7 +229,7 @@ FERRAMENTAS = [
     _f("fazer_backup", "Fazer backup", "Salva um backup do OdisseIA (os títulos, as categorias e as capas) na pasta share do Home "
        "Assistant (o Backup de Mais › Configurações › Dados). Restaurar, importar e começar do zero, só pela tela.", grava=True),
     # O que o manual (o DOCS.md) diz, sem IA
-    _f("como_usar", "Como usar o app", MANUAL.descricao(), {"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"]),
+    _f("como_usar", "Como usar o OdisseIA", MANUAL.descricao(), {"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"]),
 ]
 SO_DO_SERVIDOR = ("opcoes", "mudar_opcoes", "atualizar_titulo", "desfazer_apagar", "fazer_backup", "graficos", "buscar_livro", "novidades", "indicadores",
                   "biblioteca", "precos", "continuacoes", "cotas", "como_usar")  # Rodam no server.py

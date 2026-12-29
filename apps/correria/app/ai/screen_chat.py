@@ -430,7 +430,7 @@ def _conversar(corpo, pessoa, chave):
         if not antes or time.time() - antes["em"] > answer.DESFAZER_SEG:
             answer.PASSOS.pop("tela:" + chave, None)
             raise ValueError("Não dá mais para desfazer por aqui. Diga o que você quer mudar.")
-        desfaz = ("(Quero desfazer o que o app acabou de fazer com o meu sim:\n"
+        desfaz = ("(Quero desfazer o que o módulo acabou de fazer com o meu sim:\n"
                   + "\n".join(f"- {x['ferramenta']}({json.dumps(x['argumentos'], ensure_ascii=False)}) → {x['resultado']}" for x in antes["acoes"])
                   + "\nProponha as mudanças que desfazem cada uma: apagar o que foi criado (pelo id ou código que o resultado diz; se não diz, "
                     "ache com uma leitura) e voltar o que foi mudado só se a conversa mostra como era antes. O que não der para desfazer, "
@@ -440,7 +440,7 @@ def _conversar(corpo, pessoa, chave):
         guardado = answer.foto_de("tela:" + chave)
         para_app = next((a for a in context.APPS.lista() if guardado and a["app"] == corpo.get("para") and a["app"] in context.FERR.recebem(guardado.get("tipo"))), None)
         if not para_app:
-            raise ValueError("O arquivo não está mais à mão. Mande de novo, dizendo de que app é.")
+            raise ValueError("O arquivo não está mais à mão. Mande de novo, dizendo de que módulo é.")
     rd = round_steps.RONDAS_ATIVAS.get(chave)
     if rd:  # No meio de uma ronda, a IA sabe de que etapa é a resposta (a pessoa só vê o rótulo)
         hist = [*hist, {"papel": "eu", "texto": rondas.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
@@ -485,7 +485,7 @@ def _conversar(corpo, pessoa, chave):
     elif para_app:
         # A pessoa tocou em «É para o <app>» embaixo da resposta de quem leu o arquivo: o mesmo arquivo, que ficou à mão, vai para a IA com as
         # ferramentas, dizendo de que app é (o pedido dela está na mensagem de antes)
-        hist = [*hist, {"papel": "eu", "texto": f"(O arquivo que a pessoa mandou há pouco não era para o app que respondeu: é para o {para_app['nome']}. " f"Use só as ferramentas do {para_app['nome']} que recebem o arquivo, com o pedido que ela fez na mensagem do arquivo.)"}]
+        hist = [*hist, {"papel": "eu", "texto": f"(O arquivo que a pessoa mandou há pouco não era para o módulo que respondeu: é para o {para_app['nome']}. " f"Use só as ferramentas do {para_app['nome']} que recebem o arquivo, com o pedido que ela fez na mensagem do arquivo.)"}]
         r = answer.responder_ia("tela:" + chave, texto, hist, pessoa, "correria", "CorrerIA", foco=foco)
     else:
         r = answer.responder_ia("tela:" + chave, texto, hist, pessoa, "correria", "CorrerIA", foco=foco, mudanca=mudanca)

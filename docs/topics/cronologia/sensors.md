@@ -51,7 +51,7 @@ actions:
       message: "Ainda faltam {{ states('sensor.cronologia_rotinas_pendentes') }} rotinas hoje."
 ```
 
-### Marcar de fora do app
+### Marcar de fora do CronologIA
 
 Estes dois eventos do Home Assistant funcionam com os sensores ligados ou não.
 

@@ -14,6 +14,7 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 | Cor do app (ícone, texto) | `--accent-text` | `--tag-text` | `--accent` | `--rv-accent-ink` |
 | Marcado (fundo + texto) | `--accent` + `--on-accent` | `--tag` + `--tag-ink` | `--accent` + `--on-accent` | `--rv-accent` + `--rv-on-accent` |
 | Borda forte (controles) | `--line-2` | `--line-2` | `color-mix(in srgb,var(--surface) 81%,var(--ink))` | `--rv-line-strong` |
+| Borda de um campo | `--field-line` | `--field-line` | `--field-line` | `--rv-field-line` |
 | Linha fina, borda do cartão | `--line` | `--line` | `--line` | `--rv-line` |
 | Fundo do campo | `--bg` | `--surface` | `--bg` | `--rv-bg` |
 | Altura | `--altura` (50px) | `--altura` (50px) | `--altura` (50px) | `50px` |
@@ -49,7 +50,7 @@ O fundo do campo varia de um grupo para o outro: num app, use sempre o token del
 | Botão de escolha | ResolvIA `.seg button` / `.seg button.on` | `.seg{display:flex;gap:8px;min-height:50px;align-items:stretch}`; botão flex:1, gap 6, padding 0 6px, borda 1.5px `--rv-line-strong`, cantos 12, 500 14px `--rv-text-2`, ícone 17; marcado `--rv-accent`/`--rv-on-accent` 600 |
 | Escolha com cor própria | InventarIA `.pick-grid .pk.pk-cor` | pontinho `.dot` 10 px na `--c`; marcado `color-mix(in srgb, var(--c) 18%, var(--surface))`, borda `var(--c)` |
 | Botão de ação | CorrerIA `.btn` + `.btn.out` | inline-flex, gap 9, padding 12px 18px, `--r-ctl`, 500 15px/1.2, borda 1.5px `--line-2`, 50 px |
-| Campo | CorrerIA `.inp` | 100%, borda 1.5px `--line-2`, fundo `--bg`, `--r-ctl`, padding 12px 14px, 400 16px/1.4, 50 px |
+| Campo | CorrerIA `.inp` | 100%, borda 1.5px `--field-line`, fundo `--bg`, `--r-ctl`, padding 12px 14px, 400 16px/1.4, 50 px |
 | Campo de número | InventarIA `#nfce-ger-parc-n` | `type="text" inputmode="numeric"`, a classe `.input`, o que não é número sai no `input` |
 | Linha que dobra | `.agrupar-l` (qualquer app) | flex, gap 8, min-height 40, padding 0 2px, 500 15px/1.2, cor do texto |
 | Opção das Configurações | ResolvIA `.opts .ot b` / `.opts .ot span` | 600 15px / 400 13.5px/1.4 `--rv-muted`, margin-top 2; com ícone, a frase recua 26 px |

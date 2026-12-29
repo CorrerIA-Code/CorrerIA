@@ -267,7 +267,7 @@ class Dados19(Base):
         open(S.SHARE, "w").close()  # um arquivo no lugar da pasta: não dá para gravar
         self.assertFalse(S.share_ok())
         self.assertEqual(S.listar_backups(), [])
-        with self.assertRaisesRegex(S.ErroBusca, "^O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre"):
+        with self.assertRaisesRegex(S.ErroBusca, "^O EconomIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre"):
             S.criar_backup()
 
     def test_zerar_deixa_so_os_ajustes(self):

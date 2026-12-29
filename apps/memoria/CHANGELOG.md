@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.149.0
+
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Cor do módulo**, **Quem abre este módulo** e, no **Sobre**, **Os módulos**.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+
 ## 1.148.1
 
 - **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.

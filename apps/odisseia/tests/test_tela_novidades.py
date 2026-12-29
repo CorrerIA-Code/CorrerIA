@@ -702,7 +702,7 @@ class Novidades(unittest.TestCase):
     def test_no_site_os_avisos_ligam_em_a_sua_conta(self):
         """No site do CorrerIA, quem não recebe os avisos liga em A sua conta: nada manda ao Home Assistant."""
         S.mudar_ajustes({"novidades": True, "nov_cada": 7, "nov_aviso": True, "nov_para": ["person.beto"]})
-        meu = "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue."
+        meu = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
         beto = '{"id": "person.beto", "nome": "Beto", "celular": false, "eu": %s}'
         cada_um = "Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta."
         for pessoas, frases in ((beto % "true", [cada_um, meu]), (beto % "false", [cada_um, meu]), ("", ["Nenhuma pessoa cadastrada no site.", meu])):

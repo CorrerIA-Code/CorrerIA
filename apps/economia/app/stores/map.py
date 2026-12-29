@@ -125,7 +125,7 @@ def google_post(url, corpo, chave, campos, timeout=25):
             msg = (json.loads(web._le(e, 100_000).decode("utf-8") or "{}").get("error") or {}).get("message")
         except (ValueError, OSError):
             msg = None
-        raise settings.ErroBusca(settings.com_motivo(GOOGLE_MUDO if e.code >= 500 else "O Google recusou o pedido. Veja o motivo no Registro do app.", f"{e.code}: {msg or ''}")) from e
+        raise settings.ErroBusca(settings.com_motivo(GOOGLE_MUDO if e.code >= 500 else "O Google recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg or ''}")) from e
 
 
 def google_varredura(lat, lon, raio_m, cats, chave, paginas=3):

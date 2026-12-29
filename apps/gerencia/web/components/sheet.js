@@ -6,11 +6,11 @@ import { S, salvarUI } from "../core/state.js";
 import { CH, CHG, montarChat, pararDitado } from "../screens/chat.js";
 import { CAM } from "../shared/camera.js";
 import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
-import { buildElement, desenhar, html, keyed } from "../shared/lit.js";
+import { buildElement, desenhar, html, keyed, renderToText } from "../shared/lit.js";
 import { focarRecusado } from "../shared/refused-field.js";
 import { JANELA } from "../shared/window-mode.js";
 import { fecharCamera } from "./camera.js";
-import { DC, ic, icTexto } from "./date-field.js";
+import { DC, ic } from "./date-field.js";
 import { aplicarCampos, clearFields } from "./fields.js";
 import { maisTela } from "./search.js";
 import { closeIdleSuggestions } from "./suggestions.js";
@@ -86,7 +86,7 @@ const ICONE_CAIXA = { 'lf-vinc': 'receipt', categoria: 'tag', contasel: 'bank', 
   'frem-fixo': 'repeat', 'op-hora': 'clock', nivel: 'gift', cartao_nivel: 'card', 'ia-ent': 'chat', 'ia-fotos': 'camera', 'ia-pesquisa': 'search' };
 if (window.__selectSheet) window.__selectSheet.icon = sel => {
   const k = ICONE_CAIXA[sel.id] || ICONE_CAIXA[sel.dataset.iai] || ICONE_CAIXA[sel.dataset.iav] || ICONE_CAIXA[sel.dataset.fbcs];
-  return k ? icTexto(k) : null;  // o selectsheet.js recebe o desenho em texto
+  return k ? renderToText(ic(k)) : null;
 };
 // O título de cada campo de uma janela (e de Mais) com o ícone pequeno antes, pelas palavras dele, quando o campo ainda não traz o seu (o padrão da
 // família: todo título de linha com ícone)

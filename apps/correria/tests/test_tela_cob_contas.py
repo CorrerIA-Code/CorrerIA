@@ -99,7 +99,7 @@ class EmCadaEstado(Desenhos):
     def test_os_avisos(self):
         antes = OPCOES + "e.central = {}; S.avisoPessoas = { pessoas: [{ id: 'p.ana', nome: 'Ana', eu: true, celular: true }] }; S.chegPedido = S.despPedido = S.saiuPedido = true; S.cheg = null; S.desp = null; S.despOutro = false; "
         self.tabela("#avisos", [
-            ("", ["App parado", "avisa no sino do Home Assistant.", "Chegou em casa", "Despertador de amanhã"], ["Modelo novo de IA"]),
+            ("", ["Módulo parado", "avisa no sino do Home Assistant.", "Chegou em casa", "Despertador de amanhã"], ["Modelo novo de IA"]),
             (self.sem_a_casa(), ["avisa quem administra o site.", "Chegou em casa"], ["Correção urgente", "Saiu e esqueceu ligado"]),
             (self.sem_a_casa() + "e.avisos.saiu.on = e.avisos.urgente = true;", ["Chegou em casa"], ["O que conta"]),
             ("e.central = { claude: { chave: 'x' } }; e.avisos.modelo = true;", ["Quando sai um modelo do Claude, avisa"]),
@@ -107,10 +107,10 @@ class EmCadaEstado(Desenhos):
             ("e.avisos.chegada.on = true;", ["Abrindo…"]),
             ("e.avisos.chegada.on = true; S.cheg = { on: true, lista: [], pessoas: [], lugares: [] };", ["Nenhuma chegada.", "Nova chegada"], ["Testar no meu celular"]),
             ("e.avisos.chegada.on = true; S.cheg = { on: true, lista: [{ id: 'c1', nome: 'Beto', onde: 'Escola', quando: 'seg a sex, até 12:40', recebe: ['Ana'], agora: { tem: false, texto: 'Sem localização' } }], pessoas: [], lugares: [] };",
-             ["Avisa Ana", "Sem localização", "Beto: o app não vê a localização.", "Testar no meu celular"]),
-            ("e.avisos.desp = { on: true, hora: '21:00', folga: 45, para: ['p.ana'] }; S.desp = { sem: ['p.ana'] };", ["Quanto antes do compromisso", "Salvar", "Ana: o app não vê o despertador."]),
-            ("e.avisos.desp = { on: true, hora: '21:00', folga: 60, para: [] }; S.avisoPessoas = null;", ["1 hora e meia"], ["o app não vê"]),
-            ("e.apps = [];", ["Chegou em casa"], ["App parado", "Despertador"]),
+             ["Avisa Ana", "Sem localização", "Beto: o CorrerIA não vê a localização.", "Testar no meu celular"]),
+            ("e.avisos.desp = { on: true, hora: '21:00', folga: 45, para: ['p.ana'] }; S.desp = { sem: ['p.ana'] };", ["Quanto antes do compromisso", "Salvar", "Ana: o CorrerIA não vê o despertador."]),
+            ("e.avisos.desp = { on: true, hora: '21:00', folga: 60, para: [] }; S.avisoPessoas = null;", ["1 hora e meia"], ["o CorrerIA não vê"]),
+            ("e.apps = [];", ["Chegou em casa"], ["Módulo parado", "Despertador"]),
         ], antes)
         self.desenho("S.cheg = S.desp = S.avisoPessoas = null;")
 

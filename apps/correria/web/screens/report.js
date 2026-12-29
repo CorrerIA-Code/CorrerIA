@@ -142,7 +142,7 @@ function telaRelatorioCorpo() {
     });
     const falta = casaErro(), grades = blocos.map(b => b.grade), cartoes = blocos.map((b, i) => (b.grade ? html`<div class="ag-grade" id=${i === grades.indexOf(true) ? 'rel-graficos' : nothing}>${b.html}</div>` : b.html));
     if (falta) cartoes.splice(grades.includes(true) ? grades.lastIndexOf(true) + 1 : cartoes.length, 0, falta);
-    corpo = html`<header class="card rel-cab">${ICONE_APP}<div class="rel-cab-t"><p class="rel-app"><span class="sb-wm">Correr<span>IA</span></span> · os apps na Conversa, no WhatsApp e em outras IAs</p>
+    corpo = html`<header class="card rel-cab">${ICONE_APP}<div class="rel-cab-t"><p class="rel-app"><span class="sb-wm">Correr<span>IA</span></span> · os módulos na Conversa, no WhatsApp e em outras IAs</p>
         <h2 class="rel-tit">Relatório</h2>
         <p class="rel-meta">${d.ronda ? `${emTexto(d.ronda_nome)} · ` : ''}${contagem} · ${d.periodo.texto} · ${quando}</p></div></header>
         ${pedacos(cartoes) || html`<section class="card" id="rel-nada"><p class="vazio">${SEM_CARTOES}</p></section>`}

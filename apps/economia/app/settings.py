@@ -123,9 +123,9 @@ class ErroMidia(ErroBusca):
 
 
 # as pastas, o Importar e o porquê, com o que fazer
-MIDIA_FORA = ("O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
+MIDIA_FORA = ("O EconomIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
               "espaço livre e reinicie o EconomIA em Configurações › Aplicativos do Home Assistant.")
-SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+SEM_SHARE = ("O EconomIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o EconomIA em Configurações › Aplicativos do Home Assistant.")
 SEM_RESTAURAR = "Não consegui restaurar. Veja se há espaço livre no Home Assistant e tente de novo."
 SEM_TESTAR = "Não consegui testar agora. Tente de novo."
@@ -135,7 +135,7 @@ NAO_E_EXPORTAR = "Este arquivo não é do EconomIA. Escolha o .json ou a planilh
 DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
 MAX_ABERTO = 50 * 1048576  # Uma planilha pequena pode crescer mil vezes ao abrir e encher a memória
 MAX_BACKUP = 300 * 1048576  # O mesmo no backup da pasta share, com folga para o histórico de preços
-SEM_ACESSO_HA = "O app não tem acesso ao Home Assistant. Reinstale o EconomIA em Configurações › Aplicativos do Home Assistant."
+SEM_ACESSO_HA = "O EconomIA não tem acesso ao Home Assistant. Reinstale o EconomIA em Configurações › Aplicativos do Home Assistant."
 
 
 class ErroFormato(ErroBusca):
@@ -143,7 +143,7 @@ class ErroFormato(ErroBusca):
     def __init__(self, trecho=""):
         self.trecho = " ".join(str(trecho or "").split())[:220]
         if "{" in self.trecho:
-            msg = "A IA mandou a resposta num formato que o EconomIA não conseguiu ler. Toque em Buscar de novo; se repetir, veja o Registro do app."
+            msg = "A IA mandou a resposta num formato que o EconomIA não conseguiu ler. Toque em Buscar de novo; se repetir, veja o Registro do EconomIA."
         else:
             msg = "A IA respondeu fora do formato esperado." + (f" Ela disse: \"{self.trecho}\"" if self.trecho else "")
         super().__init__(msg)

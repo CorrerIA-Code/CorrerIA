@@ -2,7 +2,6 @@
 import { salvarBusca } from "../api/lists.js";
 import { ir } from "../core/navigation.js";
 import { render } from "../core/render.js";
-import { dobraLado } from "../core/shared-html.js";
 import { NOMES, S } from "../core/state.js";
 import { estiloCor } from "../core/theme.js";
 import { ligados, semAcento, temTudo } from "../helpers/format.js";
@@ -10,7 +9,7 @@ import { ICONE_APP } from "../screens/home.js";
 import { numeroAgora } from "../screens/more.js";
 import { catDaBusca, soAgora, unicas } from "../screens/search.js";
 import { attrs, desenhar, html, nothing, repeat, valorVivo } from "../shared/lit.js";
-import { CURTO, dicaLado, vestirLado } from "../shared/side-menu.js";
+import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
 import { guarda, navItens } from "./fields.js";
 import { addRotulo } from "./header.js";
 import { $, comLado, ic } from "./icons.js";

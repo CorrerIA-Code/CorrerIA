@@ -7,9 +7,9 @@ import os from "node:os";
 import path from "node:path";
 import { readRaw } from "./voice.js";
 
-export const SO = "Só quem administra escolhe quem abre o app.";
+export const SO = "Só quem administra escolhe quem abre o módulo.";
 export const NAO_SEI = "Não consegui conferir quem administra. Espere um pouco e tente de novo.";
-export const NAO_PODE = "Este app não está liberado para você.";
+export const NAO_PODE = "Este módulo não está liberado para você.";
 export const INGRESS = "172.30.32.2";
 export const DE_NOVO = 20; // a lista de logins é lida de novo depois disto (s), para quem foi recusado e para a tela da escolha
 export const NOVATO = 1; // e depois disto (s), para um login que a lista não tem: quem acabou de ser cadastrado entra logo
@@ -50,7 +50,7 @@ const html = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`
 
 /** A tela de quem não pode: só o nome do app e a frase, nenhum dado. */
 export function pagina(nome, frase = NAO_PODE) {
-  const ajuda = frase === NAO_PODE ? "Peça a quem administra para liberar, nas Opções do app." : "";
+  const ajuda = frase === NAO_PODE ? "Peça a quem administra para liberar, nas Opções do módulo." : "";
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>${html(nome)}</title><style>
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 400 16px/1.45 system-ui, sans-serif; background: #fff; color: #1c1c1e; }

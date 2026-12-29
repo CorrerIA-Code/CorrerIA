@@ -457,8 +457,8 @@ class TestOsBotoes(Base):
         # ligado, mas sem responder agora
         with mock.patch.object(S.FERR, "achar", return_value=None):
             self.assertEqual(self.fazer("calendario", False), (400, {"erro": "O CronologIA não respondeu. Tente de novo daqui a pouco."}))
-        with mock.patch.object(S.FERR, "usar", return_value=("O CronologIA não respondeu a tempo. Confira no app se foi feito antes de pedir de novo.", True)):
-            self.assertIn("Confira no app", self.fazer("calendario", False)[1]["erro"])
+        with mock.patch.object(S.FERR, "usar", return_value=("O CronologIA não respondeu a tempo. Confira no módulo se foi feito antes de pedir de novo.", True)):
+            self.assertIn("Confira no módulo", self.fazer("calendario", False)[1]["erro"])
         for corpo in ({"onde": "lixo", "por": True}, {"onde": "contas", "por": "sim"}, {"onde": "contas"}):
             self.assertEqual(self.j("/api/emails/fazer", dict(corpo, id="m1")), (400, {"erro": "Escolha as contas ou o calendário."}))
 

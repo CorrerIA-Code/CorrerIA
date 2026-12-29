@@ -53,8 +53,8 @@ test("chatInstructions: today, the screen, the blocks with their sheets and the 
   // The context of the family (the same sentence in every app): the other apps and that it only sees this one
   const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "oi" }] }));
   assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("Hoje é"), "right after what the app is");
-  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-  assert.match(FAMILIA, /Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar\.$/);
+  for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
+  assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   // De quem é: whose the block is
   const owned = ctx();
   owned.blocos[0].dono = "Ana";
@@ -116,7 +116,7 @@ test("1.37.0: who uses the app, the archived blocks (said so) and whose each blo
     { id: "velho000001", nome: "Viagem 2024", arquivado: true, total: 1, folhas: [{ n: 1, titulo: "Malas", texto: "Malas" }] },
   ] } });
   const p = chatInstructions(c, new Date(2026, 10, 8, 9, 30));
-  assert.match(p, /Quem está usando o app agora: Beto\. "Você" é essa pessoa/);
+  assert.match(p, /Quem está usando o MemorIA agora: Beto\. "Você" é essa pessoa/);
   assert.match(p, /• Bloco "Pilates" \(de Ana\)/);
   assert.match(p, /• Bloco "Viagem 2024" \(arquivado\)/);
   assert.equal(c.context.blocos[1].arquivado, true);

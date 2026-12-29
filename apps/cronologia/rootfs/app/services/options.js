@@ -40,7 +40,7 @@ export function applyApp(p) {
     home.changed();
     if (ha.ready) home.medidas.tick(Date.now(), true).catch((err) => log.warn(`Medidas do celular: ${err.message}`));
   }
-  if (p && ["tempo_on", "chuva_vespera", "inmet"].some((k) => k in p)) home.tempo.mudou().catch((err) => log.warn(`Tempo: ${err.message}`));
+  if (p && ["tempo_on", "chuva_vespera", "inmet", "defesa"].some((k) => k in p)) home.tempo.mudou().catch((err) => log.warn(`Tempo: ${err.message}`));
   // Opções › Feriados: ligado, busca na hora (a tela e as rotinas que pulam os feriados mudam junto)
   if (p && "feriados" in p) {
     home.changed();

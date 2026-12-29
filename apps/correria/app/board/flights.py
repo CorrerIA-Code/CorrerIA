@@ -80,7 +80,7 @@ def _cotas(itens):
     linhas.sort(key=lambda x: (-x[0], dobrar(x[1]["nome"])))
     n_apis, n_apps = len(linhas), len(apps_com)
     n = perto or n_apis
-    resumo = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if perto else f" em {n_apps} {'app' if n_apps == 1 else 'apps'}" if n_apps else "")
+    resumo = f"{n} {'integração' if n == 1 else 'integrações'}" + (" perto do limite" if perto else f" em {n_apps} {'módulo' if n_apps == 1 else 'módulos'}" if n_apps else "")
     hero = {"nome": resumo, "valor": "", "destaque": True, **({"tom": "atrasado"} if perto else {})}
     return [hero] + [x[1] for x in linhas[:14]]
 

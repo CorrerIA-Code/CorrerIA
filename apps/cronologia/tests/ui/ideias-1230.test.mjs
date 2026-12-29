@@ -158,7 +158,7 @@ describe("CR-R47: Outro dia na conta do GerencIA", () => {
 });
 
 describe("CR-R46 e CR-R42: o backup na instalação nova e o que se cria sozinho", () => {
-  const CARTAO = "Vamos começar Os calendários já têm rotinas do app. Um backup traz de volta as marcações, os pontos e os ajustes. Restaurar um backup Agora não";
+  const CARTAO = "Vamos começar Os calendários já têm rotinas do CronologIA. Um backup traz de volta as marcações, os pontos e os ajustes. Restaurar um backup Agora não";
   const agora = ({ de_antes = "tinha", administra = true } = {}) => {
     const feitos = [];
     const a = Object.assign(Object.create(Tela.prototype), { _prefs: { app: { de_antes } }, _administra: () => administra, _openBackups: () => feitos.push("backups"), _saveAppPrefs: (p) => feitos.push(p) });

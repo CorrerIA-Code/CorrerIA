@@ -832,7 +832,7 @@ class TestImagensBackupsVersoes(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "^Para falar em vez de digitar"):
                 S.voz_texto(b"\0\1" * 8000)
         with mock.patch.object(S.os, "makedirs", side_effect=OSError(28, "No space left on device")):
-            with self.assertRaisesRegex(ValueError, "^O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há "
+            with self.assertRaisesRegex(ValueError, "^O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há "
                                                     "espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.$"):
                 S.fazer_backup()
 

@@ -20,7 +20,7 @@ import { DIAS_MAX, MAX_TAREFAS as MAX_PREPAROS, diasAntes, modelosDe } from "../
 import { FIGURAS, chaveDe as chaveDaContagem, faltaTexto, figura as figuraDe } from "../services/contagem.js";
 import { casaTexto, faltamTexto, levaTexto, montaMala, RESERVA, RESERVA_MAX } from "../services/mala.js";
 import { achaDoc, comNome, daViagem, diaCerto, emOrdem, limpaDocs, MAX_DOCS, nomeDoc, novoId, situacao as situacaoDoc, tipoDito, TIPOS as TIPOS_DOC, tiposDe } from "../services/documentos-regras.js";
-import { REGIOES } from "../integrations/inmet.js";
+import { weatherOptions } from "./weather-options.js";
 import { DUR_MAX as LIVRE_MAX, horarios, MAX_DIAS as LIVRE_DIAS, PARTES } from "../services/horario-livre.js";
 import { mensagem as mensagemDoEvento } from "../services/mandar.js";
 import { tempoTexto } from "../helpers/tempo-evento.js";
@@ -163,7 +163,7 @@ export const FERRAMENTAS = [
         ultima_vez: { type: "string", description: "manutencao: quando foi feita pela última vez (AAAA-MM-DD); padrão: hoje." },
         a_cada_km: { type: "integer", minimum: CADA_KM_MIN, maximum: CADA_KM_MAX, description: "manutencao de um carro: vence também a cada tantos quilômetros, o que vier primeiro (com o carro)." },
         carro: { type: "string", description: "manutencao com a_cada_km: o nome do carro (cronologia_carros)." },
-        km_ultima_vez: { type: "integer", minimum: 0, description: "manutencao com a_cada_km: os quilômetros do painel na ultima_vez; sem ele, a conta do app." },
+        km_ultima_vez: { type: "integer", minimum: 0, description: "manutencao com a_cada_km: os quilômetros do painel na ultima_vez; sem ele, a conta do CronologIA." },
       },
       ["titulo"],
     ),
@@ -221,7 +221,7 @@ export const FERRAMENTAS = [
     titulo: "Apagados",
     grava: false,
     descricao:
-      "O que saiu pelo app nos últimos 30 dias (na tela ou por aqui): compromissos, rotinas, remédios, contas e manutenções, o mais novo primeiro, com o id para cronologia_trazer_de_volta. saiu: a série toda, só um dia dela ou deste em diante.",
+      "O que saiu pelo CronologIA nos últimos 30 dias (na tela ou por aqui): compromissos, rotinas, remédios, contas e manutenções, o mais novo primeiro, com o id para cronologia_trazer_de_volta. saiu: a série toda, só um dia dela ou deste em diante.",
     entrada: obj({}),
   },
   {
@@ -244,7 +244,7 @@ export const FERRAMENTAS = [
     grava: true,
     apaga: true,
     descricao:
-      "As cópias de rotinas que ficaram no calendário (o do Google) quando a rotina mudou de dia, com o nome e o dia: o app já não as mostra. Com tirar true, elas saem do calendário, sem volta: diga antes à pessoa quantas são. A rotina de verdade e o que já foi feito não mudam.",
+      "As cópias de rotinas que ficaram no calendário (o do Google) quando a rotina mudou de dia, com o nome e o dia: o CronologIA já não as mostra. Com tirar true, elas saem do calendário, sem volta: diga antes à pessoa quantas são. A rotina de verdade e o que já foi feito não mudam.",
     entrada: obj({ tirar: { type: "boolean", description: "true: tira todas do calendário. Padrão: false, só a lista." } }),
   },
   {
@@ -253,7 +253,7 @@ export const FERRAMENTAS = [
     grava: true,
     descricao:
       "Marca um remédio como tomado, uma rotina ou manutenção como feita ou uma conta como paga (o id de cronologia_resumo; contas do GerencIA também). Com feito false, desfaz. quem: quem fez (ganha os pontos do placar); todos: cada pessoa do placar ganha os pontos inteiros; sem quem, a pessoa que está usando. parte (só rotina): feita em parte, 25, 50 ou 75% (ganha essa parte dos pontos; o resto vai para o dia seguinte); o que falta ou menos: o resto, feita. data (só conta do GerencIA): o dia em que foi paga.",
-    entrada: obj({ id: ID, feito: { type: "boolean", description: "Padrão: true." }, km: { type: "integer", minimum: 0, description: "manutenção de um carro: os quilômetros do painel agora; sem ele, a conta do app." }, quem: { type: "string", description: "Quem fez (uma pessoa do placar) ou todos." }, parte: { type: "integer", enum: [25, 50, 75], description: "Feita em parte (só rotina): a porcentagem." }, data: { type: "string", description: "AAAA-MM-DD, de 60 dias atrás até hoje. Padrão: hoje." } }, ["id"]),
+    entrada: obj({ id: ID, feito: { type: "boolean", description: "Padrão: true." }, km: { type: "integer", minimum: 0, description: "manutenção de um carro: os quilômetros do painel agora; sem ele, a conta do CronologIA." }, quem: { type: "string", description: "Quem fez (uma pessoa do placar) ou todos." }, parte: { type: "integer", enum: [25, 50, 75], description: "Feita em parte (só rotina): a porcentagem." }, data: { type: "string", description: "AAAA-MM-DD, de 60 dias atrás até hoje. Padrão: hoje." } }, ["id"]),
   },
   {
     // Lembrar alguém, o da ficha
@@ -381,7 +381,7 @@ export const FERRAMENTAS = [
     nome: "calendarios",
     titulo: "Calendários",
     grava: false,
-    descricao: "Os calendários do Home Assistant como o app os vê: o nome, a cor, se está oculto, se aceita eventos novos e de quem é (o calendário de cada pessoa).",
+    descricao: "Os calendários do Home Assistant como o CronologIA os vê: o nome, a cor, se está oculto, se aceita eventos novos e de quem é (o calendário de cada pessoa).",
     entrada: obj({}),
   },
   {
@@ -389,12 +389,12 @@ export const FERRAMENTAS = [
     titulo: "Mudar calendário",
     grava: true,
     descricao:
-      "Muda como um calendário aparece no app (Mais › Calendários): oculto (some do Agora e do Calendário) ou à vista, o nome e a cor. Com de_quem, passa a ser o calendário dessa pessoa (onde entram os compromissos dela); de_quem «ninguém» tira de quem o tinha.",
+      "Muda como um calendário aparece no CronologIA (Mais › Calendários): oculto (some do Agora e do Calendário) ou à vista, o nome e a cor. Com de_quem, passa a ser o calendário dessa pessoa (onde entram os compromissos dela); de_quem «ninguém» tira de quem o tinha.",
     entrada: obj(
       {
         calendario: { type: "string", description: "O id (calendar.…) ou o nome." },
         oculto: { type: "boolean" },
-        nome: { type: "string", description: "O nome novo no app (vazio: o do Home Assistant)." },
+        nome: { type: "string", description: "O nome novo no CronologIA (vazio: o do Home Assistant)." },
         cor: { type: "string", enum: COLORS },
         de_quem: { type: "string", description: "O nome da pessoa, ou «ninguém»." },
       },
@@ -404,7 +404,7 @@ export const FERRAMENTAS = [
   // O que só a tela fazia
   {
     nome: "opcoes",
-    titulo: "Opções do app",
+    titulo: "Opções do CronologIA",
     grava: false,
     descricao:
       "As opções de agora do CronologIA: as de Configurações › Opções, o placar (Recompensas), os avisos dos remédios, as pessoas e os pets, o Levar para o ResolvIA e as integrações. Mude com cronologia_mudar_opcoes, cronologia_recompensas, cronologia_avisos, cronologia_pessoas e cronologia_levar_para_resolvia.",
@@ -420,7 +420,7 @@ export const FERRAMENTAS = [
       semana_comeca: { type: "string", enum: ["domingo", "segunda"] },
       local_e_notas: { type: "boolean" },
       achar_horario_livre: { type: "boolean", description: "O Achar um horário livre, ao adicionar um evento." },
-      mandar_para_fora: { type: "boolean", description: "O Mandar do evento: a mensagem do WhatsApp para quem não usa o app." },
+      mandar_para_fora: { type: "boolean", description: "O Mandar do evento: a mensagem do WhatsApp para quem não usa o CronologIA." },
       contar_os_dias: { type: "boolean", description: "O Contar os dias do evento: «Faltam 12 dias» no Agora e na Tela cheia." },
       remedios_da_viagem: { type: "boolean", description: "Os Remédios da viagem: quantos levar de cada um, num compromisso de dois dias ou mais e nos Dias fora." },
       como_se_faz: { type: "boolean", description: "O Como se faz da rotina, da manutenção e do remédio: a folha do MemorIA com o passo a passo, a um toque." },
@@ -485,7 +485,7 @@ export const FERRAMENTAS = [
     titulo: "Avisos dos remédios",
     grava: true,
     descricao: "Configurações › Opções › Avisos de remédio e Avisos da agenda no celular (só o que for mandado): avisar os remédios no celular, depois de quantos minutos de atraso avisar quem cuida (de 0 a 720; 0 não avisa) e quem cuida (a lista inteira das pessoas).",
-    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, quem_cuida: { type: "array", items: { type: "string" }, maxItems: 10 }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Às 18h, a chuva prevista para os compromissos de amanhã." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." } }),
+    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, quem_cuida: { type: "array", items: { type: "string" }, maxItems: 10 }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Às 18h, a chuva prevista para os compromissos de amanhã." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
   },
   {
     nome: "pessoas",
@@ -524,7 +524,7 @@ export const FERRAMENTAS = [
     titulo: "Mandar compromisso",
     grava: false,
     descricao:
-      "A mensagem pronta de um compromisso para quem não usa o app: o dia, a hora, o endereço, o mapa e um link que põe na agenda de quem recebe, mais o link que abre o WhatsApp com ela. Não envia nada: a pessoa escolhe a conversa e manda.",
+      "A mensagem pronta de um compromisso para quem não usa o CronologIA: o dia, a hora, o endereço, o mapa e um link que põe na agenda de quem recebe, mais o link que abre o WhatsApp com ela. Não envia nada: a pessoa escolhe a conversa e manda.",
     entrada: obj({ id: ID, com_observacoes: { type: "boolean", description: "Leva também as observações do compromisso. Pergunte antes. Padrão: não." } }, ["id"]),
   },
   // Os dias que faltam para um compromisso (services/contagem.js)
@@ -545,8 +545,8 @@ export const FERRAMENTAS = [
       "Quantos remédios levar numa viagem, de cada pessoa e pet: as doses entre a saída e a volta, as de reserva e quantos faltam em casa. A viagem é o id do compromisso, de e ate (o dia da saída e o da volta) ou, sem nada disso, os Dias fora de Mais › Família. de_vez_em_quando: os que não têm conta, só lembre de levar. Para pôr o que falta na lista de compras, cronologia_remedio_em_casa com na_lista true, ou economia_por_na_lista.",
     entrada: obj({
       id: ID, de: DATA, ate: DATA,
-      pessoas: { type: "array", items: { type: "string" }, description: "Quem vai, pessoas e pets. Sem elas, as marcadas no app; sem marca, a do calendário do compromisso ou todas." },
-      reserva: { type: "integer", description: `Dias de reserva, se a volta atrasar (0 a ${RESERVA_MAX}). Sem ela, a do app (de início, ${RESERVA}).` },
+      pessoas: { type: "array", items: { type: "string" }, description: "Quem vai, pessoas e pets. Sem elas, as marcadas no CronologIA; sem marca, a do calendário do compromisso ou todas." },
+      reserva: { type: "integer", description: `Dias de reserva, se a volta atrasar (0 a ${RESERVA_MAX}). Sem ela, a do CronologIA (de início, ${RESERVA}).` },
     }),
   },
   // Os preparativos de um compromisso (services/preparos.js)
@@ -676,7 +676,7 @@ export const FERRAMENTAS = [
     grava: true,
     apaga: true,
     descricao:
-      "Adiciona (acao adicionar: codigo IATA, data AAAA-MM-DD e nota opcional como Ida ou Volta) ou tira (acao remover: codigo ou id) um voo acompanhado nas Férias. Quando a chave da AirLabs está configurada, o app avisa no celular atraso, portão e cancelamento.",
+      "Adiciona (acao adicionar: codigo IATA, data AAAA-MM-DD e nota opcional como Ida ou Volta) ou tira (acao remover: codigo ou id) um voo acompanhado nas Férias. Quando a chave da AirLabs está configurada, o CronologIA avisa no celular atraso, portão e cancelamento.",
     entrada: obj(
       {
         acao: { type: "string", enum: ["adicionar", "remover"] },
@@ -727,7 +727,7 @@ export const FERRAMENTAS = [
     titulo: "Documentos que vencem",
     grava: false,
     descricao:
-      "Os documentos de cada pessoa e pet no CronologIA (habilitação, passaporte, identidade, visto, seguro), com a validade, e o que não vale até o fim de uma viagem com voo marcado (na_viagem). O app não guarda o número do documento, e a foto não sai por aqui.",
+      "Os documentos de cada pessoa e pet no CronologIA (habilitação, passaporte, identidade, visto, seguro), com a validade, e o que não vale até o fim de uma viagem com voo marcado (na_viagem). O CronologIA não guarda o número do documento, e a foto não sai por aqui.",
     entrada: obj({ pessoa: { type: "string", description: "O nome da pessoa ou do pet. Sem ele, todos." } }),
   },
   {
@@ -753,7 +753,7 @@ export const FERRAMENTAS = [
     titulo: "Carros",
     grava: false,
     descricao:
-      "Os carros da casa: os quilômetros do painel na última leitura (e o dia dela), quanto cada um anda por mês e as manutenções dele, com o dia da próxima e quantos quilômetros faltam. Diga de quando é a leitura: o número de hoje é uma conta do app.",
+      "Os carros da casa: os quilômetros do painel na última leitura (e o dia dela), quanto cada um anda por mês e as manutenções dele, com o dia da próxima e quantos quilômetros faltam. Diga de quando é a leitura: o número de hoje é uma conta do CronologIA.",
     entrada: obj({ carro: { type: "string", description: "O nome do carro. Sem ele, todos." } }),
   },
   {
@@ -840,7 +840,7 @@ export const FERRAMENTAS = [
 const AGORA_MAX = 40;
 export const MANUAL = new Manual("CronologIA"); // O DOCS.md, lido na primeira pergunta
 // O que o manual do app diz (shared/manual.js), sem IA
-FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o app", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
+FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o CronologIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
 const POR_NOME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
 
 /**
@@ -1067,7 +1067,7 @@ export class Ferramentas {
 
   async _como_usar(a) {
     const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-    if (!pergunta) throw erro("pergunta: o que a pessoa quer saber fazer no app.");
+    if (!pergunta) throw erro("pergunta: o que a pessoa quer saber fazer no CronologIA.");
     return MANUAL.resposta(pergunta, await this._opcoes());
   }
 
@@ -1113,7 +1113,7 @@ export class Ferramentas {
       },
       integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, usar_ia: !app.ai_off },
       recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([pessoa, v]) => ({ pessoa, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
-      avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, tempestade: app.inmet || "nao" },
+      avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
       pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && nomesDe(people[n]).length ? { nao_pode_comer: nomesDe(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
       levar_para_resolvia: { manutencoes: nomeLista(m.maint_list), rotinas: nomeLista(m.routine_list) },
       ferias: app.away ? { de: app.away.from, ate: app.away.to } : null,
@@ -1305,20 +1305,11 @@ export class Ferramentas {
       sobre.agenda_mudou = a.agenda;
       mudou.push(a.agenda ? "cada pessoa sabe quando outra muda a agenda dela" : "ninguém é avisado quando outra pessoa muda a agenda");
     }
-    if (a.chuva !== undefined) {
-      if (typeof a.chuva !== "boolean") throw erro("chuva: true ou false.");
-      sobre.chuva_vespera = a.chuva;
-      mudou.push(a.chuva ? "a chuva dos compromissos de amanhã avisa às 18h" : "a chuva não avisa na véspera");
-    }
-    if (a.tempestade !== undefined) {
-      const quer = foldText(a.tempestade);
-      const regiao = Object.values(REGIOES).flatMap((l) => l.slice(1)).find((r) => foldText(r) === quer) || "";
-      if (!regiao && quer && quer !== "nao") throw erro("tempestade: a região do INMET com o nome inteiro, como em Mais › Configurações › Integrações › Tempo, ou nao.");
-      sobre.inmet = regiao || null;
-      mudou.push(regiao ? `os avisos do INMET são os de ${regiao}` : "os avisos do INMET não chegam");
-    }
-    if (!mudou.length) throw erro("Nada a mudar: mande remedios, atraso_minutos, quem_cuida, agenda, chuva ou tempestade.");
-    if (mudou.length > Object.keys(sobre).length) this.setApp({ alerts: al });
+    const tempo = await weatherOptions(a, { app: this.store.data.app, cities: (regiao) => this.home.tempo.cidades(regiao), fail: erro });
+    Object.assign(sobre, tempo.change);
+    mudou.push(...tempo.said);
+    if (!mudou.length) throw erro("Nada a mudar: mande remedios, atraso_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil.");
+    if (["remedios", "atraso_minutos", "quem_cuida"].some((k) => a[k] !== undefined)) this.setApp({ alerts: al });
     if (Object.keys(sobre).length) this.setApp(sobre);
     return `Avisos: ${mudou.join("; ")}.`;
   }

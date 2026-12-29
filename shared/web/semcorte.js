@@ -42,6 +42,7 @@
   var ACAO = ".btn, .ghost, .ic-btn"; // os botões de ação: a grade deles é a de cada app
   var CSS = ".sc-linha { grid-template-columns: repeat(var(--sc-n), minmax(0, 1fr)) !important; }\n"
     + ".sc-duas { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; height: auto !important; }\n"
+    + ".sc-duas[hidden] { display: none !important; }\n" // a fileira que se fecha é a mesma que já estava em duas colunas
     + ".sc-duas > * { grid-column: auto !important; min-height: var(--sc-h, 0) !important; }\n"
     + ".sc-duas > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }\n"
     + ".sc-so { grid-column: 1 / -1 !important; }\n"

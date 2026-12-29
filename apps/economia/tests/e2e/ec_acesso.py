@@ -66,7 +66,7 @@ async def quem_nao_pode(p, app):
     b, pg, fr = await na_casa(p, app, {"id": "u-tablet", "is_admin": False}, "u-tablet", abre=False)
     await fr.wait_for_selector("h1")
     txt = await fr.inner_text("body")
-    check("Este app não está liberado para você." in txt and "Arroz" not in await fr.content(), f"o tablet vê só o aviso ({txt})")
+    check("Este módulo não está liberado para você." in txt and "Arroz" not in await fr.content(), f"o tablet vê só o aviso ({txt})")
     st = await fr.evaluate("() => fetch('api/estado', {cache: 'no-store'}).then((r) => r.json().then((j) => [r.status, j.codigo]))")
     check(st == [403, "sem_acesso"], f"e a API não entrega nada ({st})")
     await shot(pg, "acesso-nao-pode")

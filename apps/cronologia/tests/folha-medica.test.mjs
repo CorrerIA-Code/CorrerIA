@@ -93,7 +93,7 @@ describe("o PDF", () => {
     assert.deepEqual(problems(pdf), [], "marcada para o leitor de tela");
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     const t = textos(pdf);
-    for (const x of ["Remédios de Davi", "Em uso", "Lecitina · 50 mg", "10 de 59 doses (17%)", "Em jejum", "Parou no período", "Amoxicilina · 500 mg", "7 de 7 doses (100%)", "Doses tomadas: as marcadas no app no período."]) assert.ok(t.includes(x), x);
+    for (const x of ["Remédios de Davi", "Em uso", "Lecitina · 50 mg", "10 de 59 doses (17%)", "Em jejum", "Parou no período", "Amoxicilina · 500 mg", "7 de 7 doses (100%)", "Doses tomadas: as marcadas no CronologIA no período."]) assert.ok(t.includes(x), x);
     assert.ok(t.some((x) => x.includes("22/10/2026 a 20/11/2026")), "o período");
     assert.ok(t.some((x) => x.includes("desde 15/11/2026")));
     assert.ok(t.some((x) => x.includes("começa em 21/11/2026")), "o que ainda não começou");

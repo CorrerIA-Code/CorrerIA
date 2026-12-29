@@ -321,7 +321,7 @@ export const ConsertosMixin = (Base) =>
                 ${this._consertoZap(c)}
               </div>`)}
             </div>`
-          : html`<p class="sheet-note top">${this._consertos ? "Nenhum conserto guardado. Ao concluir um serviço externo, o app pergunta quem fez." : "Carregando…"}</p>`}
+          : html`<p class="sheet-note top">${this._consertos ? "Nenhum conserto guardado. Ao concluir um serviço externo, o ResolvIA pergunta quem fez." : "Carregando…"}</p>`}
       </div>
       <div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._abreConserto()}>${icon("plus")}Novo conserto</button></div>`;
     }

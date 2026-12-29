@@ -215,7 +215,7 @@ class Escolha(Cenario):
         self.assertEqual(S.sentido_estado(S.ler_config())["correria"], {"ok": False, "msg": "Ligue o Usar com o CorrerIA, aqui em Integrações."})
         self.config(correria=True)
         self.assertEqual(S.sentido_estado(S.ler_config())["correria"]["msg"],
-                         "No CorrerIA, ligue Dividir com os outros apps em Configurações › Integrações › Chaves para os apps.")
+                         "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos.")
         self.central(com=False)
         self.assertIsNone(S.sentido_modo(S.ler_config()), "o central.json sem os embeddings")
         self.central()

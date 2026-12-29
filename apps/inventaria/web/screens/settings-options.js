@@ -97,13 +97,13 @@ export function nfceIgnorarAdd() {
 // acesso.py).
 export let ACESSO = null;
 const acessoPanel = () => (administra() && !PREVIEW && !(ACESSO && !ACESSO.administra) ? html`<section class="panel" id="p-acesso">
-      <h2>${secIc("lock")}Quem abre este app</h2>
+      <h2>${secIc("lock")}Quem abre este módulo</h2>
       <div data-slot="acesso" ${renderInto(acessoMiolo())}></div>
     </section>` : "");
 function acessoMiolo() {
   const A = ACESSO;
   if (!A) return html`<p class="help">Procurando os logins da casa…</p>`;
-  return html`<div class="seg agrupar-seg" role="group" aria-label="Quem abre este app" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => html`<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
+  return html`<div class="seg agrupar-seg" role="group" aria-label="Quem abre este módulo" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => html`<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
       ${A.todos ? "" : html`<div class="sub-box acesso-quem"><div class="field"><span class="lbl" id="acesso-l">${oti("users")}Quem pode abrir</span>
         <div class="quem" role="group" aria-labelledby="acesso-l">${A.logins.map((u) => html`<button type="button" class="quem-p${u.pode ? " on" : ""}" data-act="acesso-quem" data-id="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? "lock" : "user", "sm")}<b>${u.nome}</b></button>`)}</div>
         <p class="help">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div>`}`;

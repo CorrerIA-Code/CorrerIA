@@ -1,5 +1,14 @@
 # Mudanças
 
+## 0.110.0
+
+- **Atalho no celular**, em **Mais › Configurações › Opções**: o caminho para um ícone na tela inicial que abre o OdisseIA direto, sem passar pelo menu do Home Assistant.
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Cor do módulo**, **Quem abre este módulo** e, no **Sobre**, **Os módulos**.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+- **Caixa de seleção**: a janela das opções mostra de novo o ícone. Antes, aparecia um texto estranho no lugar.
+- **Ofertas**: o link da loja abre certo também quando tem o sinal &.
+
 ## 0.109.1
 
 - **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.

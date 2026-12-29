@@ -270,7 +270,7 @@ describe("a tela: Como se faz", () => {
     assert.equal(text(tela({})._renderFolhaField({})), "", "desligado, sem o campo");
   });
 
-  it("quem não abre o MemorIA (Quem abre este app) não vê o botão nem as folhas de lá; a escolhida fica no campo", () => {
+  it("quem não abre o MemorIA (Quem abre este módulo) não vê o botão nem as folhas de lá; a escolhida fica no campo", () => {
     const p = tela({ folhas_on: true }, { tem: true, abre: null, fechado: true });
     assert.equal(text(p._renderFolhaField({})), "");
     assert.deepEqual(p.pedidos2, []);

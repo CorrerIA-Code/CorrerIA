@@ -30,7 +30,7 @@ def opcao_ia_migrar():
         with urllib.request.urlopen(req, timeout=10) as r:
             velha = str(((json.loads(web_mod._le(r).decode("utf-8")).get("data") or {}).get("options") or {}).get("ai_task_entity") or "").strip()
     except (OSError, ValueError, AttributeError) as e:
-        settings.log(f"opção antiga da IA: não consegui ler ({e}); fica para a próxima vez que o app abrir")
+        settings.log(f"opção antiga da IA: não consegui ler ({e}); fica para a próxima vez que o EconomIA abrir")
         return
     try:
         if velha:
@@ -48,10 +48,10 @@ def opcao_ia_migrar():
                     velha = ""
                 if velha:
                     journal._no_diario([{"tipo": "cfg", "chave": "ia", "valor": c["ia"]}], config.gravar_config(c)["rev"])
-                    settings.log(f"opção antiga da IA: {velha} passou para as Configurações do app")
+                    settings.log(f"opção antiga da IA: {velha} passou para as Configurações do EconomIA")
         data_files.gravar_json(settings.OPCAO_IA, {"em": dates.agora()})
     except (OSError, config.DadosNaoAbriram) as e:
-        settings.log(f"opção antiga da IA: não consegui guardar ({e}); fica para a próxima vez que o app abrir")
+        settings.log(f"opção antiga da IA: não consegui guardar ({e}); fica para a próxima vez que o EconomIA abrir")
 
 
 COMO_BUSCA_ANTHROPIC = ("Na Anthropic, marque \"Enable web search\" na engrenagem da tarefa de IA escolhida em Para buscar ofertas "
@@ -302,7 +302,7 @@ def _chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", entidade=None, a
             raise settings.ErroBusca("O Home Assistant não tem nenhuma IA. Adicione uma IA, como o Google Gemini ou o OpenAI, em "
                             "Configurações › Dispositivos e serviços. Depois, escolha a IA em Mais › Configurações › Integrações.") from e
         if e.code == 401:
-            raise settings.ErroBusca("O app não tem permissão para usar o Home Assistant. Reinstale o EconomIA em Configurações › Aplicativos do Home Assistant.") from e
+            raise settings.ErroBusca("O EconomIA não tem permissão para usar o Home Assistant. Reinstale o EconomIA em Configurações › Aplicativos do Home Assistant.") from e
         if e.code == 429 or settings.e_cota(corpo_erro):
             raise settings.ErroCota(f"{e.code}: {corpo_erro}") from e
         if anexos and "attachment" in corpo_erro.lower():

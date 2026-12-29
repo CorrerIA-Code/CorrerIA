@@ -1161,7 +1161,7 @@ class TestIntegracoes(TelaMais):
         ids = self.js("[...document.querySelectorAll('#app section.card, #tela section.card, section.card')].map(s => s.id)")
         self.assertEqual(ids.index("memoria-ia"), ids.index("ia") + 1, ids)
         self.assertEqual(self.texto("#memoria-ia h2"), "Memória da IA")
-        self.assertEqual(self.texto("#memoria-ia .painel-lead"), "O que você escreve aqui a IA lembra em toda conversa, em todos os apps.")
+        self.assertEqual(self.texto("#memoria-ia .painel-lead"), "O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.")
         self.assertEqual(self.js("[document.querySelectorAll('#memoria-ia .mais-head svg').length > 0, document.querySelectorAll('#memoria-ia .lbl svg').length, [...document.querySelectorAll('#memoria-ia .btn')].every(b => b.querySelector('svg'))]"), [True, 1, True])
         self.assertEqual(self.js("[...document.querySelectorAll('#memoria-ia .senha-l')].map(l => l.querySelector('b').textContent)"), ["Padaria é sempre da categoria Alimentação"])
         self.assertIn("GerencIA · Ana", self.texto("#memoria-ia .senha-l small"))
@@ -1654,7 +1654,7 @@ class TestIntegracoes(TelaMais):
     def test_contas_no_cronologia_mostra_quando_foi_usada(self):
         self.abrir_int()
         self.addCleanup(lambda: self.js("(T.S.integracaoUltimo = null, true)"))
-        self.assertIn("Nenhum app conectou.", self.texto("#outros-apps"))
+        self.assertIn("Nenhum módulo conectou.", self.texto("#outros-apps"))
         self.js("(T.S.integracaoUltimo = { app: 'CronologIA', em: '2026-11-02T09:15:00-03:00' }, T.render(), true)")
         self.assertIn("CronologIA usou hoje às 09:15.", self.texto("#outros-apps"))
 
@@ -1664,11 +1664,11 @@ class TestIntegracoes(TelaMais):
         self.assertFalse(self.dados()["ajustes"]["integracao"])
         t = self.texto("#outros-apps")
         # O integracao.json serve também o InventarIA: o cartão diz os dois
-        self.assertEqual(self.texto("#outros-apps h2"), "Integrações com outros apps")
+        self.assertEqual(self.texto("#outros-apps h2"), "Integrações com outros módulos")
         self.assertIn("O InventarIA mostra o valor de hoje dos bens", t)
         self.assertIn("O CronologIA, o InventarIA e o OdisseIA usam os dados daqui.", t)
         self.assertIn("O OdisseIA vê só os nomes das assinaturas", t)
-        self.assertNotIn("Nenhum app conectou.", t)
+        self.assertNotIn("Nenhum módulo conectou.", t)
 
     def test_bens_do_inventaria_ligado_mostra_o_total_e_a_perda_em_mais_invest(self):
         self.abrir_int(bens=BENS)
@@ -1746,7 +1746,7 @@ class TestAparenciaEDados(TelaMais):
 
     def test_cor_do_dia_ligada_por_padrao(self):
         self.abrir(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "aparencia"})
-        self.assertEqual(self.linha("#cor .linha-sw", "Cor do dia"), "Cor do dia Muda a cor do app todo dia.")
+        self.assertEqual(self.linha("#cor .linha-sw", "Cor do dia"), "Cor do dia Muda a cor do módulo todo dia.")
         self.assertEqual(self.chave_cor_dia(), "true")
         self.assertEqual(self.acento(), "#FFA23E", "02/11/2026: Laranja, no app todo")
         self.assertEqual(self.marcada(), ["Laranja"], "a cor do dia é a marcada")
@@ -2119,7 +2119,7 @@ class TestOpcoesDicas(TelaMais):
     def test_com_a_ia_e_as_dicas(self):
         self.abrir_opcoes()
         self.assertEqual(self.textos("#op-dicas .linha-sw b"), ["Conferir sozinho", "Avisar no celular"])
-        self.assertEqual(self.texto("#op-dicas .linha-sw span"), "O app confere cada assinatura nova assim que você a põe.")
+        self.assertEqual(self.texto("#op-dicas .linha-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
         self.assertEqual(self.textos("#op-dicas .op-freq button"), ["Toda semana", "A cada 15 dias", "Todo mês", "Outro"])
         self.assertEqual(self.textos("#op-dicas .op-freq button.on"), ["Todo mês"], "começa em todo mês (como antes)")
         self.assertEqual(self.conta("#op-dicas .quem-p"), 0, "o aviso começa desligado")
@@ -2134,7 +2134,7 @@ class TestOpcoesDicas(TelaMais):
         self.abrir_opcoes()
         self.clicar('#op-dicas [data-k="dicas_auto"]')
         self.assertIs(self.dados()["ajustes"]["dicas_auto"], False)
-        self.assertEqual(self.texto("#op-dicas .linha-sw span"), "O app confere cada assinatura nova assim que você a põe.")
+        self.assertEqual(self.texto("#op-dicas .linha-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
         self.assertEqual(self.conta("#op-dicas .op-freq"), 0)
 
     def test_de_quanto_em_quanto_tempo(self):
@@ -2213,7 +2213,7 @@ class TestOpcoesDicas(TelaMais):
         self.js("(window.parent = { correriaSite: { base: 'site', apps: [], pessoa: 'Ana', conta: '#' } }, true)")
         self.addCleanup(lambda: self.js("(window.parent = window, true)"))
         ana, beto = self.PESSOAS
-        meu = "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue."
+        meu = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
         for pessoas, notas in (([dict(ana, celular=False), beto], ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", meu]),
                                ([beto], ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", meu]),
                                ([], ["Nenhuma pessoa cadastrada no site.", meu]), ([ana], [])):
@@ -2279,7 +2279,7 @@ class TestMenuMais(TelaMais):
               ("Categorias", "O nome e a cor de cada categoria."),
               ("Índices e oportunidades", "O CDI e a Selic, onde investir e como economizar."), ("Benefícios", "Salas VIP, créditos e vantagens dos seus planos e cartões."),
               ("Gráficos", "Fluxo de caixa, gastos e patrimônio."), ("Relatório", "Patrimônio, benefícios e oportunidades, em PDF."),
-              ("Configurações", "Integrações, dados, aparência e opções."), ("Sobre", "CorrerIA Code, os apps e o GitHub.")]
+              ("Configurações", "Integrações, dados, aparência e opções."), ("Sobre", "CorrerIA Code, os módulos e o GitHub.")]
     # tela: (título, os quadros que ela tem)
     TELAS = {"bancos": ("Bancos", ["bancos"]), "caixa": ("Fixos", ["fixos"]), "categorias": ("Categorias", ["categorias", "categorias-rec"]),
              "invest": ("Índices e oportunidades", ["indices", "oportunidades", "avista", "dicas"]), "beneficios": ("Benefícios", ["beneficios", "ben-cartoes", "metas"]), "config": ("Configurações", ["outros-apps", "bens", "correria", "ia", "memoria-ia", "falar", "uso-ia", "email", "senhas-pdf", "compras", "openfinance", "energia", "salario-hora", "cotacoes", "sensores"]),
@@ -2388,7 +2388,7 @@ class TestMenuMais(TelaMais):
 
     def test_versoes_anteriores_explicam_quando_guardam(self):
         self.abrir(base(bancos=BANCOS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        self.assertEqual(self.texto("#versoes .painel-lead"), "O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.")
+        self.assertEqual(self.texto("#versoes .painel-lead"), "O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.")
 
     def test_mais_no_alto_volta_ao_menu(self):
         self.abrir(base(bancos=BANCOS))
@@ -2564,7 +2564,7 @@ class TestMaisSobre(TelaMais):
         self.ir("mais")
         ultima = self.pg.locator("#app .menu-row").last
         self.assertEqual((ultima.get_attribute("data-a"), ultima.get_attribute("data-v")), ("mais-tela", "sobre"))
-        self.assertEqual(" ".join(ultima.inner_text().split()), "Sobre CorrerIA Code, os apps e o GitHub.")
+        self.assertEqual(" ".join(ultima.inner_text().split()), "Sobre CorrerIA Code, os módulos e o GitHub.")
         self.assertEqual(self.js("document.querySelector('#app .menu-row[data-v=\"sobre\"] .mais-ic svg').innerHTML.replace(/<!--.*?-->/g, '')"),
                          self.js("(d => (d.innerHTML = T.ic('info'), d.firstChild.innerHTML))(document.createElement('div'))"), "o ícone de informação")
 
@@ -2590,7 +2590,7 @@ class TestMaisSobre(TelaMais):
 
     def test_os_sete_apps_cada_um_com_a_linha_e_o_github(self):
         self.abrir_sobre()
-        self.assertEqual(self.texto("#os-apps .mais-head h2"), "Os apps")
+        self.assertEqual(self.texto("#os-apps .mais-head h2"), "Os módulos")
         # Os cartões do Sobre fecham pelo título, e o aparelho lembra; o Fechar tudo fica no alto
         self.js("(T.fechadas().add('os-apps'), T.render(), true)")
         self.addCleanup(lambda: self.js("(T.fechadas().delete('os-apps'), true)"))
@@ -2601,7 +2601,7 @@ class TestMaisSobre(TelaMais):
         self.assertTrue(self.js("document.querySelector('#os-apps .sb-apps').offsetHeight > 0"))
         linhas = self.js("[...document.querySelectorAll('#os-apps .sb-app')].map(a => [a.querySelector('.sb-wm').textContent, a.getAttribute('href'), a.querySelector('.mb > span').textContent])")
         self.assertEqual([tuple(x) for x in linhas], [(n, self.page_of(r), t) for n, r, t in self.APPS])
-        self.assertEqual(self.js("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML)"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML.replace(/<!--.*?-->/g, ''))"),
                          [f"{n[:-2]}<span>IA</span>" for n, _, _ in self.APPS], "o IA de cada nome na cor de destaque, sem espaço no meio")
         self.assertEqual(self.conta("#os-apps .sb-app .mais-ic svg"), 8, "cada app com o seu ícone")
 
@@ -2612,7 +2612,7 @@ class TestMaisSobre(TelaMais):
         aqui = self.pg.locator("#os-apps .sb-app.aqui")
         self.assertEqual(aqui.count(), 1)
         self.assertEqual(aqui.get_attribute("href"), self.page_of("gerencia"))
-        self.assertEqual(self.textos("#os-apps .sb-aqui"), [f"Este app · v{v}"])
+        self.assertEqual(self.textos("#os-apps .sb-aqui"), [f"Este módulo · v{v}"])
 
     def test_os_oito_links_abrem_fora_e_meu_github(self):
         self.abrir_sobre()
@@ -2687,7 +2687,7 @@ class TestNovidadesDaVersao1199(TelaMais):
         self.assertEqual(self.texto("#novidades .mais-head h2"), "Novidades da versão")
         self.assertIn('d="m3 11 18-5v12L3 14v-3z"', self.js("document.querySelector('#novidades .mais-ic svg').innerHTML"), "o megafone")
         self.assertEqual(self.textos("#novidades .nov-v"), ["Versão 1.199.0"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#novidades .nov-l > li')].map(l => l.innerHTML)"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#novidades .nov-l > li')].map(l => l.innerHTML.replace(/<!--.*?-->/g, ''))"),
                          ["<b>Caixa</b>: os gastos contra os do mês passado.", "Um &lt;i&gt;assim&lt;/i&gt; e um ** sozinho."], "o nome em negrito, e o resto como texto")
         medida = self.js("""(() => { const c = (s, p) => getComputedStyle(document.querySelector('#novidades ' + s), p), v = c('.nov-v'), l = c('.nov-l > li'), u = c('.nov-l');
           const cor = n => { const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.append(e); const x = getComputedStyle(e).color; e.remove(); return x; };

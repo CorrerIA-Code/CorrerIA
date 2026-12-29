@@ -77,7 +77,7 @@ export function backupZip(data, calendars, version, range, anexos = [], fora = [
     name: "README.txt",
     data:
       `Backup do CronologIA ${version} criado em ${dateTime(Date.now())}.\n` +
-      "cronologia.json tem os dados do app: nome e cor das agendas, preferências, pessoas e avisos, o placar das\n" +
+      "cronologia.json tem os dados do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, o placar das\n" +
       "Recompensas, as marcações de Tomei, Paguei e Feito, e os remédios, rotinas, contas e manutenções.\n" +
       `A pasta calendarios tem os eventos de cada calendário (${range}) em .ics, que abrem no Google Agenda,\n` +
       "no Outlook e no iPhone; eventos.csv e pontos.csv abrem no Excel.\n" +

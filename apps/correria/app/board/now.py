@@ -175,8 +175,8 @@ def agora_dados(pessoa, forcar=False):
     cotas_lst = feeds.quadro_cotas(forcar=forcar)  # Cartão Cotas das integrações direto nos Gráficos (igual ao quadro)
     # Com algum app ligado, o cartão aparece mesmo sem nenhuma cota lida, dizendo por quê (os apps ainda não responderam, ou nenhum tem chave)
     cotas_pag = {"id": "cotas", "titulo": "Cotas das integrações",
-                 "linhas": flights._cotas(cotas_lst) if cotas_lst else [lines._nada("Lendo as cotas dos apps…" if feeds._cotas_cache["indo"] or feeds._cotas_cache["v"] is None
-                                                                                   else "Nenhum app mandou as cotas")],
+                 "linhas": flights._cotas(cotas_lst) if cotas_lst else [lines._nada("Lendo as cotas dos módulos…" if feeds._cotas_cache["indo"] or feeds._cotas_cache["v"] is None
+                                                                                   else "Nenhum módulo mandou as cotas")],
                  "estilo": "proprio", "vis": "barras", "ic": "sensor"} if cotas_lst or lista_apps or context.APPS.lista() else None
     v = {"paginas": pags, "apps": [dict(a, linhas=a["linhas"][:HOJE_LINHAS]) for a in lista_apps if a["linhas"]],
          "em_dia": [a["nome"] for a in lista_apps if not a["linhas"]],

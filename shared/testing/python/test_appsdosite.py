@@ -89,7 +89,7 @@ class NaTela(unittest.TestCase):
 
     def test_o_nome_do_app_no_alto(self):
         q = self.abrir(largura=600)
-        self.assertEqual(q.get_attribute(".eyebrow .brand", "aria-label"), "Apps")
+        self.assertEqual(q.get_attribute(".eyebrow .brand", "aria-label"), "Módulos")
         q.click(".eyebrow .brand span")
         self.assertEqual((self.pg.evaluate("foi"), q.evaluate("app")), (["a lista"], 0), "sem ir ao começo")
         q.click(".side-brand")

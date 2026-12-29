@@ -19,6 +19,7 @@
   --bg: var(--ha-bg-dark, #111111); --card: var(--ha-card-dark, #1c1c1c);
   --card-2: color-mix(in srgb, var(--card) 95%, var(--text)); --line: color-mix(in srgb, var(--card) 91%, var(--text));
   --line-2: color-mix(in srgb, var(--card) 81%, var(--text));
+  --field-line: color-mix(in srgb, var(--card) 64%, var(--text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
   --text: #eef2f6; --text-2: #b6bfcb; --muted: #8a94a2;
   --terc: #F5B14C; --danger: #FF7A6B; --on-danger: #1a0806; --good: #4CD3A5; --chuva: #4a9fe0;
   --accent-text: var(--accent-claro, var(--accent));
@@ -27,9 +28,10 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
+  --field-line: color-mix(in srgb, var(--card) 51%, var(--text));
   --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
   --text: #121820; --text-2: #3d4754; --muted: #5f6977;
-  --terc: #8a4c00; --danger: #c63d2f; --on-danger: #fff; --good: #0f8a5f; --chuva: #1d6aa8;
+  --terc: #8a4c00; --danger: #c63d2f; --on-danger: #fff; --good: #0a6a48; --chuva: #1d6aa8;
   --accent-text: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000));
   --bolha: #e3f3e6;
 }
@@ -129,11 +131,11 @@ button.side-brand.ir-inicio { width: 100%; }
 #janela .campo > .dobra-campo > .fl-val { margin-left: -2px; }
 @media (prefers-reduced-motion: reduce) { .dobra-campo > .seta { transition: none; } }
 .ajuda { color: var(--muted); font-size: 13px; margin-top: 7px; }
-.inp { width: 100%; min-width: 0; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px; }
+.inp { width: 100%; min-width: 0; border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px; }
 .inp:focus { border-color: var(--accent); }
 /* O campo que o Salvar recusa vazio (o nome da ronda, o do quadro) tem a borda na cor do app, misturada com a de sempre, com a mesma espessura;
    recusado (aria-invalid), a borda vermelha, a do Apagar, até a pessoa escrever */
-.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }
 .inp[aria-required="true"]:focus { border-color: var(--accent); }
 .inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }
 .inp[readonly] { color: var(--text-2); font-size: 14px; }

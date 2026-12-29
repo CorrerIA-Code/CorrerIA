@@ -42,7 +42,7 @@ BOTOES = """(el) => { const u = el.renderRoot.querySelector('#dados .opts'), p =
     cabe: [...u.querySelectorAll('li, .ot, .ot b, .ot span, .btn')].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === 'inline') && r.every((x) => x.right <= p.right && x.left >= p.left) }; }"""
 AVISO = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.dados-aviso');
   return d.firstElementChild === c && c.scrollWidth <= c.clientWidth + 1 && c.getBoundingClientRect().right <= innerWidth; }"""
-FRASE = "Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o ResolvIA."
+FRASE = "Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o ResolvIA continua com os arquivos de antes. Confira o espaço livre e reinicie o ResolvIA."
 
 def main():
     with sync_playwright() as p:

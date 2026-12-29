@@ -19,7 +19,7 @@ import { juntarE, naoConferiu, progConf } from "./saving-tips.js";
 export const oportOn = () => S.d.ajustes.oportunidades !== false;
 export const promosOn = () => iaOn() && oportOn();  // A frequência e o aviso são os das oportunidades (Mais › Configurações › Opções)
 // Os motivos escritos pelo que acontece (o site que recusa o app; o preço que só aparece no navegador); a busca da IA tenta antes de cair aqui
-const ST_PROMO = { sem_acesso: 'o site não deixa o app abrir a página', sem_precos: 'o preço em reais só aparece no navegador', erro_ia: 'a IA não respondeu',
+const ST_PROMO = { sem_acesso: 'o site não deixa o GerencIA abrir a página', sem_precos: 'o preço em reais só aparece no navegador', erro_ia: 'a IA não respondeu',
   nao_confere: 'os preços não bateram com a página', sem_ia: 'sem IA no Home Assistant', ia_desligada: 'IA desligada', pendente: 'falta conferir',
   busca_vazia: 'nem a busca da IA achou o preço por mês', sem_busca: 'a IA não busca na web' };
 let promosPedido = null, promosTimer = null;

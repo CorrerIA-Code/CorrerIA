@@ -1,5 +1,5 @@
 # CronologIA: Integrações › Tempo (the two switches, the state and the region), the rain and the temperature on the appointments (Agora, Calendário,
-# the sheet), the INMET strips on top of Agora and the alert on the phones.
+# the sheet), the INMET and Defesa Civil strips on top of Agora and the alerts on the phones.
 import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, HA, URL, SP, check, wait_for, summary
@@ -9,9 +9,10 @@ hoje = datetime.date.today()
 amanha = hoje + datetime.timedelta(days=1)
 P = "calendar.pessoal"
 st = Stack("crtempo", data={"app": {"people": {"Davi": {"cal": P}}, "default_calendar": P}}, fake_env={"FAKE_TEMPO": "1"},
-           app_env={"INMET_URL": f"{HA}/dev/inmet", "CRONOLOGIA_DEV_USER_ID": "u-davi", "CRONOLOGIA_DEV_USER_NAME": "Davi"})
+           app_env={"INMET_URL": f"{HA}/dev/inmet", "CIVIL_DEFENSE_URL": f"{HA}/dev/alertas", "IBGE_URL": f"{HA}/dev/ibge", "CRONOLOGIA_DEV_USER_ID": "u-davi", "CRONOLOGIA_DEV_USER_NAME": "Davi"})
 def app(k): return st.stored().get("app", {}).get(k)
 def inmet(): return [n for n in st.notifications() if "INMET" in n.get("message", "")]
+def civil(): return [n for n in st.notifications() if "Defesa Civil" in n.get("title", "")]
 as_ = lambda d, h: f"{d.isoformat()}T{h:02d}:00:00"
 st.create(P, {"summary": "Churrasco da turma", "location": "Parque das Águas", "dtstart": as_(amanha, 14), "dtend": as_(amanha, 18)})
 st.create(P, {"summary": "Reunião da escola", "location": "https://meet.google.com/abc", "dtstart": as_(amanha, 17), "dtend": as_(amanha, 18)})
@@ -71,6 +72,25 @@ async def main():
         await foto(A, "agora-aberta")
         check(await cabe(A), "390: nothing wider than the screen")
 
+        # Defesa Civil: the cities of the region, the alert of this one only, on the phones and on Agora
+        await vai("/config/integracoes")
+        cidade = cartao.get_by_label("Cidade")
+        await cidade.locator("option", has_text="Uruaçu").wait_for(state="attached")
+        check(" ".join(await cidade.locator("option").all_inner_texts()) == "Desligados Porangatu Uruaçu", "only the cities of the region")
+        await cidade.select_option(label="Uruaçu")
+        await wait_for(lambda: (app("defesa") or {}).get("nome") == "Uruaçu", "the city is kept")
+        await wait_for(lambda: len(civil()) == 2, "the alert on the two phones")
+        check({x["title"] for x in civil()} == {"CronologIA · ⚠️ Vendaval: alerta da Defesa Civil"}, "only the one of this city")
+        await foto(A, "cartao-cidade", cartao)
+        await vai("/agora")
+        async def tres(): return await faixas.count() == 3
+        await wait_for(tres, "the third strip on Agora")
+        defesa = a.locator(".tempo-aviso", has_text="Defesa Civil")
+        await defesa.locator("summary").click()
+        check("Emergência: ligue 199 ou 193. Fonte: Defesa Civil Estadual de Goiás." in await txt(defesa), "what to do and who sent it")
+        await foto(A, "agora-defesa", defesa)
+        check(await cabe(A), "390: the alert fits")
+
         # Calendário: the rain on the line and in the sheet
         async def lista(P_, app_):
             await app_.evaluate("(e) => e._go('/calendario')"); await P_.wait_for_timeout(500)
@@ -103,7 +123,7 @@ async def main():
         await a.evaluate("(e) => e._closeSheet && e._closeSheet()"); await A.wait_for_timeout(300)
         await vai("/config/integracoes")
         await cartao.get_by_label("Estado").select_option("")
-        await wait_for(lambda: app("inmet") is None, "Desligados forgets the region")
+        await wait_for(lambda: app("inmet") is None and app("defesa") is None, "Desligados forgets the region and the city")
         await vai("/agora")
         async def nenhuma(): return await faixas.count() == 0
         await wait_for(nenhuma, "the strips go away")

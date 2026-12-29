@@ -90,7 +90,7 @@ export class Paginas {
           }
           if (st < 200 || st >= 300) {
             res.destroy();
-            return reject([404, 410].includes(st) ? coded("sumiu", "O site diz que essa página não existe. Confira o endereço.") : coded("barrou", "Este site não deixa o app ler a página."));
+            return reject([404, 410].includes(st) ? coded("sumiu", "O site diz que essa página não existe. Confira o endereço.") : coded("barrou", "Este site não deixa o MemorIA ler a página."));
           }
           const jeito = { gzip: zlib.createGunzip, "x-gzip": zlib.createGunzip, br: zlib.createBrotliDecompress, deflate: zlib.createInflate }[String(res.headers["content-encoding"] || "").trim().toLowerCase()];
           const corpo = jeito ? res.pipe(jeito()) : res;

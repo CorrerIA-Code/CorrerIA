@@ -32,7 +32,7 @@ export function themePicker({ theme, onTheme, icon }) {
  * one: the color of the app and, in a window, the one of a list, a category, a cover, a calendar or a person (rotulo: the name of the field, for the
  * screen reader).
  */
-export function colorPicker({ palette, value, onPick, rotulo = "Cor do app" }) {
+export function colorPicker({ palette, value, onPick, rotulo = "Cor do módulo" }) {
   return html`<div class="tag-swatches" role="radiogroup" aria-label=${rotulo}>
     ${palette.map(
       (c) => html`<button type="button" class="tsw ${value === c.id ? "on" : ""}" role="radio" aria-checked=${value === c.id ? "true" : "false"} style="--a:${c.fill}" @click=${() => onPick(c.id)}>

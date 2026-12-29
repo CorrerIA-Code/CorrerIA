@@ -5,7 +5,7 @@ No CronologIA, o **Levar para o ResolvIA**, em **Tarefas do ResolvIA**, põe as 
 - **Concluir** aqui vale como Feito no CronologIA. Os pontos vão para quem concluiu ou para quem você escolher em **Quem fez?**, com o **Foi…** do aviso para trocar. Logo depois, a tarefa volta pendente com a data seguinte.
 - **Desmarcar** (ou **Desfazer**) desfaz no CronologIA também. **Apagar** tira da lista até a próxima data.
 - Tocar na tarefa abre o **Editar** do próprio CronologIA, por cima daqui. Sem o CronologIA aberto no Home Assistant, a janela só mostra o nome, a data, os pontos e as observações.
-- Nas observações vai uma marcação, `[cr:…]`, que liga a tarefa à do CronologIA. O app a esconde.
+- Nas observações vai uma marcação, `[cr:…]`, que liga a tarefa à do CronologIA. O ResolvIA a esconde.
 
 ### Levar uma lista para o CronologIA
 

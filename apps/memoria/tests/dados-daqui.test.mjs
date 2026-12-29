@@ -41,7 +41,7 @@ describe("importar um backup", () => {
     const t = new Aba({ importFile: { blocks: 2, pages: 1 } });
     const f = arquivo("casa.zip");
     escolhe(t, f);
-    assert.match(await t.confirma("Importar"), /^Importar arquivo\? Os blocos e folhas de agora são trocados pelos de “casa\.zip”\. Antes, o app guarda uma cópia/);
+    assert.match(await t.confirma("Importar"), /^Importar arquivo\? Os blocos e folhas de agora são trocados pelos de “casa\.zip”\. Antes, o MemorIA guarda uma cópia/);
     assert.deepEqual([t.pedidos, t.toasts, t._sheet], [[["importFile", f]], ["Importado: 2 blocos e 1 folha"], null]);
   });
 

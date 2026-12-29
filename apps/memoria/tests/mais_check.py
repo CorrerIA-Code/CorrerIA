@@ -109,7 +109,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         check(view(a) == "more", f"{tag}: Mais open")
         rows = [" ".join(t.split()) for t in a.locator(".more-menu .more-row").all_inner_texts()]
-        check(rows[-2:] == ["Configurações Integrações, dados e backup, aparência e opções.", "Sobre CorrerIA Code, os apps e o GitHub."], f"{tag}: the menu: Configurações, then Sobre, the last ({rows})")
+        check(rows[-2:] == ["Configurações Integrações, dados e backup, aparência e opções.", "Sobre CorrerIA Code, os módulos e o GitHub."], f"{tag}: the menu: Configurações, then Sobre, the last ({rows})")
         after = a.evaluate("(el) => { const p = [...el.renderRoot.querySelectorAll('section.page > *')]; const i = p.findIndex((x) => x.classList.contains('more-menu')); return p.slice(i + 1).map((x) => x.className); }")
         check(after == ["foot"], f"{tag}: only the foot after the menu ({after})")
         check(a.locator(".overline", has_text="Aparência").count() == 0 and a.locator(".swatches, .tag-swatches").count() == 0, f"{tag}: no settings on the menu")
@@ -184,8 +184,8 @@ with sync_playwright() as p:
 
         expect = {
             "Dados": ("config:dados", ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]),
-            "Aparência": ("config:aparencia", ["Tema", "Cor do app", "Letra de mão"]),
-            "Opções": ("config:opcoes", ["Modo de ver", "Blocos", "Períodos do dia", "Nova folha", "Procurar", "Quem abre este app"]),
+            "Aparência": ("config:aparencia", ["Tema", "Cor do módulo", "Letra de mão"]),
+            "Opções": ("config:opcoes", ["Modo de ver", "Blocos", "Períodos do dia", "Nova folha", "Procurar", "Quem abre este módulo"]),
         }
         for t, (v, want) in expect.items():
             a.locator(".more-tabs button", has_text=t).click()
@@ -197,9 +197,9 @@ with sync_playwright() as p:
             check(heads == want, f"{tag}: {t}: {heads}")
             if t == "Dados":  # As frases comuns como nos outros apps
                 leads = " | ".join(" ".join(x.split()) for x in a.locator("[role=tabpanel] .panel-lead").all_inner_texts())
-                check("O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero." in leads
-                      and "Apaga os blocos e as folhas. As categorias, os horários e os ajustes ficam. Antes, o app guarda uma cópia em Versões anteriores." in leads
-                      and "Uma cópia completa do app, para restaurar quando precisar." in leads
+                check("O MemorIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero." in leads
+                      and "Apaga os blocos e as folhas. As categorias, os horários e os ajustes ficam. Antes, o MemorIA guarda uma cópia em Versões anteriores." in leads
+                      and "Uma cópia completa do MemorIA, para restaurar quando precisar." in leads
                       and "Os backups do Home Assistant guardam os blocos, as folhas, os ajustes e as versões anteriores." in leads
                       and "/data/" not in leads and "share/memoria" not in leads, f"{tag}: Dados: the common sentences of the family, no paths ({leads[:200]})")
                 # 1.55.0 (PADROES.md): Criar backup and Ver backups side by side; the list in the window Backups; Apagar tudo red

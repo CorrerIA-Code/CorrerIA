@@ -6,11 +6,11 @@ import { dobrarRot, iaOn, linhaChave, maisCab, maisLead, maisTela, rotuloCampo, 
 import { FOLHA } from "../components/sheet.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
 import { NF0, brl, diasEntre, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
 import { aliquota, taxaAnual, tipoDe } from "../helpers/investments-math.js";
+import { site } from "../shared/ai-usage.js";
 import { classes, emTexto, html, intercalar, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { brlCurto, metaNivel } from "./bank-form.js";
 import { escolhaDias } from "./entry-form-parts.js";
@@ -196,7 +196,7 @@ export function opcoesOport() {
   const a = S.d.ajustes, on = oportOn(), aviso = on && a.op_aviso === true;
   let h = juntar(html`${maisCab('target', 'Oportunidades')}
     ${maisLead(html`Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus${iaOn() ? ', e as assinaturas em promoção' : ''}. Os alvos ficam em <button class="link-in" data-a="tab" data-v="mais" data-ancora="oportunidades">Mais › Índices e oportunidades</button>.`)}
-    ${linhaChave('oportunidades', on, 'Buscar as oportunidades', `As taxas do Tesouro Direto${iaOn() ? ', as ofertas dos seus bancos e as assinaturas em promoção' : ''}, com o app aberto em Mais › Índices e oportunidades e no horário do aviso.`)}
+    ${linhaChave('oportunidades', on, 'Buscar as oportunidades', `As taxas do Tesouro Direto${iaOn() ? ', as ofertas dos seus bancos e as assinaturas em promoção' : ''}, com o GerencIA aberto em Mais › Índices e oportunidades e no horário do aviso.`)}
     ${on ? linhaChave('op_aviso', aviso, 'Avisar no celular', aviso && (a.op_dias || 1) > 1 ? `As oportunidades que passam, a cada ${a.op_dias} dias, no horário.` : 'As oportunidades que passam, no horário.') : ''}`);
   if (aviso) {
     const quem = quemRecebe('op_para', false), P = S.avisoPessoas, eu = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;

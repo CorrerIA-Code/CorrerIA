@@ -92,7 +92,7 @@ export function abrir(env = process.env) {
   if (pessoas.vazio()) log(`O primeiro acesso, de quem administra: ${site}${RAIZ}/-/convite/${pessoas.convidar()}`);
   const porta = Number(env.SITE_PORTA || 8080), portaPonte = Number(env.SITE_PORTA_PONTE || 80), onde = env.SITE_ESCUTA || "0.0.0.0", ondePonte = env.SITE_ESCUTA_PONTE || onde;
   const pronto = Promise.all([[portao.servidor, porta, onde], [ponte.servidor, portaPonte, ondePonte]].map(([s, p, o]) => new Promise((ok, erro) => s.once("error", erro).listen(p, o, ok))));
-  pronto.then(() => log(`Site ${versao} aberto: ${site}${RAIZ}, com ${apps.length} apps`));
+  pronto.then(() => log(`Site ${versao} aberto: ${site}${RAIZ}, com ${apps.length} módulos`));
   const fechar = () => {
     acervo.fechar();
     for (const s of [portao.servidor, ponte.servidor]) {

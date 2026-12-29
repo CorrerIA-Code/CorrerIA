@@ -27,15 +27,15 @@ class TestFerramentas(unittest.TestCase):
         self.assertEqual(linhas[0], "- CronologIA (um assunto): CronologIA: dicas.")
         # O contexto todo da família: os que estão com a integração desligada (com o assunto) e o que dizer deles
         self.assertEqual(len(linhas), 4)
-        self.assertTrue(linhas[1].startswith("Apps da família com a integração desligada (você não vê nem muda os dados deles): EconomIA (compras da casa:"), linhas[1])
+        self.assertTrue(linhas[1].startswith("Módulos com a integração desligada (você não vê nem muda os dados deles): EconomIA (compras da casa:"), linhas[1])
         for nome in ("GerencIA (finanças da casa:", "InventarIA (inventário da casa:", "MemorIA (anotações em blocos", "ResolvIA (listas de tarefas da casa:"):
             self.assertIn(nome, linhas[1])
         self.assertNotIn("CronologIA (", linhas[1], "o ligado não está entre os desligados")
-        self.assertIn("diga que a integração dele com o CorrerIA está desligada e que ela liga no próprio app, em Mais › Configurações › Integrações › CorrerIA. Não procure isso nos outros apps.", linhas[1])
-        self.assertIn("O nome de um app na pergunta, mesmo em minúsculas, sem acento ou pela metade (resolvia, memória", linhas[2])
+        self.assertIn("diga que a integração dele com o CorrerIA está desligada e que ela liga no próprio módulo, em Mais › Configurações › Integrações › CorrerIA. Não procure isso nos outros módulos.", linhas[1])
+        self.assertIn("O nome de um módulo na pergunta, mesmo em minúsculas, sem acento ou pela metade (resolvia, memória", linhas[2])
         self.assertIn('Para "o que tem no <app>", comece pela ferramenta de resumo ou de lista dele.', linhas[2])
         # Quem procura é a IA: nada de "sugiro verificar no InventarIA"
-        self.assertTrue(linhas[3].startswith("Quem procura é você: nunca diga para a pessoa verificar, conferir ou procurar num app que está ligado."), linhas[3])
+        self.assertTrue(linhas[3].startswith("Quem procura é você: nunca diga para a pessoa verificar, conferir ou procurar num módulo que está ligado."), linhas[3])
         self.assertIn("é do inventário: busque lá", linhas[3])
         self.assertIn("Só diga que não achou depois de procurar, e diga onde procurou.", linhas[3])
 
@@ -66,7 +66,7 @@ class TestFerramentas(unittest.TestCase):
         import shutil
         shutil.rmtree(self.share + "/cronologia")
         t = self.f.instrucoes()
-        self.assertTrue(t.startswith("Apps da família com a integração desligada"), t[:80])
+        self.assertTrue(t.startswith("Módulos com a integração desligada"), t[:80])
         self.assertIn("CronologIA (agenda da família:", t)
         self.assertEqual(F.Ferramentas(type("SemFamilia", (), {"lista": lambda s: []})(), print).instrucoes(), "", "uns apps de teste sem a família: nada")
 

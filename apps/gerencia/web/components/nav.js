@@ -1,13 +1,12 @@
 /* A barra lateral e a de baixo. */
 import { $, DEMO, VERSAO } from "../core/constants.js";
 import { render } from "../core/render.js";
-import { dobraLado } from "../core/shared-html.js";
 import { S, salvarUI } from "../core/state.js";
 import { brlLado, corOk } from "../helpers/format.js";
 import { bancoDe, corDaPessoa, dono, pessoas, valorHoje } from "../helpers/investments-math.js";
 import { falaAgora, numeroAgora, seloAgora, setNUMERO } from "../screens/home.js";
 import { attrs, desenhar, html, juntar, nothing, pedacos } from "../shared/lit.js";
-import { CURTO, vestirLado } from "../shared/side-menu.js";
+import { CURTO, dobraLado, vestirLado } from "../shared/side-menu.js";
 import { ic } from "./date-field.js";
 import { iconeApp } from "./header.js";
 import { maisTela } from "./search.js";

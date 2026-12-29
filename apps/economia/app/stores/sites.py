@@ -85,7 +85,7 @@ def testar_brave():
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "msg": settings.com_motivo(settings.SEM_TESTAR, f"Brave: {e}")}
     c = quotas.cota_ler("brave")
-    return dict({"ok": True, "msg": "Pronta: o app procura o site das lojas que o mapa não traz." if r else "O Brave aceitou a chave, mas não trouxe resultados."},
+    return dict({"ok": True, "msg": "Pronta: o EconomIA procura o site das lojas que o mapa não traz." if r else "O Brave aceitou a chave, mas não trouxe resultados."},
                 **({"cota": c} if c else {}))
 
 

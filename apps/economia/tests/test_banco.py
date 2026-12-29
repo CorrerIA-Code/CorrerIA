@@ -127,7 +127,7 @@ class PrimeiraAbertura(Base):
         os.utime(S.CONFIG, (t, t))
         self.assertEqual(S.ler_config()["cep"], "2")
         v = S.listar_versoes()
-        self.assertEqual([(x["motivo"], x["cep"]) for x in v], [("de quando o app estava numa versão antiga", "1")])
+        self.assertEqual([(x["motivo"], x["cep"]) for x in v], [("de quando o EconomIA estava numa versão antiga", "1")])
         S.gravar_json(os.path.join(S.VERSOES, "config-20261201-100000-auto.json"), dict(CASA, cep="4"))
         estraga(S, S.CONFIG)
         self.assertEqual(S.ler_config()["cep"], "4", "a de fora leva a hora de agora, mas é de uma versão antiga")

@@ -42,7 +42,7 @@ Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bl
 
 Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em **Mais › Configurações › Opções**. Desligado, some o **De quem é** e todo bloco abre no Agora de todos. Ligado de novo, cada bloco volta a ser de quem era.
 
-- O app sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa cadastrada, como o do tablet na parede, vê todos os blocos no Agora.
+- O MemorIA sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa cadastrada, como o do tablet na parede, vê todos os blocos no Agora.
 - No **Filtros**, **De quem é** começa em você: os seus blocos e os de **Todos**. Dá para escolher outra pessoa ou **Todos**.
 - Se o Home Assistant não responder, dá para escrever o nome da pessoa.
 

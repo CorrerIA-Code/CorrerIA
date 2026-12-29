@@ -205,7 +205,7 @@ export const editItemStyles = css`
   .field textarea,
   .field input[type="text"] {
     width: 100%;
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     background: var(--rv-bg);
     border-radius: var(--rv-r-ctl);
     padding: 12px 14px;
@@ -230,7 +230,7 @@ export const editItemStyles = css`
      a pessoa escrever */
   .field textarea[aria-required="true"],
   .field input[aria-required="true"] {
-    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-line-strong));
+    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-field-line));
   }
   .field textarea[aria-invalid="true"],
   .field input[aria-invalid="true"],

@@ -40,7 +40,7 @@ const moreNaoAbriu = () => (S.naoAbriu ? html`<section class="panel" id="p-nao-a
       <p class="lead">Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.</p>
     </section>` : S.semBanco ? html`<section class="panel" id="p-sem-banco">
       <h2>${secIc("alert")}Os dados não mudaram de lugar</h2>
-      <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o InventarIA.</p>
+      <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o InventarIA continua com os arquivos de antes. Confira o espaço livre e reinicie o InventarIA.</p>
     </section>` : "");
 function moreExport() {
   const nao = S.naoAbriu ? { disabled: true } : null;
@@ -71,21 +71,21 @@ function moreData() {
     </section>${dono ? html`
     <section class="panel" id="p-import">
       <h2>${secIc("upload")}Importar</h2>
-      <p class="lead">Um .zip, com fotos, ou .json exportado pelo InventarIA. Antes, o app guarda uma cópia do que existe hoje. ${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
+      <p class="lead">Um .zip, com fotos, ou .json exportado pelo InventarIA. Antes, o InventarIA guarda uma cópia do que existe hoje. ${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
       <div class="sec-acao"><button class="btn" data-act="import-file">${ic("upload")}Escolher arquivo</button></div>
     </section>
     <section class="panel" id="p-history">
       <h2>${secIc("archive-restore")}Versões anteriores</h2>
-      <p class="lead">O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
+      <p class="lead">O InventarIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
       <div class="sec-acao"><button class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button></div>
     </section>` : ""}
     <section class="panel" id="p-where">
       <h2>${secIc("database")}Onde ficam os dados</h2>
-      <p class="lead">${daCasa().dados("inventario", html`Itens em <span class="codepath">inventaria.db</span> e fotos em JPG, dentro do app, no backup do Home Assistant.`)}</p>
+      <p class="lead">${daCasa().dados("inventario", html`Itens em <span class="codepath">inventaria.db</span> e fotos em JPG, dentro do InventarIA, no backup do Home Assistant.`)}</p>
     </section>${dono ? html`
     <section class="panel" id="p-zero">
       <h2>${secIc("trash")}Começar do zero</h2>
-      <p class="lead">Apaga os cômodos, os itens, os bens, os consumíveis e as vendas. As configurações ficam. Antes, o app guarda uma cópia em Versões anteriores.</p>
+      <p class="lead">Apaga os cômodos, os itens, os bens, os consumíveis e as vendas. As configurações ficam. Antes, o InventarIA guarda uma cópia em Versões anteriores.</p>
       <div class="sec-acao"><button type="button" class="btn danger" data-act="erase-all" ?disabled=${!(S.items.length || S.rooms.length || S.naoAbriu)}>${ic("trash")}Apagar tudo</button></div>
     </section>` : ""}`;
 }

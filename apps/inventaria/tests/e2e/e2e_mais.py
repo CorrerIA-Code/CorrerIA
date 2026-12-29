@@ -193,7 +193,9 @@ async def body(r, p):
     await pg.click('[data-r="1"]')
     await pg.locator(".toast", has_text="Inventário importado: 38 itens em 6 cômodos").wait_for(timeout=20000)
     r.eq(len(r.data()["items"]), 38, "importado")
-    r.check(pg.url.endswith("#/"), f"depois de importar, vai para o Início ({pg.url.split('#')[-1]})")
+    # o aviso aparece primeiro; a ida para o Início espera a janela sair do histórico (o finalizeThen, até 0,7 s)
+    foi = await pg.evaluate("async () => { for (let i = 0; i < 50 && location.hash !== '#/'; i++) await new Promise((ok) => setTimeout(ok, 100)); return location.hash; }")
+    r.eq(foi, "#/", "depois de importar, vai para o Início")
 
     # arquivo errado
     bad = os.path.join(TMP, "lista.txt")
@@ -210,10 +212,10 @@ async def body(r, p):
     # Dados na ordem da família, com Começar do zero no fim: apaga tudo só depois de confirmar, com uma versão antes
     secs = await pg.evaluate("[...document.querySelectorAll('#mp .panel > h2')].map(h => h.textContent.trim())")
     r.eq(secs, ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"], "Dados: as seções na ordem da família")
-    r.eq((await pg.text_content("#p-zero .lead")).strip(), "Apaga os cômodos, os itens, os bens, os consumíveis e as vendas. As configurações ficam. Antes, o app guarda uma cópia em Versões anteriores.",
+    r.eq((await pg.text_content("#p-zero .lead")).strip(), "Apaga os cômodos, os itens, os bens, os consumíveis e as vendas. As configurações ficam. Antes, o InventarIA guarda uma cópia em Versões anteriores.",
          "Começar do zero diz o que apaga, o que fica e que uma cópia fica em Versões anteriores")
-    r.eq((await pg.text_content("#p-history .lead")).strip(), "O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.",
-         "1.186.0: Versões anteriores diz quando o app guarda uma cópia")
+    r.eq((await pg.text_content("#p-history .lead")).strip(), "O InventarIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.",
+         "1.186.0: Versões anteriores diz quando o InventarIA guarda uma cópia")
     n0 = len(r.data()["items"])
     await pg.click('[data-act="erase-all"]')
     await pg.wait_for_selector('[data-r="1"]')

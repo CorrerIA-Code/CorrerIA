@@ -173,7 +173,7 @@ describe("abrir a câmera", () => {
     assert.match(c.tela, /A câmera não abre aqui\. Escolha uma foto\./);
     globalThis.isSecureContext = true;
     await c._openCamera();
-    assert.match(c.tela, /Este navegador não deixa o app usar a câmera/);
+    assert.match(c.tela, new RegExp(`Este navegador não deixa o ${APP.nome} usar a câmera`));
     assert.equal(c._camOk(), false);
   });
 });
@@ -432,7 +432,7 @@ describe("Colar o que foi copiado", { skip: APP_NOME === "memoria" && "o MemorIA
     assert.deepEqual([vazio.toasts, vazio.foi], [["Não há nada copiado."], [["foco"]]]);
     const nega = comCopia(async () => Promise.reject(new Error("não")));
     await nega._pasteClipboard();
-    assert.match(nega.toasts[0], /^Este aparelho não deixa o app ler o que foi copiado\. Toque e segure no campo/);
+    assert.match(nega.toasts[0], new RegExp(`^Este aparelho não deixa o ${APP.nome} ler o que foi copiado\\. Toque e segure no campo`));
     assert.equal(nega._clipOk(), false);
     assert.equal(comCopia(null)._clipOk(), false, "sem a área de transferência, nem aparece");
   });

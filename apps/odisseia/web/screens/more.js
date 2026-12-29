@@ -3,15 +3,14 @@ import { cardFalar, cardIA, cardMemoria } from "../components/ai-card.js";
 import { cardUso } from "../components/ai-usage.js";
 import { navItens } from "../components/fields.js";
 import { DOBRAR_TUDO, card, topo } from "../components/header.js";
-import { comLado, ic, icTexto } from "../components/icons.js";
+import { comLado, ic } from "../components/icons.js";
 import { barraAbas } from "../components/list-blocks.js";
 import { telasDoLado } from "../components/nav.js";
 import { bq, campoBusca } from "../components/search.js";
 import { render } from "../core/render.js";
-import { sobreApps, versoesHtml } from "../core/shared-html.js";
 import { ABAS, S, api, ehTV } from "../core/state.js";
 import { dia, ligados, semAcento } from "../helpers/format.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl } from "../shared/about.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 import { html, pedacos } from "../shared/lit.js";
 import { juntosPede1 } from "./draw-title.js";
 import { bibOn, cardsLojas } from "./prices.js";
@@ -25,7 +24,7 @@ export const MAIS = [['pesquisas', 'ir-pesquisas', 'sparkles', 'Pesquisas da IA'
   ['categorias', 'ir-categorias', 'tag', 'Categorias', 'Para agrupar os títulos, cada uma com a sua cor.'],
   ['graficos', 'ir-graficos', 'chart', 'Gráficos', 'O que está parado, o que espera há muito tempo e quem vê mais.'],
   ['relatorio', 'ir-relatorio', 'relatorio', 'Relatório', 'Os gráficos, os gêneros, as plataformas e os títulos, em PDF.'],
-  ['config', 'ir-config', 'ajustes', 'Configurações', 'Integrações, dados, aparência e opções.'], ['sobre', 'sobre', 'info', 'Sobre', 'CorrerIA Code, os apps e o GitHub.']];
+  ['config', 'ir-config', 'ajustes', 'Configurações', 'Integrações, dados, aparência e opções.'], ['sobre', 'sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.']];
 export function telaMais() {
   const linha = ([k, a, icone, titulo, txt]) => html`<button class="linha" data-a="${a}" data-tela="${k}"><span class="rot-ic">${ic(icone)}</span><span class="linha-t"><b>${titulo}</b><small>${txt}</small></span>${ic('chev', 'ic-s chev')}</button>`;
   const lado = comLado() ? telasDoLado() : new Set(navItens().map(([k]) => k));
@@ -66,7 +65,7 @@ export function telaConfig() {
   return html`${topo('Configurações', 'Mais')}${campoBusca('config', 'Procurar nas configurações', DOBRAR_TUDO)}${todas ? '' : abas}<div class="cfg-grade">${corpo}</div>`;
 }
 const O_QUE_E = 'Filmes, séries, jogos e livros, e onde assistir.';  // A mesma linha no Mais e no Sobre
-export const SOBRE = { este: 'odisseia', versao: () => S.e.versao, icones: { clapperboard: 'play' }, ic: k => `<span class="rot-ic" aria-hidden="true">${icTexto(k)}</span>`, fora: icTexto('external-link', 'sb-ext') };
+export const SOBRE = { este: 'odisseia', versao: () => S.e.versao, icones: { clapperboard: 'play' }, ic: k => html`<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 /* O Novidades da versão, logo abaixo do cartão CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que
    dobra, das de antes */
 function carregarVersoes() {
@@ -77,7 +76,7 @@ function carregarVersoes() {
 function cardVersao() {
   carregarVersoes();
   const V = S.versoes || [];
-  return !V.length ? '' : card('versao', 'megaphone', 'Novidades da versão', versoesHtml(V, { aberta: S.versoesAbertas, botao: 'id="versoes-l" data-a="versoes-dobra"', icone: icTexto('archive-restore', 'ic-s'), seta: icTexto('chev', 'ic-s seta') }));
+  return !V.length ? '' : card('versao', 'megaphone', 'Novidades da versão', versoesHtml(V, { aberta: S.versoesAbertas, botao: { id: 'versoes-l', 'data-a': 'versoes-dobra' }, icone: ic('archive-restore', 'ic-s'), seta: ic('chev', 'ic-s seta') }));
 }
 export function telaSobre() {
   return html`${topo('Sobre', 'Mais')}<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>
@@ -85,7 +84,7 @@ export function telaSobre() {
         <h2 class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>
       ${cardVersao()}
       ${card('porque', 'hourglass', 'Por que CorrerIA?', html`<p class="sb-txt">${SOBRE_PORQUE}</p>`)}
-      ${card('apps', 'layers', 'Os apps', sobreApps())}
+      ${card('apps', 'layers', 'Os módulos', sobreApps())}
       <a class="btn sb-report" href="${problemUrl()}" target="_blank" rel="noopener">${ic('external-link', 'ic-s')}Relatar problema</a>
       <a class="btn pri sb-github" href="${GITHUB}" target="_blank" rel="noopener">${ic('external-link', 'ic-s')}Meu GitHub</a>`;
 }

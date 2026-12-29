@@ -7,7 +7,7 @@ import shutil
 from e2e_lib import OVERFLOW, SIZES, helpers, main
 
 SIZES.update(c390=(390, 844, True))
-AVISO = ("Os dados não mudaram de lugar\nNão consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. "
+AVISO = ("Os dados não mudaram de lugar\nNão consegui passar os dados para o banco. Nada se perdeu: o InventarIA continua com os arquivos de antes. "
          "Confira o espaço livre e reinicie o InventarIA.")
 LINHAS = """() => [...document.querySelectorAll('#p-export li')].map((l) => { const b = l.querySelector('.btn').getBoundingClientRect();
     return [l.querySelector('b').textContent.trim(), [b.x, b.width, b.height].map(Math.round).join(' ')]; })"""

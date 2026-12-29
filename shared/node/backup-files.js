@@ -85,7 +85,7 @@ export class BackupFolder {
 
   /** Sem poder gravar na pasta, por quê. */
   confere() {
-    if (!this.available()) throw erro("no_share", `O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${this.app.nome} em Configurações › Aplicativos do Home Assistant.`);
+    if (!this.available()) throw erro("no_share", `O ${this.app.nome} não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${this.app.nome} em Configurações › Aplicativos do Home Assistant.`);
   }
 
   list() {

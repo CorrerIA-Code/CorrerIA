@@ -182,7 +182,7 @@ class TestPelaTela(Base):
         self.assertEqual(self.j("/api/dados/zerar", {}), (400, {"erro": "Confirme para começar do zero."}))
         st, r = self.j("/api/dados/zerar", {"confirmar": True})
         self.assertEqual((st, r["versoes"][0]["motivo"], minhas()), (200, "antes de começar do zero", []))
-        self.assertEqual([x["texto"] for x in S.lembrancas()], ["Creme é sempre Higiene", "O lixo sai na terça"], "a Memória da IA é de todos os apps: fica")
+        self.assertEqual([x["texto"] for x in S.lembrancas()], ["Creme é sempre Higiene", "O lixo sai na terça"], "a Memória da IA é de todos os módulos: fica")
         self.assertEqual((S.ler_config()["token"], len(r["versoes"])), ("token-inventado-1234", 3), "ficam as 3 últimas versões")
         self.assertEqual(self.j("/api/dados/outra", {})[0], 404)
         with mock.patch.object(D, "guardar", side_effect=OSError(30, "Read-only file system")):

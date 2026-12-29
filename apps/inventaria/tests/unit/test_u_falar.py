@@ -205,7 +205,7 @@ class WebSocketComOHomeAssistant(Base):
         ha = self.fake_ha()
         ha.token = "outra-chave"
         e = self.assertApiError(502, S.ha_ws, LISTA)
-        self.assertEqual(e.msg, "O Home Assistant recusou o acesso do app.")
+        self.assertEqual(e.msg, "O Home Assistant recusou o acesso do módulo.")
         self.assertFalse(e.recusou)
         self.assertFalse([r for r in ha.calls("WS") if r["path"] == "command"], "não manda o comando sem entrar")
 

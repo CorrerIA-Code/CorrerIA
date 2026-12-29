@@ -12,7 +12,7 @@ import { AI } from "../rootfs/app/ai/ai.js";
 import { Home } from "../rootfs/app/services/home.js";
 import { AiUsage } from "../rootfs/app/shared/usage.js";
 import { agoraAtencao } from "../frontend/src/screens/routines/labels.js";
-import { medContextSummary, perfilOpts, medInfoKey, MedInfoMixin, PERFIL_PESSOA, PERFIL_PET } from "../frontend/src/screens/routines/medinfo-ui.js";
+import { perfilOpts, medInfoKey, MedInfoMixin, PERFIL_PESSOA, PERFIL_PET } from "../frontend/src/screens/routines/medinfo-ui.js";
 
 const silent = { info() {}, warn() {}, error() {} };
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "cr-medinfo-"));
@@ -244,14 +244,9 @@ describe("agoraAtencao (contador vermelho no Agora)", () => {
 });
 
 describe("frontend/src/medinfo-ui", () => {
-  it("monta resumo do contexto e opções de perfil", () => {
+  it("as opções de perfil da pessoa e do pet", () => {
     assert.equal(perfilOpts(false), PERFIL_PESSOA);
     assert.equal(perfilOpts(true), PERFIL_PET);
-    assert.equal(
-      medContextSummary({ perfil: "cachorro", pet: true, dose: "1 comprimido", horarios: ["08:00", "20:00"] }),
-      "Para cachorro · 1 comprimido · 2x por dia (08:00, 20:00)",
-    );
-    assert.equal(medContextSummary({ pet: true, frequencia: "Todo dia" }), "Para pet · Todo dia");
   });
 
   it("executa busca, salvamento, remoção, erros e renderização completa no MedInfoMixin", async () => {

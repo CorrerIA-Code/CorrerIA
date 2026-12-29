@@ -93,7 +93,7 @@ test("com dados no site, só com --de-novo, e os de antes ficam guardados", asyn
 test("um backup que não serve diz por quê, e nada muda", async (t) => {
   const casos = [
     [[], /nenhum arquivo \.tar na pasta backup/],
-    [[INFO], /não tem nenhum dos 8 apps/],
+    [[INFO], /não tem nenhum dos 8 módulos/],
     [[["./x_resolvia.tar.gz", `SecureTar\x02${"\0".repeat(600)}`]], /protegido por senha/],
     [[["./x_resolvia.tar.gz", app(["data/a", "1"])], ["./y_resolvia.tar.gz", app()]], /tem dois ResolvIA/],
     [[["./x_resolvia.tar.gz", app(["data/../../fora", "1"])]], /nome de arquivo estranho/],

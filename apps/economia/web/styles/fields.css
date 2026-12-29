@@ -28,7 +28,7 @@ h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O títu
 .empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13.5px}
 
 /* campos */
-.field{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);padding:12px 14px;min-width:0} /* Borda 1.5 px na cor forte, cantos 12, 12px 14px, 16px/1.4 */
+.field{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--field-line);border-radius:var(--r-ctl);padding:12px 14px;min-width:0} /* Borda 1.5 px na cor forte, cantos 12, 12px 14px, 16px/1.4 */
 /* a caixa de seleção fechada igual aos outros campos, com a seta do app (abre pelo selectsheet.js, nunca a janela do celular) */
 select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 /* sugestões no visual do app, logo abaixo do campo (no lugar do <datalist>) */

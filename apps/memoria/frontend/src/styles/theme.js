@@ -26,6 +26,7 @@ export const themeStyles = css`
     --rv-surface-2: color-mix(in srgb, var(--rv-surface) 95%, var(--rv-text));
     --rv-line: color-mix(in srgb, var(--rv-surface) 91%, var(--rv-text));
     --rv-line-strong: color-mix(in srgb, var(--rv-surface) 81%, var(--rv-text));
+    --rv-field-line: color-mix(in srgb, var(--rv-surface) 51%, var(--rv-text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
     --rv-text: #1f1a26;
     --rv-text-2: #453d4f;
     --rv-muted: #5f5869; /* a auditoria UX de 9/12: 4,5:1 também sobre o cinza dos campos */
@@ -58,6 +59,7 @@ export const themeStyles = css`
   :host([dark]) {
     --rv-bg: var(--ha-bg-dark, #111111);
     --rv-surface: var(--ha-card-dark, #1c1c1c);
+    --rv-field-line: color-mix(in srgb, var(--rv-surface) 63%, var(--rv-text));
     --rv-text: #f3f0f7;
     --rv-text-2: #d8d2e0;
     --rv-muted: #a097ab;
@@ -120,7 +122,7 @@ export const themeStyles = css`
   }
   .field input.num {
     width: 84px;
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     background: var(--rv-bg);
     border-radius: var(--rv-r-ctl);
     padding: 9px 12px;
@@ -288,7 +290,7 @@ export const themeStyles = css`
     box-sizing: border-box;
     min-height: 50px;
     background: var(--rv-surface-2);
-    border: 1px solid var(--rv-line-strong);
+    border: 1px solid var(--rv-field-line);
     border-radius: var(--rv-r-ctl);
     padding: 0 4px 0 14px;
     margin-bottom: 14px;
@@ -334,7 +336,7 @@ export const themeStyles = css`
     margin: 0 4px 8px;
     padding: 0 10px;
     min-height: 40px;
-    border: 1px solid var(--rv-line-strong);
+    border: 1px solid var(--rv-field-line);
     border-radius: var(--rv-r-ctl);
     background: var(--rv-surface-2);
     color: var(--rv-muted);

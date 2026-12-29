@@ -233,10 +233,10 @@ class AEscolha(Base):
         self.store.settings["correria"] = True
         self.grava_central(buscar=False)
         self.assertEqual(S.busca_modo(), "desligado")
-        self.assertIn("Chaves para os apps", S.BUSCA_SEM_CENTRAL, "o caminho da tela no CorrerIA")
+        self.assertIn("Chaves para os módulos", S.BUSCA_SEM_CENTRAL, "o caminho da tela no CorrerIA")
         self.store.settings["busca"] = "correria"
         self.assertEqual((S.busca_info()["modo"], S.busca_info()["motivo"]), ("desligado", S.BUSCA_SEM_CENTRAL), "escolhido e sem a central: diz por quê")
-        self.assertApiError(409, S.aplicar_ajustes, {"busca": "correria"}, msg_part="Dividir com os outros apps")
+        self.assertApiError(409, S.aplicar_ajustes, {"busca": "correria"}, msg_part="Dividir com os outros módulos")
         self.store.settings["correria"] = False
         self.assertApiError(409, S.aplicar_ajustes, {"busca": "correria"}, msg_part="Usar com o CorrerIA")
         self.store.settings["correria"] = True
@@ -339,7 +339,7 @@ class PelaCentral(Base):
         self.assertApiError(502, S.buscar_manual, self.it, True, msg_part="não respondeu")
 
     def test_os_erros_da_central(self):
-        for st, corpo, status, parte in ((401, {}, 502, "não reconheceu"), (403, {}, 409, "Dividir com os outros apps"),
+        for st, corpo, status, parte in ((401, {}, 502, "não reconheceu"), (403, {}, 409, "Dividir com os outros módulos"),
                                          (429, {"espera": 30}, 429, "30 segundos"), (429, {"espera": "x"}, 429, "60 segundos"),
                                          (503, b"nao json", 503, "sem a chave do Gemini, ou o Google não respondeu"), (500, {"erro": "Quebrou lá."}, 502, "Quebrou lá."),
                                          (200, [1], 502, "estranha"), (200, b"{meio", 504, "a tempo")):
@@ -412,7 +412,7 @@ class AIADaBusca(Base):
     def test_a_escolhida_que_saiu(self):
         self.grava_central(ia=["correria.claude"])
         S.aplicar_ajustes({"ai_search": "correria.gemini"})
-        saiu = "O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+        saiu = "O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         info = S.busca_info()
         self.assertEqual((info["ia"], info["ia_saiu"], [x["id"] for x in info["ias"]]), ("correria.gemini", saiu, ["correria.claude"]),
                          "fica escolhida e o cartão diz por quê")

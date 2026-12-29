@@ -70,7 +70,7 @@ test("a do InventarIA abre o lugar no endereço do site; a que chega de novo e a
 });
 
 test("quem não abre um app não fica sabendo do que é dele", async (t) => {
-  const { touch, beto, came, folder } = await site(t, { cronologia: [403, { error: "Este app não está liberado para você." }], inventario: [200, { conhece: true, lugar: "/app/correria_inventario/comodo/sala" }] });
+  const { touch, beto, came, folder } = await site(t, { cronologia: [403, { error: "Este módulo não está liberado para você." }], inventario: [200, { conhece: true, lugar: "/app/correria_inventario/comodo/sala" }] });
   fs.mkdirSync(path.join(folder, "share", "inventario"), { recursive: true });
   fs.writeFileSync(path.join(folder, "share", "inventario", "acesso.json"), JSON.stringify({ versao: 1, todos: false, quem: [] }));
   assert.deepEqual(await touch(beto), [200, { nada: true }]);

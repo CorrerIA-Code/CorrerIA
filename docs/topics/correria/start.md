@@ -10,21 +10,21 @@ Os módulos num lugar só, para perguntar e pedir:
 - no **WhatsApp**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
 - em outras IAs, como um **conector MCP**.
 
-Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, com todos os módulos (veja **Sem o Home Assistant**).
+Cada módulo, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, com todos os módulos (veja **Sem o Home Assistant**).
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 
 ## Primeiros passos
 
-Sem nenhuma IA ou sem nenhum app ligado, a **Conversa** mostra **Vamos começar**, com o passo que falta:
+Sem nenhuma IA ou sem nenhum módulo ligado, a **Conversa** mostra **Vamos começar**, com o passo que falta:
 
 1. **Uma IA**: uma do Home Assistant (Anthropic, Google Gemini, OpenAI, Ollama) ou a chave do Claude, do Gemini ou do ChatGPT, em **Configurações › Integrações**.
-2. **Os apps**: em cada um, nas Configurações, na aba Integrações, ligue **Usar com o CorrerIA**. Aqui, a aba **Integrações** mostra os ligados e os **Desligados**.
+2. **Os módulos**: em cada um, nas Configurações, na aba Integrações, ligue **Usar com o CorrerIA**. Aqui, a aba **Integrações** mostra os ligados e os **Desligados**.
 3. **O WhatsApp e o conector MCP**, se quiser: precisam do CorrerIA na internet, com https.
 
-O que você desliga num app some do CorrerIA também: a IA não usa, a ronda pula a etapa, e o quadro dele fica apagado.
+O que você desliga num módulo some do CorrerIA também: a IA não usa, a ronda pula a etapa, e o quadro dele fica apagado.
 
-**Vendeu um item?** Marque como vendido no InventarIA. O CorrerIA mostra lá o que era dele nos outros apps, para você escolher o que parar.
+**Vendeu um item?** Marque como vendido no InventarIA. O CorrerIA mostra lá o que era dele nos outros módulos, para você escolher o que parar.
 
 ### As telas
 
@@ -38,8 +38,8 @@ De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
-O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do app. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
+O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do módulo. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
 
-- O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o app pergunta antes. Fechada sem salvar, a janela volta para a lista.
-- Um app apagado diz o porquê: **Integração desligada**, **Atualize o app** ou **Abra pelo Home Assistant**.
-- Se o app não responder, a janela fecha e diz qual foi. No computador, as setas andam pela lista.
+- O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o CorrerIA pergunta antes. Fechada sem salvar, a janela volta para a lista.
+- Um módulo apagado diz o porquê: **Integração desligada**, **Atualize o módulo** ou **Abra pelo Home Assistant**.
+- Se o módulo não responder, a janela fecha e diz qual foi. No computador, as setas andam pela lista.

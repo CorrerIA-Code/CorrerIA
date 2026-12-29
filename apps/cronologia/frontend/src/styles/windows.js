@@ -70,7 +70,7 @@ export const windowsStyles = css`
   .field input[type="text"],
   .field input[type="password"] {
     width: 100%;
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     background: var(--rv-bg);
     border-radius: var(--rv-r-ctl);
     padding: 12px 14px;
@@ -120,7 +120,7 @@ export const windowsStyles = css`
   .field textarea[aria-required="true"],
   .field input[aria-required="true"],
   .money:has(> input[aria-required="true"]) {
-    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-line-strong));
+    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-field-line));
   }
   .field textarea[aria-required="true"]:focus,
   .field input[aria-required="true"]:focus,

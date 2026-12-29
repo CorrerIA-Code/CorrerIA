@@ -16,6 +16,7 @@ export const themeStyles = css`
     --rv-surface-2: color-mix(in srgb, var(--rv-surface) 95%, var(--rv-text));
     --rv-line: color-mix(in srgb, var(--rv-surface) 91%, var(--rv-text));
     --rv-line-strong: color-mix(in srgb, var(--rv-surface) 81%, var(--rv-text));
+    --rv-field-line: color-mix(in srgb, var(--rv-surface) 51%, var(--rv-text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
     --rv-text: #231a1b;
     --rv-text-2: #4a3f40;
     --rv-muted: #766869; /* 4,8:1 também sobre o --rv-surface-2 (era 4,47) */
@@ -51,6 +52,7 @@ export const themeStyles = css`
   :host([dark]) {
     --rv-bg: var(--ha-bg-dark, #111111);
     --rv-surface: var(--ha-card-dark, #1c1c1c);
+    --rv-field-line: color-mix(in srgb, var(--rv-surface) 63%, var(--rv-text));
     --rv-text: #f5eeee;
     --rv-text-2: #dbd0d0;
     --rv-muted: #a59798;

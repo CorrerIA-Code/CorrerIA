@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.178.0
+
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Cor do módulo**, **Quem abre este módulo** e, no **Sobre**, **Os módulos**.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+- **Novo item** e **Lojas**: os botões de trazer foto voltam a mostrar o ícone, e a tela não passa mais da largura no celular.
+
 ## 1.177.0
 
 - **Gráficos**: o leitor de tela lê o valor de cada mês.

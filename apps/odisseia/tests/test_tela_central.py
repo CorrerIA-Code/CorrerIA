@@ -15,7 +15,7 @@ CABE = """(sel) => { const s = document.querySelector(sel), c = getComputedStyle
   const livre = s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
   return { texto: o.textContent, largura: Math.ceil(g.measureText(o.textContent).width), livre: Math.floor(livre) }; }"""
 OPCOES = "os => os.map(o => o.textContent)"
-NOTA_CENTRAL = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."
+NOTA_CENTRAL = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."
 GEMINI = "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."
 
 
@@ -151,7 +151,7 @@ class TelaCentral(unittest.TestCase):
         self.assertIn("≈ 1,1 mil tokens ·", ult[0], "pelo Home Assistant, os tokens estimados e sem custo")
         self.assertNotIn("US$", ult[0])
         notas = pg.text_content("#uso-ia")  # As notas ficam na dobra fechada
-        self.assertIn("Quantas vezes o app usou a IA, dia a dia.", notas)
+        self.assertIn("Quantas vezes o OdisseIA usou a IA, dia a dia.", notas)
         self.assertIn(NOTA_CENTRAL, notas)
         self.assertNotIn("Claude Console", notas, "o Claude pelo CorrerIA não é o do Claude Console")
         self.padrao(pg, "o Uso da IA com o CorrerIA, 320 px")

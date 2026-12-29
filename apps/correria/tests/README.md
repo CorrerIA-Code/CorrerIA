@@ -47,7 +47,7 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_encomendas.py` | Encomendas por e-mail: o que vai para a IA, a conferência, os e-mails da mesma compra, as frases, o aviso da manhã, o Procurar lojas, o guardar no InventarIA, o quadro e as ferramentas (1.186.0) |
 | `test_tela_186.py` | as lojas, a hora do aviso, Mais › Encomendas, o Chegou com o Desfazer e a janela Guardar no InventarIA, em 390, 320 e 1280 px (1.186.0) |
 | `test_acesso.py` | quem abre cada app: a escolha, os administradores, o Home Assistant fora do ar, o menu e o que os outros apps leem (igual nos cinco apps em Python; 1.187.0) |
-| `test_quem_abre.py` | o CorrerIA com quem não abre um app: os quadros, o Hoje, a Conversa e as rotas sem os dados dele, e o cartão Quem abre este app, em 390, 320 e 1280 px (1.187.0) |
+| `test_quem_abre.py` | o CorrerIA com quem não abre um app: os quadros, o Hoje, a Conversa e as rotas sem os dados dele, e o cartão Quem abre este módulo, em 390, 320 e 1280 px (1.187.0) |
 | `test_celular.py` | o Mandar do celular: o evento, o nome do que chegou, guardar e desfazer em cada app, quem vê o quê, a escuta, as rotas e a tela em 390, 320 e 1280 px (1.188.0) |
 | `test_internet.py` | abrir uma página de fora: a rede da casa, o redirecionamento e o endereço estranho são recusados (1.188.0) |
 | `test_procurar.py` | o Procurar na casa toda: as linhas de cada app, as palavras, a rota, o app fora do ar, quem não abre, e a tela em 390, 320 e 1280 px (1.187.0) |

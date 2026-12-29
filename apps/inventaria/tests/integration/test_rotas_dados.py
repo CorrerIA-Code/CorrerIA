@@ -20,7 +20,7 @@ JSON = {"Content-Type": "application/json"}
 NAO_E_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup."
 DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
 INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+SEM_SHARE = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")
 
 
@@ -233,7 +233,7 @@ class CorDoApp(DadosCase):
             self.assertEqual(self.app.ok("PUT", "api/settings", {"accent": a})["accent"], a)
         for a in ("amarelo", "kraft", "cinza", "", None, 3, "#ff0000"):
             with self.subTest(a=a):
-                self.erro("PUT", "api/settings", {"accent": a}, 400, "Escolha uma das cores do app.")
+                self.erro("PUT", "api/settings", {"accent": a}, 400, "Escolha uma das cores do módulo.")
         self.erro("PUT", "api/settings", {"accent_daily": "sim"}, 400, "Use verdadeiro ou falso nesta opção.")
 
     def test_cor_antiga_vira_a_mais_proxima(self):

@@ -40,6 +40,11 @@ export class Api extends ApiBase {
     return this.meu("sair/lugar", { local });
   }
 
+  /** As cidades de uma região do INMET, para os alertas da Defesa Civil: [{ibge, nome}]. */
+  cidadesDaRegiao(regiao) {
+    return this.meu("tempo/cidades", { regiao });
+  }
+
   /** A guia do eSocial do mês (AAAA-MM), paga ou não. */
   guiaPaga(mes, paga = true) {
     return this.meu("diarista/guia", { mes, paga });

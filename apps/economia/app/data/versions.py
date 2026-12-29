@@ -13,7 +13,7 @@ import contextlib
 # ---------- versões anteriores do config.json ----------
 _versao = {"ultima": 0.0}
 MOTIVOS_VERSAO = {"auto": "automática", "importar": "antes de importar", "restaurar": "antes de restaurar", "limpar": "antes de limpar a lista",
-                  "zerar": "antes de começar do zero", "antiga": "de quando o app estava numa versão antiga"}
+                  "zerar": "antes de começar do zero", "antiga": "de quando o EconomIA estava numa versão antiga"}
 
 
 # os arquivos que o Começar do zero e o restaurar apagam ou trocam vão junto na versão feita antes deles, em "_dados"

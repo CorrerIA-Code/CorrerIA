@@ -23,13 +23,13 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
 
-Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o app só lembra, quem confirma é o banco.
+Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o InventarIA só lembra, quem confirma é o banco.
 
 1. No **GerencIA**, em Benefícios, cadastre a **Garantia estendida** na conta do cartão e escolha até quanto tempo ele dá a mais.
 2. Aqui, ligue a **Garantia do cartão**, em **Mais › Configurações › Integrações › GerencIA** (vem desligada; precisa do **Controlar garantia**).
 3. No **Editar** do item, preencha a **Garantia até** (a do fabricante) e, em **Comprei no cartão**, escolha o cartão e o dia da compra. Pela **Nota fiscal**, com o gasto nesse cartão, o item já entra com os dois.
 
-A ficha mostra a data que soma as duas garantias. O app conta quanto tempo o fabricante deu e põe outro tanto, até o limite do cartão. Sem o dia da compra, conta como 1 ano.
+A ficha mostra a data que soma as duas garantias. O InventarIA conta quanto tempo o fabricante deu e põe outro tanto, até o limite do cartão. Sem o dia da compra, conta como 1 ano.
 
 - **Sem o bilhete**, vale a do fabricante, e o item fica em **Bilhetes para emitir**, no Agora.
 - **Já emiti o bilhete**: a **Garantia até** passa a ser a do cartão em todo lugar. **Desmarcar o bilhete** volta.
@@ -41,10 +41,10 @@ A ficha mostra a data que soma as duas garantias. O app conta quanto tempo o fab
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/consertar.webp" width="260" alt="Consertar ou trocar?"></p>
 
-Na ficha de um item da casa ou de um veículo, em **Consertos**. Digite o **Preço do conserto**, e o palpite aparece, com o motivo e o que o app sabe:
+Na ficha de um item da casa ou de um veículo, em **Consertos**. Digite o **Preço do conserto**, e o palpite aparece, com o motivo e o que o InventarIA sabe:
 
 - **Vale usado**: o **Preço de mercado** dos últimos 90 dias ou o valor do item (o de uma unidade).
-- **Um novo**: quanto custa um igual, da mesma pesquisa. Sem ele, toque em **Pesquisar o preço de um novo**. Num veículo, o app compara só com o usado.
+- **Um novo**: quanto custa um igual, da mesma pesquisa. Sem ele, toque em **Pesquisar o preço de um novo**. Num veículo, o InventarIA compara só com o usado.
 - **Idade**, **Garantia**, **Garantia do conserto** e **Já gasto**, a soma dos consertos anotados no ResolvIA.
 
 A ordem do palpite:
@@ -55,4 +55,4 @@ A ordem do palpite:
 4. Os consertos já feitos com este passam do preço de um novo: trocar.
 5. No resto, consertar.
 
-É só uma conta com os preços: o app não conhece o defeito. Pelo CorrerIA: «vale a pena consertar a lava e seca por R$ 600?».
+É só uma conta com os preços: o InventarIA não conhece o defeito. Pelo CorrerIA: «vale a pena consertar a lava e seca por R$ 600?».

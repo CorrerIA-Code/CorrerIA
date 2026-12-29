@@ -254,14 +254,14 @@ describe("1.221.0: os consertos das telas", () => {
     const app = await novoApp();
     const avisos = [];
     app._showToast = (t) => avisos.push(t);
-    const falha = () => Promise.reject(new Error("O app não respondeu."));
+    const falha = () => Promise.reject(new Error("O CronologIA não respondeu."));
     app.api.setAppPrefs = falha;
     app.api.setCalendarPrefs = falha;
     const nao = async (nome, abre, salva, janela) => {
       avisos.length = 0;
       await abre();
       await salva();
-      assert.deepEqual(avisos, ["Não consegui salvar: O app não respondeu."], nome);
+      assert.deepEqual(avisos, ["Não consegui salvar: O CronologIA não respondeu."], nome);
       if (janela) assert.equal(app._sheet, janela, nome);
       assert.ok(!app._form || !app._form.busy, `${nome}: dá para tentar de novo`);
       if (app._sheet) await app._closeSheet();

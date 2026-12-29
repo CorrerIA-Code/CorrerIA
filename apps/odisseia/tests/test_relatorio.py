@@ -334,7 +334,7 @@ class TestRotas(unittest.TestCase):
         self.assertEqual(usar("categoria", {"acao": "mudar", "tipo": "filme", "nome": "Clássicos", "cor": "verde"})["texto"], "Categoria Clássicos: cor verde.")
         self.assertEqual(usar("categoria", {"acao": "renomear", "tipo": "filme", "nome": "Clássicos", "novo_nome": "Antigos"})["texto"], "Categoria renomeada: Clássicos → Antigos.")
         self.assertIn("novo_nome ou cor", usar("categoria", {"acao": "mudar", "tipo": "filme", "nome": "Antigos"})["erro"])
-        self.assertEqual(usar("mudar_opcoes", {"cor": "azul"})["texto"], "Opções mudadas: cor do app azul.")
+        self.assertEqual(usar("mudar_opcoes", {"cor": "azul"})["texto"], "Opções mudadas: cor do módulo azul.")
         o = json.loads(usar("opcoes", {})["texto"])
         self.assertEqual((o["cor"], o["cor_do_dia"]), ("azul", False))
         self.assertEqual(usar("mudar_opcoes", {"cor_do_dia": True})["texto"], "Opções mudadas: cor do dia ligada.")

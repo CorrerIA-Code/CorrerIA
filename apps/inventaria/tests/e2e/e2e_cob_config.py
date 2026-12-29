@@ -87,7 +87,7 @@ async def body(r, p):
                             "Sem permissão para a câmera. Libere a câmera para o app do Home Assistant nas configurações do celular ou escolha uma foto."],
          "dentro do Home Assistant, as frases de sempre")
     await js("window.parent = { correriaSite: { base: 'site', apps: [], pessoa: 'Ana', conta: '#' } }")
-    meu = "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue."
+    meu = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
     r.eq(await js(frases), ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", meu, "Nenhuma pessoa cadastrada no site.", meu,
                             "Sem permissão para a câmera. Libere a câmera para este site nas permissões do navegador ou escolha uma foto."],
          "no site, A sua conta e o navegador")
@@ -239,7 +239,7 @@ async def body(r, p):
         res.push(await T.needAi(), !!topo()); await clica('.btn.primary[data-x]', 400);
         F('GET', '^api/ai/status$', { ready: true, entities: [] }); await T.aiStatus(true); res.push(await T.needAi());
         Flimpa(); await T.aiStatus(true); return res"""),
-         ["O app não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.", "Nenhuma integração de IA encontrada no Home Assistant.",
+         ["O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.", "Nenhuma integração de IA encontrada no Home Assistant.",
           "A IA escolhida não aceita fotos. Escolha outra para ler fotos.", "As IAs configuradas não aceitam fotos.",
           "Não consegui consultar o Home Assistant.", "Caiu", "Na prévia, a leitura é simulada.", "Usando IA A.",
           "Usando a IA preferida do Home Assistant. A escolhida saiu do Home Assistant.", True, True, True, True, "error", False, "Sem resposta", False, True, True],

@@ -63,7 +63,7 @@ describe("a hora de sair na janela", () => {
     await espera(350);
     assert.match(dito(app), /Clínica Boa Vista · Rua das Flores, 120, Centro Chega/);
     app._setForm({ location: "120" });
-    assert.match(dito(app), /O app acha o lugar pelo Local\./);
+    assert.match(dito(app), /O CronologIA acha o lugar pelo Local\./);
     app._sairMudouLocal();
     await espera(350);
     assert.match(dito(app), /O Google não achou este lugar\. Escreva o Local com a rua/);

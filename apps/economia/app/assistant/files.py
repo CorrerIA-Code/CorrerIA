@@ -45,7 +45,7 @@ def ler_nota_correria(fotos, dica=""):
             + "\nO total entrou no gasto do EconomIA (Mais › Gráficos); os itens, não. Mostre o total à pessoa. Para anotar a compra dos itens "
               "marcados «na lista», use economia_comprei de cada um, "
               "com o nome da lista, preco_pago (o valor da linha), quantidade (o número entre parênteses; sem ele, 1), loja e a data da "
-              "nota; os outros não entram. O gasto (o total) vai para o app de finanças, se houver.")
+              "nota; os outros não entram. O gasto (o total) vai para o GerencIA, se houver.")
 
 
 MAX_FOTOS_CORRERIA = 6

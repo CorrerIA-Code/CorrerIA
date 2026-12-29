@@ -130,10 +130,10 @@ export function cardCorreria(a) {
 }
 export function cardOutrosApps(a) {
   const lig = a.integracao !== false, quando = quandoUsou(S.integracaoUltimo);
-  return html`<section class="card" id="outros-apps">${maisCab('calendar', 'Integrações com outros apps')}
+  return html`<section class="card" id="outros-apps">${maisCab('calendar', 'Integrações com outros módulos')}
     ${maisLead('O CronologIA mostra as contas a pagar e as faturas na agenda e dá baixa com o Paguei. O InventarIA mostra o valor de hoje dos bens e lança aqui o que você vendeu. O OdisseIA vê só os nomes das assinaturas, para marcar os streamings da casa.')}
-    ${linhaChave('integracao', lig, 'Compartilhar com os outros apps', 'O CronologIA, o InventarIA e o OdisseIA usam os dados daqui.')}
-    ${lig ? html`<div class="status${quando ? '' : ' manual'}">${quando || 'Nenhum app conectou.'}</div>` : ''}</section>`;
+    ${linhaChave('integracao', lig, 'Compartilhar com os outros módulos', 'O CronologIA, o InventarIA e o OdisseIA usam os dados daqui.')}
+    ${lig ? html`<div class="status${quando ? '' : ' manual'}">${quando || 'Nenhum módulo conectou.'}</div>` : ''}</section>`;
 }
 // Mudanças feitas por outro app (Paguei no CronologIA) aparecem sem precisar recarregar.
 if (!DEMO) setInterval(() => {

@@ -112,7 +112,7 @@ describe("usage panel", () => {
     // the app
     const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
     assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
-    assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps\./);
+    assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
     assert.doesNotMatch(text(direto), /Google AI Studio|Claude Console/);
     assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
@@ -369,7 +369,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     none._backups = null;
     assert.match(text(none._renderBackups()), /Carregando…/);
     none._backups = { available: false, backups: [] };
-    assert.match(text(none._renderBackups()), /O app não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
+    assert.match(text(none._renderBackups()), /O ResolvIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
     assert.match(t, /Escolher arquivo.*Ver versões/);
     assert.deepEqual([...render(p._renderDataPanel()).html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["/api/export/csv", "/api/export/json", "/api/export/zip", "/api/export/banco"]);
   });
@@ -398,7 +398,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const p = P(api({ backups: async () => ({ available: false, backups: [] }) }));
     await p._loadBackups();
     const v = p._renderDataPanel();
-    assert.match(text(v), /O app não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
+    assert.match(text(v), /O ResolvIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
     assert.match(controls(v).find((c) => /Criar backup/.test(c.text)).attrs, /disabled/);
     let parado = true;
     const q = P(api({ backups: async () => (parado ? Promise.reject(new Error("sem share")) : { backups: [] }) }));
@@ -516,10 +516,10 @@ describe("data panel: Mais › Configurações › Dados", () => {
     const t = text(P()._renderDataPanel());
     const at = ["Exportar", "Backup na pasta share", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"].map((h) => t.search(new RegExp(`${h} (?!não)`)));
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
-    assert.match(t, /Começar do zero Apaga os itens das listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos\. As configurações ficam\. Antes, o app guarda uma cópia em Versões anteriores\. Apagar tudo$/);
+    assert.match(t, /Começar do zero Apaga os itens das listas ligadas aqui, as repetições, os pontos, os cômodos, os equipamentos, quem faz, os consertos, os passos, os lugares e o histórico dos Gráficos\. As configurações ficam\. Antes, o ResolvIA guarda uma cópia em Versões anteriores\. Apagar tudo$/);
     // The common sentences like the other apps
-    assert.match(t, /Backup na pasta share Uma cópia completa do app, para restaurar quando precisar\./);
-    assert.match(t, /Versões anteriores O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
+    assert.match(t, /Backup na pasta share Uma cópia completa do ResolvIA, para restaurar quando precisar\./);
+    assert.match(t, /Versões anteriores O ResolvIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
     assert.match(t, /Onde ficam os dados Os backups do Home Assistant guardam os itens e os ajustes\. Começar do zero/);
   });
   it("Começar do zero asks first, then erases and reloads; an error says it", async () => {
@@ -528,7 +528,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     click(p._renderDataPanel(), /Apagar tudo/);
     assert.equal(p._sheet, "confirm");
     assert.equal(p._form.title, "Começar do zero?");
-    assert.equal(p._form.text, "Apaga os itens das listas ligadas aqui e o que o app guarda deles: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos. As configurações continuam. Antes, o app guarda uma cópia em Versões anteriores, e restaurar traz de volta os itens pendentes.");
+    assert.equal(p._form.text, "Apaga os itens das listas ligadas aqui e o que o ResolvIA guarda deles: repetições, pontos, cômodos, equipamentos, quem faz, consertos, passos, lugares e o histórico dos Gráficos. As configurações continuam. Antes, o ResolvIA guarda uma cópia em Versões anteriores, e restaurar traz de volta os itens pendentes.");
     Object.assign(p, { _hist: { p: 1 }, _histAt: NOW });
     assert.equal(p._form.label, "Apagar tudo");
     assert.equal(erased, 0, "nothing before confirming");
@@ -554,8 +554,8 @@ describe("data panel: Mais › Configurações › Dados", () => {
       p._confirmErase();
       return p._form.text;
     };
-    assert.match(pergunta(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. Os itens de Chamados ficam: essa lista não deixa o app apagar e devolver\. As configurações continuam\./);
-    assert.match(pergunta(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / Os itens de Chamados e Avisos ficam: essas listas não deixam o app apagar e devolver\. /);
+    assert.match(pergunta(L("Casa"), L("Chamados", { features: 6 })), /o histórico dos Gráficos\. Os itens de Chamados ficam: essa lista não deixa o ResolvIA apagar e devolver\. As configurações continuam\./);
+    assert.match(pergunta(L("Chamados", { features: 6 }), L("Avisos", { features: 0 })), / Os itens de Chamados e Avisos ficam: essas listas não deixam o ResolvIA apagar e devolver\. /);
     assert.match(pergunta(...["A", "B", "C"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e C ficam: /);
     assert.match(pergunta(...["A", "B", "C", "D"].map((n) => L(n, { features: 1 }))), / Os itens de A, B e mais 2 listas ficam: /);
     // fora da conta: a que não está ligada aqui, a que o Home Assistant perdeu e a que não tem nada

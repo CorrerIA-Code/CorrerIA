@@ -134,5 +134,5 @@ def _desfazer_venda(a, quem) -> str:
     r = sale.desvender(vend["id"])
     n = r["voltaram"]
     return (f"De volta ao inventário: {values._frase(r['item'])}." + (" O recebimento lançado no GerencIA continua lá." if vend.get("soldReceived") else "")
-            + (f" Nos outros apps, {'voltou 1 coisa que tinha parado' if n == 1 else f'voltaram {n} coisas que tinham parado'}." if n else "")
+            + (f" Nos outros módulos, {'voltou 1 coisa que tinha parado' if n == 1 else f'voltaram {n} coisas que tinham parado'}." if n else "")
             + (f" Não voltou: {r['erro_voltar'].rstrip('.')}." if r["erro_voltar"] else ""))

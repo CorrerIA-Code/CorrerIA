@@ -59,7 +59,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
     def test_cotas_vazio_e_sem_consulta(self):
         self.assertEqual(quadro._cotas([]), [quadro._nada("Nenhuma integração com chave configurada")])
         ls = quadro._cotas([{"app": "InventarIA", "apis": [{"nome": "SerpApi", "periodo": "mes", "usadas": None, "limite": None, "restam": None}]}])
-        self.assertEqual((ls[0]["nome"], ls[0]["valor"]), ("1 integração em 1 app", ""))
+        self.assertEqual((ls[0]["nome"], ls[0]["valor"]), ("1 integração em 1 módulo", ""))
         self.assertEqual(ls[1]["valor"], "Sem consulta ainda")
 
     def test_voo_contagem_rota_atraso_e_proximos(self):
@@ -147,7 +147,7 @@ class TestQuadroCotasEVoo(unittest.TestCase):
         self.assertEqual(ag["cotas"]["id"], "cotas")
         self.assertEqual(ag["cotas"]["vis"], "barras")
         self.assertEqual(ag["cotas"]["estilo"], "proprio")
-        self.assertEqual(ag["cotas"]["linhas"][0]["nome"], "1 integração em 1 app")
+        self.assertEqual(ag["cotas"]["linhas"][0]["nome"], "1 integração em 1 módulo")
         self.assertEqual(ag["cotas"]["linhas"][1]["nome"], "YouTube · CorrerIA")
 
     def test_1_150_1_o_cartao_aparece_sem_cota_e_tenta_de_novo_em_1_minuto(self):
@@ -160,9 +160,9 @@ class TestQuadroCotasEVoo(unittest.TestCase):
              mock.patch.object(S.APPS, "lista", return_value=[app]), \
              mock.patch.dict(S._cotas_cache, {"t": 0.0, "v": [], "indo": False}):
             ag = S.agora_dados(None, forcar=True)
-            self.assertEqual(ag["cotas"]["linhas"], [{"nome": "Nenhum app mandou as cotas", "valor": "", "nada": True}])
+            self.assertEqual(ag["cotas"]["linhas"], [{"nome": "Nenhum módulo mandou as cotas", "valor": "", "nada": True}])
             with mock.patch.dict(S._cotas_cache, {"v": None}):
-                self.assertEqual(S.agora_dados(None, forcar=True)["cotas"]["linhas"][0]["nome"], "Lendo as cotas dos apps…")
+                self.assertEqual(S.agora_dados(None, forcar=True)["cotas"]["linhas"][0]["nome"], "Lendo as cotas dos módulos…")
         with mock.patch.object(S, "quadro_cotas", return_value=[]), \
              mock.patch.object(S, "agora_apps", return_value=([], None)), \
              mock.patch.object(S, "quadro_estados", return_value=([], {})), \

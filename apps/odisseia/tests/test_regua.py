@@ -1,5 +1,6 @@
 """A régua da família (tests/regua.py) no OdisseIA: cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois temas."""
 import os, sys, unittest
+from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from regua import Regua
 from tests import apoio
@@ -37,7 +38,8 @@ class ReguaDaFamilia(unittest.TestCase):
         S.guardar_chave(apoio.CHAVE)
         for t in ({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, {"tipo": "filme", "tmdb": 103, "situacao": "visto"}, {"tipo": "serie", "tmdb": 202, "situacao": "quero"}):
             S.adicionar(t, "person.ana")
-        erros = Regua(url + "/", TELAS, pronto="#app .card", fora=["Ana", "Beto"], aceitos=[]).medir()
+        with mock.patch.dict(os.environ, {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):  # com o Atalho no celular nas Opções
+            erros = Regua(url + "/", TELAS, pronto="#app .card", fora=["Ana", "Beto"], aceitos=[]).medir()
         self.assertEqual(erros, [], "\n" + "\n".join(erros))
 
 

@@ -137,7 +137,7 @@ export const DocumentosMixin = (Base) =>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${f.nunca} @change=${(e) => this._setForm({ nunca: e.target.checked })} aria-label="Não vence" /><span class="track"></span></label>
         </div></div></div>
         ${ctx ? this._renderAnexos(ctx) : this._renderAnexosNovos(f)}
-        <p class="field-hint">${icon("lock")}<span>A foto fica só no CronologIA: não vai para a IA nem para os outros apps.</span></p>
+        <p class="field-hint">${icon("lock")}<span>A foto fica só no CronologIA: não vai para a IA nem para os outros módulos.</span></p>
         <div class="sheet-actions">
           ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._apagaDocumento()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveDocumento()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>

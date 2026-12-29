@@ -62,7 +62,7 @@ describe("a lista de Dados que não veio", () => {
   it("a pasta que não deixa gravar continua com o aviso dela, sem o Tentar de novo", async () => {
     const t = tela([{ available: false, backups: [] }]);
     await t._openBackups();
-    assert.match(text(t._renderBackups()), /^Backups O app não consegue gravar na pasta do Home Assistant onde ficam os backups\. /);
+    assert.match(text(t._renderBackups()), /^Backups O MemorIA não consegue gravar na pasta do Home Assistant onde ficam os backups\. /);
     assert.doesNotMatch(text(t._renderBackups()), /Tentar de novo/);
   });
 

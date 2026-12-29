@@ -60,7 +60,7 @@ class Seguro(ServerCase):
         _, ps, _ = self.baixa("?min=2500&cor=%2362b5ff&tinta=%231f5f96")
         self.assertIn("a partir de R$ 2.500", ps[0])
         self.assertIn("(R$ 6.400)", ps[0])
-        self.assertIn("0.384 0.710 1.000 rg", ps[0], "na cor do app")
+        self.assertIn("0.384 0.710 1.000 rg", ps[0], "na cor do módulo")
         _, ps, _ = self.baixa("?min=10000000&cor=azul")
         self.assertIn("(Nenhum item a partir de R$ 10.000.000.)", ps[0])
         fim = time.monotonic() + 10  # o servidor apaga o arquivo logo depois de mandar o último pedaço

@@ -94,7 +94,7 @@ class Pasta:
             self.validade = int(((self.c.response("UIDVALIDITY")[1] or [None])[0] or b"0").decode())
         except (OSError, imaplib.IMAP4.error):
             self.fechar()
-            raise Erro(f"O servidor {serv} parou de responder. O app tenta de novo daqui a pouco.") from None
+            raise Erro(f"O servidor {serv} parou de responder. O GerencIA tenta de novo daqui a pouco.") from None
         except Erro:
             self.fechar()
             raise
@@ -228,7 +228,7 @@ class Caixas:
             with Pasta(c, self.conectar) as p:
                 r = fazer(p, c)
         except (OSError, imaplib.IMAP4.error):
-            self.erros[cid] = f"O servidor {c['servidor']} parou de responder. O app tenta de novo daqui a pouco."
+            self.erros[cid] = f"O servidor {c['servidor']} parou de responder. O GerencIA tenta de novo daqui a pouco."
             raise Erro(self.erros[cid]) from None
         except Erro as e:
             if e.recusada:  # não insiste: muitas tentativas com a senha errada bloqueiam a conta

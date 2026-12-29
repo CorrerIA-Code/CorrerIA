@@ -28,13 +28,13 @@ async function abrir() {
   app.api = new MockApi();
   await app._start();
   for (let i = 0; i < 200 && !(app._ready && app._home); i++) await espera(10);
-  assert.ok(app._ready && app._home, app._bootError || "o app abriu");
+  assert.ok(app._ready && app._home, app._bootError || "o CronologIA abriu");
   const avisos = [];
   app._showToast = (t) => avisos.push(t);
   return { app, avisos };
 }
 
-describe("Quem abre este app, nas Opções", () => {
+describe("Quem abre este módulo, nas Opções", () => {
   it("o cartão vem logo antes do Atalho no celular", async () => {
     const { app } = await abrir();
     app._path = "/config/opcoes";
@@ -42,7 +42,7 @@ describe("Quem abre este app, nas Opções", () => {
     app.render();
     for (let i = 0; i < 50 && !app._acesso; i++) await espera(10);
     const t = text(app.render());
-    const [quem, atalho] = ["Quem abre este app", "Atalho no celular"].map((x) => t.indexOf(x));
+    const [quem, atalho] = ["Quem abre este módulo", "Atalho no celular"].map((x) => t.indexOf(x));
     assert.ok(quem > 0 && atalho > quem, `${quem} ${atalho}`);
     assert.ok(t.slice(quem, atalho).includes("Todos da casa"));
     assert.deepEqual((await app._acessoCall({ todos: false, quem: ["u-beto"] })).logins.map((u) => u.pode), [true, true, false]);

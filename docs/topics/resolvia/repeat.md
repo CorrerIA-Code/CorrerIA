@@ -12,7 +12,7 @@ Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefa
 
 Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta como pendente na quarta, logo no começo do dia. Se a lista aceita datas, ele volta com prazo **Hoje**.
 
-**Somente dias úteis**: a volta que cairia num sábado, num domingo ou num feriado nacional vai para o dia útil seguinte. **Todo dia** vira todo dia útil, e a conta do dia 2 que cai em Finados volta no dia 3. Os feriados vêm da internet (a BrasilAPI) uma vez por ano, com **Controlar prazos** ligado. Sem internet, o app calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O prazo que cai num feriado mostra o nome dele ao lado da data.
+**Somente dias úteis**: a volta que cairia num sábado, num domingo ou num feriado nacional vai para o dia útil seguinte. **Todo dia** vira todo dia útil, e a conta do dia 2 que cai em Finados volta no dia 3. Os feriados vêm da internet (a BrasilAPI) uma vez por ano, com **Controlar prazos** ligado. Sem internet, o ResolvIA calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O prazo que cai num feriado mostra o nome dele ao lado da data.
 
 **Quando ela volta**: menos no **Depois de concluir**, a tarefa volta no dia certo do calendário, não importa quando foi feita.
 

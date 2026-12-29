@@ -128,7 +128,7 @@ def _conferir_comodo(a, quem) -> str:
 def _editar_comodo(a, quem) -> str:
     room = values._achar_comodo(a.get("comodo"))
     if room.get("kind"):
-        raise values.ErroFerramenta(f"{room.get('name')} é uma área do app: não se renomeia nem se apaga.")
+        raise values.ErroFerramenta(f"{room.get('name')} é uma área do InventarIA: não se renomeia nem se apaga.")
     if a.get("apagar") is True:
         n = sum(1 for i in store.STORE.data["items"] if i.get("room") == room["id"])
         if n:

@@ -268,11 +268,11 @@ class Shopee(Base):
             S.shopee_consulta("{x}")
         S.SHOPEE_API = self.lojas.base + "/shopee"
         self.lojas.rotas["/shopee"] = lambda p: (400, {"errors": [{"message": "Campo desconhecido", "extensions": {"code": "abc"}}]})
-        with self.assertRaisesRegex(S.ErroShopee, "^A Shopee recusou a consulta. Veja o motivo no Registro do app.$"):
+        with self.assertRaisesRegex(S.ErroShopee, "^A Shopee recusou a consulta. Veja o motivo no Registro do EconomIA.$"):
             S.shopee_consulta("{x}")
         self.assertTrue(any("(Campo desconhecido)" in str(m) for m in self.log), self.log)
         self.lojas.rotas["/shopee"] = lambda p: {"errors": ["texto solto"]}
-        with self.assertRaisesRegex(S.ErroShopee, "^A Shopee recusou a consulta. Veja o motivo no Registro do app.$"):
+        with self.assertRaisesRegex(S.ErroShopee, "^A Shopee recusou a consulta. Veja o motivo no Registro do EconomIA.$"):
             S.shopee_consulta("{x}")
         self.lojas.rotas["/shopee"] = lambda p: {"data": None}
         self.assertEqual(S.shopee_consulta("{x}"), {})
@@ -373,7 +373,7 @@ class AliExpress(Base):
             S.aliexpress_produtos("x")
         S.ALIEXPRESS_API = self.lojas.base + "/aliexpress"
         self.lojas.rotas["/aliexpress"] = lambda p: {"error_response": {"code": "Desconhecido", "sub_msg": "Algo deu errado"}}
-        with self.assertRaisesRegex(S.ErroAliExpress, "^O AliExpress recusou a consulta. Veja o motivo no Registro do app.$"):
+        with self.assertRaisesRegex(S.ErroAliExpress, "^O AliExpress recusou a consulta. Veja o motivo no Registro do EconomIA.$"):
             S.aliexpress_produtos("x")
         self.assertTrue(any("(Algo deu errado)" in str(m) for m in self.log), self.log)
         self.lojas.rotas["/aliexpress"] = lambda p: ["solto"]
@@ -420,7 +420,7 @@ class SitesDasLojas(Base):
         self.assertEqual(S.testar_brave(), {"ok": False, "msg": "Falta a chave do Brave."})
         S.grava_segredos({"brave": {"key": "chave-brave"}})
         r = S.testar_brave()
-        self.assertEqual((r["ok"], r["msg"]), (True, "Pronta: o app procura o site das lojas que o mapa não traz."))
+        self.assertEqual((r["ok"], r["msg"]), (True, "Pronta: o EconomIA procura o site das lojas que o mapa não traz."))
         self.assertGreaterEqual(r["cota"]["usadas"], 1)
         self.assertEqual(S.site_pelo_brave("Mercado Solaris", "Exemplópolis", "chave-brave"), "https://www.solaris.com.br/",
                          "pula rede social, guia e site sem o nome da loja")
@@ -490,7 +490,7 @@ class TesteDePreco(Base):
         self.assertIn("✗ O site desta loja no mapa é o Facebook (www.facebook.com/boi), sem preços para ler.", st["passos"])
         self.assertEqual(st["como"], "ia")
         st = self.prova("mercados", "Mercadinho", {}, self.config(usar_ia=False))
-        self.assertEqual(st["passos"][0], "✗ O mapa não traz o site desta loja. Com a chave do Brave em Mais fontes de preço, ou com a IA ligada, o app procura o site.")
+        self.assertEqual(st["passos"][0], "✗ O mapa não traz o site desta loja. Com a chave do Brave em Mais fontes de preço, ou com a IA ligada, o EconomIA procura o site.")
         st = self.prova("mercados", "Boi Dourado", {"social": "https://www.instagram.com/boidourado/"})
         self.assertEqual(st["instagram"], "boidourado")
         self.assertIn("Tem Instagram (@boidourado): ligue o Instagram em Mais › Configurações › Integrações › Mais fontes de preço para ler os encartes.", st["passos"])

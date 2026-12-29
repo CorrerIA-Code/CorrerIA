@@ -95,6 +95,13 @@ describe("os avisos do INMET", () => {
     assert.ok(grave.includes(linkDoAviso({ id: "7" })));
     assert.equal((await novoApp({ avisos: undefined }))._renderTempoAvisos().length, 0);
   });
+  it("o da Defesa Civil diz o que fazer, quem mandou e leva à página do governo", async () => {
+    const app = await novoApp();
+    app._home.tempo.avisos = [aviso(app, { fonte: "defesa", evento: "Vendaval", texto: "Ventos de 90 km/h.", fazer: "Ligue 199.", quem: "Defesa Civil de Goiás" })];
+    const [faixa] = app._renderTempoAvisos();
+    assert.match(nada(faixa), /Vendaval: alerta da Defesa Civil Até .* Ventos de 90 km\/h\. Ligue 199\. Fonte: Defesa Civil de Goiás\. O que fazer em cada caso$/);
+    assert.ok(render(faixa).html.includes("saiba-como-agir"));
+  });
 });
 
 describe("Configurações › Integrações › Tempo", () => {
@@ -123,13 +130,43 @@ describe("Configurações › Integrações › Tempo", () => {
     assert.match(nada(painel(app)), /Região Escolha a região Centro Goiano Leste Goiano/);
     muda(painel(app), "Região", "Norte Goiano");
     assert.deepEqual(app.salvou.at(-1), { inmet: "Norte Goiano" });
-    assert.match(nada(painel(app)), /Perigo e Grande Perigo chegam no celular de todos da casa\. Fonte: INMET\.$/);
+    assert.match(nada(painel(app)), /Perigo e Grande Perigo chegam no celular de todos da casa\. Fonte: INMET\. Alertas da Defesa Civil/);
     app._home.tempo.mudo = true;
-    assert.match(nada(painel(app)), /O INMET não está respondendo\. O app tenta de novo sozinho\.$/);
+    assert.match(nada(painel(app)), /O INMET não está respondendo\. O CronologIA tenta de novo sozinho\. Alertas da Defesa Civil/);
     muda(painel(app), "Estado", "DF");
     assert.deepEqual(app.salvou.at(-1), { inmet: "Distrito Federal" });
     muda(painel(app), "Estado", "");
     assert.deepEqual(app.salvou.at(-1), { inmet: null });
     assert.equal(/Região/.test(nada(painel(app))), false);
+  });
+  it("a cidade: busca as da região, liga, desliga e sai junto com a região; sem a lista, o Tentar de novo", async () => {
+    const app = await novoApp({}, { inmet: "Centro Goiano" });
+    const pedidas = [];
+    let falha = true;
+    app.api.cidadesDaRegiao = async (regiao) => {
+      pedidas.push(regiao);
+      if (falha) throw new Error("fora do ar");
+      return [{ ibge: "5200050", nome: "Abadia de Goiás" }, { ibge: "5208707", nome: "Goiânia" }];
+    };
+    const volta = () => new Promise((ok) => setTimeout(ok, 5));
+    assert.match(nada(painel(app)), /Alertas da Defesa Civil Buscando as cidades…$/);
+    await volta();
+    assert.match(nada(painel(app)), /A lista de cidades não veio do IBGE\. Tentar de novo$/);
+    falha = false;
+    app._loadCities("Centro Goiano");
+    await volta();
+    assert.match(nada(painel(app)), /Alertas da Defesa Civil Desligados Abadia de Goiás Goiânia$/);
+    muda(painel(app), "Cidade", "5208707");
+    assert.deepEqual(app.salvou.at(-1), { defesa: { ibge: "5208707", nome: "Goiânia" } });
+    assert.match(nada(painel(app)), /Os alertas altos e extremos chegam no celular de todos da casa\.$/);
+    app._home.tempo.defesaMuda = true;
+    assert.match(nada(painel(app)), /A Defesa Civil não está respondendo\. O CronologIA tenta de novo sozinho\.$/);
+    muda(painel(app), "Cidade", "");
+    assert.deepEqual(app.salvou.at(-1), { defesa: null });
+    muda(painel(app), "Cidade", "5200050");
+    muda(painel(app), "Região", "Sul Goiano");
+    assert.deepEqual(app.salvou.at(-1), { inmet: "Sul Goiano", defesa: null });
+    nada(painel(app));
+    assert.deepEqual(pedidas, ["Centro Goiano", "Centro Goiano", "Sul Goiano"]);
   });
 });

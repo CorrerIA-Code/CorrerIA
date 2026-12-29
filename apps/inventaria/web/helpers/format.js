@@ -29,7 +29,6 @@ export const BRAND = APP_ICON;
 // ------------------------------------------------------------------ utilidades
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -43,8 +42,6 @@ export const plural = (n, one, many) => `${int(n)} ${n === 1 ? one : many}`;
 export const pct = (v, t) => (t > 0 ? (v / t) * 100 : 0);
 export const pctFmt = (p) => (p === 0 ? "0%" : p < 1 ? "<1%" : `${Math.round(p)}%`);
 export const ic = (n, cls = "") => html`<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-// o mesmo ícone em texto, para as partes comuns que ainda são em texto (shared/)
-export const iconText = (n, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // O ícone pequeno e o nome de uma escolha em botões, como as que já tinham (o Hoje, o Lançar, a Garantia)
 export const icTxt = (n, t) => html`${ic(n, "sm")}<span>${t}</span>`;
 export const src = (f, kind = "thumbs") => (window.INV_PHOTO_URL && window.INV_PHOTO_URL(f, kind)) || `${kind}/${encodeURIComponent(f)}`;

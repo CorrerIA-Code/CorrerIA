@@ -52,7 +52,7 @@ describe("Memória da IA: o arquivo da casa", () => {
     assert.throws(() => M.lembrar("mais uma frase", "ResolvIA", "", arq), /já tem 60 frases/);
     const preso = path.join(path.dirname(arq), "arquivo.txt");
     fs.writeFileSync(preso, "x");
-    assert.throws(() => M.lembrar("não tem onde gravar", "ResolvIA", "", path.join(preso, "memoria_ia.json")), { message: "Não consegui gravar a memória na pasta share. Veja o motivo no Registro do app." });
+    assert.throws(() => M.lembrar("não tem onde gravar", "ResolvIA", "", path.join(preso, "memoria_ia.json")), { message: "Não consegui gravar a memória na pasta share. Veja o motivo no Registro do módulo." });
   });
 
   it("o que outro app escreveu vale aqui; o estragado é ignorado; a leitura fica guardada por meio minuto", () => {
@@ -72,7 +72,7 @@ describe("Memória da IA: o arquivo da casa", () => {
     const arq = novo();
     fs.mkdirSync(path.dirname(arq), { recursive: true });
     // o motivo (o código do programa) vai para o Registro, e não para a tela
-    const naoLi = "Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do app.";
+    const naoLi = "Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do módulo.";
     const registro = [];
     const antes = console.error;
     console.error = (t) => registro.push(t);
@@ -165,7 +165,7 @@ describe("Memória da IA: na IA e na tela", () => {
 
   it("o cartão diz que a memória é compartilhada e vem logo depois do IA, só com Usar IA ligado", () => {
     const tela = fs.readFileSync(new URL("../frontend/src/shared/memoria-ia.js", import.meta.url), "utf8");
-    assert.match(tela, /MEMORIA_IA_LEAD = "O que você escreve aqui a IA lembra em toda conversa, em todos os apps\."/);
+    assert.match(tela, /MEMORIA_IA_LEAD = "O que você escreve aqui a IA lembra em toda conversa, em todos os módulos\."/);
     // a lista é lida de novo quando a última leitura tem mais de meio minuto (outro app pode ter escrito)
     assert.match(tela, /MEMORIA_IA_RELER_MS = 30000;/);
     // o campo guarda o tamanho que a pessoa deixou (textareas.js), como os outros campos de texto: nada de data-size="off"

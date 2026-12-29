@@ -159,7 +159,7 @@ describe("readZip: broken or unsupported files", () => {
   it("an unknown compression", () => {
     const zip = makeZip([{ name: "a", data: "b" }]);
     zip.writeUInt16LE(12, layout(zip).cdAt + 10);
-    assert.throws(() => readZip(zip), /compactado de um jeito que o app não lê\. Use o arquivo do Exportar/);
+    assert.throws(() => readZip(zip), /compactado de um jeito que o módulo não lê\. Use o arquivo do Exportar/);
   });
 
   it("a zip that would unpack to more than the limit", () => {

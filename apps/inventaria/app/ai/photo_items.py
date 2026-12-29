@@ -8,7 +8,7 @@ from ai import conversation, requests_inventaria as requests, usage
 from data import clean, restore, store
 from helpers import text_inventaria as text
 from integrations import image_search
-from services import enabled
+from services import enabled, news, warranty
 import settings
 
 AI_RULES = """Para cada item, devolva:
@@ -22,6 +22,13 @@ AI_RULES = """Para cada item, devolva:
 - "confidence": "alta", "media" ou "baixa".
 Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
 {{"items":[{{"name":"","details":"","cat":"","qty":"1","value":0,"zone":"","existing":"","confidence":"media"}}]}}"""
+
+
+# O que a mensagem colada diz a mais do que uma foto: quanto foi pago, quando chegou e até quando vale a garantia
+MESSAGE_VALUE = ("Valor: se a mensagem diz quanto o item custou ou quanto vale, use exatamente esse valor (somando as unidades). Só estime, como "
+                 "explicado abaixo, quando ela não diz. Se a mensagem não fala de nenhum item para cadastrar, devolva \"items\" vazio.")
+MESSAGE_DATES = """- "arrived": o dia em que o item chegou ou foi entregue, AAAA-MM-DD, só se a mensagem diz ("chegou ontem"; "chegou", sem o dia, é hoje); senão "".
+- "warranty": o dia em que a garantia acaba, AAAA-MM-DD, só se a mensagem fala dela ("1 ano de garantia" conta do dia da compra ou, sem ele, de quando chegou); senão ""."""
 
 
 def ai_house() -> list[tuple[dict, list[dict]]]:
@@ -53,6 +60,8 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
                      "WhatsApp, de um print da compra ou de uma nota fiscal) mostra o produto que ela comprou. Identifique esse "
                      "produto e devolva exatamente 1 item, com a marca, o nome e o tamanho que estiverem escritos. Se houver vários "
                      "produtos, o que mais aparece ou o primeiro da lista.")
+        if not consumivel:
+            parts.append(MESSAGE_VALUE)
     elif mode == "voice":
         parts.append("O texto no fim é o que a pessoa falou, transcrito automaticamente (pode ter palavras trocadas pelo reconhecimento de voz). "
                      "Liste cada objeto que ela citou para cadastrar, até 25, na ordem em que falou. Junte objetos iguais num item só, com a quantidade. "
@@ -86,8 +95,8 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
         rules = "\n".join(ln for ln in rules.splitlines() if not ln.startswith('- "zone"')).replace('"zone":"",', "")
     # o cômodo: quem fala pode citar um cômodo para cada item; sem cômodo escolhido, a IA escolhe (a da foto, pelo que ela mostra);
     # se não der para saber, "" e a pessoa escolhe na revisão
-    house = ai_house() if mode != "single" and not consumivel else []  # um consumível não tem cômodo
-    if mode == "voice" and house:
+    house = ai_house() if mode != "single" and not consumivel and (room or mode != "lido") else []  # um consumível e um bem não têm cômodo
+    if mode in ("voice", "lido") and house:
         guess = ('o cômodo onde esse objeto claramente fica (ex.: geladeira na cozinha); "" se não der para saber com segurança' if not room
                  else '""')
         rules = rules.replace('- "existing"', '- "room": o id do cômodo onde o item fica, da lista de cômodos abaixo: o que a pessoa disse '
@@ -96,9 +105,12 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
         rules += ('\nResponda também "room", ao lado de "items": o id do cômodo que a foto mostra, da lista de cômodos abaixo, '
                   'se der para reconhecer com segurança pelos móveis e objetos; senão "".')
         rules = rules.replace('{"items":[', '{"room":"","items":[')
+    if mode == "lido" and not consumivel and warranty.garantia_enabled():
+        rules = rules.replace('- "existing"', MESSAGE_DATES + '\n- "existing"', 1).replace('"existing":""', '"arrived":"","warranty":"","existing":""')
+        parts.append(f"Hoje é {news.news_today().isoformat()}.")
     parts.append(rules)
     if room:
-        if mode == "voice" and house:
+        if mode in ("voice", "lido") and house:
             parts.append("Cômodos da casa (id = nome): " + "; ".join(f"{r['id']} = {r['name']}" for r, _ in house) + ".")
         with store.STORE.lock:
             its = [i for i in store.STORE.data["items"] if i["room"] == room["id"]]
@@ -107,7 +119,7 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
         parts.append(f"Cômodo: {room['name']}.")
         if zones and use_zones:
             parts.append("Zonas já usadas neste cômodo (prefira uma delas): " + "; ".join(zones) + ".")
-        if names and mode != "single":
+        if names and mode not in ("single", "lido"):
             parts.append("Itens já cadastrados neste cômodo: " + "; ".join(names) + ".")
     elif house:
         lines = []
@@ -127,9 +139,17 @@ def ai_prompt(mode: str, room: dict | None, hint: str, spoken: str = "", consumi
     return "\n\n".join(parts)
 
 
-def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel: bool = False) -> list[dict]:
+def _ai_date(value, clean_date) -> str:
+    """A data que a IA leu, AAAA-MM-DD; a que não vale fica vazia, e a pessoa escolhe."""
+    try:
+        return clean_date(value)
+    except settings.ApiError:
+        return ""
+
+
+def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel: bool = False, dates: bool = False) -> list[dict]:
     """Os itens que a IA devolveu, limpos. "room": o cômodo escolhido; sem ele, o que a IA disse (na fala, um para cada item; na foto, o da foto); ""
-    se ninguém soube."""
+    se ninguém soube. dates: também o dia em que chegou e a garantia (a mensagem colada)."""
     items = parsed.get("items") if isinstance(parsed, dict) else parsed
     if isinstance(parsed, dict) and items is None and parsed.get("name"):
         items = [parsed]
@@ -169,6 +189,8 @@ def clean_ai_items(parsed, room: dict | None, per_item: bool = False, consumivel
         if consumivel:  # A categoria dos consumíveis e a duração; sem quantidade e sem valor
             out[-1].update(cat=raw.get("cat") if isinstance(raw.get("cat"), str) and raw.get("cat") in store.STORE.cons_cat_map() else settings.CONS_OUTROS,
                            qty="1", value=0, dur=clean.clean_dur(raw.get("dur")))
+        elif dates:
+            out[-1].update(arrived=_ai_date(raw.get("arrived"), clean.clean_arrived), warranty=_ai_date(raw.get("warranty"), clean.clean_warranty))
     return out
 
 
@@ -244,6 +266,24 @@ def ai_identify(body: dict) -> dict:
     return {"items": items, "room": common_room(items), "entity": entity or "padrão do Home Assistant"}
 
 
+def _ask_about_material(kind: str, task: str, prompt: str, files, mock: dict):
+    """A resposta da IA sobre a mensagem colada, as fotos e os PDFs; sem o Home Assistant, a de exemplo."""
+    entity = requests.photo_entity() if files else requests.chat_entity()
+    simulated = requests.simulado(entity)
+    with usage.AiCall(kind, "ai_task.simulado" if simulated else entity, prompt, images=len(files)) as call:
+        if simulated:
+            time.sleep(0.6)
+            data = mock
+        else:
+            data = (conversation.chat_com_arquivos(prompt, entity, files, task) if files
+                    else requests.ai_call_text(task, prompt, entity, timeout=180))
+        if data is None:
+            call.result = "formato"
+            raise settings.ApiError(502, "A IA não devolveu resposta. Tente de novo.")
+        call.answer(data)
+    return data
+
+
 MOCK_LIDO = {"name": "Pasta de polir metais 100 g", "details": "Pasta para polir metais e panelas, com um pano. "
              "Pote de 100 g.", "cat": "c-manutencao", "dur": 365, "zone": "", "existing": "", "confidence": "alta"}
 
@@ -263,21 +303,7 @@ def ai_ler_consumivel(body: dict) -> dict:
     hint = (f"Ele entra no lugar de «{antigo['name']}», que acabou. Use o nome que está no material, não o deste."
             if antigo and antigo.get("name") else "")
     prompt = ai_prompt("lido", None, hint, spoken=texto, consumivel=True)
-    entity = requests.photo_entity() if anexos else requests.chat_entity()
-    if requests.simulado(entity):
-        with usage.AiCall("consumivel", "ai_task.simulado", prompt, images=len(anexos)) as call:
-            time.sleep(0.6)
-            res = {"items": [MOCK_LIDO]}
-            call.answer(res)
-        data = res
-    else:
-        with usage.AiCall("consumivel", entity, prompt, images=len(anexos)) as call:
-            data = (conversation.chat_com_arquivos(prompt, entity, anexos, "InventarIA: ler o consumível") if anexos
-                    else requests.ai_call_text("InventarIA: ler o consumível", prompt, entity, timeout=180))
-            if data is None:
-                call.result = "formato"
-                raise settings.ApiError(502, "A IA não devolveu resposta. Tente de novo.")
-            call.answer(data)
+    data = _ask_about_material("consumivel", "InventarIA: ler o consumível", prompt, anexos, {"items": [MOCK_LIDO]})
     try:
         parsed = requests.extract_json(data)
         items = clean_ai_items(parsed, None, consumivel=True)
@@ -288,6 +314,29 @@ def ai_ler_consumivel(body: dict) -> dict:
                                                       else "nessa mensagem." if not anexos else "no que você mandou."))
     it = items[0]
     return {"item": {"name": it["name"], "details": it["details"], "cat": it["cat"], "dur": it.get("dur") or 0}}
+
+
+MOCK_MESSAGE = {"name": "Cafeteira elétrica", "details": "Cafeteira elétrica nova, para o café de todo dia.", "cat": "cozinha", "qty": "1", "value": 350,
+                "zone": "", "room": "cozinha", "existing": "", "confidence": "alta"}
+
+
+def ai_from_message(body: dict) -> dict:
+    """O Colar mensagem do item novo: a mensagem vira um item, com o valor, o cômodo e as datas que ela diz. Não grava nada: a pessoa confere e
+    toca em Adicionar."""
+    requests.need_ai_on()
+    message = clean.text(body.get("text"), 4000, "mensagem", required=True)
+    room = ai_fixed_room(body)
+    consumable = body.get("consumivel") is True and enabled.consumiveis_enabled()
+    prompt = ai_prompt("lido", room, "", spoken=message, consumivel=consumable)
+    mock = MOCK_LIDO if consumable else dict(MOCK_MESSAGE, arrived=news.news_today().isoformat())
+    data = _ask_about_material("mensagem", "InventarIA: ler a mensagem", prompt, (), {"items": [mock]})
+    try:
+        items = clean_ai_items(requests.extract_json(data), room, per_item=bool(room), consumivel=consumable, dates=warranty.garantia_enabled())
+    except settings.ApiError:
+        items = []
+    if not items:
+        raise settings.ApiError(422, "Não achei um item nessa mensagem. Mude o texto e tente de novo.")
+    return {"items": items[:1], "room": items[0]["room"]}
 
 
 # Analisa as fotos já guardadas do item (até 4) + uma pergunta/dica opcional e devolve a explicação completa (resumo) junto com nome, detalhes,

@@ -171,6 +171,7 @@
     { name: "Caneca de cerâmica branca", details: "Caneca lisa de cerâmica branca, cerca de 300 ml.", cat: "cozinha", qty: "2", value: 30, zone: "", existing: "", confidence: "media" },
     { name: "Fone de ouvido Bluetooth", details: "Fone over-ear preto dobrável.", cat: "eletronicos", qty: "1", value: 180, zone: "Eletrônicos", existing: "", confidence: "baixa" },
   ];
+  const POLISH = { name: "Pasta de polir metais 100 g", details: "Pasta para polir metais e panelas, com um pano. Pote de 100 g.", cat: "c-manutencao", qty: "1", value: 0, dur: 365, zone: "", existing: "", confidence: "alta" };
 
   async function handle(method, path, body = {}) {
     const d = await data();
@@ -184,7 +185,7 @@
           garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null,
         notebook: { conectado: false, envios: {} }, // 1.180.0: sem o CorrerIA na prévia, o Mandar ao Gemini Notebook não aparece
         // 1.179.5: sem o GerencIA e o EconomIA na prévia, o porquê no lugar do que depende deles (como no servidor)
-        motivos: { valor_hoje: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros apps.", receber: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros apps.",
+        motivos: { valor_hoje: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.", receber: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.",
           ...(st.consumiveis === true ? { compras: "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA." } : {}),
           memoria: "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA." } };
     }
@@ -624,7 +625,8 @@
     const fixedRoom = () => (d.rooms.some((x) => x.id === body.room && !x.kind) ? body.room : "");
     if (method === "POST" && path === "api/ai/text") {
       aiOff(); await wait(1600);
-      const items = clone(SPOKEN).map((it, i) => ({ ...it, room: (i < 2 ? guessRoom(/cozinha/i) : "") || fixedRoom() }));
+      const said = body.mode !== "single" ? SPOKEN : body.consumivel ? [POLISH] : [{ ...SPOKEN[0], value: 350, arrived: now().slice(0, 10) }]; // single: o Colar mensagem
+      const items = clone(said).map((it, i) => ({ ...it, room: (i < 2 ? guessRoom(/cozinha/i) : "") || fixedRoom() }));
       const one = new Set(items.map((it) => it.room)).size === 1 ? items[0].room : "";
       return { items, room: one, example: true };
     }
@@ -1089,12 +1091,10 @@
         example: true,
       };
     }
-    // 1.161.0: o Substituir pela foto, pelo PDF ou pela mensagem colada (a IA de exemplo)
     if (method === "POST" && path === "api/ai/consumivel") {
-      aiOff();
+      aiOff(); await wait(1400);
       if (!String(body.texto || "").trim() && !(body.anexos || []).length) fail("Cole a mensagem ou escolha uma foto ou um PDF.");
-      await wait(1400);
-      return { item: { name: "Pasta de polir metais 100 g", details: "Pasta para polir metais e panelas, com um pano. Pote de 100 g.", cat: "c-manutencao", dur: 365 }, example: true };
+      return { item: POLISH, example: true };
     }
     if (method === "POST" && path === "api/ai/identify") {
       await wait(2400);
@@ -1105,7 +1105,7 @@
         if (body.mode === "single") items = [{ ...items[0], existing: "" }];
       } else {
         items = body.mode === "single" ? EXAMPLES.slice(0, 1) : clone(EXAMPLES);
-        if (body.mode === "single" && body.consumivel) items = [{ name: "Pasta de polir", details: "Pasta para polir metais e panelas, com um pano. Pote de 100 g.", cat: "c-manutencao", qty: "1", value: 0, dur: 365, zone: "", existing: "", confidence: "alta" }];
+        if (body.mode === "single" && body.consumivel) items = [POLISH];
       }
       const room = fixedRoom() || (linked.length ? linked[0].room : guessRoom(/escrit|quarto/i));
       items = items.map((it) => ({ ...it, room }));
@@ -1199,8 +1199,8 @@
       return { tipo: x.tipo, item: clone(x.dado), onde: room(d, x.dado.room).name, rev: bump() };
     }
     if (method === "POST" && path === "api/erase") { d.rooms = []; d.items = []; delete d.lentNames; ST.apagados = []; return { ok: true, rev: bump() }; } // Começar do zero
-    if (path === "api/history/restore") fail(OFF + "a versão escolhida volta, e o app guarda antes uma cópia do que existe hoje.");
-    if (path === "api/upload" || path.startsWith("api/upload/")) fail(OFF + "a importação traz o backup com fotos para dentro do app.");
+    if (path === "api/history/restore") fail(OFF + "a versão escolhida volta, e o InventarIA guarda antes uma cópia do que existe hoje.");
+    if (path === "api/upload" || path.startsWith("api/upload/")) fail(OFF + "a importação traz o backup com fotos para dentro do InventarIA.");
     if (method === "POST" && path === "api/import") {
       if (!body.data || !Array.isArray(body.data.rooms) || !Array.isArray(body.data.items)) fail("Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup.");
       ST.data = clone(body.data);

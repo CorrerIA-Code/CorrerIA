@@ -35,7 +35,7 @@ def aparelhos_ler(novo=False) -> list:
         if not novo and _aparelhos["em"] is not None and time.monotonic() - _aparelhos["em"] < APARELHOS_VALE:
             return _aparelhos["v"]
         if not settings.SUPERVISOR_TOKEN:
-            raise settings.ApiError(503, "Só com o app instalado no Home Assistant.")
+            raise settings.ApiError(503, "Só com o InventarIA instalado no Home Assistant.")
         try:
             with ThreadPoolExecutor(max_workers=4) as ex:
                 regs = [ex.submit(home_assistant.ha_ws, {"type": f"config/{t}_registry/list"}) for t in ("device", "entity", "area")]

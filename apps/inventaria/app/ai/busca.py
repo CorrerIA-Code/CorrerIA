@@ -22,7 +22,7 @@ ROTA_RE = re.compile(r"/api/[A-Za-z0-9/_-]{1,80}")
 IAS = ("correria.claude", "correria.gemini", "correria.chatgpt")  # As IAs da busca com fonte (o buscar.ia do central.json)
 NOMES = {"correria.claude": "Claude", "correria.gemini": "Gemini", "correria.chatgpt": "ChatGPT"}
 # a central desligada no CorrerIA (o 403 de lá) ou sem a busca no central.json: o que fazer, com o caminho da tela de lá
-LIGAR_NO_CORRERIA = "No CorrerIA, ligue Dividir com os outros apps em Configurações › Integrações › Chaves para os apps."
+LIGAR_NO_CORRERIA = "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos."
 # o que nunca sai daqui, nem guardado na marca ou no modelo: 7 dígitos ou mais (série, IMEI, telefone) e as palavras deles
 NUM_LONGO = re.compile(r"\d(?:[\s.\-/]?\d){6,}")
 PALAVRA_PROIBIDA = re.compile(r"\b(?:imei|n[uú]mero de s[eé]rie|serial|s/?n|tel(?:efone)?|cpf|cnpj)\b", re.I)

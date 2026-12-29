@@ -6,14 +6,14 @@
 
 O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valores, bens, consumíveis, garantias, notas fiscais e um relatório para o seguro.
 
-O app abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
+O InventarIA abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
 
 ## Primeiro uso
 
 Na primeira vez, o **Agora** mostra **Vamos começar**:
 
 - **Criar o primeiro cômodo**: comece por um e vá cadastrando os itens. Basta o nome: a foto e o valor podem ficar para depois.
-- **Importar backup**: escolha o `.zip` de um backup do app. Ele é enviado em partes, com barra de progresso: deixe a tela aberta até terminar.
+- **Importar backup**: escolha o `.zip` de um backup do InventarIA. Ele é enviado em partes, com barra de progresso: deixe a tela aberta até terminar.
 
 ### As telas
 
@@ -36,7 +36,7 @@ Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as tel
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 
 - **Usar itens da casa** (ligado de início): os cômodos e o que há neles. Sem ele, somem os cômodos, as zonas, o Catalogar e o Falar.
-- **Usar bens** (ligado de início): casa, terreno, carro. Desligado, os bens somem também dos outros apps.
+- **Usar bens** (ligado de início): casa, terreno, carro. Desligado, os bens somem também dos outros módulos.
 - **Usar consumíveis** (desligado de início): o que se gasta e se compra de novo.
 
 ### As zonas

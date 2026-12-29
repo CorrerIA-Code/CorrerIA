@@ -9,11 +9,11 @@ import { IAS } from "../components/voice.js";
 import { $, DEMO } from "../core/constants.js";
 import { irPara, render } from "../core/render.js";
 import { api, persistir } from "../core/save.js";
-import { site } from "../core/shared-html.js";
 import { S, normalizar } from "../core/state.js";
 import { SO_CHAVES, onlyAdminNote } from "../core/theme.js";
 import { contaDe, materializar, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { brl, clone, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { attrs, classes, emTexto, html, juntar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
@@ -146,7 +146,7 @@ export function cardCompras() {
   else if (!C.celulares) h = juntar(h, html`<div class="status manual">Não consegui ver os celulares ${daCasa().ha ? 'do Home Assistant' : 'da casa'}.</div>`);
   else h = juntar(h, L.length ? html`<div class="sub-op">${L.map(c => html`<div class="linha-sw"><div>${tituloLinha('smartphone', c.nome)}${c.pessoa ? html`<span>${c.pessoa}</span>` : ''}</div>
       <button class="sw${c.on ? ' on' : ''}" data-a="compra-cel" data-k="${c.ent}" role="switch" aria-checked="${!!c.on}" aria-label="${c.nome}"></button></div>`)}</div>` : '');
-  const passos = !daCasa().ha ? html`<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os apps usam</b>.</li>
+  const passos = !daCasa().ha ? html`<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
       <li>Ligue <b>Compras do cartão</b> e deixe o aplicativo ler os avisos.</li>
       <li>Em <b>Escolher os bancos</b>, marque só os aplicativos dos bancos.</li>
       <li>Volte aqui: o celular aparece em até 5 minutos.</li></ol>` : html`<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
@@ -215,7 +215,7 @@ function contasDeEmail(E) {
   return pedacos([L.length ? html`<div class="email-contas">${L.map(c => html`<div class="email-l"><span><b>${c.nome}</b>${c.erro ? html`<small class="of-parou">${c.erro}</small>` : html`<small>Confere a caixa de entrada a cada 5 minutos.</small>`}</span>${dono ? html`
       <button class="icbtn" data-a="mail-tirar" data-v="${c.id}" tabindex="-1" aria-label="Tirar ${c.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>`)}</div>` : !dono ? html`<div class="status manual">Nenhuma conta de e-mail ligada.</div>` : html`<div class="passos-box"><b>Como configurar</b><ol class="passos">
       <li>No Gmail, ligue a verificação em duas etapas e crie uma ${site('https://myaccount.google.com/apppasswords', 'senha de app')}. Nos outros provedores, ela fica na parte de segurança da conta.</li>
-      <li>Escreva aqui o seu e-mail e a senha de app. O app só lê: nada muda na sua caixa de entrada.</li></ol></div>`, !dono ? onlyAdminNote('nota antes') : !novo ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>`
+      <li>Escreva aqui o seu e-mail e a senha de app. O GerencIA só lê: nada muda na sua caixa de entrada.</li></ol></div>`, !dono ? onlyAdminNote('nota antes') : !novo ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>`
       : html`${campo('email', 'mail', 'E-mail', 'ana@exemplo.com', end, 'email')}${campo('senha', 'lock', 'Senha de app', 'Cole aqui', R.senha, 'password')}
     <div id="mail-serv" ?hidden=${live(!!(!/@.+\../.test(end) || CONHECIDOS.test(end) || (ruim && ruim.nome === end)))}>${campo('servidor', 'globe', 'Servidor IMAP', 'imap.exemplo.com.br', R.servidor, 'text')}</div>
     <button class="btn out larga" data-a="mail-salvar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>`]);

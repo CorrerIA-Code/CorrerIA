@@ -4,10 +4,10 @@ import { card, lbl } from "../components/header.js";
 import { ic } from "../components/icons.js";
 import { vaiSair } from "../components/title-row.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S, api } from "../core/state.js";
 import { soDono } from "../core/theme.js";
 import { dia, juntos, ligados, plural } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
 import { emTexto, html } from "../shared/lit.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
@@ -16,8 +16,8 @@ import { temStream } from "./search.js";
 
 export function cardTMDB() {
   const t = S.e.tmdb, mostrar = !t.chave || S.trocarChave;
-  return card('tmdb', 'film', 'Filmes e séries (TMDB)', html`<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o app acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
-      <p class="credito">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
+  return card('tmdb', 'film', 'Filmes e séries (TMDB)', html`<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o OdisseIA acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
+      <p class="credito">O OdisseIA usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
       ${t.chave ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Chave ${emTexto(t.fim)} · funcionando`}</p>` : ''}
       ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave da API ou token de leitura', 'f-chave')}<input class="inp" id="f-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="chave-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="chave-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
@@ -58,7 +58,7 @@ export function cardGB() {
     const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
     cotaHtml = html`<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado hoje</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} buscas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
   }
-  return card('gb', 'book-open', 'Livros (Google Books)', html`<p class="lead">O app acha os livros pelo nome e pelo código de barras. A chave do ${site('https://console.cloud.google.com/apis/library/books.googleapis.com', 'Google Cloud')} é grátis e opcional. Sem a chave, o limite grátis é dividido com todo mundo e acaba cedo.</p>
+  return card('gb', 'book-open', 'Livros (Google Books)', html`<p class="lead">O OdisseIA acha os livros pelo nome e pelo código de barras. A chave do ${site('https://console.cloud.google.com/apis/library/books.googleapis.com', 'Google Cloud')} é grátis e opcional. Sem a chave, o limite grátis é dividido com todo mundo e acaba cedo.</p>
       ${t.chave || t.erro ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Chave ${emTexto(t.fim)} · funcionando`}</p>` : ''}
       ${cotaHtml}
       ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
@@ -88,7 +88,7 @@ export function cardKindle() {
   const k = S.kindle, pais = S.kiPais || (k && k.pais) || 'br';
   const bt = (v, nome) => html`<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
   const corpo = !k ? (FALTA.has('kindle') ? faltaHtml('kindle') : '')
-    : !k.pessoa ? html`<p class="status">O app não sabe quem é você. Abra pelo seu usuário.</p>`
+    : !k.pessoa ? html`<p class="status">O OdisseIA não sabe quem é você. Abra pelo seu usuário.</p>`
       : k.conectada ? html`<p class="lead">Conectado como <b>${k.conta}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${kindleTxt(k)}</p>
           <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler" ?disabled=${k.lendo}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
         : html`${k.erro ? html`<p class="status erro" role="status">${k.erro}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>

@@ -25,21 +25,13 @@ O aparelho lembra:
 - **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 
-### Itens por foto ou mensagem
-
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/colar.webp" width="260" alt="Colar mensagem"></p>
-
-No **+**, em **Escolher fotos**, até 8: um print de conversa, uma lista à mão ou a embalagem que acabou. Toque em **Digitalizar com IA**, confira e adicione. Se a lista veio em texto, use **Colar mensagem**. A IA precisa aceitar imagens. A foto é apagada depois da leitura.
-
-**A lista da escola**: o que você já tem vem desmarcado (com o **Já tem em casa** ligado). O material de uso coletivo vem com «A escola não pode pedir», como papel higiênico, álcool, material de limpeza, copos descartáveis, cartucho e toner (Lei 12.886/2013; os exemplos são os do Procon).
-
 ### Código de barras
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/codigo-barras.webp" width="260" alt="O código de barras"></p>
 
 No Novo item, toque em **Código de barras** e em **Tirar foto**: a câmera lê sozinha. Dá também para digitar os números. A câmera precisa de https ou do app do celular. No Android, vale também o QR Code e o DataMatrix das embalagens novas; no iPhone, use o código de barras.
 
-O app procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
+O EconomIA procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
 
 ### Sugestões ao digitar
 
@@ -71,7 +63,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 - O que você pedir ao Assist aparece no Agora em até um minuto. O que você adiciona aqui, ou pelo CorrerIA, vai para lá, e os itens que estão acabando entram sozinhos (dá para desligar as duas coisas).
 - Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
 - Apagar ou trocar o nome de um lado vale no outro.
-- **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O app acompanha uma lista por vez.
+- **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O EconomIA acompanha uma lista por vez.
 - O **Google Tasks** também serve, pela integração do Home Assistant, atualizada a cada 30 minutos.
 
 ### Já tem em casa
@@ -104,5 +96,5 @@ O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Lig
 
 - **Amados**: o item parecido ganha o coração, o porquê e a conta contra o mais barato: «O que vocês amam sai R$ 5,49 (Mercado Solaris), 17% a mais que o mais barato: R$ 4,69.»
 - **Odiados**, um produto ou uma marca: nunca são sugeridos. Se o item da lista já diz a marca odiada, ele continua: foi você que pediu.
-- No **Novo item**, o app mostra o que vocês amam que bate com o nome e avisa de um odiado.
+- No **Novo item**, o EconomIA mostra o que vocês amam que bate com o nome e avisa de um odiado.
 - Com o InventarIA fechado, vale a última leitura, por até 7 dias.

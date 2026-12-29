@@ -72,7 +72,7 @@ export class Fio {
       try {
         l = [].concat(JSON.parse(m)).filter((d) => d && typeof d === "object");
       } catch {
-        return this.ponte.log("Ponte: um app mandou algo que não é um pedido");
+        return this.ponte.log("Ponte: um módulo mandou algo que não é um pedido");
       }
     }
     const vai = l && l.filter((d) => !this.daqui.pediu(d, this.sem));

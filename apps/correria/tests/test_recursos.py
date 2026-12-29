@@ -180,7 +180,7 @@ class TestNoServidor(Base):
             m = {x["tipo"]: x for x in S.quadro_modelos()}
             self.assertEqual((m["quero_jogar"]["disponivel"], m["quero_jogar"]["porque"]), (False, "Desligado no OdisseIA."))
             self.assertEqual((m["quero_ler"]["disponivel"], m["quero_ler"]["porque"]), (True, ""))
-            self.assertEqual((m["saldo"]["disponivel"], m["saldo"]["porque"]), (False, "App desligado: o GerencIA sem o CorrerIA ligado."))
+            self.assertEqual((m["saldo"]["disponivel"], m["saldo"]["porque"]), (False, "Módulo desligado: o GerencIA sem o CorrerIA ligado."))
             self.assertIsNotNone(S.agora_apps(None, placar=True)[1], "as Recompensas ligadas: o placar")
             usados = []
             with mock.patch.object(S.APPS, "usar", lambda a, nome, *x, **k: usados.append(nome) or "Jogo de Exemplo"):
@@ -222,7 +222,7 @@ class TestNoServidor(Base):
         """Com o app fechado há mais de um minuto, a lista dele não vem: o Sim e o cupom diziam que ele não está ligado."""
         sim = lambda: S.executar([{"ferramenta": "gerencia_lancar", "resumo": "Lançar Feira."}], {"id": "person.ana", "nome": "Ana"}, "WhatsApp")  # noqa: E731
         cupom = {"itens": [{"nome": "Café"}]}
-        self.assertEqual(sim(), ("- Não deu: Lançar Feira. (o app não está mais ligado).", []))
+        self.assertEqual(sim(), ("- Não deu: Lançar Feira. (o módulo não está mais ligado).", []))
         with self.assertRaisesRegex(ValueError, "^Ligue o InventarIA nas integrações"):
             S.nfce_enviar(cupom)
         for app, nome in (("gerencia", "GerencIA"), ("inventario", "InventarIA")):

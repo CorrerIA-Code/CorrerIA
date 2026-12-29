@@ -38,7 +38,7 @@ class Tela extends AcessoMixin(Host, "App") {
 }
 const marcados = (t) => controls(t._renderAcesso()).filter((c) => /aria-pressed="true"/.test(c.attrs)).map((c) => c.text);
 
-describe("Quem abre este app: o cartão", () => {
+describe("Quem abre este módulo: o cartão", () => {
   it("só quem administra vê", async () => {
     const t = new Tela();
     t.dela = false;
@@ -49,7 +49,7 @@ describe("Quem abre este app: o cartão", () => {
 
   it("espera, mostra e lê de novo só depois de meio minuto", async () => {
     const t = new Tela();
-    assert.match(text(t._renderAcesso()), /Quem abre este app Procurando os logins da casa…/);
+    assert.match(text(t._renderAcesso()), /Quem abre este módulo Procurando os logins da casa…/);
     await cede();
     assert.deepEqual(controls(t._renderAcesso()).map((c) => c.text), ["Todos da casa", "Só alguns"]);
     assert.deepEqual(marcados(t), ["Todos da casa"]);
@@ -94,7 +94,7 @@ describe("Quem abre este app: o cartão", () => {
 
   it("o que não deu: a frase, e a tela volta ao que era", async () => {
     const t = await new Tela().aberta();
-    t.falha = Object.assign(new Error("Só quem administra escolhe quem abre o app."), { status: 403 });
+    t.falha = Object.assign(new Error("Só quem administra escolhe quem abre o módulo."), { status: 403 });
     await click(t._renderAcesso(), "Só alguns");
     assert.deepEqual([t.toasts, t.undos], [[t.falha.message], [null]]);
     assert.deepEqual(marcados(t), ["Todos da casa"]);
@@ -105,7 +105,7 @@ describe("Quem abre este app: o cartão", () => {
     t.falha = new TypeError("Failed to fetch");
     await t.aberta();
     const lido = text(t._renderAcesso());
-    assert.ok(lido.startsWith("Quem abre este app ") && lido.endsWith(" Tentar de novo") && !lido.includes("fetch"), lido);
+    assert.ok(lido.startsWith("Quem abre este módulo ") && lido.endsWith(" Tentar de novo") && !lido.includes("fetch"), lido);
     t.falha = null;
     await click(t._renderAcesso(), "Tentar de novo");
     assert.deepEqual(marcados(t), ["Todos da casa"]);
@@ -117,7 +117,7 @@ describe("Quem abre este app: o cartão", () => {
   });
 });
 
-describe("Quem abre este app: os pedidos da tela", () => {
+describe("Quem abre este módulo: os pedidos da tela", () => {
   let pedidos, resposta, recarregou;
   beforeEach(() => {
     pedidos = [];

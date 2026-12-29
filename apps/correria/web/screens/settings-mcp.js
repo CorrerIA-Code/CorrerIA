@@ -14,7 +14,7 @@ import { carregarRondas } from "./settings-messages.js";
 // o conector MCP (para qualquer IA que aceite um, sem nome de marca na tela): o endereço, os pedidos esperando aprovação e quem está conectado
 /* O que cada IA conectada pode fazer, escolhido no pedido e trocado nos Conectados. Em Só ver, as ferramentas que gravam ou agem na casa nem
    aparecem para ela, e o servidor recusa a que ela chamar direto (o mcp.py) */
-const MCP_PODE = [['', 'Ver e mudar', 'nova', 'Lê os apps e faz o que você pedir.'], ['ver', 'Só ver', 'eye', 'Só lê os apps. Não muda nada.']];
+const MCP_PODE = [['', 'Ver e mudar', 'nova', 'Lê os módulos e faz o que você pedir.'], ['ver', 'Só ver', 'eye', 'Só lê os módulos. Não muda nada.']];
 export const mcpPode = (toque, id, nome, soVer, diz) => html`<div class="chips-tempo mcp-pode" role="radiogroup" aria-label="O que ${nome} pode fazer">
         ${MCP_PODE.map(([v, txt, i]) => { const on = !!v === !!soVer; return html`<button type="button" role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${toque}" data-v="${id}" data-pode="${v}" aria-describedby=${diz ? `mcp-diz-${v || 'mudar'}-${emTexto(id)}` : nothing}>${ic(i, 'ic-s')}${txt}</button>`; })}
         ${diz ? MCP_PODE.map(([v, , , frase]) => html`<span class="dica" id="mcp-diz-${v || 'mudar'}-${id}">${frase}</span>`) : ''}</div>`;
@@ -28,9 +28,9 @@ export function oQueLeu(c) {
 export const paraQuem = (admins, id) => html`<p class="dica" id="${id}">${admins.length ? `Chega para ${emTexto(juntarE(admins))}.` : `Quem administra está sem celular: ${daCasa().comoLigar}`}</p>`;
 export function cardMcp(e) {
   const m = e.mcp || {};
-  const sw = html`<div class="linha-sw"><div>${tituloLinha('plug', 'Ligar o conector')}<span>As IAs que você aprovar leem os apps e, se você deixar, mudam.</span></div>
+  const sw = html`<div class="linha-sw"><div>${tituloLinha('plug', 'Ligar o conector')}<span>As IAs que você aprovar leem os módulos e, se você deixar, mudam.</span></div>
         <button class="sw${m.ligado ? ' on' : ''}" data-a="mcp" role="switch" aria-checked="${!!m.ligado}" aria-label="Ligar o conector"></button></div>`;
-  const lead = 'Pergunte e peça aos apps de dentro de qualquer IA que aceite um conector MCP.';
+  const lead = 'Pergunte e peça aos módulos de dentro de qualquer IA que aceite um conector MCP.';
   if (!m.ligado) return html`<section class="card" id="mcp">${cab('plug', 'Conector MCP')}
       <p class="lead">${lead}</p>${sw}</section>`;
   // Aprovar e trocar o que a IA pode é de quem administra, como o servidor confere

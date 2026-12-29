@@ -774,7 +774,7 @@ export class Home {
       service: target,
       service_data: ofApp({
         title: "💊 Teste do aviso",
-        message: "Assim chega o aviso do remédio. Toque em Tomei para conferir se o botão chega ao app.",
+        message: "Assim chega o aviso do remédio. Toque em Tomei para conferir se o botão chega ao CronologIA.",
         data: {
           tag: "cronologia-teste",
           channel: "Remédios",

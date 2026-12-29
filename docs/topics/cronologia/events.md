@@ -9,7 +9,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 | Calendário | Ler | Criar | Editar e apagar |
 |---|---|---|---|
 | Calendário local | sim | sim | sim |
-| Google Agenda | sim | sim | sim: o app cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num evento que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o app termina quando ele voltar |
+| Google Agenda | sim | sim | sim: o CronologIA cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num evento que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o CronologIA termina quando ele voltar |
 | Outlook pelo MS365 Calendar (HACS) | sim | sim, com a opção de editar ligada | sim, com a opção de editar ligada |
 | CalDAV | sim | sim | não |
 | Calendário remoto (.ics), feriados | sim | não | não |
@@ -41,7 +41,7 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»); na conta, só o dia. Com a janela aberta num dia do calendário, «às 15h» vale nesse dia.
 - O que parece parte do nome fica nele, como «pão de segunda» e «toda sexta».
-- Com o dia já escolhido nos botões, o app não mexe em nada. Na rotina, no remédio e na manutenção, a data continua nos botões. Funciona sem IA e sem internet.
+- Com o dia já escolhido nos botões, o CronologIA não mexe em nada. Na rotina, no remédio e na manutenção, a data continua nos botões. Funciona sem IA e sem internet.
 
 ### Achar um horário livre
 

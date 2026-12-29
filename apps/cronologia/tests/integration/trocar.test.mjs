@@ -6,7 +6,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 
 const CASA = "calendar.casa";
-const TERMINA = "O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança.";
+const TERMINA = "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança.";
 const PDF = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(200)]);
 
 describe("1.222.0: mudar um evento no calendário do Google", () => {

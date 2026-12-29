@@ -96,7 +96,7 @@ def escolher(todas, historico, anexo=None, foco=(), pontos=A.Apps.pontos):
         for a in escolhas:
             nomes_f = {f["nome"]: f["id"] for f in por_app[a]}
             ids |= {next((nomes_f[n] for n in INDICE if n in nomes_f), "")} - {""}
-        motivo.append("o resumo de cada app")
+        motivo.append("o resumo de cada módulo")
     if manual.como(pedido):  # O manual de cada app
         ids |= {f["id"] for f in todas if f["nome"] == COMO_USAR}
         motivo.append("como usar")

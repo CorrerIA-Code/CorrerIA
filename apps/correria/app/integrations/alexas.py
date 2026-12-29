@@ -324,7 +324,7 @@ class Casa:
                     if self._fazer(lado, onde, verbo, p, v, A, B, pares):
                         novos.append(p)
                 except ErroFerramenta as e:  # o app não quis: fica como cada lado está, sem pedir de novo a cada volta
-                    self.log(f"Alexa, lista de {lado.da_alexa}: o app não aceitou {verbo}:", str(e)[:200])
+                    self.log(f"Alexa, lista de {lado.da_alexa}: o módulo não aceitou {verbo}:", str(e)[:200])
                     a, b = A.get(p["a"]), B.get(p["b"])
                     if a and b:
                         p.update(na=_k(a[0]), nb=_k(b[0]), fa=a[1], fb=b[1])

@@ -29,7 +29,6 @@ export var TOQUE_CEDO = null;
 export function setTOQUE_CEDO(v) { return (TOQUE_CEDO = v); }
 // um texto de uma linha numa caixa que mostra tudo (textarea.grow): o Enter não quebra a linha
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches && e.target.matches('textarea.grow')) e.preventDefault(); });
-export function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 export function arr(v){ return Array.isArray(v) ? v : []; }
 // uma pintura só no quadro seguinte, para o que chega aos montes (as fotos que não abriram)
 var pendingPaints = new Map();

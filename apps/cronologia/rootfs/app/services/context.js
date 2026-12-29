@@ -73,7 +73,7 @@ export function dizer(err) {
     return frase || texto;
   }
   log.warn(`Home Assistant: ${texto}`);
-  return (DO_HA.find(([re]) => re.test(texto)) || [0, "O Home Assistant recusou. Veja o motivo no Registro do app e tente de novo."])[1];
+  return (DO_HA.find(([re]) => re.test(texto)) || [0, "O Home Assistant recusou. Veja o motivo no Registro do CronologIA e tente de novo."])[1];
 }
 // Falar: the speech-to-text of Home Assistant (Assist)
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.data.app.voice_engine || "" });

@@ -59,7 +59,7 @@ async def run(app):
                 await config_tab(root, "Aparência"); await pg.wait_for_timeout(500)
                 heads = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
                 if scheme == "dark":
-                    check(heads == ["Tema", "Cor do app"], f"{name}: Aparência headings ({heads})")
+                    check(heads == ["Tema", "Cor do módulo"], f"{name}: Aparência headings ({heads})")
                     labels = [t.strip() for t in await root.locator(".seg.themes button").all_inner_texts()]
                     check(labels == ["Sistema", "Claro", "Escuro"] and await root.locator(".seg.themes button.on", has_text="Sistema").count() == 1, f"{name}: theme buttons, Sistema chosen")
                     n = await root.locator(".tag-swatches .tsw").count()
@@ -86,7 +86,7 @@ async def run(app):
                 if app == "cronologia" and scheme == "dark":
                     await config_tab(root, "Opções"); await pg.wait_for_timeout(500)
                     oh = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
-                    check(oh == ["Adicionar", "Feriados", "Anexos", "Semana", "Avisos de remédio no celular", "Avisos da agenda no celular", "Família", "Dia da diarista", "Placar", "Quem abre este app"], f"CronologIA: Opções tab with Adicionar, Feriados (1.192.0), Anexos (1.193.0), Semana, the medicine alerts (1.162.0) and the Placar (1.155.0) ({oh})")
+                    check(oh == ["Adicionar", "Feriados", "Anexos", "Semana", "Avisos de remédio no celular", "Avisos da agenda no celular", "Família", "Dia da diarista", "Placar", "Quem abre este módulo"], f"CronologIA: Opções tab with Adicionar, Feriados (1.192.0), Anexos (1.193.0), Semana, the medicine alerts (1.162.0) and the Placar (1.155.0) ({oh})")
                     await root.locator(".week-seg button", has_text="Segunda").click(); await pg.wait_for_timeout(500)
                     check(stored().get("week_start") == 1, "CronologIA: week start saved from Opções")
                     await pg.screenshot(path=f"{SP}/shots/look-cronologia-opcoes.png")

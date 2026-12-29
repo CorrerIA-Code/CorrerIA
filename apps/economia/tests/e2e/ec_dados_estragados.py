@@ -169,7 +169,7 @@ async def sem_banco(p):
               return {tem: t[0] === c, titulo: c.querySelector('h2').textContent.trim(), txt: c.querySelector('.sec-meta').textContent, sobra: document.documentElement.scrollWidth - innerWidth}; }""")
             check(c["tem"] and c["titulo"] == "Os dados não mudaram de lugar" and c["txt"].endswith("reinicie o EconomIA.") and c["sobra"] <= 0, f"[{largura}] o cartão no alto de Dados ({c})")
             await shot(pg, f"dados-sem-banco-{largura}")
-            check(len(nomes(app)) == 3 and os.path.exists(app.S.CONFIG) and not os.path.exists(app.S.BANCO.arquivo), f"[{largura}] e o app segue nos arquivos de antes ({nomes(app)})")
+            check(len(nomes(app)) == 3 and os.path.exists(app.S.CONFIG) and not os.path.exists(app.S.BANCO.arquivo), f"[{largura}] e o módulo segue nos arquivos de antes ({nomes(app)})")
             check(not pg.erros, f"[{largura}] sem erros na página {pg.erros}")
             await b.close()
 

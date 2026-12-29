@@ -96,7 +96,7 @@ export const LER = { abertura: () => carregar(), google_blocos: () => carregarBl
 export const veio = k => { delete FALTOU[k]; };
 export const porque = k => FALTOU[k].message.replace(/ (Espere um pouco e tente|Tente) de novo\.$/, '');  // o botão já diz
 // O caminho para ligar um app da família, o mesmo na Conversa vazia, em Rondas, em Roteiros e nos Gráficos
-export const LIGAR_APPS = 'Em cada app, ligue Mais › Configurações › Integrações › CorrerIA.';
+export const LIGAR_APPS = 'Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA.';
 export const tentar = k => html`<button class="btn out" data-a="de-novo" data-v="${k}">${ic('refresh', 'ic-s')}Tentar de novo</button>`;
 export const deNovo = (k, antes = '') => html`<p class="lead">${antes}${porque(k)}</p><div class="dados-acoes">${tentar(k)}</div>`;
 export const cardDeNovo = (k, antes) => html`<section class="card">${deNovo(k, antes)}</section>`;

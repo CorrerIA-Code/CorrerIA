@@ -184,7 +184,7 @@ const coded = (code, message) => Object.assign(new Error(message), { code });
  */
 export async function lerReceita(endereco, { paginas, ia = null }) {
   const pedido = String(endereco || "").trim();
-  if (ehVideo(/^https?:/i.test(pedido) ? pedido : `https://${pedido}`)) throw coded("video", "O app não lê vídeos nem redes sociais. Cole o link de um site de receitas, ou o texto dela em Colar mensagem.");
+  if (ehVideo(/^https?:/i.test(pedido) ? pedido : `https://${pedido}`)) throw coded("video", "O MemorIA não lê vídeos nem redes sociais. Cole o link de um site de receitas, ou o texto dela em Colar mensagem.");
   const { url, html } = await paginas.html(pedido).catch((err) => {
     if (err.code === "barrou") err.message += " Copie o texto da receita e use Colar mensagem.";
     throw err;
@@ -195,7 +195,7 @@ export async function lerReceita(endereco, { paginas, ia = null }) {
   let provider = null;
   if (!r || !r.passos.length) {
     try {
-      if (!ia) throw coded("sem_receita", "Este site não entrega a receita pronta, e o app precisa da IA para ler a página. Copie o texto da receita e use Colar mensagem.");
+      if (!ia) throw coded("sem_receita", "Este site não entrega a receita pronta, e o MemorIA precisa da IA para ler a página. Copie o texto da receita e use Colar mensagem.");
       const lida = await ia({ titulo: pagina.titulo, texto: pagina.texto });
       const nova = receitaDaIa(lida.dados);
       if (!nova && !r) throw coded("sem_receita", "Não achei uma receita nesta página. Cole o endereço da página da receita.");

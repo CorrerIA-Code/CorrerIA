@@ -145,7 +145,7 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_reclame.py` (1.153.0): a janela da loja no Comparar preço, com a nota do Reclame Aqui, sem achar, com erro e sem a chave.
 - `e2e/ec_site_novo.py` (1.156.0): o Site novo no Agora, nas Ofertas, no Comparar preço e na janela da loja, em 390, 320 e 1280 px.
 - `e2e/ec_baixas.py` (1.164.0): o Costuma baixar na lista e na Resumida, o Dá para esperar depois do Comprei hoje e a inflação da casa nos Gráficos.
-- `e2e/ec_acesso.py` (1.167.0): o Quem abre este app em 390, 320 e 1280 px, quem não pode abrir e o caminho `/item/<nome>`. `e2e/quem_abre.py` abre o app dentro do Home Assistant de mentira, com quem o Ingress diz que é.
+- `e2e/ec_acesso.py` (1.167.0): o Quem abre este módulo em 390, 320 e 1280 px, quem não pode abrir e o caminho `/item/<nome>`. `e2e/quem_abre.py` abre o app dentro do Home Assistant de mentira, com quem o Ingress diz que é.
 - `e2e/ec_genericos.py` (1.165.0): a chave que baixa a tabela, os genéricos e o preço máximo na lista, o Procurar genéricos que troca o item, o site da
   Anvisa fora do ar e a casa sem CEP.
 - `e2e/ec_alergia.py` (1.163.0): o aviso de alergia na lista, na Resumida, em Opções, na mensagem colada e ao pôr um item.

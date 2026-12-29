@@ -103,7 +103,7 @@ def resumo_do_mes(hoje, abre="O resumo que o CorrerIA manda ao Gemini Notebook t
         if corpo:
             partes += ["", f"## {ap['nome']}", "", corpo]
     c = config.ler_config()
-    proprio = [f"- Apps ligados: {', '.join(x['nome'] for x in lista) or 'nenhum'}"]
+    proprio = [f"- Módulos ligados: {', '.join(x['nome'] for x in lista) or 'nenhum'}"]
     if mudos:
         proprio.append(f"- Sem resposta: {', '.join(mudos)}")
     if config.rondas_ligadas(c):

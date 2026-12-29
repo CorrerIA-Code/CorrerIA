@@ -13,10 +13,10 @@ from e2e_lib import OVERFLOW, SIZES, TMP, main
 
 SIZES["c390"] = (390, 844, True)  # um celular comum
 PEDIDOS = []
-NOTA_CENTRAL = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."
+NOTA_CENTRAL = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."
 GEMINI = "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."
 NOTAS = "[...document.querySelectorAll('#p-usage .uso-nota')].flatMap(p => p.innerHTML.split('<br>')).map(l => l.replace(/<[^>]+>/g, '').trim())"
-SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 # Embaixo da caixa de pesquisar, com o CorrerIA antigo (a de conversar pelo CorrerIA) e com o que pesquisa
 NOTA_ANTIGO = "Para o Claude pelo CorrerIA pesquisar na internet, atualize o CorrerIA. Ou escolha aqui uma IA do Home Assistant com a busca na web."
 NOTA_PESQUISA = "Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá."

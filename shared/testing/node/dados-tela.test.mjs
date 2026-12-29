@@ -155,7 +155,7 @@ describe("Criar backup", () => {
     await t._openBackups();
     assert.match(render(t._renderDataPanel()).html, /class="btn primary sm" disabled/);
     assert.match(t.aba, /Confira se há espaço livre/);
-    assert.match(text(t._renderBackups()), /^Backups O app não consegue gravar/);
+    assert.match(text(t._renderBackups()), /^Backups O \S+ não consegue gravar/);
   });
 });
 

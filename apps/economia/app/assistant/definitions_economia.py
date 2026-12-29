@@ -67,7 +67,7 @@ FERRAMENTAS_CORRERIA = [
                       "tamanho": {"type": "string", "description": "O tamanho, se não estiver no nome, como \"500 g\"."}}, ["produto", "preco"])},
     {"nome": "cep", "titulo": "Endereço pelo CEP", "grava": False, "apaga": False,
      "descricao": "A rua, o bairro, a cidade e o estado de um CEP mandado, pela BrasilAPI. Serve para conferir um CEP ou o endereço "
-                  "de uma loja. O CEP e o endereço da casa não saem do app: sem cep, pergunte qual é.",
+                  "de uma loja. O CEP e o endereço da casa não saem do EconomIA: sem cep, pergunte qual é.",
      "entrada": schema._obj({"cep": {"type": "string", "description": "Os 8 números, como 01000-000."}}, ["cep"])},
     {"nome": "combustivel", "titulo": "Preço dos combustíveis", "grava": False, "apaga": False,
      "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos da cidade da casa, pela pesquisa semanal da ANP: "
@@ -108,7 +108,7 @@ FERRAMENTAS_CORRERIA = [
      "entrada": schema._obj({})},
     {"nome": "por_na_lista", "titulo": "Pôr na lista", "grava": True, "apaga": False,
      "descricao": "Põe um produto na lista de compras (se já saiu antes, volta com as compras de antes). O preço vem na "
-                  "próxima busca do app. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
+                  "próxima busca do EconomIA. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
      "entrada": schema._obj({"produto": schema.PRODUTO,
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
                      ["produto"])},
@@ -151,14 +151,14 @@ FERRAMENTAS_CORRERIA = [
      "entrada": schema._obj({})},
     {"nome": "repor", "titulo": "Pôr na reposição", "grava": True, "apaga": False,
      "descricao": "Põe um item na Reposição com o intervalo dado, ou muda o intervalo de um que já está lá (o tempo dele "
-                  "continua contando de onde estava). Na hora, o item aparece no app para comprar.",
+                  "continua contando de onde estava). Na hora, o item aparece no EconomIA para comprar.",
      "entrada": schema._obj({"item": schema.PRODUTO,
                       "a_cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "De quanto em quanto tempo."},
                       "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."}},
                      ["item", "a_cada"])},
     # O − e o + da linha da Reposição
     {"nome": "repor_dias", "titulo": "Mais ou menos dias na reposição", "grava": True, "apaga": False,
-     "descricao": "Aumenta ou diminui em dias o intervalo de um item da Reposição, como o − e o + da linha no app. O intervalo passa "
+     "descricao": "Aumenta ou diminui em dias o intervalo de um item da Reposição, como o − e o + da linha no EconomIA. O intervalo passa "
                   "a contar em dias (um de 1 mês vira os dias até a próxima vez, com os dados a mais ou a menos), nunca abaixo de 1 dia "
                   "nem acima de 365; o tempo continua contando de onde estava.",
      "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
@@ -181,7 +181,7 @@ FERRAMENTAS_CORRERIA = [
                                                                  "e o preço de cada item, dizendo os que estão na lista."}})},
     {"nome": "mudar_item", "titulo": "Mudar item da lista", "grava": True, "apaga": False,
      "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia ou pet shop; "
-                  "automatico volta ao que o app escolhe) e, com as listas prontas, passa o item para outra lista (sai das outras), "
+                  "automatico volta ao que o EconomIA escolhe) e, com as listas prontas, passa o item para outra lista (sai das outras), "
                   "como na lista da tela (o Selecionar muda vários: chame uma vez para cada item).",
      "entrada": schema._obj({"produto": schema.DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
                       "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "automatico"]},
@@ -211,23 +211,23 @@ FERRAMENTAS_CORRERIA = [
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
      "entrada": schema._obj({"itens": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Só estes itens da lista (opcional)."}})},
     # O que o manual (o DOCS.md) diz, sem IA
-    {"nome": "como_usar", "titulo": "Como usar o app", "grava": False, "apaga": False, "descricao": schema.MANUAL.descricao(),
+    {"nome": "como_usar", "titulo": "Como usar o EconomIA", "grava": False, "apaga": False, "descricao": schema.MANUAL.descricao(),
      "entrada": schema._obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
-    {"nome": "opcoes", "titulo": "Opções do app", "grava": False, "apaga": False,
-     "descricao": "As opções de agora do EconomIA: se a casa tem CEP (o número não sai do app), o raio, os tipos de loja (mercados, farmácias, pet shops, online), a casa "
+    {"nome": "opcoes", "titulo": "Opções do EconomIA", "grava": False, "apaga": False,
+     "descricao": "As opções de agora do EconomIA: se a casa tem CEP (o número não sai do EconomIA), o raio, os tipos de loja (mercados, farmácias, pet shops, online), a casa "
                   "(adultos, crianças, bebês, pets), as palavras que nunca aparecem, os clubes, as listas prontas, a Reposição pelos "
-                  "outros apps, o backup sozinho e os sensores. Mude com economia_mudar_opcoes.",
+                  "outros módulos, o backup sozinho e os sensores. Mude com economia_mudar_opcoes.",
      "entrada": schema._obj({})},
     {"nome": "mudar_opcoes", "titulo": "Mudar opções", "grava": True, "apaga": False,
      "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 30), tipos (as categorias de loja), a casa (adultos, criancas, "
                   "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
                   "Instagram das lojas), remedios_do_cronologia e "
-                  "consumiveis_do_inventario (a Reposição, e as compras que esses apps pedem), hora_de_sair_do_cronologia (o trânsito do Google até os compromissos, com a chave do Google Places), receitas_do_memoria (os ingredientes de uma folha "
+                  "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito do Google até os compromissos, com a chave do Google Places), receitas_do_memoria (os ingredientes de uma folha "
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
                   "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
-                  "dias o app faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
+                  "dias o EconomIA faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
                   "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
                   "distancia_entrega_km, até onde procurar por eles (mais que raio_km, até 50); avisar_item_que_baixou, o aviso no celular "
                   "(para quem foi escolhido na tela), depois da busca, dos itens da lista abaixo da média de preço. Mudar o CEP ou os "

@@ -511,7 +511,7 @@ class TestNoServidor(RBase):
         self.assertNotIn("98888", md, "nunca o telefone")
         self.assertIn(f"Rondas feitas: {rondas.RONDAS[rid]['nome']} (1)", md)
         self.assertIn("Uso da IA:", md)
-        self.assertIn("Apps ligados: GerencIA, MemorIA, OdisseIA", md)
+        self.assertIn("Módulos ligados: GerencIA, MemorIA, OdisseIA", md)
         S.rodada_notebook(datetime(2026, 12, 1, 9, 0))
         self.assertEqual(len(self.g.fontes), 1, "uma vez por mês")
         # cheio no dia 1 de janeiro (o Google recusa): fica dito no cartão e não tenta de novo

@@ -85,8 +85,8 @@ class Saiu(CasaEmDia):
     def test_quem_esta_sem_localizacao(self):
         S.salvar_config({"saiu_aviso": True, "saiu_para": ["person.ana"]})
         self.abrir(largura=320, altura=700)
-        for muda, frase in (({"sem": ["Davi"]}, "Davi não tem localização: sem mais ninguém em casa, o app acha que ela está vazia."),
-                            ({"sem": ["Carla", "Davi"]}, "Carla e Davi não têm localização: sem mais ninguém em casa, o app acha que ela está vazia."),
+        for muda, frase in (({"sem": ["Davi"]}, "Davi não tem localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia."),
+                            ({"sem": ["Carla", "Davi"]}, "Carla e Davi não têm localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia."),
                             ({"mudas": ["Beto"], "sem": ["Davi"]}, "Sem notícia de Beto agora. Enquanto isso, o aviso não sai."),
                             ({"em": [], "fora": [], "mudas": [], "sem": ["Ana"]}, "Falta a localização: ligue no app do Home Assistant de cada celular.")):
             self.quem = {"em": ["Ana"], "fora": [], "mudas": [], "sem": [], **muda}
@@ -95,7 +95,7 @@ class Saiu(CasaEmDia):
             self.pg.wait_for_timeout(300)  # a tela acabou de entrar
             self.cabe()
         no_site(self.pg, aparelhos=True)  # Sem o Home Assistant, a localização vem do aplicativo do site
-        self.assertEqual(self.pg.inner_text("#saiu-aviso .ronda-sem-aviso").strip(), "Falta a localização. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue Localização.")
+        self.assertEqual(self.pg.inner_text("#saiu-aviso .ronda-sem-aviso").strip(), "Falta a localização. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Localização.")
         self.cabe()
         self.pg.locator(self.CAIXA).scroll_into_view_if_needed()
         self.foto("174-sem-320")

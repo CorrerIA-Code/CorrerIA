@@ -73,8 +73,8 @@ function listaFicou(slot, iid, aoMudar) {
       <span class="ib"><span class="nm">${x.nome}</span><span class="meta"><span class="z">${[x.app, x.diz].filter(Boolean).join(" · ")}</span></span></span></button></li>`;
   const pinta = () => {
     const its = (r && r.itens) || [], mudos = (r && r.mudos) || [];
-    desenhar(erro ? naoVeio(erro, { 'data-ficou-denovo': '' }) : !r ? html`<p class="muted"><span class="spin"></span> Procurando nos outros apps…</p>`
-      : pedacos([its.length ? html`<ul class="ilist ficou-l">${its.map(linha)}</ul>` : "", mudos.length ? naoVeio(new Error(`${mudos.length > 1 ? `${mudos.slice(0, -1).join(", ")} e ${mudos.at(-1)} não responderam` : `O ${mudos[0]} não respondeu`}.`), { 'data-ficou-denovo': '' }) : "", its.length || mudos.length ? "" : html`<p class="muted">Nada deste item nos outros apps.</p>`]), slot);
+    desenhar(erro ? naoVeio(erro, { 'data-ficou-denovo': '' }) : !r ? html`<p class="muted"><span class="spin"></span> Procurando nos outros módulos…</p>`
+      : pedacos([its.length ? html`<ul class="ilist ficou-l">${its.map(linha)}</ul>` : "", mudos.length ? naoVeio(new Error(`${mudos.length > 1 ? `${mudos.slice(0, -1).join(", ")} e ${mudos.at(-1)} não responderam` : `O ${mudos[0]} não respondeu`}.`), { 'data-ficou-denovo': '' }) : "", its.length || mudos.length ? "" : html`<p class="muted">Nada deste item nos outros módulos.</p>`]), slot);
     aoMudar(quer.size);
   };
   const ler = async () => {
@@ -96,7 +96,7 @@ function listaFicou(slot, iid, aoMudar) {
   ler();
   return () => [...quer];
 }
-const pararam = (n) => `${plural(n, "coisa parou", "coisas pararam")} nos outros apps`;
+const pararam = (n) => `${plural(n, "coisa parou", "coisas pararam")} nos outros módulos`;
 // O Parar o resto de um vendido: a venda feita por uma IA, sem escolher ou com um app sem resposta
 export function openPararResto(id) {
   const v = (S.sold || []).find((x) => x.id === id);
@@ -104,7 +104,7 @@ export function openPararResto(id) {
   const entry = openDialog({
     cls: "modal narrow", label: "Parar o resto",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("ban", "Parar o resto")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="form"><p class="help">O que é de ${v.name} nos outros apps. O Desfazer da venda traz de volta.</p><div data-slot="ficou"></div><div class="formerr" data-err hidden></div></div></div>
+        <div class="dlg-b"><div class="form"><p class="help">O que é de ${v.name} nos outros módulos. O Desfazer da venda traz de volta.</p><div data-slot="ficou"></div><div class="formerr" data-err hidden></div></div></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("check")}Parar</button></div></div>`,
   });
   const dlg = entry.dlg, ok = $("[data-ok]", dlg), err = $("[data-err]", dlg);
@@ -115,7 +115,7 @@ export function openPararResto(id) {
     try {
       const res = await API.post(`api/sold/${encodeURIComponent(id)}/parar`, { voltar: n });
       guarda(res);
-      if (res.erro_voltar) fail(new Error(`Não voltou: ${res.erro_voltar}`)); else toast("De volta nos outros apps");
+      if (res.erro_voltar) fail(new Error(`Não voltou: ${res.erro_voltar}`)); else toast("De volta nos outros módulos");
     } catch (e) { fail(e); }
   };
   dlg.addEventListener("click", async (e) => {
@@ -148,7 +148,7 @@ export function openVendido(it) {
           ${S.gerenciaRecebe ? html`<div class="field" data-f="receber"><span class="lbl" id="vd-rec-l">Lançar o recebimento no GerencIA?</span>
             <div class="chips grid" role="radiogroup" aria-labelledby="vd-rec-l">${chip("vd-rec", "sim", "Lançar", false, "wallet")}${chip("vd-rec", "nao", "Não lançar", false, "close")}</div></div>`
           : (S.motivos || {}).receber ? html`<p class="help motivo" data-slot="vd-rec-motivo">${S.motivos.receber}</p>` : ""}
-          ${vendaOn() ? html`<div class="field dobravel" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros apps?</span><div data-slot="ficou"></div></div>
+          ${vendaOn() ? html`<div class="field dobravel" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros módulos?</span><div data-slot="ficou"></div></div>
           ${antes ? html`<div class="field dobravel" data-f="antes"><span class="lbl">${oti("alert")}Antes de entregar</span><p class="help">${antes}</p></div>` : ""}` : ""}
           <div class="formerr" data-err hidden></div>
         </div></form>
@@ -177,7 +177,7 @@ export function openVendido(it) {
     if (S.gerenciaRecebe && !rec) return erro("Escolha se o recebimento vai para o GerencIA.");
     const parar = quais();
     busy = true;
-    if (parar.length) { markBusy(ok, html`<span class="spin"></span>Parando nos outros apps`); }
+    if (parar.length) { markBusy(ok, html`<span class="spin"></span>Parando nos outros módulos`); }
     try {
       const res = await API.post(`api/items/${encodeURIComponent(it.id)}/sell`, { value: form.valor.value.trim(), date: dia, receber: rec === "sim", ...(parar.length ? { parar } : {}) });
       setRev(res.rev); removeItem(it.id); S.sold = (S.sold || []).filter((x) => x.id !== res.sold.id).concat([res.sold]); derive();
@@ -202,8 +202,8 @@ export async function desfazerVenda(id) {
   try {
     const res = await API.post(`api/sold/${encodeURIComponent(id)}/restore`, {});
     setRev(res.rev); S.sold = (S.sold || []).filter((x) => x.id !== id); upsertItem(res.item); derive(); refreshAll();
-    if (res.erro_voltar) return void fail(new Error(`De volta ao inventário. Nos outros apps, não voltou: ${res.erro_voltar}`));
-    const tudo = [res.voltaram && "O que tinha parado nos outros apps também voltou", v && v.soldReceived && "O recebimento continua no GerencIA"].filter(Boolean);
+    if (res.erro_voltar) return void fail(new Error(`De volta ao inventário. Nos outros módulos, não voltou: ${res.erro_voltar}`));
+    const tudo = [res.voltaram && "O que tinha parado nos outros módulos também voltou", v && v.soldReceived && "O recebimento continua no GerencIA"].filter(Boolean);
     toast(["De volta ao inventário", ...tudo].join(". ") + (tudo.length ? "." : ""));
   } catch (e) { fail(e); }
 }

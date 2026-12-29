@@ -356,7 +356,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     assert.deepEqual([g.atrasadas.kind, g.atrasadas.sinal, g.atrasadas.frase, g.atrasadas.ainda], ["linha", "ruim", "Crescendo: 3 hoje, 1 há 7 dias", ""]);
     assert.deepEqual([g.semanas.kind, g.semanas.serie.length, g.semanas.sinal], ["colunas", 5, "ruim"]);
     assert.deepEqual(g.idades.rows.map((x) => [x.key, x.n]), [["novas", 2], ["meio", 1], ["late", 2]]);
-    assert.equal(g.idades.foot, `Desde ${curto(dia(-40))}: 2 já estavam nas listas quando o app começou a contar.`);
+    assert.equal(g.idades.foot, `Desde ${curto(dia(-40))}: 2 já estavam nas listas quando o ResolvIA começou a contar.`);
     assert.deepEqual(g.pessoas.rows, [{ name: "Ana", n: 2, color: "#FF5A4F" }, { name: "Beto", n: 1, color: "#FF8A65" }]); // As cores das pessoas
     assert.deepEqual([g.pessoas.none, g.pessoas.lead], [4, "Nas últimas 4 semanas."]);
     assert.deepEqual(g.repetidas.rows.map((x) => [x.name, x.ok, x.late, x.sub]), [["Regar as plantas", 1, 1, "1 em dia · 1 atrasado"], ["Tirar o lixo", 0, 0, "1 sem prazo"]]);
@@ -391,7 +391,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     const g = graficos(rep(3, { hist: { inicio: dia(-2), dias: {}, feitas: [] } }));
     assert.equal(g.atrasadas.ainda, "O gráfico aparece com 1 semana de histórico.");
     assert.equal(g.semanas.ainda, "O gráfico aparece com 2 semanas de histórico.");
-    assert.equal(g.pessoas.ainda, "O gráfico aparece quando o app souber quem concluiu um item.");
+    assert.equal(g.pessoas.ainda, "O gráfico aparece quando o ResolvIA souber quem concluiu um item.");
     assert.equal(g.repetidas.ainda, "O gráfico aparece quando um item que se repete for concluído.");
     const h = reportHtml(rep(3, { hist: { inicio: dia(-2), dias: {}, feitas: [] } }), { itens: false });
     assert.match(h, /<h3><span class="hic"><svg[^>]*>.*?<\/svg><\/span>Atrasados ao longo do tempo<\/h3><p class="ainda">O gráfico aparece com 1 semana de histórico\.<\/p>/);

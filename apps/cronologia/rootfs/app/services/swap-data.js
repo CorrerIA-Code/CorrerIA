@@ -80,7 +80,7 @@ export const trazerDados = (raw, motivo, oque, lerAnexo) =>
     const n = arquivos.entrar();
     if (n) log.info(`Anexos: ${n} ${n === 1 ? "arquivo voltou" : "arquivos voltaram"} do backup`);
     voltaram(v);
-    if (cals.length) log.info(`Dados do app trocados: ${v.voltaram} eventos de volta aos calendários, ${v.haviam} já estavam lá, ${v.parecidos.length} em outro dia ou horário`);
+    if (cals.length) log.info(`Dados do CronologIA trocados: ${v.voltaram} eventos de volta aos calendários, ${v.haviam} já estavam lá, ${v.parecidos.length} em outro dia ou horário`);
     return { ...counts(), events: v.voltaram, haviam: v.haviam, faltou: v.faltou, parecidos: v.parecidos, traz_eventos: Array.isArray(raw.events) };
   });
 
@@ -172,7 +172,7 @@ const counts = () => ({ calendars: Object.keys(store.data.calendars).length, poi
 
 /** Everything changed at once (import, restore): every screen gets the new settings. */
 function replaced(data, what) {
-  log.info(`Dados do app trocados (${what})`);
+  log.info(`Dados do CronologIA trocados (${what})`);
   pushPrefs();
   publicarCorreria(); // a opção CorrerIA pode ter vindo no arquivo
   // A semana que passou no arquivo fecha antes de abrir a de agora (sem aviso no celular)

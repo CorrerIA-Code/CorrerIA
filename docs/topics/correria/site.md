@@ -7,8 +7,8 @@ O CorrerIA também funciona fora do Home Assistant, num computador seu ou num se
 
 Nos dois:
 
-- O CorrerIA fica em `/correria`, e cada app no endereço dele: `/correria/economia`, `/correria/resolvia` e assim por diante.
-- No computador, a lista de apps fica no pé da barra lateral. No celular, toque no nome do app, no alto da tela. Ela mostra só os apps que a pessoa pode abrir.
+- O CorrerIA fica em `/correria`, e cada módulo no endereço dele: `/correria/economia`, `/correria/resolvia` e assim por diante.
+- No computador, a lista de módulos fica no pé da barra lateral. No celular, toque no nome do módulo, no alto da tela. Ela mostra só os módulos que a pessoa pode abrir.
 - Cada pessoa entra com um nome e uma senha só do site.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA vem do CorrerIA, com a chave do Claude, do Gemini ou do ChatGPT; a fala, com a do Gemini ou a do ChatGPT.
 
@@ -29,9 +29,9 @@ Nos dois:
    ```
 
 2. Abra o arquivo `.env` e preencha. Cada linha diz o que é.
-3. Se os apps já estão no Home Assistant, vá em Configurações > Sistema > Backups e faça um backup manual com os 8 apps e a pasta share. Baixe o arquivo e ponha na pasta `site/backup`.
-4. Nesse caso, pare também os apps no Home Assistant e desligue o Iniciar na inicialização de cada um. Com os dois lugares ligados, os avisos e as tarefas se repetem.
-5. Prepare o site e, se fez o backup, traga os dados. O programa diz o que veio de cada app:
+3. Se os módulos já estão no Home Assistant, vá em Configurações > Sistema > Backups e faça um backup manual com os 8 módulos e a pasta share. Baixe o arquivo e ponha na pasta `site/backup`.
+4. Nesse caso, pare também os módulos no Home Assistant e desligue o Iniciar na inicialização de cada um. Com os dois lugares ligados, os avisos e as tarefas se repetem.
+5. Prepare o site e, se fez o backup, traga os dados. O programa diz o que veio de cada módulo:
 
    ```
    docker compose build
@@ -48,17 +48,17 @@ Nos dois:
 7. Abra esse endereço e escolha onde ficam as pessoas, as listas e as agendas. Quem trouxe os dados do Home Assistant escolhe **Home Assistant**.
 8. Em **Neste site**, escreva o seu nome e crie a sua senha. Em **Home Assistant**, cole o endereço e o token, com o passo a passo na tela, diga quem é você e crie a sua senha.
 
-Os apps parados no Home Assistant guardam os dados de antes. Só desinstale depois de usar o site por um tempo.
+Os módulos parados no Home Assistant guardam os dados de antes. Só desinstale depois de usar o site por um tempo.
 
 ### Administrar o site
 
-Quem administra abre a lista de apps e toca em **Administrar o site**, ou vai direto em `/correria/admin`.
+Quem administra abre a lista de módulos e toca em **Administrar o site**, ou vai direto em `/correria/admin`.
 
 - **Quem entra no site**: toque em **Convidar** e mande o endereço para a pessoa, que cria a própria senha. O endereço vale 2 dias. Para quem esqueceu, **Nova senha**.
-- **Adicionar pessoa**: todos os apps reconhecem quem você cadastra. O contrário não vale: quem está só no CronologIA, como uma criança, não entra no site.
+- **Adicionar pessoa**: todos os módulos reconhecem quem você cadastra. O contrário não vale: quem está só no CronologIA, como uma criança, não entra no site.
 - **Listas e agendas**: **Nova lista ou agenda** cria uma que fica no site. As listas aparecem no ResolvIA, e as agendas, no CronologIA. As do Google e do Outlook se ligam no CorrerIA.
-- **Trazer do Home Assistant**, para quem passou a guardar tudo no site: ligue o Home Assistant em **Aparelhos da casa**, marque as listas e as agendas e toque em **Trazer**. Vêm os itens e os compromissos dos últimos 10 anos e dos próximos 3. O que os apps tinham ligado a cada item continua ligado. As pessoas não vêm. Depois disso, dá para desligar o Home Assistant.
-- **Aparelhos da casa**, com tudo no site: ligue o Home Assistant só para as luzes, as portas, os sensores e o medidor. Se ele parar, os apps continuam sem os aparelhos.
+- **Trazer do Home Assistant**, para quem passou a guardar tudo no site: ligue o Home Assistant em **Aparelhos da casa**, marque as listas e as agendas e toque em **Trazer**. Vêm os itens e os compromissos dos últimos 10 anos e dos próximos 3. O que os módulos tinham ligado a cada item continua ligado. As pessoas não vêm. Depois disso, dá para desligar o Home Assistant.
+- **Aparelhos da casa**, com tudo no site: ligue o Home Assistant só para as luzes, as portas, os sensores e o medidor. Se ele parar, os módulos continuam sem os aparelhos.
 - **Home Assistant**, com tudo nele: mostra se a ligação está funcionando. **Mudar a ligação** troca o endereço ou o token, que não aparece mais em nenhuma tela.
 
 ### Lugares e tempo
@@ -79,16 +79,16 @@ O serviço recebe só a posição da casa, arredondada para perto de 1 km. Se el
 
 ### Avisos no celular e no computador
 
-O site manda os lembretes e os avisos de todos os apps para o Android e para o Windows, com ou sem o Home Assistant. Uma vez em cada aparelho:
+O site manda os lembretes e os avisos de todos os módulos para o Android e para o Windows, com ou sem o Home Assistant. Uma vez em cada aparelho:
 
 1. Abra o site no Chrome ou no Edge e entre com o seu nome.
-2. Na lista de apps, toque em **A sua conta**.
+2. Na lista de módulos, toque em **A sua conta**.
 3. Ligue **Receber avisos** e escolha **Permitir** quando o navegador perguntar.
 4. Toque em **Testar**: o aviso aparece em segundos.
 
 - **No Android**, o aviso chega com o site fechado. **No computador**, o navegador precisa estar aberto.
 - **Os botões do aviso** valem como no celular com o Home Assistant. Um pedido delicado, como abrir o portão, abre o site para você confirmar.
-- **Quem recebe** continua em cada app: o aviso vai a todos os aparelhos em que a pessoa ligou. **Aparelhos conectados** mostra quais.
+- **Quem recebe** continua em cada módulo: o aviso vai a todos os aparelhos em que a pessoa ligou. **Aparelhos conectados** mostra quais.
 - **Avisos do sino**: sem o Home Assistant, eles chegam a quem administra o site.
 - Se a tela disser que os avisos estão bloqueados, toque no cadeado ao lado do endereço e permita as notificações. Eles pedem o `https`.
 
@@ -104,7 +104,7 @@ O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais no
 4. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome.
 5. Em **A sua conta**, ligue **Receber avisos**.
 
-**O que os apps usam do celular**: em **A sua conta**, no cartão **Este celular**, toque em **Escolher o que os apps usam**. Tudo começa desligado.
+**O que os módulos usam do celular**: em **A sua conta**, no cartão **Este celular**, toque em **Escolher o que os módulos usam**. Tudo começa desligado.
 
 - **Localização**: para o **Chegou em casa** e o **Saiu e esqueceu ligado**. Escolha «Permitir o tempo todo».
 - **Bateria** e **Despertador**: para o **Despertador de amanhã**.
@@ -158,8 +158,8 @@ Se a página do passo 2 pedir um diretório, crie antes a [conta gratuita do Azu
 
 ### As agendas e as listas de fora
 
-- **Quando muda**: o que você faz nos apps vai na hora. O que muda lá chega em até 3 minutos do Google Agenda e em até 5 do Google Tasks e do Outlook. **Atualizar agora** busca na hora.
-- **Só para ver**: as que têm o olho, como a de feriados, não aceitam mudança pelos apps.
+- **Quando muda**: o que você faz nos módulos vai na hora. O que muda lá chega em até 3 minutos do Google Agenda e em até 5 do Google Tasks e do Outlook. **Atualizar agora** busca na hora.
+- **Só para ver**: as que têm o olho, como a de feriados, não aceitam mudança pelos módulos.
 - **O que aparece**: os compromissos dos últimos dois anos em diante; no Outlook, até dois anos à frente. Das tarefas concluídas, as dos últimos dois meses.
 - **Prazo no Google Tasks**: o Google guarda só o dia, sem a hora.
 - **Repetição**: a que só o Google ou o Outlook sabe fazer aparece certa, mas se muda lá.
@@ -170,7 +170,7 @@ Se a página do passo 2 pedir um diretório, crie antes a [conta gratuita do Azu
 
 ### A casa demo
 
-Para mostrar os apps a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra na demonstração. Nada do que ela muda fica guardado.
+Para mostrar os módulos a uma visita sem mostrar os seus dados: com o nome **demo** e a senha **1234**, ela entra na demonstração. Nada do que ela muda fica guardado.
 
 1. No arquivo `.env`, escreva `COMPOSE_PROFILES=casa,demo` (ou `servidor,demo`).
 2. Rode `docker compose up -d --build`.
@@ -197,6 +197,6 @@ docker compose up -d --build
 ### O que muda
 
 - Sem o Home Assistant, a localização das pessoas vem do aplicativo do Android, e não há a IA nem a voz dele.
-- O backup do Home Assistant não guarda mais os apps. Guarde uma cópia da pasta `site/dados`, com o site parado (`docker compose stop`).
+- O backup do Home Assistant não guarda mais os módulos. Guarde uma cópia da pasta `site/dados`, com o site parado (`docker compose stop`).
 - A IA do Home Assistant recebe as fotos e os áudios, mas não os PDFs. Para os PDFs, use o Claude, o Gemini ou o ChatGPT com a chave colada no CorrerIA.
 - O Chrome virtual só funciona num computador seu. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.

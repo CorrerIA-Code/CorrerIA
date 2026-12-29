@@ -2,7 +2,6 @@
 import { desenhoSvg, html } from "../shared/lit.js";
 
 export const $ = s => document.querySelector(s);
-export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const IC = {
 activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
 blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
@@ -102,8 +101,6 @@ relatorio: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4
   gamepad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.7-7.26A4 4 0 0 0 17.32 5z"/>',
 };
 export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(IC[n])}</svg>`;
-// o mesmo ícone em texto, para as partes comuns que ainda são em texto (shared/)
-export const icTexto = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
 export const guardada = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
 // a barra lateral à vista: o mesmo @media do styles.css (#lado)

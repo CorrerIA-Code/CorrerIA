@@ -359,14 +359,14 @@ class Configuracoes(Base):
         self.abrir(antes=lambda pg: self.trocar("**/api/estado", mudar, pg))
         self.aba("apps")
         apps = self.ve("#apps", "A Conversa consulta, muda e manda fotos.", "A Conversa consulta e manda PDF.", "A Conversa só faz perguntas.", "A Conversa só manda fotos.", "Não respondeu", "Desligados (1)")
-        self.assertIn("Ligue no app", apps)
+        self.assertIn("Ligue no módulo", apps)
         # O assunto começa com maiúscula, e cada app tem o ícone dele (o do Sobre), também o desligado
         self.assertEqual(self.pg.locator("#apps .app-t > small:not(.le)").all_inner_texts(), ["Finanças", "Inventário", "Anotações", "Filmes", "Compras", "Tarefas"])
         icones = [without_comments(x) for x in self.pg.evaluate("[...document.querySelectorAll('#apps .app-l .rot-ic svg')].map(s => s.innerHTML)")]
         self.assertEqual((len(icones), len(set(icones))), (6, 6))
         self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.tela = 'sobre'; T.render(); }")
         self.pg.wait_for_selector(".sb-apps")
-        self.assertEqual([i for i in icones if i not in self.pg.evaluate("[...document.querySelectorAll('.sb-apps .rot-ic svg')].map(s => s.innerHTML)")], [], "o mesmo ícone do Sobre")
+        self.assertEqual([i for i in icones if i not in map(without_comments, self.pg.evaluate("[...document.querySelectorAll('.sb-apps .rot-ic svg')].map(s => s.innerHTML)"))], [], "o mesmo ícone do Sobre")
         self.recarregar()
         self.aba("apps")
         self.ve("#ia", "Nenhuma IA", "Cole a chave do Claude, do Gemini ou do ChatGPT mais abaixo")
@@ -381,7 +381,7 @@ class Configuracoes(Base):
             e.pop("fala_tela", None)
         self.com_estado(saiu)
         self.aba("apps")
-        self.ve("#apps", "Nenhum app ligado", "Desligados (1)")
+        self.ve("#apps", "Nenhum módulo ligado", "Desligados (1)")
         self.ve("#ia", "A IA escolhida não está mais no Home Assistant", "Escolha outra abaixo.")
         self.ve("#falar", "Sem fala para texto", "Como configurar")
         # O Home Assistant não respondeu: os passos de instalar não ajudam
@@ -460,8 +460,8 @@ class Configuracoes(Base):
         self.assertEqual(linhas.nth(1).locator(".t").inner_text(), "1,9 mil tokens · 1 pedido")
         self.assertEqual(linhas.nth(2).locator(".t").inner_text(), "2 mil tokens", "sem a quantidade, sem o pedido")
         # O Agrupar por soma as linhas do mês, e o aparelho guarda a escolha
-        self.assertEqual(self.pg.locator("#uso .uso-por button").all_inner_texts(), ["App e tipo", "App", "IA", "Tipo"])
-        self.assertEqual(self.pg.locator("#uso .uso-por button.on").inner_text(), "App e tipo", "começa como antes")
+        self.assertEqual(self.pg.locator("#uso .uso-por button").all_inner_texts(), ["Módulo e tipo", "Módulo", "IA", "Tipo"])
+        self.assertEqual(self.pg.locator("#uso .uso-por button.on").inner_text(), "Módulo e tipo", "começa como antes")
         nomes = lambda: self.pg.locator("#uso .uso-custo li b").all_inner_texts()
         self.pg.click("#uso .uso-por button[data-v=ia]")
         self.pg.wait_for_selector("#uso .uso-por button[data-v=ia].on")
@@ -481,7 +481,7 @@ class Configuracoes(Base):
         self.assertEqual(self.pg.locator("#uso .alto-card .agrupar-l").inner_text().strip(), "Agrupar por")
         self.pg.click("#uso .agrupar-l")
         self.pg.wait_for_selector("#uso .agrupar.fechado")
-        self.assertEqual(self.pg.locator("#uso .agrupar-val").inner_text(), "· App e tipo")
+        self.assertEqual(self.pg.locator("#uso .agrupar-val").inner_text(), "· Módulo e tipo")
         self.assertFalse(self.pg.locator("#uso .uso-por").is_visible())
         self.assertEqual(self.pg.evaluate("localStorage.getItem('correria-uso-por-fechado')"), "1", "o aparelho lembra")
         self.pg.click("#uso .agrupar-l")
@@ -763,7 +763,7 @@ class Graficos(Base):
         self.assertEqual(c.locator(".uso-t b").all_inner_texts(), ["US$\u00a04,42", "1,5 mi", "US$\u00a00,31"])
         self.ve("#cg-uso-ia", "179 pedidos", "7 dias: US$\u00a01,90", "previsão: US$\u00a0")
         blocos = c.locator(".ia-b")
-        self.assertEqual(blocos.locator(".ia-st").all_inner_texts(), ["Custo por app", "Custo por IA", "Tokens por tipo"])
+        self.assertEqual(blocos.locator(".ia-st").all_inner_texts(), ["Custo por módulo", "Custo por IA", "Tokens por tipo"])
         # Embaixo dos dois, na largura do cartão, e nenhum nome cortado
         larg = self.pg.evaluate("""() => { const g = document.querySelector('#cg-uso-ia .ia-graf').getBoundingClientRect(), b = [...document.querySelectorAll('#cg-uso-ia .ia-b')].map(e => e.getBoundingClientRect());
           return [Math.abs(b[0].top - b[1].top) < 2 && Math.abs(b[0].width - b[1].width) < 2, b[2].top >= b[0].bottom, Math.round(b[2].width) === Math.round(g.width),
@@ -829,7 +829,7 @@ class Graficos(Base):
         self.responder("**/api/agora*", {"em": AGORA, "apps": [], "em_dia": [], "paginas": []})
         self.recarregar()
         self.pg.wait_for_selector(".ag-vazio")
-        self.ve(".ag-vazio", "Nenhum app ligado")
+        self.ve(".ag-vazio", "Nenhum módulo ligado")
         self.pg.click('.ag-vazio [data-a="ir-quadro"]')
         self.pg.wait_for_selector("#apps")
 
@@ -1315,7 +1315,7 @@ class DadosQueNaoAbriram(Base):
         self.trocar("**/api/estado", lambda e: e.update(sem_banco=True))
         self.recarregar()
         self.opcoes("dados")
-        self.ve("#sem-banco", "Os dados não mudaram de lugar", "Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.")
+        self.ve("#sem-banco", "Os dados não mudaram de lugar", "Não consegui passar os dados para o banco. Nada se perdeu: o CorrerIA continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.")
         self.assertEqual(self.pg.evaluate("document.querySelector('#app section.card').id"), "sem-banco")
         for largura in (320, 390):
             self.pg.set_viewport_size({"width": largura, "height": 844})
@@ -1900,7 +1900,7 @@ class Conversa(Base):
         self.ve(".ch-leu", "nota.pdf")
         self.assertEqual(self.pg.locator(".ch-abrir").count(), 1, "só o link de um app")
         self.assertEqual(self.pg.get_attribute(".ch-abrir", "href"), "/app/abc_inventario/comodo/Sala")
-        self.ve(".ch-outros", "Era para outro app?", "InventarIA")
+        self.ve(".ch-outros", "Era para outro módulo?", "InventarIA")
         self.assertEqual(self.pg.get_attribute('.cab-bts [data-a="rondas"]', "aria-label"), "Roteiros: 2 rondas atrasadas")
         self.ve(".ch-ronda", "casa", "Tarefas: Arrumar")
         self.assertTrue(self.pg.is_disabled('[data-a="ronda-voltar"]'), "na primeira etapa, sem o Voltar")
@@ -2268,7 +2268,7 @@ class EditorDaRonda(Base):
         if self.pg.locator('#janela [data-a="rd-abrir-add"]').count():  # a ronda nova já abre com o Adicionar etapa
             self.pg.click('#janela [data-a="rd-abrir-add"]')
         self.pg.wait_for_selector("#janela #rd-catalogo")
-        self.assertIn("Nenhum app ligado.", self.pg.inner_text("#janela #rd-catalogo"))
+        self.assertIn("Nenhum módulo ligado.", self.pg.inner_text("#janela #rd-catalogo"))
         self.pg.click('#janela .rd-livre [data-a="rd-app-dobra"]')
         self.pg.wait_for_selector("#janela .rd-livre.fechado")
         self.pg.click('#janela .rd-livre [data-a="rd-app-dobra"]')
@@ -3789,7 +3789,7 @@ class EditorDoQuadroComPouco(Base):
                 q["modelos"] = [{"tipo": "quero_jogar", "nome": "Quero jogar", "sub": "Os jogos da lista da casa.", "app": "odisseia",
                                  "disponivel": False, "porque": "Desligado no OdisseIA."},
                                 {"tipo": "saldo", "nome": "Saldo e mês", "sub": "O saldo de hoje.", "app": "gerencia",
-                                 "disponivel": False, "porque": "App desligado: o GerencIA sem o CorrerIA ligado."},
+                                 "disponivel": False, "porque": "Módulo desligado: o GerencIA sem o CorrerIA ligado."},
                                 {"tipo": "quero_ler", "nome": "Quero ler", "sub": "Os livros da lista da casa.", "app": "odisseia",
                                  "disponivel": True, "porque": ""}]
                 q["placar_off"] = True
@@ -3807,7 +3807,7 @@ class EditorDoQuadroComPouco(Base):
         self.pg.click('[data-aqui="qd-nova"]')
         self.pg.wait_for_selector("#qd-editor #qd-pronto")
         self.assertTrue(self.pg.is_disabled('[data-a="qd-modelo"][data-v="saldo"]'))
-        self.ve('[data-a="qd-modelo"][data-v="saldo"]', "App desligado: o GerencIA sem o CorrerIA ligado.")
+        self.ve('[data-a="qd-modelo"][data-v="saldo"]', "Módulo desligado: o GerencIA sem o CorrerIA ligado.")
 
 
 class MicrofoneSemNome(Base):

@@ -1,11 +1,10 @@
 /* A câmera dentro do app. */
 import { $ } from "../core/constants.js";
-import { camTopo } from "../core/shared-html.js";
 import { plural } from "../helpers/format.js";
-import { CAM, caixaCamera, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
+import { CAM, caixaCamera, camTopo, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
 import { desenhar, html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
-import { ic, icTexto } from "./date-field.js";
+import { ic } from "./date-field.js";
 import { escolherArquivo, imagemJPG } from "./photos.js";
 import { marcarHist, nivel, voltarHist } from "./sheet.js";
 
@@ -21,7 +20,7 @@ export function pintarCamera() {
   const ui = caixaCamera(CAM && CAM.codigo ? 'Ler o código' : 'Digitalizar com IA');
   if (!ui) return;
   const c = CAM, n = c.fotos.length, titulo = c.codigo ? 'Ler o código' : 'Digitalizar com IA';
-  desenhar(html`${camTopo(titulo, c.temLuz ? `<button class="cam-btn${c.luz ? ' on' : ''}" data-a="cam-luz" aria-label="Lanterna" aria-pressed="${c.luz}">${icTexto('zap')}</button>` : undefined)}
+  desenhar(html`${camTopo(titulo, c.temLuz ? html`<button class="cam-btn${c.luz ? ' on' : ''}" data-a="cam-luz" aria-label="Lanterna" aria-pressed="${c.luz}">${ic('zap')}</button>` : undefined)}
     ${c.status === 'erro' ? html`<div class="cam-msg">${ic('camera')}<p>${c.erro}</p>${c.codigo ? '' : html`<button class="btn pri" data-a="cam-galeria">${ic('image')}Tirar ou escolher foto</button>`}</div>`
       : html`<div class="cam-moldura"><i></i><i></i><i></i><i></i></div>
     <p class="cam-dica">${c.status === 'abrindo' ? 'Abrindo a câmera…' : n ? `${plural(n, 'página', 'páginas')}. ${n < CAM_MAX ? 'Fotografe outra ou toque em Pronto.' : 'Toque em Pronto.'}` : c.codigo ? 'Enquadre o código de barras ou o QR Code' : 'Enquadre a fatura, a nota ou a lista e toque no botão'}</p>`}

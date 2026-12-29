@@ -77,7 +77,7 @@ async def main():
               R['api/backup'] = 'cai'; await toca('#bkCriar'); r.push(document.getElementById('bkMsg').textContent, document.getElementById('bkCriar').disabled);
               R['api/backup'] = {ok: true, j: BK}; r.push(await toca('#bkCriar'));
               ['api/backups', 'api/backup', 'api/backup/restaurar'].forEach((k) => { R[k] = null; }); return r; }""", BK)
-            check(r[0] == "Nenhum backup. Toque em Criar backup." and r[1].startswith("O app não consegue gravar na pasta do Home Assistant onde ficam os backups.") and r[2] is True, f"a pasta share fora ({r[:3]})")
+            check(r[0] == "Nenhum backup. Toque em Criar backup." and r[1].startswith("O EconomIA não consegue gravar na pasta do Home Assistant onde ficam os backups.") and r[2] is True, f"a pasta share fora ({r[:3]})")
             check(r[3] == "Sem conexão com o Home Assistant.1", f"sem conexão, com o Tentar de novo ({r[3]})")
             check("2,0 MB · economia_1.zip" in r[4] and "1 KB · economia_2.zip" in r[4] and r[5] is True, f"os backups ({r[4:6]})")
             check(r[6].startswith("Não consegui restaurar. Tente de novo.") and "economia_1.zip" in r[6] and r[7] == "" and r[8].startswith("Backup restaurado."), f"restaurar ({r[6:9]})")
@@ -117,7 +117,7 @@ async def main():
               T.estado.ia = {conversa: 'correria.claude', fotos: '', busca: 'conversation.google_x'}; T.pintaUso(); out.push(ler());
               T.estado.ia = {conversa: 'ai_task.ia_sem_nome', fotos: '', busca: ''}; T.USO.semana.ias = {}; T.USO.mes.ias = {}; T.pintaUso(); out.push(ler());
               T.estado.ia = ia0; T.USO = u0; T.pintaUso(); return out; }""")
-            central = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."
+            central = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."
             gemini = "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."
             check(notas == [[central], [central, gemini], None], f"as notas do Uso da IA: só a do CorrerIA; a do Gemini também; nenhuma ({notas})")
             check("2 recusados pelo limite" in r[0] and "1 com erro" in r[0] and "2,5 mi tokens" in r[0], f"os quadros ({r[0]})")

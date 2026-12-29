@@ -153,7 +153,7 @@ with sync_playwright() as p:
         cam = a.locator(".cam")
         cam.locator(".cam-shutter:not([disabled])").wait_for()
         espera(500)
-        check(cam.locator(".cam-title").inner_text() == "Tirar foto" and cam.locator(".cam-hint").inner_text() == "Enquadre e toque no botão", f"{tag}: a câmera do app")
+        check(cam.locator(".cam-title").inner_text() == "Tirar foto" and cam.locator(".cam-hint").inner_text() == "Enquadre e toque no botão", f"{tag}: a câmera do MemorIA")
         cam.locator(".cam-shutter").click()
         cam.locator(".cam-done", has_text="(1)").click()
         a.locator(".pad .ink-view:not(.measure) .foto-folha img").first.wait_for()

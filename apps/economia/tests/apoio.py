@@ -50,8 +50,7 @@ def read_screen():
     def read(*path):
         with open(os.path.join(RAIZ, *path), encoding="utf-8") as f:
             return f.read()
-    # menos o shared-html.js, que só embrulha as partes comuns, com o nome delas
-    parts = [p for p in re.findall(r'^import "\./([^"]+)";$', read("web", "main.js"), re.M) if p != "core/shared-html.js"]
+    parts = re.findall(r'^import "\./([^"]+)";$', read("web", "main.js"), re.M)
     script = "".join(re.sub(r"^import [^\n]*;\n|^export (?=const |let |var |function |async function )", "", read("web", *p.split("/")), flags=re.M) for p in parts)
     before, after = read("page", "painel.html").split("/* Feito por tools/build_web.mjs", 1)
     return before + script + "</script>" + after.split("</script>", 1)[1]

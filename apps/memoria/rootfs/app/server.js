@@ -33,7 +33,7 @@ import { Session } from "./routes/session.js";
 import { backupSozinho } from "./services/settings.js";
 import { handleTools, handleNow, handleNotes, handleSheets } from "./routes/other-apps.js";
 import { erroInterno, daTela } from "./routes/http.js";
-if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no app?");
+if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no MemorIA?");
 if (!store.arquivo.naoAbriu) historico.semear(store.data); // a casa que não abriu não tira do histórico as folhas dela
 store.onText = (page, antes, quem) => {
   historico.escreveu(page, antes, quem);

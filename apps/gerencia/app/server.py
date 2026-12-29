@@ -57,7 +57,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 # o erro que o app não previu: o texto do programa, em inglês, fica no Registro, e a tela diz o que fazer
-NAO_DEU = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do app."
+NAO_DEU = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do GerencIA."
 DISCO_CHEIO = "O disco do Home Assistant está cheio. Nada foi salvo."
 COM_FRASE = (home_assistant.ErroHA, voz.ErroVoz, bens.ErroBens, central_ia.Erro, cotacoes.Erro, cambio.Erro, brasilapi.Erro)
 
@@ -108,7 +108,7 @@ class Handler(Pedido):
             # Outros apps do Home Assistant (CronologIA) chegam pela rede interna, com a chave de share/gerencia.
             if apps.ligada(apps.CONEXAO, apps.integracao_ligada) and apps.CONEXAO.autorizado(self.headers):
                 return True
-            self.enviar(401, {"erro": "Chave inválida ou conexão com outros apps desligada no GerencIA."})
+            self.enviar(401, {"erro": "Chave inválida ou conexão com outros módulos desligada no GerencIA."})
             return False
         if settings.DEV or self.client_address[0].replace("::ffff:", "") in settings.PERMITIDOS:
             apps.anotar_tela(self.headers)  # O endereço da tela no navegador, para o Adicionar do CorrerIA

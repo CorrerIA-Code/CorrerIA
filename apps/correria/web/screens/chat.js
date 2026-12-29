@@ -8,9 +8,9 @@ import { VOZ, chaveDaVoz } from "../components/voice.js";
 import { nAtras, nAtrasB } from "../core/navigation.js";
 import { fixa } from "../core/panel-messages.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoBt, setSemDobra } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { html, intercalar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { botaoAdicionar, botaoProcurar, cabPainel } from "./add-menu.js";
 import { YT, botaoFalar2, botaoPri, semQuemResponda } from "./full-screen.js";
@@ -60,7 +60,7 @@ const SUGESTOES = {
   economia: ['Onde a compra fica mais barata?', 'Tem cupom bom agora?', 'O que está acabando?', 'Quanto vai dar a compra da lista?'],
   casa: ['Quais luzes estão acesas?', 'O que ficou ligado?', 'Tem alguma porta ou janela aberta?', 'Qual é a temperatura da casa?'],
 };
-const GERAIS = ['Resume o meu dia', 'O que eu tenho para fazer hoje?', 'O que vence nos próximos dias, em todos os apps?',
+const GERAIS = ['Resume o meu dia', 'O que eu tenho para fazer hoje?', 'O que vence nos próximos dias, em todos os módulos?',
   'Faz uma análise da casa: como estamos?', 'O que piorou neste mês?'];  // As análises (os indicadores da casa)
 function perguntasDosApps(e) {
   const ids = e.apps.map(a => a.app).concat(e.casa && e.casa.ligado && e.casa.disponivel ? ['casa'] : []);
@@ -145,12 +145,12 @@ function telasDaResposta(m) {
   }));
 }
 function comeco(e) {
-  const passos = html`<ol class="passos"><li>Abra o app.</li><li>Vá em <b>Mais › Configurações › Integrações</b>.</li><li>Ligue o <b>CorrerIA</b>.</li></ol>`;
+  const passos = html`<ol class="passos"><li>Abra o módulo.</li><li>Vá em <b>Mais › Configurações › Integrações</b>.</li><li>Ligue o <b>CorrerIA</b>.</li></ol>`;
   setSemDobra(true);
   try {
     return html`<section class="card comeco" id="comeco">${cab('flag', 'Vamos começar')}${semNenhumaIA(e)
       ? html`<p class="lead">Escolha a IA que vai responder aqui.</p><div class="comeco-acts"><button class="btn pri" data-a="ir-ia">${ic('sparkles', 'ic-s')}Escolher a IA</button></div>`
-      : html`<p class="lead">Ligue um app da família para perguntar e pedir por aqui:</p>${passos}`}</section>`;
+      : html`<p class="lead">Ligue um módulo para perguntar e pedir por aqui:</p>${passos}`}</section>`;
   } finally { setSemDobra(false); }
 }
 export function conversa(e) {
@@ -163,7 +163,7 @@ export function conversa(e) {
     // «Vamos começar»
     if (!e.apps.length || semNenhumaIA(e)) corpo = comeco(e);
     else {
-      corpo = html`<div class="ch-vazio"><p>Pergunte ou peça algo aos apps${e.apps.some(a => (a.anexos || []).length) ? ', ou mande uma foto ou um PDF' : e.apps.some(a => (a.guarda || []).length) ? ', ou mande uma foto' : ''}.</p>
+      corpo = html`<div class="ch-vazio"><p>Pergunte ou peça algo aos módulos${e.apps.some(a => (a.anexos || []).length) ? ', ou mande uma foto ou um PDF' : e.apps.some(a => (a.guarda || []).length) ? ', ou mande uma foto' : ''}.</p>
           ${blocoPerguntas(e)}</div>`;
     }
   } else {
@@ -175,7 +175,7 @@ export function conversa(e) {
     // A mudança que espera o sim (a última mensagem): o Sim e o Não para tocar, embaixo. O app que leu o arquivo pode não ser o do assunto:
     // embaixo da resposta, um toque manda o mesmo arquivo a outro
     const outrosApps = (m, k) => k === fim && (m.outros || []).length && !c.enviando
-      ? html`<div class="ch-outros"><span>${ic('link', 'ic-s')}Era para outro app?</span>${m.outros.map(o => html`<button class="btn out" data-a="ch-para" data-app="${o.app}" data-nome="${o.nome}">${ic('chev', 'ic-s')}${o.nome}</button>`)}</div>` : '';
+      ? html`<div class="ch-outros"><span>${ic('link', 'ic-s')}Era para outro módulo?</span>${m.outros.map(o => html`<button class="btn out" data-a="ch-para" data-app="${o.app}" data-nome="${o.nome}">${ic('chev', 'ic-s')}${o.nome}</button>`)}</div>` : '';
     // A resposta que veio da leitura de um arquivo diz qual (a miniatura, quando a tela a fez)
     const leuArquivo = (m, k) => {
       if (!m.arquivo) return '';
@@ -199,7 +199,7 @@ export function conversa(e) {
     corpo = pedacos([M.map((m, k) => html`<div class="ch-msg ${m.papel === 'ia' ? 'ia' : 'eu'}${m.ronda ? ' ronda' : ''}" data-gov=${m.gov || nothing}><div class="ch-bolha${m.falso ? ' falso' : ''}">${m.falso ? ic('alert', 'ic-s') : ''}${m.anexo ? html`<span class="ch-anexo">${minis(m) || ic('clip', 'ic-s')}${m.anexo}</span>` : ''}${m.texto ? (m.papel === 'ia' ? formatar(m.texto) : html`<p>${m.texto}</p>`) : ''}</div>${telasDaResposta(m)}${fontes(m)}${m.gov ? botoesGov(m.gov) : ''}${sim(k)}${desfazer(m, k)}${ouvir(m, k)}${outrosApps(m, k)}${abrirApp(m)}${leuArquivo(m, k)}${m.app ? html`<small class="ch-app">${m.app}</small>` : ''}</div>`), c.enviando ? html`<div class="ch-msg ia"><div class="ch-bolha ch-pensando" aria-label="Pensando"><span></span><span></span><span></span><em id="ch-passo" .textContent=${live(c.passo || '')}></em></div></div>` : '']);
   }
   const le = e.apps.some(a => (a.anexos || []).length || (a.guarda || []).length), f = c.fala, ouvindo = f === 'ouvindo' || f === 'abrindo';
-  const mudo = semQuemResponda(e), lugar = f === 'ouvindo' ? 'Ouvindo…' : f === 'abrindo' ? 'Abrindo o microfone…' : f === 'entendendo' ? 'Entendendo…' : mudo ? 'Ligue um app para perguntar' : 'Sua pergunta';
+  const mudo = semQuemResponda(e), lugar = f === 'ouvindo' ? 'Ouvindo…' : f === 'abrindo' ? 'Abrindo o microfone…' : f === 'entendendo' ? 'Entendendo…' : mudo ? 'Ligue um módulo para perguntar' : 'Sua pergunta';
   // Um botão só para o anexo (Tirar foto, Escolher fotos, Escolher arquivo), e o ✨ das perguntas prontas
   const esquerda = ouvindo ? html`<button class="ch-bt" data-a="ch-falar-x" aria-label="Cancelar" title="Cancelar">${ic('x')}<span class="ch-bt-n">Cancelar</span></button>`
     : le ? html`<button class="ch-bt${c.menu ? ' on' : ''}" data-a="ch-menu" aria-label="Anexar" title="Anexar" aria-expanded="${c.menu ? 'true' : 'false'}" ?disabled=${f}>${ic('clip')}<span class="ch-bt-n">Anexar</span></button>` : '';

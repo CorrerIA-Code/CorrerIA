@@ -74,11 +74,11 @@ class Conexao:
             corpo = {**self.campos, **self.extras(), **(extra or {}), "versao": self.versao, "url": url, "ip_url": ip, "chave": self.chave(), "gravado_em": agora.isoformat(timespec="seconds")}
             arquivos.gravar(self.arq_share, json.dumps(corpo, ensure_ascii=False, indent=1), 0o600)
         except OSError as e:
-            self.log(f"Ligação com os outros apps: não consegui gravar {self.arq_share} ({e})")
+            self.log(f"Ligação com os outros módulos: não consegui gravar {self.arq_share} ({e})")
 
     def autorizado(self, headers, marcar=True):
         h = headers.get("Authorization") or ""
         ok = h.startswith("Bearer ") and hmac.compare_digest(h[7:].strip().encode(), self.chave().encode())
         if ok and marcar:
-            self.ultimo = {"app": (headers.get("X-App") or "outro app")[:40], "em": self.agora()}
+            self.ultimo = {"app": (headers.get("X-App") or "outro módulo")[:40], "em": self.agora()}
         return ok

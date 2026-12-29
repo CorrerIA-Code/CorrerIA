@@ -113,11 +113,11 @@ async def main():
             # ----- Brave, SerpApi e Instagram -----
             await pg.fill("#bKey", "chave-brave")
             await pg.click("#bSalvar")
-            check(await st(pg, "bSt", "Pronta") == "Pronta: o app procura o site das lojas que o mapa não traz.", "Brave pronto")
+            check(await st(pg, "bSt", "Pronta") == "Pronta: o EconomIA procura o site das lojas que o mapa não traz.", "Brave pronto")
             # O uso do mês na faixa da cota, embaixo do estado
             bc, gc = " ".join((await pg.text_content("#bCota")).split()), " ".join((await pg.text_content("#gCota")).split())
             check("Usado neste mês" in bc and "1 de 2.000 buscas" in bc and "restam 1.999" in bc, f"Brave mostra cota usada ({bc})")
-            check("Usado neste mês" in gc and "pedidos" in gc and "pelo app" in gc, f"Google mostra pedidos do mês ({gc})")
+            check("Usado neste mês" in gc and "pedidos" in gc and "pelo EconomIA" in gc, f"Google mostra pedidos do mês ({gc})")
             await pg.click("#spSalvar")
             check(await pg.text_content("#spSt") == "Cole a chave do SerpApi.", "SerpApi sem chave: pede a chave")
             await pg.fill("#spKey", "chave-errada")
@@ -211,6 +211,7 @@ async def main():
             await pg.locator("#usoChart .uso-bar").nth(5).click()
             cap = await pg.text_content("#usoCap")
             check(await pg.locator("#usoCap").is_visible() and cap.endswith(f"{(HOJE - timedelta(days=1)):%d/%m}: 2 pedidos, 1 recusado pelo limite."), f"tocar na barra de ontem ({cap})")
+            await espera(pg, "() => !document.querySelector('#usoChart').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
             # 1.125.0 (o Uso da IA no visual do InventarIA): os quadros com a borda, no tom do cartão; as barras cinza e a do dia
             # escolhido na cor do app, sem transparência
             vis = await pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#usoTiles .uso-tile')), c = getComputedStyle(document.querySelector('#usoTiles').closest('section'));
@@ -227,7 +228,7 @@ async def main():
             ult_det = await pg.evaluate(ULT)
             check(ult_det[:7] == ["usoProv", None, "inline-flex", "none", "600", 2, True] and ult_det[7].startswith("Últimos pedidos ("), f"Últimos pedidos: o último do cartão, no padrão do CorrerIA ({ult_det})")
             check(await pg.evaluate("document.getElementById('usoChart').getAttribute('aria-label')") == "Pedidos à IA nos últimos 7 dias", "o gráfico: pedidos")
-            check((await pg.text_content('section[aria-labelledby="h-uso"] .set-head .sec-meta')).strip() == "Quantas vezes o app usou a IA, dia a dia.", "o texto de cima do Uso da IA")
+            check((await pg.text_content('section[aria-labelledby="h-uso"] .set-head .sec-meta')).strip() == "Quantas vezes o EconomIA usou a IA, dia a dia.", "o texto de cima do Uso da IA")
             # A dobra Onde ver o consumo e o saldo, fechada de início; aberta, as notas com os links
             onde = await pg.evaluate("(() => { const d = document.getElementById('usoProv'), s = d.querySelector('summary'); return [d.tagName, d.open, s.textContent.trim(), s.querySelectorAll('svg').length, !d.querySelector('.uso-nota').checkVisibility()]; })()")
             check(onde == ["DETAILS", False, "Onde ver o consumo e o saldo", 2, True], f"a dobra das notas, fechada de início, com a seta e o ícone ({onde})")

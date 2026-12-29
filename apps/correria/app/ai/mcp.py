@@ -12,7 +12,7 @@ SO_NA_CONVERSA = "Não fiz: abrir, destrancar e mexer no alarme esperam o Sim da
 # guardou) para aqui. Sem a escolha guardada, vale Ver e mudar
 _ONDE_TROCA = "pedir na Conversa do CorrerIA ou trocar esta conexão para Ver e mudar no CorrerIA, em Configurações › MCP."
 SO_VER = "Não fiz: esta conexão é de Só ver, ela lê e não muda nada. Diga para a pessoa " + _ONDE_TROCA
-SO_VER_INSTRUCOES = ("Esta conexão é de Só ver: você lê os apps e a casa, mas não grava, não apaga e não mexe em nada. Se a pessoa pedir uma "
+SO_VER_INSTRUCOES = ("Esta conexão é de Só ver: você lê os módulos e a casa, mas não grava, não apaga e não mexe em nada. Se a pessoa pedir uma "
                      "mudança, diga para ela " + _ONDE_TROCA)
 # O F.LIDO_ASSIM de uma que muda
 FEITO_ASSIM = "Já foi feito assim: se ficou errado, corrija o que foi feito, sem fazer outro."
@@ -63,7 +63,7 @@ class Servidor:
         apps = self.ferr.instrucoes()
         fatos = [x for x in (self.lembrancas() if self.lembrancas else []) if str(x).strip()]
         base = self.base() if callable(self.base) else self.base
-        return ((SO_VER_INSTRUCOES + "\n\n" if so_ver else "") + base + ("\n\nOs apps:\n" + apps if apps else "\n\nNenhum app ligado ainda: em cada app, ligue a opção CorrerIA.")
+        return ((SO_VER_INSTRUCOES + "\n\n" if so_ver else "") + base + ("\n\nOs módulos:\n" + apps if apps else "\n\nNenhum módulo ligado ainda: em cada módulo, ligue a opção CorrerIA.")
                 + ("\n\nO que a casa pediu para lembrar (vale em toda conversa):\n" + "\n".join(f"- {x}" for x in fatos) if fatos else ""))
 
     def tratar(self, msg, quem):

@@ -146,7 +146,7 @@ export function toolList(on) {
       titulo: "Resumo das listas",
       descricao:
         "Visão geral de hoje: cada lista (id, pendentes, o que ela aceita), o que está atrasado, vence hoje e nos próximos 7 dias (com os ids das tarefas)" +
-        `${on.points ? ", o placar" : ""}${on.rooms ? ", os cômodos" : ""} e o que está ligado no app. Comece por aqui.`,
+        `${on.points ? ", o placar" : ""}${on.rooms ? ", os cômodos" : ""} e o que está ligado no ResolvIA. Comece por aqui.`,
       entrada: obj({}),
       grava: false,
     },
@@ -164,7 +164,7 @@ export function toolList(on) {
         ...(on.rooms ? { comodo: { type: "string", description: "Só as de um cômodo (nome ou id)." } } : {}),
         ...(on.equips ? { equipamento: { type: "string", description: "Só as de um equipamento ou bem: o nome ou o id dele no InventarIA (o de um vendido também)." } } : {}),
         // As paradas (a etapa Tarefas paradas das rondas do CorrerIA 1.41.0)
-        na_lista_ha_dias: { type: "integer", minimum: 1, maximum: 3650, description: "Só as pendentes que estão na lista há pelo menos tantos dias (a mais antiga primeiro); cada uma vem com na_lista_ha_dias. O app conta desde que viu a tarefa." },
+        na_lista_ha_dias: { type: "integer", minimum: 1, maximum: 3650, description: "Só as pendentes que estão na lista há pelo menos tantos dias (a mais antiga primeiro); cada uma vem com na_lista_ha_dias. O ResolvIA conta desde que viu a tarefa." },
         limite: { type: "integer", minimum: 1, maximum: MAX_LIMIT, description: "Padrão: 200." },
       }),
       grava: false,
@@ -281,18 +281,18 @@ export function toolList(on) {
     {
       nome: "nova_lista",
       titulo: "Nova lista",
-      descricao: "Cria uma lista de tarefas no Home Assistant (uma Lista de tarefas local), com a cor no app.",
+      descricao: "Cria uma lista de tarefas no Home Assistant (uma Lista de tarefas local), com a cor no ResolvIA.",
       entrada: obj({ nome: { type: "string" }, cor: { type: "string", enum: CORES } }, ["nome"]),
       grava: true,
     },
     {
       nome: "editar_lista",
       titulo: "Personalizar lista",
-      descricao: `Muda o nome que a lista tem no app, a cor${on.owners ? ", de quem é" : ""} e se fica ativa (desmarcada, sai do Agora e vai para o fim, recolhida), como o Personalizar da tela.`,
+      descricao: `Muda o nome que a lista tem no ResolvIA, a cor${on.owners ? ", de quem é" : ""} e se fica ativa (desmarcada, sai do Agora e vai para o fim, recolhida), como o Personalizar da tela.`,
       entrada: obj(
         {
           lista: LISTA,
-          nome: { type: "string", description: "O nome novo (só no app)." },
+          nome: { type: "string", description: "O nome novo (só no ResolvIA)." },
           cor: { type: "string", enum: CORES },
           ...(on.owners ? { de_quem: { type: "string", description: "O nome de uma pessoa da casa; vazio ou todos: de todos." } } : {}),
           ativa: { type: "boolean" },
@@ -346,7 +346,7 @@ export function toolList(on) {
   tools.push({
     nome: "relatorio",
     titulo: "Relatório",
-    descricao: `Os números do Relatório do app: quantas pendentes${on.due ? ", atrasadas e para hoje" : ""}, por lista${on.due ? ", por prazo" : ""}${on.rooms ? ", por cômodo" : ""}${on.equips ? ", por equipamento" : ""}${on.ext ? " e quem faz" : ""}. De uma lista ou de todas as que aparecem. As tarefas em si vêm de resolvia_tarefas.`,
+    descricao: `Os números do Relatório do ResolvIA: quantas pendentes${on.due ? ", atrasadas e para hoje" : ""}, por lista${on.due ? ", por prazo" : ""}${on.rooms ? ", por cômodo" : ""}${on.equips ? ", por equipamento" : ""}${on.ext ? " e quem faz" : ""}. De uma lista ou de todas as que aparecem. As tarefas em si vêm de resolvia_tarefas.`,
     entrada: obj({ lista: LISTA }),
     grava: false,
   });
@@ -356,14 +356,14 @@ export function toolList(on) {
       {
         nome: "consertos",
         titulo: "Quem consertou",
-        descricao: "Os consertos e serviços de fora da casa (Mais › Consertos): quem fez, o quê, em que dia, quanto cobrou e até quando vai a garantia do serviço, do mais novo para o mais antigo. O telefone fica só no app (tem_telefone diz se há um). Use quando algo quebrar de novo ou para saber quem chamar.",
+        descricao: "Os consertos e serviços de fora da casa (Mais › Consertos): quem fez, o quê, em que dia, quanto cobrou e até quando vai a garantia do serviço, do mais novo para o mais antigo. O telefone fica só no ResolvIA (tem_telefone diz se há um). Use quando algo quebrar de novo ou para saber quem chamar.",
         entrada: obj({ texto: { type: "string", description: "Só os que têm isto no nome, no serviço ou no equipamento." }, so_na_garantia: { type: "boolean" } }),
         grava: false,
       },
       {
         nome: "guardar_conserto",
         titulo: "Guardar um conserto",
-        descricao: "Guarda quem fez um conserto ou serviço, o quê, o valor e a garantia. O telefone a pessoa põe no app, em Mais › Consertos. Não lança o gasto no GerencIA.",
+        descricao: "Guarda quem fez um conserto ou serviço, o quê, o valor e a garantia. O telefone a pessoa põe no ResolvIA, em Mais › Consertos. Não lança o gasto no GerencIA.",
         entrada: obj(
           {
             nome: { type: "string", description: "Quem fez: a pessoa ou a empresa." },
@@ -383,7 +383,7 @@ export function toolList(on) {
   tools.push(
     {
       nome: "opcoes",
-      titulo: "Opções do app",
+      titulo: "Opções do ResolvIA",
       descricao: "As opções de agora do ResolvIA (Mais › Configurações): controlar prazos, pontos, repetição, cômodos, equipamentos, bens, de quem é, serviços externos, notas, a exibição, os sensores e o aviso do que vence hoje (com quem recebe). Mude com resolvia_mudar_opcoes.",
       entrada: obj({}),
       grava: false,
@@ -488,7 +488,7 @@ export function toolList(on) {
     },
   );
   // O que o manual do app diz (shared/manual.js), sem IA
-  tools.push({ nome: "como_usar", titulo: "Como usar o app", descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]), grava: false });
+  tools.push({ nome: "como_usar", titulo: "Como usar o ResolvIA", descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]), grava: false });
   return tools.map((t) => ({ ...t, apaga: !!t.apaga }));
 }
 
@@ -795,7 +795,7 @@ export class Ferramentas {
 
   async comoUsar(a, on) {
     const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-    if (!pergunta) throw err("pergunta: o que a pessoa quer saber fazer no app.");
+    if (!pergunta) throw err("pergunta: o que a pessoa quer saber fazer no ResolvIA.");
     return MANUAL.resposta(pergunta, await this.opcoes(on));
   }
 

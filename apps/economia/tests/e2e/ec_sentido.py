@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, pagina, resumo
 
 AQUI = "Ligue o Usar com o CorrerIA, aqui em Integrações."
-LA = "No CorrerIA, ligue Dividir com os outros apps em Configurações › Integrações › Chaves para os apps."
+LA = "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos."
 FRASE = "Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine»."
 PEDIDOS = []
 

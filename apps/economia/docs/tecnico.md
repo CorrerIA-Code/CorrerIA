@@ -15,7 +15,7 @@ Todos os dados ficam na pasta `/data` do app. O `config`, o `ofertas`, o `compar
 | `/data/mudas.json` | a busca de ofertas | as lojas que não responderam nas últimas buscas: `{nome: {desde, vezes, em}}` (`anota_mudas`); fora do backup, sai no Começar do zero |
 | `/data/reclame_aqui.json` | o Comparar preço | a nota de cada loja no Reclame Aqui por 30 dias: `{site ou nome: {hora, em, empresa}}`, até 200 (`reclame_aqui`); fora do backup, sai no Começar do zero |
 | `/data/sites_desde.json` | a busca, o Comparar preço e a janela da loja | desde quando existe o site de cada loja: `{domínio: {desde (ou null), em}}`, até 500 (`site_desde`); fora do backup, sai no Começar do zero |
-| `acesso.json` | Quem abre este app | `{todos, quem, admins}`: a escolha e os últimos administradores vistos. Fora do backup e do Exportar |
+| `acesso.json` | Quem abre este módulo | `{todos, quem, admins}`: a escolha e os últimos administradores vistos. Fora do backup e do Exportar |
 | `fotos-item/<id>.jpg` | Foto do que vocês compram | a foto que a pessoa pôs num item (900 px, até 400 KB, 80 no máximo); a de um item da lista ou do histórico vai no backup; as outras saem em dois dias |
 | `cmed.db`, `/data/cmed.json` | O mesmo remédio, mais barato | a base feita da planilha da CMED (SQLite: `meta`, `ap`, `eans`) e a última conferência (`{conferido, versao}`); a pasta `cmed-obra`, com a planilha, some no fim de cada leitura; fora do backup, saem no Começar do zero |
 | `/data/inventario-lido.json`, `/data/inventario-fila.json` | o InventarIA | a última resposta dele (`{dia, lido}`) e a compra ou o Desfazer que espera ele voltar (`[{acao, corpo, antes}]`), por até 7 dias; fora do backup, saem no Começar do zero e ao desligar **Consumíveis do InventarIA** |
@@ -582,7 +582,7 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   Sem o painel (fora do Home Assistant, no exemplo), a linha é um `div.rep-ln`, sem o toque.
   A compra de um consumível (`repComprou`, `repAvisaInventaria`) troca o `dura_ate` do `REP_F` pelo que o InventarIA responde.
 - **Mais › Reposição** (`#mp-reposicao`, `pintaReposicao`): o campo (`data-sug="repor"`: a lista, o histórico e os itens dos
-  outros apps), **Escolher de outro app** (`#repFonte`, uma caixa do `selectsheet.js` com um grupo por app; some sem nada para
+  outros apps), **Escolher de outro módulo** (`#repFonte`, uma caixa do `selectsheet.js` com um grupo por app; some sem nada para
   escolher), o **A cada** e a lista `#repLista` (tocar edita, `REP_EDIT`, sem mexer no `desde`; o X apaga). O nome mudado à mão
   perde a `origem`.
 - **Os outros apps** (`reposicao_fontes` no servidor, `GET /api/reposicao/fontes`): `SHARE_CASA` é a pasta de cima do
@@ -1792,7 +1792,7 @@ Testes: `test_baixas`, `test_graficos` (`Cesta`) e `ec_baixas`.
 
 Testes: `test_cmed` e `ec_genericos`, com a planilha e a página de mentira da `tests/cmed_falsa.py`.
 
-## Quem abre este app
+## Quem abre este módulo
 
 - **`shared/python/acesso.py`** (o `shared/node/acesso.js` faz o mesmo nos três em Node): `Acesso.barra(headers, ip)` diz se a pessoa do `X-Remote-User-Id` abre. O `_permitido()` pergunta em cada pedido da tela (`liberado`). Quem não abre recebe a página do aviso no `/` e `{erro, codigo: "sem_acesso"}` no resto, com 403.
 - **Fora disso**: as rotas de `/api/integracao/`, que têm a chave de cada app.

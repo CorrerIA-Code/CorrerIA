@@ -276,7 +276,7 @@ class NoServidor(Casa, Base):
         x = self.chega("Lâmpada")
         self.assertEqual(self.ultimo()[2], ["Lista de compras", "Quero ver"])
         S.responder_do_celular(x["id"], "memoria", ANA)
-        self.assertEqual(self.ultimo()[1], "Lâmpada\nEsse app não está ligado ao CorrerIA.")
+        self.assertEqual(self.ultimo()[1], "Lâmpada\nEsse módulo não está ligado ao CorrerIA.")
         self.assertEqual(A.fora(), frozenset(), "o que é de um pedido não fica para o outro")
 
 

@@ -75,7 +75,7 @@ export class AiBase {
   }
 
   semMidia() {
-    return `O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há espaço livre e reinicie o ${this.app.nome} em Configurações › Aplicativos do Home Assistant.`;
+    return `O ${this.app.nome} não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há espaço livre e reinicie o ${this.app.nome} em Configurações › Aplicativos do Home Assistant.`;
   }
 
   /** AI Task entities that generate data, the ones that read photos first. */

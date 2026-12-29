@@ -96,9 +96,9 @@ export const SettingsScreen = (Base) => class extends Base {
         ${themePicker({ theme: this._theme, onTheme: (k) => this._setTheme(k), icon })}
       </div>
       <div class="panel">
-        ${this._secHead("palette", "Cor do app", "Vale para todos os aparelhos.")}
+        ${this._secHead("palette", "Cor do módulo", "Vale para todos os aparelhos.")}
         <div class="row switch-row daily-row">
-          <div class="grow"><div class="label">${icon("calendar-days", "lbl-ic")}Cor do dia</div><div class="hint">Muda a cor do app todo dia.</div></div>
+          <div class="grow"><div class="label">${icon("calendar-days", "lbl-ic")}Cor do dia</div><div class="hint">Muda a cor do módulo todo dia.</div></div>
           ${this._switch(daily, "Cor do dia", (e) => this._saveSettings({ app: { accent_daily: e.target.checked ? null : false } }))}
         </div>
         ${colorPicker({ palette: PALETTE, value: accent, onPick: (id) => this._saveSettings({ app: { accent: id, accent_daily: false } }) })}

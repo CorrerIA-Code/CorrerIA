@@ -19,7 +19,7 @@ ABRE = """async (nomes) => { const mapa = abreCaminho.mapa(nomes), sabe = abreCa
   return !sabe.resto.length || (el && d(el.textContent).includes(d(nomes[nomes.length - 1]))) ? '' : 'não achei'; }"""
 CARTAO = """() => { const p = document.querySelector('#p-zones'), h = p && p.querySelector('h2'); if (!h) return null; const r = h.getBoundingClientRect();
   return { vista: r.top >= 0 && r.bottom <= innerHeight, aberto: !!p.querySelector('.ot').getClientRects().length, janelas: document.querySelectorAll('dialog[open]').length,
-    aba: document.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), contorno: h.getAnimations().length }; }"""
+    aba: document.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), contorno: h.getAnimations({subtree: true}).length }; }"""
 CABE = """() => { const b = (s) => document.querySelector(s).getBoundingClientRect(), c = b('dialog.chat .chat-b'), t = b('.msg-tela'), x = b('.msg-tela .btn');
   return t.left >= c.left && t.right <= c.right && x.left >= t.left && x.right <= t.right && x.height >= 44; }"""
 

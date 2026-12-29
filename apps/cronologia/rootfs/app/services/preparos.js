@@ -190,7 +190,7 @@ export class Preparos {
     this.liga(e);
     const abertas = e.tarefas.filter((t) => t.uid && itens.some((i) => i.uid === t.uid && i.status !== "completed"));
     if (abertas.length) {
-      if (!this.lista(e.lista).tira) throw coded("not_supported", "Essa lista não deixa apagar tarefas pelo app. Apague no ResolvIA.");
+      if (!this.lista(e.lista).tira) throw coded("not_supported", "Essa lista não deixa apagar tarefas pelo CronologIA. Apague no ResolvIA.");
       await this.todos.ha.send({ type: "call_service", domain: "todo", service: "remove_item", service_data: { item: abertas.map((t) => t.uid) }, target: { entity_id: e.lista } });
       this.todos.refresh(e.lista);
     }

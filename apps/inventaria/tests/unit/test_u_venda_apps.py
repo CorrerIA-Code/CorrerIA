@@ -118,7 +118,7 @@ class Parar(Base):
         Correria.respostas["encerrar"] = (503, {"erro": "Sem resposta."})
         self.assertEqual(S.venda_parar(self.it["id"], ["a"])["erro_parar"], "Sem resposta.")
         with mock.patch.object(S, "correria_chrome_chamar", side_effect=S.ApiError(504, "x")):
-            self.assertIn("Confira nos outros apps", S.venda_parar(self.it["id"], ["a"])["erro_parar"])
+            self.assertIn("Confira nos outros módulos", S.venda_parar(self.it["id"], ["a"])["erro_parar"])
             self.assertIn("o que voltou", S._venda_volta(VOLTA)["erro_voltar"])
         self.store.settings["venda_apps"] = False
         self.assertIn("não está ligado", S.venda_parar(self.it["id"], ["a"])["erro_parar"])

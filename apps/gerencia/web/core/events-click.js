@@ -158,7 +158,7 @@ document.addEventListener('click', ev => {
     case 'mais-aba': S.ui.maisAba = v; if (v === 'dados') S.backups = null; salvarUI(); render(); { const t = $('.mais-abas'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); } break;
     case 'uso-dia': S.usoSel = v; render(); break;
     case 'bk-restaurar':
-      confirmar({ titulo: 'Restaurar backup?', texto: html`Os dados de agora são trocados pelos do backup <b>${v}</b>. Antes, o app guarda uma cópia do que existe hoje em Versões anteriores.`, botao: 'Restaurar',
+      confirmar({ titulo: 'Restaurar backup?', texto: html`Os dados de agora são trocados pelos do backup <b>${v}</b>. Antes, o GerencIA guarda uma cópia do que existe hoje em Versões anteriores.`, botao: 'Restaurar',
         acao: () => api.restaurarBackup(v).then(d => { S.d = normalizar(d); if (FOLHA) fecharFolha(); render(); toast('Backup restaurado'); }).catch(e => toast(naoDeu('Não consegui restaurar.', e))) });
       break;
     // Os Gastos e os Recebimentos por categoria juntos na tela; a parte tocada guarda de qual dos dois é (data-t)

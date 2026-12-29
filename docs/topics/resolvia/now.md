@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/agora.png" width="260" alt="O Agora"></p>
 
-A tela onde o app abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
+A tela onde o ResolvIA abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
 
 O número em vermelho ao lado do **Agora** é o que está atrasado ou vence hoje. Sem nada disso, é quantos itens esperam no **Comece por aqui**. Um cartão escondido na **Ordem dos cartões** não conta.
 
@@ -16,7 +16,7 @@ São 5 itens, ou todos, se houver menos, cada um com o motivo. Os de motivo mais
 
 - Os motivos: há quanto tempo está na lista, se faltam 1 ou 2 para zerar a lista, se vale pontos, se é uma repetição que voltou, se o CronologIA pôs data para hoje ou a data já passou. Sem motivo, vem a ordem da lista: «Primeiro da lista», «2º da lista»…
 - O Home Assistant não guarda quando um item foi criado. O ResolvIA conta a partir do dia em que viu o item pela primeira vez. As listas que guardam «desde quando», como a Problem List, usam essa data.
-- **Sugerir com IA**, no fim do cartão, com **Usar IA** ligado: a IA olha os itens pendentes, com cômodos, equipamentos e quem faz, e escolhe outros, com o porquê de cada um. Só roda quando você toca. A escolha fica guardada; **Sugerir de novo** pede outra e **Voltar ao automático** volta para a do app.
+- **Sugerir com IA**, no fim do cartão, com **Usar IA** ligado: a IA olha os itens pendentes, com cômodos, equipamentos e quem faz, e escolhe outros, com o porquê de cada um. Só roda quando você toca. A escolha fica guardada; **Sugerir de novo** pede outra e **Voltar ao automático** volta para a do ResolvIA.
 - A IA dá preferência ao que está atrasado ou vence hoje e ao que dá para resolver em casa. Um **serviço externo sem prazo** ainda não foi combinado com ninguém: entra no máximo um, por último, com o primeiro passo (pedir um orçamento ou marcar o dia).
 
 ### Quanto tempo você tem?
@@ -36,7 +36,7 @@ Pelo CorrerIA, peça «tenho 20 minutos, o que dá para fazer?».
 Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Agora**. Uma vez por mês, o Agora diz quantas tarefas estão paradas há mais de 30 dias. **Rever** mostra uma por vez, da mais velha para a mais nova:
 
 - **Fazer nesta semana**: a tarefa ganha o prazo até sábado (some com o **Controlar prazos** desligado).
-- **Deixar para depois**: o app não pergunta por ela de novo por 3 meses.
+- **Deixar para depois**: o ResolvIA não pergunta por ela de novo por 3 meses.
 - **Não preciso mais**: a tarefa sai da lista.
 
 Cada resposta tem o **Desfazer**. **Agora não** esconde o cartão até o mês seguinte, só para você. Ficam de fora as tarefas com prazo de hoje em diante, as que se repetem e as que vêm do CronologIA.

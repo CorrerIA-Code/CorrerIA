@@ -1,5 +1,5 @@
 """Cobertura da tela (PADROES.md, «Toda mudança», item 3): vender um item com os outros apps em volta, e os aparelhos do Home
-Assistant: o preço de mercado no Pôr à venda (procurar, usar, o erro, fechar no meio), o que parar nos outros apps, o
+Assistant: o preço de mercado no Pôr à venda (procurar, usar, o erro, fechar no meio), o que parar nos outros módulos, o
 recebimento no GerencIA, o Desfazer que volta pela metade, o Parar o resto, e o adicionar, o associar e o Desfazer dos
 aparelhos. O que vem dos outros apps é trocado por dentro (o window.F). Itens, valores e aparelhos inventados."""
 from e2e_lib import INV_FAKE, main
@@ -57,7 +57,7 @@ async def body(r, p):
          ["Sem rede.", "Cafeteira espressoR$ 715Chaleira elétrica de inoxR$ 132", "Sem rede.", True, True, 0, True, False, True, "2 itens fora da venda", "Não voltou."],
          "vários de uma vez: sem rede nada muda, e o Tirar da venda com o Desfazer")
 
-    # -- Vendido: o que parar nos outros apps e o recebimento no GerencIA
+    # -- Vendido: o que parar nos outros módulos e o recebimento no GerencIA
     r.eq(await js("""const res = []; Object.assign(T.S.settings, { venda_apps: true, correria: true }); T.S.venda = true; T.S.gerenciaRecebe = true;
         F('GET', '/ficou$', { __erro: 'O CorrerIA não respondeu.' }); T.openVendido(IT('sal-009')); await dorme(80); res.push(T.vendaOn(), /CorrerIA não respondeu/.test(tx('[data-slot="ficou"]')));
         F('GET', '/ficou$', { itens: [{ id: 'a', nome: 'Limpar a soundbar', app: 'ResolvIA', diz: 'todo mês' }, { id: 'b', nome: 'Garantia da soundbar', app: '' }], mudos: ['CronologIA'] });
@@ -71,7 +71,7 @@ async def body(r, p):
         const f = topo().querySelector('[data-vd]'); f.valor.value = ''; __H.length = 0; await clica('[data-ok]'); res.push(tx('[data-err]')); f.valor.value = '500'; f.valor.dispatchEvent(new Event('input', { bubbles: true })); res.push(topo().querySelector('[data-err]').hidden);
         await clica('[name="vd-dia"][value="outra"]'); await clica('[data-ok]'); res.push(tx('[data-err]')); await clica('[data-day="' + T.diaMais(0) + '"]'); res.push(tx('[data-outra-l]') === T.dataCurta(T.diaMais(0)));
         await clica('[data-ok]'); res.push(tx('[data-err]'), __H.length); return res"""),
-         [True, True, 2, True, "1 marcado", "false", "Nada", True, "Nada deste item nos outros apps.", "Coloque o valor da venda.", True, "Escolha a data.", True, "Escolha se o recebimento vai para o GerencIA.", 0],
+         [True, True, 2, True, "1 marcado", "false", "Nada", True, "Nada deste item nos outros módulos.", "Coloque o valor da venda.", True, "Escolha a data.", True, "Escolha se o recebimento vai para o GerencIA.", 0],
          "Vendido: o que parar, os apps que não responderam e o que falta preencher")
     vendido = "{ id: 'sal-009', name: 'Soundbar', soldValue: 500, soldAt: T.diaMais(0), soldParou: [{ id: 'a' }] }"
     r.eq(await js(f"""const res = []; const it = IT('sal-009'); let foi;
@@ -87,8 +87,8 @@ async def body(r, p):
         F('POST', '/sell$', {{ rev: T.S.rev, sold: {{ ...{vendido}, soldParou: undefined }}, parou: 1 }}); await abre(); await clica('[data-ok]', 200); res.push(ultimo());
         F('POST', '/restore$', {{ __erro: 'Sem rede.' }}); await T.desfazerVenda('sal-009'); res.push(ultimo()); return res"""),
          ["Sem rede.", "Vendido", False, True, ["a"], "Vendido. O recebimento não foi para o GerencIA: está fora do ar Não parou: o ResolvIA não respondeu", False,
-          "De volta ao inventário. Nos outros apps, não voltou: o ResolvIA não respondeu", True, "Vendido. O recebimento foi para o GerencIA. 2 coisas pararam nos outros apps.",
-          "De volta ao inventário. O que tinha parado nos outros apps também voltou. O recebimento continua no GerencIA.", "Vendido. 1 coisa parou nos outros apps.", "Sem rede."],
+          "De volta ao inventário. Nos outros módulos, não voltou: o ResolvIA não respondeu", True, "Vendido. O recebimento foi para o GerencIA. 2 coisas pararam nos outros módulos.",
+          "De volta ao inventário. O que tinha parado nos outros módulos também voltou. O recebimento continua no GerencIA.", "Vendido. 1 coisa parou nos outros módulos.", "Sem rede."],
          "Vendido: o que deu certo e o que não deu, e o Desfazer")
 
     # -- os Vendidos: Parar o resto, Lançar no GerencIA e Apagar
@@ -103,7 +103,7 @@ async def body(r, p):
         await T.apagarVendido('nao-ha'); const q = T.apagarVendido('sal-009'); await dorme(60); await clica('.dlg-f .btn:not(.danger)'); await q; res.push(T.S.sold.length);
         F('DELETE', '^api/sold/', {{ __erro: 'Não apagou.' }}); const q2 = T.apagarVendido('sal-009'); await dorme(60); await clica('.dlg-f .btn.danger'); await q2; res.push(ultimo(), T.S.sold.length);
         F('DELETE', '^api/sold/', {{ rev: T.S.rev }}); const q3 = T.apagarVendido('sal-009'); await dorme(60); await clica('.dlg-f .btn.danger'); await q3; res.push(ultimo(), T.S.sold.length); return res"""),
-         [False, "Parar 1", "Sem rede.", "Parar", {"ids": ["a"]}, "1 coisa parou nos outros apps. Não parou: o EconomIA não respondeu", "1 coisa parou nos outros apps",
+         [False, "Parar 1", "Sem rede.", "Parar", {"ids": ["a"]}, "1 coisa parou nos outros módulos. Não parou: o EconomIA não respondeu", "1 coisa parou nos outros módulos",
           {"voltar": 1}, "Não voltou: o ResolvIA não respondeu", 0, "O GerencIA não respondeu.", "Recebimento lançado no GerencIA", "gerencia", 2, "Não apagou.", 2, "Apagado dos vendidos", 1],
          "os Vendidos: Parar o resto, o recebimento e o Apagar")
 

@@ -1,7 +1,7 @@
 /* O tema (claro, escuro, automático) e a cor do app. */
 import { guardar, ic } from "../components/icons.js";
 import { administra } from "../shared/home-assistant.js";
-import { attrs, html } from "../shared/lit.js";
+import { attrs, html, renderToText } from "../shared/lit.js";
 import { PALETA, corDoDia } from "../shared/palette.js";
 import { pintarCor, pintarTema } from "../shared/theme-paint.js";
 import { S, lerJSON } from "./state.js";
@@ -33,4 +33,4 @@ aplicarTema();
 aplicarCor();
 setInterval(aplicarTema, 2000);
 setInterval(aplicarCor, 60000);
-window.__selectSheet && (window.__selectSheet.icon = sel => sel.dataset.ic ? ic(sel.dataset.ic) : '');
+window.__selectSheet && (window.__selectSheet.icon = sel => sel.dataset.ic ? renderToText(ic(sel.dataset.ic)) : '');

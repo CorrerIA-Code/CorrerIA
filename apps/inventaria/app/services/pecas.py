@@ -88,7 +88,7 @@ def escrita(v: dict) -> dict:
     if len(codigo) > CODIGO_MAX:
         raise Erro(f"O código: até {CODIGO_MAX} letras e números.")
     if sem_ids.sem_ids(nome)[1] or sem_ids.sem_ids(codigo)[1]:
-        raise Erro("Escreva o código da peça. O número de série, o IMEI e o telefone não ficam no app.")
+        raise Erro("Escreva o código da peça. O número de série, o IMEI e o telefone não ficam no InventarIA.")
     cada = v.get("cada")
     if cada in (None, "", 0) and not isinstance(cada, bool):
         cada = 0

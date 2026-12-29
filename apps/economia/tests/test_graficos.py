@@ -643,7 +643,7 @@ class Rotas(Cenario):
         self.assertEqual((st, cab["Content-Type"], cab["Cache-Control"]), (200, "application/pdf", "no-store"))
         self.assertRegex(cab["Content-Disposition"], r'^attachment; filename="economia-relatorio-\d{4}-\d{2}-\d{2}\.pdf"$')
         cru = "".join(zlib.decompress(b[m.end():m.end() + int(m.group(1))]).decode("latin-1") for m in re.finditer(rb"/Length (\d+) /Filter /FlateDecode >>\nstream\n", b))
-        self.assertIn("0.071 0.204 0.337 rg", cru, "a cor do app")
+        self.assertIn("0.071 0.204 0.337 rg", cru, "a cor do módulo")
         self.assertIn("0.396 0.263 0.129 rg", cru, "e a da letra")
         self.assertIn("Itens", [t for p in ler_pdf(b) for t in p])
         st, cab, b = self.pede("GET", "/api/relatorio.pdf?cor=vermelho")

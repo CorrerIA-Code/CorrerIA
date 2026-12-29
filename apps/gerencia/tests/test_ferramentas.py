@@ -963,7 +963,7 @@ class TestDicas(unittest.TestCase):
         t = entries.texto_dicas(vale, subs)
         self.assertEqual(t.split("\n"), ["1 dica de economia (pagar o plano anual; o que sobra por ano, já com o que o dinheiro renderia):",
                                          "- Som Livre Exemplo: paga R$ 21,90 por mês; o anual custa R$ 219,00 e sobram uns R$ 38,50 por ano (preço conferido em 10/11/2026)",
-                                         "As outras assinaturas que o app acompanha: Vídeo Exemplo (R$ 39,90)."])
+                                         "As outras assinaturas que o GerencIA acompanha: Vídeo Exemplo (R$ 39,90)."])
         self.assertTrue(entries.texto_dicas([], subs).startswith("Nenhuma dica de economia agora."))
         self.assertIn("não achou assinaturas", entries.texto_dicas([], []))
         self.assertIn("estão desligadas", entries.texto_dicas([], subs, True))

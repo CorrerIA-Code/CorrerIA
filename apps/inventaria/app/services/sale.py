@@ -33,7 +33,7 @@ def _venda_corpo(it) -> dict:
 def _venda_falhas(r) -> str:
     """O que não deu, em palavras: «Trocar o óleo (o CronologIA não respondeu)»."""
     fs = [f for f in (r.get("falhas") if isinstance(r.get("falhas"), list) else []) if isinstance(f, dict)]
-    return ", ".join(f"{f.get('nome') or 'um do ' + str(f.get('app') or 'outro app')} ({str(f.get('erro') or 'não deu').rstrip('.')})" for f in fs)[:600]
+    return ", ".join(f"{f.get('nome') or 'um do ' + str(f.get('app') or 'outro módulo')} ({str(f.get('erro') or 'não deu').rstrip('.')})" for f in fs)[:600]
 
 
 def venda_ver(iid) -> dict:
@@ -64,7 +64,7 @@ def venda_parar(iid, ids) -> dict:
             raise settings.ApiError(409, "o CorrerIA não está ligado")
         r = correria_browser.correria_chrome_chamar("POST", "/api/central/venda/encerrar", {**_venda_corpo(vend), "ids": ids}, timeout=VENDA_ESPERA)
     except settings.ApiError as e:
-        out["erro_parar"] = e.msg if e.status != 504 else "O CorrerIA demorou. Confira nos outros apps o que parou."
+        out["erro_parar"] = e.msg if e.status != 504 else "O CorrerIA demorou. Confira nos outros módulos o que parou."
         return out
     feitos = [{k: str(x.get(k) or "")[:300] for k in ("app", "tipo", "nome", "volta")} for x in (r.get("feitos") if isinstance(r.get("feitos"), list) else []) if isinstance(x, dict)]
     out.update(parou=len(feitos), erro_parar=_venda_falhas(r))
@@ -86,7 +86,7 @@ def _venda_volta(parou) -> dict:
     try:
         r = correria_browser.correria_chrome_chamar("POST", "/api/central/venda/voltar", {"feitos": parou}, timeout=VENDA_ESPERA)
     except settings.ApiError as e:
-        return {"voltaram": 0, "erro_voltar": e.msg if e.status != 504 else "O CorrerIA demorou. Confira nos outros apps o que voltou."}
+        return {"voltaram": 0, "erro_voltar": e.msg if e.status != 504 else "O CorrerIA demorou. Confira nos outros módulos o que voltou."}
     return {"voltaram": r["voltaram"] if isinstance(r.get("voltaram"), int) else 0, "erro_voltar": _venda_falhas(r)}
 
 

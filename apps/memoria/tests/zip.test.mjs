@@ -64,7 +64,7 @@ test("um .zip que o app não lê: não é zip, danificado, com senha, grande dem
 
   const outra = base();
   outra.writeUInt16LE(12, central(outra) + 10); // bzip2
-  assert.throws(() => readZip(outra), /compactado de um jeito que o app não lê\. Use o arquivo do Exportar/);
+  assert.throws(() => readZip(outra), /compactado de um jeito que o módulo não lê\. Use o arquivo do Exportar/);
 });
 
 test("revisão: zip bomb: o que diz um tamanho pequeno e abre muito mais é recusado, sem abrir tudo na memória", () => {

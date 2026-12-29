@@ -21,7 +21,7 @@ export function renderVoicePanel(slot) {
   const v = S.voice, engines = (v && v.engines) || [], sel = (v && v.selected) || "";
   // Os mesmos textos dos outros apps da família: quem transcreve, a Fala para texto (com Automático, que diz qual é), Verificar de novo e, sem fala
   // para texto, Como configurar. Só aqui: sem uma IA que responda, o app separa os itens sozinho, e a linha diz
-  const split = v && v.ready && aiCache.data && !aiCache.data.ready ? " Sem a IA, o app separa os itens pelas vírgulas." : "";
+  const split = v && v.ready && aiCache.data && !aiCache.data.ready ? " Sem a IA, o InventarIA separa os itens pelas vírgulas." : "";
   const using = v && v.ready ? `Transcreve com ${emTexto(v.name || v.engine)}.${v.missing ? " O escolhido não foi encontrado: usando o automático." : ""}${split}` : "";
   desenhar(html`<ul class="opts"><li><div class="ot"><b><span class="status ${v && v.ready ? "ok" : "bad"}"><i></i>${v && v.ready ? "Pronto para ouvir" : v ? "Sem fala para texto" : "Verificando…"}</span></b>
         <span>${v && v.ready ? using : v && !daCasa().ha ? "Veja abaixo como ligar." : (v && v.reason) || ""}</span></div></li>

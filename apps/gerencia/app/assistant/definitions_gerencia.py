@@ -57,7 +57,7 @@ _DIVIDE = {"dividir_com": {"type": "string", "description": "Só numa despesa, c
 _ABATE = {"abate_no_imposto": {"type": "boolean", "description": "Só numa despesa de Saúde ou de Educação: entra no relatório do Imposto de renda. O CPF ou CNPJ de quem recebeu, só na tela."},
           "gasto_de": {"type": "string", "description": "Com o abate_no_imposto: de quem é o gasto (quem se tratou ou estudou)."}}
 _GRATIS = {"teste_gratis": {"type": "boolean", "description": "Só num gasto: a pessoa está no teste grátis, e a data é o dia em que ele acaba e a primeira cobrança. "
-                                                             "O app avisa 3 dias antes e na véspera. false: a pessoa vai ficar com a assinatura."},
+                                                             "O GerencIA avisa 3 dias antes e na véspera. false: a pessoa vai ficar com a assinatura."},
            "link_para_cancelar": {"type": "string", "description": "Com o teste_gratis: o endereço da página para cancelar."}}
 _FDS = {"type": "string", "enum": ["mantem", "seguinte", "anterior"],
         "description": "Se o dia cai num sábado, domingo ou feriado nacional: mantem (o dia mesmo, o padrão), seguinte (o dia útil "
@@ -183,9 +183,9 @@ FERRAMENTAS = [
                   "mais gastei em outubro?\".",
      "entrada": _obj({"mes": {"type": "string", "description": "AAAA-MM. Padrão: o mês atual."}})},
     {"nome": "assinaturas", "titulo": "Assinaturas", "grava": False,
-     "descricao": "As assinaturas da casa que estão nos fixos de despesa e valem agora (as da categoria Assinaturas e as que o app "
+     "descricao": "As assinaturas da casa que estão nos fixos de despesa e valem agora (as da categoria Assinaturas e as que o GerencIA "
                   "reconhece pelo nome, como nas dicas de economia e nas promoções): quanto cada uma custa por mês (a anual dividida "
-                  "por 12), o dia da cobrança e o plano, quando o app sabe, da mais cara para a mais barata, e o total por mês. "
+                  "por 12), o dia da cobrança e o plano, quando o GerencIA sabe, da mais cara para a mais barata, e o total por mês. "
                   "Use para \"quanto gasto com assinaturas?\".",
      "entrada": _obj({})},
     {"nome": "imposto_de_renda", "titulo": "Gastos que abatem no imposto", "grava": False,
@@ -233,7 +233,7 @@ FERRAMENTAS = [
      "entrada": _obj({"so_as_que_passam": {"type": "boolean", "description": "Só as que passam do que a casa quer (sem as outras do Tesouro)."}})},
     # As Dicas da tela
     {"nome": "dicas", "titulo": "Dicas de economia", "grava": False,
-     "descricao": "As dicas de economia das assinaturas da casa (as que o app achou nos fixos e nas faturas): quanto sobra por ano "
+     "descricao": "As dicas de economia das assinaturas da casa (as que o GerencIA achou nos fixos e nas faturas): quanto sobra por ano "
                   "pagando o plano anual, com o preço conferido na página oficial, e as assinaturas que ele acompanha. Só lê o que "
                   "já foi conferido. Use para \"onde dá para economizar?\".",
      "entrada": _obj({})},
@@ -256,11 +256,11 @@ FERRAMENTAS = [
                   "e quanto vai no salário, que entra no mês seguinte; e os dias sem horas e os marcados com Não trabalhei. Sem mês, o de agora.",
      "entrada": _obj({"mes": {"type": "string", "description": "AAAA-MM. Padrão: o mês de agora."}})},
     # O que o manual (o DOCS.md) diz, sem IA
-    {"nome": "como_usar", "titulo": "Como usar o app", "grava": False,
+    {"nome": "como_usar", "titulo": "Como usar o GerencIA", "grava": False,
      "descricao": chat.MANUAL.descricao(),
      "entrada": _obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
     {"nome": "conferir_agora", "titulo": "Conferir agora", "grava": True,
-     "descricao": "Manda o app conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que dicas (os preços "
+     "descricao": "Manda o GerencIA conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que dicas (os preços "
                   "das assinaturas), oportunidades (as taxas e as ofertas de investimento), promocoes (as assinaturas em promoção), cotacoes "
                   "(os papéis da bolsa) ou faturas (procurar faturas no e-mail). O resultado aparece depois, na ferramenta de leitura de cada um.",
      "entrada": _obj({"o_que": {"type": "string", "enum": ["dicas", "oportunidades", "promocoes", "cotacoes", "faturas"]}}, ["o_que"])},
@@ -291,7 +291,7 @@ FERRAMENTAS = [
                       "descricao": {"type": "string", "description": "Curta, como a pessoa escreveria."},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "Em reais; em parcelas, o valor de cada uma."},
                       "valor_total": {"type": "number", "exclusiveMinimum": 0,
-                                      "description": "Só em parcelas, o total da compra: o app divide, e a diferença dos centavos fica na última."},
+                                      "description": "Só em parcelas, o total da compra: o GerencIA divide, e a diferença dos centavos fica na última."},
                       "moeda": {"type": "string", "enum": ["USD", "EUR", "GBP"],
                                 "description": "Só quando o valor está em dólar, euro ou libra: vira reais pela cotação de hoje do Banco Central."},
                       "data": {"type": "string", "description": "AAAA-MM-DD; sem data, hoje. Em parcelas, a data da parcela atual."},
@@ -324,7 +324,7 @@ FERRAMENTAS = [
     {"nome": "marcar_pago", "titulo": "Marcar como pago", "grava": True,
      "descricao": "Marca uma conta, um fixo ou uma fatura de cartão como paga (ou um recebimento como recebido); com pago "
                   "false, desfaz. valor: o que foi pago, se diferente. Numa fatura, que se paga inteira, total_no_banco: se o total do "
-                  "banco não é o do app, a diferença entra na fatura. Um aporte pago já soma no investimento, e o desfeito tira o "
+                  "banco não é o do GerencIA, a diferença entra na fatura. Um aporte pago já soma no investimento, e o desfeito tira o "
                   "que somou (a resposta diz em qual): não some de novo com gerencia_atualizar_investimento.",
      "entrada": _obj({"id": {"type": "string", "description": "O id de gerencia_contas_a_pagar (fatura: f:...; fixo: v:...) ou de um lançamento."},
                       "pago": {"type": "boolean", "description": "Padrão: true."},
@@ -362,7 +362,7 @@ FERRAMENTAS = [
                       "vencimento": _DATA, "liquidez": {"type": "string", "enum": ["diaria", "vencimento"]},
                       "de_quem": {"type": "string"},
                       "codigo": {"type": "string", "description": "Numa ação, fundo imobiliário, ETF ou BDR: o código na bolsa (PETR4, MXRF11). Com a "
-                                                                  "quantidade, o valor se atualiza sozinho pela cotação (com a chave da brapi posta no app)."},
+                                                                  "quantidade, o valor se atualiza sozinho pela cotação (com a chave da brapi posta no GerencIA)."},
                       "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Quantas ações ou cotas, junto com o codigo."}}, ["nome", "tipo"])},
     {"nome": "ajustar_saldo", "titulo": "Ajustar o saldo do caixa", "grava": True,
      "descricao": "Acerta o saldo do caixa com o que a pessoa diz que tem de verdade (o saldo de hoje está em gerencia_resumo). "
@@ -432,7 +432,7 @@ FERRAMENTAS = [
     {"nome": "nova_meta", "titulo": "Nova oportunidade de benefício", "grava": True,
      "descricao": "Cadastra uma oportunidade em Mais › Benefícios: o que a pessoa ganha se chegar a um valor. tipo investido (ter "
                   "tanto investido numa conta), gasto (gastar tanto pela conta por mês, por ano ou em tantos meses: todo gasto da conta, ou só no débito, "
-                  "no crédito ou nos dois: cartoes) ou plano (uma assinatura em que o plano acima custa tanto). O app mostra quanto falta.",
+                  "no crédito ou nos dois: cartoes) ou plano (uma assinatura em que o plano acima custa tanto). O GerencIA mostra quanto falta.",
      "entrada": _obj({"tipo": {"type": "string", "enum": ["investido", "gasto", "plano"]},
                       "origem": {"type": "string", "description": "O nome do banco (investido e gasto) ou do fixo (plano)."},
                       "valor": {"type": "number", "exclusiveMinimum": 0}, "ganha": {"type": "string", "description": "O que ganha, como «Sala VIP ilimitada»."},
@@ -583,7 +583,7 @@ FERRAMENTAS = [
                       "nome": {"type": "string", "description": "No marcar, com pessoa ou outro: o nome de quem devolve."},
                       "espera": {"type": "number", "exclusiveMinimum": 0, "description": "No marcar: quanto deve voltar; sem ele, tudo."},
                       "prazo_dias": {"type": "integer", "minimum": 0, "maximum": reembolso.PRAZO_MAX,
-                                     "description": "No marcar: em quantos dias depois do pedido o app avisa (padrão 30; 0: não avisa). O do plano de saúde é sempre 30."},
+                                     "description": "No marcar: em quantos dias depois do pedido o GerencIA avisa (padrão 30; 0: não avisa). O do plano de saúde é sempre 30."},
                       "data": {"type": "string", "description": "No pedi, o dia do pedido; no caiu sem entrada, o dia em que entrou. AAAA-MM-DD; vazio: hoje."},
                       "entrada": {"type": "string", "description": "No caiu: o id do recebimento."},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "No caiu: quanto voltou; com a entrada, só se foi uma parte dela."},
@@ -630,7 +630,7 @@ _INSTR_FATURAS = ("As faturas e contas que chegaram por e-mail (e as fotos e PDF
 
 def _desc_conferir(ops):
     itens = [f"{o} ({CONFERIR[o][0]})" for o in ops]
-    return ("Manda o app conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que "
+    return ("Manda o GerencIA conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que "
             + (", ".join(itens[:-1]) + " ou " if len(itens) > 1 else "") + itens[-1]
             + ". O resultado aparece depois, na ferramenta de leitura de cada um.")
 

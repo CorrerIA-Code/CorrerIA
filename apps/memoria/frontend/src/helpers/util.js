@@ -65,12 +65,6 @@ export const enterKey = (e) => e.key === "Enter" && !e.isComposing && e.keyCode 
 const WEEKDAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-export function addDays(date, n) {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  d.setDate(d.getDate() + n);
-  return d;
-}
-
 /** "hoje, 14:32" / "ontem" / "sex, 17 out" — how a page shows when it was written. */
 export function writtenAt(ms, now = new Date()) {
   const d = new Date(ms);

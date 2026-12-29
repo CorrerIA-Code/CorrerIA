@@ -194,7 +194,7 @@ class Autorizacao(UnitBase):
 
     def test_sem_x_app_registra_outro_app(self):
         self.assertTrue(self.c.autorizado({"Authorization": f"Bearer {self.k}"}))
-        self.assertEqual(self.c.ultimo["app"], "outro app")
+        self.assertEqual(self.c.ultimo["app"], "outro módulo")
 
     def test_nome_do_app_longo_e_cortado(self):
         self.assertTrue(self.c.autorizado({"Authorization": f"Bearer {self.k}", "X-App": "R" * 100}))

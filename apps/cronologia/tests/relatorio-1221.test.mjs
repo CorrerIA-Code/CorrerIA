@@ -258,7 +258,7 @@ describe("o Último ano (CR-T01)", () => {
   });
 
   it("sem tudo isso guardado, diz desde quando conta, na tela e no PDF", () => {
-    const nota = (d) => `Rotinas e remédios contam desde ${br(d)}: antes disso, o app não tem as marcas.`;
+    const nota = (d) => `Rotinas e remédios contam desde ${br(d)}: antes disso, o CronologIA não tem as marcas.`;
     const curto = cronologiaReportData({ calendars, checks, ...ANO, historico: cheio("2026-06-01") });
     assert.deepEqual(curto.notas, [nota("2026-06-01")]);
     assert.equal(curto.resumo.remediosPct, 100);
@@ -275,7 +275,7 @@ describe("o Último ano (CR-T01)", () => {
 
   it("um período todo de antes das marcas: sem registro, e não 0%", () => {
     const r = cronologiaReportData({ calendars, checks, ...ANO, startYmd: "2026-01-01", endYmd: "2026-02-28", dias: 59, historico: cheio("2026-06-01") });
-    assert.deepEqual(r.notas, ["O app não tem as marcas das rotinas e dos remédios desse período."]);
+    assert.deepEqual(r.notas, ["O CronologIA não tem as marcas das rotinas e dos remédios desse período."]);
     assert.deepEqual(cartoesDoResumo(r.resumo, r.periodo).slice(2).map((x) => [x.valor, x.anel, ...x.linhas]), [["—", null, "Sem registro"], ["—", null, "Sem registro"]]);
     assert.equal(r.periodo.listas, "");
     assert.deepEqual(r.remedios, []);

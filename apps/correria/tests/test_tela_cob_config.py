@@ -41,11 +41,11 @@ class EmCadaEstado(Desenhos):
         hoje = "quando: new Date().toISOString()"
         antes = "S.tela = 'opcoes'; e.central.claude = { chave: '••••1234', modelos: [] }; S.chUsado = true; "
         self.tabela("#central", [
-            ("e.central.usado = [];", ["Dividir com os outros apps", "Perguntas hoje", "0 de 200 perguntas", "Restam 200", "Nenhum app usou."]),
+            ("e.central.usado = [];", ["Dividir com os outros módulos", "Perguntas hoje", "0 de 200 perguntas", "Restam 200", "Nenhum módulo usou."]),
             # o de maior uso é o que conta no limite; um serviço que esta tela ainda não conhece aparece com o nome dele
             (f"e.central.usado = [{{ nome: 'EconomIA', servico: 'gerar', hoje: 3, {hoje} }}, {{ nome: 'InventarIA', servico: 'gerar', hoje: 150, {hoje} }}, {{ nome: 'MemorIA', servico: 'gerar', {hoje} }}, {{ nome: 'OdisseIA', servico: 'buscar', hoje: 1, {hoje} }}, {{ nome: 'OdisseIA', servico: 'traduzir', {hoje} }}];",
              ["150 de 200 perguntas (InventarIA)", "Restam 50", "1 de 30 pesquisas (OdisseIA)", "3 vezes hoje", "1 vez hoje", "traduzir", "Quem usou (5)"]),
-            ("e.central.apps = false;", ["Dividir com os outros apps"], ["Limite de cada app"]),
+            ("e.central.apps = false;", ["Dividir com os outros módulos"], ["Limite de cada módulo"]),
             ("e.central.claude = {};", None),
         ], antes)
 

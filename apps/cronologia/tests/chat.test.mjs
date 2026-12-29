@@ -113,8 +113,8 @@ describe("chatInstructions", () => {
     // The context of the family (the same sentence in every app): the other apps and that it only sees this one
     const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }] }), NOW);
     assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("(nada na agenda)"), "right after what the app is");
-    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-    assert.match(FAMILIA, /Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar\.$/);
+    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
+    assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   });
   it("1.101.0: the tasks are the pending ones, also without a deadline (not only com prazo)", () => {
     assert.match(ins, /Tarefas pendentes \(ResolvIA\):/);
@@ -130,7 +130,7 @@ describe("chatInstructions", () => {
       recompensas: { periodo: "Novembro", premio: "Pizza", extrato: [{ quando: "2026-11-02 08:10", pessoa: "Ana", pontos: 5, o_que: "Arrumar a cama" }], demeritos: [{ nome: "Bagunça", pontos: 3 }] },
     } });
     const t = chatInstructions(c, NOW);
-    assert.match(t, /Quem está usando o app agora: Beto\. "Você" é essa pessoa/);
+    assert.match(t, /Quem está usando o CronologIA agora: Beto\. "Você" é essa pessoa/);
     assert.match(t, /2026-11-03 07:00–08:00: Pilates \[Ana\], de Ana, em Studio \(observações: levar tapete\)/);
     assert.match(t, /2026-11-04 \(dia todo\): Feira, da casa/);
     assert.match(t, /Bolinha \(pet\)/);

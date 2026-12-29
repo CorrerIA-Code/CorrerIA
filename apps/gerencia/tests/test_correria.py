@@ -47,7 +47,7 @@ class TestInstrucoes(unittest.TestCase):
         self.assertIn("*negrito* com um asterisco", t)
         self.assertIn("só com os módulos do CorrerIA", t, "outros assuntos, não (a regra da Meta)")
         self.assertIn("ainda não dá para lançar, pagar nem mudar um saldo", t)
-        self.assertIn("Mercado Bom", t, "com os dados do app")
+        self.assertIn("Mercado Bom", t, "com os dados do módulo")
         self.assertTrue(t.rstrip().endswith('{"resposta":""}'), "só a resposta, sem ações")
         self.assertNotIn('"lancamentos":[]', t)
         self.assertNotIn("Também pode conversar sobre qualquer outro assunto", t)

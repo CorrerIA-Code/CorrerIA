@@ -73,7 +73,7 @@ function provider(ids, names = {}) {
   const j = ids.filter((id) => !CENTRAL[id]).map((id) => `${id} ${names[id] || ""}`).join(" ").toLowerCase();
   const found = PROVIDERS.filter(([re]) => re.test(j)).map(([, note]) => html`<p class="uso-note">${note()}</p>`);
   // the key is the CorrerIA's: the use and the limit of each app are there
-  if (ids.some((id) => CENTRAL[id])) found.push(html`<p class="uso-note">Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps.</p>`);
+  if (ids.some((id) => CENTRAL[id])) found.push(html`<p class="uso-note">Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.</p>`);
   if (!found.length) return nothing; // T5 da revisão dos textos: sem a nota que não diz onde
   // in a
   // fold, closed at first, with the same look as the Últimos pedidos (the CorrerIA 1.152.0)

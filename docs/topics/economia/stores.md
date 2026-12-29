@@ -4,7 +4,7 @@
 
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
-- **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o app não força a entrada: o preço vem da busca da IA.
+- **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
@@ -23,7 +23,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/encarte.webp" width="260" alt="Os mercados"></p>
 
-Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
+Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o encarte no site, e a IA de fotos lê, até 2 lojas por busca.
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha até 8 fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca.
@@ -36,17 +36,17 @@ Muitos mercados do bairro publicam as ofertas como imagem. O app acha o encarte 
 A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
 
 - **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
-- Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o app sugere a loja.
+- Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o EconomIA sugere a loja.
 - Só entram lojas oficiais ou vendedores bem avaliados. Importados ficam marcados, e remédio de receita fica só nas farmácias.
 - **De quando é o preço**: o de outro dia diz «visto em 21/12». O da busca na web vem marcado, para você conferir no link.
 - **Mercados da região que entregam**, no alto da aba: os de fora do raio que entregam no seu CEP, até 10, 15 (de início), 20, 30, 50 km ou **Outro**. Cada um diz **Entrega no seu CEP**, **Não sei se entrega** ou **Não entrega**. **Entrega aqui** confirma à mão.
 
 ### Site novo e Reclame Aqui
 
-Loja falsa costuma ter site novo. O app vê desde quando existe o site de cada loja da internet, no registro público (Registro.br e Verisign). Só o endereço da loja vai para lá.
+Loja falsa costuma ter site novo. O EconomIA vê desde quando existe o site de cada loja da internet, no registro público (Registro.br e Verisign). Só o endereço da loja vai para lá.
 
 - Com **menos de 6 meses**, a oferta ganha a etiqueta **Site novo**, em vermelho, e não conta como o menor preço.
-- No **Comparar preço**, toque numa loja da internet: a janela mostra o preço, a idade do site e, com a chave do SerpApi, **a loja no Reclame Aqui**: a nota, a reputação, as reclamações e **Ver reclamações**. Na dúvida, o app diz que não achou.
+- No **Comparar preço**, toque numa loja da internet: a janela mostra o preço, a idade do site e, com a chave do SerpApi, **a loja no Reclame Aqui**: a nota, a reputação, as reclamações e **Ver reclamações**. Na dúvida, o EconomIA diz que não achou.
 - Quando não dá para saber (o Google Shopping sem o site, uma loja dentro de uma plataforma, outro final de endereço), a janela diz. Um site antigo não é garantia.
 
 ### Primeiro o que não gasta IA
@@ -62,4 +62,4 @@ A busca só chama a IA para o que faltar. A ordem:
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
 
-O app respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
+O EconomIA respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.

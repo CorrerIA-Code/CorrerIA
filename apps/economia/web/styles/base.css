@@ -11,6 +11,7 @@
   --ink:#15201B;
   --muted:#56645D;
   --line:color-mix(in srgb,var(--surface) 84%,var(--ink));
+  --field-line:color-mix(in srgb,var(--surface) 51%,var(--ink));  /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
   --accent:#8BD45F;  /* a cor do app: a cheia, nos fundos (o --on-accent por cima) */
   --on-accent:#16220F;
   --accent-ink:#3F7A17;
@@ -35,14 +36,14 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
+    --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
     --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
     --deal:#FF8673; --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:#4CD3A5;
     --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
+  --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:#E4ECE8; --muted:#98A8A0; --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
   --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
   --deal:#FF8673; --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:#4CD3A5;
   --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;

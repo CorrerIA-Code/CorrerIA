@@ -84,7 +84,7 @@ def ferramenta_do_servidor(nome, args):
     if nome == "como_usar":  # O que o manual diz, com o que está ligado
         pergunta = str(a.get("pergunta") or "").strip()[:500]
         if not pergunta:
-            raise ferramentas.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no app.")
+            raise ferramentas.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no OdisseIA.")
         return ferramentas.MANUAL.resposta(pergunta, usar_ferramenta({"nome": "opcoes"})["texto"])
     if nome == "opcoes":
         d = store.ler()
@@ -134,7 +134,7 @@ def ferramenta_do_servidor(nome, args):
                 mud.append(f"{n} {'marcado' if on else 'desmarcado'} nos streamings da casa")
         if "cor" in a:  # A cor do app (Aparência), da paleta da família; escolher uma desliga a Cor do dia
             corpo["cor"] = a["cor"]
-            mud.append(f"cor do app {a['cor']}")
+            mud.append(f"cor do módulo {a['cor']}")
         if "cor_do_dia" in a:
             corpo["cor_dia"] = a["cor_do_dia"]
             mud.append(f"cor do dia {'ligada' if a['cor_do_dia'] else 'desligada'}")

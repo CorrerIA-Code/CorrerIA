@@ -111,6 +111,23 @@ class Opcoes(Telas):
         self.ve("#app", "Livros")
         self.assertEqual(self.pg.locator("#sai, #streamings").count(), 0, "só com os livros, nada disto")
 
+    def test_the_phone_shortcut(self):
+        """No Home Assistant, o cartão com o caminho e o Copiar, sem https também; fora dele, nenhum cartão."""
+        path = "/app/a1b2c3d4_odisseia"
+        pg = self.config("opcoes", lambda j: j.update(atalho=path))
+        self.ve("#atalho", "Atalho no celular", "Um ícone na tela inicial do celular que abre o OdisseIA direto.", "Gerenciar atalhos", "Caminho", "Copiar")
+        self.assertEqual(pg.input_value("#f-atalho"), path)
+        pg.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        pg.click("[data-a=copy-shortcut]")
+        self.avisou("Caminho copiado")
+        self.assertEqual(pg.evaluate("navigator.clipboard.readText()"), path)
+        pg.evaluate("() => { Object.defineProperty(window, 'isSecureContext', { value: false }); document.execCommand = () => false; }")
+        pg.click("[data-a=copy-shortcut]")
+        self.avisou("Não consegui copiar. Copie o caminho à mão.")
+        self.config("opcoes", lambda j: j.update(atalho=None))
+        self.ve("#quem-abre", "Quem abre este app")
+        self.assertEqual(self.pg.locator("#atalho").count(), 0, "fora do Home Assistant")
+
     def test_quem_abre_e_quem_recebe(self):
         """O que não chegou diz por quê, no lugar, com o Tentar de novo."""
         S.mudar_ajustes({"sai_aviso": True})

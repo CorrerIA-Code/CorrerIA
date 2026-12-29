@@ -26,6 +26,7 @@ shared/              o que é de mais de um app: python, node, web, lit, vendor,
 site/                o CorrerIA sem o Home Assistant (o site) e a demonstração
 android/             os aplicativos do celular (phone) e do relógio (watch)
 tools/               build.py, test.py, check.py, code_map.py
+DESIGN.md            a cara das telas em cores, letras e medidas, no formato que as ferramentas de desenho com IA leem
 docs/                o manual por assunto (topics), como criar um app novo (new-module.md)
   technical/structure.md  o que é cada pasta de um app
   technical/screens-lit.md  a tela em Lit nos apps em Python

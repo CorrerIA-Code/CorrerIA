@@ -112,7 +112,7 @@ describe("usage panel", () => {
     // the app
     const direto = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
     assert.equal((render(direto).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
-    assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps\./);
+    assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
     assert.doesNotMatch(text(direto), /Google AI Studio|Claude Console/);
     assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
@@ -362,12 +362,12 @@ describe("data panel: Mais › Dados", () => {
     p._sheet = null;
     // Versões anteriores says when the copies are made, like the InventarIA (store.js: every 10 min of use, before import/restore/reset; The 3
     // automatic and, apart, the 3 of before)
-    assert.match(text(v), /Versões anteriores O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
+    assert.match(text(v), /Versões anteriores O CronologIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero\. Ver versões/);
     // Começar do zero takes out only what the app put in the calendars
-    assert.match(text(v), /Começar do zero Apaga os remédios, rotinas, contas e manutenções do app nos calendários ligados aqui, as marcações e o placar\. As configurações ficam\. Antes, o app guarda uma cópia em Versões anteriores\./);
+    assert.match(text(v), /Começar do zero Apaga os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. As configurações ficam\. Antes, o CronologIA guarda uma cópia em Versões anteriores\./);
     // The common sentences like the other apps
-    assert.match(text(v), /Backup na pasta share Uma cópia completa do app, para restaurar quando precisar\./);
-    assert.match(text(v), /Onde ficam os dados Os eventos ficam nos calendários\. Os backups do Home Assistant guardam os ajustes do app\./);
+    assert.match(text(v), /Backup na pasta share Uma cópia completa do CronologIA, para restaurar quando precisar\./);
+    assert.match(text(v), /Onde ficam os dados Os eventos ficam nos calendários\. Os backups do Home Assistant guardam os ajustes do CronologIA\./);
     // The sections in the order of all the apps of the family
     const heads = [...render(v).html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
     assert.deepEqual(heads, ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]);
@@ -415,7 +415,7 @@ describe("data panel: Mais › Dados", () => {
     assert.match(text(bad._renderBackups()), /O CronologIA não respondeu\. Tentar de novo/);
     const semPasta = P({ backups: { available: false, backups: [] } });
     await semPasta._openBackups();
-    assert.match(text(semPasta._renderBackups()), /O app não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
+    assert.match(text(semPasta._renderBackups()), /O CronologIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
   });
   it("backups: none in the preview, an error, create (and a failure)", async () => {
     const none = new Base(fakeApi({}));
@@ -423,7 +423,7 @@ describe("data panel: Mais › Dados", () => {
     assert.equal(none._backups, undefined);
     const bad = P({ backups: { available: false, backups: [] } });
     await bad._loadBackups();
-    assert.match(text(bad._renderDataPanel()), /O app não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
+    assert.match(text(bad._renderDataPanel()), /O CronologIA não consegue gravar na pasta do Home Assistant onde ficam os backups\./);
     const p = P();
     const run = click(p._renderDataPanel(), "Criar backup");
     assert.match(text(p._renderDataPanel()), /Criando…/);
@@ -616,7 +616,7 @@ describe("data panel: Mais › Dados", () => {
     const muitos = P({ restoreBackup: { events: 2000, faltou: [x("Casa", 5, "limite", ["Pia"])] } });
     muitos._confirmRestoreBackup({ name: "b", date: 0 });
     await muitos._form.run();
-    assert.match(text(muitos._renderFaltou()), /O resto, não: Casa · 5 eventos O app traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
+    assert.match(text(muitos._renderFaltou()), /O resto, não: Casa · 5 eventos O CronologIA traz até 2\.000 de cada vez\. Faça de novo para trazer o resto\./, "1.222.0");
     click(p._renderFaltou(), "Entendi");
     assert.equal(p._sheet, null);
     const z = P({ resetData: { events: 9, ficou: [x("Casa", 1, "ficou", ["Pia"]), x("Escola", 0, "sem_resposta"), x("Remédios", 4, "ficou", ["Vitamina D", "Dipirona"])] } });
@@ -653,7 +653,7 @@ describe("data panel: Mais › Dados", () => {
     click(p._renderDataPanel(), "Apagar tudo");
     assert.equal(p._sheet, "confirm");
     assert.deepEqual([p._form.title, p._form.label, p._form.danger], ["Começar do zero?", "Apagar tudo", true]);
-    assert.match(p._form.text, /Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do app nos calendários ligados aqui, as marcações e o placar\. Os outros compromissos ficam\..*Versões anteriores; restaurar traz os eventos de volta\./);
+    assert.match(p._form.text, /Apaga tudo, menos as configurações: os remédios, rotinas, contas e manutenções do CronologIA nos calendários ligados aqui, as marcações e o placar\. Os outros compromissos ficam\..*Versões anteriores; restaurar traz os eventos de volta\./);
     await p._form.run();
     assert.deepEqual([p.api.calls.map((c) => c[0]), p.toasts, p.haptics], [["resetData"], ["Pronto: começou do zero"], ["success"]]);
     const q = P({ resetData: new Error("sem disco") });
@@ -706,7 +706,7 @@ describe("about: Mais › Sobre", async () => {
     assert.match(t, /desenvolvimento de softwares/);
     assert.match(t, /programador sem tempo: vivo na correria\. Então eu uso a IA para rodar tudo isso aqui\./);
     for (const [, repo] of PRODUCTS) assert.ok(h.includes(`href="${pageOf(repo)}" target="_blank" rel="noopener"`), repo);
-    assert.equal((h.match(/Este app · v1\.51\.0/g) || []).length, 1);
+    assert.equal((h.match(/Este módulo · v1\.51\.0/g) || []).length, 1);
     assert.match(h, /class="ab-row here"[^>]*>[\s\S]*?<span class="ab-wm">Cronolog<span>IA<\/span><\/span>/);
     assert.match(h, new RegExp(`href="${GITHUB}" target="_blank" rel="noopener"[^>]*>[\\s\\S]*Meu GitHub`));
   });

@@ -297,7 +297,7 @@ async def tudo(p, inv):
         grupos = [(t or "").strip() for t in await folha.locator(".ss-group").all_text_contents()]
         ops = [t.strip() for t in await folha.locator(".ss-opt").all_inner_texts()]
         check(grupos == ["Remédios do CronologIA", "Consumíveis do InventarIA"]
-              and ops == ["Escolher de outro app", "Vitamina D · 1 cápsula", "Antialérgico", "Pasta de polir · Manutenção", "Pilhas AA"], f"a janela do app, com os remédios e os consumíveis ({grupos} {ops})")
+              and ops == ["Escolher de outro módulo", "Vitamina D · 1 cápsula", "Antialérgico", "Pasta de polir · Manutenção", "Pilhas AA"], f"a janela do app, com os remédios e os consumíveis ({grupos} {ops})")
         await pg.screenshot(path=f"{SHOTS}/ec-reposicao-escolher-390.png")
         await tocar(pg, ".ss-opt >> nth=1")
         # Cada escolhido vira uma linha em cima do campo; o repetido não; o X tira
@@ -489,7 +489,7 @@ async def exemplo(p):
     await espera(pg, "() => !document.getElementById('repFonte').hidden")
     await tocar(pg, "#repFonte")
     ops = [t.strip() for t in await pg.locator(".ss-wrap.in .ss-opt").all_inner_texts()]
-    check(ops == ["Escolher de outro app", "Vitamina C · 1 comprimido", "Vitamina D · 1 comprimido"], f"no exemplo: os remédios de uma casa inventada ({ops})")
+    check(ops == ["Escolher de outro módulo", "Vitamina C · 1 comprimido", "Vitamina D · 1 comprimido"], f"no exemplo: os remédios de uma casa inventada ({ops})")
     await tocar(pg, ".ss-opt >> nth=2")
     await pg.click("#repSalvar")
     await fechada(pg)

@@ -37,7 +37,7 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 | Botão principal | o mesmo, cheio de verde `#1a7f37` (`--acao`), texto branco, 600; um só por cartão ou janela |
 | Nova / Adicionar da tela | o mesmo, cheio de laranja `#c83c0a` (`--nova`), texto branco, 600 |
 | Apagar | contorno: borda 1.5 px no vermelho a 55%, texto vermelho, a lixeira |
-| **Campo** (texto, número, busca, caixa de seleção fechada) | **50 px**; borda 1.5 px na cor da borda forte; cantos 12; 12px 14px por dentro; **400 16px/1.4** (menos de 16 o iPhone dá zoom); fundo `--bg` do app; seta da caixa à direita |
+| **Campo** (texto, número, busca, caixa de seleção fechada) | **50 px**; borda 1.5 px na cor da borda do campo (3 de contraste com o cartão e o fundo); cantos 12; 12px 14px por dentro; **400 16px/1.4** (menos de 16 o iPhone dá zoom); fundo `--bg` do app; seta da caixa à direita |
 | Sim ou não | a chave das Configurações do app (`.sw` ou `.switch`): 50×30, a bolinha branca de 24 px, no fim da linha, o nome à esquerda |
 | Marcar itens de uma lista | o círculo de 26 px (borda 2 px) na ponta esquerda da linha |
 | Cartão | borda 1 px na cor das linhas; cantos 20; 18 px dos lados; **o respiro de cima até o conteúdo é igual ao de baixo** (20 px nos de cabeçalho); 18 px até o cartão seguinte |

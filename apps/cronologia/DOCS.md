@@ -13,7 +13,7 @@ A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="44" alt="CronologIA" title="CronologIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventaria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#calendário">Calendário</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#criar-editar-e-apagar">Criar, editar e apagar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/layers.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#modelos">Modelos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/pill.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#remédios-de-hoje">Remédios de hoje</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clip.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#anexos">Anexos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#família">Família</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#vacinas">Vacinas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/thermometer.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#peso-pressão-e-febre">Peso, pressão e febre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/moon.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#a-noite">A noite</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/file.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#documentos-que-vencem">Documentos que vencem</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/car.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-carro-pelos-quilômetros">O carro pelos quilômetros</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/home.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-dia-da-diarista">O dia da diarista</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#avisos-da-agenda-no-celular">Avisos da agenda no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/trophy.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#recompensas">Recompensas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/list-checks.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas-do-resolvia">Tarefas do ResolvIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/wallet.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#contas-do-gerencia">Contas do GerencIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-que-sai-no-odisseia">O que sai no OdisseIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/notebook-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memoria-no-agora">MemorIA no Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#outlook-google-e-alexa">Outlook, Google e Alexa</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#calendário">Calendário</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#criar-editar-e-apagar">Criar, editar e apagar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/layers.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#modelos">Modelos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/pill.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#remédios-de-hoje">Remédios de hoje</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clip.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#anexos">Anexos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#família">Família</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#vacinas">Vacinas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/thermometer.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#peso-pressão-e-febre">Peso, pressão e febre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/moon.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#a-noite">A noite</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/file.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#documentos-que-vencem">Documentos que vencem</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/car.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-carro-pelos-quilômetros">O carro pelos quilômetros</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/home.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-dia-da-diarista">O dia da diarista</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#avisos-da-agenda-no-celular">Avisos da agenda no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/trophy.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#recompensas">Recompensas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/list-checks.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas-do-resolvia">Tarefas do ResolvIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/wallet.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#contas-do-gerencia">Contas do GerencIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#o-que-sai-no-odisseia">O que sai no OdisseIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/notebook-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memoria-no-agora">MemorIA no Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#outlook-google-e-alexa">Outlook, Google e Alexa</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-módulo">Quem abre este módulo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
@@ -26,7 +26,7 @@ No Home Assistant:
 No começo, o **Agora** mostra **Vamos começar**: a primeira rotina, o primeiro evento ou um backup. Sem nenhum calendário no Home Assistant, a tela mostra como adicionar um. O mais simples é o **Calendário local**, que aceita tudo.
 
 - Com **Mais › Rotinas** vazia, três exemplos abrem o **Adicionar** já preenchido, para você conferir e salvar: **Tirar o lixo**, **Trocar o filtro** e **Vitamina D**.
-- Numa instalação nova em que os calendários já têm rotinas do app, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para todos.
+- Numa instalação nova em que os calendários já têm rotinas do CronologIA, o **Agora** oferece **Restaurar um backup**, que traz de volta as marcações, os pontos e os ajustes. **Agora não** tira o cartão para todos.
 
 ### As telas
 
@@ -86,7 +86,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/tela-cheia.webp" width="520" alt="A Tela cheia"></p>
 
-O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** e só aparece numa tela grande (1100 pixels ou mais). Somem a barra do app, a busca, as tarefas sem prazo e os **Avisos do GerencIA**; quando o navegador deixa, some também a barra do Home Assistant.
+O painel para um tablet na parede ou a TV. O botão fica à direita do **Hoje** e só aparece numa tela grande (1100 pixels ou mais). Somem a barra do CronologIA, a busca, as tarefas sem prazo e os **Avisos do GerencIA**; quando o navegador deixa, some também a barra do Home Assistant.
 
 - **Primeira coluna**: **Acontecendo agora**, em destaque; o **A seguir**, a próxima coisa com horário de qualquer pessoa; e **Depois**, o resto do dia, o **Amanhã cedo** e os compromissos do dia todo. Com o placar ligado, ele fica embaixo (desliga em **Configurações › Opções › Placar › Na tela cheia do Agora**).
 - **Segunda coluna**: as **Tarefas do dia**, pelo prazo. As **Atrasadas**, a parte do dia de agora, as próximas, **Qualquer hora** e as **Contas a pagar** (as atrasadas e as dos próximos 3 dias). Cada linha tem o seu botão: **Tomei**, **Paguei**, **Feito** ou as iniciais de quem fez.
@@ -96,7 +96,7 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 
 - **Anotações**, com o MemorIA ligado em Integrações: abre a folha a qualquer hora. Fora do horário dela, mostra a próxima e some sozinha depois do tempo de **Voltar para a folha de agora** (3 minutos de início; em **Outro**, de 1 a 120).
 - **Divisórias**: arraste a linha entre duas colunas para mudar a largura, e a linha em cima do bloco de baixo para mudar a altura. O aparelho lembra; dois cliques voltam ao de sempre.
-- **Para sair**: o mesmo botão (**Sair da tela cheia**), o Voltar do celular ou o Esc. Virar o tablet em pé também sai. Ao abrir o app de novo, ele volta ao normal.
+- **Para sair**: o mesmo botão (**Sair da tela cheia**), o Voltar do celular ou o Esc. Virar o tablet em pé também sai. Ao abrir o CronologIA de novo, ele volta ao normal.
 
 **Dentro do CorrerIA**, o mesmo painel aparece na Tela cheia dele, com a Conversa ao lado. Tudo o que muda ali se escolhe no CorrerIA, em **Configurações › Opções › Tela cheia**:
 
@@ -123,7 +123,7 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/calendarios.webp" width="260" alt="Os calendários"></p>
 
-**Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o app mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
+**Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o CronologIA mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Criar, editar e apagar
 
@@ -136,7 +136,7 @@ O que dá para fazer depende do calendário, e o CronologIA só mostra os botõe
 | Calendário | Ler | Criar | Editar e apagar |
 |---|---|---|---|
 | Calendário local | sim | sim | sim |
-| Google Agenda | sim | sim | sim: o app cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num evento que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o app termina quando ele voltar |
+| Google Agenda | sim | sim | sim: o CronologIA cria o novo e só depois apaga o de antes, com os anexos e as marcações. Num evento que se repete, a série toda recomeça no dia editado. Se o Home Assistant cair no meio, o CronologIA termina quando ele voltar |
 | Outlook pelo MS365 Calendar (HACS) | sim | sim, com a opção de editar ligada | sim, com a opção de editar ligada |
 | CalDAV | sim | sim | não |
 | Calendário remoto (.ics), feriados | sim | não | não |
@@ -168,7 +168,7 @@ No evento, na tarefa e na conta, «Dentista sexta às 15h» já marca o dia e a 
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»); na conta, só o dia. Com a janela aberta num dia do calendário, «às 15h» vale nesse dia.
 - O que parece parte do nome fica nele, como «pão de segunda» e «toda sexta».
-- Com o dia já escolhido nos botões, o app não mexe em nada. Na rotina, no remédio e na manutenção, a data continua nos botões. Funciona sem IA e sem internet.
+- Com o dia já escolhido nos botões, o CronologIA não mexe em nada. Na rotina, no remédio e na manutenção, a data continua nos botões. Funciona sem IA e sem internet.
 
 ### Achar um horário livre
 
@@ -205,7 +205,9 @@ Ligue em **Mais › Configurações › Opções › Adicionar**. Num evento de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/colar.webp" width="260" alt="Colar mensagem"></p>
 
-A IA lê uma mensagem, uma foto ou um PDF e encontra as datas, os horários e os locais. Você confere e corrige antes de guardar. No **Adicionar**:
+A IA lê uma mensagem, uma foto ou um PDF e encontra as datas, os horários e os locais.
+Você confere e corrige antes de guardar.
+No **Adicionar**:
 
 - **Colar mensagem**: cole uma mensagem do WhatsApp, um e-mail ou uma anotação.
 - **Escolher fotos ou PDF**: prints ou fotos da galeria, ou um PDF. No app do Home Assistant no Android, vem uma foto por vez: use **Mais fotos** na revisão para juntar outras.
@@ -273,7 +275,7 @@ O **Depois de feita**, em **Repete**, serve para o que conta a partir da última
 - **Feito** leva a próxima vez para hoje mais os dias, guarda o dia em «Feito em» e dá os pontos. Ela fica marcada como feita na lista de hoje («feito por Beto · volta terça»). **Desmarcar** (ou **Desfazer**) volta tudo.
 - Já feita hoje, por outra pessoa ou em outro aparelho: o aviso diz quem fez, sem repetir os pontos.
 - Duas pessoas podem ter a mesma rotina, com o mesmo nome: cada uma tem o seu **Feito**.
-- Funciona em qualquer calendário que cria e apaga eventos. No Google, o app cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
+- Funciona em qualquer calendário que cria e apaga eventos. No Google, o CronologIA cria o evento na próxima data e apaga o antigo. Se uma cópia ficar lá, ele a esconde ou tira (veja **Limpeza do Google**, em **Dados**).
 - Ao editar, dá para mudar os dias e a próxima vez. Uma rotina que se repete por calendário não vira «Depois de feita» pela edição: crie uma nova.
 - Com **Levar para o ResolvIA** ligado, ela vai para a lista com a próxima data. Concluir lá vale como Feito aqui.
 
@@ -304,7 +306,7 @@ Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pont
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/rotinas-hoje.webp" width="260" alt="As rotinas de hoje"></p>
 
-A faixa **25% · 50% · 75% · Tudo** fica acima das rotinas e começa em **Tudo**. Para uma rotina feita só em parte, escolha a porcentagem e toque em quem fez. O app pergunta o que fazer com o resto:
+A faixa **25% · 50% · 75% · Tudo** fica acima das rotinas e começa em **Tudo**. Para uma rotina feita só em parte, escolha a porcentagem e toque em quem fez. O CronologIA pergunta o que fazer com o resto:
 
 - **Concluir com 50%**: a rotina fica feita hoje, só com aquela parte dos pontos (50% de +20 = +10).
 - **O resto amanhã**: quem fez ganha aquela parte, e a rotina aparece amanhã com «falta 50%» e os pontos que faltam, para quem terminar. As partes somam; escolher mais do que falta termina a rotina.
@@ -324,7 +326,7 @@ A chave **Mais › Configurações › Opções › Feriados** vem ligada. Os fe
 
 Na janela da rotina, em **Opções**, a chave **Pular feriados** faz o feriado não contar: nesse dia a rotina não aparece para fazer nem fica atrasada depois. Feita mesmo assim, aparece como feita e ganha os pontos.
 
-Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o app calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. Com a chave **Feriados** desligada, o app não busca nada, os feriados somem, e o **Pular feriados** some da rotina; o que estava marcado volta quando você ligar de novo.
+Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o CronologIA calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. Com a chave **Feriados** desligada, o CronologIA não busca nada, os feriados somem, e o **Pular feriados** some da rotina; o que estava marcado volta quando você ligar de novo.
 
 ### Etiqueta de encostar
 
@@ -338,7 +340,7 @@ Sem o Home Assistant, com o aplicativo CorrerIA do Android:
 2. Encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada. No **Editar**, ela já fica valendo; no **Adicionar**, vale ao salvar.
 3. Daí em diante, encoste o celular desbloqueado na etiqueta. O aplicativo pode estar fechado: ele marca e mostra o que foi feito.
 
-- **Etiqueta com outra coisa gravada**: o app pergunta antes. O **Gravar por cima** apaga o que está nela.
+- **Etiqueta com outra coisa gravada**: o CronologIA pergunta antes. O **Gravar por cima** apaga o que está nela.
 - **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
 - **Sem internet na hora**: o toque fica guardado e vai sozinho quando a internet voltar, com a hora em que você encostou. Vale por 7 dias, e a resposta chega num aviso.
 - **O que fica na etiqueta**: só um código sorteado. Quem achar a etiqueta não descobre nada da casa, e o toque só vale no celular de quem entrou no site.
@@ -441,7 +443,7 @@ Tudo fica guardado com a viagem para todos, até uma semana depois da volta. Com
 
 Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta uma folha em PDF de uma pessoa ou de um pet:
 
-- **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o app viu começar, desde quando.
+- **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o CronologIA viu começar, desde quando.
 - **Doses tomadas**: quantas das previstas foram marcadas no período. A que ninguém marcou conta como não tomada.
 - **Parou no período**: o que a pessoa tomava e não toma mais. Se a dose mudou, a de antes aparece aqui.
 - **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.
@@ -476,9 +478,9 @@ No **Adicionar** e no **Editar** de uma **conta**, de uma **manutenção** ou de
 Escolha o que é, depois **Escolher arquivo** ou **Tirar foto**. Vale PDF, JPG, PNG ou WebP, até 15 MB cada e até 6 por item. Rotina, tarefa e compromisso comum não têm anexos.
 
 - No **Adicionar**, os arquivos vão junto quando você salva. No **Editar**, entram na hora. Mudar o item de calendário leva os anexos.
-- Cada arquivo tem **Baixar** e **Apagar**, que pergunta antes. Apagar o item apaga os anexos dele. Se o item for apagado fora do app, os anexos saem depois de 30 dias.
+- Cada arquivo tem **Baixar** e **Apagar**, que pergunta antes. Apagar o item apaga os anexos dele. Se o item for apagado fora do CronologIA, os anexos saem depois de 30 dias.
 - **Ler com a IA**, com o **Usar IA** ligado, sugere: o valor, o vencimento e a repetição da conta; o intervalo e a última vez da manutenção; a dose e por quanto tempo do remédio. Nada vem marcado: você marca o que usar, e o **Usar** abre o **Editar**, para conferir e salvar. A garantia e a validade da receita viram um **lembrete** no dia, se você marcar. Número de série, IMEI, telefone, CPF, cartão, conta bancária e a linha do boleto ficam de fora.
-- Depois do **Paguei** de uma conta do calendário, o app pergunta: **Quer anexar o comprovante?** **Agora não** pula.
+- Depois do **Paguei** de uma conta do calendário, o CronologIA pergunta: **Quer anexar o comprovante?** **Agora não** pula.
 - **Mandar ao Gemini Notebook** aparece quando o CorrerIA está conectado a ele. O anexo mostra **Na fila**, **Enviado em 13/12** ou o erro. Receita e bula são dados de saúde: só vão com **Mais › Configurações › Opções › Anexos › Permitir mandar receitas ao Gemini Notebook** (vem desligada).
 - Os anexos vão no ZIP do Exportar e do backup e voltam no Importar e no Restaurar. Um backup sem a pasta deixa os de agora. O CorrerIA vê só os nomes, nunca o que está escrito neles.
 
@@ -507,7 +509,7 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 - O Agora mostra o cartão das férias: até quando, em que dia estão, o que fica pausado e **Encerrar férias**.
 - Na volta, nada aparece como atrasado por causa dos dias fora.
 
-**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os eventos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o app traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro evento: uma mudança feita à mão num dia só da antiga não passa para ela.
+**No Google** e em outros calendários de fora, que avisam sozinhos, as férias mudam os eventos de verdade. Cada rotina ou manutenção que se repete termina no dia antes e recomeça no primeiro dia dela depois da volta; o que vence nas férias vai para o dia da volta. Ao encerrar, cancelar ou mudar as datas, o CronologIA traz de volta os dias que deixaram de ser de férias. Fica de fora a rotina que se repete um número de vezes («10 vezes»), e o calendário local do Home Assistant não muda. A série nova é outro evento: uma mudança feita à mão num dia só da antiga não passa para ela.
 
 ### Voos nas férias
 
@@ -546,9 +548,9 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 
 - **Anotar medida**, no cartão do **Agora**: a pessoa, a medida (**Peso**, **Pressão** ou **Temperatura**), o número, o dia e a hora. Na pressão, 12 e 8 valem 120 e 80.
 - Um toque na pessoa, no **Agora** ou em **Mais › Família**, abre as medidas dela: a última, o gráfico e a lista. O **Período** vai de 30 dias a **Tudo**, e o **Outro** aceita quantos dias, semanas, meses ou anos você quiser. Um toque numa linha da lista muda ou apaga a medida.
-- A linha tracejada no gráfico é o dia em que um remédio começou. Só aparece o começo que o app viu.
+- A linha tracejada no gráfico é o dia em que um remédio começou. Só aparece o começo que o CronologIA viu.
 - **Levar para o médico** monta o PDF com os remédios e as medidas do período.
-- O app mostra os números e não diz se estão bons ou ruins. Quem avalia é o médico ou o veterinário.
+- O CronologIA mostra os números e não diz se estão bons ou ruins. Quem avalia é o médico ou o veterinário.
 - O cartão do **Agora** mostra as medidas dos últimos 60 dias. Na Tela cheia, ele não aparece.
 
 **Trazer do Saúde do celular** lê os sensores que o app do Home Assistant manda de cada celular:
@@ -557,7 +559,7 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 2. No Android, abra **Gerenciar sensores**. No iPhone, abra **Sensores > Apple Health**.
 3. Ligue o peso, as duas pressões e a temperatura do corpo, e deixe o app ler os dados do Saúde.
 
-**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os apps usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
+**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os módulos usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
 
 A medida vai para a pessoa dona do celular em **Configurações > Pessoas** do Home Assistant. O celular manda só a última medida, então as de antes não vêm. No iPhone, a primeira que chega não entra na lista, porque ele não diz de que dia ela é. As que vieram do celular têm o ícone dele. A lista dos sensores está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
 
@@ -571,7 +573,7 @@ Com a integração **Google Health** do Home Assistant, o **Agora** mostra quant
 2. Aqui, ligue **Mais › Configurações › Integrações › Google Health › A noite no Agora** (vem desligado; o cartão só aparece com a integração no Home Assistant).
 3. Embaixo da chave, confira o aparelho de cada pessoa. **Não mostrar** tira a pessoa do cartão.
 
-O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros apps.
+O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros módulos.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/file.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Documentos que vencem
 
@@ -583,9 +585,9 @@ A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 2. Abra **Mais › Família › Documentos que vencem**, toque na pessoa e em **Novo documento**.
 3. Escolha o documento e a data em **Vence em**. Para ir mais depressa até o ano, toque no mês e depois no ano.
 
-- O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O app não pede o número de nenhum documento.
+- O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O CronologIA não pede o número de nenhum documento.
 - **Não vence** serve para a identidade de quem não precisa renovar.
-- **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros apps.
+- **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros módulos.
 - O **Agora** mostra o que venceu ou vence em até 30 dias. Na Tela cheia, não.
 - **Avisar dos documentos no celular** manda um aviso 90 e 30 dias antes e no dia, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 - **Nas Férias**: com um voo marcado, o cartão mostra em vermelho o passaporte ou o visto que vence antes do voo ou da volta. Alguns países pedem mais meses de validade: confira a regra do país.
@@ -603,15 +605,15 @@ A troca de óleo, os pneus e a revisão vencem pelo tempo ou pelos quilômetros,
 2. Em **Mais › Família › Carros**, toque em **Novo carro**: o nome, os quilômetros do painel e quanto ele anda por mês.
 3. Crie a manutenção (**Adicionar › Manutenção**). Em **Quilômetros**, escolha de quantos em quantos e o carro.
 
-- **Anotar os quilômetros**: toque no carro, escreva o número do painel e o dia. Com 14 dias ou mais entre duas leituras, o app passa a usar o que o carro anda de verdade. O número não pode ser menor que o de um dia antes.
+- **Anotar os quilômetros**: toque no carro, escreva o número do painel e o dia. Com 14 dias ou mais entre duas leituras, o CronologIA passa a usar o que o carro anda de verdade. O número não pode ser menor que o de um dia antes.
 - O dia da manutenção muda sozinho no calendário quando o carro anda mais ou menos. Se você escolher outro dia, ele fica até o **Feito**.
-- **Feito** pergunta os quilômetros do painel. Com **Não sei**, vale a conta do app.
+- **Feito** pergunta os quilômetros do painel. Com **Não sei**, vale a conta do CronologIA.
 - A ficha e a janela do carro dizem de quando é a última leitura. Os quilômetros de hoje são uma conta: confira no painel.
 - Depois de 30 dias sem leitura, o **Agora** pergunta quantos quilômetros o carro tem. Na Tela cheia, não.
-- **Ligado ao Home Assistant**: se o carro tem lá um sensor do total de quilômetros (o hodômetro), escolha-o no cadastro. O app lê o painel sozinho.
+- **Ligado ao Home Assistant**: se o carro tem lá um sensor do total de quilômetros (o hodômetro), escolha-o no cadastro. O CronologIA lê o painel sozinho.
 - Pelo CorrerIA: «abasteci, o carro está com 45.230».
 - **Vendeu o carro?** Apague-o em **Carros** ou peça pelo CorrerIA. Quem apagou sem querer pode pedir na conversa, em até 30 dias, que ele volte com as leituras.
-- O InventarIA mostra os quilômetros e as manutenções na ficha do carro, quando o nome é o mesmo nos dois apps.
+- O InventarIA mostra os quilômetros e as manutenções na ficha do carro, quando o nome é o mesmo nos dois módulos.
 
 A ideia de contar os dois veio do [LubeLogger](https://docs.lubelogger.com/Records/Reminders).
 
@@ -627,12 +629,12 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 
 O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
-- **Mandar no WhatsApp** abre a conversa com o texto escrito. O app não manda nada sozinho.
+- **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
 - **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição.
 
-**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O app conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
+**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O CronologIA conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Avisos da agenda no celular
 
@@ -642,7 +644,7 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 - **Quem recebe**: a pessoa do calendário (em **Mais › Família**). Num calendário sem pessoa, todos que têm celular ligado no Home Assistant. Quem não tem celular avisa no de quem cuida.
 - Num compromisso que se repete, o aviso vale para todos os dias. Ao editar **Só este**, muda só o daquele dia. Mover ou trocar de calendário leva o aviso junto. Nada é escrito no compromisso.
 - Um aviso escolhido depois da hora dele não toca ao salvar.
-- **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo app, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
+- **Avisar quando outra pessoa mudar**: em **Configurações › Opções › Avisos da agenda no celular**, começa desligado. Quando alguém adiciona, muda ou apaga pelo CronologIA, ou pelo CorrerIA, um compromisso no calendário de outra pessoa, ela recebe «Ana mudou Dentista», com o horário de antes e o novo. Várias mudanças seguidas chegam num aviso só.
 - **Bate com**: no Adicionar e no Editar, embaixo do horário, aparece o outro compromisso do mesmo calendário na mesma hora.
 - Os calendários do Google e do Outlook já avisam sozinhos: neles, o **Avisar antes** não aparece.
 
@@ -674,9 +676,12 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
 - **Avisar na véspera se vai chover**: às 18h, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
-- **Avisos de tempestade**: escolha o estado e a região. O app lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
+- **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. O **Perigo Potencial** não aparece.
+- **Alertas da Defesa Civil**: aparece depois da região. Escolha a cidade, e os alertas altos e extremos dela chegam no celular de todos: tempestade, vendaval, inundação, deslizamento, onda de calor e outros. No alto do **Agora**, o alerta fica até acabar, com o que fazer. O que só prorroga um alerta que ainda vale não toca de novo.
 
-A região é a do IBGE (mesorregião). O app só baixa a lista pública de avisos: a sua região não sai da casa. Fonte: [INMET](https://avisos.inmet.gov.br).
+A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil), a cada 30 minutos.
+
+> A lista da Defesa Civil é grande: uns 15 MB a cada leitura. Numa internet com limite de dados, deixe desligada.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/trophy.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Recompensas
 
@@ -685,7 +690,7 @@ A região é a do IBGE (mesorregião). O app só baixa a lista pública de aviso
 Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar e os deméritos; ligado de novo, volta com as mesmas pessoas.
 
 - **Pontos nas tarefas**: a **Rotina** e a **Manutenção** têm o campo **Pontos para quem fizer** (5, 10, 20, 30, 50 ou outro valor).
-- **Quem fez ganha**: ao marcar **Feito**, os pontos vão para quem está usando o app. Se foi outra pessoa, o aviso oferece **Foi Ana**. Num aparelho sem usuário conhecido, o app pergunta **Quem fez?**. **Todos** dá os pontos inteiros a cada pessoa do placar.
+- **Quem fez ganha**: ao marcar **Feito**, os pontos vão para quem está usando o CronologIA. Se foi outra pessoa, o aviso oferece **Foi Ana**. Num aparelho sem usuário conhecido, o CronologIA pergunta **Quem fez?**. **Todos** dá os pontos inteiros a cada pessoa do placar.
 - **Marcar por outras pessoas** (desligado de início): cada rotina e manutenção ganha as iniciais de quem participa, e um toque marca como feito por aquela pessoa.
 - **Placar**: os pontos de cada um no período, quem está na frente e quantos dias faltam para fechar.
 - **Prêmio do período**: toque em **Definir** e escolha **O mesmo para todos** (quem somar mais pontos leva) ou **Um para cada pessoa** («Se Beto vencer: jantar fora»). Dá para deixar já o do próximo período. O empate fica registrado como empate.
@@ -724,7 +729,7 @@ No mesmo cartão **Placar**:
 - **Configurações › Opções › Placar › Marcar pontos em Recompensas**: a aba mostra **Para pontuar hoje**, com o que falta hoje e vale pontos (as atrasadas em cima), as **Concluídas hoje (n)** e as **Rotinas futuras**. Uma feita antes do dia conta como feita hoje. Desligado, marque no Agora e no ResolvIA.
 - **Na tela cheia do Agora**: o placar embaixo do **Depois** (começa ligado).
 - **Lembrete diário**: uma vez por dia, na hora escolhida, o celular de quem está em **Quem recebe** mostra os pontos e quem está ganhando. **Testar no meu celular** manda agora. Não vai nas férias.
-- **Mesada pelos pontos** (começa desligada; precisa do GerencIA com a integração ligada): para cada pessoa, um valor fixo cada vez que o placar fecha e quanto vale **Por ponto**. Preencha só quem ganha mesada, e só um dos dois, se quiser. Quando o placar fecha, o valor vai para o **cofrinho** da pessoa no GerencIA, uma vez só. Os deméritos descontam, mas a mesada nunca fica abaixo de zero. No GerencIA você marca o que a pessoa gastou e o que ela quer comprar. O cartão **Mesada** de Recompensas mostra quanto já deu, o que há no cofrinho e quanto falta. O app só faz a conta: o dinheiro continua com você.
+- **Mesada pelos pontos** (começa desligada; precisa do GerencIA com a integração ligada): para cada pessoa, um valor fixo cada vez que o placar fecha e quanto vale **Por ponto**. Preencha só quem ganha mesada, e só um dos dois, se quiser. Quando o placar fecha, o valor vai para o **cofrinho** da pessoa no GerencIA, uma vez só. Os deméritos descontam, mas a mesada nunca fica abaixo de zero. No GerencIA você marca o que a pessoa gastou e o que ela quer comprar. O cartão **Mesada** de Recompensas mostra quanto já deu, o que há no cofrinho e quanto falta. O CronologIA só faz a conta: o dinheiro continua com você.
 
 **Tarefas do ResolvIA**: com **Usar recompensas** ligado no ResolvIA, cada tarefa pode ter **Pontos para quem concluir**, que vão para este placar. Concluir aqui ou lá dá os mesmos pontos. A mesma tarefa no mesmo dia conta uma vez só; reabrir tira.
 
@@ -742,7 +747,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 - **Rotinas atrasadas por cômodo** (quando alguma tem cômodo): as de agora, com as manutenções vencidas. A frase diz por onde começar. A que tem dois cômodos conta nos dois.
 - **Remédios**: cada um, tomadas de previstas.
 
-Os três primeiros vêm de um histórico que o app guarda: cada dia fechado, por 400 dias, e o total de cada mês, por 36 meses. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
+Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado, por 400 dias, e o total de cada mês, por 36 meses. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
@@ -770,7 +775,7 @@ As tarefas **com prazo** aparecem:
 Com **Mais › Configurações › Integrações › Tarefas do ResolvIA › Tarefas sem prazo no Agora** ligado, aparecem também as sem data, num grupo **Sem prazo**. No mesmo dia, vêm primeiro as que se repetem mais: todo dia, a cada 2 dias, toda semana…
 
 - **Concluir** aqui marca a tarefa no ResolvIA na hora, e a repetição de lá continua valendo. Nas que valem pontos, um toque na inicial de uma pessoa conclui e dá os pontos para ela.
-- **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O app lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
+- **Adicionar › Tarefa** cria na lista: o nome, a lista, o prazo, as observações e, com o InventarIA ligado no ResolvIA, o cômodo e o equipamento. O CronologIA lembra a última lista usada. Na lista que não aceita data, o prazo fica guardado no ResolvIA.
 - **De quem é cada lista** se escolhe no ResolvIA, no **Personalizar** da lista. A lista de uma pessoa só aparece para ela. Num aparelho cujo login não é de uma pessoa cadastrada, como o tablet da cozinha, aparecem todas. **Criar tarefas nas listas dos outros** (desligado de início) deixa o **Adicionar › Tarefa** usar também as listas das outras pessoas.
 - A data que a própria integração da lista preenche, como a da Problem List, não conta como prazo. Com os prazos desligados no ResolvIA, aqui também não há prazo, e a opção do cartão vira **Tarefas na Agora**.
 - Com a integração desligada, nenhuma tarefa aparece aqui, o **Levar para o ResolvIA** tira as que tinha posto na lista, e os pontos de lá não contam.
@@ -785,7 +790,7 @@ As **manutenções** e as **rotinas da casa** podem aparecer também como tarefa
 - **Concluir no ResolvIA vale como Feito aqui**, e quem concluiu ganha os pontos. Logo depois, a tarefa volta com a data seguinte. **Foi Ana** passa os pontos; **Desfazer** desfaz aqui também. Concluída pela tela do Home Assistant ou pela Alexa, conta como feita, sem pontos.
 - O nome, a data, as observações e os pontos se mudam aqui, no evento, e a tarefa acompanha. Tocar nela no ResolvIA abre o Editar daqui.
 - **Apagar** a tarefa no ResolvIA tira da lista até a próxima data. Trocar de lista leva todas para a nova.
-- **Com um dos dois apps fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
+- **Com um dos dois módulos fechado**, o que um manda ao outro (os pontos, o prazo, o cômodo e a repetição) espera por até 7 dias. O que espera não vai no backup, e o **Começar do zero** tira.
 
 ### Trazer uma lista para o CronologIA
 
@@ -886,7 +891,7 @@ O X fecha sem mandar nada.
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
-- **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o app volta para a automática.
+- **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o CronologIA volta para a automática.
 - **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
@@ -896,7 +901,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - Ele só aparece com uma fala para texto pronta e a **Usar IA** ligada.
 - Ele precisa do Home Assistant num endereço com https, como o do Home Assistant Cloud, ou do app do celular. Num endereço http, o navegador não deixa usar.
 - Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
-- O áudio não fica guardado no app.
+- O áudio não fica guardado no CronologIA.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
@@ -904,7 +909,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
-**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
+**O que ela vê**: quem está usando o CronologIA e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O evento vai para o calendário do **Adicionar**.
 
@@ -916,7 +921,7 @@ O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em qu
 
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
-- **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
+- **Tirar foto**: a câmera do CronologIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
 - **Escolher arquivo**: fotos e PDFs.
 
@@ -958,14 +963,14 @@ Começa ligada. Desligada, somem o **Falar**, a **Conversa** e, no **Adicionar**
 
 ### Claude, Gemini e ChatGPT pelo CorrerIA
 
-1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros apps**, em **Chaves para os apps**.
+1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**.
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA** ou **ChatGPT pelo CorrerIA**.
 
 - A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
-- Cada app tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os apps**.
-- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O app fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o app diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os apps no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
+- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O CronologIA fica sem IA até você escolher outra: ele nunca troca sozinho.
+- No limite, o CronologIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
 
 ### Configurar uma IA no Home Assistant
 
@@ -980,7 +985,7 @@ Começa ligada. Desligada, somem o **Falar**, a **Conversa** e, no **Adicionar**
 | Google Gemini | Costuma ter uma cota gratuita. Lê fotos. |
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
-Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/cronologia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
+Para a IA do Home Assistant ler uma foto, o CronologIA copia a foto por alguns segundos para `media/cronologia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
 A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta».
 
 Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
@@ -991,27 +996,27 @@ Sem IA configurada, todo o resto funciona, inclusive importar arquivos .ics.
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
-- Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
-- O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
+- Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
+- O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
-Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
+Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o CronologIA usou a IA e quanto custou. De cima para baixo:
 
 - **Os pedidos** de hoje, dos últimos 7 dias e do mês, com os recusados pelo limite.
 - **Um gráfico por dia**: toque numa barra para ver o dia.
 - **Custo pelo CorrerIA**: aparece quando há custo. Mostra o de hoje, o dos 7 dias e o do mês (menos de 1 centavo aparece como US$ 0) e a lista do mês por tipo, como «CronologIA: Ler fotos e PDF», com o valor, os tokens e quantos pedidos.
 - **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage.
-  Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada app, em **Chaves para os apps**.
+  Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada módulo, em **Chaves para os módulos**.
 - **Últimos pedidos**: cada um com o tipo, a IA, o tempo e o resultado. Um erro mostra o motivo.
 
-O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
+O Home Assistant não informa tokens nem custo: o CronologIA conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
-O app guarda 120 dias.
+O CronologIA guarda 120 dias.
 
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo de conta, remédio ou manutenção, Ler arquivo pelo CorrerIA, Informações médicas e Conversa por chat.
 
@@ -1022,7 +1027,7 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo de conta, remédio ou 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o CronologIA sem abrir o CronologIA: «o que tem hoje?», «marca dentista sexta às 15h», «tomei o remédio da manhã».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o CronologIA sozinho.
+2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o CronologIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.
@@ -1070,7 +1075,7 @@ Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números
 
 Os sensores levam os números do CronologIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
-Quando o Home Assistant reinicia, ele esquece os sensores: o app confere a cada 5 minutos e manda todos de novo.
+Quando o Home Assistant reinicia, ele esquece os sensores: o CronologIA confere a cada 5 minutos e manda todos de novo.
 
 - `sensor.cronologia_remedios_hoje`: quantas doses faltam hoje, com `tomados`, `pulados`, `total`, `atrasados`, `proximo` e `pendentes`;
 - `binary_sensor.cronologia_remedio_atrasado`: ligado quando alguma dose passou do tempo;
@@ -1125,7 +1130,7 @@ actions:
       message: "Ainda faltam {{ states('sensor.cronologia_rotinas_pendentes') }} rotinas hoje."
 ```
 
-### Marcar de fora do app
+### Marcar de fora do CronologIA
 
 Estes dois eventos do Home Assistant funcionam com os sensores ligados ou não.
 
@@ -1158,7 +1163,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
 
-- **Tudo (ZIP)**: os dados do app (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
+- **Tudo (ZIP)**: os dados do CronologIA (`cronologia.json`), os eventos de cada calendário em .ics (do último ano aos próximos 13 meses) e, para o Excel, `eventos.csv` e `pontos.csv`.
 - **Eventos (CSV)** e **Dados completos (JSON)**.
 - **Agenda (.ics)**: escolha os calendários e o período. Em **Outro**, o **De** e o **Até**, até 2 anos por vez.
 
@@ -1181,26 +1186,26 @@ O ZIP e o JSON levam também os remédios, as rotinas, as contas e as manutenç�
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo app nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
+Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo CronologIA nos últimos 30 dias, na tela, no **Selecionar** ou pelo CorrerIA, com o nome, o que era e o dia. **Trazer de volta** cria de novo no mesmo calendário, com a repetição, a hora, quem faz, os pontos, as observações, os dias que tinham saído, os anexos e o que já estava marcado.
 
 - Uma série volta com o último ano e com o que vem pela frente. O dia que você apagou de uma série volta como um evento só daquele dia.
 - Se o calendário não existe mais, escolha outro.
-- O que foi apagado fora do app (no Google, no próprio Home Assistant) não aparece.
+- O que foi apagado fora do CronologIA (no Google, no próprio Home Assistant) não aparece.
 - A lista não vai no Exportar nem no backup.
 
-**Limpeza do Google** só aparece quando há cópias antigas de rotinas: as que ficaram no Google quando uma rotina **Depois de feita** mudou de dia, e que o app já esconde. **Ver as cópias** mostra o nome e o dia de cada uma, e **Tirar do Google** apaga todas, depois de confirmar. Antes, o app lê o calendário de novo, e só sai o que continua sendo cópia. As rotinas de verdade, as marcações e os pontos ficam. As cópias não vão para os **Apagados**.
+**Limpeza do Google** só aparece quando há cópias antigas de rotinas: as que ficaram no Google quando uma rotina **Depois de feita** mudou de dia, e que o CronologIA já esconde. **Ver as cópias** mostra o nome e o dia de cada uma, e **Tirar do Google** apaga todas, depois de confirmar. Antes, o CronologIA lê o calendário de novo, e só sai o que continua sendo cópia. As rotinas de verdade, as marcações e os pontos ficam. As cópias não vão para os **Apagados**.
 
 ### Importar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/importar-dados.webp" width="260" alt="O cartão Importar"></p>
 
-**Escolher arquivo** traz os dados do app de um `.zip` ou `.json` do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, placar e marcações. Ele cria de novo, nos calendários, os remédios, as rotinas, as contas e as manutenções que faltarem. Um arquivo quebrado ou de outro app é recusado antes de mexer nos dados.
+**Escolher arquivo** traz os dados do CronologIA de um `.zip` ou `.json` do CronologIA: nome e cor das agendas, preferências, pessoas e avisos, placar e marcações. Ele cria de novo, nos calendários, os remédios, as rotinas, as contas e as manutenções que faltarem. Um arquivo quebrado ou de outro módulo é recusado antes de mexer nos dados.
 
 - O que já está no calendário não se repete, e os outros eventos não mudam.
 - O que mudou de dia ou de horário depois do backup fica como está. A tela mostra os dois horários, e o **Adicionar** põe também o do backup.
 - Num calendário do Google, o que mudou de nome há mais de 30 dias pode voltar também com o nome de antes.
 - Se algum não voltar, a tela diz qual e por quê. São até 2.000 de cada vez em cada calendário: fazer de novo traz o resto.
-- Um backup muito antigo pode trazer só os dados do app, sem esses eventos.
+- Um backup muito antigo pode trazer só os dados do CronologIA, sem esses eventos.
 
 **Escolher .ics** traz os eventos de um .ics (um convite, outra agenda). O que já está no calendário vem desmarcado.
 
@@ -1208,23 +1213,23 @@ Em **Mais › Configurações › Dados › Apagados**: o que você apagou pelo 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O CronologIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
-A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o app avisa e não muda nada.
+A cópia de antes guarda também os anexos. Sem espaço no disco para ela, o CronologIA avisa e não muda nada.
 
 ### Se os dados não abrirem
 
-Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
+Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O CronologIA guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o CronologIA começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o CronologIA não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 
-**Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
+**Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O CronologIA tenta guardar de novo sozinho, a cada 30 segundos.
 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
-Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o app guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
+Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Outlook…). O que o CronologIA guarda fica num banco SQLite, o `/data/cronologia.db`, que entra no backup do Home Assistant:
 
 - o nome, a cor e a visibilidade de cada calendário, e as preferências, com as pessoas e pets e quem recebe os avisos de cada um;
 - as marcações de **Tomei, Paguei e Feito** dos últimos 120 dias, os avisos já enviados, quanto resta de cada remédio e de quem é a vez nas rotinas de revezar;
@@ -1232,15 +1237,15 @@ Os eventos ficam nos próprios calendários (no Home Assistant, no Google, no Ou
 
 O histórico das manutenções fica no próprio evento. O modo do calendário (mês, semana…) é de cada aparelho. Os anexos (`/data/anexos` e, os dos Apagados, `/data/apagados`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram no backup.
 
-- **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/cronologia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
+- **A cópia do dia**: uma vez por dia, o CronologIA guarda uma cópia do banco ao lado (`/data/cronologia-copia.db`). Se o banco estragar, o que não abrir volta dela.
+- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no CronologIA.
   - Os calendários e o que foi feito: `v_calendarios`, `v_marcacoes` (Tomei, Paguei e Feito), `v_feitas_em_parte`, `v_revezam`, `v_levadas_ao_resolvia`, `v_apagados`, `v_dias`, `v_dias_das_pessoas` e `v_meses` (o histórico dos Gráficos).
   - O placar: `v_pontos`, `v_extrato` e `v_placares`.
   - A família e a saúde: `v_pessoas`, `v_vacinas`, `v_documentos`, `v_medidas`, `v_remedios_em_casa`, `v_sobre_os_remedios` e `v_malas`.
   - O resto: `v_carros`, `v_carros_km`, `v_contagens`, `v_preparativos`, `v_voos`, `v_uso_ia` e `v_uso_ia_pedidos`.
-  - Os eventos ficam nos calendários: para uma planilha deles, use **Eventos (CSV)**. Na `v_marcacoes`, o nome aparece quando o app o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
-- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
-- **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
+  - Os eventos ficam nos calendários: para uma planilha deles, use **Eventos (CSV)**. Na `v_marcacoes`, o nome aparece quando o CronologIA o guarda junto (o que valeu pontos, o que mudou de dia e o remédio com a conta de quantos restam).
+- **Os arquivos de antes do banco**: em quem já usava o CronologIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o CronologIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o CronologIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Voltar a uma versão do CronologIA sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
 
 ### Começar do zero
@@ -1250,23 +1255,23 @@ O histórico das manutenções fica no próprio evento. O modo do calendário (m
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 - Precisa do Home Assistant no ar.
-- **Saem** o que o app pôs nos calendários ligados aqui (as rotinas, os remédios, as contas e as manutenções, a série toda), as marcações de **Tomei, Paguei e Feito**, o placar (pontos, prêmios, histórico e extrato) e os **Apagados**.
-- **Ficam** os compromissos que você criou fora do app, mesmo nesses calendários, os calendários escondidos e os que não deixam o app apagar, as pessoas, os deméritos e as preferências.
+- **Saem** o que o CronologIA pôs nos calendários ligados aqui (as rotinas, os remédios, as contas e as manutenções, a série toda), as marcações de **Tomei, Paguei e Feito**, o placar (pontos, prêmios, histórico e extrato) e os **Apagados**.
+- **Ficam** os compromissos que você criou fora do CronologIA, mesmo nesses calendários, os calendários escondidos e os que não deixam o CronologIA apagar, as pessoas, os deméritos e as preferências.
 - Restaurar a cópia cria esses eventos de novo; os que já estão lá não se repetem. Se um calendário não deixar apagar algum, a tela diz qual ficou.
 
-## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/quem-abre.webp" width="260" alt="Quem abre este módulo"></p>
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o CronologIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este módulo**, quem administra o Home Assistant escolhe quem abre o CronologIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
-- Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. O CronologIA confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
 - Sem ninguém liberado, o nome CronologIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
-- Os outros apps deixam de mostrar um caminho para o CronologIA a quem não pode abrir.
+- Os outros módulos deixam de mostrar um caminho para o CronologIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
-O que vem de outro app segue a escolha de lá. Quem não abre o GerencIA não vê aqui as contas, os avisos e os cofrinhos dele. Quem não abre o MemorIA não vê a folha do Agora e o **Como se faz**. Quem não abre o OdisseIA não vê o que sai nos próximos dias. A conta que você pôs num calendário, as rotinas e as tarefas das listas continuam para todos.
+O que vem de outro módulo segue a escolha de lá. Quem não abre o GerencIA não vê aqui as contas, os avisos e os cofrinhos dele. Quem não abre o MemorIA não vê a folha do Agora e o **Como se faz**. Quem não abre o OdisseIA não vê o que sai nos próximos dias. A conta que você pôs num calendário, as rotinas e as tarefas das listas continuam para todos.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
@@ -1291,7 +1296,7 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 **Aba nova pela barra lateral**: o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela numa aba nova do navegador, dentro do Home Assistant.
 
-**Menu do lado**: o botão ao lado do nome do app recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
+**Menu do lado**: o botão ao lado do nome do módulo recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
 
 ### No celular
 
@@ -1314,13 +1319,13 @@ As caixas de seleção (como **Calendário padrão** ou os horários) abrem uma 
 
 ### Campo obrigatório
 
-O que não pode ficar vazio tem a borda na cor do app: o nome (de um evento, de um cadastro, de uma tarefa) e o valor de uma conta. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
+O que não pode ficar vazio tem a borda na cor do módulo: o nome (de um evento, de um cadastro, de uma tarefa) e o valor de uma conta. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
 ### Mudanças sem salvar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
 
-Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o CronologIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
@@ -1330,9 +1335,9 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 
 Em **Mais › Configurações › Aparência**:
 
-- **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
-- **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
+- **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os módulos.
+- **Cor do módulo**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os módulos: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o CronologIA aberto, e é a mesma em todos os módulos (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
@@ -1350,9 +1355,9 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O CronologIA fica em `/correria/cronologia`.
 
-- No computador, a lista de apps fica no pé da barra lateral.
-- No celular, toque no nome do app, no alto da tela.
-- A lista mostra só os apps que a pessoa pode abrir.
+- No computador, a lista de módulos fica no pé da barra lateral.
+- No celular, toque no nome do módulo, no alto da tela.
+- A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
 
 O passo a passo do site está no manual do CorrerIA.
@@ -1363,15 +1368,15 @@ O passo a passo do site está no manual do CorrerIA.
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 
-- quem faz o app: **CorrerIA Code**;
+- quem faz o CronologIA: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
-- os outros apps da família, cada um com uma linha e o link para o GitHub;
+- os outros módulos, cada um com uma linha e o link para o GitHub;
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
-O Home Assistant só deixa o CronologIA abrir as pastas dele (`/data`, `share/cronologia` e `media/cronologia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.
+O Home Assistant só deixa o CronologIA abrir as pastas dele (`/data`, `share/cronologia` e `media/cronologia`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do CronologIA.
 
 O CronologIA só faz isto no Home Assistant:
 

@@ -13,7 +13,7 @@ Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home
 
 Num item sem foto, **Buscar na internet** procura o produto no site do fabricante e em lojas e mostra as fotos. A escolhida entra como **foto ilustrativa**, com o site de onde veio. Para o seguro, uma foto sua continua valendo mais.
 
-A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O app baixa fotos apenas de endereços públicos e guarda só a que você escolher. A busca na web da IA pode ter custo à parte.
+A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A busca na web da IA pode ter custo à parte.
 
 ### Parecer da IA
 
@@ -38,7 +38,7 @@ Na ficha de um eletrônico, **Buscar novidades** traz as 3 mais recentes dos úl
 Em **Mais › Configurações › Opções › Novidades**:
 
 - **Usar novidades** liga e desliga tudo. Numa instalação nova, começam desligadas.
-- **Conferir sozinho**: no **Horário** escolhido (10:00 de início) e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365. Quando dá erro, como a cota da IA esgotada, o app tenta de novo em 6 horas.
+- **Conferir sozinho**: no **Horário** escolhido (10:00 de início) e **A cada** 7, 15 ou 30 dias, ou **Outro**, de 1 a 365. Quando dá erro, como a cota da IA esgotada, o InventarIA tenta de novo em 6 horas.
 - **Avisar no celular**: um aviso quando essa conferência acha algo novo, para quem está em **Quem recebe**. **Testar no meu celular** manda um na hora. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**; um antigo ou um relógio também contam, até você tirar de lá.
 
 ### Apps do celular
@@ -47,7 +47,7 @@ Em **Mais › Configurações › Opções › Novidades**:
 
 Ligue em **Mais › Configurações › Opções › Novidades** (desligado de início): as Novidades acompanham também os apps que vocês usam no Android.
 
-1. No app Home Assistant de cada celular, abra **Configurações > Aplicativo complementar > Gerenciar sensores** e ligue **Último app usado**. Sem o Home Assistant, use o aplicativo CorrerIA: **A sua conta › Este celular › Escolher o que os apps usam**, e ligue **Aplicativos usados**.
+1. No app Home Assistant de cada celular, abra **Configurações > Aplicativo complementar > Gerenciar sensores** e ligue **Último app usado**. Sem o Home Assistant, use o aplicativo CorrerIA: **A sua conta › Este celular › Escolher o que os módulos usam**, e ligue **Aplicativos usados**.
 2. Abra um app no celular por alguns minutos: ele aparece em **Apps detectados (n)**. Na primeira vez, vêm os dos últimos 10 dias.
 3. A chave de cada app diz se ele entra na pesquisa. A sua escolha vale sobre a da IA. Os desligados ficam em **Inativos (n)**.
 
@@ -68,9 +68,9 @@ Ligue **Usar os apps do computador** no mesmo lugar (desligado de início). **No
 
 Num item da casa ou bem com **Marca e modelo** no Editar, **Manual e recall** procura o manual oficial e os recalls no Brasil (a Senacon, os Procons, o fabricante), com as fontes. **Guardar o link do manual** grava o link na ficha, só com esse toque. Trocar a marca ou o modelo tira o link.
 
-Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações › Manual e recall**. Quem busca é o CorrerIA: precisa do **Usar com o CorrerIA** aqui e, lá, de uma chave com **Dividir com os outros apps**. Vale a IA de **Para pesquisar na internet**, se ela for uma do CorrerIA; senão, o Gemini de lá.
+Ligue **Usar a busca com fonte** em **Mais › Configurações › Integrações › Manual e recall**. Quem busca é o CorrerIA: precisa do **Usar com o CorrerIA** aqui e, lá, de uma chave com **Dividir com os outros módulos**. Vale a IA de **Para pesquisar na internet**, se ela for uma do CorrerIA; senão, o Gemini de lá.
 
-- **O que sai do app**: só a marca, o modelo e a categoria. Nunca o nome do item, a observação, o número de série, o IMEI, o cômodo, o valor, as fotos ou quem cadastrou.
+- **O que sai do InventarIA**: só a marca, o modelo e a categoria. Nunca o nome do item, a observação, o número de série, o IMEI, o cômodo, o valor, as fotos ou quem cadastrou.
 - A resposta de cada marca e modelo vale 30 dias. **Buscar de novo** pergunta outra vez.
 - Nas abas **Recalls** e **Manuais**, os que têm vêm primeiro. A mesma busca acha os dois, então o **Apagar** de um item vale para os dois.
 - **Conferir recalls sozinho** (desligado de início): o **Horário**, o **A cada** (7, 15, 30 dias ou **Outro**, de 1 a 365) e os **Itens por mês** (5, 10, 20, 50 ou **Outro**, até 100). Com o **Avisar no celular**, um recall novo chega a quem está em **Quem recebe**, uma vez só.
@@ -84,7 +84,7 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 - **Procurar**: a IA pesquisa pela marca e pelo modelo e mostra cada peça com o código, de quanto em quanto tempo se troca e a página de onde saiu. Compare o código com o da peça velha e toque em **Guardar**. Precisa do **Manual e recall** ligado. A resposta vale 30 dias.
 - **Nova peça**: escreva à mão o que é, o código e **Trocar a cada**. O lápis corrige ou apaga. Corrigir o código tira a página de origem.
 - **O carrinho** põe a peça na lista de compras do EconomIA, com o código no nome. O mesmo botão tira.
-- A busca do app acha o item pelo nome ou pelo código da peça. Um item que vira consumível perde as peças.
+- A busca do InventarIA acha o item pelo nome ou pelo código da peça. Um item que vira consumível perde as peças.
 
 ### Google Cloud Vision e SerpApi
 
@@ -95,4 +95,4 @@ Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integ
 - **Google Cloud Vision** (1.000 fotos por mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item.
 - **SerpApi** (250 buscas por mês, 50 por hora): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
 
-**Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o app olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.
+**Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o InventarIA olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.

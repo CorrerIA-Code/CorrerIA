@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="o_que_usam">O que os apps usam</string>
+    <string name="o_que_usam">O que os módulos usam</string>
     <string name="trocar_endereco">Trocar o endereço</string>
 </resources>

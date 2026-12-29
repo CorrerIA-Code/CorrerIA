@@ -351,7 +351,7 @@ async def main():
         check([x["title"] for x in acts] == ["Tomei", "Adiar 15 min"] and acts[0]["action"] == "CRONOLOGIA_TESTE_TOMEI_mobile_app_celular_do_davi", f"test alert has the Tomei and Adiar buttons ({acts})")
         fire("mobile_app_notification_action", {"action": "CRONOLOGIA_TESTE_TOMEI_mobile_app_celular_do_davi"})
         await wait_for(lambda: any(x["service"] == "mobile_app_celular_do_davi" and "Tomei chegou" in x.get("message", "") for x in get("http://127.0.0.1:8123/dev/notifications")), "tapping Tomei on the test confirms on the phone")
-        async def tested(): return "o botão Tomei chegou ao app" in await a.locator(".toast").inner_text()
+        async def tested(): return "o botão Tomei chegou ao CronologIA" in await a.locator(".toast").inner_text()
         await wait_for(tested, "and on the app screen")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(400)
         await open_more(a, "Integrações"); await A.wait_for_timeout(400)

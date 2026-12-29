@@ -18,7 +18,7 @@ export const MENU = [
   ["graficos", "/graficos", "Gráficos", "chart-column", "Agenda, dias da semana, remédios, rotinas e pontos."],
   ["relatorio", "/relatorio", "Relatório", "clipboard-list", "Resumo do período com opção de baixar em PDF."],
   ["config", "/config", "Configurações", "settings-2", "Integrações, dados e backup, aparência e opções."],
-  ["sobre", "/mais/sobre", "Sobre", "info", "CorrerIA Code, os apps e o GitHub."],
+  ["sobre", "/mais/sobre", "Sobre", "info", "CorrerIA Code, os módulos e o GitHub."],
 ];
 
 /** The tabs of Mais › Configurações: [key, label, icon]. The first one is /config. */

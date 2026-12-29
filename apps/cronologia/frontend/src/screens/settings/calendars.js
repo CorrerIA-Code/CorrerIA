@@ -112,7 +112,7 @@ export const CalendarsScreen = (Base) => class extends Base {
         <span class="lc-main"><span class="lc-title">${(f.name || "").trim() || c.origName}</span><span class="lc-meta">${c.group}${c.device ? ` · ${c.device}` : ""}</span></span>
       </div>
       <label class="field" data-sem-dobrar>
-        <span class="flabel">Nome no app</span>
+        <span class="flabel">Nome no CronologIA</span>
         <input type="text" maxlength="60" .value=${f.name} placeholder=${c.origName} @input=${(e) => this._setForm({ name: e.target.value })} />
       </label>
       ${this._renderCalDono(c)}

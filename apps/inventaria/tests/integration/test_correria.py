@@ -119,7 +119,7 @@ class Correria(ServerCase):
         self.assertIn("\nTelas: Mais › Configurações › Opções › Zonas", txt)
         self.assertIn("\nO que está ligado agora: {", txt)
         for a in ({}, {"pergunta": " "}):
-            self.assertEqual(self.usar("como_usar", a, expect=400)["erro"], "pergunta: o que a pessoa quer saber fazer no app.")
+            self.assertEqual(self.usar("como_usar", a, expect=400)["erro"], "pergunta: o que a pessoa quer saber fazer no InventarIA.")
 
     def test_leituras_nao_mudam_a_rev(self):
         rev = self.app.ok("GET", "api/rev")["rev"]

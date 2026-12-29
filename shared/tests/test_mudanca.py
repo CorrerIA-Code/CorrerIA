@@ -179,7 +179,7 @@ class TestMudanca(unittest.TestCase):
         with self.assertRaisesRegex(M.ErroMudanca, "ainda não tem dados"):
             M.preparar(self.novo, self.share, "casa", "1")
         M.preparar(self.antigo, self.share, "casa", "1")
-        with mock.patch.object(M, "_copiar", side_effect=OSError("cheio")), self.assertRaisesRegex(M.ErroMudanca, "Nada mudou neste app"):
+        with mock.patch.object(M, "_copiar", side_effect=OSError("cheio")), self.assertRaisesRegex(M.ErroMudanca, "Nada mudou neste módulo"):
             M.preparar(self.antigo, self.share, "casa", "2")
         self.assertEqual((os.listdir(self.share), M.guardada(self.share)["versao"]), (["mudanca"], "1"), "a de antes continua inteira")
         M.desistir(self.share)

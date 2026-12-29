@@ -107,7 +107,7 @@ function escolhaQuadro(qd, livres) {
     const ms = livres.filter(m => (GRUPO_DO_APP[m.app] || 'Casa') === g), k = 'qd:' + g, fechado = F.has(k);
     return !ms.length ? '' : html`<div class="rd-app${fechado ? ' fechado' : ''}" data-bq-grupo="modelos">
           <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${k}" aria-expanded="${!fechado}"><span class="rd-app-ic">${ic(icone, 'ic-s')}</span><b>${g}</b><small>${ms.length}</small><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
-          <div class="rd-app-lista qd-prontos">${[...ms.filter(pode), ...ms.filter(m => !pode(m))].map(m => op(m.tipo, IC_MODELO[m.tipo] || 'gauge', m.nome, pode(m) ? m.sub : m.porque || 'Ligue a opção CorrerIA no app.', pode(m), bqAttr('modelos', g, m.nome, m.sub)))}</div></div>`;
+          <div class="rd-app-lista qd-prontos">${[...ms.filter(pode), ...ms.filter(m => !pode(m))].map(m => op(m.tipo, IC_MODELO[m.tipo] || 'gauge', m.nome, pode(m) ? m.sub : m.porque || 'Ligue a opção CorrerIA no módulo.', pode(m), bqAttr('modelos', g, m.nome, m.sub)))}</div></div>`;
   };
   return html`<div class="campo" id="qd-pronto">${tituloLinha('sparkles', 'O que mostrar')}
         ${campoBusca('modelos', 'Procurar quadro pronto', dobrarTudoB('.rd-app-h', '#qd-pronto'))}

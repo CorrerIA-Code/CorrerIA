@@ -538,7 +538,7 @@ export const ChartsMixin = (Base) =>
         "Idade dos itens pendentes",
         html`${d.frase ? this._gSinal(d.sinal, d.frase) : nothing}
           ${parts.map((f, i) => this._gRow({ name: f.nome, n: f.n, max, pct: pct[i], cls: `k-${f.key}` }))}
-          ${d.desde ? html`<p class="g-foot">Desde ${curto(d.desde.dia)}: <b>${d.desde.n}</b> já estavam nas listas quando o app começou a contar.</p>` : nothing}`,
+          ${d.desde ? html`<p class="g-foot">Desde ${curto(d.desde.dia)}: <b>${d.desde.n}</b> já estavam nas listas quando o ResolvIA começou a contar.</p>` : nothing}`,
       );
     }
 
@@ -546,7 +546,7 @@ export const ChartsMixin = (Base) =>
     _gPessoas(h) {
       const p = h.pessoas;
       const rows = p.linhas.map((x) => ({ name: x.nome, n: x.n, style: x.cor ? colorVars(colorById(x.cor), this._dark) : "" })); // Cada pessoa na cor dela
-      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gAinda("O gráfico aparece quando o app souber quem concluiu um item."));
+      if (!rows.length) return this._gPanel("pessoas", "users", "Concluídos por pessoa", this._gAinda("O gráfico aparece quando o ResolvIA souber quem concluiu um item."));
       const f = foldTop(rows);
       return this._gPanel(
         "pessoas",

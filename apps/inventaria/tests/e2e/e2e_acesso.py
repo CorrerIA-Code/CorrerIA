@@ -36,7 +36,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel390", "dark", user_id="u-beto")
     await pg.goto(r.base)
     r.eq((await pg.inner_text("main")).split("\n")[0], "InventarIA", "quem não pode: só o nome do app e o aviso")
-    r.check("Este app não está liberado para você." in await pg.inner_text("main"), "a frase")
+    r.check("Este módulo não está liberado para você." in await pg.inner_text("main"), "a frase")
     await r.shot(pg, "nao-pode")
     await ctx.close()
 

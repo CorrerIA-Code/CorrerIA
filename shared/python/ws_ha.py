@@ -48,7 +48,7 @@ class ConexaoWS:
                 self.enviar({"type": "auth", "access_token": token})
                 m = self.ler()
             if m.get("type") != "auth_ok":
-                raise ErroWS("O Home Assistant recusou o acesso do app.")
+                raise ErroWS("O Home Assistant recusou o acesso do módulo.")
         except BaseException:
             self.fechar()
             raise

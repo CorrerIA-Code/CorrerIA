@@ -105,7 +105,7 @@ describe("Trazer eventos", () => {
     area(async () => "Dentista sexta 15h");
     await app._pasteClipboard();
     assert.equal(app._form.text, "Dentista sexta 15h");
-    assert.match(avisos[0], /não deixa o app ler o que foi copiado/);
+    assert.match(avisos[0], /não deixa o CronologIA ler o que foi copiado/);
     assert.equal(avisos[1], "Não há nada copiado.");
   });
 });

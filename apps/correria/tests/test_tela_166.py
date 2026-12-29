@@ -58,7 +58,7 @@ class Tela166(Base):
             self.assertEqual([t.strip() for t in self.pg.locator(grupo + " [role=radio]").all_inner_texts()], ["Ver e mudar", "Só ver"])
             self.assertEqual(self.marcada(".pedido"), "Ver e mudar", "como sempre foi, para quem já usa")
             diz = self.pg.evaluate("g => [...document.querySelectorAll(g + ' [role=radio]')].map(b => document.getElementById(b.getAttribute('aria-describedby')).textContent)", grupo)
-            self.assertEqual(diz, ["Lê os apps e faz o que você pedir.", "Só lê os apps. Não muda nada."])
+            self.assertEqual(diz, ["Lê os módulos e faz o que você pedir.", "Só lê os módulos. Não muda nada."])
             # os dois botões de escolha na mesma linha e do mesmo tamanho, alinhados com o Recusar e o Aprovar; cada frase embaixo do dela
             cx = self.pg.evaluate("""() => { const c = s => [...document.querySelectorAll('.pedido ' + s)].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); });
                 return { chips: c('[role=radio]'), diz: c('.mcp-pode .dica'), fim: c('.btns .btn') }; }""")
@@ -103,11 +103,11 @@ class Tela166(Base):
         self.assertEqual((self.marcada(da("Claude")), self.marcada(da("ChatGPT"))), ("Ver e mudar", "Só ver"))
         self.assertEqual(self.pg.locator(".conexao .mcp-pode .dica").count(), 0, "a explicação fica só no pedido")
         self.pg.click(da("Claude") + ' [data-pode="ver"]')
-        self.aviso("Claude agora só vê os apps")
+        self.aviso("Claude agora só vê os módulos")
         self.assertEqual(self.marcada(da("Claude")), "Só ver")
         self.assertEqual({c["nome"]: c.get("so_ver", False) for c in S.AUT.conexoes()}, {"Claude": True, "ChatGPT": True})
         self.pg.click(da("ChatGPT") + ' [data-pode=""]')
-        self.aviso("ChatGPT agora vê e muda os apps")
+        self.aviso("ChatGPT agora vê e muda os módulos")
         self.assertEqual({c["nome"]: c.get("so_ver", False) for c in S.AUT.conexoes()}, {"Claude": True, "ChatGPT": False})
         # a mesma escolha de novo não pede nada ao servidor
         pedidos = []

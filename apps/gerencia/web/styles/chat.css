@@ -34,7 +34,7 @@
 .folha-pe .ch-pe { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ch-pe .msg-erro { margin: 0; }
 .ch-campo { display: flex; align-items: flex-end; gap: 6px; }
-.ch-campo textarea { flex: 1; min-width: 0; resize: none; max-height: 132px; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--line-2);
+.ch-campo textarea { flex: 1; min-width: 0; resize: none; max-height: 132px; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--field-line);
   background: var(--card-2); color: var(--text); font: 16px/1.35 var(--font); }
 .ch-campo textarea:focus { outline: none; border-color: var(--accent); }
 .ch-campo textarea:disabled { opacity: .7; }

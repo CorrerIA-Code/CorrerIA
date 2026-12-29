@@ -106,7 +106,7 @@ class NoApp(unittest.TestCase):
         S.BANCO.esquecer()  # o app reiniciou
         S.abrir_banco()
         self.assertEqual(len(S.ler()["titulos"]), 2)
-        self.assertEqual([v["motivo"] for v in S.versoes()], ["de quando o app estava numa versão antiga"])
+        self.assertEqual([v["motivo"] for v in S.versoes()], ["de quando o OdisseIA estava numa versão antiga"])
 
     def test_baixar_o_banco(self):
         self.casa_antiga()

@@ -14,5 +14,5 @@ O que mais saber:
 - Os anexos acompanham a tarefa ao renomear ou mover. Vão no .zip do Exportar e do backup e voltam no Importar e no Restaurar.
 - Os de um item apagado, e o que sobrou de uma janela fechada sem salvar, saem depois de 30 dias. Assim, o **Desfazer** devolve o item com os anexos.
 - Só as tarefas têm anexos: as listas e o histórico, não.
-- O app confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
+- O ResolvIA confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
 - Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.

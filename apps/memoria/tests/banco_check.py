@@ -31,7 +31,7 @@ BOTOES = """(el) => { const u = el.renderRoot.querySelector('#dados .opts'), p =
 # o cartão do aviso: o primeiro da aba, com a largura toda, e dentro da tela
 AVISO = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.dados-aviso'), r = c.getBoundingClientRect(), t = d.closest('.cfg-pares') || d, q = t.getBoundingClientRect();
   return d.firstElementChild === c && Math.abs(r.left - q.left) <= 1 && Math.abs(r.right - q.right) <= 1 && c.scrollWidth <= c.clientWidth + 1; }"""
-FRASE = "Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o MemorIA."
+FRASE = "Não consegui passar os dados para o banco. Nada se perdeu: o MemorIA continua com os arquivos de antes. Confira o espaço livre e reinicie o MemorIA."
 
 with sync_playwright() as p:
     b = p.chromium.launch()

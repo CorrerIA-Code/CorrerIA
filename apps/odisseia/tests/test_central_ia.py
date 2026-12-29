@@ -23,7 +23,7 @@ from shared import central_ia as C  # noqa: E402  (o apoio põe app no caminho)
 IA = S.IA
 JPG = apoio.CAPAS["/viagem.jpg"]
 USO = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
-SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 
 
 class CorreriaFalso:

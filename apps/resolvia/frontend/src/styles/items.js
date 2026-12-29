@@ -303,7 +303,7 @@ export const itemsStyles = css`
     margin: 0 4px 8px;
     padding: 0 10px;
     min-height: 40px;
-    border: 1px solid var(--rv-line-strong);
+    border: 1px solid var(--rv-field-line);
     border-radius: 12px;
     background: var(--rv-surface-2);
     color: var(--rv-muted);

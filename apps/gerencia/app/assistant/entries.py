@@ -479,7 +479,7 @@ def texto_dicas(valem, assinaturas, desligadas=False):
         L.append("Nenhuma dica de economia agora.")
     resto = [a for a in assinaturas if not any(v.get("chave") == a.get("chave") for v in valem)]
     if resto:
-        L.append("As outras assinaturas que o app acompanha: " + "; ".join(f"{a['nome']} ({values._brl(a['valor'])})" for a in resto[:12]) + ".")
+        L.append("As outras assinaturas que o GerencIA acompanha: " + "; ".join(f"{a['nome']} ({values._brl(a['valor'])})" for a in resto[:12]) + ".")
     return "\n".join(L)
 
 

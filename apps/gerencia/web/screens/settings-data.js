@@ -35,7 +35,7 @@ export function maisDados() {
   return html`${ruim ? html`<section class="card" id="nao-abriu">${maisCab('alert', 'Os dados não abriram')}
       ${maisLead(naoAbriu())}${maisLead('Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.')}</section>
     ` : ''}${S.d.dados.sem_banco && !ruim ? html`<section class="card" id="sem-banco">${maisCab('alert', 'Os dados não mudaram de lugar')}
-      ${maisLead('Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o GerencIA.')}</section>
+      ${maisLead('Não consegui passar os dados para o banco. Nada se perdeu: o GerencIA continua com os arquivos de antes. Confira o espaço livre e reinicie o GerencIA.')}</section>
     ` : ''}<section class="card" id="exportar">${maisCab('download', 'Exportar')}
             <ul class="opts">
         ${exp('lancamentos', 'receipt', 'Lançamentos (CSV)', 'Um lançamento por linha, para Excel ou Google Planilhas.', 'Baixar CSV')}
@@ -49,15 +49,15 @@ export function maisDados() {
       ${dono ? html`<div class="btns-2 bk-acoes">${criar}<button class="btn" data-a="ver-backups">${ic('archive-restore')}Ver backups</button></div>` : criar}
       ${notaBackup()}${linhaChave('backup_auto', S.d.ajustes.backup_auto !== false, 'Criar backup sozinho', 'Um por semana. Ficam os 10 últimos.', undefined, naoFaz)}</section>
     ${dono ? html`<section class="card" id="importar">${maisCab('upload', 'Importar')}
-      ${maisLead('Um .zip ou .json exportado pelo GerencIA. Antes, o app guarda uma cópia do que existe hoje.')}
+      ${maisLead('Um .zip ou .json exportado pelo GerencIA. Antes, o GerencIA guarda uma cópia do que existe hoje.')}
       <button class="btn" data-a="importar">${ic('upload')}Escolher arquivo</button></section>
     <section class="card" id="versoes">${maisCab('archive-restore', 'Versões anteriores')}
-      ${maisLead('O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.')}
+      ${maisLead('O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.')}
       <button class="btn" data-a="versoes">${ic('archive-restore')}Ver versões</button></section>` : ''}
     <section class="card" id="onde">${maisCab('database', 'Onde ficam os dados')}
-      ${maisLead(html`${daCasa().dados('gerencia', html`Na pasta <code>/data</code> do app, que entra no backup do Home Assistant.`)} Sem internet, só os índices, a IA e as dicas param.`)}</section>
+      ${maisLead(html`${daCasa().dados('gerencia', html`Na pasta <code>/data</code> do GerencIA, que entra no backup do Home Assistant.`)} Sem internet, só os índices, a IA e as dicas param.`)}</section>
     ${dono ? html`<section class="card" id="zerar">${maisCab('trash', 'Começar do zero')}
-      ${maisLead('Apaga os lançamentos, os fixos, os investimentos, os bancos, os benefícios, a conversa com a IA e as faturas do e-mail para conferir. As configurações ficam. Antes, o app guarda uma cópia em Versões anteriores.')}
+      ${maisLead('Apaga os lançamentos, os fixos, os investimentos, os bancos, os benefícios, a conversa com a IA e as faturas do e-mail para conferir. As configurações ficam. Antes, o GerencIA guarda uma cópia em Versões anteriores.')}
       <button class="btn perigo" data-a="apagar-tudo">${ic('trash')}Apagar tudo</button></section>` : ''}`;
 }
 const tamanhoTxt = n => n >= 1048576 ? `${(n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
@@ -107,7 +107,7 @@ export function abrirVersoes() {
       : !lista.length ? html`<p style="color:var(--muted)">Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.</p>`
         : pedacos(lista.map(v => {
           const q = v.quando ? new Date(v.quando) : null;
-          const motivo = { 'antes-de-importar': 'antes de importar', 'antes-de-restaurar': 'antes de restaurar', 'antes-de-apagar': 'antes de começar do zero', 'ficou-de-fora': 'de quando o app estava numa versão antiga' }[v.motivo] || 'automática';
+          const motivo = { 'antes-de-importar': 'antes de importar', 'antes-de-restaurar': 'antes de restaurar', 'antes-de-apagar': 'antes de começar do zero', 'ficou-de-fora': 'de quando o GerencIA estava numa versão antiga' }[v.motivo] || 'automática';
           return html`<div class="versao-row"><div><b>${q ? fData(q) + ' às ' + q.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : v.nome}</b>
             <span>${junta([...(oQueTem(v).length ? oQueTem(v) : ['vazia']), motivo])}</span></div>
             <button class="btn peq" data-a="restaurar" data-v="${v.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;

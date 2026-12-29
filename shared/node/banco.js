@@ -182,7 +182,7 @@ export class Banco {
   /** O que o banco diz dele mesmo. Um formato que este app não conhece (o de uma versão mais nova) não se lê nem se muda. */
   _dele(c) {
     const m = Object.fromEntries(c.prepare("SELECT chave, valor FROM meta").all().map((r) => [r.chave, r.valor]));
-    if (m.formato !== FORMATO) throw new Estragou(`o banco é do formato ${m.formato}, e este app lê o ${FORMATO}`);
+    if (m.formato !== FORMATO) throw new Estragou(`o banco é do formato ${m.formato}, e este módulo lê o ${FORMATO}`);
     return m;
   }
 
@@ -238,7 +238,7 @@ export class Banco {
   _abrirAntigo(doc) {
     const bytes = fs.readFileSync(this._antigo(doc));
     const d = JSON.parse(bytes.toString("utf8"));
-    if (!objeto(d)) throw new SyntaxError(`o ${this.docs[doc].arquivo} não tem os dados do app`);
+    if (!objeto(d)) throw new SyntaxError(`o ${this.docs[doc].arquivo} não tem os dados do módulo`);
     return { d, sha: crypto.createHash("sha256").update(bytes).digest("hex") };
   }
 
@@ -364,7 +364,7 @@ export class Banco {
       });
     } catch (err) {
       this.falhou = CHEIO.has(err.code) ? "cheio" : "erro";
-      this.log.error(`Banco: os dados não passaram, e o app segue nos arquivos de antes (${err.message}).`);
+      this.log.error(`Banco: os dados não passaram, e o módulo segue nos arquivos de antes (${err.message}).`);
       return false;
     }
     this.olhou = true;
@@ -471,7 +471,7 @@ export class Banco {
       if (chave[0] !== "@") return `${JSON.stringify(chave)}:${dados}`;
       const nome = chave.slice(1);
       if (nome[0] === "@" || nome[0] === '"') return `${nome[0] === "@" ? JSON.stringify(nome) : nome}:${dados}`;
-      if (!Object.hasOwn(tabelas, nome)) throw new Estragou(`o banco guarda «${nome}» de um jeito que este app não conhece`);
+      if (!Object.hasOwn(tabelas, nome)) throw new Estragou(`o banco guarda «${nome}» de um jeito que este módulo não conhece`);
       const linhas = c.prepare(`SELECT id, dados FROM ${tabelas[nome]} ORDER BY ordem`).all();
       return `${JSON.stringify(nome)}:${this._eLista(doc, nome) ? `[${linhas.map((l) => l.dados).join(",")}]` : `{${linhas.map((l) => `${JSON.stringify(l.id)}:${l.dados}`).join(",")}}`}`;
     });

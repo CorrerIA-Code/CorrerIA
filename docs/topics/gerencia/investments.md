@@ -29,7 +29,7 @@ Num investimento aberto:
 | Estimado | 10% a.a. | sua estimativa (ações, FIIs, ouro); não corrige o valor sozinho |
 | Sem rendimento | — | o valor fica parado |
 
-- O valor de hoje parte do último que você informou, em dias úteis (base 252). Atualize com o saldo do banco de vez em quando: o app avisa quando passa de 2 meses.
+- O valor de hoje parte do último que você informou, em dias úteis (base 252). Atualize com o saldo do banco de vez em quando: o GerencIA avisa quando passa de 2 meses.
 - **Dinheiro em espécie** só pede nome e valor. O **Ouro** vem com 10% ao ano, para você trocar; com Descontar IR, 15% sobre o ganho.
 - Os índices vêm do Banco Central a cada 12 horas e ficam em **Mais › Índices e oportunidades › Índices de mercado**, onde também dá para digitar.
 - As projeções usam os índices de hoje, e a previsão do caixa, os fixos, as parcelas e as médias. São estimativas, não promessas.
@@ -40,7 +40,7 @@ Num investimento aberto:
 
 Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Aporte**, diga o valor, o dia, de onde sai e se é **Todo mês**.
 
-- No **Apliquei**, diga **em qual investimento** foi: o valor soma nele, e o app lembra. Passou do dia sem aplicar, ele aparece como atrasado. Voltar para **A aplicar** tira o que somou.
+- No **Apliquei**, diga **em qual investimento** foi: o valor soma nele, e o GerencIA lembra. Passou do dia sem aplicar, ele aparece como atrasado. Voltar para **A aplicar** tira o que somou.
 - O **aporte por mês** da projeção é a soma dos fixos (os de todo ano contam divididos por 12). O gráfico mostra o de cada mês. Um aporte de uma vez só não entra. Para mudar, **Mudar o aporte** ou **Outro aporte**, em **Invest › Aporte por mês**.
 - Vale só para o seu dinheiro: com o filtro De terceiros, não entra na projeção.
 - Pago no CronologIA ou pelo CorrerIA, também soma no investimento.
@@ -72,7 +72,7 @@ Ligue em **Mais › Configurações › Opções › Investimentos › Financiam
 
 Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações/FII**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
 
-Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O app busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
+Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O GerencIA busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 
 ### Bens no InventarIA
 

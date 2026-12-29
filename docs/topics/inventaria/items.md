@@ -9,7 +9,7 @@
 O **Nome** vem primeiro. Os outros campos fecham num toque no título e mostram ao lado o que está escrito. O valor é o que você quiser registrar, somando todas as unidades.
 
 - **Fotos**: **Tirar foto**, **Escolher fotos**, uma das **Fotos do cômodo**, arrastar ou colar com Ctrl+V. A primeira é a capa.
-- **Digitalizar com IA** (num item novo, com uma foto): lê a primeira e preenche o nome, os detalhes, a categoria e o valor, com **Desfazer**. O que você já escreveu nos detalhes, na quantidade e no valor fica. Dá para dar uma dica à IA («é uma cafeteira Oster»).
+- **Colar mensagem** e **Digitalizar com IA** (num item novo): veja **Trazer de mensagem ou foto**.
 - **Garantia até** e **Comprei pela internet** (com **Controlar garantia** ligado): veja **Garantia**.
 - **Emprestado para** e **O que ele usa**: ao editar um item que já existe.
 - **Adicionar e abrir outro** deixa a janela aberta, limpa, no mesmo cômodo, zona e categoria. Vale também no Novo cômodo, na Nova categoria, no Catalogar e na janela que o CorrerIA abre.
@@ -32,7 +32,7 @@ Tocar num item mostra as fotos, o valor (e o de cada unidade), os detalhes, a or
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/comodos.webp" width="260" alt="Os cômodos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/comodo.png" width="260" alt="Um cômodo"></p>
 
-Em **Mais › Cômodos**, todos com foto, número de itens e valor. Segure a alça e arraste para mudar a ordem, que vale para o app todo. O lápis edita o nome, o código, a **Cor** e as fotos. A cor aparece ao lado do nome do cômodo, também nos outros apps. Se o cômodo mudou em outro aparelho, o app avisa ao salvar: **Carregar a versão atual** ou **Salvar a minha mesmo assim**.
+Em **Mais › Cômodos**, todos com foto, número de itens e valor. Segure a alça e arraste para mudar a ordem, que vale para o InventarIA todo. O lápis edita o nome, o código, a **Cor** e as fotos. A cor aparece ao lado do nome do cômodo, também nos outros módulos. Se o cômodo mudou em outro aparelho, o InventarIA avisa ao salvar: **Carregar a versão atual** ou **Salvar a minha mesmo assim**.
 
 Dentro de um cômodo:
 
@@ -55,7 +55,7 @@ Se sobrar item sem marca, o **Terminar** pergunta o que vale para eles. No fim, 
 Embaixo do nome do cômodo: um PDF com etiquetas para a porta, a estante ou a caixa do depósito, com o nome, o código e um QR Code. A câmera do celular abre o InventarIA com a lista do que há ali.
 
 - Com as zonas ligadas, escolha **O cômodo todo**, uma zona ou várias. O **Tamanho** é **Pequena** (6 × 4 cm, 21 por folha), **Média** (10 × 7 cm, 8 por folha) ou **Grande** (20 × 14 cm, 2 por folha). **Quantas** vai até 200 por vez. Ao imprimir, escolha o tamanho real (100%).
-- **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o app. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
+- **O endereço no QR Code** é o do Home Assistant (**Configurações > Sistema > Rede**) ou o de por onde você abriu o InventarIA. A janela diz se ele abre em casa e fora ou só no Wi-Fi de casa. O QR Code não abre nada para quem é de fora: a pessoa precisa entrar no seu Home Assistant.
 - Mudou o nome da zona, imprima de novo: a etiqueta antiga passa a abrir o cômodo todo.
 
 ### Etiqueta de encostar
@@ -69,7 +69,7 @@ Uma etiqueta NFC na porta, na estante ou na caixa abre a lista do que há ali: b
 3. Toque em **Ler agora**, encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada.
 4. Daí em diante, encoste o celular desbloqueado na etiqueta. O aplicativo pode estar fechado: ele abre na lista daquele lugar.
 
-- **Etiqueta com outra coisa gravada**: o app pergunta antes. O **Gravar por cima** apaga o que está nela.
+- **Etiqueta com outra coisa gravada**: o InventarIA pergunta antes. O **Gravar por cima** apaga o que está nela.
 - **NFC desligado no celular**: o **Ligar o NFC** leva ao ajuste do Android. Na volta, é só encostar.
 - Cada etiqueta é de um lugar: lida em outro, ela passa para ele. O **Tirar** desliga.
 - A etiqueta que marcava uma rotina ou um remédio no CronologIA, lida aqui, passa a ser só do lugar.
@@ -82,7 +82,7 @@ Uma etiqueta NFC na porta, na estante ou na caixa abre a lista do que há ali: b
 
 Por nome, marca, detalhe, código ou por quem está com o item, sem se preocupar com acentos. O aparelho lembra as escolhas.
 
-- **Filtros**: o **Tipo**, o cômodo e a categoria. Na tela **Itens**, o **Falta** acha os **Sem foto**, **Sem valor** e **Sem nota**. O Sem nota mostra os que não vieram de uma nota lida pelo app nem têm a nota nos anexos.
+- **Filtros**: o **Tipo**, o cômodo e a categoria. Na tela **Itens**, o **Falta** acha os **Sem foto**, **Sem valor** e **Sem nota**. O Sem nota mostra os que não vieram de uma nota lida pelo InventarIA nem têm a nota nos anexos.
 - **Agrupar por**: **Cômodo**, **Categoria**, **Tipo** ou **Nenhum**. **Ordenar por**: **Mais relevantes**, **Maior valor**, **Menor valor**, **Nome, de A a Z**, **Mais recentes** ou **Código**.
 - Com um cômodo ou uma categoria escolhidos, o **+** já abre o item novo com eles.
 - **Selecionar › Alterar** muda o **Cômodo**, a **Categoria** e a **Zona** de vários de uma vez, cada um começando em **Manter**. Em outro cômodo, cada item ganha um código novo. Os bens ficam de fora.

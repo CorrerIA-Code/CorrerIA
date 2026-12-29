@@ -581,14 +581,14 @@ def blocos(d, larg=W, letra=0):
     p = d["pago"]
     ms = p["meses"]
     out.append({
-        "id": "pago_acima", "titulo": "Pago acima do menor preço", "ic": "cesta", "pergunta": "Você está pagando o menor preço que o app acha?",
+        "id": "pago_acima", "titulo": "Pago acima do menor preço", "ic": "cesta", "pergunta": "Você está pagando o menor preço que o EconomIA acha?",
         "sinal": p["sinal"], "texto": texto_pago(p) if p["total"] >= 2 else "",
         "vazio": "" if p["total"] >= 2 else "O gráfico aparece com 2 compras com o preço pago.",
         "desenho": barras([rot_mes(x["mes"]) for x in ms], [[(x["acima"], "ruim")] for x in ms],
                           topo=[(curto(x["acima"]) if x["acima"] >= 0.01 else "") for x in ms], destaque=len(ms) - 1, **tela),
         "numbers": _by_month(ms, lambda x: brl(x["acima"]) if x["n"] else ""),
         "legenda": [("ruim", "Pago a mais")],
-        "nota": "O que você pagou contra o menor preço do mesmo tamanho que o app achou no dia (ou até 7 dias antes)."})
+        "nota": "O que você pagou contra o menor preço do mesmo tamanho que o EconomIA achou no dia (ou até 7 dias antes)."})
     e = d["economia"]
     ms = e["meses"]
     out.append({

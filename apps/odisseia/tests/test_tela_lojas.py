@@ -476,6 +476,17 @@ class Lojas(unittest.TestCase):
         self.assertNotIn("Menor de todos", pg.inner_text(".folha"))
         self.assertEqual(pg.locator("#gratis-epic").count(), 0, "só o Menor preço ligado")
         self.ver(pg, "#promocao", "R$ 18,00 na Loja Sol (−77%)")
+        # o link da oferta, com o & dele
+        F.ITAD_PRECOS["itad-torre3"]["current"] = dict(F.ITAD_PRECOS["itad-ilha"]["current"], url="https://itad.example/torre?loja=1&oferta=2")
+        self.addCleanup(F.ITAD_PRECOS["itad-torre3"].__setitem__, "current", None)
+        p = S.precos_ler()
+        p["jogos"] = {}
+        S._gravar_json(S.PRECOS_ARQ, p)
+        S.precos_conferir()
+        pg = self.abrir(1280, "light")
+        pg.click(f"#app [data-a=abrir][data-id={self.torre3}] >> nth=0")
+        pg.wait_for_selector(".folha .onde a")
+        self.assertEqual(pg.get_attribute(".folha .onde a", "href"), "https://itad.example/torre?loja=1&oferta=2")
         # a CheapShark que mudou: o erro no cartão
         S.salvar_itad({"chave": ""})
         self.f.mudou.add("cheapshark")

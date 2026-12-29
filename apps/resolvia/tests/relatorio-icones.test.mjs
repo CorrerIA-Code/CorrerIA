@@ -18,7 +18,7 @@ test("2.155.0: os ícones do resumo, dos gráficos e de cada lista, na cor do ap
   const rep = pendencias({ lists: LISTS, items: ITEMS, now: NOW });
   const c = cores(reportPdf(rep, { cor: "#ff5a4f" }));
   assert.equal(c.length, 8, "4 números, 2 gráficos e as 2 listas");
-  assert.equal(c.filter((x) => x === rgb("#ff5a4f")).length, 7, "na cor do app");
+  assert.equal(c.filter((x) => x === rgb("#ff5a4f")).length, 7, "na cor do módulo");
   assert.equal(c.filter((x) => x !== rgb("#ff5a4f")).length, 1, "o de Atrasadas em vermelho");
   const s = reportPdf(rep, { cor: "#ff5a4f" }).toString("latin1");
   assert.ok(s.includes(`${rgb(mixWhite("#ff5a4f", 0.16))} rg`), "o fundo do quadrado, a cor clarinha");

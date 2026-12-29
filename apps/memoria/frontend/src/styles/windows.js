@@ -27,7 +27,7 @@ export const windowsStyles = css`
   .field input[type="url"],
   .field input[type="time"] {
     width: 100%;
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     background: var(--rv-bg);
     border-radius: var(--rv-r-ctl);
     padding: 12px 14px;
@@ -50,7 +50,7 @@ export const windowsStyles = css`
      vermelha, a do Apagar, até a pessoa escrever */
   .field textarea[aria-required="true"],
   .field input[aria-required="true"] {
-    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-line-strong));
+    border-color: color-mix(in srgb, var(--rv-accent) 55%, var(--rv-field-line));
   }
   .field textarea[aria-invalid="true"],
   .field input[aria-invalid="true"],

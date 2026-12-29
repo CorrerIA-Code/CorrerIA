@@ -1,10 +1,10 @@
 /* O tema (claro, escuro, automático) e a cor do app. */
 import { guardada, guardar, ic } from "../components/icons.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { html } from "../shared/lit.js";
 import { PALETA, corDoDia } from "../shared/palette.js";
 import { pintarCor, pintarTema } from "../shared/theme-paint.js";
-import { site } from "./shared-html.js";
 import { S } from "./state.js";
 
 export const TOAST = { icone: 'voltar' };

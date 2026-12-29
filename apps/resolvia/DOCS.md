@@ -13,7 +13,7 @@ Um painel para as **listas de tarefas**.
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="44" alt="ResolvIA" title="ResolvIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventaria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/list-checks.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas">Tarefas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#listas-e-itens">Listas e itens</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/calendar-days.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#prazos">Prazos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/repeat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas-que-voltam-sozinhas">Tarefas que voltam sozinhas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clip.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#anexos">Anexos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/plug.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#serviço-externo">Serviço externo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/sofa.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#cômodos-e-equipamentos-inventaria">Cômodos e equipamentos (InventarIA)</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/trophy.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#recompensas-pontos">Recompensas (pontos)</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/wrench.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#manutenções-e-rotinas-do-cronologia">Manutenções e rotinas do CronologIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/list-checks.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas">Tarefas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#listas-e-itens">Listas e itens</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/calendar-days.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#prazos">Prazos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/repeat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tarefas-que-voltam-sozinhas">Tarefas que voltam sozinhas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clip.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#anexos">Anexos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/plug.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#serviço-externo">Serviço externo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/sofa.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#cômodos-e-equipamentos-inventaria">Cômodos e equipamentos (InventarIA)</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/trophy.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#recompensas-pontos">Recompensas (pontos)</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/wrench.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#manutenções-e-rotinas-do-cronologia">Manutenções e rotinas do CronologIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-módulo">Quem abre este módulo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
@@ -27,7 +27,7 @@ No Home Assistant:
 
 No começo, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
 
-A barra de baixo tem **Agora**, onde o app abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
+A barra de baixo tem **Agora**, onde o ResolvIA abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
 
 O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o Voltar do celular e arrastar para a direita voltam:
 
@@ -51,7 +51,7 @@ No **Agora**, os cartões do lado da folha do caderno levam ao que mostram: **At
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/agora.png" width="260" alt="O Agora"></p>
 
-A tela onde o app abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
+A tela onde o ResolvIA abre. No alto, o caderno diz quantos itens estão pendentes, em quantas listas, quantos são para hoje e quantos estão atrasados. Sem nada pendente, **Tudo resolvido**. Depois vêm **Atrasados** e **Hoje**, o **Comece por aqui**, **Amanhã**, **Próximos 7 dias**, **Mais adiante** e **Voltam sozinhas**.
 
 O número em vermelho ao lado do **Agora** é o que está atrasado ou vence hoje. Sem nada disso, é quantos itens esperam no **Comece por aqui**. Um cartão escondido na **Ordem dos cartões** não conta.
 
@@ -65,7 +65,7 @@ São 5 itens, ou todos, se houver menos, cada um com o motivo. Os de motivo mais
 
 - Os motivos: há quanto tempo está na lista, se faltam 1 ou 2 para zerar a lista, se vale pontos, se é uma repetição que voltou, se o CronologIA pôs data para hoje ou a data já passou. Sem motivo, vem a ordem da lista: «Primeiro da lista», «2º da lista»…
 - O Home Assistant não guarda quando um item foi criado. O ResolvIA conta a partir do dia em que viu o item pela primeira vez. As listas que guardam «desde quando», como a Problem List, usam essa data.
-- **Sugerir com IA**, no fim do cartão, com **Usar IA** ligado: a IA olha os itens pendentes, com cômodos, equipamentos e quem faz, e escolhe outros, com o porquê de cada um. Só roda quando você toca. A escolha fica guardada; **Sugerir de novo** pede outra e **Voltar ao automático** volta para a do app.
+- **Sugerir com IA**, no fim do cartão, com **Usar IA** ligado: a IA olha os itens pendentes, com cômodos, equipamentos e quem faz, e escolhe outros, com o porquê de cada um. Só roda quando você toca. A escolha fica guardada; **Sugerir de novo** pede outra e **Voltar ao automático** volta para a do ResolvIA.
 - A IA dá preferência ao que está atrasado ou vence hoje e ao que dá para resolver em casa. Um **serviço externo sem prazo** ainda não foi combinado com ninguém: entra no máximo um, por último, com o primeiro passo (pedir um orçamento ou marcar o dia).
 
 ### Quanto tempo você tem?
@@ -85,7 +85,7 @@ Pelo CorrerIA, peça «tenho 20 minutos, o que dá para fazer?».
 Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Agora**. Uma vez por mês, o Agora diz quantas tarefas estão paradas há mais de 30 dias. **Rever** mostra uma por vez, da mais velha para a mais nova:
 
 - **Fazer nesta semana**: a tarefa ganha o prazo até sábado (some com o **Controlar prazos** desligado).
-- **Deixar para depois**: o app não pergunta por ela de novo por 3 meses.
+- **Deixar para depois**: o ResolvIA não pergunta por ela de novo por 3 meses.
 - **Não preciso mais**: a tarefa sai da lista.
 
 Cada resposta tem o **Desfazer**. **Agora não** esconde o cartão até o mês seguinte, só para você. Ficam de fora as tarefas com prazo de hoje em diante, as que se repetem e as que vêm do CronologIA.
@@ -118,7 +118,7 @@ A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as oculta
 - **Concluídos**.
 - **Serviços externos**: acha por quem faz (com **Serviços externos** ligado nas Opções).
 - **Cômodos** e **Equipamentos**: acham pelo nome ou pela zona (com **Usar cômodos** e **Usar equipamentos** ligados).
-- **De quem é**, quando alguma lista é de uma pessoa: **Todos** mostra todas as listas; uma pessoa mostra as dela e as de todos. Abre sempre em quem está usando o app; outra escolha vale até fechar o app.
+- **De quem é**, quando alguma lista é de uma pessoa: **Todos** mostra todas as listas; uma pessoa mostra as dela e as de todos. Abre sempre em quem está usando o ResolvIA; outra escolha vale até fechar o ResolvIA.
 
 ### Selecionar: mover, alterar ou apagar vários
 
@@ -141,7 +141,7 @@ Ligue **Dividir as tarefas** em **Mais › Configurações › Opções › Quem
 
 - **Quem está em casa**: vem marcado quem o Home Assistant diz que está em casa. Tire ou ponha pessoas, e a divisão se refaz.
 - **Dividir por**: **Quantidade** dá o mesmo número de tarefas para todos. **Pontos** (com os pontos ligados) e **Tempo** (com o **Tenho um tempinho** ligado) igualam a soma. Uma tarefa sem o tempo dito conta 15 minutos; sem pontos, conta 1.
-- **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O app lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
+- **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O ResolvIA lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
 - **Avisar no celular**: cada pessoa recebe a sua parte, no celular ligado a ela no Home Assistant (**Configurações > Pessoas**).
 
 Nada vale antes do **Dividir**, e o **Desfazer** volta tudo. A tarefa ganha a etiqueta com o nome da pessoa, e o **De quem é** aparece no Editar item, nos **Filtros** e no **Agrupar por**. O aviso do que vence hoje dessa tarefa vai só para ela. A tarefa que se repete volta sem ninguém, pronta para outra divisão.
@@ -192,7 +192,7 @@ No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O tre
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»).
 - O que parece parte do nome fica nele, como «pão de segunda», «segunda via» e «toda sexta».
-- Com um prazo já escolhido nos botões, o app não mexe em nada. Funciona sem IA e sem internet.
+- Com um prazo já escolhido nos botões, o ResolvIA não mexe em nada. Funciona sem IA e sem internet.
 
 ### Lembrar alguém
 
@@ -239,7 +239,7 @@ O **prazo** (veja **Prazo nas listas sem data**) e as **observações** valem em
 
 ### Sem conexão
 
-Com o app já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o app antes, ele manda na próxima vez que abrir.
+Com o ResolvIA já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o ResolvIA antes, ele manda na próxima vez que abrir.
 
 - Um toque no item novo abre a janela dele, para mudar antes de ir. O **X** desiste: o item novo não vai, e o que estava marcado volta a ficar como era.
 - O que outra pessoa já concluiu ou apagou não é mandado. O item que repete e já voltou com outro prazo não é concluído de novo.
@@ -251,7 +251,9 @@ Com o app já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/colar.webp" width="260" alt="Colar mensagem"></p>
 
-A IA lê uma mensagem, uma foto ou um PDF e separa os itens. Você confere e corrige antes de guardar. No **Adicionar**:
+A IA lê uma mensagem, uma foto ou um PDF e separa os itens.
+Você confere e corrige antes de guardar.
+No **Adicionar**:
 
 - **Colar mensagem**: cole uma mensagem do WhatsApp, um e-mail ou uma anotação.
 - **Escolher fotos ou PDF**: prints ou fotos da galeria, ou um PDF. No app do Home Assistant no Android, vem uma foto por vez: use **Mais fotos** na revisão para juntar outras.
@@ -307,7 +309,7 @@ Ligue **Mais › Configurações › Opções › Repetição › Repetir tarefa
 
 Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta como pendente na quarta, logo no começo do dia. Se a lista aceita datas, ele volta com prazo **Hoje**.
 
-**Somente dias úteis**: a volta que cairia num sábado, num domingo ou num feriado nacional vai para o dia útil seguinte. **Todo dia** vira todo dia útil, e a conta do dia 2 que cai em Finados volta no dia 3. Os feriados vêm da internet (a BrasilAPI) uma vez por ano, com **Controlar prazos** ligado. Sem internet, o app calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O prazo que cai num feriado mostra o nome dele ao lado da data.
+**Somente dias úteis**: a volta que cairia num sábado, num domingo ou num feriado nacional vai para o dia útil seguinte. **Todo dia** vira todo dia útil, e a conta do dia 2 que cai em Finados volta no dia 3. Os feriados vêm da internet (a BrasilAPI) uma vez por ano, com **Controlar prazos** ligado. Sem internet, o ResolvIA calcula as datas fixas, o Carnaval, a Sexta-feira Santa e o Corpus Christi. O prazo que cai num feriado mostra o nome dele ao lado da data.
 
 **Quando ela volta**: menos no **Depois de concluir**, a tarefa volta no dia certo do calendário, não importa quando foi feita.
 
@@ -343,7 +345,7 @@ O que mais saber:
 - Os anexos acompanham a tarefa ao renomear ou mover. Vão no .zip do Exportar e do backup e voltam no Importar e no Restaurar.
 - Os de um item apagado, e o que sobrou de uma janela fechada sem salvar, saem depois de 30 dias. Assim, o **Desfazer** devolve o item com os anexos.
 - Só as tarefas têm anexos: as listas e o histórico, não.
-- O app confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
+- O ResolvIA confere o que o arquivo é pelo conteúdo, não pelo nome: vale PDF, JPG ou PNG.
 - Pelo CorrerIA, uma foto mandada com um pedido, como «põe na tarefa do piso» ou «cadastra a tarefa trocar a lâmpada», fica guardada na tarefa, até 6. Ele vê só os nomes dos anexos, nunca o conteúdo.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Serviço externo
@@ -358,7 +360,7 @@ Para não usar, desligue **Mais › Configurações › Opções › Quem faz �
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/consertos.webp" width="260" alt="Os Consertos"></p>
 
-Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o app pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa nos 90 dias que a lei dá para reclamar; quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
+Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma tarefa de **Serviço externo**, o ResolvIA pergunta quem fez, o telefone, o valor, o dia e a garantia do serviço. Ela começa nos 90 dias que a lei dá para reclamar; quem prometeu mais, escolha **6 meses**, **1 ano** ou **Outra data**. **Agora não** fecha sem guardar. Uma tarefa que volta toda semana, como a diarista, não pergunta.
 
 - Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se houver uma. Vai uma vez só: mudou o valor depois, mude lá também.
 - Na próxima tarefa do mesmo equipamento, ou com o mesmo nome em **Quem faz**, aparece quem consertou da outra vez, quanto cobrou, a garantia e o botão **WhatsApp**.
@@ -401,7 +403,7 @@ As tarefas daqui podem valer pontos no placar do CronologIA. Precisa do Cronolog
 3. Ao concluir, os pontos vão para a pessoa ligada ao seu login do Home Assistant, ou para quem você escolher em **Quem fez?**. Com duas pessoas no placar, o aviso tem **Foi** e o nome da outra, para trocar. Desmarcar a tarefa tira os pontos do dia.
 
 - Os pontos ficam pelo nome da tarefa em cada lista: valem também quando ela volta. A mesma tarefa no mesmo dia conta uma vez só, mesmo concluída no CronologIA.
-- Concluir pela Alexa ou pela tela do Home Assistant não dá pontos, porque o app não sabe quem foi.
+- Concluir pela Alexa ou pela tela do Home Assistant não dá pontos, porque o ResolvIA não sabe quem foi.
 - Com o CronologIA fechado, os pontos esperam ele abrir, se faz menos de 2 dias que ele fechou. O que espera não vai no backup, e o **Começar do zero** tira.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Manutenções e rotinas do CronologIA
@@ -411,7 +413,7 @@ No CronologIA, o **Levar para o ResolvIA**, em **Tarefas do ResolvIA**, põe as 
 - **Concluir** aqui vale como Feito no CronologIA. Os pontos vão para quem concluiu ou para quem você escolher em **Quem fez?**, com o **Foi…** do aviso para trocar. Logo depois, a tarefa volta pendente com a data seguinte.
 - **Desmarcar** (ou **Desfazer**) desfaz no CronologIA também. **Apagar** tira da lista até a próxima data.
 - Tocar na tarefa abre o **Editar** do próprio CronologIA, por cima daqui. Sem o CronologIA aberto no Home Assistant, a janela só mostra o nome, a data, os pontos e as observações.
-- Nas observações vai uma marcação, `[cr:…]`, que liga a tarefa à do CronologIA. O app a esconde.
+- Nas observações vai uma marcação, `[cr:…]`, que liga a tarefa à do CronologIA. O ResolvIA a esconde.
 
 ### Levar uma lista para o CronologIA
 
@@ -424,7 +426,7 @@ No CronologIA, o **Trazer uma lista para o CronologIA**, também em **Tarefas do
 Em **Mais › Gráficos**. Uma frase no alto de cada um fica verde quando melhora e vermelha quando piora. Os gráficos só mostram: nada dentro deles abre outra tela.
 
 - **Resumo**: os pendentes, os concluídos nos últimos 7 dias com os criados ao lado e, com prazos, os atrasados e os de hoje.
-- **Atrasados ao longo do tempo** (com **Controlar prazos**), **Criados × concluídos por semana** e **Idade dos itens pendentes**: vêm do histórico que o app guarda.
+- **Atrasados ao longo do tempo** (com **Controlar prazos**), **Criados × concluídos por semana** e **Idade dos itens pendentes**: vêm do histórico que o ResolvIA guarda.
 - **Por lista**: as 6 com mais itens; «+N listas» diz quantas faltam.
 - **Por cômodo** e **Por equipamento** (com os dois ligados): um item com dois equipamentos conta nos dois e nos cômodos deles. Estes três mostram também os atrasados e quanto cada um mudou em 7 dias; a frase fica vermelha quando os pendentes cresceram, e diz onde.
 - **Por prazo** (com **Controlar prazos**): atrasados, hoje, próximos 7 dias, mais adiante e sem prazo. A frase diz quanto os atrasados são dos que têm prazo, ou «Nada atrasado».
@@ -436,11 +438,11 @@ As listas ocultas e os concluídos ficam fora.
 
 ### Histórico dos gráficos
 
-O app guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
+O ResolvIA guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
 
 - **O retrato do dia**: as pendentes, as atrasadas, as que vencem hoje, as criadas e as concluídas de cada lista; as pendentes de cada cômodo e equipamento; e as pendentes e atrasadas de cada pessoa. É tirado quando uma lista muda e a cada 15 minutos.
-- **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do app ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.
-- **A idade**: os itens que já estavam nas listas quando o app começou a contar aparecem como «Desde» a data.
+- **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do ResolvIA ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.
+- **A idade**: os itens que já estavam nas listas quando o ResolvIA começou a contar aparecem como «Desde» a data.
 - O histórico guarda os nomes das pessoas e o nome das tarefas que se repetem. O texto das outras tarefas, não.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
@@ -456,7 +458,7 @@ Em **Mais › Relatório** e, no computador, na barra lateral: as tarefas aberta
 
 O **microfone** fica no alto da tela, à direita. Toque, fale e toque em **Pronto**. São até 2 minutos de cada vez. O que você falou vira texto, e você confere antes de guardar.
 
-Fale os itens: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa os itens e sugere a lista de cada um; dá para trocar um por um. Dentro de uma lista, na dúvida, o item fica nela. Sem IA, o app separa pelas vírgulas e pelo «e».
+Fale os itens: «comprar pilhas, trocar a lâmpada da sala e ligar para o encanador». A IA separa os itens e sugere a lista de cada um; dá para trocar um por um. Dentro de uma lista, na dúvida, o item fica nela. Sem IA, o ResolvIA separa pelas vírgulas e pelo «e».
 
 O X fecha sem mandar nada.
 
@@ -465,7 +467,7 @@ O X fecha sem mandar nada.
 São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é a IA. Em **Mais › Configurações › Integrações › Falar**, o cartão diz se está pronto e com quem. Em **Fala para texto**, escolha:
 
 - **Automático**: a do assistente de voz preferido do Home Assistant (**Configurações > Assistentes de voz**). Com o Home Assistant Cloud ela já vem pronta, em português.
-- **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o app volta para a automática.
+- **Outra do Home Assistant**, como Whisper ou Google AI. O assistente de voz de lá não muda. Se a escolhida sumir, o ResolvIA volta para a automática.
 - **Gemini pelo CorrerIA** e **ChatGPT pelo CorrerIA**: aparecem com o **CorrerIA** ligado aqui e a chave de cada um lá. Com o Gemini, o áudio vai para o Google; no nível grátis, o Google usa o áudio para melhorar os produtos dele. Com o ChatGPT, o áudio vai para a OpenAI.
 
 **Verificar de novo** procura as falas para texto na hora. Sem nenhuma, **Como configurar** mostra os passos: com o Home Assistant Cloud, já vem pronta; sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer.
@@ -475,7 +477,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - Ele só aparece com uma fala para texto pronta e a **Usar IA** ligada.
 - Ele precisa do Home Assistant num endereço com https, como o do Home Assistant Cloud, ou do app do celular. Num endereço http, o navegador não deixa usar.
 - Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
-- O áudio não fica guardado no app.
+- O áudio não fica guardado no ResolvIA.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
@@ -483,11 +485,11 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
-**O que ela vê**: quem está usando o app, as listas visíveis e de quem é cada uma, as tarefas pendentes (com o prazo, os pontos, o cômodo, o equipamento, as observações e a repetição) e as concluídas. Pergunte «o que é mais urgente aqui?» ou «o que está atrasado?».
+**O que ela vê**: quem está usando o ResolvIA, as listas visíveis e de quem é cada uma, as tarefas pendentes (com o prazo, os pontos, o cômodo, o equipamento, as observações e a repetição) e as concluídas. Pergunte «o que é mais urgente aqui?» ou «o que está atrasado?».
 
 **O que ela faz**: peça «adiciona pilhas e lâmpada na lista Casa» ou «conclui passar pano». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica no aparelho enquanto o app está aberto, também se você fechar a janela. **Nova conversa** começa outra.
+A conversa fica no aparelho enquanto o ResolvIA está aberto, também se você fechar a janela. **Nova conversa** começa outra.
 
 ### Mandar fotos e arquivos na Conversa
 
@@ -495,7 +497,7 @@ A conversa fica no aparelho enquanto o app está aberto, também se você fechar
 
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
-- **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
+- **Tirar foto**: a câmera do ResolvIA, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
 - **Escolher arquivo**: fotos e PDFs.
 
@@ -537,14 +539,14 @@ Começa ligada. Desligada, somem o **Colar mensagem**, o **Escolher fotos ou PDF
 
 ### Claude, Gemini e ChatGPT pelo CorrerIA
 
-1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros apps**, em **Chaves para os apps**.
+1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**.
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA** ou **ChatGPT pelo CorrerIA**.
 
 - A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
-- Cada app tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os apps**.
-- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O app fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o app diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os apps no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
+- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O ResolvIA fica sem IA até você escolher outra: ele nunca troca sozinho.
+- No limite, o ResolvIA diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
 
 ### Configurar uma IA no Home Assistant
 
@@ -559,7 +561,7 @@ Começa ligada. Desligada, somem o **Colar mensagem**, o **Escolher fotos ou PDF
 | Google Gemini | Costuma ter uma cota gratuita. Lê fotos. |
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
-Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/resolvia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
+Para a IA do Home Assistant ler uma foto, o ResolvIA copia a foto por alguns segundos para `media/resolvia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
 
 Sem IA configurada, a mensagem colada é separada por linhas, vírgulas e «e». Só a leitura de fotos fica desligada.
 
@@ -569,27 +571,27 @@ Sem IA configurada, a mensagem colada é separada por linhas, vírgulas e «e».
 
 Em **Mais › Configurações › Integrações › Memória da IA**, com o **Usar IA** ligado, você escreve o que a IA deve lembrar em toda conversa: «o café é sempre o da marca azul», «a feira é no sábado».
 
-- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do app.
+- É **uma memória só, para todos os módulos**. O que você escreve aqui vale na Conversa e na leitura por IA dos outros. O que foi escrito neles aparece aqui, com o nome do módulo.
 - São até 60 frases de 240 letras. Cada uma tem o **Apagar**. Com duas ou mais, o **Procurar na memória** filtra as frases.
-- Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
-- O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
+- Ela funciona com um módulo só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
+- O Exportar e o Começar do zero de um módulo não mexem nela. Para apagar, use o cartão.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
-Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o app usou a IA e quanto custou. De cima para baixo:
+Em **Mais › Configurações › Integrações › Uso da IA** você vê quantas vezes o ResolvIA usou a IA e quanto custou. De cima para baixo:
 
 - **Os pedidos** de hoje, dos últimos 7 dias e do mês, com os recusados pelo limite.
 - **Um gráfico por dia**: toque numa barra para ver o dia.
 - **Custo pelo CorrerIA**: aparece quando há custo. Mostra o de hoje, o dos 7 dias e o do mês (menos de 1 centavo aparece como US$ 0) e a lista do mês por tipo, como «ResolvIA: Ler fotos e PDF», com o valor, os tokens e quantos pedidos.
 - **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage.
-  Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada app, em **Chaves para os apps**.
+  Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada módulo, em **Chaves para os módulos**.
 - **Últimos pedidos**: cada um com o tipo, a IA, o tempo e o resultado. Um erro mostra o motivo.
 
-O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
+O Home Assistant não informa tokens nem custo: o ResolvIA conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
-O app guarda 120 dias.
+O ResolvIA guarda 120 dias.
 
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo pelo CorrerIA, Sugestões de tarefas para começar e Conversa por chat.
 
@@ -600,7 +602,7 @@ Os tipos: Ler mensagem colada, Ler fotos e PDF, Ler anexo da tarefa, Ler arquivo
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o ResolvIA sem abrir o ResolvIA: «o que está atrasado?», «põe leite e café na lista de compras», «marca lavar o carro como feito, fui eu».
 
 1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
-2. No app CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o ResolvIA sozinho.
+2. No CorrerIA, conecte o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o ResolvIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.
@@ -616,7 +618,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA 
 - Editar, mover para outra lista, concluir, desfazer e apagar. Também várias de uma vez: o prazo, os cômodos, os equipamentos, quem faz ou a lista.
 - Ver o **Comece por aqui** ou pedir para a IA escolher de novo.
 - Tirar as fotos de uma tarefa, ver os nomes dos **anexos** (nunca o que está dentro) e apagar todas as repetições.
-- Criar uma **lista** nova, com a cor, e **personalizar** uma lista: o nome no app, a cor, de quem é e se fica ativa.
+- Criar uma **lista** nova, com a cor, e **personalizar** uma lista: o nome no ResolvIA, a cor, de quem é e se fica ativa.
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.
 
 Ao concluir uma tarefa que vale pontos, eles vão para quem está falando ou para quem a pessoa disser; sem saber quem foi, o CorrerIA pergunta. As manutenções e rotinas do CronologIA se concluem por aqui, mas se editam lá.
@@ -648,7 +650,7 @@ Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números
 
 Os sensores levam os números do ResolvIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
-Quando o Home Assistant reinicia, ele esquece os sensores: o app confere a cada 5 minutos e manda todos de novo.
+Quando o Home Assistant reinicia, ele esquece os sensores: o ResolvIA confere a cada 5 minutos e manda todos de novo.
 
 - `sensor.resolvia_atrasados`: quantas tarefas estão atrasadas, com cada uma (a tarefa, a lista e o prazo) nos atributos. Com **De quem é** ligado, cada tarefa diz de quem é a lista (`quem`; vazio numa lista de todos), e `por_pessoa` diz quantas cada pessoa tem, como `{"Ana": 2, "Beto": 1}`.
 - `sensor.resolvia_vence_hoje`: quantas vencem hoje, com o horário de cada uma (e o `quem`).
@@ -700,7 +702,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/apagados.webp" width="260" alt="Os Apagados"></p>
 
-Os itens apagados pelo app ficam guardados por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe o item na lista dele com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do app e os concluídos que o **Limpar** tira não entram.
+Os itens apagados pelo ResolvIA ficam guardados por 30 dias (os 300 mais novos). **Ver apagados** mostra cada um, com a lista e o dia. **Trazer de volta** põe o item na lista dele com tudo o que tinha: o prazo, as observações, os anexos, a repetição, os pontos, os cômodos, os equipamentos e quem faz. O que foi apagado fora do ResolvIA e os concluídos que o **Limpar** tira não entram.
 
 ### Importar
 
@@ -708,8 +710,8 @@ Os itens apagados pelo app ficam guardados por 30 dias (os 300 mais novos). **Ve
 
 Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de outro programa é recusado, sem mudar nada.
 
-- Os ajustes do app (nomes, cores, ícones, listas ocultas, repetições, pontos, cômodos, equipamentos e quem faz) passam a ser os do arquivo. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui.
-- Os itens **pendentes** que não estiverem nas listas voltam, com prazo, observações e o tempo que já estavam na lista. O app compara o nome e o prazo e conta quantos há de cada, para não duplicar. Os concluídos ficam só no arquivo.
+- Os ajustes do ResolvIA (nomes, cores, ícones, listas ocultas, repetições, pontos, cômodos, equipamentos e quem faz) passam a ser os do arquivo. O histórico dos **Gráficos** também, até o dia do arquivo; dali em diante, vale o que já estava aqui.
+- Os itens **pendentes** que não estiverem nas listas voltam, com prazo, observações e o tempo que já estavam na lista. O ResolvIA compara o nome e o prazo e conta quantos há de cada, para não duplicar. Os concluídos ficam só no arquivo.
 - As listas são encontradas pelo nome. A que não existir aparece no aviso («Lista não encontrada»): crie a lista e importe de novo.
 - A lista que não aceita itens novos, ou só aceita prazo sem horário, recebe o que for possível.
 
@@ -717,30 +719,30 @@ Escolha um `.zip` ou `.json` exportado pelo ResolvIA, até 500 MB. O arquivo de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/versoes.webp" width="260" alt="As Versões anteriores"></p>
 
-O app guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
+O ResolvIA guarda sozinho uma cópia a cada 10 minutos de uso e outra antes de importar, restaurar ou começar do zero. Ficam as 3 automáticas e as 3 de antes mais recentes: uma automática nunca tira a de antes de uma mudança. **Ver versões** abre a lista, cada uma com **Restaurar**.
 
 Restaurar volta os ajustes e as repetições; os itens das listas não mudam.
 
 ### Se os dados não abrirem
 
-Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O app guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
+Se faltar luz no meio de uma gravação ou o cartão de memória der defeito, o arquivo dos dados pode estragar. O ResolvIA guarda uma cópia dele ao lado, que nunca apaga, e volta sozinho ao que há de mais novo que abre: uma versão anterior ou a cópia do dia.
 
-Um cartão onde o app começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o app não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
+Um cartão onde o ResolvIA começa diz **Os dados não abriram** e de quando é a cópia; o que mudou depois dela se perdeu. O cartão tem o **Ver versões** e o **Entendi**, que tira o aviso para todos. Se nada abre, o ResolvIA não grava nada por cima até você restaurar um backup, importar um arquivo ou começar do zero. Até lá, o Exportar e o Criar backup ficam desligados.
 O Baixar PDF também fica desligado, e o Relatório e os Gráficos mostram o aviso no lugar dos números.
 
-**Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O app tenta guardar de novo sozinho, a cada 30 segundos.
+**Com o disco cheio**, uma faixa no alto de toda tela avisa que o que você mudar não fica guardado. O ResolvIA tenta guardar de novo sozinho, a cada 30 segundos.
 
 ### O banco de dados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/banco.webp" width="260" alt="Onde ficam os dados"></p>
 
-As tarefas continuam nas listas do Home Assistant. O que o app guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, os ajustes, as repetições, o que o app guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
+As tarefas continuam nas listas do Home Assistant. O que o ResolvIA guarda fica num banco SQLite, o `/data/resolvia.db`, que entra no backup do Home Assistant: o nome, a cor e o ícone de cada lista, os ajustes, as repetições, o que o ResolvIA guarda de cada tarefa (os pontos, os cômodos, os equipamentos, quem faz e desde quando ela está na lista), os Apagados, o histórico dos Gráficos e o Uso da IA. Os anexos (`/data/fotos`), as versões anteriores (`/data/versoes`) e as chaves ficam em arquivos à parte, que também entram.
 
-- **A cópia do dia**: uma vez por dia, o app guarda uma cópia do banco ao lado (`/data/resolvia-copia.db`). Se o banco estragar, o que não abrir volta dela.
-- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no app.
-  - As visões: `v_listas`, `v_tarefas` (o que o app guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
-- **Os arquivos de antes do banco**: em quem já usava o app sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o app nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o app continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
-- **Voltar a uma versão do app sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
+- **A cópia do dia**: uma vez por dia, o ResolvIA guarda uma cópia do banco ao lado (`/data/resolvia-copia.db`). Se o banco estragar, o que não abrir volta dela.
+- **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no ResolvIA.
+  - As visões: `v_listas`, `v_tarefas` (o que o ResolvIA guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
+- **Os arquivos de antes do banco**: em quem já usava o ResolvIA sem o banco de dados, a primeira abertura passa tudo para ele. Os arquivos de antes ficam em `/data/antes-do-sqlite`, e o ResolvIA nunca os apaga. Se algo não bater (falta de espaço, por exemplo), o ResolvIA continua com os arquivos de antes, avisa na aba **Dados** e tenta de novo quando reiniciar.
+- **Voltar a uma versão do ResolvIA sem o banco**: antes, toque em **Criar backup**. Na versão antiga, abra **Ver backups** e toque em **Restaurar**. Ao atualizar de novo, vale o que foi usado por último, e o outro fica em **Versões anteriores**.
   O **Baixar ZIP** com o **Importar** também serve.
 
 ### Começar do zero
@@ -749,20 +751,20 @@ As tarefas continuam nas listas do Home Assistant. O que o app guarda fica num b
 
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
-- **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o app guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.
-- **Ficam** os nomes, as cores, os ícones e as opções, as listas deixadas de fora, as rotinas que o CronologIA põe nas listas e os itens das listas que não deixam o app apagar e devolver (a janela diz quais são).
+- **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o ResolvIA guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.
+- **Ficam** os nomes, as cores, os ícones e as opções, as listas deixadas de fora, as rotinas que o CronologIA põe nas listas e os itens das listas que não deixam o ResolvIA apagar e devolver (a janela diz quais são).
 - Restaurar a cópia põe de volta os pendentes.
 
-## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/quem-abre.webp" width="260" alt="Quem abre este módulo"></p>
 
-Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o ResolvIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
+Em **Mais › Configurações › Opções › Quem abre este módulo**, quem administra o Home Assistant escolhe quem abre o ResolvIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
 - Quem administra sempre abre.
-- Quem não pode abrir vê só um aviso, sem nenhum dado. O app confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
+- Quem não pode abrir vê só um aviso, sem nenhum dado. O ResolvIA confere isso em cada pedido, e uma tela que estava aberta fecha na hora.
 - Sem ninguém liberado, o nome ResolvIA fica no menu só para quem administra. Quando você libera alguém, ele aparece no menu de todos, e quem não pode vê o aviso ao tocar.
-- Os outros apps deixam de mostrar um caminho para o ResolvIA a quem não pode abrir.
+- Os outros módulos deixam de mostrar um caminho para o ResolvIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
@@ -787,7 +789,7 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 **Aba nova pela barra lateral**: o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela numa aba nova do navegador, dentro do Home Assistant.
 
-**Menu do lado**: o botão ao lado do nome do app recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
+**Menu do lado**: o botão ao lado do nome do módulo recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
 
 ### No celular
 
@@ -808,17 +810,17 @@ Nos Gráficos e no Agora, ele fica no fim de uma linha fina (no Agora, já com u
 ### Caixas de seleção
 
 As caixas de seleção (como **Fala para texto** ou o horário do aviso) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
-A data (**Outra data**) abre um mês no visual do app, e os horários vêm de meia em meia hora, sem AM/PM.
+A data (**Outra data**) abre um mês no visual do ResolvIA, e os horários vêm de meia em meia hora, sem AM/PM.
 
 ### Campo obrigatório
 
-O que não pode ficar vazio tem a borda na cor do app: o **Item**. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
+O que não pode ficar vazio tem a borda na cor do módulo: o **Item**. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
 ### Mudanças sem salvar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
 
-Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o ResolvIA pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 
 A janela só fecha depois que tudo foi guardado. Se algo não foi, ela continua aberta e diz o que faltou; tocar em **Salvar** de novo manda só isso. O item novo não espera: sem conexão, ele fica guardado no aparelho (veja **Sem conexão**).
 
@@ -830,9 +832,9 @@ Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos
 
 Em **Mais › Configurações › Aparência**:
 
-- **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os apps.
-- **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
-- **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
+- **Tema**: vale só para o aparelho. **Sistema**, o de início, segue o claro ou escuro do Home Assistant (fora dele, o do aparelho) e troca na hora. **Claro** e **Escuro** ficam fixos. O fundo e os cartões são os do tema do Home Assistant, os mesmos em todos os módulos.
+- **Cor do módulo**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os módulos: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
+- **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o ResolvIA aberto, e é a mesma em todos os módulos (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
@@ -850,9 +852,9 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O ResolvIA fica em `/correria/resolvia`.
 
-- No computador, a lista de apps fica no pé da barra lateral.
-- No celular, toque no nome do app, no alto da tela.
-- A lista mostra só os apps que a pessoa pode abrir.
+- No computador, a lista de módulos fica no pé da barra lateral.
+- No celular, toque no nome do módulo, no alto da tela.
+- A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
 
 O passo a passo do site está no manual do CorrerIA.
@@ -863,16 +865,16 @@ O passo a passo do site está no manual do CorrerIA.
 
 **Mais › Sobre**, a última linha do Mais, mostra:
 
-- quem faz o app: **CorrerIA Code**;
+- quem faz o ResolvIA: **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
-- os outros apps da família, cada um com uma linha e o link para o GitHub;
+- os outros módulos, cada um com uma linha e o link para o GitHub;
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
-O Home Assistant só deixa o ResolvIA abrir as pastas dele (`/data`, `share/resolvia` e `media/resolvia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.
+O Home Assistant só deixa o ResolvIA abrir as pastas dele (`/data`, `share/resolvia` e `media/resolvia`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do ResolvIA.
 
 O ResolvIA só mexe nas listas de tarefas do Home Assistant (`todo.*`) e usa a IA e a fala para texto de lá. Ele não lê nem controla nenhuma outra entidade. As que ele cria são os sensores, só com **Criar sensores** ligado.
 
-Na pasta `share`, ele grava os backups e o que os outros apps leem dele: se controla prazos, as listas sem prazo, os pontos e de quanto em quanto tempo cada tarefa volta. Do CronologIA e do InventarIA, ele só lê: o placar, as tarefas que vêm de lá e, com **Usar cômodos** ou **Usar equipamentos** ligado, os cômodos e os itens. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.
+Na pasta `share`, ele grava os backups e o que os outros módulos leem dele: se controla prazos, as listas sem prazo, os pontos e de quanto em quanto tempo cada tarefa volta. Do CronologIA e do InventarIA, ele só lê: o placar, as tarefas que vêm de lá e, com **Usar cômodos** ou **Usar equipamentos** ligado, os cômodos e os itens. O CorrerIA entra só pela chave da ligação e faz só o que a tela faz.

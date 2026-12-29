@@ -13,7 +13,7 @@ from integrations import apps as A
 
 FIM = ("Não mude nada agora: só leia e conte. Responda assim: primeiro uma linha só com «TOTAL: N» (N é o número do que você achou "
        "para esta etapa; 0 se não há nada); depois uma frase curta com o total; depois, se houver itens, um por linha, "
-       "cada linha começando com «- » (no máximo 6); nada mais (não diga para seguir nem para tocar em nada, e não repita o nome do cômodo: a tela já mostra). NÃO faça pergunta nenhuma: o app escreve a pergunta «{pergunta}» logo abaixo.")
+       "cada linha começando com «- » (no máximo 6); nada mais (não diga para seguir nem para tocar em nada, e não repita o nome do cômodo: a tela já mostra). NÃO faça pergunta nenhuma: o módulo escreve a pergunta «{pergunta}» logo abaixo.")
 def _e(eid, grupo, titulo, app, nome_app, precisa, pergunta, pedido=None, **mais):
     return dict({"id": eid, "grupo": grupo, "titulo": titulo, "app": app, "nome_app": nome_app, "precisa": precisa, "pergunta": pergunta, "pedido": pedido}, **mais)
 
@@ -510,9 +510,9 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        "tipo e desde quando; até 6). O TOTAL é o quero_velhos.", se_tem=True, tambem=("odisseia_indicadores", "odisseia_buscar")),
     # a casa toda, pelos números de todos os apps (a mesma leitura dos Gráficos da casa): a IA cuida pelas ferramentas de cada app
     _e("saude_casa", "Saúde da casa", "O que pede atenção", "correria", "CorrerIA", "correria_indicadores_da_casa", "Quer cuidar de algum desses agora?",
-       "Use correria_indicadores_da_casa e conte os números com o sinal ruim (o app, o número e o valor; até 6). O TOTAL é o de números ruins.", se_tem=True),
+       "Use correria_indicadores_da_casa e conte os números com o sinal ruim (o módulo, o número e o valor; até 6). O TOTAL é o de números ruins.", se_tem=True),
     _e("piorou_casa", "O que piorou", "O que piorou no mês", "correria", "CorrerIA", "correria_indicadores_da_casa", "Quer fazer algo sobre algum desses?",
-       "Use correria_indicadores_da_casa e compare os dois últimos meses fechados do mensal de cada app: conte o que piorou (o app, o número, "
+       "Use correria_indicadores_da_casa e compare os dois últimos meses fechados do mensal de cada módulo: conte o que piorou (o módulo, o número, "
        "antes e agora; até 6). O TOTAL é só o que piorou.", se_tem=True),
     # Voos das férias, preço de mercado, cotas das integrações (CorrerIA + 5 apps) e amados/odiados (InventarIA)
     _e("voos", "Voos", "Voos da viagem", "cronologia", "CronologIA", "cronologia_voos", "Falta cadastrar algum voo da viagem?",
@@ -525,7 +525,7 @@ MAIS = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
        se_tem=True, tambem=("inventario_vendas", "inventario_buscar_itens"),
        depois="Para consultar o preço de mercado usado, use inventario_preco_mercado com o id do item; se eu pedir para atualizar o valor, use inventario_editar_item."),
     _e("cotas", "Cotas", "Cotas das integrações", "correria", "CorrerIA", "correria_cotas", "Alguma integração precisa de atenção na cota?",
-       "Use correria_cotas e conte só as APIs gratuitas cujo uso já chegou a 80% ou mais do limite (o app, o nome da API, quanto foi usado e o limite; até 8). "
+       "Use correria_cotas e conte só as APIs gratuitas cujo uso já chegou a 80% ou mais do limite (o módulo, o nome da API, quanto foi usado e o limite; até 8). "
        "O TOTAL é só o das APIs com 80% ou mais (0 se todas estiverem folgadas).", se_tem=True),
     _e("gostos", "Gostos", "Amados e odiados", "inventario", "InventarIA", "inventario_gosto_consumivel",
        "Quer marcar algum produto nos seus gostos?",
@@ -703,7 +703,7 @@ def conferir_ronda(dados, antes=None, avancado=False, leituras=None, comodos=Non
                 raise ValueError("Uma etapa livre só no modo avançado.")
             f = (leituras or {}).get(str(livre["ferramenta"])) or (velha if velha and velha.get("ferramenta") == livre["ferramenta"] else None)
             if not f:
-                raise ValueError("Escolha o que a IA lê na etapa livre (o app precisa estar ligado).")
+                raise ValueError("Escolha o que a IA lê na etapa livre (o módulo precisa estar ligado).")
             titulo = (" ".join(str(livre.get("titulo") or "").split()) or str(f.get("titulo") or "Etapa livre"))[:MAX_NOME]
             e = {"ferramenta": str(livre["ferramenta"]), "app": f["app"], "nome_app": f["nome_app"], "titulo": titulo,
                  "pergunta": _guardar_texto(_pergunta_ok(x.get("pergunta")), MAX_PERGUNTA)}
@@ -968,8 +968,8 @@ def contexto_anexo(e, tipo):
     que = "um PDF" if tipo == "application/pdf" else "uma foto"
     return (f"(A pessoa mandou {que} junto com esta mensagem, no meio da ronda. Você não vê o arquivo. Ele é desta etapa, do "
             f"{e['nome_app']}: use só as ferramentas do {e['nome_app']} que recebem o arquivo. Para saber o que há nele, a de ler o "
-            "arquivo; para cadastrar ou guardar, a que cadastra ou guarda, sem pedir o nome do que está nele (o app lê). Não use a "
-            "ferramenta de outro app e não descreva o arquivo sem tê-lo lido."
+            "arquivo; para cadastrar ou guardar, a que cadastra ou guarda, sem pedir o nome do que está nele (o módulo lê). Não use a "
+            "ferramenta de outro módulo e não descreva o arquivo sem tê-lo lido."
             + (" A foto é de consumíveis: ao ler, mande consumiveis: true (a leitura traz só os consumíveis e diz os que já estão "
                "cadastrados); fale só do que a leitura trouxe." if de_consumiveis(e) and que == "uma foto" else "") + ")")
 

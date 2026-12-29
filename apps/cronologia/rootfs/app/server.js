@@ -41,7 +41,7 @@ import { acharChave } from "./services/attachments.js";
 import { fecharHistorico } from "./services/month-history.js";
 import { handleTools } from "./routes/tools.js";
 import { naoFoi, daTela } from "./routes/http.js";
-if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no app?");
+if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no CronologIA?");
 // Numa instalação nova, o aviso no celular começa desligado; uma casa que já usava (com o arquivo) fica como estava (e a que não abriu: sem saber o
 // que já foi tomado, o aviso tocaria à toa até alguém restaurar) (de_antes: a casa nova olha se os calendários já tinham eventos do app: home.js,
 // deAntes)
@@ -130,6 +130,7 @@ ha.on("ready", async () => {
   }
   try {
     const config = await ha.send({ type: "get_config" });
+    home.posicao = config && Number.isFinite(config.latitude) && Number.isFinite(config.longitude) ? { lat: config.latitude, lon: config.longitude } : null;
     if (config && config.time_zone && process.env.TZ !== config.time_zone) {
       process.env.TZ = config.time_zone;
       log.info(`Fuso horário: ${config.time_zone}`);

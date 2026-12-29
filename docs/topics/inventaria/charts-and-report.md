@@ -27,8 +27,8 @@ Em **Mais › Relatório**: o patrimônio, os gráficos e os itens de cada cômo
 
 Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de um incêndio.
 
-- Entram os itens da casa a partir de um valor (R$ 500, R$ 1.000, R$ 5.000 ou **Outro**), do mais caro para o mais barato, com a foto, o valor, a marca, o modelo e o nome da nota. A loja e o dia da compra aparecem quando o app sabe.
+- Entram os itens da casa a partir de um valor (R$ 500, R$ 1.000, R$ 5.000 ou **Outro**), do mais caro para o mais barato, com a foto, o valor, a marca, o modelo e o nome da nota. A loja e o dia da compra aparecem quando o InventarIA sabe.
 - No fim, o total e as notas em foto, uma por página. As notas em PDF não entram: baixe cada uma no item e mande junto.
 - Um aviso diz quantos itens estão sem foto ou sem nota, e o **Completar** abre os que faltam.
-- O número de série não aparece, porque o app não guarda. Os bens e os consumíveis ficam de fora.
+- O número de série não aparece, porque o InventarIA não guarda. Os bens e os consumíveis ficam de fora.
 - O **Baixar PDF** prepara as notas antes, e na primeira vez demora mais.

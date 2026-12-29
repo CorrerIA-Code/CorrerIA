@@ -2,8 +2,8 @@
 import { $, IC, ic } from "../components/icons.js";
 import { acertarHistorico } from "../core/navigation.js";
 import { render } from "../core/render.js";
-import { marcaNome } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
+import { marcaNome } from "../shared/about.js";
 import { alturaDentro } from "../shared/frame-size.js";
 import { irNoHA } from "../shared/go-to-panel.js";
 import { teclado } from "../shared/keep-focus.js";
@@ -31,7 +31,7 @@ function adCorrerIA(e) {
   return out;
 }
 export const adPode = a => !!(a.ligado && a.novos.length && (a.tela || a.painel));
-const adPorque = a => (!a.ligado ? 'Integração desligada' : !a.novos.length ? 'Atualize o app' : 'Abra pelo Home Assistant');
+const adPorque = a => (!a.ligado ? 'Integração desligada' : !a.novos.length ? 'Atualize o módulo' : 'Abra pelo Home Assistant');
 /* Nas Rondas, o Adicionar é a Nova ronda; nos Quadros, o Novo quadro (enquanto cabe mais um); nas outras telas, o menu dos apps. O `data-aqui` leva
    a ação (o clique e o F2). */
 function addAqui(e) {
@@ -67,7 +67,7 @@ function menuAdicionar(e) {
   };
   const cor = adCorrerIA(e), proprio = cor.length ? html`<button class="nv-app" data-a="nv-app" data-v="correria" aria-expanded="false" aria-controls="nv-sub-correria"><span class="nv-ic">${ic(icApp('correria'))}</span><span class="nv-t"><b>${marcaNome('CorrerIA')}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
         <div class="nv-sub" id="nv-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${cor.map(n => html`<button class="nv-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`)}</div>` : '';
-  return html`<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Apps">${proprio}${L.filter(adPode).map(linha)}${L.filter(a => !adPode(a)).map(linha)}</div></div>`;
+  return html`<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Módulos">${proprio}${L.filter(adPode).map(linha)}${L.filter(a => !adPode(a)).map(linha)}</div></div>`;
 }
 export function pintarAdd() {
   let el = document.getElementById('nv-menu');
@@ -270,7 +270,7 @@ window.addEventListener('message', ev => {
     if (naAgora()) carregarAgora(true);
   } else if (d.novo === 'fechou') {
     fecharNovo(d.erro === 'tipo');
-    if (d.erro === 'tipo') toast(`O ${N.nome} não tem esse cadastro. Atualize o app.`);
+    if (d.erro === 'tipo') toast(`O ${N.nome} não tem esse cadastro. Atualize o módulo.`);
     else if (d.erro === 'salvar') toast(`O ${N.nome} não salvou. Tente de novo.`);  // A janela de lá fechou antes de gravar, e não gravou
   }
 });

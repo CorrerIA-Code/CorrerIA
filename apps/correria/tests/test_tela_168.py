@@ -104,7 +104,7 @@ class Mapa(Base):
                     ("clima", "Clima da casa", "clima", "esq_cima"), ("folha", "Folha do MemorIA", "folha", "dir_cima"), ("contas", "Contas", "contas", "dir_baixo"),
                     *((i, i, i, "meio_cima", False) for i in ("aseguir", "depois", "tarefasdia", "agora", "placar")))
         def sem_o_gerencia(e):
-            next(m for m in e["quadro"]["modelos"] if m["tipo"] == "contas").update(disponivel=False, porque="App desligado: o GerencIA sem o CorrerIA ligado.")
+            next(m for m in e["quadro"]["modelos"] if m["tipo"] == "contas").update(disponivel=False, porque="Módulo desligado: o GerencIA sem o CorrerIA ligado.")
         self.abrir(antes=lambda pg: self.trocar("**/api/estado", sem_o_gerencia, pg))
         self.ir_aos_quadros()
         self.assertEqual(self.mapa()["esq_cima"], ("esq", 0, 2, ["Tempo", "Energia agora", "Energia por cômodo", "Clima da casa"]), "três lugares cabem nove nomes")

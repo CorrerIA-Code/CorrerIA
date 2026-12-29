@@ -185,7 +185,7 @@ object Avisos {
         val g = Guarda(ctx)
         if (g.pediuEntrar || g.saiu) return
         g.pediuEntrar = true
-        mostrar(ctx, JSONObject().put("tag", "entrar").put("titulo", "Entre de novo no site").put("texto", "Os apps pararam de receber o que você escolheu deste celular.").put("abre", "/correria"))
+        mostrar(ctx, JSONObject().put("tag", "entrar").put("titulo", "Entre de novo no site").put("texto", "Os módulos pararam de receber o que você escolheu deste celular.").put("abre", "/correria"))
     }
 
     fun entrou(ctx: Context) {

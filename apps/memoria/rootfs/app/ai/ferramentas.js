@@ -78,7 +78,7 @@ export const FERRAMENTAS = [
     descricao:
       "Visão geral: as categorias, os blocos (categoria, de quem é, quando abrem sozinhos e quantas folhas têm) com as " +
       "últimas folhas de cada um (número, título, quando foi editada e o id) e o bloco do momento para quem pergunta (os " +
-      "dela e os de todos, como o Agora do app). Os arquivados só com arquivados: true. Comece por aqui: os ids servem nas outras ferramentas. " +
+      "dela e os de todos, como o Agora do MemorIA). Os arquivados só com arquivados: true. Comece por aqui: os ids servem nas outras ferramentas. " +
       "Com parados_ha_dias, só os blocos em que ninguém escreve há pelo menos esse tempo, com parado_ha_dias em cada um (1.47.0). " +
       "Com a ligação com o InventarIA, cada bloco diz os cômodos e os equipamentos dele, e comodo ou equipamento deixam só os desse.",
     entrada: obj({ arquivados: ARCHIVED, parados_ha_dias: { type: "integer", minimum: 1, maximum: 3650, description: "Só os blocos sem nada escrito ou mudado há pelo menos N dias." }, ...INV_FILTER }),
@@ -88,7 +88,7 @@ export const FERRAMENTAS = [
     titulo: "Buscar nas folhas",
     grava: false,
     descricao:
-      "Procura um texto em todas as folhas, sem se importar com acentos (como o Folhas do app), e/ou as folhas escritas ou " +
+      "Procura um texto em todas as folhas, sem se importar com acentos (como o Folhas do MemorIA), e/ou as folhas escritas ou " +
       "editadas num período; dá para limitar a um bloco ou a uma categoria. Sem nada, as editadas por último. Os blocos " +
       "arquivados ficam de fora, a não ser com arquivados: true ou pedindo o bloco. Devolve cada " +
       "folha com o bloco, o número, o título, um trecho e o id, das mais recentes para as mais antigas (as que têm a frase " +
@@ -163,7 +163,7 @@ export const FERRAMENTAS = [
     titulo: "Adicionar link",
     grava: true,
     descricao:
-      "Põe um link no fim de uma folha, como o Adicionar link do app: na tela ele vira uma etiqueta com o nome (ou o site). " +
+      "Põe um link no fim de uma folha, como o Adicionar link do MemorIA: na tela ele vira uma etiqueta com o nome (ou o site). " +
       "Só endereços http e https.",
     entrada: obj({ ...SHEET, url: { type: "string", description: "O endereço, como https://site.com.br/pagina." }, nome: { type: "string", description: "Opcional: como o link aparece." } }, ["url"]),
   },
@@ -173,7 +173,7 @@ export const FERRAMENTAS = [
     titulo: "Receita de um link",
     grava: true,
     descricao:
-      "Cria uma folha com a receita de um site: o app abre o endereço e guarda só o nome, a foto, os ingredientes, o modo de preparo e o link, sem a propaganda. " +
+      "Cria uma folha com a receita de um site: o MemorIA abre o endereço e guarda só o nome, a foto, os ingredientes, o modo de preparo e o link, sem a propaganda. " +
       "Use quando a pessoa mandar o link de uma receita. Não lê vídeo nem rede social (Instagram, TikTok, YouTube).",
     entrada: obj({ url: { type: "string", description: "O endereço da página da receita, inteiro." }, bloco: BLOCK }, ["url", "bloco"]),
   },
@@ -268,7 +268,7 @@ export const FERRAMENTAS = [
   },
   {
     nome: "opcoes",
-    titulo: "Opções do app",
+    titulo: "Opções do MemorIA",
     grava: false,
     descricao: "As opções de agora do MemorIA (Mais › Configurações): os horários em que começam a manhã, a tarde e a noite, a letra de mão, o modo de ver (caderno ou rolar), usar categorias, controle por pessoa, os sensores e o backup sozinho. Mude com memoria_mudar_opcoes.",
     entrada: obj({}),
@@ -390,7 +390,7 @@ export const FERRAMENTAS = [
 const AGORA_PROXIMOS = 3; // The next ones in the agora
 export const MANUAL = new Manual("MemorIA"); // O DOCS.md, lido na primeira pergunta
 // O que o manual do app diz (shared/manual.js), sem IA
-FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o app", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
+FERRAMENTAS.push({ nome: "como_usar", titulo: "Como usar o MemorIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
 const BY_NAME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
 
 /**
@@ -1118,7 +1118,7 @@ function alterarBlocos(store, a, now, people) {
 
 function comoUsar(store, a) {
   const pergunta = String(a.pergunta || "").trim().slice(0, 300);
-  if (!pergunta) throw new ToolError("pergunta: o que a pessoa quer saber fazer no app.");
+  if (!pergunta) throw new ToolError("pergunta: o que a pessoa quer saber fazer no MemorIA.");
   return MANUAL.resposta(pergunta, opcoes(store));
 }
 

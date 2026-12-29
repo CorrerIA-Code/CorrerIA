@@ -19,7 +19,7 @@ describe("2.185.0 Sobre › Novidades da versão", () => {
     const t = text(aboutPage({ app: "ResolvIA", version: "1.2.0", novidades: [v("1.2.0", "a"), v("1.1.0", "b"), v("1.0.0", "c")] }));
     assert.match(t, /desenvolvimento de softwares .*Novidades da versão Versão 1\.2\.0 a Versões anteriores Versão 1\.1\.0 b Versão 1\.0\.0 c Por que CorrerIA\?/);
     for (const [nome] of PRODUCTS) assert.match(t, new RegExp(`${nome.slice(0, -2)} ?${nome.slice(-2)}`));
-    assert.match(t, /Este app · v1\.2\.0/);
+    assert.match(t, /Este módulo · v1\.2\.0/);
   });
   it("Versões anteriores: um toque mostra, outro esconde, e o leitor de tela sabe", () => {
     const { html, fns } = render(novidadesCard([v("1.2.0", "a"), v("1.1.0", "b")]));

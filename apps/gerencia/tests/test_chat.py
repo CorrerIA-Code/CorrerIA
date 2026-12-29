@@ -223,9 +223,9 @@ class TestOQueAIARecebe(unittest.TestCase):
         # O contexto da família (a mesma frase em todos os apps)
         self.assertIn(C.FAMILIA, t)
         self.assertLess(t.index(C.FAMILIA), t.index("A pessoa está na tela"))
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"):
             self.assertIn(app, C.FAMILIA)
-        self.assertTrue(C.FAMILIA.endswith("Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar."))
+        self.assertTrue(C.FAMILIA.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
 
     def test_instrucoes_sem_tela_e_historico_curto(self):
         hist = [{"papel": "eu", "texto": f"m{k}"} for k in range(30)]
@@ -287,7 +287,7 @@ class TestOQueAIAVeAgora(unittest.TestCase):
 
     def test_quem_usa_e_o_que_o_servidor_junta(self):
         t = C.instrucoes(dados(), [{"papel": "eu", "texto": "oi"}], usuario="Ana Exemplo", hoje=HOJE, extras="Dicas de economia (pagar o plano anual):\n- Streaming: uns R$ 60,00 por ano")
-        self.assertIn("Quem está usando o app agora: Ana Exemplo. As contas no banco dizem de quem são (Banco · Pessoa)", t)
+        self.assertIn("Quem está usando o GerencIA agora: Ana Exemplo. As contas no banco dizem de quem são (Banco · Pessoa)", t)
         self.assertIn("- Streaming: uns R$ 60,00 por ano", t)
         t, _ = S.ferramentas.chamar("resumo", {}, dados(), HOJE, extras="Assinaturas em promoção nos aparelhos da casa:\n- X")
         self.assertIn("Assinaturas em promoção nos aparelhos da casa:", t, "a ferramenta resumo do CorrerIA também")

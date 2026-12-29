@@ -194,7 +194,7 @@ export function openZip(x, { maxTotal = 200 * 1024 * 1024 } = {}) {
       name,
       size: rawSize,
       data() {
-        if (method !== 0 && method !== 8) throw new Error("O arquivo foi compactado de um jeito que o app não lê. Use o arquivo do Exportar como veio.");
+        if (method !== 0 && method !== 8) throw new Error("O arquivo foi compactado de um jeito que o módulo não lê. Use o arquivo do Exportar como veio.");
         // guardado: o tamanho é o mesmo (senão, várias entradas no mesmo pedaço passavam do limite); compactado, nunca muito
         // maior que aberto
         if (method === 0 ? size !== rawSize : size > rawSize + (rawSize >> 8) + 64) throw new Error(DANIFICADO);

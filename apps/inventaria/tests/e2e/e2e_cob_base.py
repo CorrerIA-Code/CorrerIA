@@ -43,9 +43,9 @@ async def body(r, p):
         fora.remove(); perto.remove(); return res"""), ["", "rolou", "", ""], "recusar: sem campo, rolou, à vista, sem matchMedia")
 
     # textos, datas e valores
-    r.eq(await js("return [T.esc(null), T.norm(undefined), T.qtyClean(undefined), T.qtyClean('~ '), T.parseMoney(undefined), T.parseMoney(5),"
+    r.eq(await js("return [T.norm(undefined), T.qtyClean(undefined), T.qtyClean('~ '), T.parseMoney(undefined), T.parseMoney(5),"
                   " T.parseMoney('1.234'), Number.isNaN(T.parseMoney('abc')), T.snippet(null), T.snippet('a'.repeat(100), 10).length]"),
-         ["", "", "1", "1", 0, 5, 1234, True, "", 10], "esc, norm, qtyClean, parseMoney e snippet")
+         ["", "1", "1", 0, 5, 1234, True, "", 10], "norm, qtyClean, parseMoney e snippet")
     r.eq(await js("window.INV_PHOTO_URL = (f, k) => k + ':' + f; const a = T.src('x.jpg'); delete window.INV_PHOTO_URL; return [a, T.src('a b.jpg', 'photos')]"),
          ["thumbs:x.jpg", "photos/a%20b.jpg"], "src: pelo INV_PHOTO_URL e o padrão")
     r.eq(await js("return [T.shortDateTime(''), T.shortDateTime('2026-12-04T09:05:00'), T.ago(''), T.ago(new Date().toISOString())]"), ["", "04/12/2026 às 09:05", "", "agora"],

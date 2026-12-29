@@ -85,7 +85,7 @@ class Conta(Base):
         casos = [({"code": 190, "message": "Session has expired"}, "A chave do Instagram venceu ou foi cancelada"),
                  ({"code": 4, "message": "Application request limit reached"}, "O Instagram pediu para esperar"),
                  ({"code": 10, "message": "Permission denied"}, "a chave não tem as permissões instagram_basic"),
-                 ({"code": 100, "message": "Invalid parameter"}, r"^O Instagram recusou o pedido. Veja o motivo no Registro do app.$")]
+                 ({"code": 100, "message": "Invalid parameter"}, r"^O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.$")]
         for erro, msg in casos:
             self.erro = erro
             r = S.testar_instagram()
@@ -199,7 +199,7 @@ class Bordas(Base):
         S = self.S
         self.chave()
         self.lojas.rotas["/graph/" + IG] = lambda p: (502, "<html>Bad Gateway</html>", "text/html")
-        with self.assertRaisesRegex(S.ErroBusca, r"^O Instagram recusou o pedido. Veja o motivo no Registro do app.$"):
+        with self.assertRaisesRegex(S.ErroBusca, r"^O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.$"):
             S.graph_get(IG, {"fields": "x"}, TOKEN)
         self.erro = {"code": 190}
         self.assertEqual(S.insta_validade(TOKEN), "", "a validade não dá para saber: não diz nada")

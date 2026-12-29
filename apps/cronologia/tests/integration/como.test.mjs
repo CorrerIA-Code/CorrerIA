@@ -193,7 +193,7 @@ describe("pelo CorrerIA", () => {
     await stack.reabrirApp();
     c = await stack.client();
     h = await stack.home(c);
-    await h.wait((x) => x.carros && x.maint.length >= 4, "o app de novo");
+    await h.wait((x) => x.carros && x.maint.length >= 4, "o CronologIA de novo");
     assert.match(await tool("anotar_quilometros", { carro: id, voltar_carro: true }), /Carro da Ana: de volta na lista, com as leituras\./);
     assert.equal(daAna(await h.wait(daAna, "voltou")).km, 41000);
   });

@@ -8,15 +8,15 @@ A troca de óleo, os pneus e a revisão vencem pelo tempo ou pelos quilômetros,
 2. Em **Mais › Família › Carros**, toque em **Novo carro**: o nome, os quilômetros do painel e quanto ele anda por mês.
 3. Crie a manutenção (**Adicionar › Manutenção**). Em **Quilômetros**, escolha de quantos em quantos e o carro.
 
-- **Anotar os quilômetros**: toque no carro, escreva o número do painel e o dia. Com 14 dias ou mais entre duas leituras, o app passa a usar o que o carro anda de verdade. O número não pode ser menor que o de um dia antes.
+- **Anotar os quilômetros**: toque no carro, escreva o número do painel e o dia. Com 14 dias ou mais entre duas leituras, o CronologIA passa a usar o que o carro anda de verdade. O número não pode ser menor que o de um dia antes.
 - O dia da manutenção muda sozinho no calendário quando o carro anda mais ou menos. Se você escolher outro dia, ele fica até o **Feito**.
-- **Feito** pergunta os quilômetros do painel. Com **Não sei**, vale a conta do app.
+- **Feito** pergunta os quilômetros do painel. Com **Não sei**, vale a conta do CronologIA.
 - A ficha e a janela do carro dizem de quando é a última leitura. Os quilômetros de hoje são uma conta: confira no painel.
 - Depois de 30 dias sem leitura, o **Agora** pergunta quantos quilômetros o carro tem. Na Tela cheia, não.
-- **Ligado ao Home Assistant**: se o carro tem lá um sensor do total de quilômetros (o hodômetro), escolha-o no cadastro. O app lê o painel sozinho.
+- **Ligado ao Home Assistant**: se o carro tem lá um sensor do total de quilômetros (o hodômetro), escolha-o no cadastro. O CronologIA lê o painel sozinho.
 - Pelo CorrerIA: «abasteci, o carro está com 45.230».
 - **Vendeu o carro?** Apague-o em **Carros** ou peça pelo CorrerIA. Quem apagou sem querer pode pedir na conversa, em até 30 dias, que ele volte com as leituras.
-- O InventarIA mostra os quilômetros e as manutenções na ficha do carro, quando o nome é o mesmo nos dois apps.
+- O InventarIA mostra os quilômetros e as manutenções na ficha do carro, quando o nome é o mesmo nos dois módulos.
 
 A ideia de contar os dois veio do [LubeLogger](https://docs.lubelogger.com/Records/Reminders).
 
@@ -32,9 +32,9 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 
 O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
-- **Mandar no WhatsApp** abre a conversa com o texto escrito. O app não manda nada sozinho.
+- **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso às 18h, com o mesmo botão, para o celular de quem tem o compromisso na agenda.
 - **Pôr o pagamento no GerencIA** cria a conta com o **Valor do dia**, no dia da visita. Precisa da integração com o GerencIA.
 - **O que falta comprar** vem do EconomIA. Ligue lá os **Remédios do CronologIA**, nas Opções, em Reposição.
 
-**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O app conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.
+**Guia do eSocial**: quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico, e a guia do mês vence no dia 20 do mês seguinte. Se o dia 20 não é dia útil, vence antes. O CronologIA conta os dias na agenda. Quando dão 3 ou mais por semana, em pelo menos 2 semanas do mês, o cartão mostra a guia 7 dias antes de vencer. **Já paguei** tira o aviso.

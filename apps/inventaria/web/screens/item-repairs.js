@@ -50,12 +50,12 @@ export function openConserto(it) {
     el.hidden = !preco() || (!erro && !c);
     if (el.hidden) return;
     desenhar(erro ? html`<p class="formerr">${erro}</p>` : p
-      ? html`<p class="cst-t">${ic("bulb", "sm")}Palpite</p><b>${p.titulo[0].toUpperCase() + p.titulo.slice(1)}</b><p>${p.motivo}</p><p class="help">É uma conta com os preços. O app não conhece o defeito.</p>`
+      ? html`<p class="cst-t">${ic("bulb", "sm")}Palpite</p><b>${p.titulo[0].toUpperCase() + p.titulo.slice(1)}</b><p>${p.motivo}</p><p class="help">É uma conta com os preços. O InventarIA não conhece o defeito.</p>`
       : html`<p>Sem o preço de um novo nem o valor do item, não há com o que comparar.</p>`, el);
   };
   const pintaDados = () => {
     const k = [], nm = (n, um, uns) => `${int(n)} ${n === 1 ? um : uns}`;
-    if (c.usado) k.push(["tag", "Vale usado", money(c.usado.valor), c.usado.de === "mercado" ? `em ${garBr(c.usado.em)}` : "o valor no app"]);
+    if (c.usado) k.push(["tag", "Vale usado", money(c.usado.valor), c.usado.de === "mercado" ? `em ${garBr(c.usado.em)}` : "o valor no InventarIA"]);
     if (c.novo) k.push(["cart", "Um novo", money(c.novo.valor), `em ${garBr(c.novo.em)}`]);
     if (c.idade) {
       const a = Math.floor(c.idade.meses / 12);

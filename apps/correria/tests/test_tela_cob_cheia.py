@@ -133,7 +133,7 @@ class AJanelaDoAdicionar(Cheia):
         self.pg.click('[data-a="ad-novo"][data-v="inventario:item"]')
         self.janela()
         self.fechar_janela(erro="tipo")
-        self.viu("O InventarIA não tem esse cadastro. Atualize o app.")
+        self.viu("O InventarIA não tem esse cadastro. Atualize o módulo.")
         self.assertEqual(self.pg.locator("#nv-menu").count(), 0)
         for erro, dito in (("salvar", "O InventarIA não salvou. Tente de novo."), ("", "")):
             self.diz(painel="adicionar", x=1200, y=10, w=100, h=40)

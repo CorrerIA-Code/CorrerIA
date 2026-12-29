@@ -106,7 +106,7 @@ export function preparar(dados, share, app, versao) {
     throw new ErroMudanca(`Não consegui abrir a pasta share do Home Assistant (${e.message}).`);
   }
   const nomes = [...arquivos(dados)];
-  if (!nomes.length) throw new ErroMudanca("Este app ainda não tem dados para levar.");
+  if (!nomes.length) throw new ErroMudanca("Este módulo ainda não tem dados para levar.");
   cabe(share, nomes.reduce((t, n) => t + fs.statSync(juntar(dados, n)).size, 0));
   const pronta = path.join(share, PASTA);
   const parte = `${pronta}.parte`;
@@ -128,7 +128,7 @@ export function preparar(dados, share, app, versao) {
     fs.renameSync(parte, pronta);
   } catch (e) {
     tirar(parte);
-    throw new ErroMudanca(`Não consegui guardar a cópia (${e.message}). Nada mudou neste app.`);
+    throw new ErroMudanca(`Não consegui guardar a cópia (${e.message}). Nada mudou neste módulo.`);
   }
   return { arquivos: Object.keys(fichas).length, tamanho: soma(fichas) };
 }
@@ -156,7 +156,7 @@ function noSino(app, servico, message) {
   fetch(`http://supervisor/core/api/services/persistent_notification/${servico}`, {
     method: "POST",
     headers: { authorization: `Bearer ${chave}`, "content-type": "application/json" },
-    body: JSON.stringify({ notification_id: `mudanca-${app}`, ...(message ? { title: "Os dados do app antigo não chegaram", message } : {}) }),
+    body: JSON.stringify({ notification_id: `mudanca-${app}`, ...(message ? { title: "Os dados do módulo antigo não chegaram", message } : {}) }),
     signal: AbortSignal.timeout(15000),
   }).then((r) => r.body?.cancel(), () => {});
 }
@@ -204,12 +204,12 @@ export function receber(dados, share, app, log = console.log) {
     const recebida = JSON.parse(fs.readFileSync(path.join(dados, "mudanca-recebida.json"), "utf8"));
     tirar(origem);
     noSino(app, "dismiss");
-    log(`Mudança: ${recebida.arquivos} arquivos do app antigo (${recebida.versao}) recebidos e conferidos. A cópia da pasta share foi apagada.`);
+    log(`Mudança: ${recebida.arquivos} arquivos do módulo antigo (${recebida.versao}) recebidos e conferidos. A cópia da pasta share foi apagada.`);
     return recebida;
   } catch (e) {
     tirar(chegando);
-    log(`Mudança: não recebi os dados do app antigo (${e.message}). A cópia continua em ${origem}.`);
-    noSino(app, "create", `Não recebi os dados do app antigo (${app}): ${e.message}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o app, que ele tenta de novo. Até lá, não desinstale o app antigo.`);
+    log(`Mudança: não recebi os dados do módulo antigo (${e.message}). A cópia continua em ${origem}.`);
+    noSino(app, "create", `Não recebi os dados do módulo antigo (${app}): ${e.message}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o módulo, que ele tenta de novo. Até lá, não desinstale o módulo antigo.`);
     return null;
   }
 }

@@ -53,7 +53,7 @@ _OBS = {"type": "string", "description": "Algo para lembrar sobre o item (até 2
 _ITEM = {"type": "string", "description": "O id do item (sal-003) ou o código (SAL-003)."}
 _FIPE = {"type": "string", "description": "Só num veículo (um bem do tipo Veículos): o código da Tabela FIPE e o ano-modelo, como «001234-5 2020» (vazio tira)."}
 _GARANTIA = {"type": "string", "description": "Garantia até: a data em que a garantia acaba, AAAA-MM-DD (num item da casa ou num bem; vazio tira)."}
-_CHEGOU = {"type": "string", "description": "O dia em que chegou, AAAA-MM-DD, só do que foi comprado pela internet: o app conta os 7 dias para devolver e os 90 para reclamar de defeito (num item da casa ou num bem; vazio tira)."}
+_CHEGOU = {"type": "string", "description": "O dia em que chegou, AAAA-MM-DD, só do que foi comprado pela internet: o InventarIA conta os 7 dias para devolver e os 90 para reclamar de defeito (num item da casa ou num bem; vazio tira)."}
 _CARTAO = {"type": "string", "description": "O cartão de crédito da compra, quando ele dá garantia a mais (um benefício Garantia estendida no GerencIA): o nome, como «Banco Azul». Vazio tira. Não vale num consumível."}
 _COMPRADO = {"type": "string", "description": "Com o cartão: o dia da compra, AAAA-MM-DD. O cartão dobra a garantia do fabricante, contada desse dia, até o limite dele."}
 _PILHA = {"type": "string", "description": "A pilha ou a bateria que o item usa e quantas, como «CR2032», «2 AA» ou «Recarregável» (vazio tira). Não vale num consumível."}
@@ -266,7 +266,7 @@ FERRAMENTAS = [
     # Só lê o que o app já conferiu e guardou; não procura na internet nem chama a IA
     {"nome": "novidades", "titulo": "Novidades dos equipamentos", "grava": False,
      "descricao": "As novidades já conferidas dos equipamentos da casa (atualização, lançamento, modelo novo, recall, fim de suporte), "
-                  "cada uma com o item, o cômodo, o título, o resumo, a data e a fonte. Só lê o que o app já conferiu e guardou: não "
+                  "cada uma com o item, o cômodo, o título, o resumo, a data e a fonte. Só lê o que o InventarIA já conferiu e guardou: não "
                   "procura na internet. Filtros: comodo e so_novas (as marcadas Nova: ainda não abertas na tela). conferido_em diz de "
                   "quando são. Só com as Novidades ligadas (opcoes.novidades no resumo).",
      "entrada": _obj({"comodo": _COMODO,
@@ -359,13 +359,13 @@ FERRAMENTAS = [
                   "últimos 30 dias e pelo preço do kWh do GerencIA. Só tem o que uma tomada ou o próprio aparelho mede: não estime o resto. Com "
                   "medidores: true, traz também os medidores do Home Assistant, para o medidor_de_luz do editar_item.",
      "entrada": _obj({"medidores": {"type": "boolean"}}, [])},
-    {"nome": "opcoes", "titulo": "Opções do app", "grava": False,
+    {"nome": "opcoes", "titulo": "Opções do InventarIA", "grava": False,
      "descricao": "As opções de agora do InventarIA (Mais › Configurações): os tipos (itens da casa, bens, consumíveis), as zonas, os "
                   "consumíveis por cômodo, as novidades (e de quanto em quanto tempo, o aviso e quem recebe), a garantia (e o aviso da "
                   "que vence), os apps do celular, o Valor de hoje, os sensores e o backup sozinho. Mude com inventario_mudar_opcoes.",
      "entrada": _obj({})},
     # O que o manual (o DOCS.md) diz, sem IA
-    {"nome": "como_usar", "titulo": "Como usar o app", "grava": False,
+    {"nome": "como_usar", "titulo": "Como usar o InventarIA", "grava": False,
      "descricao": MANUAL.descricao(),
      "entrada": _obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},
     {"nome": "buscar_recursos", "titulo": "Buscar os recursos com IA", "grava": True,
@@ -572,12 +572,12 @@ FERRAMENTAS = [
      "descricao": "O item foi vendido: sai do inventário e do patrimônio e fica nos Vendidos, com o valor e o dia (hoje, sem a "
                   "data). Antes de chamar, pergunte à pessoa se quer lançar o recebimento no GerencIA; se sim, mande "
                   "receber_no_gerencia true (o valor entra lá como recebimento já recebido, no dia da venda). Depois, procure nos outros "
-                  "apps o que era do item (a manutenção e o carro, o seguro, as tarefas) e pergunte à pessoa o que encerrar.",
+                  "módulos o que era do item (a manutenção e o carro, o seguro, as tarefas) e pergunte à pessoa o que encerrar.",
      "entrada": _obj({"id": _ID, "valor": {"type": "number", "minimum": 0}, "data": {"type": "string", "description": "AAAA-MM-DD; sem ela, hoje."},
                       "receber_no_gerencia": {"type": "boolean"}}, ["id", "valor"])},
     {"nome": "desfazer_venda", "titulo": "Desfazer uma venda", "grava": True,
      "descricao": "Traz de volta ao inventário um item dos Vendidos (o id dele, que a ferramenta vendas mostra). O recebimento "
-                  "que foi para o GerencIA não sai de lá. O que a tela parou nos outros apps, nessa venda, volta junto.",
+                  "que foi para o GerencIA não sai de lá. O que a tela parou nos outros módulos, nessa venda, volta junto.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do item vendido."}}, ["id"])},
     {"nome": "receber_venda", "titulo": "Lançar o recebimento de uma venda", "grava": True,
      "descricao": "Lança no GerencIA o recebimento de um item vendido que ainda não foi lançado (o Lançar no GerencIA dos Vendidos), "
@@ -611,7 +611,7 @@ FERRAMENTAS = [
      "descricao": "Muda opções de Mais › Configurações (só o que for mandado): itens_da_casa, bens, consumiveis (pelo menos um fica "
                   "ligado), zonas, consumiveis_por_comodo, novidades, apps_do_celular, apps_do_computador, valor_de_hoje (o do GerencIA), sensores, garantia (a Garantia até dos itens e dos bens), anexos (os arquivos dos itens e dos bens), o_que_ele_usa (o filtro, o refil ou o saco de cada item da casa), aparelhos_do_home_assistant (associar os itens aos aparelhos), gasto_de_luz (quanto cada item com medidor gasta por mês; precisa do aparelhos_do_home_assistant), backup_sozinho (um por semana na pasta share; ficam os 10 últimos); das "
                   "novidades, conferir_a_cada (de 1 a 365 dias; 0 só quando pedir), avisar_no_celular, horario (HH:MM, de meia em meia hora) e aviso_para (as pessoas); "
-                  "da garantia, avisar_garantia (uma mensagem no celular 30 dias antes de cada uma acabar), avisar_devolucao (uma mensagem 2 dias antes de acabar o prazo de devolver o que veio pela internet), garantia_horario (HH:MM) e garantia_para (as pessoas), dos dois avisos; garantia_do_cartao (a garantia a mais do cartão da compra, com um benefício Garantia estendida no GerencIA); vendeu_o_resto_vai_junto (ao marcar vendido na tela, escolher o que parar nos outros apps); a_nota_separada_por_categoria (o gasto de uma nota fiscal vai ao GerencIA dividido por categoria).",
+                  "da garantia, avisar_garantia (uma mensagem no celular 30 dias antes de cada uma acabar), avisar_devolucao (uma mensagem 2 dias antes de acabar o prazo de devolver o que veio pela internet), garantia_horario (HH:MM) e garantia_para (as pessoas), dos dois avisos; garantia_do_cartao (a garantia a mais do cartão da compra, com um benefício Garantia estendida no GerencIA); vendeu_o_resto_vai_junto (ao marcar vendido na tela, escolher o que parar nos outros módulos); a_nota_separada_por_categoria (o gasto de uma nota fiscal vai ao GerencIA dividido por categoria).",
      "entrada": _obj({k: {"type": "boolean"} for k in ("itens_da_casa", "bens", "consumiveis", "zonas", "consumiveis_por_comodo", "novidades",
                                                        "apps_do_celular", "apps_do_computador", "valor_de_hoje", "sensores", "avisar_no_celular",
                                                        "garantia", "avisar_garantia", "avisar_devolucao", "garantia_do_cartao", "vendeu_o_resto_vai_junto", "a_nota_no_email", "a_nota_separada_por_categoria", "anexos", "o_que_ele_usa", "aparelhos_do_home_assistant", "gasto_de_luz", "backup_sozinho")} | {

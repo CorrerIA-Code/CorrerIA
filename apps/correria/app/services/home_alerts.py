@@ -57,7 +57,7 @@ def vigiar_apps():
                 return VIGIA.conferir(respostas, lambda app, texto: _sino("create", notification_id=f"correria_parado_{app}", title="CorrerIA", message=texto), tirar)
         VIGIA.parar(tirar)
     except Exception as e:  # noqa: BLE001
-        settings.log("Apps parados:", e)
+        settings.log("Módulos parados:", e)
     return None
 
 

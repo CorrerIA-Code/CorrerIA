@@ -109,7 +109,7 @@ export const tasksCalendarStyles = css`
     box-sizing: border-box;
     min-height: 50px;
     background: var(--rv-surface-2);
-    border: 1px solid var(--rv-line-strong);
+    border: 1px solid var(--rv-field-line);
     border-radius: 12px;
     padding: 0 4px 0 14px;
     margin-bottom: 14px;

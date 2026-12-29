@@ -159,7 +159,7 @@ export const IntegrationsPanels = (Base) =>
             ? g.erro || `${plural(open, "conta a pagar", "contas a pagar")} entre os últimos 2 meses e os próximos 4. O Paguei daqui dá baixa lá.`
             : g.fechado
               ? "As contas de lá só aparecem para quem abre o GerencIA."
-              : "Com o GerencIA (o app de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos. Nada a configurar."}</span>
+              : "Com o GerencIA (o módulo de finanças) instalado, as contas a pagar, os fixos e as faturas aparecem aqui sozinhos. Nada a configurar."}</span>
         </div></div>
         ${g.ligado
           ? html`<div class="row switch-row">

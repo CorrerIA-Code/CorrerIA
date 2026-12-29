@@ -27,7 +27,7 @@ _SENTIDO_CACHE = sentido.Cache(SENTIDO_ARQ)
 
 # a central desligada no CorrerIA (sem os embeddings ou sem o buscar no central.json): o que fazer, com o caminho da tela de
 # lá (o mesmo do InventarIA); a opção CorrerIA desligada aqui: ligar aqui
-LIGAR_NO_CORRERIA = "No CorrerIA, ligue Dividir com os outros apps em Configurações › Integrações › Chaves para os apps."
+LIGAR_NO_CORRERIA = "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos."
 LIGAR_CORRERIA_AQUI = "Ligue o Usar com o CorrerIA, aqui em Integrações."
 MODOS_GEMINI = ("correria", "desligado")
 

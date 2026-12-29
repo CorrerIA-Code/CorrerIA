@@ -61,7 +61,7 @@ async def body(r, p):
         r.eq(rows[-1], ["Sobre", "#/sobre"], f"{tag} Sobre é a última linha do Mais, depois de Configurações")
         r.eq(rows[-2][0], "Configurações", f"{tag} logo abaixo de Configurações")
         last = pg.locator(".menu-row").last
-        r.eq(await last.locator(".mb > span").text_content(), "CorrerIA Code, os apps e o GitHub.", f"{tag} com a linha de baixo")
+        r.eq(await last.locator(".mb > span").text_content(), "CorrerIA Code, os módulos e o GitHub.", f"{tag} com a linha de baixo")
         r.eq(await last.locator(".sec-ic use").get_attribute("href"), "#i-info", f"{tag} com o ícone de informação, no quadradinho das outras linhas")
         hs = await pg.evaluate("[...document.querySelectorAll('.menu-row')].map(a => Math.round(a.getBoundingClientRect().height))")
         r.check(hs[-1] >= 64, f"{tag} a linha do Sobre é grande como as outras ({hs})")
@@ -139,7 +139,7 @@ async def body(r, p):
         here = pg.locator(".about-apps .ab-row.here")
         r.eq(await here.count(), 1, f"{tag} um app marcado")
         r.eq(await here.get_attribute("href"), page_of("inventaria"), f"{tag} o marcado é o InventarIA")
-        r.eq((await here.locator(".ab-here").text_content()).strip(), f"Este app · v{VERSION}", f"{tag} com Este app · v{VERSION}")
+        r.eq((await here.locator(".ab-here").text_content()).strip(), f"Este módulo · v{VERSION}", f"{tag} com Este módulo · v{VERSION}")
         r.eq(VERSION, r.data()["version"], f"{tag} a versão do config.yaml é a do servidor")
 
         # os links abrem fora do app
@@ -150,7 +150,7 @@ async def body(r, p):
         # A lista fica num cartão; o Meu GitHub, embaixo, da largura do cartão (como no CorrerIA)
         gb, lb = await gh.bounding_box(), await pg.evaluate("(r => ({x: r.x, width: r.width}))(document.querySelector('.about-apps').closest('section').getBoundingClientRect())")
         r.check(abs(gb["width"] - lb["width"]) <= 1 and abs(gb["x"] - lb["x"]) <= 1, f"{tag} Meu GitHub da largura do cartão dos apps ({gb['width']:.0f} / {lb['width']:.0f})")
-        r.check("primary" in (await gh.get_attribute("class")), f"{tag} na cor do app")
+        r.check("primary" in (await gh.get_attribute("class")), f"{tag} na cor do módulo")
 
         # nada passa da borda
         r.check(await pg.evaluate(OVERFLOW), f"{tag} sem rolagem para o lado")

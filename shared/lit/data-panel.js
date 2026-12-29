@@ -222,7 +222,7 @@ export const DataPanelBase = (Base) =>
           <ul class="opts">${[...t.exportar, ...(pode ? [banco] : [])].map((l) => this._linhaExportar(l))}</ul>
         </div>
         <div class="panel">
-          ${this._secHead("archive", "Backup na pasta share", "Uma cópia completa do app, para restaurar quando precisar.")}
+          ${this._secHead("archive", "Backup na pasta share", `Uma cópia completa do ${APP.nome}, para restaurar quando precisar.`)}
           <div class="btn-row sec-actions ${pode ? "two" : ""}">
             <button class="btn primary sm" ?disabled=${this._dadosNaoAbriu() || this._dadosIndo === "backup" || (b && b.available === false)} @click=${() => this._createBackup()}>${icon("archive")}${this._dadosIndo === "backup" ? "Criando…" : "Criar backup"}</button>
             ${pode ? html`<button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button>` : nothing}
@@ -238,7 +238,7 @@ export const DataPanelBase = (Base) =>
         ${t.mais || nothing}
         ${pode
           ? html`${this._cartaoDados({ id: t.importar.id, ic: "upload", titulo: "Importar", lead: t.importar.lead, botoes: t.importar.botoes })}
-              ${this._cartaoDados({ ic: "archive-restore", titulo: "Versões anteriores", lead: "O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.", botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
+              ${this._cartaoDados({ ic: "archive-restore", titulo: "Versões anteriores", lead: `O ${APP.nome} guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.`, botoes: html`<button class="btn outline sm" @click=${() => this._openVersions()}>${icon("archive-restore")}Ver versões</button>` })}`
           : nothing}
         ${this._cartaoDados({ id: t.onde.id, ic: "database", titulo: "Onde ficam os dados", lead: window.appsDoSite.casa().dados(APP.chave, t.onde.lead) })}
         ${pode

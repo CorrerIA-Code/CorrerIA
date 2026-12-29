@@ -19,7 +19,7 @@ from shared import central_ia as C  # noqa: E402  (o _boot põe app no caminho)
 USO = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
 LIDO = {"items": [{"name": "Luminária de mesa", "details": "Luminária articulada preta.", "cat": "moveis", "qty": "1", "value": 120,
                    "zone": "", "existing": "", "confidence": "alta"}]}
-SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 
 class CorreriaFalso:
     """O CorrerIA de mentira: responder(corpo) -> (status, json ou bytes, cabeçalhos); guarda os pedidos (caminho,

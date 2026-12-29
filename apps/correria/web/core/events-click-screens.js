@@ -60,7 +60,7 @@ export async function cliqueTelas(a, el, ev) {
   } else if (a === 'cor') {  // escolher uma cor desliga a Cor do dia; vale para a casa toda
     const c = PALETA.find(x => x.id === el.dataset.v);
     S.e.aparencia = { cor: c.id, cor_dia: false }; render();
-    await acao('config', { cor: c.id, cor_dia: false }, 'Cor do app: ' + c.nome);
+    await acao('config', { cor: c.id, cor_dia: false }, 'Cor do módulo: ' + c.nome);
   } else if (a === 'cor-dia') {
     const on = !((S.e.aparencia || {}).cor_dia !== false);
     S.e.aparencia = Object.assign({}, S.e.aparencia, { cor_dia: on }); render();

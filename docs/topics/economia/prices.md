@@ -6,7 +6,7 @@ A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha.
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
 - **Vale a pena?**: a IA avalia o produto, na Conversa.
-- **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o app já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
+- **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o EconomIA já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
 - **Não mostrar**: **Só esta oferta**, **Nunca “palavra”** ou **Nada de** uma categoria. As palavras ficam em **Mais › Configurações › Casa › Nunca mostrar**. As escondidas ficam em **Escondidas (N)**, com o **Mostrar de novo**.
 
 Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
@@ -29,7 +29,7 @@ Com a IA ligada, a estrela no cartão do item, nos **Similares** e no **Comparar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tamanhos.webp" width="260" alt="Comparar tamanhos"></p>
 
-Pode escrever só o produto. O app compara as embalagens pelo **preço por litro, quilo ou unidade**:
+Pode escrever só o produto. O EconomIA compara as embalagens pelo **preço por litro, quilo ou unidade**:
 
 - **Compensa o maior**, **Compensa o menor** ou **Tamanho de sempre**, com onde comprar e quanto tempo dura no seu ritmo.
 - **Compensa, mas dura muito**: duraria mais do que você guarda. Ajuste em **Mais › Configurações › Casa › Rotina de compras › Espaço para estoque** (de **1 mês** a **1 ano** ou **Outro**).
@@ -40,7 +40,7 @@ Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/similares.webp" width="260" alt="Outras opções"></p>
 
-Marque **Similares** num item: o app procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
+Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
 
 ### Comparar com IA
 
@@ -54,7 +54,7 @@ Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L
 
 ### Histórico de preços
 
-A cada busca, o app guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
+A cada busca, o EconomIA guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
 
 O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota, mandada na conversa dele, é lida pela IA, sem o CPF e o nome, e nada é anotado antes do seu Sim.
 
@@ -75,20 +75,20 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 - **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
 - Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
-- A lista vem dentro do app. O programa também tem fraldas geriátricas e absorventes, que o app não confere. Nada da sua lista sai da casa.
+- A lista vem dentro do EconomIA. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
 
 ### O mesmo remédio, mais barato
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
 
-- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o app já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
+- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
 
-Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O app acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
+Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
 
 Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. O preço usa o ICMS de cada estado em dezembro de 2026.
 
-### Como o app reconhece o produto
+### Como o EconomIA reconhece o produto
 
 Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam estar no nome do produto. «Coxinha da asa ou asinha» busca os dois.
 
@@ -98,6 +98,6 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**.
 - O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg.
 - A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
-- **Procurado em**, embaixo do item, diz onde o app procurou e quem não respondeu.
+- **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.
 
 **Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.

@@ -48,7 +48,7 @@ describe("Mais › Calendários › Personalizar", () => {
     linha.on.click(ev());
     assert.equal(app._sheet, "calendar");
     assert.match(text(app.render()), /Personalizar/);
-    controle(app, (x) => x.on.input && /maxlength="60"/.test(x.attrs), "Nome no app").on.input(ev({ target: { value: "Agenda da Ana" } }));
+    controle(app, (x) => x.on.input && /maxlength="60"/.test(x.attrs), "Nome no CronologIA").on.input(ev({ target: { value: "Agenda da Ana" } }));
     assert.match(text(app.render()), /Agenda da Ana/, "the preview tile shows the new name");
     controle(app, (x) => x.text === "Verde" && x.on.click, "the green of the palette").on.click(ev());
     assert.equal(app._form.color, "verde");

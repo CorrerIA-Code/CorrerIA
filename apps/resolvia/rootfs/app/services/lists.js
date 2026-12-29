@@ -434,7 +434,7 @@ export function trocarIds(troca) {
     saveSuggest();
   }
   registryState.cache = null;
-  for (const id of ids) log.info(`A lista ${id} agora é ${troca[id]} no Home Assistant: o que o app guarda dela foi junto`);
+  for (const id of ids) log.info(`A lista ${id} agora é ${troca[id]} no Home Assistant: o que o ResolvIA guarda dela foi junto`);
   if (!mudou) return;
   recurring.emit("change");
   avisarDados({ listas: true });

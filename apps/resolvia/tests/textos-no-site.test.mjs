@@ -56,7 +56,7 @@ describe("quem não recebe os avisos, e a câmera", () => {
   it("no site, A sua conta e o navegador: nenhuma fala do Home Assistant", async (t) => {
     t.after(noSite({ base: "site" }));
     const f = await frases();
-    for (const k of ["semCelular", "semPessoa"]) assert.match(f[k], /Nenhum aparelho seu recebe avisos\. Na lista de apps, toque em A sua conta e ligue\.$/, k);
+    for (const k of ["semCelular", "semPessoa"]) assert.match(f[k], /Nenhum aparelho seu recebe avisos\. Na lista de módulos, toque em A sua conta e ligue\.$/, k);
     for (const k of ["ninguemNaCasa", "lembrarVazio"]) assert.match(f[k], /Nenhuma pessoa cadastrada no site\./, k);
     for (const k of ["falta", "lembrar"]) assert.match(f[k], /Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta\./, k);
     assert.match(f.lembrarNinguem, /Ninguém da casa ligou os avisos\. Cada um liga no próprio aparelho, em A sua conta\.$/);

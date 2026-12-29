@@ -107,7 +107,7 @@ async def main():
                 ult = await pg.evaluate("""() => [...document.querySelectorAll('#v-mais > *')].filter((x) => x.getClientRects().length).map((x) => x.id)""")
                 check(ult == ["maisMenu", "maisPe"], f"{tag}: em Mais, só o menu e o rodapé ({ult})")
                 linhas = [" ".join(x.split()) for x in await pg.locator("#maisMenu .menu-row").all_inner_texts()]
-                check(len(linhas) == 7 and linhas[-1] == "Sobre CorrerIA Code, os apps e o GitHub.", f"{tag}: Sobre, CorrerIA Code, os apps e o GitHub., a última linha ({linhas})")
+                check(len(linhas) == 7 and linhas[-1] == "Sobre CorrerIA Code, os módulos e o GitHub.", f"{tag}: Sobre, CorrerIA Code, os módulos e o GitHub., a última linha ({linhas})")
                 check(await pg.evaluate("document.querySelector('#maisMenu li:last-child .menu-row').id") == "sobreBtn", f"{tag}: o Sobre é a última linha")
                 check(await pg.evaluate("document.querySelector('#sobreBtn .h-ic svg').innerHTML") == INFO, f"{tag}: com o ícone de informação")
                 # o Mais é um cartão: a linha vai de uma borda à outra de dentro do cartão (sem o respiro dele)
@@ -137,7 +137,7 @@ async def main():
                 check(await pg.locator(".sobre-topo .sb-raio svg").count() == 1, f"{tag}: o raio")
                 check((await pg.locator("#por-que h2").inner_text()).strip() == "Por que CorrerIA?" and await pg.text_content("#por-que .sb-txt") == POR_QUE,
                       f"{tag}: Por que CorrerIA?")
-                check((await pg.locator("#os-apps h2").inner_text()).strip() == "Os apps", f"{tag}: Os apps")
+                check((await pg.locator("#os-apps h2").inner_text()).strip() == "Os módulos", f"{tag}: Os apps")
                 # ----- as Novidades da versão, embaixo do cartão CorrerIA Code -----
                 await espera(pg, "() => !!document.getElementById('novidades')")
                 nv, n = novidades.ler(), await pg.evaluate(NOVAS)
@@ -163,12 +163,12 @@ async def main():
                 check(await pg.locator("#novidades .nov-v").first.is_visible() and await pg.locator("#os-apps .sb-app").first.is_visible(), f"{tag}: o Abrir tudo abre")
                 linhas = await pg.evaluate("[...document.querySelectorAll('#os-apps .sb-app')].map(a => [a.querySelector('.sb-wm').textContent, a.getAttribute('href'), a.querySelector('.mb > span').textContent])")
                 check([tuple(x) for x in linhas] == [(n, page_of(r), t) for n, r, t in APPS], f"{tag}: os oito apps, na ordem, cada um com a sua linha e o GitHub ({linhas})")
-                wms = await pg.evaluate("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML)")
+                wms = await pg.evaluate("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML.replace(/<!--.*?-->/g, ''))")
                 check(wms == [f"{n[:-2]}<span>IA</span>" for n, _, _ in APPS], f"{tag}: o IA de cada nome na cor de destaque, sem espaço no meio")
                 check(await pg.locator("#os-apps .sb-app .h-ic svg").count() == 8, f"{tag}: cada app com o seu ícone")
                 aqui = pg.locator("#os-apps .sb-app.aqui")
                 check(await aqui.count() == 1 and await aqui.get_attribute("href") == page_of("economia")
-                      and [x.strip() for x in await pg.locator("#os-apps .sb-aqui").all_inner_texts()] == [f"Este app · v{VERSAO}"],
+                      and [x.strip() for x in await pg.locator("#os-apps .sb-aqui").all_inner_texts()] == [f"Este módulo · v{VERSAO}"],
                       f"{tag}: o EconomIA marcado, Este app · v{VERSAO}")
                 links = await pg.evaluate("[...document.querySelectorAll('#mp-sobre a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
                 report = links.pop(8)

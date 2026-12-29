@@ -712,7 +712,7 @@ class TestTelaComServidor(TelaServidor):
     def test_conta_paga_em_outro_app_aparece_sozinha(self):
         luz = {"id": "l-luz", "tipo": "despesa", "descricao": "Luz", "valor": 180, "data": "2026-11-01", "pago": False, "categoria": "c-contas"}
         self.abrir(base(lancamentos=[luz]), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.assertEqual(self.limpo("#outros-apps .status"), "Nenhum app conectou.")
+        self.assertEqual(self.limpo("#outros-apps .status"), "Nenhum módulo conectou.")
         self.outro_app_pagou_a_luz()
         self.js("(window.__srv.aCada20s(), true)")
         self.pg.wait_for_function("window.GERENCIA_TESTE.S.d.lancamentos[0].pago === true")
@@ -1044,7 +1044,7 @@ class TestPrevia(TelaSistema):
         self.galeria('#importar [data-a="importar"]').set_files({"name": "gerencia.json", "mimeType": "application/json", "buffer": b'{"bancos": []}'})
         self.esperar()
         self.assertEqual(self.folha(), "Importar arquivo?")
-        self.assertEqual(self.limpo("#folhas .folha p"), "Os dados de agora são trocados pelos de gerencia.json. Antes, o app guarda uma cópia do que existe hoje.")
+        self.assertEqual(self.limpo("#folhas .folha p"), "Os dados de agora são trocados pelos de gerencia.json. Antes, o GerencIA guarda uma cópia do que existe hoje.")
         self.clicar('#folhas [data-a="confirmar"]')
         self.assertEqual(self.esperar_aviso("importar"), "Não consegui importar. Na prévia não dá para importar arquivos.")
         self.assertEqual(len(self.dados()["bancos"]), 2)
@@ -1624,7 +1624,7 @@ class TestOpcoes(TelaSistema):
         # vencem, desligados
         self.assertEqual(self.textos_opcoes(), [
             "No Agora, os planos anuais mais baratos e as categorias acima da média.",
-            "O app confere cada assinatura nova assim que você a põe.",
+            "O GerencIA confere cada assinatura nova assim que você a põe.",
             "Avisa quando aparece uma dica nova.",  # O que faz, sem «Ligado» nem «Desligado»
             "Os próximos meses somam a média do dia a dia, R$ 617 por mês, além dos fixos, das parcelas e das faturas.",  # (450 + 500 + 900) / 3
             "Diga na despesa com quem se divide. O Caixa mostra quem deve a quem.",
@@ -1636,7 +1636,7 @@ class TestOpcoes(TelaSistema):
             "Os investimentos que vencem: 7 dias antes e no dia, às 9h.",
             "Em Mais › Financiamentos, quanto falta da casa, do carro ou do empréstimo, e se vale antecipar. O patrimônio desconta o que falta.",
             # As Oportunidades com chave própria (ligadas numa casa que já usava)
-            "As taxas do Tesouro Direto, as ofertas dos seus bancos e as assinaturas em promoção, com o app aberto em Mais › Índices e oportunidades e no horário do aviso.",
+            "As taxas do Tesouro Direto, as ofertas dos seus bancos e as assinaturas em promoção, com o GerencIA aberto em Mais › Índices e oportunidades e no horário do aviso.",
             "As oportunidades que passam, no horário.",
             "De tempos em tempos, a IA procura benefícios novos e avisa no celular."])  # Desligado de início
         self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel .sw')].map(b => b.getAttribute('aria-checked'))"),
@@ -2428,7 +2428,7 @@ class TestSemConexao1192(TelaServidor):
         self.clicar('.mais-abas [data-v="opcoes"]')
         self.clicar('.mais-abas [data-v="dados"]')
         self.pg.wait_for_selector("#backup .bk-nota")
-        self.assertEqual(self.texto("#backup .bk-nota"), "O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
+        self.assertEqual(self.texto("#backup .bk-nota"), "O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
         self.assertEqual(self.js(desligados), [True, True])
         self.assertLess(self.js(apagada), .5, "a chave que não responde ao toque fica apagada, como o botão")
 
@@ -2956,7 +2956,7 @@ class TestDadosQueNaoAbriram1192(TelaServidor):
         self.com({"sem_banco": True})
         self.assertEqual(self.conta("#dados-aviso"), 0, "no Agora, nada: o app segue como antes")
         self.js("(T.irPara('mais', null, 'config'), T.S.ui.maisAba = 'dados', T.render(), true)")
-        self.assertEqual(self.limpo("#sem-banco"), "Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o app continua "
+        self.assertEqual(self.limpo("#sem-banco"), "Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o GerencIA continua "
                                                    "com os arquivos de antes. Confira o espaço livre e reinicie o GerencIA.")
         self.assertEqual(self.conta("#exportar a"), 5, "e o Exportar continua")
 

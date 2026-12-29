@@ -57,7 +57,7 @@ describe("chatInstructions", () => {
     Object.assign(c.listas[0], { de: "Ana", concluidas: 4, concluidas_itens: ["Lavar a louça", "Varrer"] });
     c.listas[0].itens[0] = { ...c.listas[0].itens[0], notas: "usar o\n balde azul", repete: "volta 7 dias depois de concluída" };
     const t = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: { ...c, eu: "Beto" } }), NOW);
-    assert.match(t, /Quem está usando o app agora: Beto\. "Você" é essa pessoa/);
+    assert.match(t, /Quem está usando o ResolvIA agora: Beto\. "Você" é essa pessoa/);
     assert.match(t, /• Casa \(de Ana\): 3 pendentes/);
     assert.match(t, /volta 7 dias depois de concluída; observações: usar o balde azul\)/);
     assert.match(t, /Concluídas: 4 \(as últimas: Lavar a louça; Varrer\)/);
@@ -65,8 +65,8 @@ describe("chatInstructions", () => {
     // The context of the family (the same sentence in every app): the other apps and that it only sees this one
     const fam = chatInstructions(cleanChat({ messages: [{ role: "user", text: "x" }], context: ctx() }), NOW);
     assert.ok(fam.includes(FAMILIA) && fam.indexOf(FAMILIA) < fam.indexOf("Hoje é"), "right after what the app is");
-    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
-    assert.match(FAMILIA, /Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar\.$/);
+    for (const app of ["ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"]) assert.ok(FAMILIA.includes(app), app);
+    assert.match(FAMILIA, /Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar\.$/);
   });
   it("the conversation, ending with the person's last words", () => {
     assert.match(p, /Pessoa: O que está atrasado\?\nVocê: A conta de luz\.\nPessoa: E hoje\?$/);

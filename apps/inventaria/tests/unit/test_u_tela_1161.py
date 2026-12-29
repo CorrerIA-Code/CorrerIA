@@ -38,8 +38,8 @@ class Tela1161(unittest.TestCase):
                   'input[name="sb-dur"][value="${+x.dur}"]', 'toast("Preenchido pela IA: confira e toque em Substituir")',
                   'inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK;', 'camera((files) => lerCom({ files }), { max: 6, title: "Digitalizar com IA" })'):
             self.assertIn(t, self.sb)
-        self.assertIn('if (!t) { recusar(ta); return; }', self.sb, "a mensagem vazia é recusada")
-        self.assertIn('aria-required="true"></textarea>', self.sb)
+        self.assertIn('if (k === "texto") pasteMessage((texto) => lerCom({ texto }));', self.sb, "a mesma janela do Novo item")
+        self.assertIn('if (!message) { recusar(field); return; }', self.js, "a mensagem vazia é recusada")
 
     def test_o_substituir_leva_o_que_a_ia_leu_e_as_fotos(self):
         self.assertIn('if (!id && L.lido) { extra.details = L.lido.details; if (L.lido.cat) extra.cat = L.lido.cat; extra.source = "ia"; }', self.sb)

@@ -263,12 +263,12 @@ class Apps:
             pasta = os.path.basename(os.path.dirname(arq))
             app = str(a.get("app") or pasta).lower()
             if not APP_RE.match(app):
-                self.log("App com nome inválido em", arq)
+                self.log("Módulo com nome inválido em", arq)
                 continue
             if app != pasta.lower() or app in RESERVADOS:
                 # O id é o da pasta (share/<app>/correria.json), nunca o do arquivo: senão, share/x/correria.json com «casa» poria as
                 # ferramentas dele no lugar das da casa (e o casa_comando, que faz na hora)
-                self.log("App com o nome de outro em", arq)
+                self.log("Módulo com o nome de outro em", arq)
                 continue
             rota = str(a.get("rota") or "")
             out.append({"app": app, "nome": str(a.get("nome") or pasta), "assunto": str(a.get("assunto") or ""),
@@ -372,7 +372,7 @@ class Apps:
             except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as e:
                 self.log(f"{app['nome']}: sem resposta de {base}{rota} ({getattr(e, 'reason', e) or type(e).__name__})")
                 if dados is not None and not isinstance(e, urllib.error.URLError):
-                    raise ErroApp(f"O {app['nome']} não respondeu a tempo. Confira no app se foi feito antes de pedir de novo.") from None
+                    raise ErroApp(f"O {app['nome']} não respondeu a tempo. Confira no módulo se foi feito antes de pedir de novo.") from None
                 if isinstance(e, TimeoutError):  # chegou ao app e ele não respondeu: pelo IP, seria a mesma espera
                     break
         raise SemResposta(f"O {app['nome']} não respondeu agora.")

@@ -21,7 +21,7 @@ export const buscaStyles = `
   .busca-rapida { display: flex; align-items: center; position: relative; margin: 0 0 18px; }
   .busca-rapida > .i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--rv-muted); pointer-events: none; }
   .busca-rapida input { flex: 1; min-width: 0; box-sizing: border-box; height: 50px; padding: 0 46px 0 42px; border-radius: 12px;
-    border: 1px solid var(--rv-line-strong); background: var(--rv-surface-2); color: var(--rv-text); font: inherit; font-size: 16px; }
+    border: 1px solid var(--rv-field-line); background: var(--rv-surface-2); color: var(--rv-text); font: inherit; font-size: 16px; }
   .busca-rapida input:focus { outline: none; border-color: var(--rv-accent); }
   .busca-rapida input::-webkit-search-cancel-button { display: none; }
   .busca-rapida .busca-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; padding: 0;

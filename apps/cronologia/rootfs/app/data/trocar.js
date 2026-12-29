@@ -19,7 +19,7 @@ const [CAMINHO_MAX, CAMINHO_DIAS] = [500, 30];
 const PEDIDO_VALE = 15 * 60000;
 const NAO_MUDA = "Esse calendário não deixa mudar eventos";
 const SAIU = "Esse evento não está mais no calendário.";
-const TERMINA = "O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança.";
+const TERMINA = "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança.";
 
 const erro = (code, message) => Object.assign(new Error(message), { code });
 /** Ninguém respondeu: pode ter ido. */
@@ -467,7 +467,7 @@ export class Trocas {
       const chave = `${t.cal}|${t.uid}`;
       if (this.filas.has(chave) || (!ja && t.olha > Date.now())) continue;
       if (Date.now() - Date.parse(t.em) > (t.passo === "seguir" ? DIA : DESISTE)) {
-        this.log.warn(`A mudança de «${t.antes.summary}» em ${t.cal} ficou no meio, e o app desistiu dela`);
+        this.log.warn(`A mudança de «${t.antes.summary}» em ${t.cal} ficou no meio, e o CronologIA desistiu dela`);
         this.tira(t);
         continue;
       }

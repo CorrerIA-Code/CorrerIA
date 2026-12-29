@@ -11,6 +11,7 @@ from integrations import tmdb as T
 from data import backup
 from data import progress
 from data import store
+from integrations import avisos_odisseia as avisos
 from integrations import catalogs
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
@@ -25,7 +26,7 @@ import settings
 
 def estado(usuario=""):
     d = store.ler()
-    return {"versao": settings.VERSAO, "rev": d["rev"], "nao_abriu": isinstance(d, store._NaoAbriu), "voltou": store.voltou_a(), "sem_banco": bool(store.BANCO.falhou), "titulos": R.visiveis(d),
+    return {"versao": settings.VERSAO, "rev": d["rev"], "atalho": avisos.endereco_app(), "nao_abriu": isinstance(d, store._NaoAbriu), "voltou": store.voltou_a(), "sem_banco": bool(store.BANCO.falhou), "titulos": R.visiveis(d),
             "streamings": ST.todos(d["ajustes"], d["titulos"]),
             "categorias": d["categorias"], "ajustes": d["ajustes"], "hoje": settings.agora_iso()[:10],
             "pessoas": home_assistant.pessoas_tela(), "eu": home_assistant.eu(usuario), "tmdb": catalogs.estado_tmdb(), "igdb": catalogs.estado_igdb(), "gb": catalogs.estado_gb(),

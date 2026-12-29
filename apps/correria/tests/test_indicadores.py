@@ -207,7 +207,7 @@ class TestGraficosDaCasa(unittest.TestCase):
         g = I.carga([I.limpar(c, {"app": "cronologia", "nome": "CronologIA"})])
         self.assertEqual((g["sinal"], g["frase"]), ("bom", "O que foi feito em 30 dias está dividido: quem mais fez, Ana, ficou com 55%."))
         g = I.carga([I.limpar(odisseia(), {"app": "odisseia", "nome": "OdisseIA"})])
-        self.assertEqual((g["sinal"], g["frase"]), ("neutro", "Quem faz o quê nos apps da casa."))
+        self.assertEqual((g["sinal"], g["frase"]), ("neutro", "Quem faz o quê nos módulos."))
         self.assertIsNone(I.carga([I.limpar(gerencia(), {"app": "gerencia", "nome": "GerencIA"})]))
 
     def test_o_que_piorou(self):
@@ -295,7 +295,7 @@ class TestGraficosDaCasa(unittest.TestCase):
                          [("saude_da_casa", None), ("o_que_piorou", ["O gráfico aparece com 2 meses fechados de histórico.",
                                                                      "Atualize o InventarIA para ver os números dele."]),
                           ("orcamento_realizado", ["O gráfico aparece com um mês fechado de gastos de mercado, farmácia ou combustível no GerencIA."]),
-                          ("acaba_14_dias", ["Os apps não mandam o que acontece nos próximos dias.",
+                          ("acaba_14_dias", ["Os módulos não mandam o que acontece nos próximos dias.",
                                              "Atualize o InventarIA para ver os números dele."])])
         t = {"apps": [I.limpar(odisseia(), {"app": "odisseia", "nome": "OdisseIA"})], "faltam": []}
         self.assertEqual([(g["id"], g.get("vazio")) for g in I.tela(t)],
@@ -609,7 +609,7 @@ class TestNoServidor(RBase):
         _st, r = self.j("/api/agora?novo=1")
         p = next(p for p in r["paginas"] if p["id"] == "saude")
         self.assertEqual((p["titulo"], p["linhas"][0]["valor"], p["linhas"][1]["nome"]), ("Saúde da casa", "50 de 100", "Renda comprometida · GerencIA"))
-        self.assertIn({"tipo": "saude", "nome": "Saúde da casa", "sub": "A nota da casa (0 a 100) e os números que pedem atenção em todos os apps.",
+        self.assertIn({"tipo": "saude", "nome": "Saúde da casa", "sub": "A nota da casa (0 a 100) e os números que pedem atenção em todos os módulos.",
                        "app": "", "disponivel": True, "porque": ""}, S.quadro_modelos())
 
 

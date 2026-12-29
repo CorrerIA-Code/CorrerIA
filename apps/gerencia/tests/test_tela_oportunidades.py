@@ -296,7 +296,7 @@ class TestOportunidadesDesligadas(TelaOport):
     def test_sem_a_ia_so_o_tesouro(self):
         self.abrir(base(bancos=BANCOS, ajustes={"ia": False}), ui=OPCOES)
         t = self.texto('#op-oport')
-        self.assertIn("As taxas do Tesouro Direto, com o app aberto", t)
+        self.assertIn("As taxas do Tesouro Direto, com o GerencIA aberto", t)
         self.assertNotIn("assinaturas em promoção, com", t)
 
 

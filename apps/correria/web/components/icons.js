@@ -2,7 +2,6 @@
 import { desenhoSvg, html } from "../shared/lit.js";
 
 export const $ = s => document.querySelector(s);
-export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const IC = {
 blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
   // O tempo (a cara de previsão do Agora) e o que é cada linha de Hoje nos apps
@@ -163,8 +162,6 @@ maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 
 };
 IC['shopping-cart'] = IC.cart;
 export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(IC[n])}</svg>`;
-// o mesmo ícone em texto, para as partes comuns que ainda são em texto (shared/)
-export const icTexto = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
 
 // tela: '' (a conversa, onde o app abre), 'mais' (o menu, como nos outros apps), 'opcoes' (Configurações) ou 'sobre'; aba: a de Configurações (fica
 // guardada neste aparelho) Opções: o Atalho no celular, como nos outros apps; só dentro do Home Assistant (fora dele, a aba some)

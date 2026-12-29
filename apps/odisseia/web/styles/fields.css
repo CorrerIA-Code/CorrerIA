@@ -6,11 +6,11 @@
 /* O ícone de 18 px, na cor do app */
 .campo > label > .ic-s:first-child, .campo > .lbl > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
 .ajuda { color: var(--muted); font-size: 13px; margin-top: 7px; }
-.inp { width: 100%; min-width: 0; min-height: var(--altura); border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; color: var(--text); }
+.inp { width: 100%; min-width: 0; min-height: var(--altura); border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; color: var(--text); }
 .inp:focus { border-color: var(--accent); }
 /* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (aria-invalid), a borda
    vermelha, a do Apagar, até a pessoa escrever */
-.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }
 .inp[aria-required="true"]:focus { border-color: var(--accent); }
 .inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }
 textarea.inp { resize: vertical; min-height: 96px; display: block; }

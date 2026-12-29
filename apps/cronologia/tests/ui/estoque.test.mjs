@@ -32,7 +32,7 @@ async function abrir(casa = []) {
   app.api = new MockApi();
   await app._start();
   for (let i = 0; i < 100 && !app._ready; i++) await espera(10);
-  assert.equal(app._ready, true, app._bootError || "o app abriu");
+  assert.equal(app._ready, true, app._bootError || "o CronologIA abriu");
   await quando(app, () => (app._ix().meds || []).length, "o índice da casa");
   for (const e of casa) await app.api.estoqueSave(e);
   if (casa.length) await quando(app, () => (app._ix().estoque || []).length === casa.length, "o que há em casa");

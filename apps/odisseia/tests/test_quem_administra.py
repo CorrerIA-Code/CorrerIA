@@ -157,16 +157,16 @@ class QuemAbre(RF.Base):
         self.assertEqual(self.como("u-tablet", "GET", "/api/estado")[0], 200, "sem escolher nada, a casa toda, como antes")
         st, d = self.como("u-ana", "POST", "/api/acesso", {"todos": False, "quem": ["u-beto"]})
         self.assertEqual((st, d["todos"], [(u["nome"], u["pode"]) for u in d["logins"]]), (200, False, [("Ana", True), ("Beto", True), ("Tablet da sala", False)]))
-        frase = {"erro": "Este app não está liberado para você.", "codigo": "sem_acesso"}
+        frase = {"erro": "Este módulo não está liberado para você.", "codigo": "sem_acesso"}
         for metodo, rota, corpo in (("GET", "/api/estado", None), ("GET", "/api/dados/exportar", None), ("POST", "/api/titulo", {"acao": "apagar"}), ("POST", "/api/acesso", {"todos": True}), ("GET", "/api/acesso", None)):
             self.assertEqual(self.como("u-tablet", metodo, rota, corpo), (403, frase), rota)
             self.assertEqual(self.como("u-que-saiu", metodo, rota, corpo)[0], 403, rota)
         st, pag = self.como("u-tablet", "GET", "/")
         pag = pag.decode() if isinstance(pag, bytes) else str(pag)
-        self.assertEqual((st, "Este app não está liberado para você." in pag, "app.js" in pag), (403, True, False))
+        self.assertEqual((st, "Este módulo não está liberado para você." in pag, "app.js" in pag), (403, True, False))
         self.assertEqual([self.como(q, "GET", "/api/estado")[0] for q in ("u-ana", "u-beto")], [200, 200])
         self.assertEqual(self.como("u-beto", "GET", "/api/acesso"), (200, {"administra": False}))
-        self.assertEqual(self.como("u-beto", "POST", "/api/acesso", {"todos": True}), (403, {"erro": "Só quem administra escolhe quem abre o app."}))
+        self.assertEqual(self.como("u-beto", "POST", "/api/acesso", {"todos": True}), (403, {"erro": "Só quem administra escolhe quem abre o módulo."}))
         self.fora = True
         self.assertEqual([self.como(q, "GET", "/api/estado")[0] for q in ("u-ana", "u-beto")], [200, 200], "com o Home Assistant fora do ar, quem já podia segue entrando")
         self.fora = False
@@ -228,7 +228,7 @@ class NaTela(unittest.TestCase):
                 pg.click("#toast .toast-a")
                 pg.wait_for_selector('#quem-abre [data-v="u-beto"][aria-pressed="false"]')
                 pg.wait_for_timeout(300)
-                self.padrao(pg, "Quem abre este app")
+                self.padrao(pg, "Quem abre este módulo")
                 pg.locator("#quem-abre").scroll_into_view_if_needed()
                 if os.environ.get("ODISSEIA_FOTOS"):
                     pg.wait_for_timeout(6200)

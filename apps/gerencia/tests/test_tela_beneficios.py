@@ -1131,7 +1131,7 @@ class TestPromocoes(TelaBen):
         self.assertEqual(self.textos("#promocoes .recolhido-t"), ["Sem como conferir (2)"], "recolhidos no fim")
         self.clicar('#promocoes [data-a="recolher"][data-v="promo-sem"]')
         self.assertEqual([" ".join(x.split()) for x in self.textos("#promocoes .promo-sem-l")],
-                         ["Tela Azul o preço em reais só aparece no navegador", "Som Mais o site não deixa o app abrir a página"],
+                         ["Tela Azul o preço em reais só aparece no navegador", "Som Mais o site não deixa o GerencIA abrir a página"],
                          "1.70.0: o motivo escrito pelo que acontece")
         self.assertEqual(self.texto("#metas .vazio"), "Nenhuma oportunidade. Toque em Adicionar.", "as oportunidades de antes continuam, no cartão delas")
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#promocoes .promo-sem-lista')).gridTemplateColumns.split(' ').length"), 1,
@@ -1168,7 +1168,7 @@ class TestPromocoes(TelaBen):
         self.assertIn("3 assinaturas conferidas hoje", " ".join(self.texto("#promocoes .promo-st").split()), "a achada pela busca conta como conferida")
         self.clicar('#promocoes [data-a="recolher"][data-v="promo-sem"]')
         self.assertEqual([" ".join(x.split()) for x in self.textos("#promocoes .promo-sem-l")],
-                         ["Som Mais o site não deixa o app abrir a página", "Jogo Mais nem a busca da IA achou o preço por mês"])
+                         ["Som Mais o site não deixa o GerencIA abrir a página", "Jogo Mais nem a busca da IA achou o preço por mês"])
         self.clicar('#promocoes [data-a="recolher"][data-v="promo-sem"]')  # recolhe de novo (fica aberto até sair do app)
 
     def test_1_136_de_parceiro(self):

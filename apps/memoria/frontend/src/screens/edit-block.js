@@ -571,7 +571,7 @@ export const EditBlock = (Base) => class extends Base {
       <div class="row">
         <div class="grow">
           <div class="label">${icon("lock", "lbl-ic")}Só eu vejo</div>
-          <div class="hint">O bloco some para as outras pessoas e para os outros apps. Quem administra alcança os arquivos do app.</div>
+          <div class="hint">O bloco some para as outras pessoas e para os outros módulos. Quem administra alcança os arquivos do MemorIA.</div>
         </div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.so} @change=${(e) => this._setForm({ so: e.target.checked, ...(e.target.checked ? { owner: this._me() } : {}) })} aria-label="Só eu vejo" /><span class="track"></span></label>
       </div>

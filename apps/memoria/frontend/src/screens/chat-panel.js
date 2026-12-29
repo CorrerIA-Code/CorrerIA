@@ -110,7 +110,7 @@ export const ChatMixin = (Base) =>
       if (v.name === "more") return "Mais (o menu: Categorias, Relatório, Configurações e Sobre)";
       if (v.name === "categorias") return "Mais › Categorias (as categorias dos blocos)";
       if (v.name === "config") return "Mais › Configurações (integrações, dados, aparência e opções)";
-      if (v.name === "sobre") return "Mais › Sobre (CorrerIA Code, quem faz o app, os outros apps da família e o GitHub)";
+      if (v.name === "sobre") return "Mais › Sobre (CorrerIA Code, quem faz o MemorIA, os outros módulos e o GitHub)";
       return "o MemorIA";
     }
 

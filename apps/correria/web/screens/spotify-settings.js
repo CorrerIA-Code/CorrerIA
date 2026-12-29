@@ -4,9 +4,9 @@ import { SPOTIFY_RETURN, askSpotify, spotifyReturnAddress } from "../api/spotify
 import { $, guardar, ic } from "../components/icons.js";
 import { abrirTela } from "../core/navigation.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { cab, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { desenhar, html, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";

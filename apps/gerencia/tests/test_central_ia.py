@@ -330,8 +330,8 @@ class TestModulo(unittest.TestCase):
             ((429, {"erro": "Limite do dia.", "espera": 12000}, {}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo em 3 h 20 min.")),
             ((429, {"erro": "Limite do dia."}, {"Retry-After": "45"}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo em 45 s.")),
             ((429, b"", {}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo mais tarde.")),
-            ((401, {"erro": "A chave não confere."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.")),
-            ((403, {"erro": "Os apps não podem usar as chaves."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.")),
+            ((401, {"erro": "A chave não confere."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.")),
+            ((403, {"erro": "Os apps não podem usar as chaves."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.")),
             ((400, {"erro": "Anexo  grande demais."}, {}), ("central_recusou", "O CorrerIA recusou o pedido: Anexo grande demais.")),
             ((400, {}, {}), ("central_recusou", "O CorrerIA recusou o pedido.")),
             ((502, {"erro": "O provedor recusou."}, {}), ("central_fora", "A IA pelo CorrerIA não respondeu. Tente de novo.")),
@@ -345,7 +345,7 @@ class TestModulo(unittest.TestCase):
         self.assertIn("respondeu 400 (Anexo grande demais)", "\n".join(self.logs), "o log diz o status e o erro do CorrerIA")
 
     def test_a_escolhida_saiu(self):
-        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.assertEqual(self.erro(lambda c: (200, {"data": 1}, {})), ("gone", msg), "sem o arquivo")
         central(self.arq, self.cr.url, ia=("correria.gemini",))
         self.assertEqual(self.erro(lambda c: (200, {"data": 1}, {})), ("gone", msg), "o arquivo sem ela")
@@ -458,7 +458,7 @@ class TestNoServidor(ComCorreria):
         self.assertTrue(S.ia_disponivel(S.ler()))
         os.remove(self.arq)
         st = S.ia_status(S.ler())
-        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.assertEqual((st["pronta"], st["motivo"], st["selecionada"]), (False, msg, "correria.claude"))
         self.assertFalse(S.ia_disponivel(S.ler()))
         with self.assertRaises(ValueError) as e:

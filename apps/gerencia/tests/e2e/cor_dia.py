@@ -32,7 +32,7 @@ with sync_playwright() as p:
     tem(relatorio, f':root{{--a:{COR};', 'o relatório na cor do dia')
     # Mais › Configurações › Aparência
     ir_mais(pg, 'config', 'aparencia', 500)
-    igual(' '.join(pg.inner_text('#cor .linha-sw').split()), 'Cor do dia Muda a cor do app todo dia.', 'a chave com a explicação curta')
+    igual(' '.join(pg.inner_text('#cor .linha-sw').split()), 'Cor do dia Muda a cor do módulo todo dia.', 'a chave com a explicação curta')
     igual(chave(), 'true', 'Cor do dia ligada')
     igual(marcada(), [NOME], 'a cor do dia é a marcada')
     caixa_sw = pg.locator('#cor .linha-sw .sw').bounding_box()

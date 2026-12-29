@@ -4,6 +4,7 @@ Com ODISSEIA_FOTOS, as capturas vão para a pasta."""
 import json
 import os
 import unittest
+from unittest import mock
 
 from tests import test_ia as TI, test_tela as T, test_tela_ingresso as I, test_tela_mais as M
 from tests.apoio import S
@@ -44,7 +45,7 @@ class NaConversa(TI.Base):
         self.assertIn('O que está ligado agora: {"filmes": true', txt)
         with self.assertRaises(S.ferramentas.ErroFerramenta) as e:
             S.usar_ferramenta({"nome": "como_usar", "argumentos": {"pergunta": " "}})
-        self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no app.")
+        self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no OdisseIA.")
 
 
 # as telas do próprio Home Assistant, que o manual também escreve
@@ -105,7 +106,8 @@ class NaTela(unittest.TestCase):
 
     def test_todo_caminho_do_manual_existe_na_tela(self):
         self.casa(I.filme(1, "Farol Distante", tmdb=101), I.jogo(1, "Torre do Relógio", "2021-06-15", igdb=701), ia=True, novidades=True, precos=True, gratis=True, correria=True, loja_steam=True)
-        pg = self.abrir(390)
+        with mock.patch.dict(os.environ, {"ODISSEIA_HOST": "a1b2c3d4-odisseia"}):  # o Atalho no celular só aparece no Home Assistant
+            pg = self.abrir(390)
         ruins = []
         for nomes in S.ferramentas.MANUAL.conhecidos():
             r = pg.evaluate(ABRE, list(nomes))

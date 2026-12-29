@@ -179,7 +179,7 @@ MAX_VERSOES = 3
 _versao_auto = {"em": 0.0}
 MOTIVOS = {"automatica": "automática", "do dia": "automática", "antes de comecar do zero": "antes de começar do zero",
            "antes de apagar tudo": "antes de começar do zero", "antes de trazer o que ja vi": "antes de importar o que já vi",
-           "antes de desfazer o que ja vi": "antes de desfazer a importação", "ficou de fora": "de quando o app estava numa versão antiga"}
+           "antes de desfazer o que ja vi": "antes de desfazer a importação", "ficou de fora": "de quando o OdisseIA estava numa versão antiga"}
 
 
 def salvar_titulos(d, andou=True, por_cima=False):

@@ -8,7 +8,7 @@ import { iaLer } from "../screens/ai-reader.js";
 import { html, live } from "../shared/lit.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
-import { usageChartText } from "./ai-usage.js";
+import { usageChartData } from "./ai-usage.js";
 import { ic } from "./date-field.js";
 import { iaOn, maisTela } from "./search.js";
 import { FOLHA, pintarFolha } from "./sheet.js";
@@ -39,10 +39,10 @@ export function carregarIA() {
 // o Uso da IA, das Configurações e dos Gráficos: de novo depois de 30 s; nos Gráficos, desenha de novo só se o cartão mudou
 export const usoVelho = () => iaOn() && !S.usoPedido && !FALTA.has('uso') && (!S.uso || Date.now() - (S.usoEm || 0) > 30000);
 export function carregarUso() {
-  const antes = maisTela() === 'graficos' ? usageChartText(S.uso) : null;
+  const antes = maisTela() === 'graficos' ? usageChartData(S.uso) : null;
   S.usoPedido = true;
   api.iaUso().then(u => { S.uso = u; }, e => { if (!S.uso) faltou('uso', e, carregarUso); })
-    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (maisTela() === 'graficos' ? usageChartText(S.uso) !== antes : S.ui.tab === 'mais') render(); });
+    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (maisTela() === 'graficos' ? usageChartData(S.uso) !== antes : S.ui.tab === 'mais') render(); });
 }
 export const botaoFalar = () => vozPronta() ? html`<button class="mic-top" data-a="falar" aria-label="Falar: adicionar lançamento falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : '';
 

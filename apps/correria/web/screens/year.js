@@ -3,9 +3,9 @@ import { api } from "../api/server.js";
 import { ic } from "../components/icons.js";
 import { FALTOU, cardDeNovo, paraVer, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
-import { marcaNome } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { tituloLinha } from "../core/theme.js";
+import { marcaNome } from "../shared/about.js";
 import { emTexto, html, nothing, pedacos } from "../shared/lit.js";
 import { icApp } from "./home.js";
 import { ICONE_APP, diaBR, topoTela } from "./more.js";
@@ -50,7 +50,7 @@ export function telaAno() {
   else if (!d) corpo = html`<section class="card"><p class="sr-only">Lendo o ano da casa…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:42%"></div><div class="skel-bar" style="width:92%"></div><div class="skel-bar" style="width:68%"></div></div></section>`;
   else {
     const nada = d.vazios.length ? html`<p class="lead">Nada registrado em ${d.ano}: ${d.vazios.join(', ')}.</p>` : '', falta = pedacos(d.faltam.map(t => html`<p class="lead">${t}</p>`));
-    corpo = html`<header class="card rel-cab">${ICONE_APP}<div class="rel-cab-t"><p class="rel-app"><span class="sb-wm">Correr<span>IA</span></span> · os apps na Conversa, no WhatsApp e em outras IAs</p>
+    corpo = html`<header class="card rel-cab">${ICONE_APP}<div class="rel-cab-t"><p class="rel-app"><span class="sb-wm">Correr<span>IA</span></span> · os módulos na Conversa, no WhatsApp e em outras IAs</p>
         <h2 class="rel-tit">O ano da casa</h2><p class="rel-meta">${d.ano}</p></div></header>
         ${tem ? html`<div class="ag-grade" id="ano-apps">${d.apps.map(cardAno)}</div>` : ''}${nada || falta ? html`<section class="card" id="ano-falta">${nada}${falta}</section>` : ''}
         <footer class="rel-marca"><span class="rel-raio" aria-hidden="true">${ic('zap')}</span><span><b class="sb-wm">Correr<span>IA</span> Code</b><small>desenvolvimento de softwares</small></span></footer>`;

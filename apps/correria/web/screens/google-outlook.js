@@ -3,9 +3,9 @@ import { pedir } from "../api/server.js";
 import { ic } from "../components/icons.js";
 import { FALTOU, deNovo, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { SO_ADM, cab, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { emTexto, html, intercalar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { juntarE } from "./boards.js";
@@ -145,8 +145,8 @@ function listasGoogle(g) {
   const todas = doGoogle(g), andando = todas.some(andandoG), dia = quandoG(g.proxima);
   return html`${contaG(S.e)}
       <div class="campo">${tituloLinha('sheet', 'Quais listas')}
-        ${g.listas.length ? html`${grupo('Quais listas', g.listas.map(x => chip(x.on, x.id, G_ICONES[x.id], x.nome)))}<span class="dica">Uma planilha para cada. Telefones, IMEI e números de série ficam de fora.</span>` : html`<span class="dica">Nenhum app ligado tem uma lista.</span>`}</div>
-      <div class="linha-sw" id="google-resumo"><div>${tituloLinha('file-text', 'Resumo do mês')}<span>Um documento por mês, com o que aconteceu nos apps.</span></div>
+        ${g.listas.length ? html`${grupo('Quais listas', g.listas.map(x => chip(x.on, x.id, G_ICONES[x.id], x.nome)))}<span class="dica">Uma planilha para cada. Telefones, IMEI e números de série ficam de fora.</span>` : html`<span class="dica">Nenhum módulo ligado tem uma lista.</span>`}</div>
+      <div class="linha-sw" id="google-resumo"><div>${tituloLinha('file-text', 'Resumo do mês')}<span>Um documento por mês, com o que aconteceu nos módulos.</span></div>
         <button class="sw${g.resumo.on ? ' on' : ''}" data-a="google-escolher" data-v="resumo" role="switch" aria-checked="${!!g.resumo.on}" aria-label="Resumo do mês"></button></div>
       ${g.memoria || blocos.length ? html`<div class="campo" id="google-blocos">${tituloLinha('notebook-text', 'Blocos do MemorIA')}
         ${blocos.length ? pedacos([grupo('Blocos do MemorIA', blocos.map(b => chip(marcados.has(b.id), 'bloco:' + b.id, 'notebook-text', b.nome))), FALTOU.google_blocos ? deNovo('google_blocos') : html`<span class="dica">Um documento para cada.</span>`]) : FALTOU.google_blocos ? deNovo('google_blocos') : html`<span class="dica">${S.gBlocos ? 'Nenhum bloco.' : 'Procurando os blocos…'}</span>`}</div>` : ''}

@@ -3,10 +3,9 @@ import { API } from "../api/server.js";
 import { secIc } from "../components/item-row.js";
 import { renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { sobreApps, versoesHtml } from "../core/shared-html.js";
 import { S, aiOn, anxOn, bensOn, consOn, itensOn, mainTab, pesqDesc, pesqNome, pesqOn } from "../core/state.js";
-import { LS, PREVIEW, ic, iconText } from "../helpers/format.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl } from "../shared/about.js";
+import { LS, PREVIEW, ic } from "../helpers/format.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 import { emTexto, html, nothing } from "../shared/lit.js";
 import { repItens, repSeguro } from "./report.js";
 
@@ -27,13 +26,13 @@ export function viewMenu() {
     ["#/categorias", "grid", "Categorias", "Para agrupar os itens, cada uma com a sua cor."],
     ["#/relatorio", "relatorio", "Relatório", repSeguro() ? `Para o seguro, com as fotos${anxOn() ? " e as notas" : ""}. Baixa em PDF.` : repItens() ? `Por cômodo, com ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
     ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
-    ["#/sobre", "info", "Sobre", "CorrerIA Code, os apps e o GitHub."],
+    ["#/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
   ].filter(Boolean);
   return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${NA_LATERAL.includes(h) ? 'na-lateral' : nothing}><a class="menu-row" href="${h}">${secIc(i)}
         <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`)}</ul></nav>
     <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${emTexto(S.version)}`} · Itens, garantias, notas, manuais, consumíveis e bens.</p>`;
 }
-export const SOBRE = { este: "inventaria", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => `<span class="sec-ic" aria-hidden="true">${iconText(k)}</span>`, fora: iconText("external", "sm"),
+export const SOBRE = { este: "inventaria", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => html`<span class="sec-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic("external", "sm"),
   cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };
 const outLink = (href, body, cls) => html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
 /* Novidades da versão (o novidadesCard do CronologIA): o que o CHANGELOG.md diz da versão que está rodando e, numa linha que dobra, das de antes. O
@@ -42,7 +41,7 @@ export let novVersoes = null, novPedido = false, novAntes = false;
 export function setNovAntes(v) { return (novAntes = v); }
 const novidadesCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-nov">
       <h2>${secIc("megaphone")}Novidades da versão</h2>
-      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: 'data-act="nov-antes"', icone: iconText("archive-restore", "sm"), seta: iconText("chev", "sm seta") })}
+      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: { "data-act": "nov-antes" }, icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
     </section>`);
 export function loadNovidadesVersao() {
   if (novVersoes || novPedido) return;
@@ -65,7 +64,7 @@ export function viewAbout() {
       <p>${SOBRE_PORQUE}</p>
     </section>
     <section class="panel">
-      <h2>${secIc("layers")}Os apps</h2>
+      <h2>${secIc("layers")}Os módulos</h2>
       ${sobreApps()}
     </section>
     ${outLink(problemUrl(), html`${ic("external")}Relatar problema`, "btn ab-report")}

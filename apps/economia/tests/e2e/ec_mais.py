@@ -20,7 +20,7 @@ LINHAS = [("lojas", "Lojas", "Perto de casa, clubes e cupons do app."),
           ("graficos", "Gráficos", "O que vai bem e o que precisa de atenção nas compras."),
           ("relatorio", "Relatório", "Os números e os gráficos, para baixar em PDF."),
           ("config", "Configurações", "Integrações, casa, dados, aparência e opções."),
-          ("sobre", "Sobre", "CorrerIA Code, os apps e o GitHub.")]
+          ("sobre", "Sobre", "CorrerIA Code, os módulos e o GitHub.")]
 ABAS = [("integracoes", "Integrações"), ("casa", "Casa"), ("dados", "Dados"), ("aparencia", "Aparência"), ("opcoes", "Opções")]
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSAO = re.search(r'^version:\s*"?([\d.]+)', Path(os.path.join(RAIZ, "config.yaml")).read_text(encoding="utf-8"), re.M).group(1)

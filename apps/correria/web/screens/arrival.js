@@ -29,7 +29,7 @@ export function chegadaOpcoes() {
       ${pode ? html`<button class="bt-icone" data-a="chegada-editar" data-v="${x.id}" aria-label="Editar a chegada de ${x.nome}" title="Editar">${ic('nova', 'ic-s')}</button>` : ''}</li>`;
   const sem = [...new Set(C.lista.filter(x => !x.agora.tem).map(x => x.nome))];
   return html`${C.lista.length ? html`<ul class="zips">${C.lista.map(linha)}</ul>` : html`<p class="vazio">Nenhuma chegada.</p>`}
-      ${sem.length ? html`<p class="dica">${juntarE(sem)}: o app não vê a localização. ${daCasa().ha ? 'Ligue-a no app do Home Assistant, no celular de cada um.' : noCel('Localização')}</p>` : ''}
+      ${sem.length ? html`<p class="dica">${juntarE(sem)}: o CorrerIA não vê a localização. ${daCasa().ha ? 'Ligue-a no app do Home Assistant, no celular de cada um.' : noCel('Localização')}</p>` : ''}
       <div class="dados-acoes${C.lista.length && pode ? ' dois' : ''}">${C.lista.length ? html`<button class="btn out" data-a="chegada-testar">${ic('bell', 'ic-s')}Testar no meu celular</button>` : ''}${pode ? html`<button class="btn nova" data-a="chegada-nova">${ic('plus', 'ic-s')}Nova chegada</button>` : ''}</div>`;
 }
 export function abrirChegada(x) {

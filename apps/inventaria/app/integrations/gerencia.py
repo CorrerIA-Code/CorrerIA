@@ -100,7 +100,7 @@ def gerencia_mandar(info: dict, rota: str, corpo: dict, mudo: str) -> dict:
                 erro = str((json.loads(e.read(20_000)) or {}).get("erro") or "")
             except (ValueError, AttributeError, OSError):
                 erro = ""
-            ultimo = erro or ("O GerencIA recusou: ligue de novo a ligação com os outros apps lá." if e.code == 401 else f"O GerencIA respondeu {e.code}.")
+            ultimo = erro or ("O GerencIA recusou: ligue de novo a ligação com os outros módulos lá." if e.code == 401 else f"O GerencIA respondeu {e.code}.")
             break  # o GerencIA respondeu: o outro endereço é o mesmo GerencIA
         except urllib.error.URLError:
             continue  # não chegou a mandar (o nome não resolve, a conexão não abre): o outro endereço pode dar

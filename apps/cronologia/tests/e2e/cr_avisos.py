@@ -88,7 +88,7 @@ async def main():
         check("Aviso de teste enviado para o celular de Aurora" in t, f"the app says it was sent, by the person ({t!r})")
         test = notes(lambda n: n.get("title") == "CronologIA · 💊 Teste do aviso")[-1]
         st.fire("mobile_app_notification_action", {"action": test["data"]["actions"][1]["action"]})
-        async def adiar_back(): return "Aurora: o botão Adiar chegou ao app" in await toast()
+        async def adiar_back(): return "Aurora: o botão Adiar chegou ao CronologIA" in await toast()
         await wait_for(adiar_back, "tapping Adiar on the test: the app says it arrived")
         await wait_for(lambda: notes(lambda n: n.get("title") == "CronologIA · ✅ Funcionou" and "Adiar chegou" in n.get("message", "")), "and the phone gets the confirmation")
         # the pet's alerts on the phone of Aurora: the test of Mimi goes there

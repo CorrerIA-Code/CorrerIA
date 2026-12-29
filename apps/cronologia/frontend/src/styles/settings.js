@@ -84,7 +84,7 @@ export const settingsStyles = css`
     min-width: 0;
     min-height: 50px;
     padding: 0 12px 0 14px;
-    border: 1.5px solid var(--rv-line-strong);
+    border: 1.5px solid var(--rv-field-line);
     border-radius: var(--rv-r-ctl);
     background: var(--rv-bg);
     color: var(--rv-text);

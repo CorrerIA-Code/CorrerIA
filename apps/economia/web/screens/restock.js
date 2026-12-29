@@ -186,7 +186,7 @@ export function pintaReposicao(){
       return html`<option value="${app}|${i.nome}" data-foto=${ft}>${i.nome}${i.detalhe ? ' · ' + emTexto(i.detalhe) : ''}</option>`; })}</optgroup>` : '');
   });
   $('repFonte').hidden = !grupos || !!REP_EDIT;  // Só na nova
-  desenhar(html`<option value="">Escolher de outro app</option>${grupos}`, $('repFonte'));
+  desenhar(html`<option value="">Escolher de outro módulo</option>${grupos}`, $('repFonte'));
   // Minha lista: o cartão Hora de repor. «na lista» é na lista aberta (com as listas prontas, a selecionada), e o Pôr na lista do que já está nela
   // vira Tirar da lista
   var vez = repNoAgoraLista(), fotos = repFotos();

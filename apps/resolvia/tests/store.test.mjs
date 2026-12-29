@@ -836,7 +836,7 @@ describe("Store: revisão, o arquivo que não abre", () => {
     for (const ruim of ["null", "42", "[1, 2]"]) {
       t.mock.timers.reset();
       const outro = newStore(t, { file: ruim });
-      assert.match(outro.log.of("warn")[0], /: o resolvia\.json não tem os dados do app\./, ruim);
+      assert.match(outro.log.of("warn")[0], /: o resolvia\.json não tem os dados do módulo\./, ruim);
       assert.deepEqual(outro.store.data, EMPTY, ruim);
       assert.deepEqual(arquivos(outro.dir), ["resolvia.json"], ruim);
     }

@@ -185,7 +185,7 @@ def testa_preco_loja(cat_id, nome, l, memo, cidade, cache_f, cfg, buscas_folheto
             st["passos"].append(f"✗ O site desta loja no mapa é {names.rede_social(u)} ({u.split('://', 1)[-1][:40]}), sem preços para ler.")
     else:
         st["passos"].append("✗ O mapa não traz o site desta loja." + ("" if options.ia_ligada(cfg) or sites.brave_chave() else
-                                                                        " Com a chave do Brave em Mais fontes de preço, ou com a IA ligada, o app procura o site."))
+                                                                        " Com a chave do Brave em Mais fontes de preço, ou com a IA ligada, o EconomIA procura o site."))
     h = instagram.insta_handle(social_manual) or instagram.insta_handle(l.get("social"))
     if h and not st["como"]:
         st["instagram"] = h

@@ -1068,7 +1068,7 @@ class TestAgora152(Base):
             txt = S.quadro_texto()
         self.assertIn("- Lista de compras (quadro pronto): 2 × Café R$ 14,90 · Mercado Azul", txt)
         self.assertRegex(txt, r"- Energia solar \(quadro pronto\): o valor aparece só na tela\n")
-        self.assertRegex(txt, r"- Combustível \(quadro pronto\): desligado no app(?:\n|$)")
+        self.assertRegex(txt, r"- Combustível \(quadro pronto\): desligado no módulo(?:\n|$)")
 
     def test_agora(self):
         from tests.test_rondas import ferr
@@ -1920,7 +1920,7 @@ class TestQuadros1128(unittest.TestCase):
         self.assertEqual(ls[0]["valor"], "6 de 25", "os números de cima da ferramenta (ela lista só 20)")
         self.assertEqual([l["nome"] for l in ls[1:]], ["Caiu 0", "Caiu 1", "Caiu 2", "Caiu 3", "Subiu 5", "Subiu 4", "Subiu 3"],
                          "os que mais caíram e os que mais subiram")
-        self.assertEqual(Q._precos("Ainda não há dias bastantes de preço guardado dos itens da lista. O app guarda o menor preço de cada item a cada busca."),
+        self.assertEqual(Q._precos("Ainda não há dias bastantes de preço guardado dos itens da lista. O CorrerIA guarda o menor preço de cada item a cada busca."),
                          [{"nome": "Ainda juntando os preços", "valor": "o EconomIA guarda o menor preço a cada busca"}])
         self.assertEqual((Q._precos(None), Q._precos(""), Q._precos("Outra coisa.")), ([], [], []))
 

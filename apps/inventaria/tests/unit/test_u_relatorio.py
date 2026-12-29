@@ -124,7 +124,7 @@ class Pdf(unittest.TestCase):
         self.assertGreaterEqual(paginas, 2)
         self.assertIn(f"(p\xe1gina {paginas} de {paginas}) Tj", t)
         self.assertEqual(raw.count(b"/Subtype /Image"), len({i["photos"][0] for i in CASA["items"] if i.get("photos")}), "cada foto uma vez só")
-        self.assertIn("0.706 0.549 0.965 rg", t, "a cor do app")
+        self.assertIn("0.706 0.549 0.965 rg", t, "a cor do módulo")
 
     def test_sem_fotos(self):
         d = relatorio.dados(CASA["rooms"], CASA["items"], CATS, fotos=False, agora=AGORA)

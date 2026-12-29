@@ -1,12 +1,12 @@
 /* Os preços dos jogos e os grátis. */
 import { card, lbl } from "../components/header.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { linhaTit } from "../components/title-row.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S, api } from "../core/state.js";
 import { soDono } from "../core/theme.js";
 import { dia, plural } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { emTexto, html, juntar, live, pedacos } from "../shared/lit.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { NOV_HORAS, quandoNov } from "./more.js";
@@ -141,7 +141,7 @@ export const precoDe = k => (preOn() && S.pre && S.pre.jogos[k]) || null;
 export const precoCurto = p => (p.atual ? dinheiro(p.atual.valor, p.atual.moeda) + naLoja(p.atual) + corteTxt(p.atual) : 'Sem oferta agora');
 export function precoHtml(p) {
   const a = p.atual, m = p.menor;
-  return html`<dl class="onde"><div><dt>Agora</dt><dd>${a ? pedacos([a.link ? site(esc(a.link), esc(dinheiro(a.valor, a.moeda))) : dinheiro(a.valor, a.moeda), naLoja(a) + corteTxt(a)]) : 'Sem oferta'}</dd></div>
+  return html`<dl class="onde"><div><dt>Agora</dt><dd>${a ? pedacos([a.link ? site(a.link, dinheiro(a.valor, a.moeda)) : dinheiro(a.valor, a.moeda), naLoja(a) + corteTxt(a)]) : 'Sem oferta'}</dd></div>
       ${m ? html`<div><dt>Menor de todos</dt><dd>${dinheiro(m.valor, m.moeda) + naLoja(m)}${m.em ? `, ${emTexto(mesAno(m.em))}` : ''}</dd></div>` : ''}</dl>
       ${p.promo ? html`<p class="pre-promo">${ic('zap', 'ic-s')}Em promoção: perto do menor preço de todos.</p>` : ''}`;
 }

@@ -101,7 +101,7 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
     };
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) {
-      fail(window.isSecureContext === false ? "A câmera não abre aqui. Escolha uma foto." : "Este aparelho não deixa o app usar a câmera.");
+      fail(window.isSecureContext === false ? "A câmera não abre aqui. Escolha uma foto." : "Este aparelho não deixa o InventarIA usar a câmera.");
     } else {
       md.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } } }).then((st) => {
         if (!document.contains(dlg)) { st.getTracks().forEach((t) => t.stop()); return; }

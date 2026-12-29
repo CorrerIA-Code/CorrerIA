@@ -171,7 +171,7 @@ def energia_por_hora(agora=None):
         erro = "A ANEEL não tem o preço de hoje dessa distribuidora."
     except aneel.Erro as e:
         settings.log("Luz por horário:", e)
-        erro = "A ANEEL não respondeu agora. O app tenta de novo sozinho."
+        erro = "A ANEEL não respondeu agora. O GerencIA tenta de novo sozinho."
     except Exception as e:  # noqa: BLE001
         settings.log("Luz por horário:", e)
         erro = "Não consegui ler o medidor no Home Assistant agora."

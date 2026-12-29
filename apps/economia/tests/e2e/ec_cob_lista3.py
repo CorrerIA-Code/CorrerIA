@@ -121,7 +121,7 @@ async def quem_abre_e_novidades():
         await pg.evaluate("async () => { T.carregaNovidades(); await quieto(); await dorme(40); }")
         check(not await pg.evaluate("() => !!el('novidades')"), "sem versões, sem o cartão")
         api.respostas["GET api/novidades"] = (200, {"versoes": [{"versao": "1.0.0", "itens": ["**Lista**: nova", "sem par ** aqui"]}]})
-        r = await pg.evaluate("async () => { T.NOVIDADES = null; T.carregaNovidades(); await ate(() => el('novidades')); return [el('novidades').querySelector('.nov-l').innerHTML, !!el('novAntes')]; }")
+        r = await pg.evaluate("async () => { T.NOVIDADES = null; T.carregaNovidades(); await ate(() => el('novidades')); return [el('novidades').querySelector('.nov-l').innerHTML.replace(/<!--.*?-->/g, ''), !!el('novAntes')]; }")
         check(r == ["<li><b>Lista</b>: nova</li><li>sem par ** aqui</li>", False], f"de uma versão só ({r})")
 
 

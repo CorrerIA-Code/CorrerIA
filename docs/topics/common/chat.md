@@ -7,39 +7,39 @@
 O **balão**, ao lado do microfone, abre a Conversa. Pergunte sobre a tela em que está ou sobre qualquer outro assunto, escrevendo ou falando. Com **Usar IA** desligado, o balão some. Cada mensagem conta no **Uso da IA**.
 
 ###### Só: ResolvIA
-**O que ela vê**: quem está usando o app, as listas visíveis e de quem é cada uma, as tarefas pendentes (com o prazo, os pontos, o cômodo, o equipamento, as observações e a repetição) e as concluídas. Pergunte «o que é mais urgente aqui?» ou «o que está atrasado?».
+**O que ela vê**: quem está usando o {{nome}}, as listas visíveis e de quem é cada uma, as tarefas pendentes (com o prazo, os pontos, o cômodo, o equipamento, as observações e a repetição) e as concluídas. Pergunte «o que é mais urgente aqui?» ou «o que está atrasado?».
 
 **O que ela faz**: peça «adiciona pilhas e lâmpada na lista Casa» ou «conclui passar pano». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica no aparelho enquanto o app está aberto, também se você fechar a janela. **Nova conversa** começa outra.
+A conversa fica no aparelho enquanto o {{nome}} está aberto, também se você fechar a janela. **Nova conversa** começa outra.
 ###### Só: CronologIA
-**O que ela vê**: quem está usando o app e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
+**O que ela vê**: quem está usando o {{nome}} e de quem é cada compromisso (a pessoa do calendário, em **Mais › Família › Pessoas e pets**; sem pessoa, é de todos). O próximo mês da agenda, com o local e as observações. As rotinas e os remédios de hoje, tudo o que está cadastrado, as contas, a manutenção, o placar (com o prêmio, o extrato e os deméritos) e as tarefas do ResolvIA. Pergunte «o que tenho hoje?», «estou livre amanhã à tarde?» ou «quem está ganhando?».
 
 **O que ela faz**: peça «marca dentista sexta às 15h», «fiz arrumar a cama» ou «tomei a cálcio». Ela mostra cada ação num cartão e só faz quando você toca em **Fazer** (ou **Fazer todas**). O evento vai para o calendário do **Adicionar**.
 
 **Nova conversa** começa outra.
 ###### Só: MemorIA
-**O que ela vê**: quem está usando o app, os blocos e de quem é cada um, as folhas e o que abre agora. Ela lê também os blocos arquivados, mas não escreve neles.
+**O que ela vê**: quem está usando o {{nome}}, os blocos e de quem é cada um, as folhas e o que abre agora. Ela lê também os blocos arquivados, mas não escreve neles.
 
 **O que ela faz**: peça «crie uma folha no Diário com…» ou «acrescente … na folha 2 do Trabalho». Ela mostra um cartão com o que vai fazer e só faz quando você toca em **Fazer** (ou **Fazer todas**).
 
-A conversa fica guardada enquanto o app está aberto. **Nova conversa** começa outra.
+A conversa fica guardada enquanto o {{nome}} está aberto. **Nova conversa** começa outra.
 ###### Só: GerencIA
 **O que ela vê**: os mesmos números da tela. O caixa, os gastos até hoje contra os do mês passado, as contas a pagar, os fixos, os lançamentos recentes, os últimos 12 meses, o patrimônio e o valor de hoje de cada investimento. Vê também a Evolução sem aportes, os benefícios, as dicas de economia, as oportunidades de investimento e as assinaturas em promoção. Pergunte «quanto gastei com mercado este mês?», «o que vence esta semana?» ou «quanto rende a minha carteira?».
 
 **O que ela faz**, sempre com a sua confirmação:
 
 - **lançar** um gasto ou recebimento: «gastei 45 no mercado no cartão»;
-- **pagar** uma conta que já está no app, o fixo do mês ou a fatura do cartão: «paguei a luz, 190 reais»;
+- **pagar** uma conta que já está no {{nome}}, o fixo do mês ou a fatura do cartão: «paguei a luz, 190 reais»;
 - **atualizar um saldo** ou **aplicar** num investimento: «apliquei 500 na reserva».
 
 A resposta traz um cartão com o que vai ser feito. **Confirmar** faz na hora, com as mesmas regras da leitura por IA (conta, categoria, cartão e fatura, parcelas); se parecer repetido, abre a conferência antes. **Editar** abre a janela de sempre por cima da conversa, e salvar ou o Voltar do celular voltam para ela.
 
-A conversa fica guardada no app, com as últimas 60 mensagens. **Nova conversa** recomeça do zero.
+A conversa fica guardada no {{nome}}, com as últimas 60 mensagens. **Nova conversa** recomeça do zero.
 ###### Só: InventarIA
 **O que ela vê**: todos os itens (o cômodo, a categoria, o valor, a observação e quem cadastrou), o total de cada categoria e o que está na tela. Os valores são os da tela: com o **Valor de hoje** ligado, o de hoje. Os **Bens** vão à parte, não como um cômodo. Pergunte «qual o item mais caro daqui?» ou «vale pôr no seguro?».
 
-Ela responde, mas não muda o inventário. A conversa fica até fechar o app; **Nova conversa** começa outra.
+Ela responde, mas não muda o inventário. A conversa fica até fechar o {{nome}}; **Nova conversa** começa outra.
 ###### Só: EconomIA
 **O que ela vê**: a data, a tela, quem mora na casa, a sua lista com os preços da última busca, o que você mais compra, as ofertas e os cupons das lojas que você acompanha. Pergunte «onde a compra fica mais barata?» ou «tem cupom bom agora?».
 

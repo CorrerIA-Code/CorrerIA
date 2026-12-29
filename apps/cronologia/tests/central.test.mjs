@@ -135,7 +135,7 @@ describe("Central do CorrerIA: o arquivo e as caixas de seleção", () => {
     assert.deepEqual(Object.keys(CENTRAL_IAS), ["correria.claude", "correria.gemini", "correria.chatgpt"]);
     assert.ok(ehCentral("correria.claude") && ehCentral("correria.gemini") && ehCentral("correria.chatgpt"));
     for (const x of ["ai_task.claude", "correria.", "correria.toString", "", null, undefined]) assert.equal(ehCentral(x), false, String(x));
-    assert.equal(centralSaiu("correria.claude"), "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.");
+    assert.equal(centralSaiu("correria.claude"), "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.");
     assert.match(centralSaiu("x"), /^O CorrerIA não está mais disponível/);
   });
 
@@ -228,7 +228,7 @@ describe("Central do CorrerIA: o pedido", () => {
     assert.deepEqual(await erro({ status: 429, json: { erro: "O limite do app acabou.", espera: 12000 }, headers: { "retry-after": "12000" } }), ["cota", "O limite do dia no CorrerIA acabou. Tente de novo em 3 h 20 min.", "cota"]);
     assert.deepEqual((await erro({ status: 429, texto: "", headers: { "retry-after": "45" } })).slice(0, 2), ["cota", "O limite do dia no CorrerIA acabou. Tente de novo em 45 s."]);
     assert.deepEqual((await erro({ status: 429, json: { erro: "espere" } })).slice(0, 2), ["cota", "O limite do dia no CorrerIA acabou. Tente de novo mais tarde."]);
-    for (const status of [401, 403]) assert.deepEqual(await erro({ status, json: { erro: "não" } }), ["central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.", "erro"], String(status));
+    for (const status of [401, 403]) assert.deepEqual(await erro({ status, json: { erro: "não" } }), ["central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.", "erro"], String(status));
     assert.deepEqual((await erro({ status: 400, json: { erro: "  Anexo   grande demais. " } })).slice(0, 2), ["central_recusou", "O CorrerIA recusou o pedido: Anexo grande demais."]);
     assert.deepEqual((await erro({ status: 400, texto: "" })).slice(0, 2), ["central_recusou", "O CorrerIA recusou o pedido."]);
     for (const status of [502, 503, 404, 500]) assert.deepEqual((await erro({ status, json: { erro: "fora do ar" } })).slice(0, 2), ["central_fora", "A IA pelo CorrerIA não respondeu. Tente de novo."], String(status));
@@ -324,7 +324,7 @@ describe("Central do CorrerIA: o Uso da IA", () => {
     const t = text(usagePanel({ u, head: "", names: { "correria.claude": "Claude (pelo CorrerIA)" } }));
     assert.match(t, /Conversa por chat Claude pelo CorrerIA 2 s · ≈ 1,5 mil tokens · US\$ 0,0042 · hoje/);
     assert.match(t, /Fotos Gemini pelo CorrerIA recusado pelo limite 1 s · ≈ 120 tokens · 1 imagem · US\$ 0,25 · hoje/);
-    assert.match(t, /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps\./);
+    assert.match(t, /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
     assert.doesNotMatch(t, /Claude Console|AI Studio/, "a chave é do CorrerIA: o painel do provedor não é daqui");
     const junto = text(usagePanel({ u: { ...u, semana: { chamadas: 0, ias: { "ai_task.google": 1, "correria.claude": 1 } } }, head: "" }));
     assert.match(junto, /Gemini: veja o consumo e o limite no Google AI Studio.*Claude, Gemini e ChatGPT pelo CorrerIA/);

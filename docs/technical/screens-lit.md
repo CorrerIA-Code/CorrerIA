@@ -5,15 +5,15 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 
 | Arquivo | O que é |
 |---|---|
-| `web/main.js` | a entrada: a ordem do que roda ao abrir. Com todas as partes nele (o CorrerIA e o EconomIA), elas rodam exatamente nessa ordem, mesmo com umas importando as outras em círculo |
-| `web/shared/lit.js` | o Lit e as ajudas: `desenhar`, `renderInto`, `renderAtEnd`, `renderAfter`, `juntar`, `pedacos`, `attrs`, `valorVivo`, `travar`, `markBusy`, `classes`, `keyedRows`, `trechos`, `buildElement` |
-| `web/core/shared-html.js` | o único lugar em que o texto das partes comuns vira marcação |
-| `web/core/for-shared.js` | o que as partes comuns recebem em texto (o `ic`) |
+| `web/main.js` | a entrada: a ordem do que roda ao abrir. Com todas as partes nele (o CorrerIA, o GerencIA e o EconomIA), elas rodam exatamente nessa ordem, mesmo com umas importando as outras em círculo |
+| `web/shared/lit.js` | o Lit e as ajudas: `desenhar`, `renderInto`, `renderAtEnd`, `renderAfter`, `juntar`, `pedacos`, `attrs`, `valorVivo`, `travar`, `markBusy`, `classes`, `keyedRows`, `trechos`, `buildElement`, `renderToText` |
+| `web/shared/*.js` | as partes comuns (`shared/web/parts`): também devolvem `` html`…` `` e recebem de cada app o ícone em `` html`…` `` e os atributos num objeto (`{ 'data-a': 'x' }`) |
 | `tools/build_web.mjs` | junta tudo com o esbuild; o app entra no `LIT` do `tools/build.py` e sai do `web/order.json` (que fica só com o CSS) |
 
 ## Como escrever
 
-- `${x}` já escapa: o `esc()` só fica no que vai em texto para uma parte comum. `pronto()` é só para texto nosso, nunca de pessoa ou de fora.
+- `${x}` já escapa: não há `esc()`. `pronto()` é só para o que já vem pronto do nosso servidor (um gráfico, o relatório), nunca de pessoa ou de fora.
+- O arquivo solto, sem o Lit (`selectsheet.js`), recebe texto: `renderToText(ic(k))`. Um `` html`…` `` ali vira `[object Object]`.
 - Atributo que liga e desliga: `?disabled=${x}`. Que pode faltar: `title=${x || nothing}`. Um grupo: `${attrs({ title, 'aria-pressed': on })}`.
 - Campo: `.value=${valorVivo(x)}`, também no `<textarea>`; põe também o valor de início (o `defaultValue`, para onde o `reset()` volta). `<option>`: `.selected=${live(x)}`. `<details>`: `?open=${live(x)}`.
 - Montar aos poucos: `` h = juntar(h, html`…`) ``. A peça que pode faltar guarda o lugar: `juntar(h, x ? y : '')`; sem isso, o campo que vem depois

@@ -34,7 +34,7 @@ def contexto_chat(tela, cfg=None, of=None):
     info, acompanha = export.redes_acompanhadas(cfg, of)
     hoje = dates.hoje_br()
     linhas = [f"Hoje é {DIAS_SEMANA[datetime.strptime(hoje, '%Y-%m-%d').weekday()]}, {dates.br_data(hoje)}.",
-              f"Tela aberta no app: {TELAS_CHAT.get(tela, TELAS_CHAT['lista'])}."]
+              f"Tela aberta no EconomIA: {TELAS_CHAT.get(tela, TELAS_CHAT['lista'])}."]
     if dates.data_ok(str(gerado or "")[:10]):
         velho = any(p.get("visto") for i in itens for p in i["precos"])
         linhas.append(f"Preços da última busca, de {dates.br_data(gerado[:10])}" + ("; os com «visto em» são de antes dela" if velho else "") + ".")
@@ -152,7 +152,7 @@ def contexto_chat(tela, cfg=None, of=None):
 
 
 # O contexto da família, igual em todos os apps: a IA só vê os dados daqui e diz em qual app está o resto
-FAMILIA_IA = ("Este app é um dos apps da casa (os módulos do CorrerIA), cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os apps no WhatsApp e em outras IAs). Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar.")
+FAMILIA_IA = ("O EconomIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.")
 
 
 def instrucoes_chat(contexto, mensagens, arquivos=0, manual=""):
@@ -161,9 +161,9 @@ def instrucoes_chat(contexto, mensagens, arquivos=0, manual=""):
             "junto: olhe o que está neles (uma nota fiscal, um encarte, uma lista, um produto) para responder e, se ajudar, sugerir ações.\n\n"
             if arquivos else "")
     return (
-        "Você é a IA do EconomIA, o app que compara os preços de mercados, farmácias e pet shops do bairro "
+        "Você é a IA do EconomIA, o módulo que compara os preços de mercados, farmácias e pet shops do bairro "
         "e cuida da lista de compras da casa. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), com respostas curtas e diretas (poucas frases ou "
-        "uma lista curta). Use os dados do app abaixo e não invente preços, lojas nem cupons: se não souber, diga. "
+        "uma lista curta). Use os dados do EconomIA abaixo e não invente preços, lojas nem cupons: se não souber, diga. "
         "Também pode conversar sobre outros assuntos.\n"
         + FAMILIA_IA + "\n"  # Os outros apps da casa, para dizer em qual está o que não é daqui
         # Pela busca na web, como está hoje, e não de memória
@@ -182,13 +182,13 @@ def instrucoes_chat(contexto, mensagens, arquivos=0, manual=""):
         "- tirar_da_lista (produto): tirar da lista um item que está nela, com o nome igual ao da lista.\n"
         "- comprei (produto): registrar que comprou hoje um item da lista, com o nome igual ao da lista.\n"
         "- buscar (produto): procurar agora o preço de um item da lista, com o nome igual ao da lista.\n"
-        "- abrir (tela): abrir uma tela do app: lista, roteiro, ofertas ou mais.\n"
+        "- abrir (tela): abrir uma tela do EconomIA: lista, roteiro, ofertas ou mais.\n"
         f"No máximo {MAX_ACOES_CHAT - 2} ações, só as que a pessoa pediu ou que ajudam de verdade; para uma pergunta, nenhuma.\n\n"
         "Responda só com um objeto JSON, sem texto fora dele:\n"
         '{"resposta": "o texto para a pessoa", "acoes": [{"tipo": "por_na_lista", "produto": "Café 500 g"}, {"tipo": "abrir", "tela": "ofertas"}]}\n'
         'Sem ações: "acoes": [].\n\n'
         + (f"{manual}\n\n" if manual else "")  # Os trechos do manual, só na pergunta de como usar o app
-        + f"Dados do app:\n{contexto}\n\n{nota}Conversa (responda à última mensagem da pessoa):\n{conversa}"
+        + f"Dados do EconomIA:\n{contexto}\n\n{nota}Conversa (responda à última mensagem da pessoa):\n{conversa}"
     )
 
 

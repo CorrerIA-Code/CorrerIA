@@ -8,7 +8,7 @@ import http from "node:http";
 import path from "node:path";
 import { marca } from "../../rootfs/app/shared/acesso.js";
 
-const NAO = { error: "Este app não está liberado para você.", codigo: "sem_acesso" };
+const NAO = { error: "Este módulo não está liberado para você.", codigo: "sem_acesso" };
 const CASA = "calendar.casa";
 let stack;
 let outros; // o GerencIA e o MemorIA de mentira
@@ -47,7 +47,7 @@ after(async () => {
   if (outros) (outros.closeAllConnections(), outros.close());
 });
 
-describe("Quem abre este app, no servidor", () => {
+describe("Quem abre este módulo, no servidor", () => {
   it("nasce para a casa toda; fechado, quem não pode não recebe nada, e a tela aberta dele fecha na hora", async () => {
     const [tablet, beto] = [await tela("u-tablet"), await tela("u-beto")];
     const h = await stack.home(beto);

@@ -1,9 +1,9 @@
 /* Configurações: a Tela cheia, o YouTube e o notebook. */
 import { ic } from "../components/icons.js";
 import { faixaCota } from "../components/quota.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { SO_ADM, cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { quadrosOn } from "./find-things.js";
@@ -117,9 +117,9 @@ function corpoNotebook(n) {
       ${n.erro ? html`<div class="status erro">${n.erro}</div>` : ''}
       ${n.cheio ? html`<div class="dados-acoes"><button class="btn nova" data-a="nb-criar" data-v="${novo}">${ic('plus', 'ic-s')}Criar notebook novo</button></div>` : ''}
       ${lista}
-      ${sw('resumo', 'calendar-days', 'Resumo do mês', 'Todo dia 1, manda o que aconteceu no mês nos apps.')}
+      ${sw('resumo', 'calendar-days', 'Resumo do mês', 'Todo dia 1, manda o que aconteceu no mês nos módulos.')}
       ${sw('guardar', 'chat', 'Guardar pela Conversa', 'Quando você pede, como "guarda isso no notebook".')}
-      ${sw('pasta', 'inbox', 'O que os apps mandam', 'O que você manda ao notebook dentro de cada app, como os blocos do MemorIA.')}
+      ${sw('pasta', 'inbox', 'O que os módulos mandam', 'O que você manda ao notebook dentro de cada módulo, como os blocos do MemorIA.')}
       <details class="uso-ult nb-ult" ?open=${live(!!S.nbAberto)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimos envios${(n.ultimos || []).length ? ` (${n.ultimos.length})` : ''}</summary><ul>${ult || html`<li>Nada enviado.</li>`}</ul></details>
       ${administra() ? '' : SO_ADM}
       <div class="dados-acoes${administra() ? ' dois' : ''}"><button class="btn out" data-a="nb-lista">${ic('notebook', 'ic-s')}Trocar notebook</button>${administra() ? html`<button class="btn perigo" data-a="nb-desconectar">${ic('unlink', 'ic-s')}Desconectar</button>` : ''}</div>`;

@@ -715,6 +715,7 @@ export const ACOES = {
       toast('Programa copiado. Cole no Console do site.');
     } catch { toast('Não consegui copiar o programa. Tente de novo.'); }
   },
+  'copy-shortcut': () => copiar(S.e.atalho).then(() => toast('Caminho copiado'), () => toast('Não consegui copiar. Copie o caminho à mão.')),
   'ass-arquivo': () => escolherArquivo($('#ass-arquivo')),
   'ass-ler': () => { if (!S.ass.texto.trim()) { recusar($('#ass-texto')); return toast('Cole o histórico ou escolha o arquivo.'); } return lerAss({ texto: S.ass.texto }); },
   'ass-ordem': el => lerAss(Object.assign({}, S.ass.pergunta.corpo, { ordem: el.dataset.v })),

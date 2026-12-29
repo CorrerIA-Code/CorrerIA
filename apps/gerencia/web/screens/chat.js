@@ -37,7 +37,7 @@ export const botaoChat = () => chatPronto() ? html`<button class="mic-top" data-
 const CH_SUGESTOES = {
   caixa: ['Onde eu mais gastei este mês?', 'Quais contas ainda faltam pagar este mês?'],
   investimentos: ['Quanto rende a carteira por mês?', 'O que vence primeiro nos investimentos?', 'Qual investimento rende mais?'],
-  mais: ['O que dá para fazer neste app?'],
+  mais: ['O que dá para fazer no GerencIA?'],
 };
 /* Perguntas prontas: as da aba até a pessoa editar (Editar perguntas, guardadas no aparelho em gerencia.perguntas);
    na conversa vazia ficam à vista, e o ✨ ao lado da caixa abre as mesmas a qualquer momento */
@@ -427,7 +427,7 @@ export function chatDemo(texto, anexos = 0) {
     const prox = abertas.filter(l => (l.dc || l.data) >= hj).sort((x, y) => (x.dc || x.data).localeCompare(y.dc || y.data)).slice(0, 5);
     return { texto: prox.length ? 'As próximas contas:\n' + prox.map(l => `- ${l.descricao}: ${brl(+l.valor)}, ${fDataC(pData(l.dc || l.data))}`).join('\n') : 'Não tem conta a pagar nos próximos dias.' };
   }
-  return { texto: 'Na prévia eu respondo só exemplos. No app, a IA do Home Assistant responde sobre o seu caixa, as contas e os investimentos, lança, marca contas pagas, atualiza saldos e conversa sobre outros assuntos.' };
+  return { texto: 'Na prévia eu respondo só exemplos. No GerencIA, a IA do Home Assistant responde sobre o seu caixa, as contas e os investimentos, lança, marca contas pagas, atualiza saldos e conversa sobre outros assuntos.' };
 }
 function pagarDoChat(a, editar) {
   const it = a.lista[0];

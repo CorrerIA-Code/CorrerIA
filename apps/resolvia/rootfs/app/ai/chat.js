@@ -100,7 +100,7 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 /** The instructions for one turn: who the AI is, today, the screen, the lists and the conversation so far. */
 // The context of the family, the same in every app: the AI only sees the data of this app and says in which app the rest is
 export const FAMILIA =
-  "Este app é um dos apps da casa (os módulos do CorrerIA), cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os apps no WhatsApp e em outras IAs). Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar.";
+  "O ResolvIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.";
 
 export function chatInstructions({ messages, context, arquivos = 0, manual = "" }, now = new Date()) {
   const lists = context.listas.length
@@ -118,13 +118,13 @@ export function chatInstructions({ messages, context, arquivos = 0, manual = "" 
     : "(nenhuma lista)";
   const talk = messages.map((m) => `${m.role === "user" ? "Pessoa" : "Você"}: ${m.role === "user" ? withFiles(m) : m.text}`).join("\n");
   return [
-    "Você é a IA do ResolvIA, o app das listas de tarefas da casa no Home Assistant. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
+    "Você é a IA do ResolvIA, o módulo das listas de tarefas da casa no Home Assistant. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
     "A pessoa pode perguntar sobre as listas e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre as listas, use só os dados abaixo; não invente itens.",
     FAMILIA,
     `Hoje é ${whenText(now)} (${ymd(now)}).`,
     context.tela ? `A pessoa está na tela: ${context.tela}.` : "",
     // Quem usa e de quem é cada lista: "você" é só o que é dessa pessoa ou de todos
-    context.eu ? `Quem está usando o app agora: ${context.eu}. "Você" é essa pessoa: uma lista de outra pessoa é dela (diga de quem é).` : "",
+    context.eu ? `Quem está usando o ResolvIA agora: ${context.eu}. "Você" é essa pessoa: uma lista de outra pessoa é dela (diga de quem é).` : "",
     "Listas e itens pendentes:",
     lists,
     'Quando a pessoa pedir para adicionar ou concluir itens, escreva em "acoes" uma linha por item ("adicionar | lista | item | prazo" ou "concluir | lista | item") e, na resposta, diga o que vai fazer: ela confirma na tela antes. Sem pedido, deixe "acoes" vazio.',

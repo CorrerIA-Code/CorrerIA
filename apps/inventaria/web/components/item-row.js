@@ -5,9 +5,9 @@ import { CAT, CCAT, GOSTO_NOME, durAte, durData, durFim, durNum, durText, faltam
 import { refreshAll } from "../core/render.js";
 import { D, S, anxOn, derive, hl, isCons, setRev, snippet, tagOf, upsertItem, usadoEm, usadoNomes, vl, zonesOn } from "../core/state.js";
 import { pontoCat, pontoRoom } from "../helpers/colors.js";
-import { ic, iconText, int, money, moneyR, pct, pctFmt, plural, qtyClean, qtyShort, src } from "../helpers/format.js";
+import { ic, int, money, moneyR, pct, pctFmt, plural, qtyClean, qtyShort, src } from "../helpers/format.js";
 import { durToques } from "../screens/consumable-duration.js";
-import { html, intercalar, keyed, nothing, pedacos, svg } from "../shared/lit.js";
+import { html, intercalar, keyed, nothing, pedacos, renderToText, svg } from "../shared/lit.js";
 import { anxUrl } from "./attachments.js";
 import { cartaoDe, diasAte, garAte, garBr, garDias, prazoDe } from "./fields.js";
 import { fail, toast } from "./toast.js";
@@ -188,7 +188,7 @@ export const SS_IC = { "search-tipo": "layers", "search-room": "rooms", "search-
   "voice-stt": "mic", room: "rooms", cat: "grid", "news-hora": "clock", "recall-hora": "clock" };
 if (window.__selectSheet) window.__selectSheet.icon = (sel) => {
   const k = SS_IC[sel.dataset.input] || SS_IC[sel.dataset.rf] || SS_IC[sel.dataset.ctIn] || SS_IC[sel.name];
-  return k ? iconText(k) : null; // o selectsheet.js é comum e em texto
+  return k ? renderToText(ic(k)) : null;
 };
 // O título de toda janela com o ícone, como as seções (Novo cômodo, Novo item, Mover item…)
 export const dlgT = (icone, titulo) => html`<span class="dlg-ic" aria-hidden="true">${ic(icone)}</span><span class="dlg-tt">${titulo}</span>`;

@@ -248,7 +248,7 @@ class TestPedido(Base):
         self.responder("e agora?", historico=hist)
         msgs = srv.corpos()[0]["messages"]
         self.assertEqual(msgs[0]["role"], "user")  # a IA no começo não vai
-        self.assertEqual(msgs[1]["content"], [{"type": "text", "text": "(O app mostrou esta mudança, com os botões Sim e Não:\n- Lançar R$ 25,00)"}])
+        self.assertEqual(msgs[1]["content"], [{"type": "text", "text": "(O CorrerIA mostrou esta mudança, com os botões Sim e Não:\n- Lançar R$ 25,00)"}])
         self.assertTrue(all(b["type"] == "text" for m in msgs for b in m["content"]))
         ult = msgs[-1]["content"]
         self.assertIn("gerencia__lancar", ult[0]["text"])  # a nota diz o que a resposta anterior usou, com o nome do Claude

@@ -317,7 +317,7 @@ class Mais(unittest.TestCase):
         for href in ("https://aistudio.google.com/", "https://platform.openai.com/usage"):
             self.assertTrue(pg.locator(f"#uso-ia details.uso-onde a[href='{href}']").is_visible(), href)
         t = pg.inner_text("#uso-ia")
-        for x in ("1 recusado pelo limite", "2 com erro", "13 mil", "Quantas vezes o app usou a IA, dia a dia.",
+        for x in ("1 recusado pelo limite", "2 com erro", "13 mil", "Quantas vezes o OdisseIA usou a IA, dia a dia.",
                   "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing.",
                   "OpenAI: veja o consumo e o custo em platform.openai.com/usage."):
             self.assertIn(x, t)
@@ -373,6 +373,7 @@ class Mais(unittest.TestCase):
         pg.click("#uso-ia .uso-bar >> nth=5")
         pg.wait_for_function("() => document.querySelector('#uso-ia .uso-cap').textContent.includes('3 pedidos')")
         self.assertEqual(pg.eval_on_selector_all("#uso-ia .uso-bar", "bs => bs.map(b => b.getAttribute('aria-pressed'))"), ["false"] * 5 + ["true", "false"])
+        pg.wait_for_function("() => !document.querySelector('#uso-ia').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
         # 0.63.1 (o Uso da IA no visual do InventarIA): os quadros com a borda, no tom do cartão; as barras cinza e a do dia
         # escolhido na cor do app, sem transparência
         vis = pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#uso-ia .uso-tile')), c = getComputedStyle(document.querySelector('#uso-ia'));
@@ -818,6 +819,7 @@ class Mais(unittest.TestCase):
         pg.keyboard.press("Enter")  # a caixa do app (o selectsheet.js), com o ícone que o app dá
         pg.wait_for_selector(".ss-wrap .ss-opt", state="attached")
         self.assertTrue(pg.evaluate("window.__selectSheet.isOpen()"))
+        self.assertEqual(pg.evaluate("(e => [e.querySelectorAll('svg').length, e.textContent])(document.querySelector('.ss-head .ss-ic'))"), [1, ""], "o desenho, e não [object Object]")
         pg.keyboard.press("Escape")
 
     def test_ja_vi_de_um_que_ja_esta_na_lista(self):

@@ -88,7 +88,7 @@ class Compras(_TelaEmail):
         self.addCleanup(lambda: self.js("(window.parent = window, true)"))
         self.com([], ui=INTEG, cels=[])
         self.assertEqual(self.js("[...document.querySelectorAll('#compras .passos li b')].map(b => b.textContent)"),
-                         ["A sua conta › Este celular › Escolher o que os apps usam", "Compras do cartão", "Escolher os bancos"])
+                         ["A sua conta › Este celular › Escolher o que os módulos usam", "Compras do cartão", "Escolher os bancos"])
         self.assertNotIn("Home Assistant", self.texto("#compras"))
         for w in (390, 320):
             self.pg.set_viewport_size({"width": w, "height": 844})

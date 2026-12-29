@@ -6,7 +6,7 @@
 - Editar, mover para outra lista, concluir, desfazer e apagar. Também várias de uma vez: o prazo, os cômodos, os equipamentos, quem faz ou a lista.
 - Ver o **Comece por aqui** ou pedir para a IA escolher de novo.
 - Tirar as fotos de uma tarefa, ver os nomes dos **anexos** (nunca o que está dentro) e apagar todas as repetições.
-- Criar uma **lista** nova, com a cor, e **personalizar** uma lista: o nome no app, a cor, de quem é e se fica ativa.
+- Criar uma **lista** nova, com a cor, e **personalizar** uma lista: o nome no ResolvIA, a cor, de quem é e se fica ativa.
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.
 
 Ao concluir uma tarefa que vale pontos, eles vão para quem está falando ou para quem a pessoa disser; sem saber quem foi, o CorrerIA pergunta. As manutenções e rotinas do CronologIA se concluem por aqui, mas se editam lá.

@@ -329,7 +329,7 @@ export class Correria {
       const quando = esperaTexto(out && out.espera != null ? out.espera : res.headers.get("retry-after"));
       throw coded("cota", `O limite do dia no CorrerIA acabou. Tente de novo ${quando ? `em ${quando}` : "mais tarde"}.`);
     }
-    if (res.status === 401 || res.status === 403) throw coded("central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.");
+    if (res.status === 401 || res.status === 403) throw coded("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.");
     if (res.status === 400) throw coded("central_recusou", `O CorrerIA recusou o pedido${erro ? `: ${erro}` : ""}.`);
     throw coded("central_fora", `${quem} não respondeu. Tente de novo.`);
   }
@@ -352,7 +352,7 @@ const CENTRAL_LIMITE = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
 /** The chosen one is gone from central.json (the key removed there, or the CorrerIA option off here): said in plain words. */
-export const centralSaiu = (id) => `O ${CENTRAL_IAS[id] || "CorrerIA"} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.`;
+export const centralSaiu = (id) => `O ${CENTRAL_IAS[id] || "CorrerIA"} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.`;
 
 /** 45 s, 12 min, 3 h 20 min: how long until the CorrerIA takes again (the espera of a 429, in seconds). */
 export function esperaTexto(segundos) {

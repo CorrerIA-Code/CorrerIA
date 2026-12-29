@@ -7,7 +7,7 @@ from functools import partial
 
 from shared import pdf
 
-O_QUE_E = "os apps na Conversa, no WhatsApp e em outras IAs"
+O_QUE_E = "os módulos na Conversa, no WhatsApp e em outras IAs"
 # O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos da tela), para o PDF ficar igual à tela
 ICONES = {
     "ronda": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',

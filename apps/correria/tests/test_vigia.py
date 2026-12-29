@@ -169,7 +169,7 @@ class TestVigia(unittest.TestCase):
         self.v, self.min = self.nova(), 0
         with mock.patch.object(vigia.C, "_gravar_json", side_effect=OSError("disco cheio")):
             self.ate(5, gerencia=True)
-        self.assertIn("Apps parados: não consegui guardar: disco cheio", self.logs)
+        self.assertIn("Módulos parados: não consegui guardar: disco cheio", self.logs)
 
     def test_a_hora_no_texto(self):
         self.assertTrue(vigia.texto("GerencIA", "01:05").startswith("O GerencIA não responde desde a 01:05. "))
@@ -285,7 +285,7 @@ class TestCasa(Base):
         logs = []
         with mock.patch.object(S.FERR, "respondem", side_effect=RuntimeError("torto")), mock.patch.object(S, "log", lambda *x: logs.append(" ".join(str(y) for y in x))):
             S.vigiar_apps()
-        self.assertEqual(logs, ["Apps parados: torto"])
+        self.assertEqual(logs, ["Módulos parados: torto"])
 
     def test_o_laco_pergunta_de_5_em_5_minutos(self):
         class Fim(Exception):
@@ -311,7 +311,7 @@ class TestCasa(Base):
     def test_as_ferramentas_mostram_e_mudam(self):
         self.assertIs(json.loads(S.texto_opcoes())["aviso_app_parado"], True)
         with mock.patch.object(S, "vigiar_apps"):
-            self.assertEqual(S.mudar_opcoes({"aviso_app_parado": False}), "Opções mudadas: o aviso de app parado desligado.")
+            self.assertEqual(S.mudar_opcoes({"aviso_app_parado": False}), "Opções mudadas: o aviso de módulo parado desligado.")
         self.assertIs(json.loads(S.texto_opcoes())["aviso_app_parado"], False)
 
     def test_o_arquivo_fica_fora_do_backup(self):

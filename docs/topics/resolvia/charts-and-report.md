@@ -5,7 +5,7 @@
 Em **Mais › Gráficos**. Uma frase no alto de cada um fica verde quando melhora e vermelha quando piora. Os gráficos só mostram: nada dentro deles abre outra tela.
 
 - **Resumo**: os pendentes, os concluídos nos últimos 7 dias com os criados ao lado e, com prazos, os atrasados e os de hoje.
-- **Atrasados ao longo do tempo** (com **Controlar prazos**), **Criados × concluídos por semana** e **Idade dos itens pendentes**: vêm do histórico que o app guarda.
+- **Atrasados ao longo do tempo** (com **Controlar prazos**), **Criados × concluídos por semana** e **Idade dos itens pendentes**: vêm do histórico que o ResolvIA guarda.
 - **Por lista**: as 6 com mais itens; «+N listas» diz quantas faltam.
 - **Por cômodo** e **Por equipamento** (com os dois ligados): um item com dois equipamentos conta nos dois e nos cômodos deles. Estes três mostram também os atrasados e quanto cada um mudou em 7 dias; a frase fica vermelha quando os pendentes cresceram, e diz onde.
 - **Por prazo** (com **Controlar prazos**): atrasados, hoje, próximos 7 dias, mais adiante e sem prazo. A frase diz quanto os atrasados são dos que têm prazo, ou «Nada atrasado».
@@ -17,11 +17,11 @@ As listas ocultas e os concluídos ficam fora.
 
 ### Histórico dos gráficos
 
-O app guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
+O ResolvIA guarda por 400 dias o que alimenta os gráficos de tendência, o Relatório e o CorrerIA. Ele conta a partir do dia em que começou: nada é inventado para trás. Com poucos dados, o gráfico diz quando aparece, como «O gráfico aparece com 2 semanas de histórico.».
 
 - **O retrato do dia**: as pendentes, as atrasadas, as que vencem hoje, as criadas e as concluídas de cada lista; as pendentes de cada cômodo e equipamento; e as pendentes e atrasadas de cada pessoa. É tirado quando uma lista muda e a cada 15 minutos.
-- **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do app ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.
-- **A idade**: os itens que já estavam nas listas quando o app começou a contar aparecem como «Desde» a data.
+- **As conclusões**: quando, por quem e se foi no prazo. Quem concluiu vem de quem estava na tela do ResolvIA ou do Home Assistant, dos pontos do placar, do **Foi Beto** ou do CorrerIA; sem saber, fica sem pessoa. Desfazer em até 30 minutos tira a conclusão.
+- **A idade**: os itens que já estavam nas listas quando o ResolvIA começou a contar aparecem como «Desde» a data.
 - O histórico guarda os nomes das pessoas e o nome das tarefas que se repetem. O texto das outras tarefas, não.
 
 ## Relatório

@@ -26,7 +26,7 @@ from shared import central_ia as C  # noqa: E402
 JPG = b"\xff\xd8\xff\xe0" + b"\1" * 300 + b"\xff\xd9"
 B64 = "data:image/jpeg;base64," + base64.b64encode(JPG).decode()
 USO = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
-SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 
 
 class CorreriaFalso:
@@ -304,8 +304,8 @@ class Modulo(unittest.TestCase):
             ((429, {"erro": "Limite do dia.", "espera": 12000}, {}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo em 3 h 20 min.")),
             ((429, {"erro": "Limite do dia."}, {"Retry-After": "45"}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo em 45 s.")),
             ((429, b"", {}), ("cota", "O limite do dia no CorrerIA acabou. Tente de novo mais tarde.")),
-            ((401, {"erro": "A chave não confere."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.")),
-            ((403, {"erro": "Os apps não podem usar as chaves."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.")),
+            ((401, {"erro": "A chave não confere."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.")),
+            ((403, {"erro": "Os apps não podem usar as chaves."}, {}), ("central_negou", "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.")),
             ((400, {"erro": "Anexo  grande demais."}, {}), ("central_recusou", "O CorrerIA recusou o pedido: Anexo grande demais.")),
             ((400, {}, {}), ("central_recusou", "O CorrerIA recusou o pedido.")),
             ((502, {"erro": "O provedor recusou."}, {}), ("central_fora", "A IA pelo CorrerIA não respondeu. Tente de novo.")),
@@ -487,7 +487,7 @@ class PeloCorreria(ComCorreria):
         S = self.S
         self.ajusta(conversa="correria.claude")
         self.cr.responder = lambda c: (401, {"erro": "A chave não confere."}, {})
-        with self.assertRaisesRegex(S.ErroCentral, "^O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.$"):
+        with self.assertRaisesRegex(S.ErroCentral, "^O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.$"):
             S.chamar_ai_task("EconomIA: Conversa por chat", "oi", uso="conversa")
         self.cr.responder = lambda c: (429, {"erro": "Limite.", "espera": 700}, {})
         with self.assertRaises(S.ErroCota) as e:

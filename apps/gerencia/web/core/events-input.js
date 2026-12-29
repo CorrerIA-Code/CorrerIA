@@ -447,7 +447,7 @@ $('#arquivo').addEventListener('change', ev => {
   ev.target.value = '';
   if (!f) return;
   confirmar({
-    titulo: 'Importar arquivo?', texto: html`Os dados de agora são trocados pelos de <b>${f.name}</b>. Antes, o app guarda uma cópia do que existe hoje.`, botao: 'Importar',
+    titulo: 'Importar arquivo?', texto: html`Os dados de agora são trocados pelos de <b>${f.name}</b>. Antes, o GerencIA guarda uma cópia do que existe hoje.`, botao: 'Importar',
     acao: () => api.importar(f).then(d => { S.d = normalizar(d); irPara('inicio'); toast('Dados importados'); }).catch(e => toast(naoDeu('Não consegui importar.', e))),
   });
 });

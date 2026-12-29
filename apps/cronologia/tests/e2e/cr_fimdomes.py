@@ -50,7 +50,7 @@ async def main():
             check(all(e["rrule"] == regra for e in evs(nome)), f"{tipo}: a regra no Home Assistant ({regra})")
             # a ficha diz a repetição; o Editar abre no mesmo botão
             async def achou(): return await a.evaluate("(el, n) => (el._ix().catalog || []).some((x) => x.summary === n)", nome)
-            await wait_for(achou, f"{tipo}: no app")
+            await wait_for(achou, f"{tipo}: no CronologIA")
             await a.evaluate("(el, n) => el._openIndexItem(el._ix().catalog.find((x) => x.summary === n))", nome); await A.wait_for_timeout(600)
             t = " ".join((await sheet.inner_text()).split())
             check(f"Todo mês, {'no último dia útil' if util else 'no último dia'}" in t, f"{tipo}: o nome da repetição ({t[:160]!r})")

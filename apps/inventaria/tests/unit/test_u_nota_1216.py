@@ -210,6 +210,9 @@ class NenhumCaminhoGuarda(Base):
         sujo = {"name": f"Celular IMEI {IMEI}", "details": "Preto, S/N 5CG1234XYZ", "zone": "Mesa tel 11 98765-4321", "room": "sala"}
         limpo = S.clean_ai_items({"items": [sujo, {"name": f"IMEI {IMEI}"}]}, None)
         self.assertEqual([(i["name"], i["details"], i["zone"]) for i in limpo], [("Celular", "Preto", "Mesa")], "o que era só o número não vira item")
+        self.fake_ha().ai_reply = lambda kind, payload: {"items": [sujo]}
+        colada = self.pedir(S.r_ai_text, {"text": f"chegou o celular, IMEI {IMEI}", "mode": "single"})["items"][0]
+        self.assertEqual((colada["name"], colada["details"], colada["zone"]), ("Celular", "Preto", "Mesa"), "e o do Colar mensagem")
         p = S.web_product({"produto": {"nome": f"Celular {IMEI}", "detalhes": "128 GB. Tel. 11 98765-4321"}})
         self.assertEqual((p["name"], p["details"]), ("Celular", "128 GB."))
         idt = S.identificar_clean({"name": f"Celular {IMEI}", "details": "Preto\nIMEI 352099001761481", "resumo": "O celular S/N 5CG1234XYZ"})

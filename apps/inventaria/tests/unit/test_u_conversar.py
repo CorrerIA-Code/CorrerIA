@@ -187,9 +187,9 @@ class Instrucoes(UnitBase):
         # O contexto da família (a mesma frase em todos os apps)
         p = server.chat_prompt(msgs("oi"), {}, None)
         self.assertIn(server.FAMILIA_IA, p)
-        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os apps no WhatsApp"):
+        for app in ("ResolvIA (listas de tarefas)", "CronologIA (agenda", "GerencIA (finanças", "InventarIA (inventário", "MemorIA (blocos", "EconomIA (lista de compras", "CorrerIA (os módulos no WhatsApp"):
             self.assertIn(app, server.FAMILIA_IA)
-        self.assertTrue(server.FAMILIA_IA.endswith("Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar."))
+        self.assertTrue(server.FAMILIA_IA.endswith("Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar."))
 
     def test_qualquer_assunto(self):
         self.assertIn("qualquer outro assunto", server.chat_prompt(msgs("oi"), {}, None))
@@ -197,7 +197,7 @@ class Instrucoes(UnitBase):
     def test_nome_de_quem_usa(self):
         self.assertIn("Quem está usando agora: Davi. Cada item diz quem o cadastrou", server.chat_prompt(msgs("oi"), {}, "Davi"))
         p = server.chat_prompt(msgs("oi"), {}, None)
-        self.assertIn("o app de inventário da casa.\n", p)
+        self.assertIn("o módulo de inventário da casa.\n", p)
         self.assertNotIn("Quem está usando", p)
 
     def test_conversa_na_ordem(self):

@@ -28,7 +28,7 @@ Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só a
 
 **Aba nova pela barra lateral**: o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela numa aba nova do navegador, dentro do Home Assistant.
 
-**Menu do lado**: o botão ao lado do nome do app recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
+**Menu do lado**: o botão ao lado do nome do módulo recolhe o menu, e a tela ganha a largura. Ficam os ícones, com o número vermelho no canto; passe o mouse para ver o nome da tela. O mesmo botão abre de novo, e o aparelho lembra.
 ###### Só: CorrerIA
 Recolhido, o **Nova conversa** continua à mão; as conversas voltam com o menu aberto.
 ###### Em todos
@@ -74,12 +74,12 @@ As Categorias, as Pesquisas da IA e a Biblioteca de jogos têm o mesmo botão.
 
 As caixas de seleção (como {{caixa}}) abrem uma janela com as opções; a atual vem marcada. O Voltar do celular, o **X** ou tocar fora fecham sem mudar nada. No computador, dá para escolher com as setas e o Enter.
 ###### Só: ResolvIA
-A data (**Outra data**) abre um mês no visual do app, e os horários vêm de meia em meia hora, sem AM/PM.
+A data (**Outra data**) abre um mês no visual do {{nome}}, e os horários vêm de meia em meia hora, sem AM/PM.
 ###### Em todos
 
 ### Campo obrigatório
 
-O que não pode ficar vazio tem a borda na cor do app: {{obrigatorio}}. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
+O que não pode ficar vazio tem a borda na cor do módulo: {{obrigatorio}}. Salvar com ele vazio deixa a borda vermelha até você escrever. No computador, o cursor vai para ele; no celular, o teclado não abre sozinho.
 
 ### Mudanças sem salvar
 
@@ -87,7 +87,7 @@ O que não pode ficar vazio tem a borda na cor do app: {{obrigatorio}}. Salvar c
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/mudancas.webp" width="260" alt="Salvar as mudanças?"></p>
 ###### Em todos
 
-Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o app pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
+Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, pelo Esc, pelo Voltar ou tocando fora, o {{nome}} pergunta **Salvar as mudanças?**. **Descartar** fecha sem salvar e **Salvar** salva. Tocar fora da pergunta continua editando; o Voltar de novo fecha sem salvar.
 ###### Só: ResolvIA
 
 A janela só fecha depois que tudo foi guardado. Se algo não foi, ela continua aberta e diz o que faltou; tocar em **Salvar** de novo manda só isso. O item novo não espera: sem conexão, ele fica guardado no aparelho (veja **Sem conexão**).

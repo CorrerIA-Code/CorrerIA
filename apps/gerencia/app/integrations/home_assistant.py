@@ -25,7 +25,7 @@ IA_COTA = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
 
 def ha_request(method, path, body=None, timeout=20):
     if not settings.TOKEN:
-        raise ErroHA("O app não tem acesso à API do Home Assistant.")
+        raise ErroHA("O GerencIA não tem acesso à API do Home Assistant.")
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(settings.HA_API + path, data=data, method=method, headers={
         "Authorization": f"Bearer {settings.TOKEN}", "Content-Type": "application/json"})

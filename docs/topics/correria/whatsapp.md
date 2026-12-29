@@ -5,7 +5,7 @@
 As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Você precisa de:
 
 - uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que conversa com até 5 números. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
-- o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos apps. Sem o Home Assistant, vale o endereço em que você abre o CorrerIA.
+- o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos módulos. Sem o Home Assistant, vale o endereço em que você abre o CorrerIA.
 
 ### 1. Na Meta (developers.facebook.com)
 
@@ -23,7 +23,7 @@ Só o endereço do webhook fica aberto na internet: a tela continua só no Home 
 
 ### 3. No CorrerIA
 
-1. Em **Configurações › WhatsApp**, ligue **Usar o WhatsApp** e cole o ID do número, o token e a chave secreta. O app confere com a Meta e mostra o número e o nome.
+1. Em **Configurações › WhatsApp**, ligue **Usar o WhatsApp** e cole o ID do número, o token e a chave secreta. O CorrerIA confere com a Meta e mostra o número e o nome.
 2. **Webhook na Meta**: escreva o **Endereço público** (como `https://casa-exemplo.duckdns.org:8443`; pelo túnel, sem a porta). Na Meta, em **WhatsApp > Configuração > Webhook**, cole a **URL de retorno** e o **Token de verificação** e toque em **Verificar e salvar**. Em Campos do webhook, assine **messages**. Se o cartão avisar de uma assinatura errada, copie de novo a **Chave secreta do aplicativo**.
 3. **Quem conversa**: escreva o WhatsApp de cada pessoa. Os outros números aparecem em **Últimas mensagens** como «sem cadastro», sem resposta.
 
@@ -31,7 +31,7 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
 ### Como responde
 
-- Pelo WhatsApp, a IA fala só dos apps: é a regra do WhatsApp para contatos de empresas. Para mudar algo, ela diz o que vai fazer e espera o **Sim**, como na Conversa.
+- Pelo WhatsApp, a IA fala só dos módulos: é a regra do WhatsApp para contatos de empresas. Para mudar algo, ela diz o que vai fazer e espera o **Sim**, como na Conversa.
 - **Áudio**: o CorrerIA ouve pela fala para texto escolhida no **Falar**. A linha «Áudios do WhatsApp viram texto pelo …» mostra qual. Se não der, a resposta pede para escrever.
 - **Fotos e PDFs**, até 6 juntos, com o pedido na legenda da primeira. Vídeo, figurinha e localização não são entendidos.
 - **Responder pelo WhatsApp** pausa as respostas sem desligar nada. Sem nenhuma IA no Home Assistant, quem responde é o GerencIA, com a IA dele.
@@ -41,4 +41,4 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
 - A Meta não cobra as mensagens que as pessoas mandam. As respostas são grátis até 1.000 por mês por número; depois disso, alguns centavos cada.
 - As perguntas e as respostas do WhatsApp passam pelos servidores da Meta.
-- As chaves, os tokens e o login das IAs conectadas ficam só no app e entram no backup do Home Assistant. A tela mostra só o fim das chaves.
+- As chaves, os tokens e o login das IAs conectadas ficam só no CorrerIA e entram no backup do Home Assistant. A tela mostra só o fim das chaves.

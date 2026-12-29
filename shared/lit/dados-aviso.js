@@ -66,7 +66,7 @@ export const DadosAvisoMixin = (Base) =>
         </div>`;
       if (aba && d.sem_banco)
         return html`<div class="panel dados-aviso">
-          ${this._secHead("triangle-alert", "Os dados não mudaram de lugar", `Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o ${this._dadosApp()}.`)}
+          ${this._secHead("triangle-alert", "Os dados não mudaram de lugar", `Não consegui passar os dados para o banco. Nada se perdeu: o ${this._dadosApp()} continua com os arquivos de antes. Confira o espaço livre e reinicie o ${this._dadosApp()}.`)}
         </div>`;
       if (!d.voltou || aba) return nothing;
       return html`<div class="panel dados-aviso">

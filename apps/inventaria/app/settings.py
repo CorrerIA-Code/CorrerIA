@@ -172,4 +172,4 @@ def nao_gravou(e) -> NaoGravou:
 ACCENTS = CORES
 OLD_ACCENTS = {"amarelo": "ouro", "kraft": "coral", "cinza": "grafite"}
 NEWS_TICK = max(1, int(os.environ.get("INV_NEWS_TICK") or 1800))  # de quanto em quanto tempo o app olha se está na hora (s)
-GERENCIA_NAO_COMPARTILHA = "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros apps."
+GERENCIA_NAO_COMPARTILHA = "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos."

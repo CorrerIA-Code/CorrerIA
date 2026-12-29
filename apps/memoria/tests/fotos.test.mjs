@@ -84,7 +84,7 @@ describe("os arquivos", () => {
     assert.deepEqual(f.ler(a), jpeg(1600, 1200));
     assert.deepEqual(f.paraPdf(c), { w: 1000, h: 1000, cores: 3, data: jpeg(1000, 1000) });
     assert.deepEqual([f.ler("../../etc"), f.ler(H), f.paraPdf(H)], [null, null, null]);
-    assert.throws(() => f.guardar(Buffer.from("isto é um PNG, não")), (e) => e.code === "invalid_format" && /^O app não abre esse arquivo como foto\. /.test(e.message));
+    assert.throws(() => f.guardar(Buffer.from("isto é um PNG, não")), (e) => e.code === "invalid_format" && /^O MemorIA não abre esse arquivo como foto\. /.test(e.message));
     assert.deepEqual(fs.readdirSync(f.dir).sort(), [a, b, c].map((x) => `${x}.jpg`).sort(), "nada pela metade");
   });
 

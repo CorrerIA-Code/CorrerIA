@@ -4,7 +4,7 @@ O do celular (`phone`) e o do relógio (`watch`); o que os dois usam está em `s
 
 ## O do celular
 
-O site do CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os apps usam do celular. Android 12 ou
+O site do CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os módulos usam do celular. Android 12 ou
 mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é escrito na primeira tela: ele não está em lugar nenhum daqui.
 
 ### Instalar
@@ -12,7 +12,7 @@ mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é
 1. No GitHub, abra **Actions › CorrerIA - Android**, a execução mais nova, e baixe o **CorrerIA-apk** em **Artifacts** (precisa estar com a sua conta).
 2. Descompacte e abra o `CorrerIA.apk` no celular. O Android pede para permitir a instalação por aquele aplicativo (o navegador ou o de arquivos).
 3. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome e a sua senha.
-4. Em **A sua conta**, ligue **Receber avisos** e toque em **Escolher o que os apps usam**.
+4. Em **A sua conta**, ligue **Receber avisos** e toque em **Escolher o que os módulos usam**.
 
 Se o Android não deixar ligar o aviso do banco ou o último aplicativo usado («configuração restrita»), abra **Informações do app**, toque nos três
 pontos e em **Permitir configurações restritas**. Isso só acontece com um aplicativo instalado fora da loja.
@@ -73,7 +73,7 @@ Em `phone/src/main/java/br/com/correria/app/`:
   fica no celular (fora do backup do Android).
 - `Avisos.kt` e `Cifra.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
   aplicativo: sem conta, sem projeto e sem chave do Firebase. O Google leva o aviso cifrado e não o lê.
-- `Contar.kt`: a tela **O que os apps usam**; tudo nasce desligado. `Celular.kt`, `Saude.kt` e `Bancos.kt`: de onde vem cada coisa. `Envio.kt`: manda ao site
+- `Contar.kt`: a tela **O que os módulos usam**; tudo nasce desligado. `Celular.kt`, `Saude.kt` e `Bancos.kt`: de onde vem cada coisa. `Envio.kt`: manda ao site
   quando muda e de 15 em 15 minutos. No site, é o `site/app/lib/device.js`.
 - `Demonstracao.kt`: a casa inventada, em `assets/demonstracao`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
   é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.

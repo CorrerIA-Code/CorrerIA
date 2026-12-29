@@ -52,7 +52,7 @@ describe("o cartão IA", () => {
     await escolher(t._renderAiPanel(), "IA para ler fotos e PDFs", "ai_task.gemini");
     await escolher(t._renderAiPanel(), "IA para ler fotos e PDFs", "");
     assert.deepEqual(t.prefs, [{ ai_entity: "ai_task.gemini" }, { ai_photos: "ai_task.gemini" }, { ai_photos: null }]);
-    assert.deepEqual(t.toasts, Array(3).fill("IA do app atualizada"));
+    assert.deepEqual(t.toasts, Array(3).fill(`IA do ${APP.nome} atualizada`));
     assert.equal(t.pedidos.length, 4, "uma conferida ao abrir e uma depois de cada escolha");
     assert.match(t.ia, /Usando Gemini\./);
   });
@@ -218,7 +218,7 @@ describe("a escolha que o servidor não guardou", () => {
     const t = await comGuardar({ app: {} });
     await t._chooseAi("ai_task.gemini");
     await t._chooseVoice("stt.whisper");
-    assert.deepEqual(t.toasts, ["IA do app atualizada", "Fala para texto atualizada"]);
+    assert.deepEqual(t.toasts, [`IA do ${APP.nome} atualizada`, "Fala para texto atualizada"]);
   });
 });
 

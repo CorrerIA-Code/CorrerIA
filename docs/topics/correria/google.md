@@ -14,7 +14,7 @@ Em **Configurações › Integrações › Conta do Google** (desligada de iníc
 - Já entrou para outra coisa? Faça só os passos 1, 4, 5 e 6, com a mesma conta. O cartão diz **Falta permitir o Gmail**, por exemplo.
 - **Já tem um projeto no Google Cloud?** Crie nele, em [Credenciais](https://console.cloud.google.com/apis/credentials), um **ID do cliente OAuth** do tipo **App para computador**. Em [Público-alvo](https://console.cloud.google.com/auth/audience), deixe o app **Em produção**: em **Teste**, o acesso vence em 7 dias.
 - **redirect_uri_mismatch**: o cliente é de outro tipo. Toque em **Apagar o ID do cliente** e crie outro.
-- O login fica só no app, fora do backup: num backup restaurado, as suas escolhas voltam, e você entra de novo. **Sair da conta** esquece o login; as planilhas continuam no seu Drive.
+- O login fica só no CorrerIA, fora do backup: num backup restaurado, as suas escolhas voltam, e você entra de novo. **Sair da conta** esquece o login; as planilhas continuam no seu Drive.
 
 ### As listas em planilhas
 
@@ -92,6 +92,6 @@ Precisa de uma conta pessoal do Google; as de empresa ou escola não usam essa A
 
 - **Resumo do mês**: no dia 1, às 6 h, uma fonte com o mês que passou. Num notebook de 50 fontes, dá para 4 anos.
 - **Guardar pela Conversa**: «guarda isso no notebook».
-- **O que os apps mandam**: um bloco do MemorIA ou um anexo, em até um minuto.
+- **O que os módulos mandam**: um bloco do MemorIA ou um anexo, em até um minuto.
 
 O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o cartão diz para apagar fontes ou **Criar notebook novo**, e o que falta espera. Nunca vão o IMEI, o número de série nem um telefone. O login fica fora do backup.

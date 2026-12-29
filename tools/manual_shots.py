@@ -54,6 +54,9 @@ SWAP = {
 
 INTEG = "Mais › Configurações › Integrações"
 OPCOES = "Mais › Configurações › Opções"
+# uma caixa de seleção do cartão Tempo do CronologIA: o nome do campo e o valor
+PICK_WEATHER = ("js:((name, value, field = document.querySelector('cronologia-app').shadowRoot.querySelector(`#tempo [aria-label=${name}]`)) => "
+                "(field.value = value, field.dispatchEvent(new Event('change')), 0))")
 DADOS = "Mais › Configurações › Dados"
 
 # os assuntos de docs/topics/common: cada app que recebe o assunto tem a sua imagem, com o mesmo nome
@@ -77,7 +80,7 @@ COMMON = {
     "versoes": f"{DADOS} › Ver versões",
     "banco": f"{DADOS} › [Onde ficam os dados]",
     "zero": f"{DADOS} › [Começar do zero]",
-    "quem-abre": f"{OPCOES} › Só alguns › [Quem abre este app]",
+    "quem-abre": f"{OPCOES} › Só alguns › [Quem abre este módulo]",
     "aparencia": "Mais › Configurações › Aparência",
     "sobre": "Mais › Sobre",
     "procurar-ajustes": "Mais › Configurações › Procurar := memória",
@@ -150,7 +153,7 @@ SHOTS = {
         "diarista": f"{OPCOES} › +Preparar a mensagem › [Dia da diarista]",
         "avisar-antes": "Adicionar › 1 hora › ^Avisar antes",
         "hora-de-sair": f"{INTEG} › +Avisar a hora de sair › [Hora de sair]",
-        "tempo": f"{INTEG} › +Mostrar o tempo nos compromissos › [Tempo]",
+        "tempo": f"{INTEG} › +Mostrar o tempo nos compromissos › {PICK_WEATHER}('Estado', 'GO') › ~300 › {PICK_WEATHER}('Região', 'Centro Goiano') › ~500 › {PICK_WEATHER}('Cidade', '5208707') › ~300 › [Tempo]",
         "historico": "Recompensas › [Histórico]",
         "extrato": "Recompensas › [Extrato]",
         "demeritos": "Mais › Pontuação",
@@ -194,6 +197,7 @@ SHOTS = {
         "b3": f"{INTEG} › [Cotações da B3]",
         "bens": f"{INTEG} › [Bens no InventarIA]",
         "ler-com-ia": "Adicionar › Ler com IA",
+        "colar": "Caixa › Adicionar › Colar mensagem",
         "extrato": "Caixa › Adicionar › Trazer o extrato",
         "senhas": f"{INTEG} › Adicionar senha",
         "faturas-email": f"{INTEG} › +Ler as faturas do e-mail › [Faturas por e-mail]",
@@ -212,7 +216,7 @@ SHOTS = {
         "salario-hora": f"{INTEG} › +Atualizar o fixo pelas horas › [Salário por hora]",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório › @relatorio",
-        "outros-apps": f"{INTEG} › [Integrações com outros apps]",
+        "outros-apps": f"{INTEG} › [Integrações com outros módulos]",
     },
     "inventaria": {
         "seguro": "Mais › Relatório › Filtros › Para o seguro",
@@ -222,6 +226,7 @@ SHOTS = {
         "adicionar": "Adicionar",
         "novo-item": "Adicionar › Adicionar item › Ex.: Cafeteira := Batedeira planetária",
         "catalogar": "Adicionar › Catalogar itens com IA",
+        "colar": "Adicionar › Adicionar item › Colar mensagem › Mensagem := Chegou a cafeteira, 350 reais, na cozinha",
         "ficha": "Mais › Itens › Geladeira frost free inox",
         "comodos": "Mais › Cômodos",
         "conferir": "Mais › Cômodos › Cozinha › Conferir",
@@ -325,6 +330,7 @@ SHOTS = {
         "guardar": f"{OPCOES} › [Concluídos]",
         "sorteio": "O que ver hoje",
         "colecoes": "Adicionar › Coleções",
+        "colar": "Adicionar › Colar mensagem",
         "midias": "Mídias",
         "categorias": "Mais › Categorias",
         "categorias-unicas": f"{OPCOES} › +Categorias únicas › [Categorias]",
@@ -354,6 +360,7 @@ SHOTS = {
         "clipe": "Anexar",
         "mudancas": "Mais › Rondas › Editar › Objetivo := Deixar a casa em dia › =Escape",
         "adicionar": "Adicionar › CronologIA",
+        "colar": "Sua pergunta := Põe na agenda: a consulta da Ana no dentista ficou para sexta, às 15h",
         "conversas": "Conversas",
         "casa": f"{INTEG} › [Casa]",
         "procurar": "Procurar › Procurar := luz › ~600",
@@ -388,7 +395,7 @@ SHOTS = {
     },
 }
 WITHOUT = {"resolvia": ["falar", "falar-ajustes"], "correria": ["conversar", "ligar-correria", "apagados"], "gerencia": ["apagados"], "economia": ["apagados", "quem-abre"],
-           "odisseia": ["apagados", "clipe", "atalho", "mais", "computador"]}  # o que a demonstração daquele app não mostra
+           "odisseia": ["apagados", "clipe", "mais", "computador"]}  # o que a demonstração daquele app não mostra
 SHOTS = {app: {**{n: s for n, s in COMMON.items() if n not in WITHOUT.get(app, [])}, **own} for app, own in SHOTS.items()}
 
 

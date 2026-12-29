@@ -67,7 +67,7 @@ def esquema(f):
     props = dict(e["properties"]) if isinstance(e.get("properties"), dict) else {}
     if f.get("grava"):
         props[RESUMO] = {"type": "string", "description": "O que vai ser feito, numa frase curta para a pessoa (ex.: «Lançar R$ 45,90 de Mercado "
-                                                          "hoje»). O CorrerIA mostra no pedido do sim e tira antes de chamar o app."}
+                                                          "hoje»). O CorrerIA mostra no pedido do sim e tira antes de chamar o módulo."}
     s["properties"] = props
     return s
 

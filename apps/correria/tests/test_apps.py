@@ -35,7 +35,7 @@ class TestLista(unittest.TestCase):
                 json.dump({"app": app, "url": "http://x", "chave": "c" * 30}, f)
         lista = self.a.lista()
         self.assertEqual([(x["app"], x["nome"], x["url"], x["ip_url"]) for x in lista], [("gerencia", "GerencIA", "http://gerencia:8099", "http://172.30.33.5:8099")])
-        self.assertEqual(sum(1 for r in self.reg if r[0] == "App com o nome de outro em"), 4)
+        self.assertEqual(sum(1 for r in self.reg if r[0] == "Módulo com o nome de outro em"), 4)
         self.assertEqual(len(self.reg), 5, "o estragado e os que usam o nome de outro vão para o registro")
         self.assertEqual(self.a.publicos(), [{"app": "gerencia", "nome": "GerencIA", "assunto": "finanças da casa", "versao": "1.37.0", "anexos": [],
                                               "conversa": True}], "sem a chave")
@@ -255,7 +255,7 @@ class TestPerguntar(unittest.TestCase):
         threading.Thread(target=lambda: aceitos.append(lento.accept()), daemon=True).start()  # aceita e nunca responde
         publicar(self.share, "gerencia", f"http://127.0.0.1:{lento.getsockname()[1]}", "GerencIA", ip_url=self.app.url)
         app = self.a.lista()[0]
-        with self.assertRaisesRegex(A.ErroApp, "^O GerencIA não respondeu a tempo. Confira no app se foi feito antes de pedir de novo.$"):
+        with self.assertRaisesRegex(A.ErroApp, "^O GerencIA não respondeu a tempo. Confira no módulo se foi feito antes de pedir de novo.$"):
             self.a.perguntar(app, "lança 20 de padaria", [], {}, timeout=1)
         self.assertEqual(self.app.pedidos, [], "o IP não recebeu o mesmo pedido")
         self.assertEqual(self.a.perguntar(dict(app, url=f"http://127.0.0.1:{porta_livre()}"), "oi", [], {}, timeout=3),

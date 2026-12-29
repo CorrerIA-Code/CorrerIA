@@ -426,10 +426,10 @@ class TestEditor(Base):
         self.assertIn("Use inventario_buscar_itens do cômodo «Sala» (o campo comodo). Conte só as ferramentas {elétricas}.", p)
         p = rondas.pedido(rid, "livre", "Sala", todas, 2, 2)
         self.assertIn("Use economia_lista e conte o que há. Diga só os 3 primeiros.", p)
-        self.assertIn("o app escreve a pergunta «Falta comprar alguma coisa para Sala?»", p)
+        self.assertIn("o módulo escreve a pergunta «Falta comprar alguma coisa para Sala?»", p)
         self.assertNotIn("nunca peça valor", rondas.contexto(rid, "livre", "Sala"), "uma etapa livre não tem as regras de uma pronta")
         # erros do modo avançado
-        for etapa, erro in (({"ferramenta": "nao_existe", "titulo": "X", "pergunta": "Tudo certo?"}, "Escolha o que a IA lê na etapa livre (o app precisa estar ligado)."),
+        for etapa, erro in (({"ferramenta": "nao_existe", "titulo": "X", "pergunta": "Tudo certo?"}, "Escolha o que a IA lê na etapa livre (o módulo precisa estar ligado)."),
                             ({"ferramenta": "economia_lista", "titulo": " ", "pergunta": "Tudo certo?"}, None),
                             ({"de": "casa.feita", "pedido": "a" * 601}, "O que a IA lê fica com até 600 letras.")):
             st, r = self.j("/api/rondas/editor", {"acao": "salvar", "ronda": {"nome": "Erro", "etapas": [etapa]}})
@@ -663,13 +663,13 @@ class TestArquivoNaRonda(Base):
         self.assertEqual((st, len(g.feitos), r["mensagens"][-1]["app"]), (200, 1, "InventarIA"))
         self.assertNotIn("outros", r["mensagens"][-1])
         hist = ia.call_args.args[2]
-        self.assertIn("não era para o app que respondeu: é para o InventarIA. Use só as ferramentas do InventarIA que recebem o arquivo", hist[-1]["texto"])
+        self.assertIn("não era para o módulo que respondeu: é para o InventarIA. Use só as ferramentas do InventarIA que recebem o arquivo", hist[-1]["texto"])
         self.assertTrue(S.foto_de("tela:" + next(k for k in S.FOTOS if k.startswith("tela:"))[5:]), "o arquivo continua à mão para a ferramenta")
         # um app que não recebe o arquivo, ou sem arquivo à mão: diz, sem chamar ninguém
         S.FOTOS.clear()
         with mock.patch.object(S, "responder_ia") as ia:
             st, r = self.j("/api/conversa", {"texto": "É para o InventarIA.", "para": "inventario"})
-        self.assertEqual((st, r["erro"]), (400, "O arquivo não está mais à mão. Mande de novo, dizendo de que app é."))
+        self.assertEqual((st, r["erro"]), (400, "O arquivo não está mais à mão. Mande de novo, dizendo de que módulo é."))
         ia.assert_not_called()
         g.feitos.clear()
         self.j("/api/conversa/nova", {})
@@ -1711,7 +1711,7 @@ class TestResumo(TestAvisoNoCelular):
         self.assertEqual(len(self.avisos_idos()), 1)
         self.assertEqual(S.conversa_tela("u-ana")[-1]["resumo"], "dia")
         with mock.patch.object(S, "gerar_resumo", lambda t: None):
-            self.assertEqual(self.j("/api/resumo/testar", {}), (400, {"erro": "A IA não montou o resumo agora. Confira se há um app ligado e a IA do Home Assistant, e tente de novo."}))
+            self.assertEqual(self.j("/api/resumo/testar", {}), (400, {"erro": "A IA não montou o resumo agora. Confira se há um módulo ligado e a IA do Home Assistant, e tente de novo."}))
         self.ha(recusa=("aparelho_ex",))
         self.assertEqual(self.j("/api/resumo/testar", {})[1], {"erro": "O Home Assistant não aceitou o aviso."})
         for cab, erro in (({"X-Remote-User-Id": "u-caio"}, "Nenhum celular"), ({"X-Remote-User-Id": "u-x"}, "não é uma pessoa da casa")):
@@ -1971,9 +1971,9 @@ class TestFerramentas148(Base):
         t = self.fn["etapas_prontas"]({}, None)
         self.assertIn("- casa.item_novo · InventarIA · Itens › Novo: «Chegou algum item novo?»", t)
         self.assertNotIn("CronologIA", t, "só as dos apps ligados")
-        self.assertIn("(o app está desligado)", self.fn["etapas_prontas"]({"todas": True, "app": "cronologia"}, None))
+        self.assertIn("(o módulo está desligado)", self.fn["etapas_prontas"]({"todas": True, "app": "cronologia"}, None))
         self.assertTrue(self.fn["etapas_prontas"]({"busca": "farmácia"}, None).startswith("1 etapa pronta"))
-        self.assertEqual(self.fn["etapas_prontas"]({"busca": "nada disso"}, None), "Nenhuma etapa pronta com isso entre os apps ligados.")
+        self.assertEqual(self.fn["etapas_prontas"]({"busca": "nada disso"}, None), "Nenhuma etapa pronta com isso entre os módulos ligados.")
         v = self.fn["ver_ronda"]({"ronda": "da casa"}, None)
         self.assertTrue(v.startswith("Ronda da casa (código casa; pronta; por cômodo; aviso a cada 30 dias):"), v)
         self.assertIn("8. item_novo · InventarIA · Itens › Novo: «Chegou algum item novo?»", v)

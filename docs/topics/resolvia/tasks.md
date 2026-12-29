@@ -9,7 +9,7 @@ A aba **Tarefas** mostra os pendentes de todas as listas que aparecem; as oculta
 - **Concluídos**.
 - **Serviços externos**: acha por quem faz (com **Serviços externos** ligado nas Opções).
 - **Cômodos** e **Equipamentos**: acham pelo nome ou pela zona (com **Usar cômodos** e **Usar equipamentos** ligados).
-- **De quem é**, quando alguma lista é de uma pessoa: **Todos** mostra todas as listas; uma pessoa mostra as dela e as de todos. Abre sempre em quem está usando o app; outra escolha vale até fechar o app.
+- **De quem é**, quando alguma lista é de uma pessoa: **Todos** mostra todas as listas; uma pessoa mostra as dela e as de todos. Abre sempre em quem está usando o ResolvIA; outra escolha vale até fechar o ResolvIA.
 
 ### Selecionar: mover, alterar ou apagar vários
 
@@ -32,7 +32,7 @@ Ligue **Dividir as tarefas** em **Mais › Configurações › Opções › Quem
 
 - **Quem está em casa**: vem marcado quem o Home Assistant diz que está em casa. Tire ou ponha pessoas, e a divisão se refaz.
 - **Dividir por**: **Quantidade** dá o mesmo número de tarefas para todos. **Pontos** (com os pontos ligados) e **Tempo** (com o **Tenho um tempinho** ligado) igualam a soma. Uma tarefa sem o tempo dito conta 15 minutos; sem pontos, conta 1.
-- **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O app lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
+- **Toque numa tarefa** para passar para outra pessoa ou para dizer que alguém não faz aquilo, como o vidro para uma criança pequena. O ResolvIA lembra e não dá mais essa tarefa para ela. O mesmo botão tira.
 - **Avisar no celular**: cada pessoa recebe a sua parte, no celular ligado a ela no Home Assistant (**Configurações > Pessoas**).
 
 Nada vale antes do **Dividir**, e o **Desfazer** volta tudo. A tarefa ganha a etiqueta com o nome da pessoa, e o **De quem é** aparece no Editar item, nos **Filtros** e no **Agrupar por**. O aviso do que vence hoje dessa tarefa vai só para ela. A tarefa que se repete volta sem ninguém, pronta para outra divisão.

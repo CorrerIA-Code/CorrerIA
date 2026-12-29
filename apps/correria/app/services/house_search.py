@@ -22,7 +22,7 @@ def procurar_na_casa(c, pessoa):
         raise ValueError("O Procurar na casa toda está desligado. Ligue em Mais › Configurações › Opções.")
     a = next((x for x in procurar_apps() if x["app"] == c.get("app")), None)
     if not a:
-        raise ValueError("Esse app não está ligado ao CorrerIA.")
+        raise ValueError("Esse módulo não está ligado ao CorrerIA.")
 
     def usar(nome, args):
         try:

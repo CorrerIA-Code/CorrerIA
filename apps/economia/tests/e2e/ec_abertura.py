@@ -124,7 +124,7 @@ async def casa_nova(p):
         t = " ".join((await pg.inner_text("#banner")).split())
         check("inventados" in t and "Buscar ofertas" in t and "são reais" not in t and "18/10" not in t, f"o aviso ({t})")
         t = " ".join((await pg.inner_text("#comecar")).split())
-        check(t == "Vamos começar Salve o CEP: é com ele que o app acha as lojas perto de casa. Salvar o CEP Adicionar item Importar lista", f"o passo certo, o CEP, e as opções ({t})")
+        check(t == "Vamos começar Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa. Salvar o CEP Adicionar item Importar lista", f"o passo certo, o CEP, e as opções ({t})")
         check(not await pg.locator("#bannerAcao").is_visible(), "com o Vamos começar à vista, o aviso do Exemplo não repete o Salvar o CEP")
         await shot(pg, "abertura-casa-nova")
         await pg.click('.tabbar [data-view="ofertas"]')

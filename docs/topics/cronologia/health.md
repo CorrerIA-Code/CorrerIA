@@ -27,9 +27,9 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 
 - **Anotar medida**, no cartão do **Agora**: a pessoa, a medida (**Peso**, **Pressão** ou **Temperatura**), o número, o dia e a hora. Na pressão, 12 e 8 valem 120 e 80.
 - Um toque na pessoa, no **Agora** ou em **Mais › Família**, abre as medidas dela: a última, o gráfico e a lista. O **Período** vai de 30 dias a **Tudo**, e o **Outro** aceita quantos dias, semanas, meses ou anos você quiser. Um toque numa linha da lista muda ou apaga a medida.
-- A linha tracejada no gráfico é o dia em que um remédio começou. Só aparece o começo que o app viu.
+- A linha tracejada no gráfico é o dia em que um remédio começou. Só aparece o começo que o CronologIA viu.
 - **Levar para o médico** monta o PDF com os remédios e as medidas do período.
-- O app mostra os números e não diz se estão bons ou ruins. Quem avalia é o médico ou o veterinário.
+- O CronologIA mostra os números e não diz se estão bons ou ruins. Quem avalia é o médico ou o veterinário.
 - O cartão do **Agora** mostra as medidas dos últimos 60 dias. Na Tela cheia, ele não aparece.
 
 **Trazer do Saúde do celular** lê os sensores que o app do Home Assistant manda de cada celular:
@@ -38,7 +38,7 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 2. No Android, abra **Gerenciar sensores**. No iPhone, abra **Sensores > Apple Health**.
 3. Ligue o peso, as duas pressões e a temperatura do corpo, e deixe o app ler os dados do Saúde.
 
-**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os apps usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
+**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os módulos usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
 
 A medida vai para a pessoa dona do celular em **Configurações > Pessoas** do Home Assistant. O celular manda só a última medida, então as de antes não vêm. No iPhone, a primeira que chega não entra na lista, porque ele não diz de que dia ela é. As que vieram do celular têm o ícone dele. A lista dos sensores está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
 
@@ -52,7 +52,7 @@ Com a integração **Google Health** do Home Assistant, o **Agora** mostra quant
 2. Aqui, ligue **Mais › Configurações › Integrações › Google Health › A noite no Agora** (vem desligado; o cartão só aparece com a integração no Home Assistant).
 3. Embaixo da chave, confira o aparelho de cada pessoa. **Não mostrar** tira a pessoa do cartão.
 
-O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros apps.
+O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros módulos.
 
 ## Documentos que vencem
 
@@ -64,9 +64,9 @@ A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 2. Abra **Mais › Família › Documentos que vencem**, toque na pessoa e em **Novo documento**.
 3. Escolha o documento e a data em **Vence em**. Para ir mais depressa até o ano, toque no mês e depois no ano.
 
-- O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O app não pede o número de nenhum documento.
+- O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O CronologIA não pede o número de nenhum documento.
 - **Não vence** serve para a identidade de quem não precisa renovar.
-- **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros apps.
+- **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros módulos.
 - O **Agora** mostra o que venceu ou vence em até 30 dias. Na Tela cheia, não.
 - **Avisar dos documentos no celular** manda um aviso 90 e 30 dias antes e no dia, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 - **Nas Férias**: com um voo marcado, o cartão mostra em vermelho o passaporte ou o visto que vence antes do voo ou da volta. Alguns países pedem mais meses de validade: confira a regra do país.

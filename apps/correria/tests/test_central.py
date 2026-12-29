@@ -624,7 +624,7 @@ class TestServicos(Base):
         self.assertEqual(self.central("transcrever", som)[1]["espera"], 37)
         S.salvar_config({"central_limites": {"transcrever": 50}})
         with mock.patch.object(S.CENTRAL, "_estado", return_value={"dia": {"data": "x", "contas": {"economia": {"transcrever": 50}}}, "usado": {}}):
-            self.assertEqual(self.central("transcrever", som)[1]["erro"], "O limite de 50 pedidos por dia deste app acabou.")
+            self.assertEqual(self.central("transcrever", som)[1]["erro"], "O limite de 50 pedidos por dia deste módulo acabou.")
         self.chaves(gemini=False)
         self.assertEqual(self.central("transcrever", som), (503, {"erro": "O CorrerIA está sem a chave do Gemini."}))
         self.assertNotIn("transcrever", self.publico)

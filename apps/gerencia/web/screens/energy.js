@@ -5,10 +5,10 @@ import { iaOn, linhaChave, maisCab, maisLead, rotuloCampo, tituloLinha } from ".
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
-import { site } from "../core/shared-html.js";
 import { S, normalizar } from "../core/state.js";
 import { numeroOutro, ymHoje } from "../helpers/cash-math.js";
 import { brl } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { html, juntar, live, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { escolhaDias } from "./entry-form-parts.js";

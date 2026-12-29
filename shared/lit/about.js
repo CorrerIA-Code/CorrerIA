@@ -80,14 +80,14 @@ export function aboutPage({ app, version, novidades }) {
     </div>
 
     <div class="panel">
-      <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("layers")}</span><h2>Os apps</h2></div>
-      <ul class="about-apps" aria-label="Os apps">
+      <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("layers")}</span><h2>Os módulos</h2></div>
+      <ul class="about-apps" aria-label="Os módulos">
         ${PRODUCTS.map(
           ([name, repo, ic, line]) => html`<li>
             ${link(
               pageOf(repo),
               html`<span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
-                <span class="mb"><b class="ab-app">${wordmark(name)}${name === app ? html`<em class="ab-here">Este app · v${version}</em>` : ""}</b><span>${line}</span></span>
+                <span class="mb"><b class="ab-app">${wordmark(name)}${name === app ? html`<em class="ab-here">Este módulo · v${version}</em>` : ""}</b><span>${line}</span></span>
                 ${icon("external-link")}`,
               `ab-row${name === app ? " here" : ""}`,
             )}

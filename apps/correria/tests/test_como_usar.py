@@ -24,7 +24,7 @@ ABRE = """async (nomes) => { const mapa = abreCaminho.mapa(), sabe = abreCaminho
 
 def app_do_manual(teste, app="cronologia", nome="CronologIA", dito=DITO, painel="/app/abc123_cronologia"):
     """Um app que responde pela como_usar, com o endereço dele no Home Assistant."""
-    ap = AppFalso(nome, [{"nome": "como_usar", "titulo": "Como usar o app", "descricao": f"Como se faz uma coisa no {nome}.", "entrada": ENTRADA, "grava": False, "apaga": False}])
+    ap = AppFalso(nome, [{"nome": "como_usar", "titulo": "Como usar o CorrerIA", "descricao": f"Como se faz uma coisa no {nome}.", "entrada": ENTRADA, "grava": False, "apaga": False}])
     teste.addCleanup(ap.fechar)
     de_antes = ap.rotas["/api/integracao/ferramentas"]
     ap.rotas["/api/integracao/ferramentas"] = lambda h, c: (ap.feitos.append(c), (200, {"texto": dito}))[1] if h.command == "POST" else de_antes(h, c)
@@ -101,7 +101,7 @@ class NoServidor(Base):
         self.assertFalse(erro)
         self.assertIn("O que o manual do CorrerIA diz", t)
         self.assertIn('O que está ligado agora: {"usar_ia"', t)
-        self.assertEqual(S.FERR.usar(S.FERR.achar("correria_como_usar"), {"pergunta": " "}, {}, "CorrerIA"), ("pergunta: o que a pessoa quer saber fazer no app.", True))
+        self.assertEqual(S.FERR.usar(S.FERR.achar("correria_como_usar"), {"pergunta": " "}, {}, "CorrerIA"), ("pergunta: o que a pessoa quer saber fazer no CorrerIA.", True))
         self.assertEqual(S.telas_para_abrir([{"app": "correria", "nome": "CorrerIA", "caminho": ["Mais", "Rondas"]}]), [{"app": "correria", "nome": "CorrerIA", "caminho": ["Mais", "Rondas"]}])
 
 

@@ -91,7 +91,7 @@ describe("carro: a chave, os carros e a janela de cada um", () => {
     assert.match(ultimo(app), /Escreva os quilômetros do painel/);
     app._setForm({ km: "12.500" });
     click(app._renderCarroEdSheet(), "Outro");
-    assert.match(text(app._renderCarroEdSheet()), /quilômetros Vale até o app aprender com as leituras\./);
+    assert.match(text(app._renderCarroEdSheet()), /quilômetros Vale até o CronologIA aprender com as leituras\./);
     fire(app._renderCarroEdSheet(), "Quilômetros por mês", "input", { target: { value: "" } });
     assert.match(text(app._renderCarroEdSheet()), /De 1 km a 30\.000 km\./);
     app._saveCarro();
@@ -200,7 +200,7 @@ describe("carro: a manutenção pelos quilômetros", () => {
     await abre(app);
     click(app._renderKmField(), /^10\.000\skm$/);
     assert.equal(app._form.carro, "Carro da Ana", "o único da casa já vem escolhido");
-    assert.match(text(app._renderKmField()), /Em branco, o app usa cerca de 46\.667 km/);
+    assert.match(text(app._renderKmField()), /Em branco, o CronologIA usa cerca de 46\.667 km/);
     app._setForm({ title: "Troca de óleo", every: { n: 1, unit: "anos" }, last: dia(-10) });
     const q = app._kmDoForm(app._form);
     assert.deepEqual([q.km, q.carro], [10000, "Carro da Ana"]);
@@ -282,7 +282,7 @@ describe("carro: a manutenção pelos quilômetros", () => {
     const m = await comOleo(app);
     app._maintDone(m, "Davi");
     assert.equal(app._sheet, "kmfeito");
-    assert.match(text(app._renderKmFeitoSheet()), /Quantos quilômetros tem o Carro da Ana\?.*Sem o número, o app usa cerca de 46\.667 km/);
+    assert.match(text(app._renderKmFeitoSheet()), /Quantos quilômetros tem o Carro da Ana\?.*Sem o número, o CronologIA usa cerca de 46\.667 km/);
     fire(app._renderKmFeitoSheet(), "Quilômetros no painel", "input", { target: { value: "300" } });
     app._feitoComKm();
     assert.match(semNbsp(ultimo(app)), /o painel marcava 44\.000 km/);

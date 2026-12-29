@@ -142,7 +142,7 @@ describe("zip: makeZip / readZip", () => {
     assert.match(errOf(() => readZip(locked)).message, /senha/);
     const bzip = Buffer.from(ok);
     bzip.writeUInt16LE(12, cd + 10);
-    assert.match(errOf(() => readZip(bzip)).message, /compactado de um jeito que o app não lê/);
+    assert.match(errOf(() => readZip(bzip)).message, /compactado de um jeito que o módulo não lê/);
     assert.match(errOf(() => readZip(ok, { maxTotal: 999 })).message, /o máximo para importar/);
     assert.equal(readZip(ok, { maxTotal: 1000 }).length, 1);
   });

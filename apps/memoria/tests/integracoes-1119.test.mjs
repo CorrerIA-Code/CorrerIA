@@ -106,8 +106,8 @@ describe("os cartões do Sobre", () => {
       c.classList = { add: (x) => c.classes.add(x), contains: (x) => c.classes.has(x), toggle: (x, on) => (on ? c.classes.add(x) : c.classes.delete(x)) };
       return { attrs: {}, parentElement: c, setAttribute(k, v) { this.attrs[k] = v; } };
     };
-    const [apps, dados] = [cartao("Os apps", true), cartao("Dados", false)];
-    const t = tela({ renderRoot: { querySelectorAll: () => [apps, dados] }, _closedCards: () => new Set(["Os apps", "Dados"]) });
+    const [apps, dados] = [cartao("Os módulos", true), cartao("Dados", false)];
+    const t = tela({ renderRoot: { querySelectorAll: () => [apps, dados] }, _closedCards: () => new Set(["Os módulos", "Dados"]) });
     t._applyFolds();
     assert.deepEqual([[...apps.parentElement.classes], apps.attrs["aria-expanded"]], [["dobra", "fechada"], "false"]);
     assert.deepEqual([...dados.parentElement.classes], ["dobra", "fechada"]);

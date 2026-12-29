@@ -228,7 +228,7 @@ export const PointsMixin = (Base) =>
           : {
               tone: "ok",
               title: `Conectado ao placar do CronologIA ${pl.versao}`.trim(),
-              text: `${pl.participantes.join(" × ")} · fecha ${PERIOD[pl.periodo] || (pl.cada ? `a cada ${pl.cada}` : "toda semana")}. ${pl.eu ? `Para você, os pontos vão para ${pl.eu}.` : "Você não está no placar: ao concluir, o app pergunta quem fez."}`,
+              text: `${pl.participantes.join(" × ")} · fecha ${PERIOD[pl.periodo] || (pl.cada ? `a cada ${pl.cada}` : "toda semana")}. ${pl.eu ? `Para você, os pontos vão para ${pl.eu}.` : "Você não está no placar: ao concluir, o ResolvIA pergunta quem fez."}`,
             };
       return html`<div class="panel" id="recompensas">
         ${this._secHead("trophy", "CronologIA", "Os pontos de quem conclui vão para as Recompensas do CronologIA.")}

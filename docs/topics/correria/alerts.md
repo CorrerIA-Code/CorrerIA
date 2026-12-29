@@ -15,7 +15,7 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
-- **App parado** (ligado de início): depois de 30 minutos sem resposta de um app, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o app volta.
+- **Módulo parado** (ligado de início): depois de 30 minutos sem resposta de um módulo, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o módulo volta.
 - **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): só os modelos que a lista oferece.
 
@@ -28,7 +28,7 @@ Desligado de início. Cinco minutos depois que o último sai de casa, um aviso c
 - **Apagar luzes**, no aviso, apaga as luzes listadas. Vale por 12 horas, uma vez. Se alguém já voltou, não apaga.
 - **O que conta**: Luzes, Ar e ventilador, Portas e janelas, TV e som, e **Chuva com janela aberta**, com a previsão das próximas 12 horas. Tomadas e interruptores não entram. Em **Ligado ou aberto agora**, desmarque o que pode ficar assim, como a luz do aquário.
 - Quem sai e volta em menos de 5 minutos não recebe nada.
-- Cada celular precisa da localização ligada. Enquanto uma pessoa está sem notícia, o aviso não sai. Uma visita ou uma criança sem celular não aparece: para o app, a casa está vazia.
+- Cada celular precisa da localização ligada. Enquanto uma pessoa está sem notícia, o aviso não sai. Uma visita ou uma criança sem celular não aparece: para o CorrerIA, a casa está vazia.
 
 ### Chegou em casa
 

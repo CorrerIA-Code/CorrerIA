@@ -68,7 +68,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
       ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${list.map(([id, t]) => html`<div class="sensor-row"><code>${id}</code><span>${t}</span></div>`)}</div></div>` : nothing}
       <div class="ha-events">
         <b>Eventos para automações</b>
-        <span class="ha-ev-lead">Marque sem abrir o app, por uma automação, uma rotina da Alexa ou uma etiqueta NFC. Os eventos valem mesmo com os sensores desligados.</span>
+        <span class="ha-ev-lead">Marque sem abrir o CronologIA, por uma automação, uma rotina da Alexa ou uma etiqueta NFC. Os eventos valem mesmo com os sensores desligados.</span>
         <div class="sensor-list">
           <div class="sensor-row"><code>cronologia_feito</code><span>com <code>nome: Filtro de água</code>: marca como feito o remédio, a rotina ou a manutenção de hoje com esse nome.${score ? html` Se valer pontos, mande também <code>quem: Davi</code>.` : nothing}</span></div>
           ${score ? html`<div class="sensor-row"><code>cronologia_demerito</code><span>com <code>nome</code> e <code>quem</code>: desconta esse demérito de quem foi.</span></div>` : nothing}

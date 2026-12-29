@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.234.0
+
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Integrações com outros módulos**, **Cor do módulo**, **Quem abre este módulo** e, no **Sobre**, **Os módulos**.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+
 ## 1.233.0
 
 - **O que você está escrevendo fica no lugar**: quando a tela se atualiza, o cursor continua no campo e a lista continua onde estava.

@@ -23,14 +23,14 @@ ALIEXPRESS_ERROS = {
     "InvalidSignature": "O AliExpress recusou a assinatura: confira o App Secret.",
     "ApiCallLimit": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
     "AppCallLimited": "O AliExpress pediu para esperar: consultas demais em pouco tempo.",
-    "InsufficientPermission": "O app não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
-    "InvalidApi": "O app não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
+    "InsufficientPermission": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
+    "InvalidApi": "O EconomIA não tem acesso à API de afiliados. Peça em openservice.aliexpress.com.",
 }
 ALIEXPRESS_PRODUTOS = "aliexpress.affiliate.product.query"
 
 
 ALIEXPRESS_MUDO = "O AliExpress não respondeu. Tente de novo."
-ALIEXPRESS_RECUSA = "O AliExpress recusou a consulta. Veja o motivo no Registro do app."
+ALIEXPRESS_RECUSA = "O AliExpress recusou a consulta. Veja o motivo no Registro do EconomIA."
 
 
 class ErroAliExpress(Exception):

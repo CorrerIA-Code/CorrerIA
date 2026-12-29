@@ -340,7 +340,7 @@ describe("o que a tela conta", () => {
   it("os dados que não passaram para o banco: só na aba Dados, e o que fazer", () => {
     const t = tela({ voltou: "", nao_abriu: false, falha: "", sem_banco: true });
     assert.deepEqual([textoDe(t._dadosFaixa()), textoDe(t._dadosCard()), t._dadosNaoAbriu()], ["", "", false]);
-    const frase = (nome) => `Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o ${nome}.`;
+    const frase = (nome) => `Os dados não mudaram de lugar Não consegui passar os dados para o banco. Nada se perdeu: o ${nome} continua com os arquivos de antes. Confira o espaço livre e reinicie o ${nome}.`;
     assert.equal(textoDe(t._dadosCard(true)), frase({ resolvia: "ResolvIA", cronologia: "CronologIA", memoria: "MemorIA" }[nome]));
     t._dadosApp = () => "ResolvIA";
     assert.equal(textoDe(t._dadosCard(true)), frase("ResolvIA"));

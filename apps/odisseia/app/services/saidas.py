@@ -42,12 +42,12 @@ class Saidas:
             if e.code in (401, 403):
                 raise ErroSaidas("O Movie of the Night não aceitou a chave. Copie de novo no site.") from None
             if e.code == 429:
-                raise ErroSaidas("As consultas grátis do mês acabaram. O app volta a perguntar sozinho.") from None
-            raise ErroSaidas(f"O Movie of the Night respondeu com um erro ({e.code}). O app tenta de novo sozinho.") from None
+                raise ErroSaidas("As consultas grátis do mês acabaram. O OdisseIA volta a perguntar sozinho.") from None
+            raise ErroSaidas(f"O Movie of the Night respondeu com um erro ({e.code}). O OdisseIA tenta de novo sozinho.") from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
-            raise ErroSaidas("O Movie of the Night não respondeu. O app tenta de novo sozinho.") from None
+            raise ErroSaidas("O Movie of the Night não respondeu. O OdisseIA tenta de novo sozinho.") from None
         if not isinstance(x, dict) or not isinstance(x.get("changes"), list):
-            raise ErroSaidas("O Movie of the Night mandou uma resposta que o app não entendeu.")
+            raise ErroSaidas("O Movie of the Night mandou uma resposta que o OdisseIA não entendeu.")
         return x
 
     def testar(self):

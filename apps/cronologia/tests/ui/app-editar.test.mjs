@@ -150,7 +150,7 @@ describe("editing an event", () => {
     permite(app, e2.cal, 3);
     app._openForm({ ev: e2 });
     app._setForm({ title: "Outra" });
-    const frase = "O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança.";
+    const frase = "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança.";
     app.api.updateEvent = async (...a) => { await updateEvent(...a); throw Object.assign(new Error(frase), { code: "termina" }); };
     await app._saveForm();
     app.api.updateEvent = updateEvent;

@@ -167,13 +167,13 @@ class Chegou(CasaEmDia):
             self.aviso("O disco encheu.")
 
     def test_no_site_a_localizacao_vem_do_aplicativo(self):
-        COMO = "No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue Localização."
+        COMO = "No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Localização."
         self.guarda(True, DAVI, {**DAVI, "id": "aaaa0002", "pessoa": "person.carla"})
         self.abrir(largura=320, altura=700)
         self.opcoes()
-        self.ve(self.CAIXA, "Carla: o app não vê a localização.")
+        self.ve(self.CAIXA, "Carla: o CorrerIA não vê a localização.")
         no_site(self.pg)
-        self.ve(self.CAIXA, f"Carla: o app não vê a localização. {COMO}")
+        self.ve(self.CAIXA, f"Carla: o CorrerIA não vê a localização. {COMO}")
         self.pg.click(f'{self.CAIXA} [data-a="chegada-nova"]')
         self.pg.wait_for_selector(f'{self.JAN} [data-a="chg-pessoa"]')
         self.abre_campos()
@@ -189,7 +189,7 @@ class Chegou(CasaEmDia):
         self.ve(self.CAIXA, "O Home Assistant não respondeu.")
         self.casa_agora = CASA
         self.pg.click(f'{self.CAIXA} [data-a="de-novo"]')
-        self.ve(self.CAIXA, "Carla: o app não vê a localização. Ligue-a no app do Home Assistant, no celular de cada um.")
+        self.ve(self.CAIXA, "Carla: o CorrerIA não vê a localização. Ligue-a no app do Home Assistant, no celular de cada um.")
         self.contraste(f"{self.CAIXA} .cheg-agora.erro")
         casa = "<!doctype html><home-assistant></home-assistant><iframe id='app' style='width:380px;height:800px;border:0' src='/'></iframe><script>document.querySelector('home-assistant').hass = { user: { is_admin: false } };</script>"
         self.pg.route("**/casa-falsa.html", lambda r: r.fulfill(content_type="text/html", body=casa))

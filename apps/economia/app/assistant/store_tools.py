@@ -35,7 +35,7 @@ def _ferr_lojas(a, cfg, of):
     info, acompanha = export.redes_acompanhadas(cfg, of)
     cat = a.get("categoria") if a.get("categoria") in schema.CATS_CORRERIA else None
     if not info:
-        return "Nenhuma loja: a primeira busca do app é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora."
+        return "Nenhuma loja: a primeira busca do EconomIA é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora."
     ativas, inativas, mudas = [], [], silent_stores.sem_resposta()
     for rid, i in sorted(info.items(), key=lambda x: (str(x[1]["tipo"]), x[1]["dist"] is None, x[1]["dist"] or 0, text.norm(x[1]["nome"]))):
         if cat and i["cat"] != cat:
@@ -166,7 +166,7 @@ def _ferr_cep(a, cfg, of):
      devolvia o endereço da casa), e o da casa não vem marcado como tal."""
     cep = common._texto_arg(a, "cep", False, 20)
     if not cep:
-        raise schema.ErroFerramenta("Qual CEP? Mande cep com os 8 números, como 01000-000. O CEP e o endereço da casa não saem do app.")
+        raise schema.ErroFerramenta("Qual CEP? Mande cep com os 8 números, como 01000-000. O CEP e o endereço da casa não saem do EconomIA.")
     if not postal_code.cep_digitos(cep):
         raise schema.ErroFerramenta("cep: os 8 números, como 01000-000.")
     g = postal_code.cep_endereco(cep)

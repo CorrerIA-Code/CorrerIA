@@ -6,10 +6,9 @@ import { ic } from "../components/icons.js";
 import { FALTOU, LIGAR_APPS, cardDeNovo, paraVer, veio } from "../components/news-badge.js";
 import { linhaBackup, linhaGoogle, linhaUrgente } from "../components/quota.js";
 import { render } from "../core/render.js";
-import { marcaNome } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoBt } from "../core/theme.js";
-import { PRODUTOS } from "../shared/about.js";
+import { PRODUTOS, marcaNome } from "../shared/about.js";
 import { emTexto, html, nothing, pedacos, svg } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { toast } from "../shared/toast.js";
@@ -36,9 +35,10 @@ export function carregarAgora(novo) {
     .finally(() => { agoraLendo = false; if (naAgora()) render(); });
 }
 export const naAgora = () => !!S.e && (S.tela === 'agora' || (!S.tela && !iaOn(S.e)));
-// pelo id (resolvia) ou pelo nome (ResolvIA); as etapas e as ferramentas da casa vêm com o nome Home Assistant
+// pelo id (resolvia) ou pelo nome (ResolvIA); as etapas e as ferramentas da casa vêm com o nome Home Assistant. O InventarIA se apresenta como
+// 'inventario', o id de sempre, e a tabela tem a pasta dele
 export const icApp = id => {
-  const n = String(id || '-').toLowerCase();
+  const n = id === 'inventario' ? 'inventaria' : String(id || '-').toLowerCase();
   return ['casa', 'home assistant'].includes(n) ? 'casa' : (PRODUTOS.find(p => p[0].toLowerCase() === n || p[1].toLowerCase().startsWith(n)) || [])[2] || 'layers';
 };
 // De, a escala da linha (a bateria e a umidade vão de 0 a 100), em vez do maior do quadro
@@ -54,7 +54,7 @@ export function cardHojeApps(A) {
       ${a.total > a.linhas.length ? html`<p class="ag-mais">e mais ${a.total - a.linhas.length}</p>` : ''}</div>`;
   // Em duas colunas no computador (.duas). O app que não respondeu aparece com uma frase, em vez de sumir
   const falta = A.sem_resposta ? html`<p class="cg-${A.apps.length ? 'falta' : 'vazio'}">${ic('info', 'ic-s')}${A.sem_resposta}</p>` : '';
-  return html`<section class="card" id="ag-apps">${cab('layers', 'Hoje nos apps')}
+  return html`<section class="card" id="ag-apps">${cab('layers', 'Hoje nos módulos')}
       ${A.apps.length ? html`<div class="ag-apps-cols${A.apps.length > 1 ? ' duas' : ''}">${A.apps.map(app)}</div>` : ''}${falta}</section>`;
 }
 /* O desenho do placar da CronologIA (o _renderPlacarNow): com duas pessoas, o duelo (a barra de cabo de guerra e a coroa em quem está na
@@ -283,7 +283,7 @@ export function telaAgora(e, inicio) {
   const rows = cartoesGraficos(e, A || { paginas: [], apps: [], em_dia: [] }), cards = pedacos(rows.filter(r => r.html && !r.off).map(r => r.html()));
   const escondidos = e.apps.length && rows.length && rows.every(r => r.off);  // A frase da família, a do Relatório
   const hora = S.agEm ? new Date(S.agEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-  return html`${topo}${saiu}${falta ? cardDeNovo('agora') : ''}${cards ? html`${dobrarTudoBt('.ag-grade .card > .rot')}<div class="ag-grade">${cards}</div>` : falta ? '' : escondidos ? html`<section class="card" id="ag-nada"><p class="vazio">${SEM_CARTOES}</p></section>` : html`<div class="ch-vazio ag-vazio"><p>${e.apps.length ? (quadrosOn(e) ? 'Nada para mostrar. Escolha os quadros em Mais › Quadros.' : 'Nada para mostrar.') : `Nenhum app ligado. ${LIGAR_APPS}`}</p>
+  return html`${topo}${saiu}${falta ? cardDeNovo('agora') : ''}${cards ? html`${dobrarTudoBt('.ag-grade .card > .rot')}<div class="ag-grade">${cards}</div>` : falta ? '' : escondidos ? html`<section class="card" id="ag-nada"><p class="vazio">${SEM_CARTOES}</p></section>` : html`<div class="ch-vazio ag-vazio"><p>${e.apps.length ? (quadrosOn(e) ? 'Nada para mostrar. Escolha os quadros em Mais › Quadros.' : 'Nada para mostrar.') : `Nenhum módulo ligado. ${LIGAR_APPS}`}</p>
         <button class="btn out" data-a="ir-quadro">${e.apps.length && quadrosOn(e) ? html`${ic('gauge', 'ic-s')}Quadros` : html`${ic('gear', 'ic-s')}Configurações`}</button></div>`}
       ${falta ? '' : casaErro()}${cards && hora ? html`<p class="ag-em">Atualizado às ${hora}</p>` : ''}
       ${rows.length ? botaoOrdem('gr') : ''}`;

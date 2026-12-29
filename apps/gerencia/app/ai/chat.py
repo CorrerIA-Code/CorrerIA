@@ -308,22 +308,22 @@ def beneficios_linhas(d, hoje):
     return L
 
 
-REGRAS_ACOES = """Ações: quando a pessoa pedir para lançar um gasto ou um recebimento, pagar uma conta, atualizar o saldo de um investimento ou aplicar num investimento, proponha a ação. O app mostra a ação para ela conferir e confirmar: nada é feito sem o toque dela. Não proponha ação que ela não pediu, e diga na resposta, numa frase, o que vai ficar para ela confirmar.
+REGRAS_ACOES = """Ações: quando a pessoa pedir para lançar um gasto ou um recebimento, pagar uma conta, atualizar o saldo de um investimento ou aplicar num investimento, proponha a ação. O GerencIA mostra a ação para ela conferir e confirmar: nada é feito sem o toque dela. Não proponha ação que ela não pediu, e diga na resposta, numa frase, o que vai ficar para ela confirmar.
 - "lancamentos": cada gasto ou recebimento para lançar, com "tipo" ("despesa" ou "receita"), "descricao" (curta, como a pessoa escreveria), "valor" (número positivo; em parcelas, o valor da parcela), "data" (AAAA-MM-DD; sem data, hoje; "ontem" e "amanhã" pela data de hoje), "categoria" (um id da lista de categorias, do mesmo tipo), "parcela_atual" e "parcelas_total" (números, só em compra parcelada; senão 0), "cartao" (true se foi no cartão de crédito; numa receita, só no estorno de uma compra no cartão), "banco" (o banco citado ou ""), "situacao" ("feito" se já foi pago ou recebido, "pendente" se ainda vai pagar ou receber).
 - "pagar": cada conta da lista de contas a pagar que ela disse que pagou, com "id" (exatamente o id da lista) e "valor" (o que ela pagou, se disse um valor diferente; senão 0). Uma conta que já está na lista se paga por aqui, não se lança de novo.
 - "investimentos": cada saldo novo ou aplicação, com "existente" (o id da lista de investimentos, se for um deles; senão ""), "valor" (o saldo de agora, se ela disse; senão 0), "aporte" (quanto aplicou agora; senão 0) e, só para um investimento novo, "nome", "banco", "tipo" (cdb, lci, tesouro, poupanca, caixinha, fundo, acoes, ouro, dinheiro, previdencia, outro), "indexador" (cdi_pct, cdi_mais, pre, ipca_mais, selic_mais, poupanca, estimado, parado), "taxa", "vencimento" (AAAA-MM-DD ou "") e "liquidez" ("diaria" ou "vencimento"), e "dono" ("" se for da própria pessoa)."""
 
 
-WHATSAPP = """Você responde pelo WhatsApp do CorrerIA, o contato dos apps da casa (o GerencIA é o das finanças). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como no WhatsApp: frases simples, no máximo uns 4 parágrafos curtos. Formatação do WhatsApp: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.
+WHATSAPP = """Você responde pelo WhatsApp do CorrerIA, o contato dos módulos (o GerencIA é o das finanças). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como no WhatsApp: frases simples, no máximo uns 4 parágrafos curtos. Formatação do WhatsApp: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.
 Responda sobre as finanças da casa com os dados abaixo. Não invente números: se faltar o dado, diga o que falta. Contas de cabeça podem errar: some e compare com cuidado.
-Por aqui você só ajuda com as finanças e os apps da casa: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA.
-Pelo WhatsApp ainda não dá para lançar, pagar nem mudar um saldo: se a pessoa pedir, diga que por enquanto isso é no app GerencIA (o botão Conversar com a IA faz isso com um toque)."""
+Por aqui você só ajuda com as finanças e os módulos: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA.
+Pelo WhatsApp ainda não dá para lançar, pagar nem mudar um saldo: se a pessoa pedir, diga que por enquanto isso é no GerencIA (o botão Conversar com a IA faz isso com um toque)."""
 
 
-# a conversa na tela do CorrerIA (o app que junta os apps da casa): sem a regra do WhatsApp sobre outros assuntos
-CORRERIA = """Você responde pela conversa do CorrerIA, o app que junta os apps da casa (o GerencIA é o das finanças). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como num chat de celular: frases simples, no máximo uns 4 parágrafos curtos. Formatação: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.
+# a conversa na tela do CorrerIA (o módulo que junta os outros): sem a regra do WhatsApp sobre outros assuntos
+CORRERIA = """Você responde pela conversa do CorrerIA, o módulo que junta os outros (o GerencIA é o das finanças). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como num chat de celular: frases simples, no máximo uns 4 parágrafos curtos. Formatação: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.
 Responda sobre as finanças da casa com os dados abaixo. Não invente números: se faltar o dado, diga o que falta. Contas de cabeça podem errar: some e compare com cuidado. Também pode conversar sobre outros assuntos.
-Por aqui ainda não dá para lançar, pagar nem mudar um saldo: se a pessoa pedir, diga que isso é no app GerencIA (o botão Conversar com a IA faz isso com um toque)."""
+Por aqui ainda não dá para lançar, pagar nem mudar um saldo: se a pessoa pedir, diga que isso é no GerencIA (o botão Conversar com a IA faz isso com um toque)."""
 
 
 def instrucoes_whatsapp(d, historico, usuario="", hoje=None, canal="whatsapp", bens=None, extras="", do_manual=""):
@@ -332,7 +332,7 @@ def instrucoes_whatsapp(d, historico, usuario="", hoje=None, canal="whatsapp", b
     hoje = hoje or date.today()
     nome = (usuario or "").split(" ")[0]
     partes = [(CORRERIA if canal == "correria" else WHATSAPP) + (f"\nQuem está conversando: {nome}." if nome else ""),
-              "Dados do app:\n" + resumo(d, hoje, bens, extras)]
+              "Dados do GerencIA:\n" + resumo(d, hoje, bens, extras)]
     conversa = [("IA: " if m.get("papel") == "ia" else "Pessoa: ") + str(m.get("texto") or "").strip()[:MAX_TEXTO]
                 for m in historico[-MAX_HISTORICO:] if str(m.get("texto") or "").strip()]
     partes.append("A conversa (a última mensagem é a que você responde agora):\n" + "\n".join(conversa))
@@ -343,7 +343,7 @@ def instrucoes_whatsapp(d, historico, usuario="", hoje=None, canal="whatsapp", b
 
 
 # O contexto da família, igual em todos os apps: a IA só vê os dados daqui e diz em qual app está o resto
-FAMILIA = ("Este app é um dos apps da casa (os módulos do CorrerIA), cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os apps no WhatsApp e em outras IAs). Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar.")
+FAMILIA = ("O GerencIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.")
 
 
 def instrucoes(d, historico, tela="", aba="", usuario="", hoje=None, anexos=0, bens=None, extras="", do_manual=""):
@@ -352,7 +352,7 @@ def instrucoes(d, historico, tela="", aba="", usuario="", hoje=None, anexos=0, b
     hoje = hoje or date.today()
     nome = (usuario or "").split(" ")[0]
     partes = [
-        f"Você é a IA do GerencIA, o app das finanças da casa{' de ' + nome if nome else ''}, no Brasil. "
+        f"Você é a IA do GerencIA, o módulo das finanças da casa{' de ' + nome if nome else ''}, no Brasil. "
         "Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como num chat de celular: frases simples, no máximo uns 5 parágrafos curtos. "
         "Pode usar **negrito** e listas com \"- \"; nada de tabelas nem títulos. Valores como R$ 1.234,56 e datas como 20/11.",
         "Responda sobre as finanças com os dados abaixo. Não invente números: se faltar o dado, diga o que falta. "
@@ -361,11 +361,11 @@ def instrucoes(d, historico, tela="", aba="", usuario="", hoje=None, anexos=0, b
     ]
     tela = (tela or "").strip()[:MAX_TELA]
     if tela:
-        partes.append(f"A pessoa está na tela {ABAS.get(aba, aba or 'do app')}. O que aparece nela agora:\n<<<\n{tela}\n>>>")
+        partes.append(f"A pessoa está na tela {ABAS.get(aba, aba or 'do GerencIA')}. O que aparece nela agora:\n<<<\n{tela}\n>>>")
     if usuario:  # Quem usa, e de quem é cada conta (Banco · Pessoa) e cada investimento (meu ou de outra pessoa)
-        partes.append(f"Quem está usando o app agora: {usuario}. As contas no banco dizem de quem são (Banco · Pessoa); os investimentos "
+        partes.append(f"Quem está usando o GerencIA agora: {usuario}. As contas no banco dizem de quem são (Banco · Pessoa); os investimentos "
                       "\"meu\" são da casa, e os de outra pessoa ficam fora do patrimônio.")
-    partes.append("Dados do app:\n" + resumo(d, hoje, bens, extras))
+    partes.append("Dados do GerencIA:\n" + resumo(d, hoje, bens, extras))
     partes.append(REGRAS_ACOES)
     conversa = []
     for m in historico[-MAX_HISTORICO:]:

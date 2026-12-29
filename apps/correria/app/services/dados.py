@@ -28,7 +28,7 @@ INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e t
 MAX_BACKUPS, MAX_VERSOES = 10, 3
 NOME_RE = re.compile(r"^correria-(\d{4}-\d{2}-\d{2})-(\d{6})(?:-([a-z]+))?\.zip$")
 MOTIVOS = {"importar": "antes de importar", "restaurar": "antes de restaurar", "zero": "antes de começar do zero",
-           "antiga": "de quando o app estava numa versão antiga"}
+           "antiga": "de quando o CorrerIA estava numa versão antiga"}
 
 
 class ErroDados(ValueError):

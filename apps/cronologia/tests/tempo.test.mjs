@@ -1,4 +1,4 @@
-// O tempo na agenda: a previsão do Home Assistant na hora do compromisso, a chuva na véspera e os avisos do INMET.
+// O tempo na agenda: a previsão do Home Assistant na hora do compromisso, a chuva na véspera, os avisos do INMET e os alertas da Defesa Civil.
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,6 +10,7 @@ import { Tempo, acharTempo } from "../rootfs/app/integrations/tempo.js";
 import { AgendaAvisa } from "../rootfs/app/services/agenda-avisa.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { Store } from "../rootfs/app/data/store.js";
+import { feed } from "./_civil-defense.mjs";
 
 const H = 3600000;
 const no = (dia, h, m = 0) => new Date(2026, 11, dia, h, m).getTime();
@@ -274,5 +275,99 @@ describe("o app lê e avisa", () => {
     s.setApp({ tempo_on: false, chuva_vespera: 1, inmet: "Goiás" });
     assert.deepEqual([s.data.app.tempo_on, s.data.app.chuva_vespera, s.data.app.inmet].filter(Boolean), []);
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("os alertas da Defesa Civil no app", () => {
+  const TOWN = { ibge: "5200050", nome: "Abadia de Goiás" };
+  let app, sent, pushed, asked, warnings, alerts, down, home, tempo;
+  const at = (h, m = 0, dia = 28) => no(dia, h, m);
+  const zone = (t) => new Date(t - 3 * H).toISOString().slice(0, 19) + "-03:00";
+  const alert = (id, from, to, more = {}) => ({ id, codes: [TOWN.ibge], onset: zone(from), expires: zone(to), ...more });
+  const CITIES = [["5200050", "Abadia de Goiás", "Centro Goiano"], ["5221601", "Uruaçu", "Norte Goiano"], ["5299999", "Cidade Nova", null]];
+  beforeEach(() => {
+    [app, sent, pushed, asked, warnings, alerts, down] = [{ inmet: "Centro Goiano", defesa: TOWN }, {}, [], [], [], [], ""];
+    const store = { data: { app, sent }, markSent: (k, step, phones) => (sent[k] = { ...(sent[k] || {}), [step]: iso(tempo.relogio), targets: phones }) };
+    home = { index: null, changed() {}, posicao: null, agenda: { todos: () => ["mobile_app_ana"], envia: async (phones, title, message, tagName, data) => pushed.push({ phones, title, message, tagName, data }) } };
+    const get = async (url) => {
+      asked.push(url);
+      if (down && url.includes(down)) return { ok: false, status: 503 };
+      if (url === "http://inmet") return { ok: true, text: async () => rss() };
+      if (url === "http://alertas") return { ok: true, body: [new TextEncoder().encode(feed(alerts))] };
+      if (url.endsWith("/metadados")) return { ok: true, json: async () => [{ centroide: { latitude: -16.7, longitude: -49.4 } }] };
+      return { ok: true, json: async () => CITIES.map(([id, nome, regiao]) => ({ "municipio-id": Number(id), "municipio-nome": nome, "mesorregiao-nome": regiao })) };
+    };
+    tempo = new Tempo({ store, log: { warn: (m) => warnings.push(m) }, home, url: "http://inmet", alertsUrl: "http://alertas", ibgeUrl: "http://ibge", buscar: get });
+  });
+  const tick = (t) => ((tempo.relogio = t), tempo.tick(t));
+
+  it("o alto toca uma vez no celular de todos e fica no Agora até acabar; o moderado, não", async () => {
+    alerts = [alert("7/2026", at(9), at(13)), alert("8/2026", at(9), at(13), { severity: "Moderate", event: "VENDAVAL" })];
+    await tick(at(10));
+    assert.deepEqual(pushed.map((p) => [p.title, p.message, p.tagName]), [["⚠️ Chuva forte: alerta da Defesa Civil", "Até hoje às 13:00. Risco de alagamento & queda de árvores. Fonte: Defesa Civil Estadual de Goiás.", "cronologia-defesa-7-2026"]]);
+    assert.match(pushed[0].data.url, /^https:\/\/www\.gov\.br\//);
+    await tick(at(10, 31));
+    assert.equal(pushed.length, 1);
+    assert.deepEqual(tempo.indice(at(11)).avisos.map((a) => [a.id, a.fonte, a.fazer]), [["7-2026", "defesa", "Ligue 199."]]);
+    assert.deepEqual(tempo.indice(at(14)).avisos, []);
+    assert.equal(tempo.indice(at(11)).defesaMuda, false);
+  });
+  it("o que só prorroga não toca de novo; o mais grave e o de outro tipo tocam; o que demora espera a manhã", async () => {
+    alerts = [alert("1", at(9), at(13))];
+    await tick(at(10));
+    alerts = [...alerts, alert("2", at(12), at(16)), alert("3", at(12), at(16), { severity: "Extreme" }), alert("4", at(12), at(16), { event: "GRANIZO" })];
+    await tick(at(10, 31));
+    assert.deepEqual(pushed.map((p) => p.tagName), ["cronologia-defesa-1", "cronologia-defesa-3", "cronologia-defesa-4"]);
+    pushed.length = 0;
+    alerts = [alert("5", at(9, 0, 29), at(12, 0, 29), { event: "VENDAVAL" })];
+    await tick(at(23));
+    assert.equal(pushed.length, 0);
+    await tick(at(7, 0, 29));
+    assert.deepEqual(pushed.map((p) => p.tagName), ["cronologia-defesa-5"]);
+  });
+  it("o do estado todo vale pelo meio da cidade ou pela posição da casa; sem o IBGE, só pela casa", async () => {
+    const square = (lat, lon) => [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([y, x]) => `${lat + y / 10},${lon + x / 10}`).join(" ");
+    alerts = [alert("1", at(9), at(13), { codes: [], shapes: [square(-16.7, -49.4)] }), alert("2", at(9), at(13), { codes: [], shapes: [square(-16.9, -49.7)], event: "VENDAVAL" })];
+    await tick(at(10));
+    assert.deepEqual(tempo.indice(at(10)).avisos.map((a) => a.id), ["1"]);
+    home.posicao = { lat: -16.9, lon: -49.7 };
+    await tick(at(10, 31));
+    assert.deepEqual(tempo.indice(at(10, 31)).avisos.map((a) => a.id), ["1", "2"]);
+    assert.equal(asked.filter((u) => u.endsWith("/metadados")).length, 1, "o meio da cidade é perguntado uma vez");
+    tempo.centros.clear();
+    down = "metadados";
+    await tick(at(11, 2));
+    assert.deepEqual(tempo.indice(at(11, 2)).avisos.map((a) => a.id), ["2"]);
+  });
+  it("fora do ar: o registro diz uma vez, a lista de antes vale e a tela avisa depois de 3 horas; trocar de cidade zera", async () => {
+    alerts = [alert("1", at(9), at(20))];
+    await tick(at(10));
+    down = "alertas";
+    await tick(at(10, 31));
+    await tick(at(10, 37));
+    assert.deepEqual(warnings, ["Alertas da Defesa Civil: a Defesa Civil respondeu 503"]);
+    assert.equal(tempo.indice(at(11)).avisos.length, 1);
+    assert.deepEqual([tempo.indice(at(11)).defesaMuda, tempo.indice(at(14)).defesaMuda], [false, true]);
+    app.defesa = { ibge: "5221601", nome: "Uruaçu" };
+    assert.deepEqual(tempo.indice(at(11)).avisos, []);
+    app.defesa = undefined;
+    asked.length = 0;
+    await tempo.mudou();
+    assert.ok(!asked.includes("http://alertas"), "sem cidade, não pergunta");
+  });
+  it("a cidade guardada: só com o código do IBGE e o nome", () => {
+    const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "tempo-")), { info() {}, warn() {}, error() {} });
+    const kept = (defesa) => (store.setApp({ defesa }), store.data.app.defesa);
+    assert.deepEqual(kept({ ibge: 5200050, nome: "  Abadia de Goiás ", outro: 1 }), TOWN);
+    for (const bad of [{ ibge: "52", nome: "X" }, { ibge: "5200050", nome: " " }, { ibge: "5200050" }, "Goiânia", null]) assert.equal(kept(bad), undefined);
+  });
+  it("as cidades são as da região, com a que o IBGE ainda não pôs em nenhuma; o estado é perguntado uma vez", async () => {
+    assert.deepEqual(await tempo.cidades("Centro Goiano"), [{ ibge: "5200050", nome: "Abadia de Goiás" }, { ibge: "5299999", nome: "Cidade Nova" }]);
+    assert.deepEqual((await tempo.cidades("Norte Goiano")).map((c) => c.nome), ["Uruaçu", "Cidade Nova"]);
+    assert.deepEqual(asked, ["http://ibge/v1/localidades/estados/GO/municipios?view=nivelado"]);
+    assert.equal((await tempo.cidades("Distrito Federal")).length, 3, "o estado de uma região só");
+    assert.deepEqual(await tempo.cidades("Atlântida"), []);
+    down = "ibge";
+    await assert.rejects(tempo.cidades("Agreste Sergipano"), /IBGE respondeu 503/);
   });
 });

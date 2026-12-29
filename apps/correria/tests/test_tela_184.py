@@ -48,9 +48,9 @@ class Despertador(CasaEmDia):
         S.salvar_config({"desp_on": True, "desp_para": ["person.ana", "person.beto"]})
         self.abrir(largura=320, altura=700)
         self.opcoes()
-        self.ve(self.CAIXA, "Beto: o app não vê o despertador. No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.")
+        self.ve(self.CAIXA, "Beto: o CorrerIA não vê o despertador. No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.")
         no_site(self.pg)
-        self.ve(self.CAIXA, "Beto: o app não vê o despertador. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue Despertador.")
+        self.ve(self.CAIXA, "Beto: o CorrerIA não vê o despertador. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Despertador.")
         self.assertNotIn("Home Assistant", self.pg.inner_text(self.CAIXA))
         self.cabe()
 
@@ -74,7 +74,7 @@ class Despertador(CasaEmDia):
                 self.assertNotIn("não vê o despertador", self.pg.inner_text(self.CAIXA), "o celular da Ana conta")
                 self.pg.click(f'{self.CAIXA} [data-a="desp-pessoa"] >> text=Beto')
                 self.espera_config("desp_para", ["person.ana", "person.beto"])
-                self.ve(self.CAIXA, "Beto: o app não vê o despertador.")
+                self.ve(self.CAIXA, "Beto: o CorrerIA não vê o despertador.")
                 self.pg.select_option("#desp-hora", "20:30")
                 self.espera_config("desp_hora", "20:30")
                 self.pg.click(f'{self.CAIXA} [data-a="desp-antes"] >> text=Outro')
@@ -120,7 +120,7 @@ class Despertador(CasaEmDia):
         self.ve(self.CAIXA, "O Home Assistant não respondeu.")
         self.sem = ["person.beto"]
         self.pg.click(f"{self.CAIXA} .dados-acoes button")
-        self.ve(self.CAIXA, "Beto: o app não vê o despertador.")
+        self.ve(self.CAIXA, "Beto: o CorrerIA não vê o despertador.")
 
 
 del CasaEmDia

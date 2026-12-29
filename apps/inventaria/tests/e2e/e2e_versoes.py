@@ -80,7 +80,7 @@ async def body(r, p):
     await pg.click(f'{DLG} [data-ver="2"]')
     await pg.locator(ASK).wait_for(timeout=4000)
     txt = " ".join((await pg.inner_text(f"{ASK} .dlg-b")).split())
-    r.eq(txt, f"O inventário volta a ser o de {dates[1]}, com 25 itens em 6 cômodos. Antes, o app guarda uma cópia do atual.", "Restaurar pergunta antes, com a data e os números")
+    r.eq(txt, f"O inventário volta a ser o de {dates[1]}, com 25 itens em 6 cômodos. Antes, o InventarIA guarda uma cópia do atual.", "Restaurar pergunta antes, com a data e os números")
     await r.shot(pg, "restaurar-pergunta")
     await pg.click(f'{ASK} [data-r="0"]')
     await pg.wait_for_timeout(300)

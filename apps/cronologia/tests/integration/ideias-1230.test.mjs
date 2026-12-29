@@ -73,7 +73,7 @@ describe("CR-R46: o que encerra a pergunta e quem nunca a vê", () => {
     const stack = await startStack({ fakeEnv: { FAKE_NO_CALENDARS: "1" }, ready: /ouvindo na porta/ });
     try {
       const c = await stack.client();
-      await waitFor(async () => (await app(c)).de_antes === "ver", { what: "o app aberto" });
+      await waitFor(async () => (await app(c)).de_antes === "ver", { what: "o CronologIA aberto" });
       const telas = [];
       await c.subscribe("cronologia/prefs/subscribe", {}, (p) => telas.push(p.app.de_antes));
       await espera(1000);

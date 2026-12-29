@@ -7,11 +7,11 @@ import path from "node:path";
 import { marca } from "../rootfs/app/shared/acesso.js";
 import { ate, fechar, ligar } from "./_servidor.mjs";
 
-const NAO = { error: "Este app não está liberado para você.", codigo: "sem_acesso" };
+const NAO = { error: "Este módulo não está liberado para você.", codigo: "sem_acesso" };
 const pagina = { id: "folha000001", block: "bloco000001", text: "Senha do portão: azul", created: 1, updated: 1 };
 const dados = { blocks: [{ id: "bloco000001", name: "Casa", created: 1 }], pages: [pagina] };
 
-describe("Quem abre este app, no servidor", () => {
+describe("Quem abre este módulo, no servidor", () => {
   let c;
   before(async () => (c = await ligar(dados)));
   after(fechar);
@@ -27,7 +27,7 @@ describe("Quem abre este app, no servidor", () => {
     assert.equal(typeof tablet, "function");
     const beto = await c.tela("u-beto");
     assert.deepEqual(await (await pega("/api/acesso", "u-beto")).json(), { administra: false });
-    assert.deepEqual(await muda("u-beto", { todos: false }), [403, { error: "Só quem administra escolhe quem abre o app." }]);
+    assert.deepEqual(await muda("u-beto", { todos: false }), [403, { error: "Só quem administra escolhe quem abre o módulo." }]);
 
     const ouviu = [];
     tablet.ws.addEventListener("message", (m) => ouviu.push(JSON.parse(m.data)));

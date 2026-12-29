@@ -14,14 +14,14 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 // na imagem, ao lado do server.js (o Dockerfile copia); no repositório, ao lado do config.yaml
 export const LUGARES = [path.join(AQUI, "..", "DOCS.md"), path.join(AQUI, "..", "..", "..", "DOCS.md")];
 const PEDACO = 1100, TRECHOS = 7, LETRAS = 6500, LIGADO = 3000;
-const VAZIAS = new Set("a ao aos aplicativo app apps aqui as com como consigo da dar das de desligado desligar do dos dou e ela ele em essa esse esta estao estar este eu faco faz fazem fazer fica funciona inicio isso isto ja la ligar ligo mais me menos meu meus minha minhas muito na nao nas no nos o onde os ou para pode podem por posso pra quais qual quando que queria quero sao se sem ser serve sim so tela tem tenho ter the um uma usar uso ver voce".split(" "));
+const VAZIAS = new Set("a ao aos aplicativo app apps aqui as com como consigo da dar das de desligado desligar do dos dou e ela ele em essa esse esta estao estar este eu faco faz fazem fazer fica funciona inicio isso isto ja la ligar ligo mais me menos meu meus minha minhas modulo modulos muito na nao nas no nos o onde os ou para pode podem por posso pra quais qual quando que queria quero sao se sem ser serve sim so tela tem tenho ter the um uma usar uso ver voce".split(" "));
 const IGUAIS = { notificacao: "aviso", notificacoes: "aviso", notificar: "aviso", alerta: "aviso", alertas: "aviso", telefone: "celular", smartphone: "celular", excluir: "apagar", deletar: "apagar", remover: "apagar", eliminar: "apagar", alterar: "mudar", trocar: "mudar", modificar: "mudar", editar: "mudar", imagem: "foto", imagens: "foto", escuro: "tema", claro: "tema", imprimir: "pdf", criar: "nova", adicionar: "nova", cadastrar: "nova", por: "nova", colocar: "nova", novo: "nova", incluir: "nova" };
 const FINS = ["amentos", "imentos", "amento", "imento", "acoes", "icoes", "acao", "icao", "ando", "endo", "indo", "ados", "adas", "idos", "idas", "ado", "ada", "ido", "ida", "ar", "er", "ir", "ou", "ei", "iu", "am", "a", "o", "e", "i"];
 const COMECO = ["Mais", "Configurações", "Integrações", "Opções", "Dados", "Aparência"];
 const CAMINHO = () => new RegExp(`\\*\\*((?:${COMECO.join("|")})\\s*›[^*\\n]{1,160})\\*\\*`, "g");
 const APPS = ["ResolvIA", "CronologIA", "MemorIA", "GerencIA", "InventarIA", "EconomIA", "OdisseIA", "CorrerIA"];
 // «como está a casa?» é uma pergunta dos dados; «como faço…», «onde ligo…» e «dá para…» são de como usar
-const COMO = new RegExp("(?:(?:^|\\b(?:e|mas|saber|explica|explique|ensina|ensine|mostra|mostre|diz|diga|sei|tem|de|ver|entendi|lembro)\\s)como (?!(?:esta|estao|estamos|estou|ta|tao|vai|vao|vou|foi|foram|anda|andam|ficou|ficaram|era|eram|sao|e|assim|sempre|nunca|se)\\b)\\w+|(?:^|\\b(?:e|mas|saber|em|sei)\\s)onde (?:e que |eu |a gente |que )?(?:fica|ficam|vejo|ver|acho|encontro|lig\\w+|deslig\\w+|mud\\w+|troc\\w+|configur\\w+|coloc\\w+|ponho|por|cri\\w+|apag\\w+|escolh\\w+|ativ\\w+|clico|toco|cadastr\\w+|escrev\\w+|adicion\\w+|import\\w+|export\\w+)\\b|\\bda (?:pra|para) \\w+|\\b(?:tem|existe|teria|ha) (?:jeito|um jeito|uma forma|uma opcao|a opcao|opcao)\\b|\\b(?:pra|para) que serve|\\bo que (?:e|faz|significa) (?:o|a|os|as|esse|essa|este|esta) |\\bcade (?:o|a) |\\bnao (?:acho|encontro|consigo|sei) |\\be possivel |\\b(?:este|esse|o) app (?:faz|tem|consegue|avisa)|\\bpasso a passo|\\bmanual\\b)");
+const COMO = new RegExp("(?:(?:^|\\b(?:e|mas|saber|explica|explique|ensina|ensine|mostra|mostre|diz|diga|sei|tem|de|ver|entendi|lembro)\\s)como (?!(?:esta|estao|estamos|estou|ta|tao|vai|vao|vou|foi|foram|anda|andam|ficou|ficaram|era|eram|sao|e|assim|sempre|nunca|se)\\b)\\w+|(?:^|\\b(?:e|mas|saber|em|sei)\\s)onde (?:e que |eu |a gente |que )?(?:fica|ficam|vejo|ver|acho|encontro|lig\\w+|deslig\\w+|mud\\w+|troc\\w+|configur\\w+|coloc\\w+|ponho|por|cri\\w+|apag\\w+|escolh\\w+|ativ\\w+|clico|toco|cadastr\\w+|escrev\\w+|adicion\\w+|import\\w+|export\\w+)\\b|\\bda (?:pra|para) \\w+|\\b(?:tem|existe|teria|ha) (?:jeito|um jeito|uma forma|uma opcao|a opcao|opcao)\\b|\\b(?:pra|para) que serve|\\bo que (?:e|faz|significa) (?:o|a|os|as|esse|essa|este|esta) |\\bcade (?:o|a) |\\bnao (?:acho|encontro|consigo|sei) |\\be possivel |\\b(?:este|esse|o) (?:app|modulo) (?:faz|tem|consegue|avisa)|\\bpasso a passo|\\bmanual\\b)");
 
 export const dobrar = (s) => String(s || "").normalize("NFD").toLowerCase().replace(/\p{Mn}/gu, "");
 
@@ -160,7 +160,7 @@ export class Manual {
    *  («no EconomIA, em **Mais › …**», «ligado lá, em **…**») não entra: daqui não se abre. */
   conhecidos() {
     const outros = APPS.filter((a) => a !== this.nome).join("|");
-    const deFora = new RegExp(`(?:\\b(?:[Nn]o|[Dd]o)(?: app)? \\**(?:${outros})\\b(?!.{0,25}(?:aqui|ligad))[^.!?\\n›]{0,25}|\\b[Ll]á(?:,? (?:em|ligue|desligue|abra|vá em) | \\())$`);
+    const deFora = new RegExp(`(?:\\b(?:[Nn]o|[Dd]o)(?: app| módulo)? \\**(?:${outros})\\b(?!.{0,25}(?:aqui|ligad))[^.!?\\n›]{0,25}|\\b[Ll]á(?:,? (?:em|ligue|desligue|abra|vá em) | \\())$`);
     const vistos = new Map();
     for (const t of this.trechos())
       for (const m of t.texto.matchAll(CAMINHO())) {
@@ -209,7 +209,7 @@ export class Manual {
     const curta = new Set(palavras(fs_.at(-1))).size < 2 && fs_.length > 1; // «e onde liga?»: vale também a pergunta de antes
     const achou = this.texto(curta ? fs_.slice(-2).join(" ") : fs_.at(-1));
     return [
-      `A pessoa pode estar perguntando como usar o ${this.nome}. Se for isso, responda só com o que o manual do app diz, nos trechos abaixo:`,
+      `A pessoa pode estar perguntando como usar o ${this.nome}. Se for isso, responda só com o que o manual do ${this.nome} diz, nos trechos abaixo:`,
       "- Em até 5 frases curtas: o que tocar, na ordem, com os nomes como estão no manual. Sem listas e sem negrito.",
       "- Diga o caminho da tela por inteiro, escrito igual ao manual (Mais › Configurações › …): dele sai o botão Abrir, embaixo da resposta.",
       "- Se a função está desligada, ou começa desligada, diga primeiro onde ela se liga.",
@@ -222,7 +222,7 @@ export class Manual {
 
   /** O que a ferramenta como_usar diz de si. */
   descricao() {
-    return `Como se faz uma coisa no ${this.nome}, pelo manual dele: o que tocar, em que tela fica e onde se liga. Use quando a pessoa pergunta como usar o app ou onde fica uma opção («como faço para…», «onde ligo…», «dá para…»), não para ver ou mudar dados da casa.`;
+    return `Como se faz uma coisa no ${this.nome}, pelo manual dele: o que tocar, em que tela fica e onde se liga. Use quando a pessoa pergunta como usar o ${this.nome} ou onde fica uma opção («como faço para…», «onde ligo…», «dá para…»), não para ver ou mudar dados da casa.`;
   }
 
   /** A ferramenta como_usar: o que o manual diz, as telas de que ele fala e as regras de responder. */

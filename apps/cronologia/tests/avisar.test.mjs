@@ -61,7 +61,7 @@ describe("services/avisar.js", () => {
   });
 });
 
-describe("o que o app guarda", () => {
+describe("o que o CronologIA guarda", () => {
   it("só o que serve; e segue o evento que troca de uid", () => {
     const em = "2026-11-01T10:00:00.000Z";
     assert.deepEqual(limpaAvisar({ [`${ANA}|dent`]: { min: 60, em }, [`${ANA}|x|20261103`]: { min: -1, em: "?" }, [`${ANA}|y`]: { min: 99999 }, "sem calendário": { min: 10 }, [`${ANA}|z`]: 10 }), { [`${ANA}|dent`]: { min: 60, em }, [`${ANA}|x|20261103`]: { min: -1, em: "1970-01-01T00:00:00.000Z" } });

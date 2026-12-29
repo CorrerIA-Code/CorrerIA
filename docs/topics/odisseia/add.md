@@ -6,7 +6,7 @@ No celular, é o **+** no meio da barra; no computador, o botão no alto. Em **M
 
 - **As listas prontas**: **Em alta**, **Mais populares**, **Mais bem avaliados**, **Coleções** e **Estreias**. Nos jogos, **Em alta**, **Mais jogados**, **Mais bem avaliados**, **Coleções** e os **Lançamentos** dos últimos 90 dias. **Mostrar mais** traz a próxima página.
 - **Procurar pelo nome**: os filmes e as séries em português; os jogos, no IGDB. **Tudo**, **Filmes**, **Séries**, **Jogos** ou **Livros** filtra. Um jogo que não aparece também é achado pelo link da página dele no IGDB, colado na busca.
-- **Colar mensagem** e **Ler com IA** (com a IA ligada): uma mensagem ou uma foto de capas, caixas, lombadas, um print de streaming ou uma lista escrita. A IA acha os títulos e mostra as capas. O que ela leu e não achou aparece embaixo. Nada entra na lista sem o seu toque.
+- **Colar mensagem** e **Ler com IA** (com a IA ligada): veja **Trazer de mensagem ou foto**.
 - **Escrever à mão**: um título sem buscar em lugar nenhum, com o nome e, se quiser, o ano, os gêneros, a sinopse, os dados do tipo e a **Foto da capa**. Na ficha dele, o **Editar** muda tudo.
 
 Em cada capa:

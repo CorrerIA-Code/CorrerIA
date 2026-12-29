@@ -1,10 +1,9 @@
 /* O cartão do Uso da IA. */
-import { corpoUso } from "../core/shared-html.js";
 import { S } from "../core/state.js";
-import { LS, iconText, int, plural } from "../helpers/format.js";
+import { LS, ic, int, plural } from "../helpers/format.js";
 import { aiCache } from "../screens/settings.js";
 import { linhasCustoUso, milTokens, usoLido } from "../shared/ai-usage-by-kind.js";
-import { IA_CENTRAL, custoUso, notasIA, usdPedido, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
+import { IA_CENTRAL, corpoUso, custoUso, notasIA, usdPedido, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
 import { desenhar, html } from "../shared/lit.js";
 
@@ -22,7 +21,7 @@ export let usageData = null, usageSel = null;
 export function setUsageSel(v) { return (usageSel = v); }
 export function setUsageData(v) { return (usageData = v); }
 // Cada tipo diz o que é, e o que juntava duas coisas (as novidades, a escolha, a foto do consumível) agora conta cada uma
-const USAGE_KIND = { foto: "Digitalizar com IA", identificar: "Identificar item pela foto", catalogo: "Catalogar itens", busca: "Buscar foto na internet",
+const USAGE_KIND = { foto: "Digitalizar com IA", identificar: "Identificar item pela foto", catalogo: "Catalogar itens", mensagem: "Ler mensagem colada", busca: "Buscar foto na internet",
   parecer: "Avaliar item com IA", mercado: "Preço de mercado do item", fala: "Falar os itens", novidades: "Novidades dos equipamentos",
   novidades_app: "Novidades dos apps", triagem: "Escolher equipamentos", triagem_apps: "Escolher apps", chat: "Conversa por chat",
   recursos: "Recursos dos equipamentos", apps: "Encontrar apps", manual: "Manual e recall", anexo: "Anexos de itens", anexo_bem: "Anexos de bens", nota_email: "Ler a nota no e-mail", pecas: "Peças e refis do item",
@@ -53,22 +52,22 @@ export function usageExample() {
     month: { calls: 47, errors: 2, quota: 1, tokens: 78000, images: 36, kinds: {}, entities: {} },
     days: [2, 0, 5, 3, 0, 5, 4].map((calls, i) => ({ day: day(i), calls, errors: i === 2 ? 1 : 0, quota: i === 6 ? 1 : 0 })), recent, sensor: "sensor.inventaria_ia_hoje" };
 }
-const ULT_SETA = `<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
-const ULT_RELOGIO = `<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
-export const USO_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: milTokens, num: int, toque: (d) => `data-usage-day="${d}"`,
-  ic: (n) => ({ seta: ULT_SETA, relogio: ULT_RELOGIO })[n] || iconText({ info: "info", carteira: "wallet" }[n], "sm") };
+const ULT_SETA = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+const ULT_RELOGIO = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+export const USO_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: milTokens, num: int, toque: (d) => ({ "data-usage-day": d }),
+  ic: (n) => ({ seta: ULT_SETA, relogio: ULT_RELOGIO })[n] || ic({ info: "info", carteira: "wallet" }[n], "sm") };
 export const nomeUso = (k) => `InventarIA: ${USAGE_KIND[k] || k}`;
 const USO_AGRUPAR = [["linha", "Tipo e IA", "checks"], ["tipo", "Tipo", "tag"], ["ia", "IA", "spark"]];
-// o custo do mês, em texto: vai para dentro do corpoUso(), que ainda é texto (por isso o iconText)
+// o custo do mês, para dentro do corpoUso()
 function custoDoMes(u) {
   const v = [u.today, u.week, u.month].map((t) => +(t && t.custo_usd) || 0);
   if (!v.some((n) => n > 0)) return "";
   const tipos = Object.entries((u.month && u.month.custo_tipos) || {});
   const guardado = LS.get("inv-uso-por", "linha"), por = USO_AGRUPAR.some(([k]) => k === guardado) ? guardado : "linha";
   const shut = LS.get("inv-uso-por-fechado", false) === true, nomePor = USO_AGRUPAR.find(([k]) => k === por)[1];
-  const agrupar = tipos.length ? `<div class="alto-lista uso-agrupar"><div class="agrupar${shut ? " fechado" : ""}">
-      <button type="button" class="agrupar-l" id="uso-por-l" data-uso-dobra aria-expanded="${!shut}">${iconText("layers", "sm")}<span>Agrupar por</span>${shut ? `<span class="agrupar-val">· ${nomePor}</span>` : ""}${iconText("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg" role="group" aria-labelledby="uso-por-l" style="--n:${USO_AGRUPAR.length}" ${shut ? "hidden" : ""}>${USO_AGRUPAR.map(([k, n, i]) => `<button type="button" data-uso-por="${k}" aria-pressed="${por === k}">${iconText(i, "sm")}<span>${n}</span></button>`).join("")}</div></div></div>` : "";
+  const agrupar = tipos.length ? html`<div class="alto-lista uso-agrupar"><div class="agrupar${shut ? " fechado" : ""}">
+      <button type="button" class="agrupar-l" id="uso-por-l" data-uso-dobra aria-expanded="${!shut}">${ic("layers", "sm")}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${nomePor}</span>` : ""}${ic("chev", "sm seta")}</button>
+      <div class="seg agrupar-seg" role="group" aria-labelledby="uso-por-l" style="--n:${USO_AGRUPAR.length}" ?hidden=${shut}>${USO_AGRUPAR.map(([k, n, i]) => html`<button type="button" data-uso-por="${k}" aria-pressed="${por === k}">${ic(i, "sm")}<span>${n}</span></button>`)}</div></div></div>` : "";
   return custoUso(v, linhasCustoUso(tipos, nomeUso, por), { meio: agrupar });
 }
 // a IA de cada uso, como no servidor (a de fotos e a de pesquisar, vazias, são a de conversar). A busca com fonte (o Manual e recall) entra no uso
@@ -91,7 +90,7 @@ export function renderUsage(slot) {
       detalhes: [usoSegundos(c.seconds), `${IA_CENTRAL[c.entity] ? "" : "≈ "}${milTokens(c.tokens)} tokens`, c.images && plural(c.images, "imagem", "imagens"), c.custo_usd > 0 && usdPedido(c.custo_usd), whenShort(c.at)] })) }), slot);
 }
 // Os mesmos do servidor (SEM_SHARE, NAO_E_BACKUP)
-export const NO_API = "O app não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.";
+export const NO_API = "O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.";
 export const SEM_SHARE = () => window.appsDoSite.casa().semPasta("InventarIA");
 export const SEM_ESPACO = () => `O backup sozinho está parado: há menos de 2 GB livres no ${daCasa().maquina}. Libere espaço.`;
 export const NAO_E_BACKUP = "Este arquivo não é um backup do InventarIA. Escolha o arquivo de um Exportar ou de um backup.";

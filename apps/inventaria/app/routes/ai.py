@@ -46,7 +46,8 @@ def r_voice(h, query):
 
 
 def r_ai_text(h, query):
-    h.send_json(speech.ai_from_speech(h.read_body()))
+    body = h.read_body()
+    h.send_json(photo_items.ai_from_message(body) if body.get("mode") == "single" else speech.ai_from_speech(body))
 
 
 def r_ai_usage(h, query):

@@ -237,7 +237,7 @@ class Site(Casa):
         self.foto(bt, "lista-320")
         self.cabe(bt)
         bt.goto(self.base + "/correria/gerencia")
-        bt.wait_for_selector("text=Este app não está liberado para você")
+        bt.wait_for_selector("text=Este módulo não está liberado para você")
         self.foto(bt, "fechado-320")
         self.cabe(bt)
         self.assertEqual(bt.locator("iframe").count(), 0)

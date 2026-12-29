@@ -322,7 +322,7 @@ def salvar_config(corpo):
             c["alexa_tarefas"] = corpo["alexa_tarefas"]
         if "voz_fora" in corpo:  # Os apps que não respondem por voz
             if not isinstance(corpo["voz_fora"], list) or any(a not in voz.APPS for a in corpo["voz_fora"]):
-                raise ValueError("App desconhecido.")
+                raise ValueError("Módulo desconhecido.")
             c["voz_fora"] = [a for a in voz.APPS if a in corpo["voz_fora"]]
         if "visita" in corpo:  # Chegou ou saiu a visita
             if not isinstance(corpo["visita"], bool):

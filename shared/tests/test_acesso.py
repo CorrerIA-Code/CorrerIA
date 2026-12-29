@@ -191,8 +191,8 @@ class ForaDaqui(Casa):
         t = A.pagina("App <b>")
         self.assertIn(A.NAO_PODE, t)
         self.assertIn("App &lt;b&gt;", t)
-        self.assertIn("nas Opções do app", t)
-        self.assertNotIn("nas Opções do app", A.pagina("App", A.NAO_SEI))
+        self.assertIn("nas Opções do módulo", t)
+        self.assertNotIn("nas Opções do módulo", A.pagina("App", A.NAO_SEI))
 
     def test_a_protecao_do_app_deixa_ler_o_dos_outros(self):
         """O Home Assistant barra o que não está no apparmor.txt: sem isto, o caminho para um app fechado continuava na tela."""

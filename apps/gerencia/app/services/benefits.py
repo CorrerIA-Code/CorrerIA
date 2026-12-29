@@ -68,7 +68,7 @@ def beneficios_ler(corpo):
     if not itens and not metas and not prox:
         if memoria:
             raise ValueError(f"A IA não sabe os benefícios de {de}. Mande um print ou a página deles.")
-        raise ValueError("A IA citou benefícios que não estão escritos " + ("na página" if url else "no texto") + ", então o app ignorou."
+        raise ValueError("A IA citou benefícios que não estão escritos " + ("na página" if url else "no texto") + ", então o GerencIA ignorou."
                          if recusados or recusadas else "A IA não achou benefícios nem oportunidades aqui.")
     if not settings.IA_MOCK:
         _conferir_sites(itens)
@@ -394,7 +394,7 @@ def milhas_ler(corpo):
                 raise ValueError(str(e2)) from None
     lido, recusados = milhas.limpar(prompts.extrair_json(dados), conferir or None)
     if not lido:
-        raise ValueError(("A IA citou coisas que não estão escritas " + ("na página" if url else "no texto") + ", então o app ignorou.")
+        raise ValueError(("A IA citou coisas que não estão escritas " + ("na página" if url else "no texto") + ", então o GerencIA ignorou.")
                          if recusados else "A IA não achou milhas aqui.")
     if url:
         lido["url"] = url

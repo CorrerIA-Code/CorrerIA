@@ -46,7 +46,7 @@ with sync_playwright() as p:
         card = a.locator("#quem-abre")
         card.locator(".seg button").first.wait_for()
         card.scroll_into_view_if_needed()
-        check(a.evaluate(ORDEM)[-1] == "Quem abre este app", f"{tag}: o último antes do Atalho no celular {a.evaluate(ORDEM)}")
+        check(a.evaluate(ORDEM)[-1] == "Quem abre este módulo", f"{tag}: o último antes do Atalho no celular {a.evaluate(ORDEM)}")
         marcados = lambda: [x.strip() for x in card.locator("[aria-pressed=true]").all_inner_texts()]
         check(marcados() == ["Todos da casa"] and card.locator(".pick").count() == 0, f"{tag}: nasce para a casa toda {marcados()}")
         card.screenshot(path=str(SHOTS / f"acesso-todos-{scheme}-{w}.png"))

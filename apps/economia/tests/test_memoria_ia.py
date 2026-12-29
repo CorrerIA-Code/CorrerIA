@@ -64,8 +64,8 @@ class TestMemoria(unittest.TestCase):
         # a revisão: o arquivo existe e não abre: gravar recusa, e as frases que estão nele ficam (antes, a lista vazia
         # mais a frase nova ia por cima de todas)
         # 1.144.0: o motivo (o texto do programa, em inglês) vai para o Registro, e não para a tela
-        ler, gravar = "^Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do app.$", \
-            "^Não consegui gravar a memória na pasta share. Veja o motivo no Registro do app.$"
+        ler, gravar = "^Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do módulo.$", \
+            "^Não consegui gravar a memória na pasta share. Veja o motivo no Registro do módulo.$"
         for conteudo in ("{estragado", '{"lista": "não é lista"}', "[1, 2]"):
             with open(self.arq, "w", encoding="utf-8") as f:
                 f.write(conteudo)

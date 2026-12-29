@@ -50,7 +50,7 @@ def conferir_agora(o_que):
         bill_emails.email_procurar()
         return "Procurando faturas no e-mail agora. Em instantes, veja em gerencia_faturas_do_email."
     if not usage.ia_ligada(d):
-        raise ValueError("A IA está desligada no GerencIA (Mais › Configurações › Integrações): sem ela, o app não confere.")
+        raise ValueError("A IA está desligada no GerencIA (Mais › Configurações › Integrações): sem ela, o GerencIA não confere.")
     if o_que == "dicas":
         ok = savings_tips.iniciar_conferencia(forcar=True, manual=True)
         return ("Conferindo os preços das assinaturas agora." if ok is not False else "Já está conferindo as dicas.") + " Depois, veja em gerencia_dicas."
@@ -101,7 +101,7 @@ def usar_ferramenta(corpo):
         a = corpo.get("argumentos") if isinstance(corpo.get("argumentos"), dict) else {}
         pergunta = str(a.get("pergunta") or "").strip()[:500]
         if not pergunta:
-            raise definitions.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no app.")
+            raise definitions.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no GerencIA.")
         apps.CORRERIA_USO["ultimo"] = {"app": cliente, "em": settings.agora_iso(), "nome": nome}
         return {"texto": chat.MANUAL.resposta(pergunta, apps.o_que_esta_ligado(store.ler()))}
     if nome == "oportunidades":

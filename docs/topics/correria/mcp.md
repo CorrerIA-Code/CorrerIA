@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="260" alt="O pedido de uma IA"></p>
 
-A aba **MCP**, em Configurações, liga os apps em outras IAs que aceitam um conector remoto, como o Claude, o ChatGPT e o Gemini. A IA lê os dados e, se você deixar, muda. O que ela lê vai para a empresa dela, como qualquer conversa.
+A aba **MCP**, em Configurações, liga os módulos em outras IAs que aceitam um conector remoto, como o Claude, o ChatGPT e o Gemini. A IA lê os dados e, se você deixar, muda. O que ela lê vai para a empresa dela, como qualquer conversa.
 
 As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço. Há dois jeitos:
 
@@ -21,7 +21,7 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 - Em **Ver e mudar**, a IA lê e faz o que você pedir. Em **Só ver**, só lê. Troque em **Conectados**; algumas IAs só percebem numa conversa nova.
 - Só quem administra aprova, recusa e escolhe. As mudanças ficam no nome de quem aprovou. Se essa pessoa sai do Home Assistant, a IA dela não entra mais.
 - **Desconectar** tira na hora, e **Desconectar todas**, todas de uma vez.
-- **Últimas mudanças** mostra o que elas mudaram. **Leu nos últimos 7 dias**, em cada uma, mostra os apps que ela leu e quantas vezes, nunca o quê.
+- **Últimas mudanças** mostra o que elas mudaram. **Leu nos últimos 7 dias**, em cada uma, mostra os módulos que ela leu e quantas vezes, nunca o quê.
 - Desligado, o endereço do conector some da internet.
 
 **Aprovar no celular** (vem desligado), em **Mais › Configurações › Opções › IAs conectadas**: abrir uma porta ou mexer no alarme só sai por uma IA conectada com isso ligado. O pedido vira um aviso no celular, com **Sim** e **Não**. Sem resposta em 5 minutos, nada acontece.

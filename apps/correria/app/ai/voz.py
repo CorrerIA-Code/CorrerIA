@@ -51,7 +51,7 @@ RESPOSTA_MAX = 6000
 ACHA_MAX = 5
 
 PROCURAR = {"nome": "procurar_ferramenta", "titulo": "Procurar outra ferramenta", "grava": False, "apaga": False, "anota": False,
-            "descricao": "Quando nenhuma das outras ferramentas serve, procura nos apps da casa ({apps}) a que responde o pedido. Devolve o nome e os "
+            "descricao": "Quando nenhuma das outras ferramentas serve, procura nos módulos ({apps}) a que responde o pedido. Devolve o nome e os "
                          "argumentos dela, para usar com correria_usar_ferramenta.",
             "entrada": {"type": "object", "properties": {"assunto": {"type": "string", "description": "O pedido em poucas palavras, como «prêmio da semana»."}}, "required": ["assunto"]}}
 USAR = {"nome": "usar_ferramenta", "titulo": "Usar a ferramenta achada", "grava": False, "apaga": False, "anota": False,
@@ -187,7 +187,7 @@ class Ferramentas:
     @staticmethod
     def _cortar(texto, erro):
         t = str(texto or "")
-        return (t if len(t) <= RESPOSTA_MAX else t[:RESPOSTA_MAX].rsplit("\n", 1)[0] + "\n(há mais: diga que a lista inteira está no app)"), erro
+        return (t if len(t) <= RESPOSTA_MAX else t[:RESPOSTA_MAX].rsplit("\n", 1)[0] + "\n(há mais: diga que a lista inteira está no módulo)"), erro
 
 
 class Ligacao:

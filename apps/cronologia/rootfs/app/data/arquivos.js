@@ -301,7 +301,7 @@ export class Arquivos {
       }
     }
     if (mudou) this.gravar(c);
-    if (saiu) this.log.info(`Anexos: ${saiu} ${saiu === 1 ? "item apagado fora do app saiu" : "itens apagados fora do app saíram"}`);
+    if (saiu) this.log.info(`Anexos: ${saiu} ${saiu === 1 ? "item apagado fora do CronologIA saiu" : "itens apagados fora do CronologIA saíram"}`);
     return saiu;
   }
 

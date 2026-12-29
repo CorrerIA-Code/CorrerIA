@@ -330,7 +330,7 @@ test("revisão: só a casa sem o arquivo é casa nova; um arquivo que não é o 
     fs.writeFileSync(path.join(dir, "memoria.json"), ruim);
     const log = fakeLog();
     const s = new Store(dir, log);
-    assert.match(log.of("warn")[0], /: o memoria\.json não tem os dados do app\./, ruim);
+    assert.match(log.of("warn")[0], /: o memoria\.json não tem os dados do módulo\./, ruim);
     assert.deepEqual(s.data.blocks, [], ruim);
     assert.deepEqual(arquivos(dir), ["memoria.json"], ruim);
   }

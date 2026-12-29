@@ -315,7 +315,7 @@ function pintaCota(id, c, un){
       class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`, el);
   } else {
     desenhar(html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
-      u.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">pelo app</span></div></div>`, el);
+      u.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">pelo EconomIA</span></div></div>`, el);
   }
 }
 function bSt(msg, ok){ fonteSt('bSt', msg, ok); }

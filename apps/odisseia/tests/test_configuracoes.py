@@ -34,6 +34,12 @@ class TestConfiguracoes(unittest.TestCase):
         pedir(self.base, "POST", "/api/ajustes", {"correria": False})
         return {f["nome"]: f for f in r["ferramentas"]}
 
+    def test_the_phone_shortcut_path(self):
+        """O caminho do Atalho no celular: o do app no Home Assistant; fora dele, nenhum."""
+        for host, path in (("a1b2c3d4-odisseia", "/app/a1b2c3d4_odisseia"), ("local-odisseia", "/app/local_odisseia"), ("meu-pc", None)):
+            with self.subTest(host=host), mock.patch.dict(os.environ, {"ODISSEIA_HOST": host}):
+                self.assertEqual(pedir(self.base, "GET", "/api/estado")[1]["atalho"], path)
+
     def test_0_61_a_ordem_dos_cartoes_dos_graficos(self):
         """A ordem e os escondidos dos Gráficos, para a casa toda."""
         st, r = pedir(self.base, "GET", "/api/estado")

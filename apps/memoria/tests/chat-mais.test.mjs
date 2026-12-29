@@ -19,7 +19,7 @@ test("o que a IA lê: de quem é cada bloco, o arquivado, o aberto na tela, o se
   assert.match(t, /• Bloco "Mercado" \(categoria Casa\) \(de Ana\), abre de manhã \(05:00\) — aberto na tela: 1 folha/);
   assert.match(t, /• Bloco "Antigo" \(arquivado\): nenhuma folha/);
   assert.match(t, /Um bloco arquivado não recebe folhas novas/);
-  assert.match(t, /Quem está usando o app agora: Ana\./);
+  assert.match(t, /Quem está usando o MemorIA agora: Ana\./);
   assert.match(t, /Pessoa: o que tem no mercado\?\nVocê: Pão\.\nPessoa: e mais\?$/);
 });
 

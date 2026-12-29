@@ -352,7 +352,7 @@ class Ferramentas(Cenario):
             with self.assertRaisesRegex(S.ErroFerramenta, erro):
                 self.usa("mudar_loja", **args)
         self.ofertas({"categorias": []})
-        self.assertEqual(self.usa("lojas"), "Nenhuma loja: a primeira busca do app é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora.")
+        self.assertEqual(self.usa("lojas"), "Nenhuma loja: a primeira busca do EconomIA é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora.")
 
     def test_a_loja_online_sai_e_volta_para_as_marcadas(self):
         """Deixada pelo CorrerIA, a loja online ficava marcada em Mais › Lojas › Online, e a busca seguia nela."""
@@ -559,7 +559,7 @@ class Ferramentas(Cenario):
                       "500 g (R$ 39,80 por kg) [Mercados]", t)
         self.assertIn("Leite integral está na lista, mas ficou sem preço na última busca.", self.usa("preco", produto="Leite integral"))
         self.assertEqual(self.usa("preco", produto="Abacaxi"),
-                         'Não achei preço de "Abacaxi" na última busca. Com economia_por_na_lista, o preço vem na próxima busca do app.')
+                         'Não achei preço de "Abacaxi" na última busca. Com economia_por_na_lista, o preço vem na próxima busca do EconomIA.')
         self.assertIn("Ofertas que batem (da busca de 01/11/2026):\n- Picanha kg", self.usa("preco", produto="picanha"), "fora da lista, só as ofertas")
         with self.assertRaisesRegex(self.S.ErroFerramenta, 'Falta "produto"'):
             self.usa("preco")
@@ -637,13 +637,13 @@ class Ferramentas(Cenario):
     def test_por_na_lista(self):
         S = self.S
         rev = S.ler_config()["rev"]
-        self.assertEqual(self.usa("por_na_lista", produto="  Pão   de forma "), "Pus Pão de forma na lista. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="  Pão   de forma "), "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA.")
         cfg = S.ler_config()
         self.assertEqual(cfg["lista"][-1], {"produto": "Pão de forma", "compras": []})
         self.assertEqual((cfg["rev"], cfg["mudou_por"]), (rev + 1, "CorrerIA"))
         self.assertEqual(S.DIARIO[-1], {"tipo": "novo", "produto": "Pão de forma", "item": {"produto": "Pão de forma", "compras": []}, "rev": rev + 1})
         self.assertEqual(self.usa("por_na_lista", produto="sabonete dove"),
-                         "Pus Sabonete Dove na lista, de volta do histórico com 2 compra(s). O preço vem na próxima busca do app.")
+                         "Pus Sabonete Dove na lista, de volta do histórico com 2 compra(s). O preço vem na próxima busca do EconomIA.")
         cfg = S.ler_config()
         self.assertEqual(cfg["lista"][-1], {"produto": "Sabonete Dove", "compras": ["2026-09-01", "2026-10-01"], "ean": "7891150037356"})
         self.assertEqual(cfg["historico"], [], "sai do histórico")
@@ -659,23 +659,23 @@ class Ferramentas(Cenario):
         lc = lista_cfg()
         lc[0]["listas"] = ["sem"]
         self.prepara(opcoes={"listas": True}, listas=[], lista=lc)
-        with self.assertRaisesRegex(S.ErroFerramenta, "não há nenhuma: crie uma com economia_nova_lista, ou no app em Agora › Nova lista"):
+        with self.assertRaisesRegex(S.ErroFerramenta, "não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista"):
             self.usa("por_na_lista", produto="Pão de forma")
         self.prepara(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}], lista=lc)
-        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista Compra semanal. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
         self.assertEqual(S.ler_config()["lista"][-1], {"produto": "Pão de forma", "compras": [], "listas": ["sem"]}, "a única lista")
         self.prepara(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         # Sem dizer qual lista, entra automaticamente na lista padrão (primeira quando nenhuma marcada)
-        self.assertEqual(self.usa("por_na_lista", produto="Leite em pó"), "Pus Leite em pó na lista Compra semanal. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="Leite em pó"), "Pus Leite em pó na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
         self.assertEqual(S.ler_config()["lista"][-1], {"produto": "Leite em pó", "compras": [], "listas": ["sem"]})
         # marcando outra como padrão, sem dizer qual lista vai para ela
         self.prepara(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal", "padrao": True}], lista=lc)
-        self.assertEqual(self.usa("por_na_lista", produto="Manteiga"), "Pus Manteiga na lista Compra mensal. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="Manteiga"), "Pus Manteiga na lista Compra mensal. O preço vem na próxima busca do EconomIA.")
         self.assertEqual(S.ler_config()["lista"][-1], {"produto": "Manteiga", "compras": [], "listas": ["men"]})
         self.prepara(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         with self.assertRaisesRegex(S.ErroFerramenta, r"lista vale: Compra semanal, Compra mensal\."):
             self.usa("por_na_lista", produto="Pão de forma", lista="Feira")
-        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma", lista="mensal"), "Pus Pão de forma na lista Compra mensal. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma", lista="mensal"), "Pus Pão de forma na lista Compra mensal. O preço vem na próxima busca do EconomIA.")
         # já na lista, noutra lista pronta: entra também nesta (e a página que estava aberta junta)
         pagina = json.loads(json.dumps(S.ler_config()))
         self.assertEqual(self.usa("por_na_lista", produto="café pilão 500 g", lista="Compra mensal"), "Pus Café Pilão 500 g na lista Compra mensal.")
@@ -692,7 +692,7 @@ class Ferramentas(Cenario):
         self.prepara(opcoes={"listas": True}, listas=[], lista=lc)
         self.assertIn("Listas prontas: nenhuma. Crie uma com economia_nova_lista.", self.usa("lista"))
         self.prepara(opcoes={"listas": False}, listas=[{"id": "sem", "nome": "Compra semanal"}], lista=lc)
-        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista. O preço vem na próxima busca do app.", "desligadas: como antes")
+        self.assertEqual(self.usa("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA.", "desligadas: como antes")
         self.assertNotIn("Listas prontas", self.usa("lista"))
 
     def test_tirar_da_lista(self):
@@ -845,7 +845,7 @@ class Ferramentas(Cenario):
         self.assertEqual([x["nome"] for x in S.ler_config()["listas"]], ["Compra semanal", "Churrasco"])
         with self.assertRaisesRegex(S.ErroFerramenta, "Já tem uma lista"):
             self.usa("nova_lista", nome="churrasco")
-        self.assertEqual(self.usa("por_na_lista", produto="Picanha", lista="Churrasco"), "Pus Picanha na lista Churrasco. O preço vem na próxima busca do app.")
+        self.assertEqual(self.usa("por_na_lista", produto="Picanha", lista="Churrasco"), "Pus Picanha na lista Churrasco. O preço vem na próxima busca do EconomIA.")
         t = self.usa("guardar_cupom", loja="sol", beneficio="15% em carnes", codigo="CARNE15", valido_ate="2026-11-20")
         self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2026.")
         self.assertIn("15% em carnes", self.usa("cupons"))
@@ -1014,7 +1014,7 @@ class Ferramentas(Cenario):
                          [False, True, True], "o de 1 dia só no dia (ou vencido)")
         self.assertEqual(S.estado_hora_de_repor(S.ler_config(), HOJE)["state"], 2, "o sensor conta só o que já venceu")
         txt = self.usa("por_acabando", de="reposicao")
-        self.assertEqual(txt, "Pus 6 itens na lista: Arroz, Café, Amaciante, Banana, Leite, Detergente. O preço vem na próxima busca do app.")
+        self.assertEqual(txt, "Pus 6 itens na lista: Arroz, Café, Amaciante, Banana, Leite, Detergente. O preço vem na próxima busca do EconomIA.")
         self.assertEqual({r["nome"]: r["desde"] for r in S.ler_config()["reposicao"]}["Sabonete"], "2026-10-11", "fora dos 7 dias, a contagem fica")
 
     def test_1_133_0_com_listas_prontas_o_agora_olha_a_padrao(self):
@@ -1056,7 +1056,7 @@ class Ferramentas(Cenario):
         pagina = json.loads(json.dumps(S.ler_config()))
         with self._cons():
             txt = self.usa("por_acabando")
-        self.assertEqual(txt, "Pus 5 itens na lista Semanal: Filtro de água, Vitamina D, Pilhas AA, Pasta de polir, Esponja. O preço vem na próxima busca do app.")
+        self.assertEqual(txt, "Pus 5 itens na lista Semanal: Filtro de água, Vitamina D, Pilhas AA, Pasta de polir, Esponja. O preço vem na próxima busca do EconomIA.")
         cfg = S.ler_config()
         na = {i["produto"]: i.get("listas") for i in cfg["lista"]}
         self.assertEqual((na["Esponja"], na["Fio dental"], na["Pilhas AA"]), (["mes", "sem"], ["sem"], ["sem"]), "a Esponja da Mensal entra também na Semanal")
@@ -1066,7 +1066,7 @@ class Ferramentas(Cenario):
         with self._cons():
             self.assertEqual(self.usa("por_acabando"), "Nada para repor nem acabando no InventarIA fora da lista Semanal.")
             self.assertEqual(self.usa("por_acabando", de="reposicao", lista="mensal"), "Nada para repor fora da lista Mensal.", "a contagem já recomeçou")
-            self.assertEqual(self.usa("por_acabando", de="inventario", lista="Mensal"), "Pus 4 itens na lista Mensal: Vitamina D, Pilhas AA, Pasta de polir, Fio dental. O preço vem na próxima busca do app.")
+            self.assertEqual(self.usa("por_acabando", de="inventario", lista="Mensal"), "Pus 4 itens na lista Mensal: Vitamina D, Pilhas AA, Pasta de polir, Fio dental. O preço vem na próxima busca do EconomIA.")
             self.assertEqual(self.usa("por_acabando", de="inventario", lista="Mensal"), "Nada acabando no InventarIA fora da lista Mensal.")
             with self.assertRaisesRegex(S.ErroFerramenta, "de vale tudo, reposicao ou inventario"):
                 self.usa("por_acabando", de="geladeira")
@@ -1083,7 +1083,7 @@ class Ferramentas(Cenario):
     def test_1_133_0_por_acabando_sem_listas_prontas_e_sem_o_inventaria(self):
         self.prepara(reposicao=json.loads(json.dumps(self.REPOR)), lista=[{"produto": "Vitamina D"}])
         with self._cons() as ler:
-            self.assertEqual(self.usa("por_acabando"), "Pus 1 item na lista: Filtro de água. O preço vem na próxima busca do app.")
+            self.assertEqual(self.usa("por_acabando"), "Pus 1 item na lista: Filtro de água. O preço vem na próxima busca do EconomIA.")
             self.assertEqual(self.usa("por_acabando", de="inventario"), "Nada acabando no InventarIA fora da lista.")
         self.assertFalse(ler.called, "sem Consumíveis do InventarIA, o InventarIA nem é lido")
 
@@ -1331,7 +1331,7 @@ class FerramentasPelaAPI(Servidor):
         self.assertEqual(len(d["ferramentas"]), 44)  # Com a como_usar; Com a por_acabando; Com a promocoes; Com o carrinho; Com a repor_dias; Com a cep; Com a escolher_marca; Com a avaliar_produto; Com a indicadores; com a cotas
         self.assertIn("economia_lista", d["instrucoes"])
         st, d = self.ferr("POST", {"nome": "por_na_lista", "argumentos": {"produto": "Pão de forma"}, "pessoa": {"id": "p1", "nome": "Ana"}, "cliente": "Claude"})
-        self.assertEqual((st, d), (200, {"texto": "Pus Pão de forma na lista. O preço vem na próxima busca do app."}))
+        self.assertEqual((st, d), (200, {"texto": "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA."}))
         st, est = self.pede("GET", "/api/estado")
         self.assertEqual([i["produto"] for i in est["config"]["lista"]], ["Café Pilão 500 g", "Pão de forma"])
         self.assertEqual(est["config"]["mudou_por"], "CorrerIA")

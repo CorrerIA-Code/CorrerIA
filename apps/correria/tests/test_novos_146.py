@@ -107,12 +107,12 @@ class TestQuadros146(unittest.TestCase):
     def test_cotas_notebook_periodo_total(self):
         ls = quadro._cotas([{"app": "CorrerIA", "apis": [
             {"nome": "Gemini Notebook", "periodo": "total", "usadas": 42, "limite": 50, "restam": 8, "real": False},
-            {"nome": "Chaves apps · Pesquisas (EconomIA)", "periodo": "dia", "usadas": 12, "limite": 30, "restam": 18, "real": True},
+            {"nome": "Chaves · Pesquisas (EconomIA)", "periodo": "dia", "usadas": 12, "limite": 30, "restam": 18, "real": True},
         ]}])
         self.assertEqual(ls[1]["nome"], "Gemini Notebook · CorrerIA")
         self.assertEqual(ls[1]["valor"], "42 de 50 fontes · restam 8")
         self.assertEqual(ls[1]["tom"], "atrasado")
-        self.assertEqual(ls[2]["nome"], "Chaves apps · Pesquisas (EconomIA) · CorrerIA")
+        self.assertEqual(ls[2]["nome"], "Chaves · Pesquisas (EconomIA) · CorrerIA")
         self.assertEqual(ls[2]["valor"], "12 de 30 · restam 18 hoje")
 
 

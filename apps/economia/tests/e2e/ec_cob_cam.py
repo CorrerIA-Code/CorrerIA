@@ -91,7 +91,7 @@ async def main():
                         "Sem permissão para usar a câmera. Libere a câmera para o app do Home Assistant nas configurações do celular, ou escolha uma foto."],
                   f"dentro do Home Assistant, as frases de sempre ({r})")
             await pg.evaluate("() => { window.parent = {correriaSite: {base: 'site', apps: [], pessoa: 'Ana', conta: '#'}}; }")
-            meu = "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue."
+            meu = "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue."
             r = await pg.evaluate(frases)
             check(r == ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", meu, "Nenhuma pessoa cadastrada no site.", meu,
                         "Sem permissão para usar a câmera. Libere a câmera para este site nas permissões do navegador, ou escolha uma foto."],

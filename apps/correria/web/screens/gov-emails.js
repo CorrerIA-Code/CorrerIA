@@ -5,9 +5,9 @@ import { ic } from "../components/icons.js";
 import { FALTOU, veio } from "../components/news-badge.js";
 import { campoBusca } from "../components/search.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoB, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { semPular } from "../shared/keep-scroll.js";
 import { html, live, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
@@ -64,7 +64,7 @@ export function emailsGov(e) {
           <button class="chip${outro ? ' on' : ''}" data-a="emails-outro" aria-expanded="${outro}">${ic('nova', 'ic-s')}Outro</button></div>
         ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="f-gov-de" class="inp" type="text" inputmode="email" data-f="gov-de" .value=${valorVivo(S.form['gov-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
           <button class="btn pri" id="gov-de-ok" data-a="emails-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
-        <span class="dica">${outro ? 'Um endereço, ou só o que vem depois do @.' : m.remetentes.length ? 'O app lê só os e-mails de quem está marcado.' : 'Escolha de quem são os e-mails.'}</span></div>
+        <span class="dica">${outro ? 'Um endereço, ou só o que vem depois do @.' : m.remetentes.length ? 'O CorrerIA lê só os e-mails de quem está marcado.' : 'Escolha de quem são os e-mails.'}</span></div>
       <div class="campo">${tituloLinha('repeat', 'Conferir a cada')}${escolhaTempo('gov_minutos')}${m.ultima ? html`<span class="dica" id="gov-ultima">Última vez: ${quandoG(m.ultima)}, ${veio}.</span>` : ''}</div>
       ${quemRecebe({ para: m.recebe }, 'emails-pessoa', 'emails-testar', 'Escolha quem recebe.')}
       ${agenda()}

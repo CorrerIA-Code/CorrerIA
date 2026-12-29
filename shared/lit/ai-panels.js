@@ -114,7 +114,7 @@ export const AiPanels = (Base) =>
     async _chooseAi(id, key = "ai_entity") {
       if ((await this._guardaOpcoes({ [key]: id || null })) === false) return;
       await this._refreshAi();
-      this._showToast(key === "ai_search" ? "IA para pesquisar na internet atualizada" : "IA do app atualizada");
+      this._showToast(key === "ai_search" ? "IA para pesquisar na internet atualizada" : `IA do ${APP.nome} atualizada`);
     }
 
     _ligaIa(on) {
@@ -211,7 +211,7 @@ export const AiPanels = (Base) =>
 
     _renderUsage() {
       const ai = this._aiInfo();
-      const head = this._secHead("chart-column", "Uso da IA", "Quantas vezes o app usou a IA, dia a dia.");
+      const head = this._secHead("chart-column", "Uso da IA", `Quantas vezes o ${APP.nome} usou a IA, dia a dia.`);
       // sem a resposta do app, o «Carregando…» não acabava
       if (this._usageErro && !this._usage) return this._naoChegou("uso-ia", head, this._usageErro, () => ((this._usageErro = ""), this._loadUsage()));
       return usagePanel({

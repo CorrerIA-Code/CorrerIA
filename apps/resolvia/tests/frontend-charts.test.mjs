@@ -485,7 +485,7 @@ describe("charts: the history (2.159.0)", () => {
     const t = text(p._renderCharts());
     assert.match(t, /Atrasados ao longo do tempo O gráfico aparece com 1 semana de histórico\./);
     assert.match(t, /Criados × concluídos por semana O gráfico aparece com 2 semanas de histórico\./);
-    assert.match(t, /Concluídos por pessoa O gráfico aparece quando o app souber quem concluiu um item\./);
+    assert.match(t, /Concluídos por pessoa O gráfico aparece quando o ResolvIA souber quem concluiu um item\./);
     assert.match(t, /Repetidos: em dia × atrasados O gráfico aparece quando um item que se repete for concluído\./);
     assert.doesNotMatch(render(p._renderCharts()).html, /g-traco|g-cols/);
     const off = panel(hist(30, {}, { repete: false }), { due: false });

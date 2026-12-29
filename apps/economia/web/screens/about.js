@@ -2,10 +2,9 @@
 import { aplicaDobras } from "../components/folds.js";
 import { $, arr } from "../core/boot.js";
 import { VERSAO } from "../core/navigation.js";
-import { sobreApps, versoesHtml } from "../core/shared-html.js";
 import { MODO } from "../core/state.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl } from "../shared/about.js";
-import { desenhar, html, svg } from "../shared/lit.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
+import { desenhar, html, nothing, svg } from "../shared/lit.js";
 import { precoJunto } from "./stores.js";
 
 $('versaoTxt').textContent = VERSAO ? 'v' + VERSAO : 'exemplo';
@@ -26,10 +25,8 @@ var IC_SOBRE = {
   antes:svg`<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h2"/><path d="M20 8v11a2 2 0 0 1-2 2h-2"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/>`
 };
 export var SOBRE = {este:'economia', versao:function(){ return VERSAO; }, icones:{'calendar-days':'calendario', 'list-checks':'tarefas', wallet:'carteira', package:'pacote', receipt:'recibo', 'book-open':'livro', clapperboard:'filme', chat:'conversa'},
-  ic:function(k){ return '<span class="h-ic" aria-hidden="true">' + renderIconText(k) + '</span>'; }, fora:renderIconText('fora', ' class="sb-ext"')};
-// o mesmo desenho em texto, para as partes comuns (o SOBRE, o versoesHtml)
-function renderIconText(k, cls){ return '<svg' + (cls || '') + ' viewBox="0 0 24 24" aria-hidden="true">' + IC_SOBRE[k].strings[0] + '</svg>'; }
-export function svgSobre(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_SOBRE[k]}</svg>`; }
+  ic:function(k){ return html`<span class="h-ic" aria-hidden="true">${svgSobre(k)}</span>`; }, fora:svgSobre('fora', 'sb-ext')};
+export function svgSobre(k, cls){ return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${IC_SOBRE[k]}</svg>`; }
 function linkFora(href, corpo, cls){ return html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`; }
 function cabSobre(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgSobre(ic)}</span>${t}</h2></div>`; }
 var NOVIDADES = null;
@@ -38,10 +35,10 @@ function renderAbout(){
     class="sobre-topo"><span class="sb-raio" aria-hidden="true">${svgSobre('zap')}</span><h2
     class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>${
     NOVIDADES && NOVIDADES.length ? html`<section class="panel" id="novidades" aria-labelledby="h-novidades">${cabSobre('h-novidades', 'megafone', 'Novidades da versão')}<div
-      >${versoesHtml(NOVIDADES, {todas:true, botao:'id="novAntes"', icone:renderIconText('antes')})}</div></section>` : ''}<section
+      >${versoesHtml(NOVIDADES, {todas:true, botao:{id:'novAntes'}, icone:svgSobre('antes')})}</div></section>` : ''}<section
     class="panel" id="por-que" aria-labelledby="h-porque">${cabSobre('h-porque', 'hourglass', 'Por que CorrerIA?')}<p
     class="sb-txt">${SOBRE_PORQUE}</p></section><section
-    class="panel" id="os-apps" aria-labelledby="h-apps">${cabSobre('h-apps', 'layers', 'Os apps')}${
+    class="panel" id="os-apps" aria-labelledby="h-apps">${cabSobre('h-apps', 'layers', 'Os módulos')}${
     sobreApps()}</section>${
     linkFora(problemUrl(), html`${svgSobre('fora')}Relatar problema`, 'ghost big sb-report')}${
     linkFora(GITHUB, html`${svgSobre('fora')}Meu GitHub`, 'btn sb-github')}`, $('mp-sobre'));

@@ -1,13 +1,12 @@
 /* A barra lateral e a de baixo. */
 import { nAtras, nAtrasB } from "../core/navigation.js";
-import { dobraLado } from "../core/shared-html.js";
 import { S, carregandoLista, lateral } from "../core/state.js";
 import { comProcurar } from "../screens/add-menu.js";
 import { carregarLista, quando } from "../screens/conversations.js";
 import { iaOn, rondasOn } from "../screens/rounds-ask.js";
 import { semAcento } from "../screens/rounds.js";
 import { desenhar, html, keyedRow, keyedRows, nothing, pedacos, renderInto } from "../shared/lit.js";
-import { CURTO } from "../shared/side-menu.js";
+import { CURTO, dobraLado } from "../shared/side-menu.js";
 import { ic } from "./icons.js";
 import { FALTOU, novasB, porque, tentar } from "./news-badge.js";
 import { NADA_ACHADO, buscaTxt, campoBusca, limparBusca } from "./search.js";

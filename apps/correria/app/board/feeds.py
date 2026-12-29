@@ -40,7 +40,7 @@ def _buscar_apps():
         with apps.da_casa():
             _guardar_apps(now.agora_apps(None, mudos=mudos)[0], mudos)
     except Exception as e:  # noqa: BLE001
-        settings.log(f"Quadro: o agora dos apps não veio ({e})")
+        settings.log(f"Quadro: o agora dos módulos não veio ({e})")
     finally:
         _apps_cache["indo"] = False
 

@@ -64,9 +64,9 @@
       if (!s || this.shadowRoot) return;
       const r = this.attachShadow({ mode: "open" });
       r.adoptedStyleSheets = [folha(DA_LISTA)];
-      r.innerHTML = `<div class="alto"><span>Apps</span><a class="conta" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PESSOA}</a></div>
-        <nav class="apps" aria-label="Apps">${s.apps.map((a) => `<a class="app" href="${esc(a.endereco)}" target="_top" data-app="${esc(a.id)}"${a.id === s.atual ? ' aria-current="page"' : ""}>${a.icone || ""}<span>${esc(a.nome)}</span></a>`).join("")}</nav>
-        <button type="button" class="so" aria-label="Apps" title="Apps">${GRADE}</button>`;
+      r.innerHTML = `<div class="alto"><span>Módulos</span><a class="conta" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PESSOA}</a></div>
+        <nav class="apps" aria-label="Módulos">${s.apps.map((a) => `<a class="app" href="${esc(a.endereco)}" target="_top" data-app="${esc(a.id)}"${a.id === s.atual ? ' aria-current="page"' : ""}>${a.icone || ""}<span>${esc(a.nome)}</span></a>`).join("")}</nav>
+        <button type="button" class="so" aria-label="Módulos" title="Módulos">${GRADE}</button>`;
       r.addEventListener("click", (e) => {
         const a = e.target.closest("[data-app]");
         if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -96,8 +96,8 @@
       for (const el of raiz.querySelectorAll(NOME)) {
         if (el.classList.contains("com-lista")) continue;
         el.classList.add("com-lista");
-        el.setAttribute("aria-label", "Apps");
-        el.title = "Apps";
+        el.setAttribute("aria-label", "Módulos");
+        el.title = "Módulos";
       }
     };
     marcar();
@@ -111,18 +111,18 @@
     comoLigar: "ligue o celular à pessoa no Home Assistant.",
   };
   const SEM_HA = {
-    semCelular: "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue.",
+    semCelular: "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.",
     ninguemTem: "Ninguém da casa ligou os avisos. Cada um liga no próprio aparelho, em A sua conta.",
     comoLigar: "cada um liga os avisos no próprio aparelho, em A sua conta.",
     ia: "Usa o Claude, o Gemini e o ChatGPT pelo CorrerIA.",
     passosIa: [
       "No CorrerIA, abra Mais › Configurações › Integrações e cole a chave do Claude, do Gemini ou do ChatGPT.",
-      "Em Chaves para os apps, ligue Dividir com os outros apps.",
+      "Em Chaves para os módulos, ligue Dividir com os outros módulos.",
       "Volte aqui, toque em Verificar de novo e escolha essa IA na lista.",
     ],
     passosFala: [
       "No CorrerIA, abra Mais › Configurações › Integrações e cole a chave do Gemini ou do ChatGPT.",
-      "Em Chaves para os apps, ligue Dividir com os outros apps.",
+      "Em Chaves para os módulos, ligue Dividir com os outros módulos.",
       "Volte aqui, toque em Verificar de novo e escolha essa IA na lista.",
     ],
   };
@@ -131,7 +131,7 @@
     onde: "site",
     maquina: "computador do site",
     libere: "Libere espaço nele.",
-    semPasta: () => "O app não consegue gravar na pasta dos backups. Confira se há espaço livre no computador do site.",
+    semPasta: (app) => `O ${app} não consegue gravar na pasta dos backups. Confira se há espaço livre no computador do site.`,
     backups: () => "A pasta fica no computador do site.",
     dados: (pasta) => `No computador do site, na pasta dados/${pasta}.`,
   };
@@ -139,7 +139,7 @@
     onde: "Home Assistant",
     maquina: "Home Assistant",
     libere: "Apague backups antigos em Configurações › Sistema › Backups.",
-    semPasta: (app) => `O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${app} em Configurações › Aplicativos do Home Assistant.`,
+    semPasta: (app) => `O ${app} não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o ${app} em Configurações › Aplicativos do Home Assistant.`,
     backups: (app) => `Os backups do Home Assistant também incluem o ${app}.`,
     dados: (pasta, la) => la,
   };

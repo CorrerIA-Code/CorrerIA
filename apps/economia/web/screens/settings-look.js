@@ -62,7 +62,7 @@ export function pintaCores(){
 $('cores').addEventListener('click', function(e){
   var b = e.target.closest('button[data-v]'); if (!b) return;
   // escolher uma cor desliga a Cor do dia; vale para a casa toda
-  ui.cor = estado.cor = b.dataset.v; ui.corDia = estado.cor_dia = false; salvarUI(); aplicaCor(ui.cor); pintaCores(); gravaCor('Cor do app: ' + b.textContent.trim());
+  ui.cor = estado.cor = b.dataset.v; ui.corDia = estado.cor_dia = false; salvarUI(); aplicaCor(ui.cor); pintaCores(); gravaCor('Cor do módulo: ' + b.textContent.trim());
 });
 $('corDia').addEventListener('change', function(){
   ui.corDia = estado.cor_dia = this.checked; setDiaDaCor(numeroDoDia()); salvarUI(); aplicaCor(corAtual()); pintaCores();  // desligada: a última cor escolhida

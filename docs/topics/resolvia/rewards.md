@@ -9,5 +9,5 @@ As tarefas daqui podem valer pontos no placar do CronologIA. Precisa do Cronolog
 3. Ao concluir, os pontos vão para a pessoa ligada ao seu login do Home Assistant, ou para quem você escolher em **Quem fez?**. Com duas pessoas no placar, o aviso tem **Foi** e o nome da outra, para trocar. Desmarcar a tarefa tira os pontos do dia.
 
 - Os pontos ficam pelo nome da tarefa em cada lista: valem também quando ela volta. A mesma tarefa no mesmo dia conta uma vez só, mesmo concluída no CronologIA.
-- Concluir pela Alexa ou pela tela do Home Assistant não dá pontos, porque o app não sabe quem foi.
+- Concluir pela Alexa ou pela tela do Home Assistant não dá pontos, porque o ResolvIA não sabe quem foi.
 - Com o CronologIA fechado, os pontos esperam ele abrir, se faz menos de 2 dias que ele fechou. O que espera não vai no backup, e o **Começar do zero** tira.

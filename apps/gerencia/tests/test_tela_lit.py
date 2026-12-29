@@ -33,6 +33,22 @@ class LitRepaint(Tela):
                 self.pg.keyboard.press("Backspace")
                 self.assertTrue(self.js(f"document.querySelector('{field}') === window.__field"), "vazio de novo, o mesmo campo")
 
+    def test_usage_bar_touched_is_the_same_button(self):
+        self.abrir(DATA)
+        self.ir_mais("config", "integracoes")
+        self.pg.wait_for_selector("#uso-ia .uso-bar")
+        self.assertEqual(self.js("""(() => { const first = () => document.querySelector('#uso-ia .uso-bar'), bar = first(); bar.focus(); bar.click();
+            return [bar === first(), document.activeElement === bar, bar.getAttribute('aria-pressed'), document.querySelectorAll('#uso-ia .uso-cap').length]; })()"""), [True, True, "true", 1])
+
+    def test_the_same_notice_twice_is_read_twice(self):
+        self.abrir(DATA)
+        self.assertEqual(self.js("""(() => { const text = () => document.querySelector('#toast .toast-t'); T.toast('Salvo'); const first = text(); T.toast('Salvo');
+            return [first === text(), text().textContent, document.querySelectorAll('#toast .toast-t').length]; })()"""), [False, "Salvo", 1])
+        self.js("(T.toast(a, { rotulo: a, fazer: () => { window.UNDONE = (window.UNDONE || 0) + 1; } }), true)", PAYLOAD)
+        self.assertEqual(self.js("[document.querySelector('#toast').textContent, document.querySelectorAll('#toast img').length]"), [PAYLOAD * 2, 0], "texto, nunca marcação")
+        self.pg.click("#toast .toast-a")
+        self.assertEqual(self.js("[window.UNDONE, document.querySelector('#toast').className]"), [1, ""])
+
     def test_title_decorations_do_not_pile_up(self):
         self.abrir(DATA)
         self.js("(T.abrirLancamento(null, { tipo: 'despesa' }), true)")

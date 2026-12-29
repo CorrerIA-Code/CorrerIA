@@ -2,9 +2,9 @@
 import { card, topo } from "../components/header.js";
 import { comLado, ic } from "../components/icons.js";
 import { acompanhandoJogo, emAndamento, jogandoJogo, lendoLivro, linhaTit } from "../components/title-row.js";
-import { site } from "../core/shared-html.js";
 import { S, ehTV } from "../core/state.js";
 import { dia, ep, epDe, hojeISO, juntos, ligados, plural, queSaem, sai, saiEm, semFechar } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { emTexto, html, juntar, nothing, pedacos } from "../shared/lit.js";
 import { agoraGratis, agoraSagas, sagasOn } from "./categories.js";
@@ -116,9 +116,9 @@ const cardVoltou = () => S.e.voltou ? card('voltou', 'alert', 'Os dados não abr
 function comeco(faltaTV, faltaJG) {
   const l = ligados(), quer = [l.some(ehTV) && 'ver', l.includes('jogo') && 'jogar', l.includes('livro') && 'ler'].filter(Boolean);
   const casa = quer.length > 1 ? `${quer.slice(0, -1).join(', ')} ou ${quer[quer.length - 1]}` : quer[0] || 'ver';
-  const frase = faltaTV && faltaJG ? 'Conecte as contas grátis do TMDB e da Twitch para o app achar os filmes, as séries e os jogos.'
-    : faltaTV ? 'Ponha a chave grátis do TMDB para o app achar os filmes e as séries.'
-      : faltaJG ? 'Conecte a conta grátis da Twitch para o app achar os jogos.' : `Adicione o que a casa quer ${casa}.`;
+  const frase = faltaTV && faltaJG ? 'Conecte as contas grátis do TMDB e da Twitch para o OdisseIA achar os filmes, as séries e os jogos.'
+    : faltaTV ? 'Ponha a chave grátis do TMDB para o OdisseIA achar os filmes e as séries.'
+      : faltaJG ? 'Conecte a conta grátis da Twitch para o OdisseIA achar os jogos.' : `Adicione o que a casa quer ${casa}.`;
   const contas = html`<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${faltaTV && faltaJG ? 'Conectar as contas' : faltaTV ? 'Pôr a chave' : 'Conectar a conta'}</button>`;
   const add = classe => html`<button class="btn ${classe}" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button>`;
   return semFechar(() => card('comeco', 'flag', 'Vamos começar', html`<p class="lead">${frase}</p>

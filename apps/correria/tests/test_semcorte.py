@@ -109,7 +109,7 @@ class SemCorte(E.Base):
         self.pg.wait_for_selector("#uso .uso-por")
         for px in (320, 360, 390):
             self.largura(px)
-            self.assertEqual(self.pg.evaluate(BOTOES, ".uso-por > .chip"), [[n, True, False, 50] for n in ("App e tipo", "App", "IA", "Tipo")], f"o Agrupar por em {px} px")
+            self.assertEqual(self.pg.evaluate(BOTOES, ".uso-por > .chip"), [[n, True, False, 50] for n in ("Módulo e tipo", "Módulo", "IA", "Tipo")], f"o Agrupar por em {px} px")
 
     def test_o_nome_em_duas_linhas_nos_50_px(self):
         """Em 320 px, o nome que vai para a segunda linha não deixa o botão mais alto que os outros da grade: o Período do Relatório e o Adicionar e

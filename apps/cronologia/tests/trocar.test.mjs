@@ -52,7 +52,7 @@ describe("a troca no Google: o novo entra antes de o de antes sair", () => {
         const erro = await casa.home.check(key, true, "App", "rotina", "Ana").then(() => null, (e) => e);
         // em nenhum instante o evento sai do calendário sem outro no lugar
         assert.ok(casa.eventos().some((e) => e.summary === "Arrumar a cama"));
-        if (erro) assert.equal(erro.message, "O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança.");
+        if (erro) assert.equal(erro.message, "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança.");
         casa.falhar = () => {};
         if (reabre) casa.abre();
         await casa.volta();

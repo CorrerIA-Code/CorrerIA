@@ -59,12 +59,12 @@ class EmCadaEstado(Desenhos):
             ("V.disponivel = false;", ["Só dentro do Home Assistant."], ["Como configurar"]),
             ("V.versao_velha = '2025.1.0';", ["Precisa do Home Assistant 2026.12 ou mais novo. O seu é o 2025.1.0."]),
             ("V.erro = 'O Home Assistant recusou.';", ["O Home Assistant recusou."]),
-            ("", ["Falta confirmar no Home Assistant", "confirme o CorrerIA, no alto da tela", "Nenhum app ligado."]),
+            ("", ["Falta confirmar no Home Assistant", "confirme o CorrerIA, no alto da tela", "Nenhum módulo ligado."]),
             ("V.ligada = true;", ["Falta escolher na IA da voz"], ["no alto da tela"]),
             ("V.caiu = true;", ["Sem ligação · Confira se o CorrerIA continua"]),
             ("V.pergunta = new Date().toISOString(); V.muda = true; V.apps = [{ id: 'economia', nome: 'EconomIA' }, { id: 'gerencia', nome: 'GerencIA', fora: true }]; e.registro_mcp = [{ quem: 'Voz do Home Assistant', em: V.pergunta, texto: 'Leite na lista', app: 'EconomIA' }, { quem: 'Voz do Home Assistant (sala)', em: V.pergunta, texto: 'Luz acesa' }, { quem: 'Claude', em: V.pergunta, texto: 'Outra' }];",
              ["Ligado · Última pergunta", "Por voz, nada é apagado.", "A caixa responde a quem perguntar", "Mudou por voz (2)"], ["Como configurar"]),
-            (self.sem_a_casa() + "window.parent.correriaSite = window.parent.correriaSite;", ["Perguntar aos apps por voz"]),
+            (self.sem_a_casa() + "window.parent.correriaSite = window.parent.correriaSite;", ["Perguntar aos módulos por voz"]),
         ], antes)
         self.desenho(antes + "S.leuAberto = { 'voz-mudou': true }; V.pergunta = 'x'; e.registro_mcp = [{ quem: 'Voz do Home Assistant', em: new Date().toISOString(), texto: 'Leite na lista', app: 'EconomIA' }, { quem: 'Voz do Home Assistant (sala)', em: new Date().toISOString(), texto: 'Luz acesa' }];")
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.leu[data-v=voz-mudou] .t')].map(x => x.textContent)"), ["Leite na lista · EconomIA", "Luz acesa"])
@@ -73,7 +73,7 @@ class EmCadaEstado(Desenhos):
     def test_o_mandar_do_celular(self):
         antes = INTEGRA + "e.celular = { on: true, onde: [{ id: 'compras', nome: 'Lista de compras' }], bloco: '' }; S.celPedidos = true; S.celBlocos = null; "
         self.tabela("#celular", [
-            ("e.celular.onde = [];", ["Nenhum app ligado para guardar."]),
+            ("e.celular.onde = [];", ["Nenhum módulo ligado para guardar."]),
             ("", ["No aviso «Onde guardar?», toque no lugar."], ["Bloco do MemorIA"]),
             ("e.celular.onde.push({ id: 'memoria', nome: 'MemorIA' });", ["Bloco do MemorIA", "Abrindo…"]),
             ("e.celular.onde.push({ id: 'memoria', nome: 'MemorIA' }); S.celBlocos = [{ id: 'b0', nome: 'Do celular' }, { id: 'b1', nome: 'Receitas' }]; e.celular.bloco = 'b1';", ["Do celular", "Receitas"], ["Abrindo…"]),
@@ -87,9 +87,9 @@ class EmCadaEstado(Desenhos):
         ], tela)
         self.tabela("#janela", [
             ("S.celG = { id: 'saiu' };", ["Isso já foi guardado ou saiu da lista."]),
-            ("", ["Onde guardar?", "Uma receita da Ana", "exemplo.com", "Nenhum app ligado para guardar."]),
+            ("", ["Onde guardar?", "Uma receita da Ana", "exemplo.com", "Nenhum módulo ligado para guardar."]),
             ("S.form['cel-nome'] = 'Bolo'; S.cel.itens[0].url = ''; S.cel.itens[0].texto = 'Bolo de cenoura'; S.cel.onde = [{ id: 'compras', nome: 'Lista de compras' }]; S.cel.janelas = [{ v: 'cronologia:compromisso', app: 'cronologia', nome: 'Compromisso' }, { v: 'resolvia:tarefa', app: 'resolvia', nome: 'Tarefa' }];",
-             ["Lista de compras", "Compromisso", "Tarefa"], ["Uma receita", "Nenhum app"]),
+             ["Lista de compras", "Compromisso", "Tarefa"], ["Uma receita", "Nenhum módulo"]),
             ("S.cel.onde = [{ id: 'compras', nome: 'Lista de compras' }]; S.celG.indo = 'compras';", ["Guardando…"]),
         ], tela + "S.janela = 'cel-guardar'; S.celG = { id: 'i1' }; ")
         self.desenho("S.cel = null; S.celG = null;")

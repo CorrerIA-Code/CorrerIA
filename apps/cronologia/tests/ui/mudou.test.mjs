@@ -278,9 +278,9 @@ describe("1.221.0: o mesmo compromisso com outro uid (o Google não edita: cada 
       const { app, avisos, model } = await abrir(CONSULTA, { google: true });
       const { updateEvent } = app.api;
       app._setForm({ title: "Consulta às 15h", cal });
-      app.api.updateEvent = async (...a) => { await updateEvent(...a); throw Object.assign(new Error("O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança."), { code: "termina" }); };
+      app.api.updateEvent = async (...a) => { await updateEvent(...a); throw Object.assign(new Error("O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança."), { code: "termina" }); };
       await app._saveForm();
-      assert.deepEqual([app._sheet, avisos.at(-1)], ["form", "O Home Assistant não respondeu. Quando ele voltar, o app termina a mudança."]);
+      assert.deepEqual([app._sheet, avisos.at(-1)], ["form", "O Home Assistant não respondeu. Quando ele voltar, o CronologIA termina a mudança."]);
       app.api.updateEvent = updateEvent;
       app._setForm({ title: "Consulta às 15h30" });
       await app._saveForm();

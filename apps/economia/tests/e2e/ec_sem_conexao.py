@@ -153,7 +153,7 @@ async def main():
             await ve("Apagar tudo", zerar, "#zeroMsg", aviso)
             check(await pg.locator("#zeroBtn").is_visible(), f"{modo}: o Apagar tudo volta, e nada foi apagado")
             await abrir_mais(pg, "aparencia")
-            await ve("a cor do app", clica('#mp-aparencia [data-v="azul"]'), "#toast", aviso)
+            await ve("a cor do módulo", clica('#mp-aparencia [data-v="azul"]'), "#toast", aviso)
 
             ingles = [v for v in vistos if any(x in v for x in INGLES)]
             check(ingles == [], f"{modo}: nenhum aviso em inglês ou quebrado na tela ({ingles})")

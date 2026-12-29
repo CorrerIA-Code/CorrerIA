@@ -205,7 +205,7 @@ export function itemInstructions({ tipo, text, images, now = new Date(), tz = ""
   const source = images ? (images > 1 ? "estas fotos" : "esta foto") : "a mensagem abaixo";
   const today = `${WEEKDAYS[now.getDay()]}, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   return [
-    `Leia ${source} e encontre ${t.nome} para colocar no app.`,
+    `Leia ${source} e encontre ${t.nome} para colocar no CronologIA.`,
     `Hoje é ${today}${tz ? ` (fuso ${tz})` : ""}. Use isso para entender "amanhã", "quinta", "dia 5". Se o ano não estiver escrito, use a próxima ocorrência a partir de hoje.`,
     t.inicio || "Devolva um item só, o principal, em português do Brasil:",
     ...t.campos,

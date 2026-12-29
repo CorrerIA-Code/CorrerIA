@@ -97,7 +97,7 @@ def _ferr_por(a, cfg, of):
     lista.append(item)
     n = len(item["compras"])
     return (f'Pus {item["produto"]} na lista' + (f' {alvo["nome"]}' if alvo else "") + (f", de volta do histórico com {n} compra(s)" if h and n else "")
-            + ". O preço vem na próxima busca do app." + at_home._aviso_em_casa(item["produto"], cfg) + allergy._aviso_alergia(item, cfg)), {"tipo": "novo", "produto": item["produto"], "item": item}
+            + ". O preço vem na próxima busca do EconomIA." + at_home._aviso_em_casa(item["produto"], cfg) + allergy._aviso_alergia(item, cfg)), {"tipo": "novo", "produto": item["produto"], "item": item}
 
 
 def _ferr_tirar(a, cfg, of):
@@ -269,7 +269,7 @@ def _ferr_por_acabando(a, cfg, of, cons=None):
             r["desde"] = hoje
     args = dict({"de": de, "_nomes": nomes, "_repor": sorted(repor)}, **({"lista": alvo["nome"]} if alvo else {}))
     return (f'Pus {len(nomes)} {"item" if len(nomes) == 1 else "itens"} na lista' + (f' {alvo["nome"]}' if alvo else "") + ": " + ", ".join(nomes)
-            + ". O preço vem na próxima busca do app."), common._refaz("por_acabando", args, f"{len(nomes)} itens")
+            + ". O preço vem na próxima busca do EconomIA."), common._refaz("por_acabando", args, f"{len(nomes)} itens")
 
 
 def _ferr_mudar(a, cfg, of):

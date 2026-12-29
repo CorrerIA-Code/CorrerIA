@@ -32,9 +32,9 @@ export function moreLook() {
       </div>
     </section>
     <section class="panel" id="p-accent">
-      <h2 id="accent-h">${secIc("palette")}Cor do app</h2>
+      <h2 id="accent-h">${secIc("palette")}Cor do módulo</h2>
       <p class="lead">Vale para todos os aparelhos.</p>
-      <ul class="opts"><li><div class="ot"><b id="daily-h">${oti("calendar")}Cor do dia</b><span>Muda a cor do app todo dia.</span></div>
+      <ul class="opts"><li><div class="ot"><b id="daily-h">${oti("calendar")}Cor do dia</b><span>Muda a cor do módulo todo dia.</span></div>
         <div class="oa">${switchHtml("accent-daily", accentDaily(), "daily-h")}</div></li></ul>
       <div class="swatches" role="radiogroup" aria-labelledby="accent-h">${PALETA.map(({ id: k, nome: v }) => html`<label class="sw" data-accent="${k}"><input type="radio" name="accent" value="${k}" data-input="accent" .checked=${live(k === accent)}>${SWATCH}<span>${v}</span></label>`)}</div>
     </section>`;
@@ -165,6 +165,6 @@ export async function aiStatus(force = false) {
   return aiCache.data;
 }
 // Falar: quem separa os itens é a IA, se houver uma pronta (como no openCatalog); sem ela, o app, pelas vírgulas
-export const voiceSplit = (st) => (st && !st.ready ? "o app separa pelas vírgulas" : "a IA separa os itens");
+export const voiceSplit = (st) => (st && !st.ready ? "o InventarIA separa pelas vírgulas" : "a IA separa os itens");
 // O cartão Falar tem o texto dos outros apps; quem separa os itens aparece na linha de quem transcreve
 export function paintVoiceLead() { const slot = $('#view [data-slot="voice-panel"]'); if (slot && S.voice) renderVoicePanel(slot); }

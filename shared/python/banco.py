@@ -137,7 +137,7 @@ class Banco:
         quer = hashlib.sha256(json.dumps([tabelas, sorted(self.visoes.items())]).encode()).hexdigest()
         tem = dict(c.execute("SELECT chave, valor FROM meta WHERE chave IN ('visoes', 'versao', 'formato')"))
         if tem.get("formato") != FORMATO:
-            raise Estragou(f"o banco é do formato {tem.get('formato')}, e este app lê o {FORMATO}")
+            raise Estragou(f"o banco é do formato {tem.get('formato')}, e este módulo lê o {FORMATO}")
         if tem.get("visoes") == quer and tem.get("versao") == self.versao:
             return
         c.execute("BEGIN IMMEDIATE")
@@ -194,7 +194,7 @@ class Banco:
         with open(self._antigo(doc), encoding="utf-8") as f:
             d = json.load(f)
         if not isinstance(d, dict):
-            raise ValueError(f"o {self.docs[doc]['arquivo']} não tem os dados do app")
+            raise ValueError(f"o {self.docs[doc]['arquivo']} não tem os dados do módulo")
         return d
 
     def _gravar_antigo(self, doc, d):
@@ -280,7 +280,7 @@ class Banco:
             with contextlib.suppress(OSError):
                 self._tirar(novo)
             self._desistiu, self.falhou = True, str(e)[:200]
-            self.log("Banco: os dados não passaram, e o app segue nos arquivos de antes:", e)
+            self.log("Banco: os dados não passaram, e o módulo segue nos arquivos de antes:", e)
             return False
         self._olhou = True
         for doc in [*lidos, *ruins]:
@@ -407,7 +407,7 @@ class Banco:
             if chave[:1] != "@" or nome[:1] == "@":
                 out[nome if chave[:1] == "@" else chave] = json.loads(dados)
             elif nome not in tabelas:
-                raise Estragou(f"o banco guarda «{nome}» de um jeito que este app não conhece")
+                raise Estragou(f"o banco guarda «{nome}» de um jeito que este módulo não conhece")
             elif nome in listas:
                 out[nome] = json.loads("[" + ",".join(x for (x,) in c.execute(f"SELECT dados FROM {tabelas[nome]} ORDER BY ordem")) + "]")
             else:

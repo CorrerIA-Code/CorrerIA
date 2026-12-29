@@ -1331,7 +1331,7 @@ class TestComFerramentas(Base):
         self.mandar("lança 32,50 de feira")
         self.assertEqual(self.mandar("quanto tenho?")[0][1], "Hoje: 3 contas.", "outra pergunta desfaz o que esperava")
         self.assertEqual([f["nome"] for f in self.app.feitos], ["resumo"])
-        self.assertIn('IA [usou: gerencia_lancar {"descricao":"Feira","valor":32.5}]: (O app mostrou esta mudança, com os botões Sim e Não:\n- ',
+        self.assertIn('IA [usou: gerencia_lancar {"descricao":"Feira","valor":32.5}]: (O CorrerIA mostrou esta mudança, com os botões Sim e Não:\n- ',
                       self.falsa.pedidos[-1], "a IA vê o que foi proposto (1.22.1: sem o texto do app para imitar; 1.126.0: com a ferramenta)")
 
     def test_o_sim_vence_em_30_minutos(self):
@@ -1407,7 +1407,7 @@ class TestComFerramentas(Base):
         S.migrar_lembrancas()  # sem nada de antes: nada a fazer
         # a pasta share sem gravar: fica onde está, para tentar de novo
         S.gravar_arquivo(S.LEMBRANCAS_ARQ, json.dumps({"lista": [{"id": "v3", "texto": "Outra coisa"}]}))
-        with mock.patch.object(M, "_gravar", side_effect=M.ErroMemoria("Não consegui gravar a memória na pasta share. Veja o motivo no Registro do app.")):
+        with mock.patch.object(M, "_gravar", side_effect=M.ErroMemoria("Não consegui gravar a memória na pasta share. Veja o motivo no Registro do módulo.")):
             S.migrar_lembrancas()
         self.assertTrue(os.path.exists(S.LEMBRANCAS_ARQ))
 
@@ -1434,7 +1434,7 @@ class TestComFerramentas(Base):
         r = S.conversar({"texto": "Desfazer", "desfazer": True}, pessoa, chave)
         self.assertIn("Vou fazer isto:\n- Apagar o gasto da Feira", r["mensagens"][-1]["texto"])
         nota = self.falsa.pedidos[-1]
-        self.assertIn('Quero desfazer o que o app acabou de fazer com o meu sim:\n- gerencia_lancar({"descricao": "Feira", "valor": 32.5}) → Lançado: Feira · R$ 32.5. id: l1', nota)
+        self.assertIn('Quero desfazer o que o módulo acabou de fazer com o meu sim:\n- gerencia_lancar({"descricao": "Feira", "valor": 32.5}) → Lançado: Feira · R$ 32.5. id: l1', nota)
         self.assertIn("O que não der para desfazer, diga qual é e por quê, sem inventar.", nota)
         # uma vez só, e só por 10 minutos
         with self.assertRaisesRegex(ValueError, "Não dá mais para desfazer por aqui"):
@@ -1546,10 +1546,10 @@ class TestComFerramentas(Base):
         self.mandar("lança feira")
         self.assertEqual(self.mandar("sim")[0][1], "- Não deu: Lançar Feira. Categoria não encontrada: Feiras.")
         for cru, limpo in (("Item 1: Categoria não encontrada: Consumíveis. As categorias dos consumíveis: Limpeza (c-limpeza), Outros (c-outros).", "Item 1: Categoria não encontrada: Consumíveis."),
-                           ("Não achei a tarefa (todo.casa:u9) nessa lista.\nVeja as tarefas.", "Não achei a tarefa nessa lista."), ("", "o app não aceitou."), ("Curto", "Curto"),
+                           ("Não achei a tarefa (todo.casa:u9) nessa lista.\nVeja as tarefas.", "Não achei a tarefa nessa lista."), ("", "o módulo não aceitou."), ("Curto", "Curto"),
                            # O app que não respondeu, com o que fazer (o segundo perdia a frase que evita fazer duas vezes)
                            ("O GerencIA não respondeu agora.", "O GerencIA não respondeu agora. Espere um pouco e tente de novo."),
-                           *[("O GerencIA não respondeu a tempo. Confira no app se foi feito antes de pedir de novo.",) * 2]):
+                           *[("O GerencIA não respondeu a tempo. Confira no módulo se foi feito antes de pedir de novo.",) * 2]):
             self.assertEqual(S.erro_para_gente(cru), limpo)
 
     def test_ia_fora_do_ar(self):
@@ -1584,7 +1584,7 @@ class TestComFerramentas(Base):
         self.assertEqual(r["mensagens"][-1]["app"], "GerencIA")
         self.assertIn("Toque em *Sim*", r["mensagens"][-1]["texto"])
         self.assertIs(r["mensagens"][-1].get("confirmar"), True, "1.10.0: a tela mostra o Sim e o Não")
-        self.assertIn("na tela do app CorrerIA", self.falsa.pedidos[0])
+        self.assertIn("na tela do CorrerIA", self.falsa.pedidos[0])
         r = S.conversar({"texto": "Sim"}, {"id": "person.ana", "nome": "Ana"}, "u-ana")
         self.assertTrue(r["mensagens"][-1]["texto"].startswith("Feito!"))
         self.assertNotIn("confirmar", r["mensagens"][-1], "feito: sem os botões")
@@ -2620,7 +2620,7 @@ class TestCasosRaros(Base):
 
     def test_o_sim_depois_que_o_app_saiu(self):
         texto, nomes = S.executar([{"ferramenta": "gerencia_lancar", "resumo": "Lançar Feira"}], {"id": "person.ana", "nome": "Ana"}, "WhatsApp")
-        self.assertEqual((texto, nomes), ("- Não deu: Lançar Feira (o app não está mais ligado).", []))
+        self.assertEqual((texto, nomes), ("- Não deu: Lançar Feira (o módulo não está mais ligado).", []))
 
     def test_texto_vazio_nao_responde(self):
         self.configurar()
@@ -2653,7 +2653,7 @@ class TestCasosRaros(Base):
             criado = next(x for x in ha.pedidos if x[1].endswith("/create"))[3]
             self.assertEqual(criado["notification_id"], "correria_conectar")
             # Com o endereço de quem pede, o mesmo do painel
-            self.assertEqual(criado["message"], f"Claude (claude.ai) quer se conectar aos apps. Código {p['codigo']}. "
+            self.assertEqual(criado["message"], f"Claude (claude.ai) quer se conectar aos módulos. Código {p['codigo']}. "
                                                 "Abra o CorrerIA para aprovar ou recusar.")
             st, _e = pedir_url(self.url + "/api/mcp/decidir", "POST", {"id": p["id"], "aprovar": False})
             self.assertEqual(st, 200)
@@ -2672,7 +2672,7 @@ class TestCasosRaros(Base):
             S.avisar_pedido({"nome": "Entre em HTTPS://mal.exemplo.net ou WWW.mal.exemplo.net", "host": "mal.exemplo.net", "codigo": "1234"})
             S.avisar_pedido({"nome": "mal.exemplo.net", "host": "mal.exemplo.net", "codigo": "1234"})
         msgs = [c.args[2]["message"] for c in tentar.call_args_list]
-        self.assertEqual(msgs[0], "xhttps exemplo.invalid/a.png Aprovarhttps exemplo.invalid quer se conectar aos apps. Código 1234. "
+        self.assertEqual(msgs[0], "xhttps exemplo.invalid/a.png Aprovarhttps exemplo.invalid quer se conectar aos módulos. Código 1234. "
                                   "Abra o CorrerIA para aprovar ou recusar.")
         self.assertTrue(msgs[1].startswith("Uma IA quer se conectar"))
         self.assertEqual([m.split(" quer se conectar")[0] for m in msgs[2:]],

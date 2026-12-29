@@ -37,7 +37,7 @@ class Ano(Tela166):
             q = {k: v[0] for k, v in parse_qs(urlparse(rota.request.url).query).items()}
             self.pedidos.append((int(q["ano"]), q["dinheiro"]))
             if self.erro:
-                return rota.fulfill(status=502, content_type="application/json", body=json.dumps({"erro": "Os apps não responderam. Tente de novo."}))
+                return rota.fulfill(status=502, content_type="application/json", body=json.dumps({"erro": "Os módulos não responderam. Tente de novo."}))
             return rota.fulfill(content_type="application/json", body=json.dumps(resposta(int(q["ano"]), q["dinheiro"] == "1")))
 
         def antes(pg):
@@ -93,7 +93,7 @@ class Ano(Tela166):
     def test_sem_resposta(self):
         self.nova(390, 844, "dark", erro=True)
         self.pg.wait_for_selector('[data-a="de-novo"][data-v="ano"]')
-        self.assertIn("Os apps não responderam.", self.pg.locator("#app").inner_text())
+        self.assertIn("Os módulos não responderam.", self.pg.locator("#app").inner_text())
         self.erro = False
         self.pg.click('[data-a="de-novo"][data-v="ano"]')
         self.pg.wait_for_selector(".ano-c")

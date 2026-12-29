@@ -10,7 +10,7 @@
 
 O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica 30 dias em **Mais › Configurações › Dados › Apagados**.
 
-**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O app guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
+**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
 
 ### Caixas de marcar e Pronto
 
@@ -44,14 +44,14 @@ Com a chave ligada, **Folhas** acha também pelo que há nas fotos: quem procura
 - **Ler as fotos de antes** faz o mesmo com as que já estavam nas folhas.
 - Tocando na foto, a descrição aparece embaixo dela. Em **Corrigir**, mude o texto ou deixe vazio. A foto que a IA não conseguiu descrever mostra **O que há na foto**, para você escrever.
 - Na busca, a folha achada pela foto mostra «Na foto: …».
-- As fotos dos blocos **Só eu vejo** não vão para a IA. O app pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco de todos.
+- As fotos dos blocos **Só eu vejo** não vão para a IA. O MemorIA pede à IA para não copiar senha nem número de documento, mas não ponha uma foto dessas num bloco de todos.
 - A foto levada para outra folha aproveita a descrição. Desligando a chave, as descrições já escritas continuam valendo na busca.
 
 ### Links
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/links.webp" width="260" alt="Links numa folha"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/adicionar-link.webp" width="260" alt="Adicionar link"></p>
 
-Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece como uma etiqueta curta: o nome que você deu ou, sem nome, o site e o que foi buscado. Tocar abre o link fora do app. Só abrem endereços `http` e `https`. Escrevendo, os endereços aparecem inteiros.
+Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece como uma etiqueta curta: o nome que você deu ou, sem nome, o site e o que foi buscado. Tocar abre o link fora do MemorIA. Só abrem endereços `http` e `https`. Escrevendo, os endereços aparecem inteiros.
 
 Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como «Receita da vó». O link entra no fim da folha. **Folhas** acha tanto o nome quanto o endereço.
 
@@ -60,8 +60,8 @@ Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como �
 Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem.
 
 - O texto da folha não muda: os botões são só da tela, e somem enquanto você escreve.
-- Sem o DDD não há botão: o app não sabe de que cidade é.
-- Na dúvida, o app não põe nada: um CPF, um CNPJ, um código de barras, o número de uma conta ou de um pedido e o que está dentro de um link continuam como estão. Um número depois da palavra «conta» ou «pedido» só ganha o botão com o traço ou os parênteses de telefone.
+- Sem o DDD não há botão: o MemorIA não sabe de que cidade é.
+- Na dúvida, o MemorIA não põe nada: um CPF, um CNPJ, um código de barras, o número de uma conta ou de um pedido e o que está dentro de um link continuam como estão. Um número depois da palavra «conta» ou «pedido» só ganha o botão com o traço ou os parênteses de telefone.
 
 ### Wi-Fi da visita
 
@@ -74,7 +74,7 @@ Em **⋯ › Wi-Fi da visita**, escreva o **Nome da rede** e a **Senha**, como e
 - **Sem senha** é para a rede aberta. Em **Opções**, a chave **Rede escondida** é para a que não aparece na lista do celular.
 - Para mudar ou tirar, abra a mesma opção. A lixeira tira o Wi-Fi da folha, com **Desfazer**.
 - **Quem vê o desenho entra na rede.** Prefira a rede de visitas do roteador: ela dá internet sem abrir o resto da casa.
-- A rede e a senha ficam fora do texto da folha. Não vão para a Conversa, o CorrerIA, a IA, o Gemini Notebook, a busca, o Relatório nem os outros apps. Num bloco **Só eu vejo**, só você vê.
+- A rede e a senha ficam fora do texto da folha. Não vão para a Conversa, o CorrerIA, a IA, o Gemini Notebook, a busca, o Relatório nem os outros módulos. Num bloco **Só eu vejo**, só você vê.
 - Elas vão no **Exportar** em ZIP e em JSON, no backup e nas versões anteriores: quem tem esses arquivos tem a senha. No **Baixar banco**, não vão.
 - Ao apagar a folha ou o bloco, a senha sai junto. O **Desfazer** do aviso traz tudo; o **Trazer de volta** dos **Apagados** traz a folha sem o Wi-Fi.
 

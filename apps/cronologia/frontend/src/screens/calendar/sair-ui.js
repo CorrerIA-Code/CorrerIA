@@ -78,7 +78,7 @@ export const SairMixin = (Base) =>
           ${outroBotao({ on: !!outro, dito: outro && dito != null ? `${tempoAntes(dito)} antes` : "", abre: () => !outro && muda({ sairOutro: antesDe(f.sair || 30) }) })}
         </div>
         ${outro ? outroLinha({ e: outro, max: CHEGAR_MAX, depois: "antes", rotulo: "Quanto antes chegar", muda: (e) => this._setForm({ sairOutro: e }) }) : nothing}
-        ${dito == null && !outro ? nothing : html`<div class="field-hint" data-lugar>${icon(lugar && lugar.erro ? "info" : "map-pin")}<span>${!lugar ? "O app acha o lugar pelo Local." : lugar.busca ? "Procurando o lugar…" : lugar.erro || [lugar.lugar, lugar.endereco].filter(Boolean).join(" · ")}</span></div>
+        ${dito == null && !outro ? nothing : html`<div class="field-hint" data-lugar>${icon(lugar && lugar.erro ? "info" : "map-pin")}<span>${!lugar ? "O CronologIA acha o lugar pelo Local." : lugar.busca ? "Procurando o lugar…" : lugar.erro || [lugar.lugar, lugar.endereco].filter(Boolean).join(" · ")}</span></div>
               <div class="field-hint">${icon("bell")}<span>${this._avisarQuem({ cal: f.cal })}</span></div>`}
       </div>`;
     }

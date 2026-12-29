@@ -64,7 +64,7 @@ def chamar(nome, argumentos, pessoa=None, cliente=None, anexo=None, anexos=None)
     if nome == "como_usar":  # O que o manual diz, com o que está ligado
         pergunta = str((argumentos if isinstance(argumentos, dict) else {}).get("pergunta") or "").strip()[:500]
         if not pergunta:
-            raise values.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no app.")
+            raise values.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no InventarIA.")
         return definitions.MANUAL.resposta(pergunta, assistant_options._opcoes({}))
     a = conferir_argumentos(nome, argumentos)
     fora = definitions.desligada(nome)  # A que saiu da lista (uma chave desligada) diz por quê

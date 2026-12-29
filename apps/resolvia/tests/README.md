@@ -16,7 +16,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 
 `npm run test:coverage` mostra quanto do código os testes percorrem.
 
-Quem abre este app (2.196.0): as regras em `tests/acesso.test.mjs` e o cartão em `tests/acesso-tela.test.mjs` (iguais nos três apps em Node), o servidor em `tests/integration/acesso.test.mjs` e o visual em `rv_acesso` (também o `/tarefa/<id>`).
+Quem abre este módulo (2.196.0): as regras em `tests/acesso.test.mjs` e o cartão em `tests/acesso-tela.test.mjs` (iguais nos três apps em Node), o servidor em `tests/integration/acesso.test.mjs` e o visual em `rv_acesso` (também o `/tarefa/<id>`).
 
 «Como faço para…?» (2.197.0): a busca no manual em `tests/manual.test.mjs` e o Abrir em `tests/abrecaminho.test.mjs` (iguais nos três apps em Node), a Conversa em `tests/chat.test.mjs` e `tests/como-usar.test.mjs`, e o visual em `rv_como_usar`, que abre todo caminho escrito no manual.
 

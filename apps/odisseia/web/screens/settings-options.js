@@ -80,8 +80,8 @@ function cardAcesso() {
   if (!administra() || (A && !A.administra)) return '';
   if (!A && !FALTA.has('acesso')) carregarAcesso();
   const bt = (a, v, on, i, n, extra = null) => html`<button class="escolha${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}" ${attrs(extra)}>${ic(i, 'ic-s')}${n}</button>`;
-  return card('quem-abre', 'lock', 'Quem abre este app', !A ? (FALTA.has('acesso') ? faltaHtml('acesso') : html`<p class="vazio">Procurando os logins da casa…</p>`)
-    : html`<div class="escolhas" role="group" aria-label="Quem abre este app">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
+  return card('quem-abre', 'lock', 'Quem abre este módulo', !A ? (FALTA.has('acesso') ? faltaHtml('acesso') : html`<p class="vazio">Procurando os logins da casa…</p>`)
+    : html`<div class="escolhas" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
       <div class="sub-box"><div class="campo">${lbl('users', 'Quem pode abrir')}<div class="escolhas" role="group" aria-label="Quem pode abrir">${A.logins.map(u => bt('acesso-quem', u.id, u.pode, u.admin ? 'lock' : 'user', u.nome, u.admin ? { disabled: true } : null))}</div>
         <p class="nota">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div>`}`);
 }
@@ -135,7 +135,7 @@ export function quemRecebe(q = 'nov') {
   return html`${q !== 'nov' ? '' : html`<div class="campo">${lbl('send', 'Avisar de')}<p class="nota campo-cima">As grandes são temporada nova, expansão e fim dos servidores.</p><div class="escolhas">${[[true, 'Grandes', 'star'], [false, 'Todas', 'list']].map(([v, n, i]) => html`<button class="escolha${a.nov_grandes === v ? ' on' : ''}" data-a="nov-grandes" data-v="${v ? 1 : 0}">${ic(i, 'ic-s')}${n}</button>`)}</div></div>`}
       <div class="campo">${lbl('users', 'Quem recebe')}${!P ? FALTA.has('pessoas') ? faltaHtml('pessoas') : html`<p class="vazio">Procurando as pessoas da casa…</p>` : !P.length ? html`<p class="vazio">${ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`
       : html`<div class="escolhas" role="group" aria-label="Quem recebe">${P.map(p => pickPessoa('nov-pessoa', p, para.has(p.id), { 'data-p': q, 'aria-pressed': para.has(p.id) }, p.celular ? '' : html` <small>sem celular</small>`))}</div>`}
-        ${sem.length ? html`<p class="nota">Sem celular para ${sem.join(', ')}: ${comoLigar}</p>` : !para.size && P && P.length ? html`<p class="nota">${q === 'sai' || q === 'ser' ? 'Escolha quem recebe o aviso.' : 'Ninguém escolhido: o app confere, mas ninguém recebe o aviso.'}</p>` : (q === 'sai' || q === 'ser') && a.quem && para.size ? html`<p class="nota">Cada pessoa recebe o que está marcado para ela.</p>` : ''}</div>
+        ${sem.length ? html`<p class="nota">Sem celular para ${sem.join(', ')}: ${comoLigar}</p>` : !para.size && P && P.length ? html`<p class="nota">${q === 'sai' || q === 'ser' ? 'Escolha quem recebe o aviso.' : 'Ninguém escolhido: o OdisseIA confere, mas ninguém recebe o aviso.'}</p>` : (q === 'sai' || q === 'ser') && a.quem && para.size ? html`<p class="nota">Cada pessoa recebe o que está marcado para ela.</p>` : ''}</div>
       <div class="acoes larga"><button class="btn out" data-a="nov-testar" data-p="${q}" ?disabled=${por || !P}>${ic('send', 'ic-s')}Testar no meu celular</button></div>${por ? html`<p class="nota">${por}</p>` : ''}`;
 }
 const TEMAS = [['auto', 'Sistema', 'phone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']];
@@ -143,11 +143,17 @@ export const TAG = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO = 'M
 export function abaAparencia() {
   const a = S.e.ajustes, atual = corAtual();
   return pedacos([card('tema', 'contrast', 'Tema', html`<p class="lead">Cada aparelho guarda a sua escolha.</p>
-        <div class="temas" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, i]) => html`<button role="radio" aria-checked="${S.tema === k}" class="${S.tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div>`), card('cor', 'palette', 'Cor do app', html`<p class="lead">Vale para todos os aparelhos.</p>
-        <div class="linha-sw"><div><b>${ic('calendar', 'ic-s')}Cor do dia</b><span>Muda a cor do app todo dia.</span></div>
+        <div class="temas" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, i]) => html`<button role="radio" aria-checked="${S.tema === k}" class="${S.tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div>`), card('cor', 'palette', 'Cor do módulo', html`<p class="lead">Vale para todos os aparelhos.</p>
+        <div class="linha-sw"><div><b>${ic('calendar', 'ic-s')}Cor do dia</b><span>Muda a cor do módulo todo dia.</span></div>
           <button class="sw${a.cor_dia ? ' on' : ''}" data-a="aj" data-k="cor_dia" role="switch" aria-checked="${a.cor_dia}" aria-label="Cor do dia"></button></div>
-        <div class="cores" role="radiogroup" aria-label="Cor do app">${PALETA.map(c => html`<button class="tsw${c.id === atual ? ' on' : ''}" role="radio" aria-checked="${c.id === atual}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
+        <div class="cores" role="radiogroup" aria-label="Cor do módulo">${PALETA.map(c => html`<button class="tsw${c.id === atual ? ' on' : ''}" role="radio" aria-checked="${c.id === atual}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
           <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + FURO}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${c.nome}</span></button>`)}</div>`)]);
+}
+// O caminho do OdisseIA no Home Assistant, para o Atalho fixado do aplicativo dele no Android; fora do Home Assistant, não vem
+function shortcutCard() {
+  return !S.e.atalho ? '' : card('atalho', 'phone', 'Atalho no celular', html`<p class="lead">Um ícone na tela inicial do celular que abre o OdisseIA direto.</p>
+      <ol class="passos"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
+      <div class="campo">${lbl('phone', 'Caminho', 'f-atalho')}<div class="copy-field"><input id="f-atalho" class="inp" readonly .value=${valorVivo(S.e.atalho)}><button class="btn out" data-a="copy-shortcut" aria-label="Copiar o caminho">${ic('copy', 'ic-s')}Copiar</button></div></div>`);
 }
 export function abaOpcoes() {
   const a = S.e.ajustes, so = ligados().length === 1;
@@ -157,5 +163,5 @@ export function abaOpcoes() {
       ${tipo('filme', 'film', 'Filmes', 'Os filmes e as coleções (as sagas).')}${tipo('serie', 'tv', 'Séries', 'O episódio em que cada um parou e os que vão sair.')}${tipo('jogo', 'gamepad', 'Jogos', 'Os jogos e as coleções, pelo IGDB.')}${tipo('livro', 'book-open', 'Livros', 'Os livros, pelo nome ou pelo código de barras.')}`), card('historico', 'visto', 'Concluídos', html`<div class="linha-sw"><div><b>${ic('archive', 'ic-s')}Guardar o que foi concluído</b><span>O que a casa viu, jogou ou leu fica no Concluídos, nos gráficos e no relatório.</span></div>
       <button class="sw${guarda() ? ' on' : ''}" data-a="aj" data-k="historico" role="switch" aria-checked="${guarda()}" aria-label="Guardar o que foi concluído"></button></div>`), card('cat-unicas', 'tag', 'Categorias', html`<div class="linha-sw"><div><b>${ic('tag', 'ic-s')}Categorias únicas</b><span>Uma lista só de categorias, para todos os tipos.</span></div>
       <button class="sw${a.cat_unicas ? ' on' : ''}" data-a="aj-cat" role="switch" aria-checked="${!!a.cat_unicas}" aria-label="Categorias únicas"></button></div>`), card('quem-ve', 'users', 'Quem vê', html`<div class="linha-sw"><div><b>${ic('users', 'ic-s')}Marcar quem vê</b><span>Cada título diz quem da casa está vendo ou já viu.</span></div>
-      <button class="sw${a.quem ? ' on' : ''}" data-a="aj" data-k="quem" role="switch" aria-checked="${a.quem}" aria-label="Marcar quem vê"></button></div>`), cardStreamings(), cardSai(), cardNovidades(), cardAcesso()]);
+      <button class="sw${a.quem ? ' on' : ''}" data-a="aj" data-k="quem" role="switch" aria-checked="${a.quem}" aria-label="Marcar quem vê"></button></div>`), cardStreamings(), cardSai(), cardNovidades(), cardAcesso(), shortcutCard()]);
 }

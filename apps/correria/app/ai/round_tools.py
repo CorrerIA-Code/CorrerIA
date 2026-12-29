@@ -128,7 +128,7 @@ def mudar_opcoes(a):
                       ("rondas", "rondas_on", "as Rondas"), ("quadros", "quadros_on", "os Quadros"),
                       ("procurar_na_casa_toda", "procurar_on", "o Procurar na casa toda"), ("mandar_do_celular", "mandar_on", "o Mandar do celular"), ("resumo_do_dia", "resumo", "o Resumo do dia"), ("resumo_da_semana", "resumo_semana", "o Resumo da semana"),
                       ("aviso_das_rondas", "ronda_aviso", "o aviso das rondas no celular"), ("backup_sozinho", "backup_auto", "o Criar backup sozinho"),
-                      ("aviso_app_parado", "avisa_parado", "o aviso de app parado"), ("aviso_modelo_novo", "modelo_aviso", "o aviso de modelo novo de IA"),
+                      ("aviso_app_parado", "avisa_parado", "o aviso de módulo parado"), ("aviso_modelo_novo", "modelo_aviso", "o aviso de modelo novo de IA"),
                       ("aviso_correcao_urgente", "urgente_aviso", "o aviso de correção urgente do Home Assistant"),
                       ("aviso_saiu_e_esqueceu", "saiu_aviso", "o aviso ao sair de casa"), ("aviso_despertador", "desp_on", "o aviso do despertador"),
                       ("falar_nas_caixas", "falar_on", "o Falar nas caixas da casa"), ("caixas_sininho", "falar_sino", "o sininho antes da voz")):
@@ -228,9 +228,9 @@ def texto_etapas_prontas(a):
             continue
         if busca and busca not in casa.dobrar(f"{c['titulo']} {c['grupo']} {c['pergunta']}"):
             continue
-        linhas.append(f"- {c['de']} · {c['nome_app']} · {_grupo_titulo(c)}: «{c['pergunta']}»" + ("" if ligada else " (o app está desligado)"))
+        linhas.append(f"- {c['de']} · {c['nome_app']} · {_grupo_titulo(c)}: «{c['pergunta']}»" + ("" if ligada else " (o módulo está desligado)"))
     if not linhas:
-        return "Nenhuma etapa pronta com isso" + ("" if a.get("todas") else " entre os apps ligados") + "."
+        return "Nenhuma etapa pronta com isso" + ("" if a.get("todas") else " entre os módulos ligados") + "."
     return "\n".join([f"{_etapas(linhas, ' pronta')} (o código vai em etapa):", *linhas])
 
 
@@ -247,7 +247,7 @@ def texto_ver_ronda(ref):
         linhas.append(f"Objetivo: {ed['resumo']}")
     for i, e in enumerate(ed["etapas"], 1):
         linhas.append(f"{i}. {e['id']} · {e['app']} · {_grupo_titulo(e)}: «{e['pergunta']}»" + (f" (quando: {e['quando']})" if e.get("quando") else "")
-                      + ("" if e["ligada"] else " (o app está desligado: a etapa fica guardada, fora da ronda e da tela)"))
+                      + ("" if e["ligada"] else " (o módulo está desligado: a etapa fica guardada, fora da ronda e da tela)"))
     return "\n".join(linhas)
 
 

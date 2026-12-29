@@ -43,7 +43,7 @@ test("revisão: o arquivo que existe e não abre não é gravado por cima (lembr
   for (const ruim of [cortado, "", JSON.stringify({ versao: 2, frases: ["outro formato"] }), "null"]) {
     fs.writeFileSync(arq, ruim);
     assert.deepEqual(M.ler(arq, Date.now(), true), [], "a leitura: nada (a IA segue sem a memória)");
-    assert.throws(() => M.lembrar("O café é o da marca azul", "CronologIA", "Ana", arq), (e) => e instanceof M.ErroMemoria && e.message === "Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do app.");
+    assert.throws(() => M.lembrar("O café é o da marca azul", "CronologIA", "Ana", arq), (e) => e instanceof M.ErroMemoria && e.message === "Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do módulo.");
     assert.throws(() => M.esquecer("a1", arq), /Nada mudou/);
     assert.throws(() => M.comando("add", { texto: "O café é o da marca azul" }, "CronologIA", "", arq), M.ErroMemoria);
     assert.equal(fs.readFileSync(arq, "utf8"), ruim, "o arquivo fica como estava");

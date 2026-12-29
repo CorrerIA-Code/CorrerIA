@@ -8,13 +8,13 @@ Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtr
 - Toque num item para mudar. **−** e **+** mudam um dia. A lixeira apaga, com **Desfazer**. **Selecionar** apaga vários.
 - **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**.
 
-### Com os outros apps
+### Com os outros módulos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao-opcoes.webp" width="260" alt="O cartão Reposição"></p>
 
 Em **Mais › Configurações › Opções › Reposição** (desligadas de início):
 
-- **Remédios do CronologIA**: os remédios de lá aparecem em **Escolher de outro app**. Vêm o nome e a dose, nunca quem toma. O CronologIA também pode pôr um remédio na lista e recebe os produtos de limpeza que faltam, para a mensagem da diarista (no máximo 12, só os nomes).
+- **Remédios do CronologIA**: os remédios de lá aparecem em **Escolher de outro módulo**. Vêm o nome e a dose, nunca quem toma. O CronologIA também pode pôr um remédio na lista e recebe os produtos de limpeza que faltam, para a mensagem da diarista (no máximo 12, só os nomes).
 - **Consumíveis do InventarIA**: os consumíveis de lá aparecem no mesmo lugar, com a foto. Dá para escolher vários de uma vez.
 
 Com os **Consumíveis do InventarIA**:

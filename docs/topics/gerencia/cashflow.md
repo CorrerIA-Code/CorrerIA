@@ -38,9 +38,9 @@ Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vá
 Em **Repetir**, escolha **Todo mês**, **Todo ano** (IPVA, seguro) ou **Outro**, de tantos em tantos meses ou anos. O fixo aparece em todos os meses à frente, com o valor padrão. Todos ficam em **Mais › Fixos**.
 
 - **O valor de um mês mudou?** Toque no lançamento, troque e toque em **Salvar só este mês**. **Salvar todos os meses** muda o padrão.
-- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o app calcula.
+- **Se cair no fim de semana ou feriado**: **No mesmo dia**, **No dia útil seguinte** ou **No dia útil anterior**. O salário do dia 10 num domingo entra no dia 11, por exemplo. Num fixo que já existe, vale no **Salvar todos os meses**, também nos meses já lançados e não pagos. Os feriados nacionais vêm da internet uma vez por ano; sem internet, o GerencIA calcula.
 - **Apagar**: **só o daquele mês**, **parar a partir dali** ou **apagar o fixo e o que ele já lançou**.
-- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O app não cancela nada sozinho.
+- **Teste grátis**, em **Opções**, na despesa nova: a data vira o dia em que o teste acaba. De 3 dias antes até uma semana depois, os **Avisos** mostram a assinatura, com **Cancelei** ou **Vou ficar** e a **Página para cancelar**. O celular avisa 3 dias antes e na véspera, com o aviso das contas ligado. O GerencIA não cancela nada sozinho.
 
 **Contas do ano**, no **Caixa › Fluxo**: soma os fixos de todo ano e os de tempos em tempos e diz quanto guardar por mês. Uma conta de R$ 1.800 por ano pede R$ 150; uma de R$ 300 a cada 3 meses, R$ 100. Ficam de fora os aportes e o que já sai do salário. O valor do ano que vem é o do ano passado, até você corrigir.
 
@@ -56,7 +56,7 @@ Cadastre o salário pelo **valor bruto**, na categoria **Salário**, como fixo, 
 
 - **Impostos na fonte**: cada um é uma porcentagem do bruto. Quando o salário entra, o imposto sai no mesmo dia, já pago.
 - **Plano de saúde e outros descontos**: cadastre como uma despesa e, em **Descontado de**, escolha o **Salário**. Ela fica paga quando o salário for confirmado, no mesmo dia e na mesma conta. O **Salário** é uma categoria fixa: só a cor muda.
-- **Ler recibo com IA**: o PDF ou a foto do holerite. O app preenche o bruto, os impostos e os descontos, e confere se bate com o líquido.
+- **Ler recibo com IA**: o PDF ou a foto do holerite. O GerencIA preenche o bruto, os impostos e os descontos, e confere se bate com o líquido.
 
 ### Parcelas
 
@@ -90,7 +90,7 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 - No Caixa e no CronologIA, a conta ganha o **Copiar código**: é só colar no app do banco.
 - **Confira antes de pagar** aparece quando o valor ou o vencimento do código não é o da conta. As contas de água, luz e impostos não trazem o vencimento, e um Pix pode vir sem o valor.
 - Num fixo, vale só para aquele mês; numa compra parcelada, só para a primeira parcela.
-- O app confere os números, não quem recebe: olhe o nome no app do banco. A IA não vê o código.
+- O GerencIA confere os números, não quem recebe: olhe o nome no app do banco. A IA não vê o código.
 
 ### Dividir gastos
 
@@ -130,13 +130,13 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/cofrinhos.webp" width="260" alt="Os Cofrinhos"></p>
 
-O cartão aparece no **Caixa › Fluxo** com a mesada pelos pontos do CronologIA ligada, ou quando você pede pelo CorrerIA para pôr dinheiro no cofrinho de alguém. Quando o placar fecha, a mesada de cada criança entra sozinha, uma vez por período. Toque no nome para **Pôr dinheiro**, marcar o que ela **Gastou** e dizer **O que quer comprar**. O app só faz a conta: o dinheiro continua com você, e nada entra no Caixa nem no patrimônio.
+O cartão aparece no **Caixa › Fluxo** com a mesada pelos pontos do CronologIA ligada, ou quando você pede pelo CorrerIA para pôr dinheiro no cofrinho de alguém. Quando o placar fecha, a mesada de cada criança entra sozinha, uma vez por período. Toque no nome para **Pôr dinheiro**, marcar o que ela **Gastou** e dizer **O que quer comprar**. O GerencIA só faz a conta: o dinheiro continua com você, e nada entra no Caixa nem no patrimônio.
 
 ### Acertar o saldo
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ajustar-saldo.webp" width="260" alt="Ajustar saldo"></p>
 
-O que você marca como pago ou recebido antes do vencimento muda o saldo no mesmo dia; o mês e a categoria continuam na data do vencimento. Se o saldo não bater com o do banco, use **Ajustar saldo**: o app lança a diferença. **Positivo** e **Negativo** trocam o sinal.
+O que você marca como pago ou recebido antes do vencimento muda o saldo no mesmo dia; o mês e a categoria continuam na data do vencimento. Se o saldo não bater com o do banco, use **Ajustar saldo**: o GerencIA lança a diferença. **Positivo** e **Negativo** trocam o sinal.
 
 ### Dia a dia
 
@@ -160,9 +160,9 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar 
 - O toque abre o **Caixa**. **Testar no meu celular** manda um agora.
 - Para os investimentos, a chave fica em **Opções › Investimentos**: 7 dias antes de vencer e no dia, às 9h.
 
-### O que o app aprende com o uso
+### O que o GerencIA aprende com o uso
 
 Sem gastar a IA:
 
-- **Categoria**: ao escrever a descrição, vem a mais usada nos últimos com o mesmo nome. Corrigir ensina o app; os deixados em Outros, não.
+- **Categoria**: ao escrever a descrição, vem a mais usada nos últimos com o mesmo nome. Corrigir ensina o GerencIA; os deixados em Outros, não.
 - **Gasto previsto no mês**, no Agora: o que já saiu, o que está marcado e o dia a dia que ainda deve vir, com quanto fica acima ou abaixo da média.

@@ -266,7 +266,7 @@ describe("a primeira abertura", () => {
     ["o banco novo não confere", (b) => (b.conferir = () => "página 3 solta"), "erro"],
     ["a troca de nome não vai", () => (fs.renameSync = () => { throw erro("EACCES"); }), "erro"],
   ])
-    it(`${como}: o app segue nos arquivos de antes, inteiros, e passa na próxima abertura`, () => {
+    it(`${como}: o módulo segue nos arquivos de antes, inteiros, e passa na próxima abertura`, () => {
       const d = pasta();
       poe(d, "casa.json", DE_TUDO);
       poe(d, "uso.json", { ultimas: [1] });

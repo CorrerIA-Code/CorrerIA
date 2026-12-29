@@ -83,9 +83,9 @@ class TestValoresVazios(Tela):
     def test_what_is_missing_changes_nothing(self):
         self.abrir(base(bancos=BANCOS))
         self.confere(
-            ("[T.icTexto('nao-existe').endsWith('></svg>'), T.quandoCurto('ontem'), T.vazioDe(), T.salvarDaFolha(null)]", [True, "", "Nenhum", ""]),
+            ("[T.ic('nao-existe').endsWith('></svg>'), T.quandoCurto('ontem'), T.vazioDe(), T.salvarDaFolha(null)]", [True, "", "Nenhum", ""]),
             ("[T.rotPerda(-2.5), T.rotPerda(0), T.rotPerda(4)]", ["Valoriza 2,5% por ano", "Mantém o valor", "Perde 4% por ano"]),
-            ("(T.semPularUso(() => {}), T.S.d.ajustes.ia = false, T.usageChartText({ month: {} }))", ""),
+            ("(T.semPularUso(() => {}), T.S.d.ajustes.ia = false, T.usageChartData({ month: {} }))", ""),
             ("(T.S.d.ajustes.ia = true, T.F = null, T.ajudasForm(), T.TR = { de: 'nao-ha' }, T.transferirAjuda())", ""),
             ("(T.confirmarTransferir(), T.TR = null, document.querySelector('#toast .toast-t').textContent)", "Esse investimento foi apagado em outro aparelho."),
             ("(T.abrirTransferir('nao-ha'), T.abrirAplicar('nao-ha'), T.IAS = null, T.comecarFala(), !!T.FOLHA)", False),

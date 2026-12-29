@@ -32,7 +32,7 @@ async def body(r, p):
 
     # -- a faixa: cada foto com quantos itens a usam
     await r.open(pg, "#/c/escritorio", ".rhead")
-    r.eq(await pg.evaluate(STRIP), [["Mesa de trabalho", "5 itens"], ["Estante do escritório", ""]], "faixa: as fotos pela legenda, com quantos itens usam cada uma")
+    r.eq(await pg.evaluate(STRIP), [["Mesa de trabalho, 5 itens", "5 itens"], ["Estante do escritório", ""]], "faixa: as fotos pela legenda, com quantos itens usam cada uma, também no nome")
     r.eq((await pg.text_content(".strip .ph.add")).strip(), "Foto do cômodo", "e o botão Foto do cômodo no fim")
 
     # -- adicionar pela faixa, duas de uma vez
@@ -114,7 +114,7 @@ async def body(r, p):
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector("#f-name", state="detached", timeout=8000)
     await pg.wait_for_timeout(300)
-    r.eq((await pg.evaluate(STRIP))[1], ["Cadeira nova", "1 item"], "a faixa conta o item novo nessa foto")
+    r.eq((await pg.evaluate(STRIP))[1], ["Cadeira nova, 1 item", "1 item"], "a faixa conta o item novo nessa foto")
 
     # -- de um item da foto para a ficha dele
     await r.open(pg, "#/c/sala", ".rhead")

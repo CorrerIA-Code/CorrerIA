@@ -731,7 +731,7 @@ def linha(nome, x):
 
 TEXTOS = {
     "pendente": "ainda não conferida",
-    "sem_acesso": "o site não deixa o app abrir a página",
+    "sem_acesso": "o site não deixa o GerencIA abrir a página",
     "sem_precos": "o preço em reais só aparece no navegador",
     "erro_ia": "a IA não conseguiu ler",
     "nao_confere": "a IA citou preços que não estão na página",

@@ -20,7 +20,7 @@ Desligada, os botões de IA e o **Falar** somem.
 ###### Só: EconomIA
 Desligada, somem a leitura de fotos e mensagens, os cupons e encartes por print, o **Falar** e a **Conversa**. O **Buscar** continua, só com o que não gasta IA.
 ###### Só: OdisseIA
-Desligada, a **Conversa** e o **Falar** somem.
+Desligada, somem a **Conversa**, o **Falar** e, no **Adicionar**, o **Colar mensagem** e o **Ler com IA**.
 ###### Em todos
 
 ### Uma IA para cada uso
@@ -32,21 +32,21 @@ Desligada, a **Conversa** e o **Falar** somem.
 - **Para conversar**: a Conversa, o Falar e as mensagens coladas.
 - **Para ler fotos e PDFs**: o Escolher fotos ou PDF, o Digitalizar com IA e a Conversa com um arquivo. Começa **Igual à de conversar**.
 ###### Só: GerencIA
-- **Para conversar**: a Conversa, o Colar mensagem, o Falar e as páginas que o app abre (preços, ofertas, benefícios).
+- **Para conversar**: a Conversa, o Colar mensagem, o Falar e as páginas que o {{nome}} abre (preços, ofertas, benefícios).
 - **Para ler fotos e PDFs**: faturas, prints, fotos e PDFs, no Ler com IA, na Conversa e pelo WhatsApp. Começa **Igual à de conversar**.
 - **Para pesquisar na internet**: a busca na web das assinaturas em promoção. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá.
 ###### Só: InventarIA
-- **Para conversar**: a Conversa e o Falar.
+- **Para conversar**: a Conversa, o Falar e as mensagens coladas.
 - **Para ler fotos e PDFs**: ler fotos, catalogar e a Conversa com um arquivo. Começa **Igual à de conversar**.
 - **Para pesquisar na internet**: as Novidades, os recursos e os pareceres. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá.
 ###### Só: EconomIA
 - **Para conversar**: a Conversa.
-- **Para ler fotos e PDFs**: as fotos, os prints e os itens falados. Começa **Igual à de conversar**.
+- **Para ler fotos e PDFs**: as fotos, os prints, as mensagens coladas e os itens falados. Começa **Igual à de conversar**.
 - **Para pesquisar na internet**: a busca das ofertas. Começa **Igual à de conversar**. Pelo Home Assistant, a IA precisa da busca na web ligada lá (veja abaixo).
 - **Para reconhecer o mesmo produto nas lojas e ofertas**: **Gemini pelo CorrerIA** ou **Nenhuma** (veja **Reconhecer o mesmo produto nas lojas e ofertas**).
 ###### Só: OdisseIA
-- **Para conversar**: a Conversa.
-- **Para ler fotos**: a Conversa com fotos. Vazia, é a de conversar.
+- **Para conversar**: a Conversa e as mensagens coladas.
+- **Para ler fotos**: o Ler com IA e a Conversa com fotos. Vazia, é a de conversar.
 - **Para pesquisar na internet**: o que a lista não tem. Vazia, é a de conversar. Pelo Home Assistant, a IA precisa da busca na web ligada lá.
 ###### Em todos
 
@@ -54,7 +54,7 @@ Desligada, a **Conversa** e o **Falar** somem.
 
 ### Claude, Gemini e ChatGPT pelo CorrerIA
 
-1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros apps**, em **Chaves para os apps**.
+1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**.
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
 3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA** ou **ChatGPT pelo CorrerIA**.
 
@@ -65,9 +65,9 @@ Desligada, a **Conversa** e o **Falar** somem.
 ###### Só: GerencIA
 - Vai pela IA escolhida tudo o que usa IA: o Ler com IA, o Ler recibo, o Falar, a Conversa, as dicas, os benefícios, as milhas, as ofertas e as faturas por e-mail.
 ###### Em todos
-- Cada app tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os apps**.
-- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O app fica sem IA até você escolher outra: ele nunca troca sozinho.
-- No limite, o app diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os apps no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
+- Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
+- Se a chave sair do CorrerIA ou você desligar a ligação aqui, a IA escolhida continua na caixa, só com o nome, e o alto do cartão diz por quê. O {{nome}} fica sem IA até você escolher outra: ele nunca troca sozinho.
+- No limite, o {{nome}} diz «Limite do dia no CorrerIA, tente em …». Se o CorrerIA recusa, «O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA». Sem resposta, «A IA pelo CorrerIA não respondeu». Tente de novo.
 
 ### Configurar uma IA no Home Assistant
 
@@ -83,15 +83,15 @@ Desligada, a **Conversa** e o **Falar** somem.
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
 ###### Menos: EconomIA
-Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/{{id}}/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
+Para a IA do Home Assistant ler uma foto, o {{nome}} copia a foto por alguns segundos para `media/{{id}}/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
 ###### Só: OdisseIA
-Se o app não consegue gravar lá, o erro pede para conferir o espaço livre e reiniciar o OdisseIA.
+Se o {{nome}} não consegue gravar lá, o erro pede para conferir o espaço livre e reiniciar o OdisseIA.
 ###### Só: InventarIA
 A IA não recebe número de série, IMEI nem dados pessoais: as instruções pedem só a descrição do objeto.
 ###### Só: CronologIA
 A IA recebe a data e o fuso de hoje, para entender «amanhã» ou «quinta».
 ###### Só: GerencIA
-A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o app manda só o texto do arquivo. Sem nenhuma IA, o cartão mostra **Como configurar**.
+A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o {{nome}} manda só o texto do arquivo. Sem nenhuma IA, o cartão mostra **Como configurar**.
 ###### Só: EconomIA
 Para a **busca na web** da IA de pesquisar:
 

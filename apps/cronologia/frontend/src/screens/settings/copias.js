@@ -55,7 +55,7 @@ export const CopiasMixin = (Base) =>
             ? html`<div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>Carregando…</span></div>`
             : !f.list.length
               ? html`<p class="sheet-note top">Nenhuma cópia antiga.</p>`
-              : html`<p class="sheet-note top">Ficaram ${this._copias().no} quando a rotina mudou de dia. O app já esconde todas.</p>
+              : html`<p class="sheet-note top">Ficaram ${this._copias().no} quando a rotina mudou de dia. O CronologIA já esconde todas.</p>
                 <div class="data-list">
                   ${f.list.map((x) => html`<div class="data-item"><div><b>${icon(KIND_UI.rotina.icon, "lbl-ic")}${x.summary}</b><span>${br(x.dia)}${varios ? ` · ${calLabel(this, x.cal)}` : ""}</span></div></div>`)}
                 </div>`}

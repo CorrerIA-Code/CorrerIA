@@ -26,7 +26,7 @@ function pintaAcesso(erro){
     : html`<p class="sec-meta">Procurando os logins da casa…</p>`, $('opAcessoC')); return; }
   var bt = function(a, v, on, ic, nome, travado){ return html`<button type="button" class="pick" ${attrs({['data-' + a]:v})} aria-pressed="${on}" ?disabled=${travado}>${ic}<span>${nome}</span></button>`; };
   var cad = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-  desenhar(html`<div class="picks c2" role="group" aria-label="Quem abre este app">${bt('acesso-todos', '1', A.todos, ICON_USERS_BUTTON, 'Todos da casa')}${bt('acesso-todos', '', !A.todos, IC_PESSOA, 'Só alguns')}</div>${
+  desenhar(html`<div class="picks c2" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, ICON_USERS_BUTTON, 'Todos da casa')}${bt('acesso-todos', '', !A.todos, IC_PESSOA, 'Só alguns')}</div>${
     A.todos ? '' : html`<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-opAcesso">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-opAcesso">${
       A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PESSOA, u.nome, u.admin); })}</div
       ><p class="sec-meta op-porque">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>`}`, $('opAcessoC'));

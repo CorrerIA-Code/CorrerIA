@@ -225,7 +225,7 @@ export const CarroMixin = (Base) =>
                 <button type="button" class="pick ${f.mesOutro ? "on" : ""}" role="radio" aria-checked=${sim(f.mesOutro)} @click=${() => this._setForm({ mesOutro: true })}>${icon("pencil")}<span>Outro</span></button>
               </div>
               ${f.mesOutro ? this._kmOutro("Quilômetros por mês", f.porMes, (porMes) => this._setForm({ porMes }), 1, MES_MAX) : nothing}
-              <p class="field-hint">${icon("info")}<span>Vale até o app aprender com as leituras.</span></p>
+              <p class="field-hint">${icon("info")}<span>Vale até o CronologIA aprender com as leituras.</span></p>
             </div>`}
         <div class="sheet-actions">
           ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._apagaCarro()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
@@ -358,7 +358,7 @@ export const CarroMixin = (Base) =>
               </div>
               <div class="field"><span class="flabel">Quilômetros na última vez</span>
                 ${this._kmCampo({ rotulo: "Quilômetros na última vez", valor: f.kmFeita, muda: (kmFeita) => this._setForm({ kmFeita }), id: "kf-kmfeita", exemplo: kmTexto(palpite || 35230).replace(/\u00a0km$/, ""), obrigatorio: palpite ? "" : "kmFeita" })}
-                ${palpite && !f.kmFeita ? html`<p class="field-hint">${icon("info")}<span>Em branco, o app usa cerca de ${kmTexto(palpite)}.</span></p>` : nothing}
+                ${palpite && !f.kmFeita ? html`<p class="field-hint">${icon("info")}<span>Em branco, o CronologIA usa cerca de ${kmTexto(palpite)}.</span></p>` : nothing}
               </div>`
           : nothing}`;
     }
@@ -394,7 +394,7 @@ export const CarroMixin = (Base) =>
       return html`${this._sheetHead(f.m.summary, null, "wrench")}
         <div class="field"><span class="flabel">Quantos quilômetros tem o ${c.nome}?</span>
           ${this._kmCampo({ rotulo: "Quilômetros no painel", valor: f.km, muda: (km) => this._setForm({ km }), id: "kmfeito-km", exemplo: kmTexto(palpite || 45230).replace(/\u00a0km$/, ""), obrigatorio: "km", envia: () => this._feitoComKm() })}
-          ${palpite ? html`<p class="field-hint">${icon("info")}<span>Sem o número, o app usa cerca de ${kmTexto(palpite)}.</span></p>` : nothing}
+          ${palpite ? html`<p class="field-hint">${icon("info")}<span>Sem o número, o CronologIA usa cerca de ${kmTexto(palpite)}.</span></p>` : nothing}
         </div>
         <div class="sheet-actions">
           <button type="button" class="btn outline" @click=${() => this._feitoComKm(true)}>${icon("x")}Não sei</button>

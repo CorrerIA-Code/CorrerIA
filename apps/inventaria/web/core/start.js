@@ -3,7 +3,7 @@ import { durTom, valFalta, valTxt } from "../components/item-row.js";
 import { filtraSide, setSIDE_Q } from "../components/nav.js";
 import { splitSpoken, wordsToNumbers } from "../components/voice.js";
 import { siteOf, webFills } from "../components/web-photos.js";
-import { PREVIEW, ago, esc, money, moneyInput, moneyR, norm, numTxt, parseMoney, pct, pctFmt, plural, qtyClean, qtyLabel, qtyNum, qtyShort } from "../helpers/format.js";
+import { PREVIEW, ago, money, moneyInput, moneyR, norm, numTxt, parseMoney, pct, pctFmt, plural, qtyClean, qtyLabel, qtyNum, qtyShort } from "../helpers/format.js";
 import { moneyK, pctTxt } from "../screens/charts.js";
 import { chatHtml } from "../screens/chat.js";
 import { newsDate } from "../screens/item-research.js";
@@ -20,7 +20,7 @@ import { nearestAccent } from "./theme.js";
 
 // os testes da tela (tests/e2e) pedem as funções puras para conferir as contas e as regras
 if (typeof window.INV_TEST === "function") {
-  window.INV_TEST({ esc, norm, numTxt, money, moneyR, plural, pct, pctFmt, ago, parseMoney, moneyInput, qtyClean, qtyNum, qtyLabel, qtyShort,
+  window.INV_TEST({ norm, numTxt, money, moneyR, plural, pct, pctFmt, ago, parseMoney, moneyInput, qtyClean, qtyNum, qtyLabel, qtyShort,
     splitSpoken, wordsToNumbers, newsDate, moneyK, pctTxt, chatHtml, webFills, siteOf, suggestCode, hl, applyCats, cats: () => CATS,
     colorOfDay: corDoDia, nearestAccent, dayAccents: () => CORES_DIA, accents: () => CORES_ID, venceGrupo, venceNo, durTom, vence: () => VENCE, valTxt, valFalta, pelaValidade });
 }

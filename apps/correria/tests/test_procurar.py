@@ -203,7 +203,7 @@ class NoServidor(Base):
         self.assertEqual(ap["gerencia"].chegou, [], "só o app pedido")
         ap["inventario"].publicar(S.SHARE_DIR, painel=False)
         self.assertEqual(self.procura("inventario")[1]["itens"][0]["href"], "", "fora do Home Assistant, sem caminho")
-        self.assertEqual(self.procura("odisseia"), (400, {"erro": "Esse app não está ligado ao CorrerIA."}))
+        self.assertEqual(self.procura("odisseia"), (400, {"erro": "Esse módulo não está ligado ao CorrerIA."}))
         self.assertEqual(self.procura("inventario", "a")[1]["total"], 0)
 
     def test_o_app_fora_do_ar_e_a_parte_desligada(self):
@@ -219,7 +219,7 @@ class NoServidor(Base):
         S.salvar_config({"procurar_on": True})
         na_casa(self)
         fecha_app("gerencia")
-        self.assertEqual(self.procura("gerencia", login="u-beto"), (400, {"erro": "Esse app não está ligado ao CorrerIA."}))
+        self.assertEqual(self.procura("gerencia", login="u-beto"), (400, {"erro": "Esse módulo não está ligado ao CorrerIA."}))
         self.assertEqual((self.procura("memoria", login="u-beto")[0], self.procura("gerencia", login="u-ana")[0]), (200, 200))
         self.assertEqual([len(ap[a].chegou) for a in ("gerencia", "memoria")], [1, 1])
 
@@ -256,7 +256,7 @@ class NaTela(Tela166):
             with self.subTest(largura=larg):
                 self.ir(larg, alt, tema)
                 self.assertEqual(self.pg.evaluate("document.activeElement.id === 'busca-casa'"), larg >= 1000, "no celular, o teclado só abre no toque")
-                self.assertIn("Todos os apps ligados respondem.", self.pg.inner_text("#proc-corpo"))
+                self.assertIn("Todos os módulos ligados respondem.", self.pg.inner_text("#proc-corpo"))
                 self.foto(f"187-procurar-vazio-{larg}")
                 self.pg.fill("#busca-casa", "geladeira")
                 self.pg.wait_for_function("document.querySelectorAll('[data-proc]').length === 7")

@@ -57,7 +57,7 @@ describe("a mudança inteira", () => {
     assert.ok(fs.readFileSync(path.join(novo, "fotos", "a", "cão.jpg")).equals(fs.readFileSync(path.join(antigo, "fotos", "a", "cão.jpg"))));
     assert.equal(ler(novo, "options.json"), "novo");
     assert.deepEqual([fs.readdirSync(share), guardada(share)], [[], null]);
-    assert.match(diz[0], /^Mudança: 3 arquivos do app antigo \(1\.2\.3\) recebidos e conferidos\./);
+    assert.match(diz[0], /^Mudança: 3 arquivos do módulo antigo \(1\.2\.3\) recebidos e conferidos\./);
     assert.equal(recebe(), null, "de novo: nada a receber");
     assert.equal(diz.length, 1);
     assert.ok(ler(antigo, "segredos.json"), "o antigo fica como estava");
@@ -159,7 +159,7 @@ describe("o que não confere não entra, e nada se perde", () => {
     recebe();
     await new Promise((ok) => setImmediate(ok));
     assert.deepEqual(pedidos.map(([s, b, a]) => [s, b.notification_id, a]), [["create", "mudanca-outro", "Bearer inventado"], ["dismiss", "mudanca-casa", "Bearer inventado"]]);
-    assert.match(pedidos[0][1].message, /\*\*Nada se perdeu\*\*: a cópia continua guardada\..*não desinstale o app antigo\.$/);
+    assert.match(pedidos[0][1].message, /\*\*Nada se perdeu\*\*: a cópia continua guardada\..*não desinstale o módulo antigo\.$/);
     assert.equal(pedidos[1][1].message, undefined);
     assert.equal(cancelou, 2);
     mock.method(globalThis, "fetch", async () => Promise.reject(new Error("sem rede")));
@@ -175,7 +175,7 @@ describe("no app antigo, quando não dá para guardar", () => {
   it("sem dados, sem espaço e sem a pasta share: a frase para a tela", () => {
     fs.rmSync(antigo, { recursive: true });
     escreve(antigo, "options.json", "só as opções");
-    recusa(/^Este app ainda não tem dados para levar\.$/, () => preparar(antigo, share, "casa", "1"));
+    recusa(/^Este módulo ainda não tem dados para levar\.$/, () => preparar(antigo, share, "casa", "1"));
     escreve(antigo, "a.json", "{}");
     mock.method(fs, "statfsSync", () => ({ bavail: 10n, bsize: 1048576n }));
     recusa(/^Falta espaço no Home Assistant: a cópia precisa de 200 MB, e há 10 MB livres\.$/, () => preparar(antigo, share, "casa", "1"));
@@ -189,7 +189,7 @@ describe("no app antigo, quando não dá para guardar", () => {
     mock.method(fs, "fsyncSync", () => {
       throw new Error("disco cheio");
     });
-    recusa(/^Não consegui guardar a cópia \(disco cheio\)\. Nada mudou neste app\.$/, () => preparar(antigo, share, "casa", "2"));
+    recusa(/^Não consegui guardar a cópia \(disco cheio\)\. Nada mudou neste módulo\.$/, () => preparar(antigo, share, "casa", "2"));
     mock.restoreAll();
     assert.deepEqual([fs.readdirSync(share), guardada(share).versao], [["mudanca"], "1"]);
     fs.mkdirSync(path.join(share, "mudanca.parte"));

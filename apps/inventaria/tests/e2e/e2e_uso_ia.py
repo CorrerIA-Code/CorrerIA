@@ -212,7 +212,7 @@ async def body(r, p):
     r.eq(p["jeito"], ["grid", "8px", "8px", "1px", "14px", "nowrap", "right", True, True], "cada linha: o nome à esquerda, o valor à direita sem quebrar, os tokens na largura toda")
     notas = (await help_text()).split(" | ")
     # Só a do CorrerIA
-    r.eq(notas[:1], ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."],
+    r.eq(notas[:1], ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."],
          "sem a nota da lista; a do CorrerIA")
     r.check(not any("deste mês" in n or "estima o custo" in n for n in notas), f"1.205.0: nenhuma nota do custo estimado ({notas})")
     r.eq(p["notas"], [["4px", "13px"]] * nn, "as notas no mesmo jeito: 4 px em cima (dentro da dobra), 13 px")

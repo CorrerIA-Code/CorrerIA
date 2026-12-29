@@ -47,7 +47,7 @@ export function cardDados(e) {
         <p class="lead">${naoAbriu()}</p>
         <p class="lead">Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.</p></section>
       ` : e.sem_banco ? html`<section class="card" id="sem-banco">${cab('alert', 'Os dados não mudaram de lugar')}
-        <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.</p></section>
+        <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o CorrerIA continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.</p></section>
       ` : ''}<section class="card" id="exportar">${cab('baixar', 'Exportar')}
         <p class="lead">O ZIP leva as configurações, as conversas e as suas chaves (WhatsApp, Claude, Gemini, ChatGPT e YouTube): guarde como uma senha. ${(e.agendas || {}).disponivel ? 'O Gemini Notebook, a Conta do Google e a do Outlook, você liga de novo.' : 'O Gemini Notebook e a Conta do Google, você liga de novo.'}</p>
         <div class="exp-linha"><span class="exp-ic">${ic('arquivo', 'ic-s')}</span><div><b>Tudo (ZIP)</b><small>As configurações, as conversas, as rondas e o Uso da IA.</small></div>
@@ -67,13 +67,13 @@ export function cardDados(e) {
         : html`<div class="dados-acoes"><button class="btn out" data-a="dados-escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}
         <input type="file" id="dados-arquivo" accept=".zip,application/zip" hidden></section>
       <section class="card" id="versoes">${cab('archive-restore', 'Versões anteriores')}
-        <p class="lead">O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
+        <p class="lead">O CorrerIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
         <div class="dados-acoes"><button class="btn out" data-a="janela" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div></section>` : ''}
       <section class="card" id="onde">${cab('database', 'Onde ficam os dados')}
-        <p class="lead">${daCasa().dados('correria', html`Na pasta <code>/data</code> do app, que entra no backup do Home Assistant.`)}</p>
-        <p class="lead">A Memória da IA é de todos os apps e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p></section>
+        <p class="lead">${daCasa().dados('correria', html`Na pasta <code>/data</code> do CorrerIA, que entra no backup do Home Assistant.`)}</p>
+        <p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p></section>
       ${dono ? html`<section class="card" id="zerar">${cab('trash', 'Começar do zero')}
-        <p class="lead">Apaga as conversas, as rondas feitas, as que você criou ou mudou e o Uso da IA. As configurações e as IAs conectadas ficam. ${(e.google || {}).ligado ? 'A Conta do Google sai, e as planilhas continuam no seu Drive. ' : (e.emails || {}).on ? 'A Conta do Google sai. ' : ''}${DE_FORA.some(x => ((e.agendas || {})[x.id] || {}).on) ? 'As agendas e as listas do Google e do Outlook saem do site e continuam lá. ' : ''}${(e.emails || {}).on ? 'Os E-mails do governo desligam. ' : ''}Antes, o app guarda uma cópia em Versões anteriores.</p>
+        <p class="lead">Apaga as conversas, as rondas feitas, as que você criou ou mudou e o Uso da IA. As configurações e as IAs conectadas ficam. ${(e.google || {}).ligado ? 'A Conta do Google sai, e as planilhas continuam no seu Drive. ' : (e.emails || {}).on ? 'A Conta do Google sai. ' : ''}${DE_FORA.some(x => ((e.agendas || {})[x.id] || {}).on) ? 'As agendas e as listas do Google e do Outlook saem do site e continuam lá. ' : ''}${(e.emails || {}).on ? 'Os E-mails do governo desligam. ' : ''}Antes, o CorrerIA guarda uma cópia em Versões anteriores.</p>
         ${S.confirma === 'zerar' ? confirma('dados-zerar', 'Apagar tudo, menos as configurações?', 'trash', 'Apagar tudo')
         : html`<div class="dados-acoes"><button class="btn perigo" data-a="dados-pedir" data-v="zerar">${ic('trash', 'ic-s')}Apagar tudo</button></div>`}</section>` : ''}`;
 }

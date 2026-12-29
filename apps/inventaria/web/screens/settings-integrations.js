@@ -51,7 +51,7 @@ export function moreIntegrations() {
       <h2>${secIc("flash")}CorrerIA</h2>
       <ul class="opts"><li><div class="ot"><b id="correria-h">${oti("chat")}Usar com o CorrerIA</b><span>Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
         <div class="oa">${switchHtml("correria-on", correriaOn(), "correria-h")}</div></li>
-        ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros apps: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA para a versão 1.185.0."}</span></div>
+        ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA para a versão 1.185.0."}</span></div>
         ${S.venda ? html`<div class="oa">${switchHtml("venda-on", S.settings.venda_apps === true, "venda-h")}</div>` : ""}</li>
         <li><div class="ot"><b id="nota-h">${oti("mail")}A nota no e-mail</b><span class=${semNota ? 'motivo' : nothing}>${semNota || `Num item sem nota, o botão Procurar no e-mail acha a da loja no seu Gmail.${S.nota.meu ? "" : " Ele aparece para quem está em Quem recebe, no CorrerIA."}`}</span></div>
         ${semNota ? "" : html`<div class="oa">${switchHtml("nota-on", S.settings.nota_email === true, "nota-h")}</div>`}</li>` : ""}</ul>
@@ -74,7 +74,7 @@ export function moreIntegrations() {
     </section>
     ${on ? html`<section class="panel" id="p-memoria">
       <h2>${secIc("spark")}Memória da IA</h2>
-      <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os apps.</p>
+      <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
       <div data-slot="memoria-ia"><p class="muted">Carregando…</p></div>
     </section>` : ""}
     ${on ? html`<section class="panel" id="p-voice">
@@ -84,7 +84,7 @@ export function moreIntegrations() {
     </section>
     <section class="panel" id="p-usage">
       <h2>${secIc("bars")}Uso da IA</h2>
-      <p class="lead">Quantas vezes o app usou a IA, dia a dia.</p>
+      <p class="lead">Quantas vezes o InventarIA usou a IA, dia a dia.</p>
       <div data-slot="usage"><p class="muted">Carregando…</p></div>
     </section>
     <section class="panel" id="p-busca">

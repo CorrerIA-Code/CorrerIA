@@ -36,7 +36,7 @@ class Vigia:
             try:
                 C._gravar_json(self.arq, d)
             except OSError as e:
-                self.log("Apps parados: não consegui guardar:", e)
+                self.log("Módulos parados: não consegui guardar:", e)
 
     def conferir(self, respostas, criar, tirar):
         """respostas: {app: (o nome, respondeu)} dos apps com a opção CorrerIA ligada. criar(app, texto) põe o aviso no sino e

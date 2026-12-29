@@ -108,7 +108,7 @@ def recursos(d):
 
 # As chaves de Mais › Configurações, com o nome da tela e o ajuste de cada uma
 CHAVES_DA_TELA = (("Usar IA", "ia"), ("Faturas por e-mail", "email"), ("Compras do cartão", "compras"), ("Bancos pelo Open Finance", "openfinance"), ("Bens no InventarIA", "bens"),
-                  ("CorrerIA", "correria"), ("Integrações com outros apps", "integracao"), ("Salário por hora", "hora_on"), ("Sensores no Home Assistant", "sensores"),
+                  ("CorrerIA", "correria"), ("Integrações com outros módulos", "integracao"), ("Salário por hora", "hora_on"), ("Sensores no Home Assistant", "sensores"),
                   ("Dicas de economia", "dicas"), ("Oportunidades", "oportunidades"), ("Procurar os benefícios sozinho", "ben_auto"), ("Prever o dia a dia", "prever_dia"),
                   ("Dividir gastos", "dividir"), ("Reembolsos", "reembolsos"), ("Financiamentos", "financia"), ("Corrigir valores pelo rendimento", "corrigir"),
                   ("Criar backup sozinho", "backup_auto"), ("Avisar no celular: contas que vencem", "conta_aviso"), ("Avisar no celular: investimentos que vencem", "inv_aviso"),

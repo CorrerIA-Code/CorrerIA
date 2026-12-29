@@ -76,7 +76,7 @@ class KindleCasa:
     @staticmethod
     def _precisa(pid):
         if not pid:
-            raise ValueError("O app não sabe quem é você. Abra pelo seu usuário.")
+            raise ValueError("O OdisseIA não sabe quem é você. Abra pelo seu usuário.")
 
     # ---------- ler
     def atualizar(self, pid, espera=False):

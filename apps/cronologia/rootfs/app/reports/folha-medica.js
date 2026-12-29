@@ -167,7 +167,7 @@ export function folhaPdf(folha, { accent = "#62B5FF", now = new Date() } = {}) {
   }
   if (!so) {
     cabe(20);
-    pdf.text(M, y + 8, "Doses tomadas: as marcadas no app no período.", { size: 8.5, color: "#667085" });
+    pdf.text(M, y + 8, "Doses tomadas: as marcadas no CronologIA no período.", { size: 8.5, color: "#667085" });
     y += 22;
   }
   // Cada medida com o gráfico (com duas ou mais) e os números, do mais novo para o mais antigo

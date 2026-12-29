@@ -104,7 +104,7 @@ class QuemAbre(Base):
         self.assertTrue("resolvia" in ids() and "gerencia" not in ids())
         self.assertIsNone(S.FERR.achar("gerencia_resumo"))
         diz = S.FERR.instrucoes()
-        self.assertIn("Apps da casa que não estão liberados para quem pergunta: GerencIA.", diz)
+        self.assertIn("Módulos que não estão liberados para quem pergunta: GerencIA.", diz)
         self.assertNotIn("GerencIA (um assunto)", diz)
         with P.da_casa():
             self.assertIn("gerencia", ids())

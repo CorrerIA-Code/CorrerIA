@@ -46,7 +46,7 @@ async def main():
                 check(m["tit"] == "Novo item" and m["ic"] == 1 and m["cab"] == 1, f"{tag} o título com o ícone e o Fechar tudo no alto ({m['tit']}, {m['ic']}, {m['cab']})")
                 check(m["blocos"][0].startswith("jn-campo") and m["dobra"] == ["trazer", "onde"] and m["item"], f"{tag} o Item (não fecha), os quadrinhos e o Onde comprar (fecham) ({m['blocos']}, {m['dobra']})")
                 # O Item é o primeiro da tela e do Tab, e o Enter nele ainda adiciona
-                pri = await pg.evaluate("() => { const f = [...document.querySelectorAll('#jnCorpo :is(input, button, select, textarea)')].filter((e) => e.getClientRects().length); return [f[0].id, f[1].className.includes('ler-tile') || f[1].id, document.querySelector('#addArea > .jn-campo #novoItem') !== null, f[0].form.id]; }")
+                pri = await pg.evaluate("() => { const f = [...document.querySelectorAll('#jnCorpo :is(input, button, select, textarea)')].filter((e) => e.getClientRects().length); return [f[0].id, !!f[1].closest('.ler-tile') || f[1].id, document.querySelector('#addArea > .jn-campo #novoItem') !== null, f[0].form.id]; }")
                 check(pri == ["novoItem", True, True, "addForm"], f"{tag} o Item é o primeiro campo, antes do Trazer ({pri})")
                 check(set(m["vaos"]) == {18}, f"{tag} 18 px entre os blocos ({m['vaos']})")
                 check(set(m["tits"]) == {7}, f"{tag} 7 px do título ao campo ({m['tits']})")

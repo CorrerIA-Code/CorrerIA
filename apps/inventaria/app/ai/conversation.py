@@ -119,7 +119,7 @@ def chat_context(screen: dict) -> str:
     view = str(screen.get("view") or "")
     where = {"home": "Início", "search": "Buscar", "rooms": "Cômodos", "room": "um cômodo", "item": "a ficha de um item",
              "report": "Relatório", "data": "Mais", "bens": "Bens (o que fica fora de casa)", "graficos": "Gráficos",
-             "news": "Novidades", "categorias": "Categorias", "config": "Configurações"}.get(view, "o app")
+             "news": "Novidades", "categorias": "Categorias", "config": "Configurações"}.get(view, "o InventarIA")
     lines.append(f"A pessoa está em: {where}.")
     it = store.STORE.item(str(screen.get("item") or "")) if screen.get("item") else None
     room = store.STORE.room(str(screen.get("room") or "")) if screen.get("room") else None
@@ -205,7 +205,7 @@ def chat_context(screen: dict) -> str:
 
 
 # O contexto da família, igual em todos os apps: a IA só vê os dados daqui e diz em qual app está o resto
-FAMILIA_IA = ("Este app é um dos apps da casa (os módulos do CorrerIA), cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os apps no WhatsApp e em outras IAs). Você só vê os dados deste app: se a pessoa perguntar algo que é de outro, diga em qual app está, sem inventar.")
+FAMILIA_IA = ("O InventarIA é um dos módulos do CorrerIA, cada um com o seu assunto: ResolvIA (listas de tarefas), CronologIA (agenda, rotinas, remédios e recompensas), GerencIA (finanças: caixa, contas, cartões, investimentos, metas e benefícios), InventarIA (inventário da casa: itens, garantias, notas, manuais, consumíveis e bens), MemorIA (blocos de anotações), EconomIA (lista de compras e preços) e CorrerIA (os módulos no WhatsApp e em outras IAs). Você só vê os dados deste módulo: se a pessoa perguntar algo que é de outro, diga em qual módulo está, sem inventar.")
 
 
 def chat_do_manual(messages: list[dict]) -> str:
@@ -222,13 +222,13 @@ def chat_prompt(messages: list[dict], screen: dict, user: str | None, anexos: in
         arqs = f"[mandou {', '.join(m['anexos'])}] " if m.get("anexos") else ""
         conv.append(f"{who}: {arqs}{m['text']}".rstrip())
     return "\n".join([
-        "Você é o assistente do InventarIA, o app de inventário da casa.",
+        "Você é o assistente do InventarIA, o módulo de inventário da casa.",
         FAMILIA_IA,  # Os outros apps da casa, para dizer em qual está o que não é daqui
         # Quem usa agora (cada item diz quem cadastrou): "você" é essa pessoa
         *([f"Quem está usando agora: {user}. Cada item diz quem o cadastrou; os itens são da casa toda."] if user else []),
         "Responda em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, em texto simples (no máximo uma lista curta).",
         "Pode responder sobre o que está na tela, sobre o inventário ou sobre qualquer outro assunto.",
-        "Use só os dados do inventário abaixo; não invente itens nem valores. Você não muda o inventário: se pedirem, diga como fazer no app.",
+        "Use só os dados do inventário abaixo; não invente itens nem valores. Você não muda o inventário: se pedirem, diga como fazer no InventarIA.",
         "",
         "Dados do inventário:",
         chat_context(screen),

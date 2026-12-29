@@ -86,4 +86,4 @@ class TestConexao(unittest.TestCase):
         self.assertTrue(self.c.autorizado({"Authorization": f"Bearer {k} ", "X-App": "CronologIA" + "x" * 50}))
         self.assertEqual(self.c.ultimo["app"], ("CronologIA" + "x" * 50)[:40])
         self.assertTrue(self.c.autorizado({"Authorization": f"Bearer {k}"}))
-        self.assertEqual(self.c.ultimo["app"], "outro app")
+        self.assertEqual(self.c.ultimo["app"], "outro módulo")

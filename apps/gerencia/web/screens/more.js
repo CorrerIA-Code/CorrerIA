@@ -113,7 +113,7 @@ function menuMais() {
     ['graficos', 'chart-column', 'Gráficos', 'Fluxo de caixa, gastos e patrimônio.'],
     ['relatorio', 'clipboard-list', 'Relatório', 'Patrimônio, benefícios e oportunidades, em PDF.'],
     ['config', 'sliders', 'Configurações', 'Integrações, dados, aparência e opções.'],
-    ['sobre', 'info', 'Sobre', 'CorrerIA Code, os apps e o GitHub.'],
+    ['sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.'],
   ];
   return html`${cabecalho('Mais', '', false)}
     <nav aria-label="Mais"><ul class="menu-list">${linhas.map(([k, i, t, s]) => html`<li class=${k === 'relatorio' || k === 'graficos' ? 'na-lateral' : nothing}><button class="menu-row" data-a="mais-tela" data-v="${k}">

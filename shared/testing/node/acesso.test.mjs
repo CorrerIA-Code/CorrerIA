@@ -175,7 +175,7 @@ describe("Na tela", () => {
     assert.deepEqual(await pedido(a, "u-ana", "GET", "/"), { jogou: false, entrou: true });
     const pagina = await pedido(a, "u-beto", "GET", "/?x=1");
     assert.deepEqual([pagina.status, pagina.h["Content-Type"], pagina.h["X-De"], pagina.entrou], [403, "text/html; charset=utf-8", "app", undefined]);
-    assert.match(pagina.corpo, /<h1>App<\/h1><p>Este app não está liberado para você\.<\/p>/);
+    assert.match(pagina.corpo, /<h1>App<\/h1><p>Este módulo não está liberado para você\.<\/p>/);
     assert.equal(pagina.h["Content-Length"], Buffer.byteLength(pagina.corpo));
     assert.equal((await pedido(a, "u-beto", "HEAD", "/index.html")).corpo, undefined);
     const api = await pedido(a, "u-beto", "POST", "/api/import");
@@ -184,8 +184,8 @@ describe("Na tela", () => {
 
   it("a página de quem não pode", () => {
     const t = A.pagina("App <b>");
-    assert.ok(t.includes(A.NAO_PODE) && t.includes("nas Opções do app") && !t.includes("<b>"));
-    assert.ok(!A.pagina("App", A.NAO_SEI).includes("nas Opções do app"));
+    assert.ok(t.includes(A.NAO_PODE) && t.includes("nas Opções do módulo") && !t.includes("<b>"));
+    assert.ok(!A.pagina("App", A.NAO_SEI).includes("nas Opções do módulo"));
   });
 
   const tela = (a, login) => {

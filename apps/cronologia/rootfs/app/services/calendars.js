@@ -50,7 +50,7 @@ export async function loadStates() {
  */
 export function trocarListas(troca) {
   if (!Object.keys(troca).length || !store.renameLists(troca)) return;
-  for (const [de, para] of Object.entries(troca)) log.info(`A lista ${de} agora é ${para} no Home Assistant: o que o app guarda dela foi junto`);
+  for (const [de, para] of Object.entries(troca)) log.info(`A lista ${de} agora é ${para} no Home Assistant: o que o CronologIA guarda dela foi junto`);
   home.changed();
   pushPrefs();
 }

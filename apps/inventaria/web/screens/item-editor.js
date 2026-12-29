@@ -9,6 +9,7 @@ import { confirmBox, guardaPor, openDialog, requestClose } from "../components/d
 import { alternarCampo, cartaoOn, garBr, garIso, iconesCampos, valoresCampos } from "../components/fields.js";
 import { dlgT, oti, semAno } from "../components/item-row.js";
 import { nav } from "../components/nav.js";
+import { pasteMessage } from "../components/paste-message.js";
 import { camera, imageFiles, pickFiles, roomPhotoPicker, uploadPhoto, wireDrop } from "../components/photos.js";
 import { fail, rolaDaJanela, toast } from "../components/toast.js";
 import { finalizeTroca } from "../components/viewer.js";
@@ -60,7 +61,8 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     pilTipo: (from.pilha || {}).tipo || "", pilN: String((from.pilha || {}).n || 1), pilOutro: false,
     fipe: from.fipe ? `${from.fipe} ${from.fipeYear || ""}`.trim() : "", // O código da Tabela FIPE e o ano (um veículo)
     source: item ? item.source || "manual" : dup ? dup.source || "manual" : "manual",
-    dirty: !!(dup || (photos && photos.length)), busy: false, uploading: 0, aiBusy: false, hint: "",
+    dirty: !!(dup || (photos && photos.length)), busy: false, uploading: 0, hint: "",
+    aiBusy: "", message: "", // O que a IA está lendo («a foto», «a mensagem»), e a mensagem colada que ela não conseguiu ler
     anxNovos: [], // Os anexos de um item novo, que vão depois de ele ser salvo
   };
   // um bem (casa, terreno, carro) não tem cômodo, zona nem a lista de categorias da casa: só o tipo (Imóvel, Veículo ou Outro, os grupos de Mais >
@@ -186,7 +188,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     desenhar(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
           ${F.photoSrc[f] ? html`<span class="web" title="Foto ilustrativa de ${siteOf(F.photoSrc[f])}">Internet</span>` : ""}
           ${i === 0 ? html`<span class="cover">Capa</span>` : html`<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
-          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}`, slot("photos"));
+          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
     renderAi();
   };
   // O Digitalizar com IA e a Dica para a IA só no item novo (também o Duplicar); editando, a caixa nem existe. O Buscar na internet das fotos fica
@@ -194,11 +196,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   const renderAi = async () => {
     const box = slot("ai");
     if (!box || F.id) return;
+    box.hidden = !F.aiBusy && !F.photos.length;  // sem foto, sem a caixa
     if (F.aiBusy) {
-      desenhar(html`<div class="aih"><p><b>Lendo a foto…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`, box);
+      desenhar(html`<div class="aih"><p><b>Lendo ${F.aiBusy}…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`, box);
       return;
     }
-    box.hidden = !F.photos.length;  // sem foto, sem a caixa
     if (!F.photos.length) { desenhar("", box); return; }
     desenhar(html`<div class="aih"><p>A IA lê a primeira foto e preenche os campos.</p>
           <button type="button" class="btn" data-ed="ai">${ic("scan")}Digitalizar com IA</button></div>
@@ -419,26 +421,40 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   };
   wireDrop(entry, form, addFiles);
 
-  async function runAi() {
-    if (!F.photos.length || F.aiBusy || F.id) return;
-    if (!(await needAi())) return;
-    F.aiBusy = true; renderAi();
+  // A IA lê a mensagem colada; sem ela, a primeira foto
+  async function runAi(message = "") {
+    if (F.aiBusy || F.id || (!message && !F.photos.length)) return;
+    F.message = message;
+    if (!message && !(await needAi())) return; // a mensagem vai pela IA de conversar, que pode não ler fotos
+    F.aiBusy = message ? "a mensagem" : "a foto"; renderPhotos();
     try {
-      const res = await API.post("api/ai/identify", { file: F.photos[0], mode: "single", room: F.room, hint: F.hint, ...(cons ? { consumivel: true } : {}) });
+      const where = { mode: "single", room: F.room, ...(cons ? { consumivel: true } : {}) };
+      const res = message ? await API.post("api/ai/text", { text: message, ...where }) : await API.post("api/ai/identify", { file: F.photos[0], hint: F.hint, ...where });
       const r = (res.items || [])[0];
       if (!r) throw new Error("A IA não reconheceu um item nesta foto. Tente outra foto ou escreva uma dica.");
-      const prev = { name: F.name, details: F.details, cat: F.cat, qty: F.qty, value: F.value, zone: F.zone, source: F.source, dur: F.dur };
-      const emptyVal = !String(F.value || "").trim() || parseMoney(F.value) === 0;
-      Object.assign(F, { name: r.name || F.name, details: F.details.trim() ? F.details : r.details || "", cat: F.cat && F.cat !== "outros" && F.cat !== "c-outros" ? F.cat : r.cat || F.cat,
-        dur: cons ? F.dur || (durNum(r.dur) ? String(durNum(r.dur)) : "") : F.dur,
-        qty: qtyClean(F.qty) !== "1" ? F.qty : r.qty || F.qty, value: emptyVal && r.value ? moneyInput(r.value) : F.value, zone: zonesOn() ? F.zone || r.zone || "" : F.zone, source: "ia", dirty: true });
-      fill();
-      toast(res.example ? "Exemplo simulado da prévia: no Home Assistant, a IA lê a foto de verdade." : "Campos preenchidos pela IA. Confira antes de salvar.", { action: "Desfazer", onAction: () => { Object.assign(F, prev); if (document.contains(dlg)) fill(); } });
+      const before = Object.fromEntries(["name", "details", "cat", "qty", "value", "room", "zone", "source", "dur", "arrived", "warranty"].map((k) => [k, F[k]]));
+      F.message = "";
+      put(readFields(r));
+      toast(res.example ? `Exemplo simulado da prévia: no Home Assistant, a IA lê ${F.aiBusy} de verdade.` : "Campos preenchidos pela IA. Confira antes de salvar.", { action: "Desfazer", onAction: () => put(before) });
     } catch (e) { fail(e); }
-    finally { F.aiBusy = false; if (document.contains(dlg)) renderAi(); }
+    finally { F.aiBusy = ""; if (document.contains(dlg)) renderPhotos(); }
+  }
+  // O que a IA leu, sem mexer no que a pessoa já escreveu; o cômodo só muda quando a mensagem diz outro
+  function readFields(r) {
+    const noValue = !String(F.value || "").trim() || parseMoney(F.value) === 0, moved = !bem && !cons && D.roomById.has(r.room) && r.room !== F.room;
+    const zone = moved ? r.zone || LS.get("lastZone:" + r.room, "") || "" : F.zone || r.zone || "";
+    return { name: r.name || F.name, details: F.details.trim() ? F.details : r.details || "", cat: F.cat && F.cat !== "outros" && F.cat !== "c-outros" ? F.cat : r.cat || F.cat,
+      dur: cons ? F.dur || (durNum(r.dur) ? String(durNum(r.dur)) : "") : F.dur, qty: qtyClean(F.qty) !== "1" ? F.qty : r.qty || F.qty, value: noValue && r.value ? moneyInput(r.value) : F.value,
+      room: moved ? r.room : F.room, zone: zonesOn() ? zone : F.zone, arrived: F.arrived || r.arrived || "", warranty: F.warranty || garBr(r.warranty), source: "ia", dirty: true };
+  }
+  function put(fields) {
+    Object.assign(F, fields);
+    if (!document.contains(dlg)) return;
+    fill(); renderPhotos();
   }
   function fill() {
     form.name.value = F.name; form.details.value = F.details;
+    if (form.room) { form.room.value = F.room; renderZones(); }
     if (form.cat) form.cat.value = (cons ? CCAT : CAT)[F.cat] ? F.cat : "";
     pintaEscolhas(form);
     if (bem) desenhar(tipoBtns(), slot("tipo"));
@@ -549,7 +565,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
         const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s);
       }
       if (again) {
-        Object.assign(F, { name: "", details: "", qty: "1", value: "", flag: "", warranty: "", arrived: "", validade: "", lote: "", fipe: "", brand: "", model: "", pilTipo: "", pilN: "1", pecas: [], medidor: "", card: "", cardEm: "", photos: [], photoSrc: {}, source: "manual", hint: "", procura: null, dirty: false });
+        Object.assign(F, { name: "", details: "", qty: "1", value: "", flag: "", warranty: "", arrived: "", validade: "", lote: "", fipe: "", brand: "", model: "", pilTipo: "", pilN: "1", pecas: [], medidor: "", card: "", cardEm: "", photos: [], photoSrc: {}, source: "manual", hint: "", message: "", procura: null, dirty: false });
         procurando(false); fill(); renderPhotos();
         const corpo = rolaDaJanela(dlg); if (corpo) corpo.scrollTop = 0;
         form.name.focus();
@@ -655,13 +671,13 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     else if (act === "rmphoto") { F.photos.splice(+b.dataset.i, 1); F.dirty = true; renderPhotos(); }
     else if (act === "cover") { const [p] = F.photos.splice(+b.dataset.i, 1); F.photos.unshift(p); F.dirty = true; renderPhotos(); }
     else if (act === "ai") runAi();
+    else if (act === "paste") pasteMessage(runAi, F.message);
     else if (act === "theirs" && entry.conflict) {
       const c = entry.conflict;
       Object.assign(F, { base: c.updatedAt, name: c.name, details: c.details || "", room: c.room, zone: c.zone || "", cat: c.cat, qty: qtyClean(c.qty), value: moneyInput(c.value), flag: c.flag || "", warranty: garBr(c.warranty), arrived: c.arrived || "", photos: [...(c.photos || [])], dirty: false,
         photoSrc: { ...(c.photoSrc || {}) }, dur: durNum(c.dur) ? String(durNum(c.dur)) : "", usedIn: usadoIds(c), brand: c.brand || "", model: c.model || "", lentTo: c.lentTo || "", lentAt: c.lentAt || "", validade: garBr(c.validade), lote: c.lote || "", medidor: c.medidor || "", card: (c.card || {}).id || "", cardEm: (c.card || {}).em || "", pilTipo: (c.pilha || {}).tipo || "", pilN: String((c.pilha || {}).n || 1), // Tudo o que o Editar grava
         fipe: c.fipe ? `${c.fipe} ${c.fipeYear || ""}`.trim() : "" });
-      if (form.room) form.room.value = F.room;
-      fill(); renderPhotos(); renderZones(); showErr("");
+      fill(); renderPhotos(); showErr("");
     } else if (act === "mine" && entry.conflict) { F.base = entry.conflict.updatedAt; showErr(""); save(false); }
   });
   if (lido) usarCodigo(lido); else if (foco === "validade" && valF) requestAnimationFrame(verValidade);

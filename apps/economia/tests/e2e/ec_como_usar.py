@@ -96,7 +96,7 @@ async def main():
         app.S.usar_ferramenta("como_usar", {"pergunta": " "})
         check(False, "sem a pergunta, recusa")
     except app.S.ErroFerramenta as e:
-        check(str(e) == "pergunta: o que a pessoa quer saber fazer no app.", f"sem a pergunta, recusa ({e})")
+        check(str(e) == "pergunta: o que a pessoa quer saber fazer no EconomIA.", f"sem a pergunta, recusa ({e})")
     resumo()
 
 

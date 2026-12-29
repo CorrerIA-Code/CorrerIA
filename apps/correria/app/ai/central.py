@@ -165,7 +165,7 @@ class Central:
         esperada = self.chave_do_app(app) if app in FAMILIA else ""
         # sempre a comparação inteira (o tempo não diz o quanto da chave acertou)
         if not (hmac.compare_digest(dada.encode(), (esperada or "-").encode()) and esperada and dada):
-            raise _erro(401, "A chave não confere: ligue de novo a integração com o CorrerIA no app.")
+            raise _erro(401, "A chave não confere: ligue de novo a integração com o CorrerIA no módulo.")
         return app
 
     # ---------------------------------------------------------------- os limites
@@ -182,13 +182,13 @@ class Central:
                 janela = [(t, k) for t, k in self.minuto.get(app, []) if agora - t < 60]
                 if sum(k for _, k in janela) + n > lim["embeddings"]:
                     espera = max(1, math.ceil(janela[0][0] + 60 - agora)) if janela else 60
-                    raise _erro(429, f"O limite de {lim['embeddings']} textos por minuto deste app acabou.", espera=espera)
+                    raise _erro(429, f"O limite de {lim['embeddings']} textos por minuto deste módulo acabou.", espera=espera)
                 self.minuto[app] = [*janela, (agora, n)]
             e = self._estado()
             contas = e["dia"]["contas"].setdefault(app, {})
             if servico != "embeddings" and contas.get(servico, 0) + 1 > lim[servico]:
                 fim = datetime.combine(date.fromtimestamp(agora) + timedelta(days=1), datetime.min.time()).timestamp()
-                raise _erro(429, f"O limite de {lim[servico]} pedidos por dia deste app acabou.", espera=max(1, math.ceil(fim - agora)))
+                raise _erro(429, f"O limite de {lim[servico]} pedidos por dia deste módulo acabou.", espera=max(1, math.ceil(fim - agora)))
             contas[servico] = contas.get(servico, 0) + (n if servico == "embeddings" else 1)
             e["usado"].setdefault(app, {})[servico] = datetime.fromtimestamp(agora).astimezone().isoformat(timespec="seconds")
             try:
@@ -212,7 +212,7 @@ class Central:
                 raise _erro(404, "Não achei.")
             app = self._quem(cab)
             if not cfg.get("central_apps"):
-                raise _erro(403, "A central está desligada no CorrerIA (Configurações › Integrações › Chaves para os apps).")
+                raise _erro(403, "A central está desligada no CorrerIA (Configurações › Integrações › Chaves para os módulos).")
             if not isinstance(corpo, dict):
                 raise _erro(400, "Pedido inválido.")
             try:

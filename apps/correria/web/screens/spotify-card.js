@@ -7,7 +7,7 @@
 import { NO_SOUND, SpotifyBrowser } from "../api/spotify-browser.js";
 import { askSpotify, formatTime } from "../api/spotify.js";
 import { ic } from "../components/icons.js";
-import { site } from "../core/shared-html.js";
+import { site } from "../shared/ai-usage.js";
 import { desenhar, html, intercalar, keyed, keyedRow, keyedRows, nothing, valorVivo } from "../shared/lit.js";
 import { closeSpotify, hideSpotify, openSpotify } from "./spotify-place.js";
 

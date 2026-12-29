@@ -59,14 +59,14 @@ GRANDE_IMPORTAR = f"O arquivo passa de {MAX_IMPORTAR * 3 // 4 // 1048576} MB, o 
 NAO_E_BACKUP = "Este arquivo não é um backup do OdisseIA. Escolha o arquivo de um Exportar ou de um backup."
 DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
 INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-COMPACTADO = "O arquivo foi compactado de um jeito que o app não lê. Use o arquivo do Exportar como veio."
+COMPACTADO = "O arquivo foi compactado de um jeito que o OdisseIA não lê. Use o arquivo do Exportar como veio."
 COM_SENHA = "O .zip tem senha. Use um backup sem senha."
-SEM_MIDIA = ("O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
+SEM_MIDIA = ("O OdisseIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
              "espaço livre e reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant.")
-SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+SEM_SHARE = ("O OdisseIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant.")
 TRAVA = threading.RLock()
-ERRO_INTERNO = "O OdisseIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do app."
+ERRO_INTERNO = "O OdisseIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do OdisseIA."
 
 
 def log(*partes):

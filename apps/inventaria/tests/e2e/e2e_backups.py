@@ -116,7 +116,7 @@ async def body(r, p):
     await pg.click(btn)
     ask = pg.locator('dialog[aria-label="Restaurar este backup?"]')
     await ask.wait_for(timeout=4000)
-    r.eq(" ".join((await ask.locator(".dlg-b").inner_text()).split()), f"O inventário atual vira o de {old_name}. Antes, o app guarda uma cópia do atual.",
+    r.eq(" ".join((await ask.locator(".dlg-b").inner_text()).split()), f"O inventário atual vira o de {old_name}. Antes, o InventarIA guarda uma cópia do atual.",
          "Restaurar pergunta antes, com o nome do backup")
     await r.shot(pg, "restaurar-pergunta")
     await ask.locator('[data-r="0"]').click()
@@ -220,7 +220,7 @@ async def body(r, p):
         ctx, pg = await r.page(b, "cel", "light", accent="azul")
         await pg.goto(app.base + "#/config/dados")
         await pg.wait_for_selector('[data-act="backup-create"]', timeout=10000)
-        sem_share = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+        sem_share = ("O InventarIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
                      "reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")  # O texto da família
         r.eq(" ".join((await pg.text_content("#p-backup .help")).split()), sem_share, "sem a pasta share: diz o que fazer")
         r.check(await pg.is_disabled('[data-act="backup-create"]'), "e Criar backup fica desligado")

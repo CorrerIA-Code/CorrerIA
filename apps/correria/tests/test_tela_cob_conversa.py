@@ -39,14 +39,14 @@ class EmCadaEstado(Desenhos):
     def test_as_mensagens(self):
         msg = "S.ch.rondas = null; S.ch.enviando = false; const ia = m => { S.ch.msgs = [{ papel: 'eu', texto: 'Oi' }, { papel: 'ia', texto: 'Pronto.', em: new Date().toISOString(), ...m }]; }; "
         self.tabela("#ch-lista", [
-            ("ia({});", ["Oi", "Pronto."], ["Abrir", "Desfazer", "Era para outro app?"]),
+            ("ia({});", ["Oi", "Pronto."], ["Abrir", "Desfazer", "Era para outro módulo?"]),
             ("ia({ fontes: [{ url: 'https://exemplo.com/a', titulo: 'Receita da Ana' }, { url: 'https://exemplo.com/b' }, { url: 'javascript:1', titulo: 'Fora' }, {}] });", ["Receita da Ana", "https://exemplo.com/b"], ["Fora"]),
             ("ia({ abrir: { href: '/app/economia/lista' } });", ["Abrir"]),
             ("ia({ abrir: { href: 'https://exemplo.com' } });", ["Pronto."], ["Abrir"]),
             ("ia({ abrir: { texto: 'Sem o lugar' } });", ["Pronto."], ["Sem o lugar"]),
             ("ia({ desfazer: true });", ["Desfazer"]),
             ("ia({ desfazer: true, em: '2026-01-05T10:00:00' });", ["Pronto."], ["Desfazer"]),
-            ("ia({ outros: [{ app: 'economia', nome: 'EconomIA' }] });", ["Era para outro app?", "EconomIA"]),
+            ("ia({ outros: [{ app: 'economia', nome: 'EconomIA' }] });", ["Era para outro módulo?", "EconomIA"]),
             ("ia({ confirmar: true });", ["Sim", "Não"]),
             ("ia({ confirmar: true }); S.ch.enviando = true;", ["Oi"], ["Não"]),
             ("ia({ arquivo: 'nota.pdf' });", ["nota.pdf"]),

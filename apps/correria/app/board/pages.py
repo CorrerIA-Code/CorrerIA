@@ -240,7 +240,7 @@ def texto(q, estados, mapa=None, energia=None, previsao=None, apps=None, apps_li
                 f"{p['fotos']['n']} fotos do álbum, uma de cada vez, só na Tela cheia" if p and p.get("fotos") else \
                 "nenhuma foto copiada do álbum" if l.get("pronta") == "fotos" else \
                 "; ".join(f"{x['nome']} {x['valor']}".rstrip() for x in p["linhas"]) if p else \
-                "desligado no app" if l.get("pronta") in desligados else \
+                "desligado no módulo" if l.get("pronta") in desligados else \
                 lines.nao_respondeu([mudo]) if mudo else "o valor aparece só na tela" if l.get("pronta") in catalog.SO_NA_TELA else "nada para mostrar agora"
             out.append(f"- {l['nome']}{pronta}{'' if l['ligada'] else ' (desligada)'}: {mostra}")
     livres = modelos_texto(q, apps_ligados, desligados)

@@ -75,7 +75,7 @@ with sync_playwright() as p:
         a.locator(".sheet .imp-loading").wait_for()
         check("Lendo a receita…" in a.locator(".sheet").inner_text(), f"{tag}: a espera diz o que faz")
         a.locator(".sheet .field-error").wait_for()
-        check("não deixa o app ler" in a.locator(".sheet .field-error").inner_text() and campo.input_value().endswith("/erro"), f"{tag}: o erro fica no campo, com o link")
+        check("não deixa o MemorIA ler" in a.locator(".sheet .field-error").inner_text() and campo.input_value().endswith("/erro"), f"{tag}: o erro fica no campo, com o link")
         check(a.evaluate(SOBRA) <= 0 and not a.evaluate(CORTA), f"{tag}: o passo cabe {a.evaluate(CORTA)}")
         alt = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.sheet-actions .btn')].map((x) => Math.round(x.getBoundingClientRect().height))")
         check(set(alt) == {50}, f"{tag}: os botões com 50 px ({alt})")

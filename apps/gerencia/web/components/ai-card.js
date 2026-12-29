@@ -3,9 +3,9 @@ import { FALTA, faltaCartao, faltou } from "../api/server.js";
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { subOpcoes } from "../screens/settings.js";
+import { site } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
 import { emTexto, html, live, pedacos } from "../shared/lit.js";
 import { nomeIA } from "./ai-usage.js";
@@ -65,7 +65,7 @@ export function cardMemoria() {
   const m = S.mem, lista = (m && m.lista) || [];
   const quando = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
   return html`<section class="card" id="memoria-ia">${maisCab('ia', 'Memória da IA')}
-    ${maisLead('O que você escreve aqui a IA lembra em toda conversa, em todos os apps.')}
+    ${maisLead('O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.')}
     <div class="campo"><label class="lbl" for="mem-texto">${ic('edit', 'ic-s')}O que lembrar</label>
       <textarea id="mem-texto" class="inp" rows="1" maxlength="240" placeholder="Padaria é sempre Alimentação"></textarea></div>
     <button class="btn nova larga mem-salvar" data-a="mem-add">${ic('plus', 'ic-s')}Adicionar na memória</button>

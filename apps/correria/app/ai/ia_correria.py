@@ -48,7 +48,7 @@ APAGAR_RE = re.compile(r"\b(apag|exclu|delet|remov|tir[aeo]|limp|descart|desfa[z
 # sozinhos). Vai para a IA "Para pesquisar na internet" do Home Assistant.
 PESQUISA = {"id": "internet_pesquisar", "nome": "pesquisar", "titulo": "Pesquisar na internet",
             "app": {"app": "internet", "nome": "Internet", "assunto": "pesquisa na web"},
-            "descricao": "Pesquisa na internet o que os apps não têm: preços, lojas, novidades, notícias, como fazer algo. "
+            "descricao": "Pesquisa na internet o que os módulos não têm: preços, lojas, novidades, notícias, como fazer algo. "
                          "Escreva a pesquisa em português, completa (\"preço da geladeira Exemplo 400 litros hoje\").",
             "entrada": {"type": "object", "properties": {"pesquisa": {"type": "string", "description": "O que pesquisar."}},
                         "required": ["pesquisa"], "additionalProperties": False},
@@ -58,8 +58,8 @@ PESQUISA = {"id": "internet_pesquisar", "nome": "pesquisar", "titulo": "Pesquisa
 # tela, como a pesquisa (no WhatsApp a IA fica nos apps).
 LEITURA = {"id": "arquivo_ler", "nome": "ler", "titulo": "Ler o arquivo",
            "app": {"app": "arquivo", "nome": "Arquivo", "assunto": "a foto ou o PDF que a pessoa mandou"},
-           "descricao": "Lê a foto ou o PDF que a pessoa mandou e diz o que há nele. Use quando o arquivo não é de nenhum app; para "
-                        "um app, use a ferramenta de ler o arquivo dele. Escreva o que a pessoa quer saber do arquivo.",
+           "descricao": "Lê a foto ou o PDF que a pessoa mandou e diz o que há nele. Use quando o arquivo não é de nenhum módulo; para "
+                        "um módulo, use a ferramenta de ler o arquivo dele. Escreva o que a pessoa quer saber do arquivo.",
            "entrada": {"type": "object", "properties": {"pergunta": {"type": "string", "description": "O que a pessoa quer saber do arquivo."}},
                        "required": ["pergunta"], "additionalProperties": False},
            "anexo": ["image/jpeg", "image/png", "image/webp", "application/pdf"], "grava": False, "apaga": False}
@@ -71,11 +71,11 @@ MAIS_ID = "correria_mais_ferramentas"
 def mais_ferramentas(faltam, nomes):
     """A ferramenta que traz as ferramentas de um app que não veio nesta pergunta (faltam: os ids; nomes: id -> nome)."""
     return {"id": MAIS_ID, "nome": "mais_ferramentas", "titulo": "Mais ferramentas",
-            "app": {"app": "correria", "nome": "CorrerIA", "assunto": "as ferramentas de cada app"},
-            "descricao": "Traz todas as ferramentas de um app que não vieram nesta mensagem ("
+            "app": {"app": "correria", "nome": "CorrerIA", "assunto": "as ferramentas de cada módulo"},
+            "descricao": "Traz todas as ferramentas de um módulo que não vieram nesta mensagem ("
                          + ", ".join(f"{a}: {nomes.get(a, a)}" for a in faltam)
-                         + "). Use quando a pergunta é de um desses apps; as ferramentas dele chegam na rodada seguinte.",
-            "entrada": {"type": "object", "properties": {"app": {"type": "string", "enum": list(faltam), "description": "O id do app."}},
+                         + "). Use quando a pergunta é de um desses módulos; as ferramentas dele chegam na rodada seguinte.",
+            "entrada": {"type": "object", "properties": {"app": {"type": "string", "enum": list(faltam), "description": "O id do módulo."}},
                         "required": ["app"], "additionalProperties": False},
             "grava": False, "apaga": False}
 
@@ -117,8 +117,8 @@ def usou_curto(usou, maximo=4):
     return out[:maximo]
 
 
-ASSUNTO_WHATSAPP = "Por aqui você só ajuda com os apps: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA."
-ASSUNTO_TELA = "Ajude com os apps; também pode conversar sobre outros assuntos."
+ASSUNTO_WHATSAPP = "Por aqui você só ajuda com os módulos: para qualquer outro assunto, diga numa frase, com gentileza, que pelo WhatsApp você ajuda só com os módulos do CorrerIA."
+ASSUNTO_TELA = "Ajude com os módulos; também pode conversar sobre outros assuntos."
 
 FORMATO = """Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
 {"chamar":[{"ferramenta":"","argumentos":{},"resumo":""}],"resposta":""}
@@ -135,16 +135,16 @@ BASE_DIRETO = (BASE.replace(" Quem está conversando: {nome}. Agora: {agora}.", 
                .replace('As marcadas "faz na hora"', "As marcadas [faz na hora]")
                .replace('se precisar perguntar um dado que falta, deixe "chamar" vazio e só pergunte; se já vai propor a gravação em "chamar", não faça perguntas em "resposta".',
                         "se precisar perguntar um dado que falta, não chame a ferramenta de gravar e só pergunte; se já vai chamar a de gravar, não faça perguntas no texto."))
-DIRETO_FERRAMENTAS = ("As ferramentas dos apps se chamam <app>__<nome> e cada descrição começa por [lê], [grava] ou [faz na hora]. Só algumas vêm "
+DIRETO_FERRAMENTAS = ("As ferramentas dos módulos se chamam <app>__<nome> e cada descrição começa por [lê], [grava] ou [faz na hora]. Só algumas vêm "
                       "à vista: as outras você acha com tool_search_tool_bm25 (as palavras do assunto, em português); procure antes de dizer que "
-                      "um app não tem como fazer algo. Chame as de ler juntas, numa resposta só, quando der (até 4 por vez). Nunca escreva o "
+                      "um módulo não tem como fazer algo. Chame as de ler juntas, numa resposta só, quando der (até 4 por vez). Nunca escreva o "
                       "pedido do sim («Vou fazer isto», «Toque em Sim»): o CorrerIA mostra a mudança e os botões.")
-DIRETO_GEMINI = ("As ferramentas dos apps se chamam <app>__<nome> e cada descrição começa por [lê], [grava] ou [faz na hora]. Vêm as que "
-                 "parecem ligadas à pergunta; se faltar a de um app, a ferramenta de mais ferramentas traz as dele. Chame as de ler juntas, "
+DIRETO_GEMINI = ("As ferramentas dos módulos se chamam <app>__<nome> e cada descrição começa por [lê], [grava] ou [faz na hora]. Vêm as que "
+                 "parecem ligadas à pergunta; se faltar a de um módulo, a ferramenta de mais ferramentas traz as dele. Chame as de ler juntas, "
                  "numa resposta só, quando der (até 4 por vez). Nunca escreva o pedido do sim («Vou fazer isto», «Toque em Sim»): o "
                  "CorrerIA mostra a mudança e os botões.")
 DIRETO_CHATGPT = DIRETO_FERRAMENTAS.replace("com tool_search_tool_bm25 (as palavras", "com a busca de ferramentas (as palavras")
-DIRETO_WEB = ("Para o que não está nos apps e muda com o tempo (preços, lojas, níveis e benefícios de bancos e cartões, novidades, notícias, "
+DIRETO_WEB = ("Para o que não está nos módulos e muda com o tempo (preços, lojas, níveis e benefícios de bancos e cartões, novidades, notícias, "
               "horários), pesquise com web_search e responda pelo que achar, sem escrever os endereços: o CorrerIA mostra as fontes embaixo "
               "da resposta. Não responda de memória: o que você lembra pode estar velho.")
 DIRETO_USOU = ("Numa continuação curta («e no mês passado?», «e a Carla?», «e no Solaris?»), chame de novo a ferramenta que a sua resposta "
@@ -275,7 +275,7 @@ def o_que_fazer(erro):
     """O app que não respondeu, no «Não deu» da Conversa: depois da frase, o que fazer. O pedido que chegou a sair pode ter
     sido feito."""
     return erro + (" Espere um pouco e tente de novo." if erro.endswith(" não respondeu agora.") else
-                   " Confira no app se foi feito antes de pedir de novo." if erro.endswith(" não respondeu a tempo.") else "")
+                   " Confira no módulo se foi feito antes de pedir de novo." if erro.endswith(" não respondeu a tempo.") else "")
 
 
 # O «id» que sobra numa frase: com os dois pontos, ou sem eles quando o valor tem número, ponto, traço ou dois pontos (nunca uma palavra,
@@ -418,40 +418,40 @@ class Agente:
         if "correria_indicadores_da_casa" in ids:
             # A análise começa pelos números de todos os apps, com o sinal que cada um decide
             out.append((True, "Pedido de análise («análise», «como estamos», «o que piorou», «o que melhorou», «como está a casa», «resumo do "
-                          "mês»): chame primeiro correria_indicadores_da_casa, que traz os números de todos os apps com o sinal bom ou "
-                          "ruim; a ferramenta de um app só depois, se faltar um detalhe."))
+                          "mês»): chame primeiro correria_indicadores_da_casa, que traz os números de todos os módulos com o sinal bom ou "
+                          "ruim; a ferramenta de um módulo só depois, se faltar um detalhe."))
         if any(f["nome"] == E.COMO_USAR for f in lista):
-            out.append((True, "Pergunta de como usar um app, ou de onde fica ou se liga uma coisa nele («como faço para…», «onde ligo…», «dá para…»): "
-                          "chame a <app>_como_usar do app do assunto (a do CorrerIA é a correria_como_usar), com as palavras da pessoa; na dúvida "
-                          "entre dois apps, as duas. Responda só pelo que ela devolver, em até 5 frases curtas, com o nome do app e o caminho da "
+            out.append((True, "Pergunta de como usar um módulo, ou de onde fica ou se liga uma coisa nele («como faço para…», «onde ligo…», «dá para…»): "
+                          "chame a <app>_como_usar do módulo do assunto (a do CorrerIA é a correria_como_usar), com as palavras da pessoa; na dúvida "
+                          "entre dois módulos, as duas. Responda só pelo que ela devolver, em até 5 frases curtas, com o nome do módulo e o caminho da "
                           "tela por inteiro, escrito igual (Mais › Configurações › …): dele sai o botão Abrir. Se o manual não fala disso, diga "
                           "que não achou; não invente botão, tela nem opção. Se a pessoa quer que você faça a coisa, faça pelas outras ferramentas."))
         if any(f is PESQUISA for f in lista):
             # O que é de fora dos apps e muda com o tempo vem da internet de hoje, nunca de memória
-            out.append((True, "Para o que não está nos apps e muda com o tempo (preços, lojas, níveis e benefícios de bancos e cartões, "
+            out.append((True, "Para o que não está nos módulos e muda com o tempo (preços, lojas, níveis e benefícios de bancos e cartões, "
                           "novidades, notícias, horários), chame internet_pesquisar e responda pelo que ela achar. Não responda de "
                           "memória: o que você lembra pode estar velho."))
         if foto and any(f is LEITURA for f in lista):
-            out.append((False, "Para saber o que há no arquivo quando ele não é de nenhum app (o que é isto, o que diz este papel, "
+            out.append((False, "Para saber o que há no arquivo quando ele não é de nenhum módulo (o que é isto, o que diz este papel, "
                                "traduza, resuma), chame arquivo_ler com o que a pessoa quer saber e responda pelo que ela devolver."))
         if foto:  # O arquivo que chegou há pouco, para a ferramenta que o recebe. Foto, imagem ou PDF, e também para ler
             out.append((False, f"A pessoa mandou um arquivo há pouco ({foto}). Você não vê o arquivo e não pode adivinhar o que há nele. "
                           "Só as ferramentas marcadas «recebe o arquivo» o recebem, e só as do tipo dele. Para saber o que há nele (uma "
-                          "lista, um convite, uma receita, um bilhete, um encarte), chame a ferramenta de ler o arquivo do app do assunto "
-                          "(<app>_ler_arquivo) e, com o que ela devolver, proponha as mudanças pelas ferramentas de gravar desse app. Para "
+                          "lista, um convite, uma receita, um bilhete, um encarte), chame a ferramenta de ler o arquivo do módulo do assunto "
+                          "(<app>_ler_arquivo) e, com o que ela devolver, proponha as mudanças pelas ferramentas de gravar desse módulo. Para "
                           "criar ou mudar algo com as fotos (uma tarefa nova com a foto do produto), use a ferramenta de criar ou de mudar "
                           "marcada «recebe as fotos… opcional»: as fotos vão junto, sem outra chamada. Para guardar a foto numa tarefa ou "
                           "num item que já existe, ache o id com uma ferramenta de leitura e chame a que guarda a foto. Para "
-                          "cadastrar no inventário o que está na foto, chame a de cadastrar pela foto, sem pedir o nome: o app lê. Quando a "
+                          "cadastrar no inventário o que está na foto, chame a de cadastrar pela foto, sem pedir o nome: o módulo lê. Quando a "
                           "pessoa envia uma foto junto com um pedido curto (como «adiciona na cozinha», «põe na sala», «cadastra nos "
-                          "consumíveis»), o pedido é sobre o que está na foto: considere o app e o contexto das mensagens anteriores e leia "
-                          "ou cadastre a foto no app certo, sem perguntar o que é o item. Se a "
-                          "pessoa não disse o que fazer com o arquivo nem de que app é, pergunte. Nunca descreva o arquivo sem tê-lo lido "
+                          "consumíveis»), o pedido é sobre o que está na foto: considere o módulo e o contexto das mensagens anteriores e leia "
+                          "ou cadastre a foto no módulo certo, sem perguntar o que é o item. Se a "
+                          "pessoa não disse o que fazer com o arquivo nem de que módulo é, pergunte. Nunca descreva o arquivo sem tê-lo lido "
                           "por uma ferramenta. Este arquivo é outro, não o de antes na conversa: não suponha que é a mesma coisa (nem por um "
                           "«também», que fala do que fazer, não do que é), e não use o nome nem o que foi lido de um arquivo anterior."))
             if re.match(r"\d+ fotos", foto):
                 out.append((False, "São várias fotos, e cada uma pode ser de uma coisa diferente. Antes de cadastrar, leia com a ferramenta de ler "
-                              "o arquivo do app: ela lê cada foto e diz o que há em cada uma. Coisas diferentes viram um cadastro para cada "
+                              "o arquivo do módulo: ela lê cada foto e diz o que há em cada uma. Coisas diferentes viram um cadastro para cada "
                               "uma, com a foto dela"
                               + (" (no inventário, um inventario_cadastrar_por_foto só, com itens: um por coisa, cada um com fotos [o número "
                                  "da foto], o nome lido e o valor dele)" if "inventario_cadastrar_por_foto" in {f["id"] for f in lista} else "")
@@ -481,11 +481,11 @@ class Agente:
 
     def sistema_direto(self, lista, canal, existem, web=False, sobre=None):
         """O system do Claude direto: o que vale a conversa toda (fica no cache; a pessoa e a hora vão na nota)."""
-        partes = [BASE_DIRETO.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do app CorrerIA",
+        partes = [BASE_DIRETO.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do CorrerIA",
                                      assunto=ASSUNTO_WHATSAPP if canal == "whatsapp" else ASSUNTO_TELA)]
         apps = self.ferr.instrucoes()
         if apps:
-            partes.append("Os apps:\n" + apps)
+            partes.append("Os módulos:\n" + apps)
         partes.append(sobre or DIRETO_FERRAMENTAS)
         if web:
             partes.append(DIRETO_WEB)
@@ -512,16 +512,16 @@ class Agente:
         nome = (pessoa or {}).get("nome") or "alguém da casa"
         ids = {f["id"] for f in lista}
         existem = existem or ids
-        partes = [BASE.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do app CorrerIA", nome=nome, agora=_agora_txt(agora),
+        partes = [BASE.format(onde="pelo WhatsApp" if canal == "whatsapp" else "na tela do CorrerIA", nome=nome, agora=_agora_txt(agora),
                               assunto=ASSUNTO_WHATSAPP if canal == "whatsapp" else ASSUNTO_TELA)]
         apps = self.ferr.instrucoes(carregados) if carregados is not None else self.ferr.instrucoes()
         if apps:
-            partes.append("Os apps:\n" + apps)
+            partes.append("Os módulos:\n" + apps)
         partes.append("Ferramentas (nome | lê ou grava | o que faz | entrada):\n" + catalogo(lista))
         if faltam:
             partes.append(f"Nesta mensagem não vieram todas as ferramentas de {', '.join(faltam)} (no máximo a leitura curta). Se a pergunta é "
-                          f"de um desses apps, chame {MAIS_ID} com o app (as ferramentas dele chegam na rodada seguinte) ou a ferramenta pelo "
-                          "nome, se souber. Nunca diga que um app ligado não tem como fazer algo sem antes trazer as ferramentas dele.")
+                          f"de um desses módulos, chame {MAIS_ID} com o módulo (as ferramentas dele chegam na rodada seguinte) ou a ferramenta pelo "
+                          "nome, se souber. Nunca diga que um módulo ligado não tem como fazer algo sem antes trazer as ferramentas dele.")
         partes += [txt for _, txt in self._regras(lista, ids, existem, foto, lido)]
         conversa = []
         for idx, m in enumerate(historico):
@@ -667,7 +667,7 @@ class Agente:
                 for f, c in de_outro:
                     anotar(f"{f['id']}({json.dumps(c.get('argumentos'), ensure_ascii=False)}) → ERRO: não foi proposta: o arquivo desta "
                                       f"mensagem ainda não foi lido e a pessoa não disse o nome «{'», «'.join(nomes_de(c['argumentos']))}». É outro arquivo, não o de "
-                                      "antes: mande sem o nome (o app lê o arquivo) ou leia antes com a ferramenta de ler do app e use o que ela devolver.", c)
+                                      "antes: mande sem o nome (o módulo lê o arquivo) ou leia antes com a ferramenta de ler do módulo e use o que ela devolver.", c)
                 continue
             for f, c in de_outro:
                 sem_nomes(c["argumentos"])
@@ -747,7 +747,7 @@ class Agente:
                             limite = RODADAS + 1
                         anotar(f"{f['id']}({json.dumps(args, ensure_ascii=False)}) → " + (
                             f"Pronto: as ferramentas do {nomes_app[alvo]} estão na lista agora. Chame a que precisa." if alvo else
-                            f"ERRO: esse app não está entre os que faltam ({', '.join(faltam) or 'nenhum'}). Use as ferramentas da lista."), c, erro=not alvo)
+                            f"ERRO: esse módulo não está entre os que faltam ({', '.join(faltam) or 'nenhum'}). Use as ferramentas da lista."), c, erro=not alvo)
                         continue
                     passo("Pesquisando na internet…" if f is PESQUISA else f"Lendo o arquivo no {f['app']['nome']}…" if f.get("anexo") and anexo
                           else f"Consultando o {f['app']['nome']}…")
@@ -788,7 +788,7 @@ class Agente:
                 # esperando. Volta para ela chamar de verdade; na última rodada, diz que não deu.
                 if not ultima:
                     anotar("ERRO: você escreveu que vai fazer uma mudança e pediu o sim, mas não chamou nenhuma ferramenta, então nada foi "
-                                      "preparado. Para mudar algo, devolva a ferramenta que grava em «chamar», com os argumentos e o resumo: o app "
+                                      "preparado. Para mudar algo, devolva a ferramenta que grava em «chamar», com os argumentos e o resumo: o CorrerIA "
                                       "mostra a mudança e os botões Sim e Não. Nunca escreva «Vou fazer isto», «Toque em Sim» nem «Pode confirmar?».")
                     continue
                 return {"resposta": SEM_MUDANCA, "pendente": [], "apps": usados}
@@ -804,7 +804,7 @@ class Agente:
                 # A IA não vê o arquivo; só fala dele depois de uma ferramenta que o lê, nesta mesma resposta
                 if not ultima:
                     anotar("ERRO: você descreveu a foto ou disse que a analisou, mas não vê o arquivo e nesta resposta nenhuma ferramenta o leu. "
-                                      + ("Chame a ferramenta que lê o arquivo (a do app do assunto) e fale só do que ela devolver."
+                                      + ("Chame a ferramenta que lê o arquivo (a do módulo do assunto) e fale só do que ela devolver."
                                          if foto else "O arquivo não está mais à mão: peça à pessoa para mandar a foto de novo, sem dizer o que há nela."))
                     continue
                 return {"resposta": SEM_FOTO, "pendente": [], "apps": usados}
@@ -898,7 +898,7 @@ FALSO_SIM_RE = re.compile(r"Toque em \*{0,2}Sim\b|Vou fazer isto|\b(?:pode|posso
 
 
 def sem_o_pedido_do_sim(texto):
-    t = BLOCO_SIM_RE.sub(lambda m: "(O app mostrou esta mudança, com os botões Sim e Não:\n" + m.group(1).strip() + ")", str(texto or "").strip())
+    t = BLOCO_SIM_RE.sub(lambda m: "(O CorrerIA mostrou esta mudança, com os botões Sim e Não:\n" + m.group(1).strip() + ")", str(texto or "").strip())
     return PERGUNTA_SIM_RE.sub("", t).strip()[:2000]
 
 
@@ -933,4 +933,4 @@ def simulado(texto, lista, resultados):
     resumo = next((f["id"] for f in lista if f["id"].endswith("_resumo")), None)
     if resumo and re.search(r"\?|quanto|qual|quais|tem |o que", t):
         return {"chamar": [{"ferramenta": resumo, "argumentos": {}}], "resposta": ""}
-    return {"resposta": "Oi! Sou o CorrerIA (IA simulada). Pergunte sobre os apps."}
+    return {"resposta": "Oi! Sou o CorrerIA (IA simulada). Pergunte sobre os módulos."}

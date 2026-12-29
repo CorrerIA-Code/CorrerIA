@@ -37,11 +37,13 @@ export function buildElement(template) {
   render(template, fragment);
   return fragment.firstElementChild;
 }
+/** O mesmo pedaço em texto, para o arquivo solto que não tem o Lit: o ícone que o selectsheet.js recebe. */
+export const renderToText = template => buildElement(template).outerHTML.replace(/<!--.*?-->/g, '');
 /** Desenha no fim de um elemento, sem mexer no que já está nele; chamado de novo, só atualiza o que pôs. */
 export const acrescentar = (marca, el) => render(marca, el);
 /** Desenha logo depois de um elemento da página, ao lado dele. */
 export const renderAfter = (marca, el) => render(marca, el.parentNode, { renderBefore: (el._after ??= el.parentNode.insertBefore(document.createComment(''), el.nextSibling)) });
-/** Um texto que já vem pronto e é daqui (as partes comuns, em texto). Nunca o que uma pessoa escreveu nem o que veio de fora. */
+/** Um texto que já vem pronto do nosso servidor (um gráfico, o relatório). Nunca o que uma pessoa escreveu nem o que veio de fora. */
 export const pronto = texto => (texto ? unsafeHTML(texto) : '');
 /** O miolo de um ícone (o que vai dentro do <svg>), da tabela de desenhos do app: um template só por desenho. */
 const ICON_TEMPLATES = new Map();
@@ -98,12 +100,11 @@ export const valorVivo = directive(LiveValue);
 /* attrs({ title: 'x', disabled: true, 'aria-pressed': false }) põe um grupo de atributos no elemento, no lugar de um atributo:
    <button ${attrs(x)}>. null e nothing tiram; true e false ligam e desligam, menos em aria- e data-, em que são o valor. Confere o elemento a cada
    pintura: serve também para o atributo que o código muda à mão. */
-const doTexto = t => { const m = document.createElement('template'); m.innerHTML = `<i ${t}></i>`; return Object.fromEntries([...m.content.firstChild.attributes].map(a => [a.name, a.value])); };
 class Atributos extends Directive {
   constructor(parte) { super(parte); if (parte.type !== PartType.ELEMENT) throw new Error('attrs(…) vai no lugar de um atributo'); this.postos = []; }
   render() { return noChange; }
   update({ element: el }, [grupo]) {
-    const pede = typeof grupo === 'string' ? doTexto(grupo) : grupo || {};
+    const pede = grupo || {};
     for (const k of this.postos) if (!(k in pede)) el.removeAttribute(k);
     for (const [k, v] of Object.entries(pede)) {
       const valor = /^(aria|data)-/.test(k), sai = v == null || v === nothing || (v === false && !valor), novo = v === true && !valor ? '' : String(v);

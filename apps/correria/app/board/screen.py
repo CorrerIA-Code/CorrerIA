@@ -129,7 +129,7 @@ def quadro_modelos():
         sem_app = bool(app) and app not in ligados and not (settings.DEV and not settings.TOKEN)
         desligado = not sem_app and quadro_desligado(t, lista)
         out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": not sem_app and not desligado,
-                    "porque": f"App desligado: o {nomes.get(app, app)} sem o CorrerIA ligado." if sem_app
+                    "porque": f"Módulo desligado: o {nomes.get(app, app)} sem o CorrerIA ligado." if sem_app
                     else feeds.sem_por_fazer(lista) if desligado and t == "por_fazer" else sem_painel_de_fotos() if t == "fotos" else f"Desligado no {nomes.get(app, app)}." if desligado else "",
                     **({"fora": True} if t == "por_fazer" and (sem_app or desligado) else {})})
     return out

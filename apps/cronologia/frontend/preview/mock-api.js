@@ -1,6 +1,7 @@
 // In-memory stand-in for the CronologIA server, used by the preview page.
 import { createCalendars, createTodos } from "./fake-calendars.js";
 import { MockApagados } from "./mock-apagados.js";
+import { mockPlaces } from "./mock-places.js";
 import { Todos } from "../../rootfs/app/integrations/todos.js";
 import { junta, ultimas } from "../../rootfs/app/services/medidas-regras.js";
 import { linkDoZap, mensagem } from "../../rootfs/app/services/diarista-regras.js";
@@ -796,13 +797,6 @@ export class MockApi {
     this._pushHome();
   }
 
-  /** 1.238.0: o lugar do Local, como o Google acharia. */
-  async lugarDoLocal(local) {
-    await wait(300);
-    if (/^\d*$/.test(local)) throw new Error("O Google não achou este lugar. Escreva o Local com a rua, o número e a cidade.");
-    return { lugar: local, endereco: "Rua das Flores, 120, Centro" };
-  }
-
   async createEvent(id, event, { avisar, sair, etiqueta, aparelho, folha } = {}) {
     await wait(80);
     this.model.create(id, event);
@@ -1168,3 +1162,4 @@ export class MockApi {
     return { slug: `${a.hash}-${a.id}`, notebook: { estado: "na_fila" } };
   }
 }
+Object.assign(MockApi.prototype, mockPlaces);

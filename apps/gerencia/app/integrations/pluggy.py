@@ -64,7 +64,7 @@ def _http(caminho, corpo=None, chave="", timeout=25):
             raise Erro("A Pluggy não deixou ler.", "entrar") from None
         if e.code in (400, 404):
             raise Erro("A Pluggy não achou essa conexão.", "sumiu") from None
-        raise Erro("A Pluggy pediu para esperar. O app tenta de novo mais tarde." if e.code == 429 else f"A Pluggy respondeu com erro {e.code}.") from None
+        raise Erro("A Pluggy pediu para esperar. O GerencIA tenta de novo mais tarde." if e.code == 429 else f"A Pluggy respondeu com erro {e.code}.") from None
     except (OSError, ValueError, http.client.HTTPException):
         raise Erro("Sem resposta da Pluggy.") from None
     if not isinstance(d, dict):

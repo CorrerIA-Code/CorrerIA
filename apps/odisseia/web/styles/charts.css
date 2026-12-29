@@ -134,7 +134,7 @@
 .side-num { flex: none; margin-left: auto; font: 500 15px/1 var(--font-d); color: var(--muted); }
 /* As Categorias na barra do lado, com as medidas das Listas do ResolvIA. A letra dos nomes é a que o letraLado mediu (data-letra); o .comprido é o
    nome que não cabe numa linha nem com a menor */
-.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--card-2); }
+.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--card-2); }
 .side-busca:focus-within { border-color: var(--accent); }
 .side-busca .ic { width: 18px; height: 18px; color: var(--muted); }
 .side-busca input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; outline: none; font-size: 14px; color: var(--text); }

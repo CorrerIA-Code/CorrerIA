@@ -168,7 +168,7 @@ describe("Placar › Lembrete diário: who gets it (the people, never a device)"
     t.after(noSite({ base: "site" }));
     const ditos = [new App()._renderScoreRemind(s), new App({ home: { people: [] } })._renderScoreRemind(s), new App(ninguem)._renderAlertsPanel("aviso")].map(text);
     assert.match(ditos[0], /Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta\./);
-    assert.match(ditos[1], /Nenhum aparelho seu recebe avisos\. Na lista de apps, toque em A sua conta e ligue\.$/);
+    assert.match(ditos[1], /Nenhum aparelho seu recebe avisos\. Na lista de módulos, toque em A sua conta e ligue\.$/);
     assert.match(ditos[2], /Nenhum aparelho seu recebe avisos\./);
     assert.match(text(new App({ home: { people: [{ ...DAVI, phone: false, reach: false }] } })._renderAlertsPanel()), /Ninguém da casa ligou os avisos\./);
     assert.doesNotMatch(ditos.join(" "), /Home Assistant/);

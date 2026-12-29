@@ -86,7 +86,7 @@ def preparar(dados, share, app, versao):
         raise ErroMudanca(f"Não consegui abrir a pasta share do Home Assistant ({e}).") from e
     nomes = list(_arquivos(dados))
     if not nomes:
-        raise ErroMudanca("Este app ainda não tem dados para levar.")
+        raise ErroMudanca("Este módulo ainda não tem dados para levar.")
     _cabe(share, sum(os.path.getsize(os.path.join(dados, *n.split("/"))) for n in nomes))
     parte, pronta = os.path.join(share, PASTA + ".parte"), os.path.join(share, PASTA)
     shutil.rmtree(parte, ignore_errors=True)
@@ -108,7 +108,7 @@ def preparar(dados, share, app, versao):
         os.rename(parte, pronta)
     except (OSError, sqlite3.Error) as e:
         shutil.rmtree(parte, ignore_errors=True)
-        raise ErroMudanca(f"Não consegui guardar a cópia ({e}). Nada mudou neste app.") from e
+        raise ErroMudanca(f"Não consegui guardar a cópia ({e}). Nada mudou neste módulo.") from e
     return {"arquivos": len(fichas), "tamanho": sum(x["tamanho"] for x in fichas.values())}
 
 
@@ -140,7 +140,7 @@ def _no_sino(app, servico, texto=""):
         return
 
     def mandar():
-        corpo = {"notification_id": f"mudanca-{app}", **({"title": "Os dados do app antigo não chegaram", "message": texto} if texto else {})}
+        corpo = {"notification_id": f"mudanca-{app}", **({"title": "Os dados do módulo antigo não chegaram", "message": texto} if texto else {})}
         pedido = urllib.request.Request(f"http://supervisor/core/api/services/persistent_notification/{servico}", json.dumps(corpo).encode(),
                                         {"Authorization": f"Bearer {chave}", "Content-Type": "application/json"})
         with contextlib.suppress(OSError, ValueError):
@@ -191,11 +191,11 @@ def receber(dados, share, app, log=print):
             recebida = json.load(f)
         shutil.rmtree(origem, ignore_errors=True)
         _no_sino(app, "dismiss")
-        log(f"Mudança: {recebida['arquivos']} arquivos do app antigo ({recebida['versao']}) recebidos e conferidos. A cópia da pasta share foi apagada.")
+        log(f"Mudança: {recebida['arquivos']} arquivos do módulo antigo ({recebida['versao']}) recebidos e conferidos. A cópia da pasta share foi apagada.")
         return recebida
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ErroMudanca) as e:
         shutil.rmtree(chegando, ignore_errors=True)
-        log(f"Mudança: não recebi os dados do app antigo ({e}). A cópia continua em {origem}.")
-        _no_sino(app, "create", f"Não recebi os dados do app antigo ({app}): {e}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o app, que ele tenta de novo. "
-                                "Até lá, não desinstale o app antigo.")
+        log(f"Mudança: não recebi os dados do módulo antigo ({e}). A cópia continua em {origem}.")
+        _no_sino(app, "create", f"Não recebi os dados do módulo antigo ({app}): {e}. **Nada se perdeu**: a cópia continua guardada. Resolva isso e reinicie o módulo, que ele tenta de novo. "
+                                "Até lá, não desinstale o módulo antigo.")
         return None

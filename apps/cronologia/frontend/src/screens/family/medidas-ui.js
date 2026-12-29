@@ -297,7 +297,7 @@ export const MedidasMixin = (Base) =>
                   ? html`<div class="ai-state ok"><span class="dot"></span><div><b>${plural(s, "celular manda", "celulares mandam")} as medidas</b></div></div>`
                   : !window.appsDoSite.casa().ha
                   ? html`<ol class="steps">
-                      <li>No celular Android de cada pessoa, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os apps usam</b>.</li>
+                      <li>No celular Android de cada pessoa, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
                       <li>Ligue <b>Peso, pressão e febre</b> e deixe o aplicativo ler o Conexão Saúde.</li>
                     </ol>`
                   : html`<ol class="steps">

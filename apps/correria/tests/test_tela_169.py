@@ -234,7 +234,7 @@ class Listas(DaTela):
     def test_sem_app_nenhum(self):
         self.ligada()
         self.cartao()
-        self.ve("#google .campo", "Nenhum app ligado tem uma lista.")
+        self.ve("#google .campo", "Nenhum módulo ligado tem uma lista.")
         self.assertEqual(self.pg.locator("#google .chip").count(), 0)
 
     def test_os_blocos_do_memoria(self):

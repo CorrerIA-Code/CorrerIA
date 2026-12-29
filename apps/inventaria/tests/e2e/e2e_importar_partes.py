@@ -83,7 +83,7 @@ async def body(r, p):
     delay["s"] = 0.5
     await choose(p3, p1, p2)
     txt = await confirm_replace()
-    r.eq(txt, "O inventário de agora (38 itens) vira o de inventario-parte1.zip (39 itens em 6 cômodos). Antes, o app guarda uma cópia do atual.",
+    r.eq(txt, "O inventário de agora (38 itens) vira o de inventario-parte1.zip (39 itens em 6 cômodos). Antes, o InventarIA guarda uma cópia do atual.",
          "a parte com o inventário pergunta antes de trocar, com os números")
     await r.shot(pg, "partes-trocar")
     await pg.click('[data-r="1"]')

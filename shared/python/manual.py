@@ -14,7 +14,7 @@ AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # a pasta ap
 LUGARES = [os.path.join(AQUI, "DOCS.md"), os.path.join(AQUI, "..", "DOCS.md")]  # na imagem, ao lado do server.py; no repositório, do config.yaml
 PEDACO, TRECHOS, LETRAS, LIGADO = 1100, 7, 6500, 3000
 VAZIAS = set("a o as os um uma de do da dos das em no na nos nas para pra por com sem e ou que se eu me meu minha meus minhas voce ele ela isso isto esse essa este esta como faco faz fazer "
-             "fazem onde fica qual quais quando tem ter tenho dar dou posso pode podem quero queria consigo da ao aos ser sao estar estao app apps aplicativo tela aqui la mais menos muito "
+             "fazem onde fica qual quais quando tem ter tenho dar dou posso pode podem quero queria consigo da ao aos ser sao estar estao app apps modulo modulos aplicativo tela aqui la mais menos muito "
              "so ja nao sim the ver usar uso serve funciona ligar ligo desligar desligado inicio".split())
 IGUAIS = {"notificacao": "aviso", "notificacoes": "aviso", "notificar": "aviso", "alerta": "aviso", "alertas": "aviso", "telefone": "celular", "smartphone": "celular", "excluir": "apagar",
           "deletar": "apagar", "remover": "apagar", "eliminar": "apagar", "alterar": "mudar", "trocar": "mudar", "modificar": "mudar", "editar": "mudar", "imagem": "foto", "imagens": "foto",
@@ -28,7 +28,7 @@ NAO_E = r"(?!(?:esta|estao|estamos|estou|ta|tao|vai|vao|vou|foi|foram|anda|andam
 COMO = re.compile(r"(?:(?:^|\b(?:e|mas|saber|explica|explique|ensina|ensine|mostra|mostre|diz|diga|sei|tem|de|ver|entendi|lembro)\s)como " + NAO_E + r"\w+|(?:^|\b(?:e|mas|saber|em|sei)\s)onde (?:e que |eu |a gente |que )?(?:"
                   r"fica|ficam|vejo|ver|acho|encontro|lig\w+|deslig\w+|mud\w+|troc\w+|configur\w+|coloc\w+|ponho|por|cri\w+|apag\w+|escolh\w+|ativ\w+|clico|toco|cadastr\w+|escrev\w+|adicion\w+|import\w+|export\w+)\b|"
                   r"\bda (?:pra|para) \w+|\b(?:tem|existe|teria|ha) (?:jeito|um jeito|uma forma|uma opcao|a opcao|opcao)\b|\b(?:pra|para) que serve|\bo que (?:e|faz|significa) (?:o|a|os|as|esse|essa|este|esta) |\bcade (?:o|a) |"
-                  r"\bnao (?:acho|encontro|consigo|sei) |\be possivel |\b(?:este|esse|o) app (?:faz|tem|consegue|avisa)|\bpasso a passo|\bmanual\b)")
+                  r"\bnao (?:acho|encontro|consigo|sei) |\be possivel |\b(?:este|esse|o) (?:app|modulo) (?:faz|tem|consegue|avisa)|\bpasso a passo|\bmanual\b)")
 
 def dobrar(s):
     s = unicodedata.normalize("NFD", str(s or "")).lower()
@@ -164,7 +164,7 @@ class Manual:
         """Todos os caminhos da tela que o manual escreve em negrito, dos mais compridos aos mais curtos: [[os nomes]]. O que fica em outro app
         («no EconomIA, em **Mais › …**», «ligado lá, em **…**») não entra: daqui não se abre."""
         outros = "|".join(a for a in APPS if a != self.nome)
-        de_fora = re.compile(r"(?:\b(?:[Nn]o|[Dd]o)(?: app)? \**(?:" + outros + r")\b(?!.{0,25}(?:aqui|ligad))[^.!?\n›]{0,25}|\b[Ll]á(?:,? (?:em|ligue|desligue|abra|vá em) | \())$")
+        de_fora = re.compile(r"(?:\b(?:[Nn]o|[Dd]o)(?: app| módulo)? \**(?:" + outros + r")\b(?!.{0,25}(?:aqui|ligad))[^.!?\n›]{0,25}|\b[Ll]á(?:,? (?:em|ligue|desligue|abra|vá em) | \())$")
         vistos = {}
         for t in self.trechos():
             for c in CAMINHO.finditer(t["texto"]):
@@ -207,7 +207,7 @@ class Manual:
         curta = len(set(palavras(falas[-1]))) < 2 and len(falas) > 1  # «e onde liga?»: vale também a pergunta de antes
         achou = self.texto(" ".join(falas[-2:]) if curta else falas[-1])
         return "\n".join(x for x in [
-            f"A pessoa pode estar perguntando como usar o {self.nome}. Se for isso, responda só com o que o manual do app diz, nos trechos abaixo:",
+            f"A pessoa pode estar perguntando como usar o {self.nome}. Se for isso, responda só com o que o manual do {self.nome} diz, nos trechos abaixo:",
             "- Em até 5 frases curtas: o que tocar, na ordem, com os nomes como estão no manual. Sem listas e sem negrito.",
             "- Diga o caminho da tela por inteiro, escrito igual ao manual (Mais › Configurações › …): dele sai o botão Abrir, embaixo da resposta.",
             "- Se a função está desligada, ou começa desligada, diga primeiro onde ela se liga.",
@@ -219,7 +219,7 @@ class Manual:
 
     def descricao(self):
         """O que a ferramenta como_usar diz de si."""
-        return (f"Como se faz uma coisa no {self.nome}, pelo manual dele: o que tocar, em que tela fica e onde se liga. Use quando a pessoa pergunta como usar o app ou onde fica uma opção "
+        return (f"Como se faz uma coisa no {self.nome}, pelo manual dele: o que tocar, em que tela fica e onde se liga. Use quando a pessoa pergunta como usar o {self.nome} ou onde fica uma opção "
                 "(«como faço para…», «onde ligo…», «dá para…»), não para ver ou mudar dados da casa.")
 
     def resposta(self, pergunta, ligado=""):

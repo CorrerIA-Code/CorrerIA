@@ -22,6 +22,7 @@
   --faint: #737b84;
   --line: color-mix(in srgb, var(--surface) 84%, var(--ink));
   --line-2: color-mix(in srgb, var(--surface) 74%, var(--ink));
+  --field-line: color-mix(in srgb, var(--surface) 50%, var(--ink)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
   --tag: var(--a);
   --tag-hover: var(--a-hover);
   --tag-edge: var(--a-edge);
@@ -73,6 +74,7 @@
     --faint: #868f99;
     --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
     --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+    --field-line: color-mix(in srgb, var(--surface) 64%, var(--ink));
     --tag-edge: var(--a-edge-d);
     --tag-ring: var(--a-ring-d);
     --tag-soft: var(--a-soft-d);
@@ -109,6 +111,7 @@
   --faint: #868f99;
   --line: color-mix(in srgb, var(--surface) 91%, var(--ink));
   --line-2: color-mix(in srgb, var(--surface) 82%, var(--ink));
+  --field-line: color-mix(in srgb, var(--surface) 64%, var(--ink));
   --tag-edge: var(--a-edge-d);
   --tag-ring: var(--a-ring-d);
   --tag-soft: var(--a-soft-d);
@@ -244,7 +247,7 @@ kbd { font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(-
 .side-h span { font-size: 13px; color: var(--muted); }
 .side-rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; } /* Um cômodo de nome comprido não empurra os valores para fora */
 /* O Procurar dos cômodos da barra lateral, como o do ResolvIA e do CorrerIA */
-.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--line-2); border-radius: var(--r); color: var(--muted); background: var(--surface-2); }
+.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--field-line); border-radius: var(--r); color: var(--muted); background: var(--surface-2); }
 .side-busca:focus-within { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
 .side-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
 .side-room[hidden], .side-vazio[hidden] { display: none !important; }

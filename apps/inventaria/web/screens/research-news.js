@@ -91,7 +91,7 @@ export function renderNews() {
 }
 // Apps do celular: os que a IA (ou a pessoa) escolheu e os já conferidos, com de quem é o celular; os novos entram na próxima conferência; embaixo,
 // recolhidos, os deixados de fora (pela IA ou pela pessoa)
-export const APPS_SEM_SENSOR = () => !daCasa().ha ? "No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue Aplicativos usados." : "Ligue o sensor Último app usado no app Home Assistant de cada celular: Configurações › Aplicativo complementar › Gerenciar sensores.";
+export const APPS_SEM_SENSOR = () => !daCasa().ha ? "No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Aplicativos usados." : "Ligue o sensor Último app usado no app Home Assistant de cada celular: Configurações › Aplicativo complementar › Gerenciar sensores.";
 export const APPS_NENHUM = "Nenhum app ainda: abra no celular os apps que quer acompanhar.";
 const appRow = (a) => linhaPesq({ ato: "app-open", id: a.pacote, nome: a.nome, sub: [joinE(a.pessoas || []), newsSt(a.res)].filter(Boolean).join(" · "), busca: `${a.nome} ${a.pacote}`, pill: newsPill(a.res), nova: newsNew(a.res) });
 const appsEmOrdem = (x, y) => newsRank(x.res) - newsRank(y.res) || newsNew(y.res) - newsNew(x.res) || newsCount(y.res) - newsCount(x.res) || x.nome.localeCompare(y.nome, "pt-BR");

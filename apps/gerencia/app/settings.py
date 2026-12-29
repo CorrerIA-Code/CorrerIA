@@ -8,7 +8,7 @@ from services import horas
 from services import reserva
 from services import vencimentos
 
-VERSAO = "1.233.0"
+VERSAO = "1.234.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")
@@ -38,11 +38,11 @@ MAX_ABERTO = 4 * MAX_CORPO  # Um .zip pequeno pode crescer mil vezes ao abrir e 
 NAO_E_BACKUP = "Este arquivo não é um backup do GerencIA. Escolha o arquivo de um Exportar ou de um backup."
 DANIFICADO = "O arquivo está danificado. Exporte de novo e tente outra vez."
 INCOMPLETO = "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez."
-COMPACTADO = "O arquivo foi compactado de um jeito que o app não lê. Use o arquivo do Exportar como veio."
+COMPACTADO = "O arquivo foi compactado de um jeito que o GerencIA não lê. Use o arquivo do Exportar como veio."
 COM_SENHA = "O .zip tem senha. Use um backup sem senha."
-SEM_MIDIA = ("O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
+SEM_MIDIA = ("O GerencIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
              "espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
-SEM_SHARE = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+SEM_SHARE = ("O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
 # o voz.py é igual em vários apps: o texto daqui se troca aqui, sem mexer no de todos
 VOZ_COMO = ("Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no "

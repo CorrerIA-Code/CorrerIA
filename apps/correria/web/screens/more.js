@@ -1,12 +1,11 @@
 /* O Mais, o Sobre e as Novidades da versão. */
 import { pedir } from "../api/server.js";
-import { ic, icTexto } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { novasB } from "../components/news-badge.js";
 import { render } from "../core/render.js";
-import { sobreApps, versoesHtml } from "../core/shared-html.js";
 import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoBt, tituloLinha } from "../core/theme.js";
-import { GITHUB, SOBRE_PORQUE, problemUrl } from "../shared/about.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 import { daCasa } from "../shared/house.js";
 import { html, pedacos } from "../shared/lit.js";
 import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
@@ -25,8 +24,8 @@ export function telaMais() {
   // configuração) ficam também no computador
   const lado = lateral(), comIA = iaOn(S.e), rondas = S.e && S.e.apps.length && rondasOn(S.e);
   return html`${topoTela('Mais', lado ? '' : comIA ? 'Conversa' : 'Gráficos')}
-      <section class="card linha-card mais-menu">${comIA && !lado ? linha('tela-agora', 'chart', 'Gráficos', 'Os apps, o tempo, a energia e os sensores.') : ''}${rondas ? linha('tela-rondas', 'ronda', 'Rondas', 'Os roteiros pelos apps e o aviso de cada um.') : ''}${comEncomendas(S.e) ? linha('tela-encomendas', 'package', 'Encomendas', 'O que chega hoje e o que está a caminho.') : ''}${comAlexa(S.e) ? linha('tela-alexa', 'speaker', 'Alexa', 'Mandar recado ou áudio, e os alarmes.') : ''}${comProg(S.e) ? linha('tela-programar', 'code', 'Programar', 'O Claude Code, o Antigravity e o Codex do seu computador.') : ''}${comCelular(S.e) ? linha('tela-celular', 'inbox', 'Do celular', 'O que você compartilhou e falta guardar.') : ''}${rondas && !lado ? linha('tela-relatorio', 'relatorio', 'Relatório', 'Histórico das rondas, atrasos e PDF.') : ''}${S.e && S.e.apps.length ? linha('tela-ano', 'calendar', 'O ano da casa', 'O que a casa fez no ano, app por app.') : ''}${quadrosOn(S.e) ? linha('tela-quadros', 'gauge', 'Quadros', 'Os sensores, o tempo e o placar dos Gráficos.') : ''}${linha('opcoes', 'gear', 'Configurações', 'Integrações, WhatsApp, MCP, dados e aparência.')}
-        ${linha('sobre', 'info', 'Sobre', 'CorrerIA Code, os apps e o GitHub.')}</section>
+      <section class="card linha-card mais-menu">${comIA && !lado ? linha('tela-agora', 'chart', 'Gráficos', 'Os módulos, o tempo, a energia e os sensores.') : ''}${rondas ? linha('tela-rondas', 'ronda', 'Rondas', 'Os roteiros pelos módulos e o aviso de cada um.') : ''}${comEncomendas(S.e) ? linha('tela-encomendas', 'package', 'Encomendas', 'O que chega hoje e o que está a caminho.') : ''}${comAlexa(S.e) ? linha('tela-alexa', 'speaker', 'Alexa', 'Mandar recado ou áudio, e os alarmes.') : ''}${comProg(S.e) ? linha('tela-programar', 'code', 'Programar', 'O Claude Code, o Antigravity e o Codex do seu computador.') : ''}${comCelular(S.e) ? linha('tela-celular', 'inbox', 'Do celular', 'O que você compartilhou e falta guardar.') : ''}${rondas && !lado ? linha('tela-relatorio', 'relatorio', 'Relatório', 'Histórico das rondas, atrasos e PDF.') : ''}${S.e && S.e.apps.length ? linha('tela-ano', 'calendar', 'O ano da casa', 'O que a casa fez no ano, módulo por módulo.') : ''}${quadrosOn(S.e) ? linha('tela-quadros', 'gauge', 'Quadros', 'Os sensores, o tempo e o placar dos Gráficos.') : ''}${linha('opcoes', 'gear', 'Configurações', 'Integrações, WhatsApp, MCP, dados e aparência.')}
+        ${linha('sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.')}</section>
       <p class="mais-ver"><b>Correr<span class="ia">IA</span></b><small>v${(S.e && S.e.versao) || ''} · Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.</small></p>`;  // O nome, a versão e o que o app é
 }
 
@@ -45,7 +44,7 @@ const SENSOR_DIZ = {
   'sensor.correria_certificado': 'os dias até o certificado vencer',
   'binary_sensor.correria_whatsapp': 'se o WhatsApp está conectado',
   // Os da casa
-  'sensor.correria_hoje_nos_apps': 'quantas coisas dos apps pedem atenção hoje',
+  'sensor.correria_hoje_nos_apps': 'quantas coisas dos módulos pedem atenção hoje',
   'sensor.correria_saude_da_casa': 'a nota da casa, de 0 a 100',
   'sensor.correria_rondas_atrasadas': 'quantas rondas passaram do prazo',
   'sensor.correria_resumo_do_dia': 'a hora do último Resumo do dia',
@@ -62,7 +61,7 @@ export function cardSensores(e) {
       ${on ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`)}</div></div>` : ''}</section>`;
 }
 
-export const SOBRE = { este: 'correria', versao: () => (S.e && S.e.versao) || '', ic: k => `<span class="rot-ic" aria-hidden="true">${icTexto(k)}</span>`, fora: icTexto('external-link', 'sb-ext') };
+export const SOBRE = { este: 'correria', versao: () => (S.e && S.e.versao) || '', ic: k => html`<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const linkFora = (href, corpo, cls) => html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`;
 const ICONE_TELA = { Procurar: 'busca', Alexa: 'speaker', Programar: 'code', Encomendas: 'package', 'Do celular': 'inbox', Quadros: 'gauge', Rondas: 'ronda', 'Editar ronda': 'nova', 'Nova ronda': 'plus', 'Configurações': 'gear', Mais: 'mais', Sobre: 'info', Conversas: 'conversas', Conversa: 'chat', 'Gráficos': 'chart', Roteiros: 'ronda', 'Relatório': 'relatorio', 'O ano da casa': 'calendar' };
 // O ícone do app ao lado do nome (o raio no quadrado inclinado), na cor do app
@@ -81,7 +80,7 @@ function carregarNovidades() {
 function cardNovidades() {
   if (S.novidades === undefined) carregarNovidades();
   const V = S.novidades;
-  return !V.length ? '' : html`<section class="card" id="novidades">${cab('megaphone', 'Novidades da versão')}${versoesHtml(V, { aberta: S.novAntes, botao: 'id="nov-antes" data-a="nov-antes"', icone: icTexto('archive-restore', 'ic-s'), seta: icTexto('chev', 'ic-s seta') })}</section>`;
+  return !V.length ? '' : html`<section class="card" id="novidades">${cab('megaphone', 'Novidades da versão')}${versoesHtml(V, { aberta: S.novAntes, botao: { id: 'nov-antes', 'data-a': 'nov-antes' }, icone: ic('archive-restore', 'ic-s'), seta: ic('chev', 'ic-s seta') })}</section>`;
 }
 export function sobre() {
   return html`${topoTela('Sobre', 'Mais')}
@@ -91,7 +90,7 @@ export function sobre() {
       ${cardNovidades()}
       <section class="card">${cab('hourglass', 'Por que CorrerIA?')}
         <p class="sb-txt">${SOBRE_PORQUE}</p></section>
-      <section class="card">${cab('layers', 'Os apps')}
+      <section class="card">${cab('layers', 'Os módulos')}
         ${sobreApps()}</section>
       ${linkFora(problemUrl(), html`${ic('external-link', 'ic-s')}Relatar problema`, 'btn larga sb-report')}
       ${linkFora(GITHUB, html`${ic('external-link', 'ic-s')}Meu GitHub`, 'btn pri larga sb-github')}`;

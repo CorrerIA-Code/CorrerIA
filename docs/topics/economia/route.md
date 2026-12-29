@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/preparacao.webp" width="260" alt="A Preparação"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
 
-Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O app testa as combinações e mostra:
+Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O EconomIA testa as combinações e mostra:
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
 - o que comprar em cada parada, com o link da rota no Maps. Com o **Routes** do Google, também os km, o tempo e a melhor ordem;
@@ -17,11 +17,11 @@ O total é o dos produtos, sem o combustível.
 
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
 
-O que você marcou fica no aparelho por 12 horas, também se o app fechar ou a internet cair: o botão vira **Continuar a compra**.
+O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
 ### Simular carrinho
 
-Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o app põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
+Numa parada no Giassi, no Angeloni ou em outra loja com o mesmo tipo de site: o EconomIA põe os itens no carrinho do site, sem comprar nada. A janela mostra o preço de agora, o total, o frete para entregar e para retirar, as promoções e o que está fora do estoque. O CEP precisa ser o da sua rua: com o geral da cidade (o que termina em 000), as lojas não atendem.
 
 ### A lista cabe no mês?
 

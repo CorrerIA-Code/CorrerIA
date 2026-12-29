@@ -311,7 +311,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
       ["/relatorio", "clipboard-list", "Relatório", "O que falta fazer, para imprimir ou salvar em PDF."],
       ...(this._consertosOn() ? [["/consertos", "wrench", "Consertos", "Quem consertou, quanto cobrou e até quando vai a garantia."]] : []),
       ["/config", "settings-2", "Configurações", cfg[0].toUpperCase() + cfg.slice(1)],
-      ["/sobre", "info", "Sobre", "CorrerIA Code, os apps e o GitHub."],
+      ["/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
     ];
   }
 

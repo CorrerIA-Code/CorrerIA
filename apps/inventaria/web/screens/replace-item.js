@@ -3,6 +3,7 @@ import { API } from "../api/server.js";
 import { guardaCampos, openDialog, requestClose } from "../components/dialog.js";
 import { iconesCampos } from "../components/fields.js";
 import { dlgT, oti } from "../components/item-row.js";
+import { pasteMessage } from "../components/paste-message.js";
 import { b64, camera, imageFiles, loadImg, toJpeg, uploadPhoto } from "../components/photos.js";
 import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
@@ -142,23 +143,6 @@ export function openSubstituir(it) {
     } catch (e) { if (document.contains(entry.dlg)) { err.hidden = false; err.textContent = e.message; } }
     finally { if (document.contains(entry.dlg)) lendo(false); }
   }
-  function colarMensagem() {
-    const sub = openDialog({
-      cls: "modal narrow", label: "Colar mensagem",
-      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("paste", "Colar mensagem")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-          <form class="dlg-b" data-sb-msg><div class="form">
-            <div class="field"><label for="sb-msg">Mensagem</label><textarea id="sb-msg" class="input grow" rows="4" maxlength="4000" aria-required="true"></textarea></div></div></form>
-          <div class="dlg-f"><button class="btn primary" data-ok>${ic("spark")}Ler com IA</button></div></div>`,
-    });
-    const ta = $("#sb-msg", sub.dlg);
-    const vai = () => {
-      const t = ta.value.trim();
-      if (!t) { recusar(ta); return; }
-      finalizeThen(sub, () => lerCom({ texto: t }));
-    };
-    sub.dlg.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) requestClose(sub, { force: true }); if (e.target.closest("[data-ok]")) vai(); });
-    $("[data-sb-msg]", sub.dlg).addEventListener("submit", (e) => { e.preventDefault(); vai(); });
-  }
   function escolherArquivos() {
     const inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = MULTI_PICK; inp.hidden = true;
@@ -208,7 +192,7 @@ export function openSubstituir(it) {
     const imp = e.target.closest("[data-sb-imp]");
     if (!imp || imp.disabled || L.lendo) return;
     const k = imp.dataset.sbImp;
-    if (k === "texto") colarMensagem();
+    if (k === "texto") pasteMessage((texto) => lerCom({ texto }));
     else if (k === "arquivos") escolherArquivos();
     else camera((files) => lerCom({ files }), { max: 6, title: "Digitalizar com IA" });
   });

@@ -202,7 +202,7 @@ class Painel(Pedido):
         except Exception as e:  # noqa: BLE001
             # um erro inesperado responde, em vez de fechar a conexão
             settings.log(f"ferramenta {nome}: {type(e).__name__}: {e}")
-            return self.enviar(500, {"erro": "O EconomIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do app."})
+            return self.enviar(500, {"erro": "O EconomIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do EconomIA."})
         # O Agora do CorrerIA pede a cada minuto: não conta como uso; os indicadores, só com os gráficos
         if nome != "agora" and not (nome == "indicadores" and not (dado.get("argumentos") or {}).get("graficos")):
             correria.CORRERIA_USO["ultimo"] = {"app": cliente, "em": dates.agora(), "nome": nome}

@@ -409,7 +409,7 @@ class Integracoes(Servidor):
         st, d = self.pede("GET", "/api/integracoes")
         self.assertEqual((d["google"], d["brave"], d["instagram"]), ({"tem_chave": True, "sair": {"usadas": 0, "limite": 4500, "restam": 4500}}, {"tem_chave": True}, {"tem_chave": True, "usuario": None}))
         for serv, msg in (("google", "Pronta: 1 farmácias a até 1 km, a mais perto é Farmácia Bem Estar (0,5 km)."),
-                          ("brave", "Pronta: o app procura o site das lojas que o mapa não traz."),
+                          ("brave", "Pronta: o EconomIA procura o site das lojas que o mapa não traz."),
                           ("instagram", "Pronta: conta @casa. Consigo ler os posts das contas comerciais das lojas. A chave não vence.")):
             st, d = self.pede("POST", "/api/integracoes/testar", {"servico": serv})
             self.assertEqual((d["ok"], d["msg"]), (True, msg), serv)

@@ -36,7 +36,7 @@ TEMPO = 120  # segundos: a IA pode levar um tempo para ler um PDF
 LIMITE = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."
 _FORA, _FORMATO = "{} pelo CorrerIA não respondeu. Tente de novo.", "{} pelo CorrerIA não respondeu no formato esperado. Tente de novo."
 FORA, FORMATO = _FORA.format("A IA"), _FORMATO.format("A IA")
-NEGOU = "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA."
+NEGOU = "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA."
 _SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
 
 
@@ -61,7 +61,7 @@ def arquivo(share_app):
 
 def saiu(ident):
     """A escolhida não está mais no central.json (a chave saiu do CorrerIA, ou a opção CorrerIA foi desligada aqui)."""
-    return f"O {IAS.get(ident, 'CorrerIA')} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+    return f"O {IAS.get(ident, 'CorrerIA')} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 
 
 def espera_texto(segundos):

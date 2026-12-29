@@ -85,7 +85,7 @@ export async function trazer({ raiz, arquivo, deNovo = false, agora = new Date()
         veio.set(app.id, { id: app.id, nome: app.nome, slug: `${m[1]}_${m[2]}`, ...(await soltar(e, (p) => (p[0] === "data" ? path.join(base, ...p.slice(1)) : null))) });
       } else if (/^share\.tar(\.gz)?$/.test(nome)) await soltar(e, (p) => (COMUNS.includes(p[0]) ? path.join(nova, "share", ...p) : null));
     }
-    if (!veio.size) throw new Parou("Este backup não tem nenhum dos 8 apps. No Home Assistant, faça um backup com os apps marcados.");
+    if (!veio.size) throw new Parou("Este backup não tem nenhum dos 8 módulos. No Home Assistant, faça um backup com os módulos marcados.");
   } catch (e) {
     fs.rmSync(nova, { recursive: true, force: true });
     throw e instanceof Parou ? e : new Parou(`Não consegui ler o backup: ${e.message}. Baixe o arquivo de novo.`);
@@ -118,7 +118,7 @@ export async function programa(args, env = process.env, diz = console.log) {
     for (const a of r.veio) diz(`  ${a.nome}${a.versao ? ` ${a.versao}` : ""}: ${a.arquivos} ${a.arquivos === 1 ? "arquivo" : "arquivos"}, ${tamanho(a.bytes)}`);
     if (r.faltou.length) diz(`Não estavam no backup e começam vazios: ${r.faltou.join(", ")}.`);
     if (r.antes) diz(`Os dados de antes estão em dados/${r.antes}.`);
-    diz("Pronto. Antes de abrir o site, pare os 8 apps no Home Assistant: dois iguais ligados repetem os avisos e as tarefas.");
+    diz("Pronto. Antes de abrir o site, pare os 8 módulos no Home Assistant: dois iguais ligados repetem os avisos e as tarefas.");
     return 0;
   } catch (e) {
     diz(e instanceof Parou ? e.message : `Não deu: ${e.stack}`);

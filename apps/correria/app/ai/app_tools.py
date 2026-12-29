@@ -26,8 +26,8 @@ from board import energy
 SO_TEXTO = "Por enquanto eu entendo texto, áudio, foto e PDF."
 NAO_LE = "Esse tipo de arquivo eu ainda não leio. Mande uma foto ou um PDF."
 ROTULO = {"image": "foto", "document": "arquivo", "audio": "áudio"}
-LIGAR_APPS = "Em cada app, ligue Mais › Configurações › Integrações › CorrerIA."
-SEM_APP = f"Nenhum app ligado. {LIGAR_APPS}"
+LIGAR_APPS = "Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA."
+SEM_APP = f"Nenhum módulo ligado. {LIGAR_APPS}"
 CASA = casa.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
                  recado=depois(notices, "mandar_recado"),
                  preco_kwh=depois(config, "kwh_do_gerencia"), expostos=depois(states, "assist_expostos"),
@@ -50,7 +50,7 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                                "o Acontecendo agora começa desligado e, ligado, tira o que acontece agora de cima do A seguir e põe no bloco dele). "
                                "O quadro Fotos passa as fotos de um álbum compartilhado do Google Fotos na Tela cheia (album: o link que a pessoa der). "
                                "Os quadros prontos (o correria_quadro lista os que faltam: Clima da casa, Luzes acesas, Portas e janelas, Baterias "
-                               "fracas e um de cada app ligado, como Tarefas, Agenda de hoje e Contas) entram com lista = o nome deles, sem sensores, "
+                               "fracas e um de cada módulo ligado, como Tarefas, Agenda de hoje e Contas) entram com lista = o nome deles, sem sensores, "
                                "e saem com apagar true. estilo (proprio, linhas ou cartoes) e colunas (1, 2 ou 3, nas linhas e nos cartões) mudam como "
                                "uma lista aparece; os quadros prontos começam no desenho próprio de cada um (proprio). some_com_visita: a lista sai da Tela cheia "
                                "enquanto há visita (os de dinheiro, remédios e contas já saem).",
@@ -68,13 +68,13 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                       "album": {"type": "string", "description": "Só no quadro Fotos: o link compartilhado do álbum do Google Fotos."},
                       "novo_nome": {"type": "string"}, "ligada": {"type": "boolean"}, "apagar": {"type": "boolean"}}, "additionalProperties": False}}
 RONDAS_F = {"nome": "rondas", "titulo": "Rondas da casa", "grava": False, "apaga": False,
-            "descricao": "As rondas do CorrerIA (os roteiros pelos apps: a da casa, por cômodo, a da semana, a das finanças…): quando foi a "
+            "descricao": "As rondas do CorrerIA (os roteiros pelos módulos: a da casa, por cômodo, a da semana, a das finanças…): quando foi a "
                          "última vez de cada uma (de cada cômodo, numa por cômodo), o aviso de cada uma e as que estão atrasadas. Só lê: uma "
                          "ronda se faz na tela do CorrerIA, pelo botão das Rondas da Conversa, ou no WhatsApp, mandando «ronda».",
             "entrada": {"type": "object", "properties": {}, "additionalProperties": False}}
 # Ver e apagar as frases da Memória da IA (guardar é o correria_lembrar)
 LEMBRANCAS_F = {"nome": "lembrancas", "titulo": "Memória da IA", "grava": False, "apaga": False,
-                "descricao": "As frases guardadas na Memória da IA da casa (a que todos os apps leem), numeradas, com o app e o dia em que cada uma entrou. "
+                "descricao": "As frases guardadas na Memória da IA da casa (a que todos os módulos leem), numeradas, com o módulo e o dia em que cada uma entrou. "
                              "busca: só as que têm esse trecho (sem acento nem maiúscula), como a busca rápida da tela.",
                 "entrada": {"type": "object", "properties": {"busca": {"type": "string", "maxLength": 80}}, "additionalProperties": False}}
 ESQUECER_F = {"nome": "esquecer", "titulo": "Apagar da Memória da IA", "grava": True, "apaga": True,
@@ -90,19 +90,19 @@ _QUEM = {"type": "array", "items": {"type": "string"}, "description": "Os nomes 
 OPCOES_F = {"nome": "opcoes", "titulo": "Opções do CorrerIA", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
             "descricao": "As opções de agora do CorrerIA: a Casa do Home Assistant, os sensores, em quantos dias as conversas paradas saem, "
                          "em quantos minutos a Conversa recolhe na Tela cheia, o Resumo do dia e da semana (o horário e quem recebe), o aviso "
-                         "das rondas (o horário e quem recebe), o aviso de app parado, o de modelo novo de IA (e quem recebe), o de correção urgente do Home Assistant, o de acesso estranho do conector MCP, o do despertador de amanhã, o de quem saiu e "
+                         "das rondas (o horário e quem recebe), o aviso de módulo parado, o de modelo novo de IA (e quem recebe), o de correção urgente do Home Assistant, o de acesso estranho do conector MCP, o do despertador de amanhã, o de quem saiu e "
                          "esqueceu ligado (o que conta e quem recebe), o que as caixas de som falam (em quais, o quê e o horário de silêncio), O mais novo da "
                          "lista de modelos do Claude, do Gemini e do ChatGPT, o backup sozinho, o Aprovar no celular (e quem aprova o que uma IA "
                          "conectada pede para abrir) e as pessoas da casa. Mude com correria_mudar_opcoes."}
 MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA", "grava": True, "apaga": False,
-                  "descricao": "Muda opções do CorrerIA (só o que for mandado): casa (o Home Assistant como mais um app), sensores, "
+                  "descricao": "Muda opções do CorrerIA (só o que for mandado): casa (o Home Assistant como mais um módulo), sensores, "
                                "tela_cheia (o botão da Tela cheia, com o painel do CronologIA), youtube (o YouTube da Tela cheia), visita_em_casa (o botão Visita da Tela cheia), com_visita (há visita agora: o dinheiro, os remédios e as contas saem da Tela cheia até a meia-noite; false quando ela vai embora) e rondas (as Rondas: o botão, o aviso e a ronda "
                                "pelo WhatsApp), quadros (as listas de sensores dos Gráficos e da Tela cheia), desligadas de início, "
-                               "procurar_na_casa_toda (a tela Procurar, um campo só que procura em todos os apps), mandar_do_celular (o que se compartilha do celular vai para um app da casa), apagar_conversas_dias (as conversas paradas há mais dias que isso saem na hora: de 1 a 3650; 0 = nunca), "
+                               "procurar_na_casa_toda (a tela Procurar, um campo só que procura em todos os módulos), mandar_do_celular (o que se compartilha do celular vai para um módulo), apagar_conversas_dias (as conversas paradas há mais dias que isso saem na hora: de 1 a 3650; 0 = nunca), "
                                "recolher_minutos (em quantos minutos sem uso a Conversa recolhe na Tela cheia: de 1 a 120), "
                                "resumo_do_dia, resumo_da_semana, horario_resumo, resumo_para, horario_rondas e rondas_para (o aviso das "
                                "rondas atrasadas), backup_sozinho (um backup por semana na pasta share, ligado de início), aviso_app_parado (no sino do "
-                               "Home Assistant, depois de 30 minutos sem resposta de um app, ligado de início), aviso_modelo_novo e "
+                               "Home Assistant, depois de 30 minutos sem resposta de um módulo, ligado de início), aviso_modelo_novo e "
                                "modelo_novo_para (no celular, quando sai um modelo do Claude, do Gemini ou do ChatGPT), aviso_correcao_urgente (no celular de quem "
                                "administra, quando a versão da casa tem uma falha grave já corrigida, desligado de início), aviso_saiu_e_esqueceu, saiu_conta "
                                "e saiu_para (no celular, cinco minutos depois que todos saem de casa, o que ficou ligado ou aberto, desligado de início), aviso_despertador, despertador_horario, "
@@ -130,12 +130,12 @@ MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA"
                       "caixas_silencio": {"type": "string", "pattern": r"^(nunca|([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)$", "description": "De e até, como 22:00-07:00, ou nunca."},
                       "modelo_novo_para": _QUEM, "claude_mais_novo": {"type": "boolean"}, "gemini_mais_novo": {"type": "boolean"}, "chatgpt_mais_novo": {"type": "boolean"}}, "additionalProperties": False}}
 ETAPAS_F = {"nome": "etapas_prontas", "titulo": "Etapas prontas das rondas", "grava": False, "apaga": False,
-            "descricao": "As etapas prontas que dá para pôr numa ronda (a de cada app: o código, o app, o título e a pergunta), como o "
-                         "Adicionar etapa da tela. Só as dos apps ligados, salvo com todas true; app e busca filtram.",
+            "descricao": "As etapas prontas que dá para pôr numa ronda (a de cada módulo: o código, o módulo, o título e a pergunta), como o "
+                         "Adicionar etapa da tela. Só as dos módulos ligados, salvo com todas true; módulo e busca filtram.",
             "entrada": {"type": "object", "properties": {"app": {"type": "string"}, "busca": {"type": "string"}, "todas": {"type": "boolean"}},
                         "additionalProperties": False}}
 VER_RONDA_F = {"nome": "ver_ronda", "titulo": "Ver uma ronda", "grava": False, "apaga": False,
-               "descricao": "As etapas de uma ronda (pelo nome ou pelo código), na ordem: o código de cada etapa, o app, o título, a pergunta "
+               "descricao": "As etapas de uma ronda (pelo nome ou pelo código), na ordem: o código de cada etapa, o módulo, o título, a pergunta "
                             "e o Quando perguntar; se é por cômodo, o aviso e se foi mudada ou criada pela pessoa.",
                "entrada": {"type": "object", "properties": {"ronda": {"type": "string"}}, "required": ["ronda"], "additionalProperties": False}}
 _ETAPA = {"type": "object", "properties": {
@@ -173,12 +173,12 @@ NOTEBOOK_F = {"nome": "notebook_guardar", "titulo": "Guardar no Gemini Notebook"
 # 8000 letras das outras
 INDICADORES_F = {"nome": "indicadores_da_casa", "titulo": "Indicadores da casa", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
                  "max_resultado": indicadores.MAX_IA,
-                 "descricao": "Os números de todos os apps da casa de uma vez, em JSON: o que está bom e o que está ruim agora (o sinal ruim, "
-                              "bom ou neutro, que cada app decide), os últimos 12 meses, os gráficos de cada app e os da casa (a Saúde da "
+                 "descricao": "Os números de todos os módulos de uma vez, em JSON: o que está bom e o que está ruim agora (o sinal ruim, "
+                              "bom ou neutro, que cada módulo decide), os últimos 12 meses, os gráficos de cada módulo e os da casa (a Saúde da "
                               "casa, a Carga por pessoa, O que piorou no mês, o Orçamento × realizado e O que acaba em 14 dias). Use para "
                               "pedidos de análise: «como estamos», «o que piorou», «resumo do mês», «como está a casa». Cite os números, diga "
-                              "o que está bom e o que está ruim pelo sinal e em qual app agir; os apps em sem_os_numeros ficaram de fora "
-                              "(diga isso). Para um app só, a ferramenta indicadores dele."}
+                              "o que está bom e o que está ruim pelo sinal e em qual módulo agir; os módulos em sem_os_numeros ficaram de fora "
+                              "(diga isso). Para um módulo só, a ferramenta indicadores dele."}
 # As listas da casa em planilhas do Google. Ligar, entrar na conta e escolher as listas, só na tela
 PLANILHAS_F = {"nome": "planilhas", "titulo": "Planilhas do Google", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
                "descricao": "As listas da casa que a pessoa escolheu guardar no Google Drive (uma planilha para cada: Lançamentos e Investimentos do "
@@ -223,8 +223,8 @@ TRATAR_EMAIL_F = {"nome": "tratar_email_do_governo", "titulo": "Tratar um e-mail
                       "acao": {"type": "string", "enum": ["por_nas_contas", "tirar_das_contas", "por_no_calendario", "tirar_do_calendario", "por_na_agenda", "tirar_da_agenda", "dispensar", "trazer_de_volta"]}},
                       "required": ["id", "acao"], "additionalProperties": False}}
 COTAS_F = {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
-           "descricao": "Quanto da cota gratuita das APIs configuradas em todos os apps já foi usado (YouTube, Gemini Notebook e Chaves para "
-                        "os apps no CorrerIA, AirLabs no CronologIA, SerpApi, Brave Search e Google no EconomIA, Google Cloud Vision e "
+           "descricao": "Quanto da cota gratuita das APIs configuradas em todos os módulos já foi usado (YouTube, Gemini Notebook e Chaves para "
+                        "os módulos no CorrerIA, AirLabs no CronologIA, SerpApi, Brave Search e Google no EconomIA, Google Cloud Vision e "
                         "SerpApi no InventarIA, Google Books no OdisseIA e brapi.dev no GerencIA). "
                         "Use quando a pessoa perguntar quanto falta de cota, limite ou saldo das integrações."}
 
@@ -244,7 +244,7 @@ def texto_cotas(forcar=False) -> str:
     if cfg.get("central_apps") and any(cfg.get(f"{q}_chave") for q in settings.CHAVE_RE):
         lim_c = central.limites(cfg.get("central_limites"))
         us_c = context.CENTRAL.usado()
-        for srv_k, rot in (("gerar", "Chaves apps · Perguntas"), ("buscar", "Chaves apps · Pesquisas")):
+        for srv_k, rot in (("gerar", "Chaves · Perguntas"), ("buscar", "Chaves · Pesquisas")):
             lim_v = int(lim_c.get(srv_k) or 0)
             if not lim_v:
                 continue
@@ -279,7 +279,7 @@ def texto_cotas(forcar=False) -> str:
 
 
 MANUAL = manual.Manual("CorrerIA")  # O DOCS.md
-COMO_USAR_F = {"nome": "como_usar", "titulo": "Como usar o app", "grava": False, "apaga": False, "descricao": MANUAL.descricao(),
+COMO_USAR_F = {"nome": "como_usar", "titulo": "Como usar o CorrerIA", "grava": False, "apaga": False, "descricao": MANUAL.descricao(),
                "entrada": {"type": "object", "properties": {"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}},
                            "required": ["pergunta"], "additionalProperties": False}}
 
@@ -288,7 +288,7 @@ def como_usar(pergunta):
     """Correria_como_usar."""
     p = str(pergunta or "").strip()[:500]
     if not p:
-        raise ValueError("pergunta: o que a pessoa quer saber fazer no app.")
+        raise ValueError("pergunta: o que a pessoa quer saber fazer no CorrerIA.")
     return MANUAL.resposta(p, round_tools.texto_opcoes())
 
 

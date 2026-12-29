@@ -236,8 +236,8 @@ class Indicadores:
         """O JSON da ferramenta indicadores_da_casa: os números de cada app, os gráficos deles e os da casa, até 20 KB."""
         t = self.todos(graficos=True, para_ia=True)
         casa = [_sem_certeza(g, t["faltam"]) for g in graficos_da_casa(t["apps"])]
-        out = {"em": t["em"], "como_ler": "sinal: ruim, bom ou neutro (quem diz é o app). Cite os números e diga o que está bom ou "
-                                         "ruim; o que fazer, no app de cada um.",
+        out = {"em": t["em"], "como_ler": "sinal: ruim, bom ou neutro (quem diz é o módulo). Cite os números e diga o que está bom ou "
+                                         "ruim; o que fazer, no módulo de cada um.",
                "casa": [{k: g[k] for k in ("id", "titulo", "nota", "sinal", "frase", "linhas") if k in g} for g in casa],
                "apps": t["apps"], "sem_os_numeros": porques(t["faltam"])}
         return compactar(out)
@@ -400,7 +400,7 @@ def carga(apps_):
     feitas = {nome: sum(x["valor"] for x in xs if x["id"] == "feitas_30_dias") for nome, xs in pessoas.items()}
     atrasadas = {nome: sum(x["valor"] for x in xs if x["id"] in ATRASADAS_P) for nome, xs in pessoas.items()}
     total = sum(feitas.values())
-    frase, sinal = "Quem faz o quê nos apps da casa.", "neutro"
+    frase, sinal = "Quem faz o quê nos módulos.", "neutro"
     if total > 0 and len(feitas) > 1:
         quem = max(feitas, key=feitas.get)
         pct = round(100 * feitas[quem] / total)
@@ -515,14 +515,14 @@ def acaba(apps_):
             "neutro" if linhas else "bom", "frase": frase, "linhas": linhas[:10], **({"abrir": linhas[0]["app"]} if linhas else {})}
 
 
-CASA = (("saude_da_casa", "Saúde da casa", saude, None, "Os apps não mandaram nenhum número."),
+CASA = (("saude_da_casa", "Saúde da casa", saude, None, "Os módulos não mandaram nenhum número."),
         ("carga_por_pessoa", "Carga por pessoa", carga, ("cronologia", "resolvia", "odisseia"),
-         "Os apps não dizem quem fez o quê. O gráfico aparece com mais de uma pessoa."),
+         "Os módulos não dizem quem fez o quê. O gráfico aparece com mais de uma pessoa."),
         ("o_que_piorou", "O que piorou no mês", piorou, None, "O gráfico aparece com 2 meses fechados de histórico."),
         ("orcamento_realizado", "Orçamento × realizado", orcamento, ("gerencia",),
          "O gráfico aparece com um mês fechado de gastos de mercado, farmácia ou combustível no GerencIA."),
         ("acaba_14_dias", "O que acontece em 14 dias", acaba, ("inventario", "cronologia", "resolvia", "gerencia", "memoria"),
-         "Os apps não mandam o que acontece nos próximos dias."))
+         "Os módulos não mandam o que acontece nos próximos dias."))
 
 
 def graficos_da_casa(apps_):

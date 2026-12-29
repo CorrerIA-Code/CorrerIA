@@ -1,6 +1,6 @@
 """Preencher com IA, no cadastro do item (Home Assistant de mentira): sem foto avisa; com foto, a IA lê a primeira foto
 (com a dica e o cômodo) e preenche nome, detalhes, categoria, quantidade e valor; Desfazer; o que a pessoa escreveu
-fica; a capa é a foto lida; IA desligada esconde; IA que não lê fotos explica."""
+fica; a capa é a foto lida; o Colar mensagem, também com o cômodo e as datas; IA desligada esconde; IA que não lê fotos explica."""
 import json
 import os
 import time
@@ -18,9 +18,11 @@ async def body(r, p):
     r.start(search=False, mock_ai=False, ha=ha)
     ha.media_root = r.app.path("media")
 
+    answer = {"items": [AI_ITEM]}
+
     def reply(kind, payload):
         time.sleep(1.2)  # dá para ver o "Lendo a foto…"
-        return json.dumps({"items": [AI_ITEM]})
+        return json.dumps(answer)
     ha.ai_reply = reply
     fotos = [os.path.join(helpers.FIXTURE, "photos", n) for n in ("cozinha-1.jpg", "sala-2.jpg")]
     b = await r.browser(p)
@@ -141,6 +143,58 @@ async def body(r, p):
     await pg.click('[data-ed="cancel"]')
     await ctx.close()
 
+    # -- o Colar mensagem: a janela, a leitura, os campos, o Desfazer e a mensagem que não tem um item. A IA de fotos não importa
+    r.api("PUT", "api/settings", {"garantia": True, "zones": False, "ai_entity": "ai_task.texto_apenas"})
+    ctx, pg = await r.page(b, "cel", "dark", accent="ouro")
+    await new_item("quarto")
+    more = ["f-name", "f-details", "f-cat", "f-value", "f-room"]
+    paste = pg.locator('dialog [data-slot="photos"] [data-ed="paste"]')
+    r.eq((await paste.text_content()).strip(), "Colar mensagem", "o Colar mensagem com as fotos, também sem nenhuma")
+
+    async def read_message(text=None):
+        await paste.click()
+        await pg.wait_for_selector("#paste-text")
+        if text is not None:
+            await pg.fill("#paste-text", text)
+        await pg.click("[data-paste-form] ~ .dlg-f [data-ok]")
+
+    await read_message("")
+    r.eq(await pg.get_attribute("#paste-text", "aria-invalid"), "true", "a mensagem vazia é recusada")
+    await r.shot(pg, "colar")
+    await pg.click('dialog[aria-label="Colar mensagem"] [data-x]')
+    await pg.wait_for_selector("#paste-text", state="detached")
+    answer = {"items": []}
+    await read_message("bom dia, tudo bem?")
+    await pg.wait_for_selector(".aibox .spin", timeout=4000)
+    r.check("Lendo a mensagem…" in await pg.text_content(".aibox") and await paste.is_disabled(), "Lendo a mensagem, com o Colar parado")
+    await pg.locator(".toast", has_text="Não achei um item nessa mensagem.").wait_for(timeout=15000)
+    r.check(await pg.evaluate("document.querySelector('.aibox').hidden"), "sem foto, o quadro da IA some de novo")
+    await paste.click()
+    r.eq(await pg.input_value("#paste-text"), "bom dia, tudo bem?", "o texto fica, para mudar")
+    answer = {"items": [{**AI_ITEM, "value": 350, "room": "cozinha", "arrived": r.app.hoje(), "warranty": "2032-10-31"}]}
+    await pg.fill("#paste-text", "chegou a cafeteira, 350 reais, na cozinha, garantia até 31/10/2032")
+    await pg.click("[data-paste-form] ~ .dlg-f [data-ok]")
+    toast = pg.locator(".toast", has_text="Campos preenchidos pela IA. Confira antes de salvar.")
+    await toast.wait_for(timeout=15000)
+    r.eq(await pg.evaluate(FIELDS, more), ["Cafeteira Oster Primalatte", "Cafeteira espresso inox com vaporizador de leite.", "cozinha", "350", "cozinha"],
+         "o nome, os detalhes, a categoria, o valor e o cômodo da mensagem")
+    r.eq(await pg.get_attribute('#f-room-g [aria-pressed="true"]', "data-v"), "cozinha", "o botão do cômodo acompanha")
+    r.check("Chegou em" in (await pg.get_attribute("#f-che-f > .lbl", "data-val") or ""), "o dia em que chegou, no campo fechado")
+    r.eq(await pg.input_value("#f-gar"), "31/10/2032", "a garantia que a mensagem diz")
+    r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
+    await r.shot(pg, "mensagem")
+    await toast.locator("button", has_text="Desfazer").click()
+    await pg.wait_for_timeout(200)
+    r.eq(await pg.evaluate(FIELDS, [*more, "f-gar"]), ["", "", "", "", "quarto", ""], "Desfazer volta tudo, com o cômodo e as datas")
+    await read_message("chegou a cafeteira, 350 reais, na cozinha")
+    await toast.last.wait_for(timeout=15000)
+    await pg.click('[data-ed="save"]')
+    await pg.wait_for_selector("#f-name", state="detached", timeout=8000)
+    it = next(i for i in r.data()["items"] if i["name"] == AI_ITEM["name"] and i["value"] == 350)
+    r.eq((it["room"], it["cat"], it["source"], it.get("arrived")), ("cozinha", "cozinha", "ia", r.app.hoje()), "salva no cômodo da mensagem, com o dia em que chegou")
+    await ctx.close()
+    r.api("PUT", "api/settings", {"ai_entity": ""})
+
     # -- a IA escolhida não lê fotos: explica em vez de chamar
     n_calls = len(ha.calls("POST", "/core/api/services/ai_task/generate_data"))
     r.api("PUT", "api/settings", {"ai_entity": "ai_task.texto_apenas"})
@@ -162,7 +216,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark")
     await new_item()
     await upload(fotos[0])
-    r.eq(await pg.locator(".aibox, [data-ed='ai'], [data-ed-hint]").count(), 0, "IA desligada: com foto, nada de Preencher com IA")
+    r.eq(await pg.locator(".aibox, [data-ed='ai'], [data-ed='paste'], [data-ed-hint]").count(), 0, "IA desligada: com foto, nada de Preencher com IA")
     r.eq((await pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos").first.text_content()).strip(), "Fotos", "IA desligada: o campo se chama só Fotos")
     await r.shot(pg, "ia-desligada")
     st, _, out = r.app.post("api/ai/identify", {"file": photo0, "mode": "single"})

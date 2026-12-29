@@ -1,17 +1,17 @@
 // A tela em Lit dos apps em Python: junta apps/<app>/web/main.js, com o Lit, no arquivo que o app serve (o esbuild).
 //   node tools/build_web.mjs <app> <saída>      o tools/build.py chama sozinho
 //
-// As partes comuns (shared/web/parts) dizem no «global» do alto o que esperam de cada app: aqui cada nome vira um import do arquivo da web/ que o
-// oferece. Se o app precisa entregar outra coisa a elas, o core/for-shared.js dele vale antes.
+// As partes comuns (shared/web/parts) dizem no «global» do alto o que esperam de cada app: aqui, cada nome vira um import do arquivo
+// da web/ que o oferece.
 import { parse } from "acorn";
 import { build } from "esbuild";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [app, out] = process.argv.slice(2);
-const web = join(root, "apps", app, "web"), needs = join(web, "core", "for-shared.js");
+const web = join(root, "apps", app, "web");
 
 // o nome → o arquivo da web/ que o oferece
 const owners = new Map();
@@ -20,7 +20,6 @@ const bound = (p) => (p.type === "Identifier" ? [p.name] : p.type === "ObjectPat
 const names = (text) => parse(text, { ecmaVersion: "latest", sourceType: "module" }).body.filter((x) => x.type === "ExportNamedDeclaration")
   .flatMap((x) => (x.declaration ? (x.declaration.declarations ? x.declaration.declarations.flatMap((d) => bound(d.id)) : [x.declaration.id.name]) : x.specifiers.map((q) => q.exported.name)));
 for (const f of files(web)) for (const n of names(readFileSync(f, "utf8"))) if (!owners.has(n)) owners.set(n, f);
-if (existsSync(needs)) for (const n of names(readFileSync(needs, "utf8"))) owners.set(n, needs);
 
 /* O main.js que traz todas as partes (web/, menos a vendor) manda na ordem em que elas rodam, mesmo com umas importando as outras em círculo: cada uma
    ganha, antes dos import dela, o da que vem antes na lista. O esbuild chega primeiro ao fim dessa corrente, e a primeira da lista é a primeira a rodar. */
@@ -37,7 +36,7 @@ const shared = {
     b.onLoad({ filter: /[\\/]web[\\/]shared[\\/][^\\/]+\.js$/ }, ({ path }) => {
       const text = readFileSync(path, "utf8"), asked = /^\/\* global ([^*]*?) --/m.exec(text)?.[1].split(",").map((n) => n.trim()) || [];
       const lines = asked.map((n) => {
-        if (!owners.has(n)) throw new Error(`${relative(root, path)} pede ${n}, e nada em apps/${app}/web oferece (ponha no core/for-shared.js)`);
+        if (!owners.has(n)) throw new Error(`${relative(root, path)} pede ${n}, e nada em apps/${app}/web oferece`);
         const from = relative(dirname(path), owners.get(n)).replaceAll("\\", "/");
         return `import { ${n} } from "${from.startsWith(".") ? from : `./${from}`}";`;
       });

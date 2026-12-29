@@ -111,6 +111,11 @@ export const eventRoutes = {
     return this.result(id, { lugar, endereco });
   },
 
+  // As cidades da região escolhida, para os alertas da Defesa Civil
+  async "cronologia/tempo/cidades"(id, type, msg) {
+    return this.result(id, await home.tempo.cidades(String(msg.regiao || "")));
+  },
+
   // O uid de agora de um evento que a janela aberta ainda chama pelo de antes
   async "cronologia/event/atual"(id, type, msg) {
     if (!isCal(msg.entity_id) || typeof msg.uid !== "string") return this.error(id, "invalid_format", "Item inválido");

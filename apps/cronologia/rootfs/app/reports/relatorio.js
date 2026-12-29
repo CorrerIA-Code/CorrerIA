@@ -316,7 +316,7 @@ export function cronologiaReportData({
   const semMarcas = !!desde && desde > endYmd; // nenhum dia do período tem marcação nem histórico
   const mudos = scopedCals.filter((c) => c.semResposta).map((c) => c.name || c.entity_id);
   const notas = [
-    semMarcas ? "O app não tem as marcas das rotinas e dos remédios desse período." : desde ? `Rotinas e remédios contam desde ${brOf(desde)}: antes disso, o app não tem as marcas.` : "",
+    semMarcas ? "O CronologIA não tem as marcas das rotinas e dos remédios desse período." : desde ? `Rotinas e remédios contam desde ${brOf(desde)}: antes disso, o CronologIA não tem as marcas.` : "",
     mudos.length ? `${mudos.join(", ")}: ${mudos.length === 1 ? "o calendário não respondeu e ficou de fora" : "os calendários não responderam e ficaram de fora"}.` : "",
   ].filter(Boolean);
   const listas = ehYmd(startYmd) && startYmd < corte && !(endYmd < corte) ? brOf(corte) : "";

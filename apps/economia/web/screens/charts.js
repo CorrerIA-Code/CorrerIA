@@ -88,7 +88,7 @@ export function pintaGraficos(){
     .concat(GR.blocos.filter(function(b){ return CARTOES.graficos.indexOf(b.id) < 0; }));
   var n = mostra.length + (hasQuotas() ? 1 : 0), so = n % 2 ? n - 1 : -1, cotas = cotasGraficoHtml(so === mostra.length);
   desenhar([GR.erro ? semResposta(GR.erro, 'graficos')
-    : !GR.blocos.length ? html`<p class="hint">Os gráficos aparecem no app instalado, com as suas compras.</p>` : '',
+    : !GR.blocos.length ? html`<p class="hint">Os gráficos aparecem no EconomIA instalado, com as suas compras.</p>` : '',
   mostra.map(function(b, i){ return blocoGr(b, 'gr-', i === so); }), cotas, GR.blocos.length && !mostra.length ? TUDO_ESCONDIDO : '', GR.blocos.length ? botaoOrdem('grOrdem', 'graficos') : ''], $('grCorpo'));
   pintaRelatorio();
   aplicaDobras();  // Os cartões abrem e fecham pela seta, e o Abrir tudo no alto

@@ -115,7 +115,7 @@ class TestPassagem(BaseBanco):
         S.abrir_dados()
         self.assertEqual([x["texto"] for x in S.ler_conversas()["registro"]], ["na antiga", "oi"])
         v = S.copias.listar(S.VERSOES_DIR)
-        self.assertEqual([x["motivo"] for x in v], ["de quando o app estava numa versão antiga"])
+        self.assertEqual([x["motivo"] for x in v], ["de quando o CorrerIA estava numa versão antiga"])
         guardado = S.copias.abrir(S.VERSOES_DIR, v[0]["nome"])
         self.assertEqual(json.loads(S.copias.um_arquivo(guardado, "conversas.json")), ANTES["conversas.json"])
         self.assertEqual(json.loads(S.copias.um_arquivo(guardado, "rondas.json")), ANTES["rondas.json"])

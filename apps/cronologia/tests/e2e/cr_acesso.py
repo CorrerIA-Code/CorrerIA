@@ -78,7 +78,7 @@ async def tela(b, w, h, tema):
     await a.evaluate("(e) => e._go('/config/opcoes')")
     card = a.locator("#quem-abre"); await card.locator(".seg button").first.wait_for()
     ordem = await a.evaluate(ORDEM)
-    check(ordem[-2:] == ["Quem abre este app", "Atalho no celular"], f"{tag}: logo antes do Atalho no celular {ordem}")
+    check(ordem[-2:] == ["Quem abre este módulo", "Atalho no celular"], f"{tag}: logo antes do Atalho no celular {ordem}")
     async def marcados(): return [x.strip() for x in await card.locator("[aria-pressed=true]").all_inner_texts()]
     await card.scroll_into_view_if_needed(); await A.wait_for_timeout(250)
     check(await marcados() == ["Todos da casa"] and await card.locator(".pick").count() == 0, f"{tag}: a casa toda {await marcados()}")
@@ -98,7 +98,7 @@ async def tela(b, w, h, tema):
     # o tablet da sala, que não foi escolhido
     nao = await b.new_context(**mais, extra_http_headers={"x-remote-user-id": "u-tablet"})
     t = await nao.new_page(); r = await t.goto(URL); lido = await txt(t.locator("body"))
-    check(r.status == 403 and lido.startswith("CronologIA Este app não está liberado para você.") and await t.locator("cronologia-app").count() == 0, f"{tag}: quem não pode vê só o aviso ({lido})")
+    check(r.status == 403 and lido.startswith("CronologIA Este módulo não está liberado para você.") and await t.locator("cronologia-app").count() == 0, f"{tag}: quem não pode vê só o aviso ({lido})")
     await t.screenshot(path=f"{SP}/shots/cracesso-nao-{tema}-{w}.png"); await nao.close()
     await card.locator(".seg button", has_text="Todos da casa").click(); await A.wait_for_timeout(400)
     check(await txt(toast) == "Todos da casa abrem o CronologIA Desfazer", f"{tag}: de volta para a casa toda ({await txt(toast)})")

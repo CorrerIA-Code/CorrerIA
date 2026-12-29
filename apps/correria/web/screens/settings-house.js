@@ -3,9 +3,9 @@ import { api, pedir } from "../api/server.js";
 import { ic } from "../components/icons.js";
 import { FALTOU, LIGAR_APPS, cardDeNovo, deNovo, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { cab, horaCurta, rotulo, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa, noSite } from "../shared/house.js";
 import { attrs, emTexto, html, intercalar, live, pedacos, valorVivo } from "../shared/lit.js";
@@ -97,9 +97,9 @@ function vozOpcoes(V) {
   const mudou = ((S.e || {}).registro_mcp || []).filter(r => r.quem.startsWith('Voz do Home Assistant')).slice(0, 10);
   return html`<div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? html` · ${st[2]}` : ''}</span></div>${passos}
       <div class="campo">${tituloLinha('eye', 'O que pode por voz')}${mcpPode('voz-pode', 'voz', 'a voz', !V.muda, true)}${V.muda ? html`<span class="dica">Por voz, nada é apagado.</span>` : ''}</div>
-      <div class="campo" id="voz-apps">${tituloLinha('list-checks', 'De quais apps')}
-        ${V.apps.length ? html`<div class="chips-tempo" role="group" aria-label="De quais apps">${V.apps.map(x => html`<button class="chip${x.fora ? '' : ' on'}" data-a="voz-app" data-v="${x.id}" aria-pressed="${!x.fora}">${ic(x.fora ? 'plus' : 'check', 'ic-s')}${x.nome}</button>`)}</div>
-        <span class="dica">A caixa responde a quem perguntar, também a uma visita.</span>` : html`<span class="dica">Nenhum app ligado. ${LIGAR_APPS}</span>`}</div>
+      <div class="campo" id="voz-apps">${tituloLinha('list-checks', 'De quais módulos')}
+        ${V.apps.length ? html`<div class="chips-tempo" role="group" aria-label="De quais módulos">${V.apps.map(x => html`<button class="chip${x.fora ? '' : ' on'}" data-a="voz-app" data-v="${x.id}" aria-pressed="${!x.fora}">${ic(x.fora ? 'plus' : 'check', 'ic-s')}${x.nome}</button>`)}</div>
+        <span class="dica">A caixa responde a quem perguntar, também a uma visita.</span>` : html`<span class="dica">Nenhum módulo ligado. ${LIGAR_APPS}</span>`}</div>
       ${V.pergunta ? oQueLeu({ id: 'voz', leu: V.leu }) : ''}
       ${mudou.length ? html`<details class="uso-ult leu" data-v="voz-mudou" ?open=${live(!!((S.leuAberto || {})['voz-mudou']))}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Mudou por voz (${mudou.length})</summary>
         <ul>${mudou.map(r => html`<li><b>${horaCurta(r.em)}</b><span class="t">${r.texto}${r.app ? ` · ${emTexto(r.app)}` : ''}</span></li>`)}</ul></details>` : ''}`;
@@ -108,24 +108,24 @@ export function cardVoz(e) {
   const V = e.voz || {};
   if (!administra() || noSite()) return ''; // no site, o CorrerIA não se apresenta ao Home Assistant
   return html`<section class="card" id="voz">${cab('mic', 'Perguntar por voz')}
-      <div class="linha-sw"><div>${tituloLinha('mic', 'Perguntar aos apps por voz')}<span>«O que falta comprar?» respondido pela caixa de voz do Home Assistant ou pelo Assist do celular.</span></div>
-        <button class="sw${V.ligado ? ' on' : ''}" data-a="voz" role="switch" aria-checked="${!!V.ligado}" aria-label="Perguntar aos apps por voz"></button></div>
+      <div class="linha-sw"><div>${tituloLinha('mic', 'Perguntar aos módulos por voz')}<span>«O que falta comprar?» respondido pela caixa de voz do Home Assistant ou pelo Assist do celular.</span></div>
+        <button class="sw${V.ligado ? ' on' : ''}" data-a="voz" role="switch" aria-checked="${!!V.ligado}" aria-label="Perguntar aos módulos por voz"></button></div>
       ${V.ligado ? html`<div class="sub-op"><div class="sub-box">${vozOpcoes(V)}</div></div>` : ''}</section>`;
 }
 
 /* ----------: o que se compartilha do celular com o Home Assistant e a pergunta «Onde guardar?» */
 export const comCelular = e => !!((e || {}).celular || {}).on;
-const CEL_IC = { compras: 'cart', memoria: 'book-open', quero: 'clapperboard' }, SEM_ONDE = 'Nenhum app ligado para guardar.';
+const CEL_IC = { compras: 'cart', memoria: 'book-open', quero: 'clapperboard' }, SEM_ONDE = 'Nenhum módulo ligado para guardar.';
 export function cardCelular(e) {
   const C = e.celular || {};
   return html`<section class="card" id="celular">${cab('inbox', 'Mandar do celular')}
-      <div class="linha-sw"><div>${tituloLinha('inbox', 'Mandar do celular para a casa')}<span>O produto, a receita ou o filme que você achar vai para o app certo.</span></div>
+      <div class="linha-sw"><div>${tituloLinha('inbox', 'Mandar do celular para a casa')}<span>O produto, a receita ou o filme que você achar vai para o módulo certo.</span></div>
         <button class="sw${C.on ? ' on' : ''}" data-a="celular-ligar" role="switch" aria-checked="${!!C.on}" aria-label="Mandar do celular para a casa"></button></div>
       ${C.on ? html`<div class="sub-op"><div class="sub-box">${celularOpcoes(C)}</div></div>` : ''}</section>`;
 }
 const DE_ONDE = () => [daCasa().ha && 'Home Assistant', noSite() && 'CorrerIA'].filter(Boolean);  // No Compartilhar do Android, o aplicativo do Home Assistant e o do site
 function celularOpcoes(C) {
-  const passos = html`<div class="yt-saiba"><ol><li>No celular, na página ou no app onde você está, toque em <b>Compartilhar</b>.</li><li>Escolha ${intercalar(DE_ONDE().map(x => html`<b>${x}</b>`), ' ou ')}${daCasa().ha ? '' : ', no celular com o aplicativo CorrerIA'}.</li><li>No aviso «Onde guardar?», toque no lugar.${daCasa().ha ? ' No iPhone, segure o aviso para ver os botões.' : ''}</li><li>Para mudar o nome ou ver os outros apps, toque no próprio aviso.</li></ol></div>`;
+  const passos = html`<div class="yt-saiba"><ol><li>No celular, na página ou no app onde você está, toque em <b>Compartilhar</b>.</li><li>Escolha ${intercalar(DE_ONDE().map(x => html`<b>${x}</b>`), ' ou ')}${daCasa().ha ? '' : ', no celular com o aplicativo CorrerIA'}.</li><li>No aviso «Onde guardar?», toque no lugar.${daCasa().ha ? ' No iPhone, segure o aviso para ver os botões.' : ''}</li><li>Para mudar o nome ou ver os outros módulos, toque no próprio aviso.</li></ol></div>`;
   if (!C.onde.length) return html`${passos}<p class="dica">${SEM_ONDE} ${LIGAR_APPS}</p>`;
   if (!C.onde.some(o => o.id === 'memoria')) return passos;
   if (!S.celBlocos && !FALTOU.cel_blocos && !S.celPedidos) { S.celPedidos = true; carregarBlocosCel(); }

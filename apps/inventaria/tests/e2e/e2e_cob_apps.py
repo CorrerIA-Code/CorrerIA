@@ -34,7 +34,7 @@ async def body(r, p):
         res.push(tudo(() => [!!document.querySelector('#p-aparelhos'), tx('#p-ai .lead'), !!document.querySelector('#p-sensors')])); T.newsPeople = [{ id: 'p1', name: 'Ana', eu: true }]; res.push(T.newsTestWhy()); T.newsPeople = []; res.push(/Nenhuma pessoa cadastrada no site/.test(toMarkup(T.quemRecebe('news')))); T.newsPeople = null;
         const sl = document.createElement('div'); T.renderAiPanel(sl, ia); res.push(T.aiReasonText(ia), txs('.ai-como li', sl).length, tx('#ai-chat option', sl), /Home Assistant/.test(sl.textContent)); T.S.voice = { ready: false, engines: [] }; T.renderVoicePanel(sl); res.push(/Veja abaixo como ligar/.test(sl.textContent), txs('.steps li', sl).length);
         window.parent = pai; res.push(tudo(() => !!document.querySelector('#p-aparelhos')), T.aiReasonText(ia)); return res"""),
-         [[False, "Usa o Claude, o Gemini e o ChatGPT pelo CorrerIA.", False], "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue.", True,
+         [[False, "Usa o Claude, o Gemini e o ChatGPT pelo CorrerIA.", False], "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.", True,
           "Nenhuma IA escolhida.", 3, "Escolha uma", False, True, 3, True, "Nenhuma integração de IA encontrada no Home Assistant."],
          "no site, sem o Home Assistant: a IA e a fala dizem os passos de lá, e os aparelhos não aparecem")
 

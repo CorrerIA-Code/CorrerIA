@@ -2,14 +2,14 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/fontes.webp" width="260" alt="As Mais fontes de preço"></p>
 
-O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no app; as outras pessoas veem, testam e mudam as opções.
+O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no EconomIA; as outras pessoas veem, testam e mudam as opções.
 
 ### Google Places
 
 Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês; o uso normal cabe nela.
 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
-- **Hora de sair do CronologIA** (desligada de início): o CronologIA avisa a hora de sair para um compromisso, com o trânsito. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o app para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
+- **Hora de sair do CronologIA** (desligada de início): o CronologIA avisa a hora de sair para um compromisso, com o trânsito. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o EconomIA para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
 
 ### SerpApi
 
@@ -29,7 +29,7 @@ Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave grátis em
 
 ### Instagram
 
-Muito mercado do bairro posta o encarte só no Instagram. O app olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
+Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
 
 1. **Conta profissional no Instagram**: no app, perfil > ☰ > Tipo de conta e ferramentas > Mudar para conta profissional.
 2. **Página no Facebook ligada a ela**: crie uma página, que pode ser vazia, e conecte a conta em Contas vinculadas > Instagram.
@@ -42,7 +42,7 @@ O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só 
 
 ### Mercado Livre: categorias
 
-Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadastros novos, e sem ela a linha não aparece. O app pergunta em que categoria ele poria cada nome, para conferir o produto. Não lê nada da sua conta.
+Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadastros novos, e sem ela a linha não aparece. O EconomIA pergunta em que categoria ele poria cada nome, para conferir o produto. Não lê nada da sua conta.
 
 1. No DevCenter, `https://developers.mercadolivre.com.br/devcenter`, abra a sua aplicação.
 2. Em **URIs de redirect**, ponha `https://www.google.com`. Em **Fluxos OAuth**, deixe o **Authorization Code** e marque o **Refresh Token**; o PKCE, não.

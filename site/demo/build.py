@@ -118,7 +118,7 @@ def montar(saida, gravados=""):
     for ident, _nome in APPS:
         app(ident, saida, gravados)
     total = sum(os.path.getsize(os.path.join(d, a)) for d, _s, arqs in os.walk(saida) for a in arqs)
-    print(f"demonstração: {len(APPS)} apps, {total / 1e6:.1f} MB")
+    print(f"demonstração: {len(APPS)} módulos, {total / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

@@ -35,6 +35,12 @@ export const REGIOES = {
 /** O estado de uma região: a sigla, ou "". */
 export const ufDe = (regiao) => Object.keys(REGIOES).find((uf) => regiao && REGIOES[uf].lastIndexOf(regiao) > 0) || "";
 
+/** A cidade dos alertas da Defesa Civil, como fica guardada: {ibge, nome}, ou null. */
+export function cleanTown(raw) {
+  const { ibge, nome } = raw || {};
+  return /^\d{7}$/.test(ibge) && typeof nome === "string" && nome.trim() ? { ibge: String(ibge), nome: nome.trim().slice(0, 60) } : null;
+}
+
 const GRAU = { "Perigo Potencial": 1, Perigo: 2, "Grande Perigo": 3 };
 export const GRAU_NOME = ["", "Perigo potencial", "Perigo", "Grande perigo"];
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -44,7 +50,7 @@ const semMarcas = (s) => {
   for (let antes; antes !== s; ) [antes, s] = [s, s.replace(/<[^>]*>/g, "")]; // também as que só aparecem depois de tirar outra
   return s;
 };
-const semHtml = (s) => semMarcas(String(s || "")).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export const semHtml = (s) => semMarcas(String(s || "")).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 /** «2026-12-30 14:00:00.0», no horário de Brasília. */
 const instante = (s) => {
   const m = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(s || "");
@@ -69,8 +75,8 @@ export function lerAvisos(xml) {
 }
 
 export const linkDoAviso = (a) => `https://avisos.inmet.gov.br/${a.id}`;
-/** «Tempestade: perigo». */
-export const nomeDoAviso = (a) => `${a.evento}: ${GRAU_NOME[a.grau].toLowerCase()}`;
+/** «Tempestade: perigo»; o da Defesa Civil, «Vendaval: alerta da Defesa Civil». */
+export const nomeDoAviso = (a) => `${a.evento}: ${a.fonte === "defesa" ? "alerta da Defesa Civil" : GRAU_NOME[a.grau].toLowerCase()}`;
 
 /** «Até hoje às 23:59», «Hoje, das 14:00 às 23:59», «Amanhã, o dia todo», «De hoje às 14:00 até amanhã às 10:00». */
 export function quandoAviso(a, agora = Date.now()) {

@@ -8,7 +8,7 @@
 - Pôr os ingredientes de uma receita na lista do EconomIA («põe os ingredientes do bolo na lista») e ver ou mudar o **Cardápio da semana** («o que tem para jantar hoje?»).
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.
 
-As fotos e os arquivos ficam de fora. Os blocos arquivados ficam fora do resumo e da busca, a não ser que você peça. As folhas deles não mudam até o bloco ser desarquivado. O **Diário parado** (14 dias sem escrever) aparece em vermelho no **Hoje nos apps** do CorrerIA.
+As fotos e os arquivos ficam de fora. Os blocos arquivados ficam fora do resumo e da busca, a não ser que você peça. As folhas deles não mudam até o bloco ser desarquivado. O **Diário parado** (14 dias sem escrever) aparece em vermelho no **Hoje nos módulos** do CorrerIA.
 
 ### Gemini Notebook
 

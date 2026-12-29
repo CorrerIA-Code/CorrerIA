@@ -608,7 +608,7 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     await s.call("avisos", { agenda: false, atraso_minutos: 15 });
     assert.deepEqual([s.store.data.app.agenda_mudou, s.store.data.app.alerts.late], [undefined, 15]);
     await s.refused("avisos", { agenda: "sim" }, /agenda: true ou false/);
-    await s.refused("avisos", {}, /mande remedios, atraso_minutos, quem_cuida, agenda, chuva ou tempestade/);
+    await s.refused("avisos", {}, /mande remedios, atraso_minutos, quem_cuida, agenda, chuva, tempestade ou defesa_civil/);
   });
   it("1.238.0 (CR-N02): chegar, a hora de sair do compromisso com local", async () => {
     const s = setup();
@@ -641,6 +641,16 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     assert.match((await s.call("avisos", { chuva: false, tempestade: "não" })).texto, /não avisa na véspera.*INMET não chegam/);
     assert.ok(!s.store.data.app.chuva_vespera && !s.store.data.app.inmet);
     await s.refused("avisos", { chuva: "sim" }, /chuva: true ou false/);
+    // a Defesa Civil: a cidade é da região, e sai junto quando a região muda
+    s.home.tempo.cidades = async (regiao) => (regiao === "Norte Goiano" ? [{ ibge: "5221601", nome: "Uruaçu" }] : []);
+    await s.refused("avisos", { defesa_civil: "Uruaçu" }, /mande junto a região, em tempestade/);
+    assert.match((await s.call("avisos", { tempestade: "Norte Goiano", defesa_civil: "uruacu" })).texto, /Defesa Civil são os de Uruaçu/);
+    assert.deepEqual(s.store.data.app.defesa, { ibge: "5221601", nome: "Uruaçu" });
+    assert.equal((await s.read("opcoes")).avisos.defesa_civil, "Uruaçu");
+    await s.refused("avisos", { defesa_civil: "Atlântida" }, /não achei essa cidade na região Norte Goiano/);
+    await s.call("avisos", { tempestade: "Sul Goiano", remedios: false });
+    assert.deepEqual([s.store.data.app.defesa, s.store.data.app.alerts.meds], [undefined, false]);
+    assert.match((await s.call("avisos", { defesa_civil: "não", tempestade: "não" })).texto, /Defesa Civil não chegam/);
     await s.refused("avisos", { tempestade: "Atlântida" }, /a região do INMET com o nome inteiro/);
     assert.equal((await s.call("mudar_opcoes", { tempo: true })).texto, "Opções mudadas: o tempo aparece nos compromissos.");
     assert.equal(s.store.data.app.tempo_on, true);
@@ -1748,7 +1758,7 @@ describe("1.123.0: what only the screen did", () => {
     let r = await s.read("opcoes");
     assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: false, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, documentos: false, preparar_compromissos: false, como_se_faz: false });
     assert.deepEqual(r.recompensas, { ligado: true, participantes: ["Ana", "Beto"], periodo: "semana", avisar_resultado: true, pontuar_a_mao: false, lembrete: "nao", lembrete_para: "todos", mesada: false });
-    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, quem_cuida: [], agenda: false, chuva: false, tempestade: "nao" });
+    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, quem_cuida: [], agenda: false, chuva: false, tempestade: "nao", defesa_civil: "nao" });
     assert.deepEqual(r.pessoas, [{ nome: "Ana" }]);
     const t = (await s.call("mudar_opcoes", { semana_comeca: "domingo", local_e_notas: true, placar_na_tela_cheia: false, listas_de_fora: ["mercado"], calendario_padrao: "casa", resolvia: true, marcar_por_outros: true })).texto;
     assert.equal(t, "Opções mudadas: a semana começa no domingo; Local e observações nos compromissos; o Feito pergunta quem fez; o placar sai da Tela cheia; integração com o ResolvIA ligada; de fora da agenda: Mercado; calendário padrão: Casa.");

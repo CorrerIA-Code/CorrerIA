@@ -34,7 +34,7 @@ describe("o toque pelo aplicativo do Android", () => {
   it("quem não abre o CronologIA não marca nada", async () => {
     const access = await fetch(`${stack.url}/api/acesso`, { method: "POST", headers: { "x-remote-user-id": "u-davi" }, body: JSON.stringify({ todos: false, quem: [] }) });
     assert.equal(access.status, 200);
-    assert.deepEqual(await touch(press(9), { user: "u-tablet" }), [403, { error: "Este app não está liberado para você.", codigo: "sem_acesso" }]);
+    assert.deepEqual(await touch(press(9), { user: "u-tablet" }), [403, { error: "Este módulo não está liberado para você.", codigo: "sem_acesso" }]);
   });
 
   it("recusa o que veio errado: o método, o código, o número do toque, a idade e o corpo", async () => {

@@ -1377,7 +1377,7 @@ class TestCardsDaIAEmMais(TelaIA):
         self.integracoes()
         ias = "[{ id: 'ai_task.google_ai_task', nome: 'Google AI Task', imagens: true }, { id: 'ai_task.claude_ai_task', nome: 'Claude AI Task', imagens: true }, { id: 'ai_task.casa', nome: 'IA da casa', imagens: true }]"
         self.js(f"(T.S.ia = {{ pronta: true, selecionada: '', entidades: {ias} }}, T.render(), true)")
-        self.assertEqual(self.texto("#uso-ia .painel-lead"), "Quantas vezes o app usou a IA, dia a dia.", "o mesmo texto dos outros apps")
+        self.assertEqual(self.texto("#uso-ia .painel-lead"), "Quantas vezes o GerencIA usou a IA, dia a dia.", "o mesmo texto dos outros apps")
         self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing.",
                                                            "Claude: veja o consumo e o custo no Claude Console. O saldo fica em Billing."])
         self.assertEqual(self.js("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#uso-ia details.uso-onde'))"),
@@ -1436,7 +1436,7 @@ class TestCardsDaIAEmMais(TelaIA):
         self.assertEqual(self.dados()["ajustes"]["ia_entidade"], "correria.claude")
         # o Claude saiu do CorrerIA (ou a opção foi desligada): a caixa mostra a escolhida só pelo nome (o «(não encontrada)» cortava o nome a 390
         # px), e o cartão diz
-        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+        msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.js("(T.S.ia = { pronta: false, motivo: a, selecionada: 'correria.claude', entidades: [{ id: 'ai_task.ia_azul', nome: 'IA Azul', imagens: true }] }, T.render(), true)", msg)
         self.assertEqual(self.textos("#ia-ent option"), ["Padrão do Home Assistant", "IA Azul", "Claude pelo CorrerIA"])
         # a do Home Assistant que saiu, nas três caixas: também só o nome (o porquê no alto do cartão: no visual central_e2e)
@@ -1461,13 +1461,13 @@ class TestCardsDaIAEmMais(TelaIA):
         self.assertIn("1 anexo · US$ 0,0042 ·", ult[0])
         self.assertIn("Gemini pelo CorrerIA", ult[1])
         self.assertIn("· US$ 0,25 ·", ult[1])
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."])
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
         # Todas as IAs em uso pelo CorrerIA, só a nota dele, mesmo com um pedido de antes ao Gemini do Home Assistant
         self.js("(T.S.uso.recent.push({ at: '2026-11-01T08:00:00-03:00', kind: 'chat', entity: 'ai_task.google_ai_task', result: 'ok', seconds: 1, tokens: 500 }), T.render(), true)")
         self.assertTrue(self.js("document.querySelector('#uso-ia details.uso-ult').open"), "a tela se desenha de novo: os Últimos pedidos abertos continuam abertos (como no CorrerIA)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."])
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
         self.js("(T.S.d.ajustes.ia_pesquisa = 'ai_task.ia_azul', T.render(), true)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps.", "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."], "a de pesquisar pelo Home Assistant: o Gemini de antes conta")
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.", "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."], "a de pesquisar pelo Home Assistant: o Gemini de antes conta")
         self.js("(T.S.d.ajustes.ia_pesquisa = '', T.S.d.ajustes.ia_entidade = 'ai_task.google_ai_task', T.render(), true)")
         self.assertEqual(len(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")), 2, "com uma do Home Assistant também, a nota dela")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
@@ -1491,7 +1491,7 @@ class TestCardsDaIAEmMais(TelaIA):
         self.assertEqual((self.dados()["ajustes"]["ia_pesquisa"], self.aviso()), ("correria.gemini", "IA para pesquisar na internet escolhida"))
         # o CorrerIA antigo (sem o pesquisar): os dois fora da caixa de pesquisar e a escolhida só com o nome (o motivo no alto
         # do cartão vem do ia_status: no test_central_ia)
-        msg = "O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+        msg = "O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.js(f"(T.S.ia = {{ pronta: false, motivo: a, selecionada: '', entidades: {ias('')} }}, T.render(), true)", msg)
         self.assertEqual(self.textos("#ia-pesquisa option"), ["Igual à de conversar", "IA Azul", "Gemini pelo CorrerIA"])
         self.assertEqual(self.js("document.querySelector('#ia-pesquisa').value"), "correria.gemini", "nunca outra no lugar")

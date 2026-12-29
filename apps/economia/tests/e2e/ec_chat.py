@@ -189,7 +189,7 @@ async def main():
             c = ha.chamadas_ia[-1]
             check(c["task_name"] == "EconomIA: Conversa por chat" and c.get("entity_id") == "ai_task.claude", "com o PDF, vai para a tarefa de IA Para ler fotos e PDFs")
             t = c["instructions"]
-            check("Tela aberta no app: Agora." in t and "- Café Pilão 500 g; mais barato no Mercado Sol por R$ 19,90" in t and "Picanha kg, no Mercado Sol" in t,
+            check("Tela aberta no EconomIA: Agora." in t and "- Café Pilão 500 g; mais barato no Mercado Sol por R$ 19,90" in t and "Picanha kg, no Mercado Sol" in t,
                   "a IA recebe a tela, a lista com os preços e as ofertas")
             check(ha.pedidos_de("/services/conversation/process") == [], "nunca um assistente de conversa")
             # -----
@@ -287,7 +287,7 @@ async def main():
             await pg.click("#chatEnv")
             await espera(pg, "() => document.querySelectorAll('.cm.ia:not(.pensando)').length === 4")
             t = ha.chamadas_ia[-1]["instructions"]
-            check("Tela aberta no app: Ofertas." in t, "a tela aberta vai para a IA")
+            check("Tela aberta no EconomIA: Ofertas." in t, "a tela aberta vai para a IA")
             check("(Sugeri: Pôr na lista: Picanha kg, feito; Comprei hoje: Café Pilão 500 g, feito; Tirar da lista: Detergente Ypê 500 ml, feito; Abrir Ofertas, feito)" in t,
                   "o que a IA sugeriu e o que foi feito vão junto")
             check("Pessoa: Monte um\nchurrasco" in t, "a pergunta com a quebra de linha")

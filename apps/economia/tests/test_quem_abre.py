@@ -30,10 +30,10 @@ class QuemAbre(rotas.Rotas):
     def test_nasce_so_para_quem_administra(self):
         self.assertEqual(self.com("u-ana", "GET", "/api/estado")[0], 200)
         st, d = self.com("u-beto", "GET", "/api/estado")
-        self.assertEqual((st, d["codigo"], d["erro"]), (403, "sem_acesso", "Este app não está liberado para você."))
+        self.assertEqual((st, d["codigo"], d["erro"]), (403, "sem_acesso", "Este módulo não está liberado para você."))
         st, pagina = self.com("u-beto", "GET", "/")
         self.assertEqual(st, 403)
-        self.assertIn("Este app não está liberado para você.", pagina.decode("utf-8"))
+        self.assertIn("Este módulo não está liberado para você.", pagina.decode("utf-8"))
         self.assertIn("text/html", self.cab["Content-Type"])
         self.assertNotIn(b"Leite integral", pagina)
 

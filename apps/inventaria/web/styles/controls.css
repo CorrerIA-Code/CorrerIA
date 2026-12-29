@@ -52,7 +52,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .field .help { margin: 0; }
 .field .err { font-size: 13px; color: var(--danger); margin: 0; }
 .input, .select, .textarea {
-  width: 100%; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r); border: 1.5px solid var(--line-2);
+  width: 100%; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r); border: 1.5px solid var(--field-line);
   background: var(--surface); color: var(--ink); font: 400 16px/1.4 var(--font); appearance: none; -webkit-appearance: none;
 }
 .input::placeholder, .textarea::placeholder { color: var(--faint); }
@@ -62,7 +62,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .input[aria-invalid="true"] { border-color: var(--danger); }
 /* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (aria-invalid), a borda
    vermelha, a do Apagar, até a pessoa escrever (com o foco, o contorno também vermelho) */
-.input[aria-required="true"] { border-color: color-mix(in srgb, var(--tag-edge) 55%, var(--line-2)); }
+.input[aria-required="true"] { border-color: color-mix(in srgb, var(--tag-edge) 55%, var(--field-line)); }
 .input[aria-required="true"][aria-invalid="true"] { border-color: var(--danger); }
 .input[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
 /* Todo campo de busca (o Procurar das Configurações, a busca do Agora, a do Buscar, a de um cômodo, as das listas e das janelas) com o fundo cinza,

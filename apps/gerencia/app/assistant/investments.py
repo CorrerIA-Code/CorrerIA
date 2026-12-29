@@ -296,7 +296,7 @@ def _novo_inv(d, a, hoje):
         inv.update(ticker=ticker, qtd=qtd)
     d["investimentos"].append(inv)
     return (f"Cadastrado: {nome}{' · ' + b['nome'] if b else ''} · {definitions.TIPOS_INV[tipo][0]} · {calc.rotulo_taxa(inv)} · {values._brl(valor)}"
-            + (f" · {qtd:g} de {ticker} (o valor acompanha a cotação, com a chave da brapi posta no app)" if ticker else "")
+            + (f" · {qtd:g} de {ticker} (o valor acompanha a cotação, com a chave da brapi posta no GerencIA)" if ticker else "")
             + (f" · vence {values._dm(venc)}" if venc else "") + (f" · de {dono}" if dono else "") + f". id: {inv['id']}")
 
 

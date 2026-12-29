@@ -5,9 +5,9 @@ import { ic } from "../components/icons.js";
 import { FALTOU, cardDeNovo, paraVer, usd, veio } from "../components/news-badge.js";
 import { FIXOS_CR } from "../components/window.js";
 import { render } from "../core/render.js";
-import { marcaNome } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { cab } from "../core/theme.js";
+import { marcaNome } from "../shared/about.js";
 import { emTexto, html, keyedRow, keyedRows, nothing, pedacos } from "../shared/lit.js";
 import { IC_MODELO, icLista } from "./boards.js";
 import { quadrosOn } from "./find-things.js";
@@ -66,7 +66,7 @@ function cardUsoIAG(c) {
   return html`<section class="card ag-casa ag-ia" id="cg-uso-ia">${cab('sparkles', 'Uso da IA')}
       <div class="uso-ts ia-ts">${tile('Custo do mês', usd(c.mes), `previsão: ${usd(c.mes / agora.getDate() * nDias)}`)}${tile('Tokens do mês', milT(tokens), `${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'}`)}${tile('Hoje', usd(c.hoje), `7 dias: ${usd(c.semana)}`)}</div>
       <div class="ia-graf">
-        ${bloco('Custo por app', barras('Custo por app', soma('app', t => +t.usd || 0), usd))}
+        ${bloco('Custo por módulo', barras('Custo por módulo', soma('app', t => +t.usd || 0), usd))}
         ${bloco('Custo por IA', html`<div class="ia-div" aria-hidden="true">${porIA.map(([k, v]) => html`<i class="${corIA(k)}" style="flex:${Math.max(1, Math.round(v / totIA * 100))}"></i>`)}</div>
           <ul class="ia-leg">${porIA.map(([k, v]) => html`<li><i class="${corIA(k)}" aria-hidden="true"></i>${k} · ${usd(v)} (${Math.round(v / totIA * 100)}%)</li>`)}</ul>`)}
         ${/* Na largura do cartão */
@@ -119,7 +119,7 @@ export function ordemCorpo(g, e) {
 }
 export function cartoesGraficos(e, A) {
   const G = e.graficos || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), rows = [];
-  if (A.apps.length || A.sem_resposta) rows.push({ id: 'hoje', ic: 'layers', nome: 'Hoje nos apps', off: oc.has('hoje'), html: () => cardHojeApps(A) });
+  if (A.apps.length || A.sem_resposta) rows.push({ id: 'hoje', ic: 'layers', nome: 'Hoje nos módulos', off: oc.has('hoje'), html: () => cardHojeApps(A) });
   const pags = new Map(A.paginas.filter(p => !p.fixo).map(p => [p.id, p]));
   const pag = p => () => (p.placar ? cardPlacarAgora(p) : cardPagina(p));
   const listas = quadrosOn(e) ? e.quadro.listas.filter(l => !FIXOS_CR.includes(l.pronta)) : [];

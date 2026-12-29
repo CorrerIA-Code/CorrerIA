@@ -2,9 +2,8 @@
 import { MAX_ANEXOS, poeAnexo } from "../api/chat.js";
 import { noCelular } from "../core/events.js";
 import { render } from "../core/render.js";
-import { camTopo } from "../core/shared-html.js";
 import { S } from "../core/state.js";
-import { CAM, caixaCamera, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
+import { CAM, caixaCamera, camTopo, desligarCamera, fotografar, ligarCamera, setCAM } from "../shared/camera.js";
 import { desenhar, html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { $, ic } from "./icons.js";

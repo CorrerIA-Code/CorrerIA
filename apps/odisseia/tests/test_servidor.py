@@ -1108,7 +1108,7 @@ class TestNovidades018(unittest.TestCase):
             self.usa("desfazer_apagar")
         self.assertRegex(self.usa("fazer_backup"), r"^Backup salvo em share/odisseia/backups/odisseia-[\d-]+\.zip\.$")
         # 0.60.0 (os textos da família): a pasta share que não grava diz o que houve e o que fazer, na ferramenta e na tela
-        sem_share = ("O app não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
+        sem_share = ("O OdisseIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
                      "reinicie o OdisseIA em Configurações › Aplicativos do Home Assistant.")
         with mock.patch.object(S.arquivos, "gravar", side_effect=OSError("disco cheio")):
             with self.assertRaises(S.ferramentas.ErroFerramenta) as e:
@@ -1338,7 +1338,7 @@ class TestRevisaoCompleta(unittest.TestCase):
         # uma compressão que o zipfile não lê (o «shrink», método 1)
         z = guardado({"odisseia.json": '{"titulos": []}'})
         struct.pack_into("<H", z, z.find(b"PK\x01\x02") + 10, 1)
-        self.assertEqual(erro(z), "O arquivo foi compactado de um jeito que o app não lê. Use o arquivo do Exportar como veio.")
+        self.assertEqual(erro(z), "O arquivo foi compactado de um jeito que o OdisseIA não lê. Use o arquivo do Exportar como veio.")
         # o .zip cortado no meio (sem o fim, o diretório central)
         z = guardado({"odisseia.json": '{"titulos": []}'})
         self.assertEqual(erro(z[:len(z) // 2]), "O arquivo está incompleto ou não é um backup. Baixe de novo e tente outra vez.")

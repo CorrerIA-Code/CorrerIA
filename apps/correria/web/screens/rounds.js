@@ -74,13 +74,13 @@ export function telaEditor(naJanela) {
   const appsF = rdAppsFechados();
   const catalogo = Object.keys(porApp).length ? pedacos(Object.keys(porApp).map(app => html`<div class="rd-app${appsF.has(app) ? ' fechado' : ''}" data-bq-grupo="catalogo">
         <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${app}" aria-expanded="${!appsF.has(app)}"><span class="rd-app-ic">${ic(icApp(app), 'ic-s')}</span><b>${app}</b><small>${porApp[app].length}</small><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
-        <div class="rd-app-lista sub-op"><div class="sub-box rd-lista">${porApp[app].map(c => (on => html`<button class="btn out rd-pronta${on ? ' na-ronda' : ''}" data-resultado data-a="rd-add" data-v="${c.de}" aria-pressed="${on}" ${attrs(bqAttr('catalogo', app, c.grupo, c.titulo, c.pergunta))}>${ic(on ? 'check' : 'plus', 'ic-s')}<span>${c.grupo}: ${c.titulo}<small>${c.pergunta}</small></span></button>`)(ed.etapas.some(x => x.de === c.de)))}</div></div></div>`)) : html`<p class="vazio">Nenhum app ligado.</p>`;
+        <div class="rd-app-lista sub-op"><div class="sub-box rd-lista">${porApp[app].map(c => (on => html`<button class="btn out rd-pronta${on ? ' na-ronda' : ''}" data-resultado data-a="rd-add" data-v="${c.de}" aria-pressed="${on}" ${attrs(bqAttr('catalogo', app, c.grupo, c.titulo, c.pergunta))}>${ic(on ? 'check' : 'plus', 'ic-s')}<span>${c.grupo}: ${c.titulo}<small>${c.pergunta}</small></span></button>`)(ed.etapas.some(x => x.de === c.de)))}</div></div></div>`)) : html`<p class="vazio">Nenhum módulo ligado.</p>`;
   // Um grupo como os dos apps
   const LIVRE = ' livre', livreF = appsF.has(LIVRE);
   const livre = av ? html`<div class="rd-app rd-livre${livreF ? ' fechado' : ''}">
         <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${LIVRE}" aria-expanded="${!livreF}"><span class="rd-app-ic">${ic('sparkles', 'ic-s')}</span><b>Etapa livre</b><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
         <div class="rd-app-lista sub-op"><div class="sub-box">${E.leituras.length ? html`<div class="campo">${rotulo('rd-livre', 'book', 'O que a IA lê')}<select id="rd-livre" class="inp" aria-label="O que a IA lê">${E.leituras.map(f => html`<option value="${f.id}">${f.nome_app} · ${f.titulo}</option>`)}</select></div>
-          <div class="dados-acoes"><button class="btn nova" data-a="rd-add-livre">${ic('plus', 'ic-s')}Adicionar etapa livre</button></div>` : html`<p class="vazio">Nenhum app ligado.</p>`}</div></div></div>` : '';
+          <div class="dados-acoes"><button class="btn nova" data-a="rd-add-livre">${ic('plus', 'ic-s')}Adicionar etapa livre</button></div>` : html`<p class="vazio">Nenhum módulo ligado.</p>`}</div></div></div>` : '';
   const fim = S.confirma === 'rd-fim'
     ? confirma('rd-apagar', ed.mudada ? 'Voltar esta ronda ao que era?' : 'Apagar esta ronda?', ed.mudada ? 'rotate-ccw' : 'trash', ed.mudada ? 'Voltar ao original' : 'Apagar')
     // O Apagar é só a lixeira, à esquerda do Salvar (o apagarPe); O Voltar ao original, que não apaga, fica antes do pé, com o nome

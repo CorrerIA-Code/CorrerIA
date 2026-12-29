@@ -247,7 +247,7 @@ class Config(Rotas):
         cab = {"Authorization": "Bearer " + S.correria_chave(), "X-App": "CorrerIA"}
         with mock.patch.dict(S.FERR_IMPL, {"lista": lambda a, cfg, of: 1 / 0}):
             st, d = self.pede("POST", "/api/integracao/ferramentas", {"nome": "lista"}, cab=cab)
-        self.assertEqual((st, d), (500, {"erro": "O EconomIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do app."}))
+        self.assertEqual((st, d), (500, {"erro": "O EconomIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do EconomIA."}))
         self.assertTrue(any("ferramenta lista" in m and "division by zero" in m for m in self.log))
         # mudar_opcoes com uma lista dentro da lista: antes, TypeError (unhashable) e a conexão fechava
         st, d = self.pede("POST", "/api/integracao/ferramentas", {"nome": "mudar_opcoes", "argumentos": {"tipos": [["mercados"]]}}, cab=cab)

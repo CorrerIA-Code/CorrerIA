@@ -112,7 +112,7 @@ async function gente(abrir = "") {
     <button class="btn nova" data-nova>${ic("mais")}Adicionar pessoa</button>`;
   /** A janelinha de cadastrar ou de editar, embaixo da linha. */
   const ficha = (li, p) => {
-    const d = abreEmbaixo(li, `<form>${campo("nome", "pessoa", "Nome", `type="text" autocomplete="off" autocapitalize="words" maxlength="60" required value="${esc(p.nome)}"`)}${chaveDe("admin", "Administrar o site", "Convida pessoas, muda o que está nesta tela e administra os apps.", p.admin)}
+    const d = abreEmbaixo(li, `<form>${campo("nome", "pessoa", "Nome", `type="text" autocomplete="off" autocapitalize="words" maxlength="60" required value="${esc(p.nome)}"`)}${chaveDe("admin", "Administrar o site", "Convida pessoas, muda o que está nesta tela e administra os módulos.", p.admin)}
       <p class="erro" role="alert"></p><div class="dois${p.login ? " apaga" : ""}">${p.login ? (p.eu ? "" : `<button type="button" class="btn perigo" data-apagar>${ic("tirar")}Apagar</button>`) : '<button type="button" class="btn" data-nao>Cancelar</button>'}<button class="btn pri" type="submit">${ic("certo")}Salvar</button></div></form>`);
     const nova = onde.querySelector("[data-nova]");
     nova.hidden = !p.login; // cadastrando, a janelinha já tem o seu Salvar
@@ -162,7 +162,7 @@ async function gente(abrir = "") {
 async function acervo() {
   const { itens, trazer } = await pedir("acervo"), onde = tela.querySelector("#acervo");
   const conta = (x) => (x.tipo === "lista" ? `Lista · ${x.quantos} ${x.quantos === 1 ? "item aberto" : "itens abertos"}` : `Agenda · ${x.quantos} ${x.quantos === 1 ? "compromisso" : "compromissos"}`);
-  onde.innerHTML = `<h2>${ic("agenda")}Listas e agendas</h2><p class="lead">Ficam guardadas no site e aparecem nos apps.</p>
+  onde.innerHTML = `<h2>${ic("agenda")}Listas e agendas</h2><p class="lead">Ficam guardadas no site e aparecem nos módulos.</p>
     <ul class="linhas">${itens.map((x) => `<li data-id="${esc(x.id)}"><span class="nome"><b>${esc(x.nome)}</b><small>${conta(x)}</small></span><span class="lado"><button class="btn mini" data-editar aria-label="Editar ${esc(x.nome)}">${ic("lapis")}Editar</button></span></li>`).join("")}</ul>
     <button class="btn nova" data-nova>${ic("mais")}Nova lista ou agenda</button>${trazer ? `<button class="btn" data-trazer>${ic("baixar")}Trazer do Home Assistant</button>` : ""}`;
   const nova = onde.querySelector("[data-nova]");
@@ -230,7 +230,7 @@ async function lugares() {
   const perto = (m) => (m >= 1000 ? `${m / 1000} km` : `${m} m`), f = tempo.fontes.find((x) => x.id === tempo.fonte);
   const linha = (id, nome, frase, botao) => `<li data-id="${esc(id)}"><span class="nome"><b>${esc(nome)}</b><small>${frase}</small></span><span class="lado"><button class="btn mini" data-editar aria-label="${botao[1]} ${esc(nome)}">${ic(botao[0])}${botao[1]}</button></span></li>`;
   const doTempo = !casa ? "Primeiro, diga onde fica a casa" : tempo.agora ? `${String(tempo.agora.temp).replace(".", ",")} °C agora` : tempo.erro ? esc(tempo.erro) : "Buscando a previsão…";
-  onde.innerHTML = `<h2>${ic("lugar")}Lugares e tempo</h2><p class="lead">Com o lugar da casa, a previsão do tempo aparece nos apps.</p>
+  onde.innerHTML = `<h2>${ic("lugar")}Lugares e tempo</h2><p class="lead">Com o lugar da casa, a previsão do tempo aparece nos módulos.</p>
     <ul class="linhas">${linha("zone.home", "Casa", casa ? esc(casa.onde) : "Diga onde ela fica", casa ? ["lapis", "Editar"] : ["mais", "Escolher"])}${outros.map((x) => linha(x.id, x.nome, `${esc(x.onde)} · ${perto(x.raio)}`, ["lapis", "Editar"])).join("")}
     ${linha("tempo", "Previsão do tempo", casa ? `${doTempo} · <a class="site" href="${f.site}" target="_blank" rel="noopener">${f.nome}</a>` : doTempo, ["ajustes", "Mudar"])}</ul>
     ${celulares || outros.length ? `<button class="btn nova" data-nova>${ic("mais")}Novo lugar</button>` : ""}`;
@@ -372,7 +372,7 @@ function avisos(ligados) {
   const desenha = (on, falhou = "") => {
     const computador = !/Android|iPhone|iPad/.test(navigator.userAgent);
     onde.innerHTML = `<h2>${ic("sino")}Avisos neste aparelho</h2>${!PODE ? `<p class="lead">${isSecureContext ? "Este navegador não recebe avisos. Use o Chrome, o Edge ou o Firefox." : "Os avisos só funcionam pelo endereço que começa com https."}</p>`
-      : `${chaveDe("receber", "Receber avisos", `Os lembretes e os avisos dos apps aparecem aqui, mesmo com o site fechado.${computador ? " O navegador precisa estar aberto." : ""}`, on)}${erro(falhou || (!on && bloqueado() ? BLOQUEADO : ""))}${on ? `<button class="btn" data-testar>${ic("sino")}Testar</button>` : ""}`}`;
+      : `${chaveDe("receber", "Receber avisos", `Os lembretes e os avisos dos módulos aparecem aqui, mesmo com o site fechado.${computador ? " O navegador precisa estar aberto." : ""}`, on)}${erro(falhou || (!on && bloqueado() ? BLOQUEADO : ""))}${on ? `<button class="btn" data-testar>${ic("sino")}Testar</button>` : ""}`}`;
     onde.querySelector("#receber")?.addEventListener("click", async (e) => {
       e.currentTarget.disabled = true;
       try {
@@ -395,7 +395,7 @@ function avisos(ligados) {
     });
   };
   desenha(ligados);
-  if (ligados) emDobro(D.base).then((sim) => sim && onde.insertAdjacentHTML("beforeend", '<p class="dica">O aplicativo do Home Assistant deste celular também mostra os avisos dos apps. Para não chegarem duas vezes, desligue os avisos em um dos dois.</p>'));
+  if (ligados) emDobro(D.base).then((sim) => sim && onde.insertAdjacentHTML("beforeend", '<p class="dica">O aplicativo do Home Assistant deste celular também mostra os avisos dos módulos. Para não chegarem duas vezes, desligue os avisos em um dos dois.</p>'));
 }
 
 /** O cartão do relógio, no aplicativo que fala com ele (um de antes não responde, e o cartão não aparece). O celular leva ao relógio o endereço do
@@ -429,7 +429,7 @@ const TELAS = {
       ${campo("senha", "chave", "Senha", 'type="password" autocomplete="current-password" maxlength="200" required')}
       <p class="erro" role="alert"></p><button class="btn pri" type="submit">${ic("entrar")}Entrar</button></form>
       <p class="dica centro">${D.comeco ? "É o primeiro acesso? Rode <b>docker compose logs site</b> no computador do site e abra o endereço que aparece." : "Esqueceu a senha? Peça um convite novo a quem administra o site."}</p>
-      ${D.demo ? '<p class="dica centro">Para conhecer os apps numa casa inventada, entre com o nome <b>demo</b> e a senha <b>1234</b>.</p>' : ""}`;
+      ${D.demo ? '<p class="dica centro">Para conhecer os módulos numa casa inventada, entre com o nome <b>demo</b> e a senha <b>1234</b>.</p>' : ""}`;
     formulario(tela.querySelector("form"), async (v) => {
       await pedir("entrar", v);
       location.replace(encodeURI(decodeURI(D.voltar)));
@@ -491,7 +491,7 @@ const TELAS = {
     tela.innerHTML = `${alto("pessoa", esc(D.nome))}
       ${D.admin ? `<section class="card"><h2>${ic("ajustes")}Administrar o site</h2><p class="lead">Quem entra, as listas, as agendas e a ligação com o Home Assistant.</p><a class="btn" href="/correria/admin">${ic("ajustes")}Administrar</a></section>` : ""}
       <section class="card" id="avisos"></section>
-      ${NO_APP ? `<section class="card" id="celular"><h2>${ic("aparelho")}Este celular</h2><p class="lead">Os apps podem usar a bateria, o despertador e a localização deste celular.</p><button class="btn" data-app="escolher">${ic("ajustes")}Escolher o que os apps usam</button><button class="btn" data-app="endereco">${ic("link")}Trocar o endereço do site</button></section>` : ""}
+      ${NO_APP ? `<section class="card" id="celular"><h2>${ic("aparelho")}Este celular</h2><p class="lead">Os módulos podem usar a bateria, o despertador e a localização deste celular.</p><button class="btn" data-app="escolher">${ic("ajustes")}Escolher o que os módulos usam</button><button class="btn" data-app="endereco">${ic("link")}Trocar o endereço do site</button></section>` : ""}
       <section class="card"><h2>${ic("aparelho")}Aparelhos conectados</h2><ul class="linhas">${aparelhos.sort((a, b) => b.este - a.este || b.vista - a.vista).map((a) => `<li><span class="nome"><b>${esc(a.aparelho || "Navegador")}</b><small>${a.este ? "Este aparelho" : `Desde ${dia(a.desde)}`}${a.avisos ? " · Recebe avisos" : ""}</small></span>${a.este ? "" : `<button class="btn mini perigo" data-tirar="${esc(a.id)}">${ic("sair")}Desconectar</button>`}</li>`).join("")}</ul>
       <button class="btn perigo" data-sair>${ic("sair")}Sair deste aparelho</button></section>
       <form class="card"><h2>${ic("chave")}Trocar a senha</h2><input type="text" autocomplete="username" value="${esc(D.nome)}" hidden>${campo("atual", "chave", "Senha de agora", 'type="password" autocomplete="current-password" required')}${novaSenha("Senha nova")}

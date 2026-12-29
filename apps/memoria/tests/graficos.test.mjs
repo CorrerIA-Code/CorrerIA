@@ -17,7 +17,7 @@ test("util: cobre cores, texto, datas e imagem", async () => {
   assert.equal(U.clip("curto", 10), "curto");
   assert.equal(U.clip("texto bem grande aqui", 10), "texto bem…");
   const ref = new Date(2026, 11, 8, 10, 30);
-  assert.equal(U.ymd(U.addDays(U.fromYmd("2026-12-08"), 1)), "2026-12-09");
+  assert.equal(U.ymd(U.fromYmd("2026-12-08")), "2026-12-08");
   assert.match(U.writtenAt(ref.getTime(), ref), /^hoje/);
   assert.match(U.writtenAt(ref.getTime() - 86400000, ref), /^ontem/);
   assert.match(U.writtenAt(new Date(2026, 9, 17, 10, 0).getTime(), ref), /17 out$/);

@@ -31,7 +31,7 @@ async def no_exemplo():
           return [n, await aviso(() => document.querySelector('[data-testar]').click())]; }""")
         check(len(r[0]) == 2 and r[0][0].startswith("Ana") and r[1] == "No Home Assistant, o aviso chega no seu celular.", f"as pessoas do Exemplo ({r})")
         r = await pg.evaluate("""async () => { T.GR = null; T.irPara('mais', 'graficos'); T.carregaGraficos(); const a = document.querySelector('#grCorpo').textContent; let e; T.CEP_END = {}; T.enderecoCep('01001-000', (j) => { e = j.endereco; }); let n; T.enderecoCep('01', (j) => { n = j; }); return [a, e, n]; }""")
-        check("Os gráficos aparecem no app instalado" in r[0] and r[1] == "Rua das Flores, Centro, Exemplópolis - SP" and r[2] is None, f"os gráficos e o CEP ({r})")
+        check("Os gráficos aparecem no EconomIA instalado" in r[0] and r[1] == "Rua das Flores, Centro, Exemplópolis - SP" and r[2] is None, f"os gráficos e o CEP ({r})")
     # falar, com o microfone recusado: o Exemplo simula
     async with tela(respostas=SOLTA, init=CAMERA) as (pg, _api):
         r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.irPara('lista'); T.abreFala(); await ate(() => T.vozRec === 'on'); T.GRAV.segundos = () => 9999; await ate(() => T.vozRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = [...el('fotoItens').querySelectorAll('textarea')].map((x) => x.value).join(' '); if (T.JN) T.fechaJanela(); await dorme(80);

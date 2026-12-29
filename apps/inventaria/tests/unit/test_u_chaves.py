@@ -183,7 +183,7 @@ class Lista(Base):
         self.assertEqual(str(cm.exception), definitions.DESLIGADO["bens"])
         with self.assertRaises(values.ErroFerramenta) as cm:
             F.chamar("receber_venda", {"id": "x"}, ANA, "Claude")
-        self.assertEqual(str(cm.exception), "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros apps.")
+        self.assertEqual(str(cm.exception), "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.")
 
 
 class Recursos(Base):

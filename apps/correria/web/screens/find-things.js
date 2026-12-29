@@ -21,7 +21,7 @@ import { quandoCurto } from "./settings-house.js";
 const procPronto = () => semAcento(buscaTxt('casa')).trim().length > 1;
 export function procCorpo(e) {
   const P = S.proc;
-  if (!procPronto() || !P) return html`<p class="vazio">Escreva o nome de uma coisa, de uma conta ou de um compromisso. Todos os apps ligados respondem.</p>`;
+  if (!procPronto() || !P) return html`<p class="vazio">Escreva o nome de uma coisa, de uma conta ou de um compromisso. Todos os módulos ligados respondem.</p>`;
   const linha = x => { const dentro = html`<span class="linha-t"><b>${x.nome}</b>${x.diz ? html`<small>${x.diz}</small>` : ''}</span>`;
     return html`<li>${x.href ? html`<a class="linha" data-a="abrir-app" href="${x.href}">${dentro}${ic('chev', 'ic-s chev')}</a>` : html`<div class="linha">${dentro}</div>`}</li>`; };
   const apps = e.procurar.apps, falta = apps.filter(a => !P.de[a.app] || P.de[a.app].vez !== P.vez), mudos = apps.filter(a => P.de[a.app] && P.de[a.app].vez === P.vez && P.de[a.app].erro);

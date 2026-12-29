@@ -10,7 +10,7 @@ import unittest
 
 from _boot import AppServer, FakeSite, ServerCase, helpers
 
-SEM_MIDIA = ("O app não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
+SEM_MIDIA = ("O InventarIA não consegue gravar na pasta de mídia do Home Assistant, por onde os arquivos vão à IA. Confira se há "
              "espaço livre e reinicie o InventarIA em Configurações › Aplicativos do Home Assistant.")
 
 OCTET = {"Content-Type": "application/octet-stream"}
@@ -18,7 +18,7 @@ PCM = b"\x01\x00" * 16000  # 1 segundo de áudio
 VOICE_MIN = int(16000 * 2 * 0.4)
 VOICE_MAX = 16000 * 2 * 125
 DESLIGADA = "A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações."
-SEM_HA = "O app não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant."
+SEM_HA = "O InventarIA não consegue falar com o Home Assistant. Reinicie o InventarIA em Configurações › Aplicativos do Home Assistant."
 
 
 def escrever_busca(pasta, resposta) -> str:
@@ -98,6 +98,12 @@ class Simulada(IaCase):
         self.assertEqual(set(out["items"][0]), {"name", "details", "cat", "qty", "value", "zone", "room", "existing", "confidence"})
         self.assertEqual((out["items"][0]["room"], out["room"]), ("sala", "sala"), "o cômodo de onde abriu")
         self.assertEqual(out["items"][0]["name"], "Luminária de mesa articulada preta")
+
+    def test_mensagem_colada_vira_um_item(self):
+        out = self.app.ok("POST", "api/ai/text", {"text": "chegou a cafeteira, 350 reais, na cozinha", "mode": "single", "room": "sala"})
+        self.assertEqual([(i["name"], i["value"], i["room"]) for i in out["items"]], [("Cafeteira elétrica", 350, "cozinha")])
+        self.assertEqual(self.uso()["recent"][0]["kind"], "mensagem")
+        self.erro("POST", "api/ai/text", {"text": " ", "mode": "single"}, 400, "Preencha o campo mensagem.")
 
     def test_modo_desconhecido_vira_catalogar_e_conta_no_uso(self):
         antes = self.uso()["today"]

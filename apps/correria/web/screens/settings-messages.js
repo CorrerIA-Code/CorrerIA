@@ -93,7 +93,7 @@ export function cardMemoria() {
   const L = S.lembrancas;
   // O campo no alto da lista filtra as frases
   return html`<section class="card" id="memoria-ia">${cab('sparkles', 'Memória da IA')}
-        <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os apps.</p>
+        <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
         <div class="campo">${rotulo('lembrar-texto', 'nova', 'O que lembrar')}
           <textarea id="lembrar-texto" class="inp" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
         <div class="dados-acoes mem-acoes"><button class="btn nova" data-a="lembrar-nova">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
@@ -123,7 +123,7 @@ function despOpcoes(D) {
         ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="desp-outro" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Minutos" placeholder="Minutos" .value=${valorVivo(digitado('desp-outro', DESP_ANTES.some(([n]) => n === D.folga) ? '' : D.folga))}>
           <button class="btn pri" data-a="desp-outro">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div>
       ${quemRecebe({ para: D.para }, 'desp-pessoa', 'desp-testar', 'Escolha quem recebe.')}
-      ${FALTOU.desp ? deNovo('desp') : sem.length ? html`<p class="dica">${juntarE(sem)}: o app não vê o despertador. ${daCasa().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : noCel('Despertador')}</p>` : ''}`;
+      ${FALTOU.desp ? deNovo('desp') : sem.length ? html`<p class="dica">${juntarE(sem)}: o CorrerIA não vê o despertador. ${daCasa().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : noCel('Despertador')}</p>` : ''}`;
 }
 export function cardAvisos(e) {
   const A = e.avisos || {}, Q = A.saiu || {}, D = A.desp || {}, G = A.chegada || {}, ias = ['claude', 'gemini', 'chatgpt'].filter(p => ((e.central || {})[p] || {}).chave).map(p => CH[p].nome);
@@ -132,7 +132,7 @@ export function cardAvisos(e) {
   const chave = (a, on, icone, nome, frase, rot) => html`<div class="linha-sw"><div>${tituloLinha(icone, nome)}<span>${frase}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="${a}" role="switch" aria-checked="${!!on}" aria-label="${rot}"></button></div>`;
   return html`<section class="card" id="avisos">${cab('bell', 'Avisos')}
-      ${e.apps.length ? chave('aviso-parado', A.parado, 'plug', 'App parado', daCasa().ha ? 'Depois de 30 minutos sem resposta de um app, avisa no sino do Home Assistant.' : 'Depois de 30 minutos sem resposta de um app, avisa quem administra o site.', 'Aviso de app parado') : ''}
+      ${e.apps.length ? chave('aviso-parado', A.parado, 'plug', 'Módulo parado', daCasa().ha ? 'Depois de 30 minutos sem resposta de um módulo, avisa no sino do Home Assistant.' : 'Depois de 30 minutos sem resposta de um módulo, avisa quem administra o site.', 'Aviso de módulo parado') : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-urgente', A.urgente, 'alert', 'Correção urgente', 'Quando sai a correção de uma falha grave da sua versão do Home Assistant, avisa no celular quem administra.', 'Aviso de correção urgente')}
       ${A.urgente && admins && daCasa().aparelhos ? paraQuem(admins, 'urgente-para') : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-saiu', Q.on, 'door-open', 'Saiu e esqueceu ligado', 'Cinco minutos depois que o último sai de casa, avisa no celular o que ficou ligado ou aberto.', 'Saiu e esqueceu ligado')}
@@ -154,7 +154,7 @@ export function cardRondas(e) {
   const nome = id => ((S.rondas || []).find(r => r.id === id) || {}).nome || id;
   const ult = pedacos(H.map(x => html`<li><b>${x.onde || nome(x.ronda)}</b><span>${dataCurta(x.em)}${x.pessoa ? ' · ' + emTexto(x.pessoa) : ''}</span></li>`));
   // Desligadas, só a chave
-  const chave = html`<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos apps, para não esquecer nada da casa, na Conversa e no WhatsApp.</span></div>
+  const chave = html`<div class="linha-sw" id="rondas-chave"><div>${tituloLinha('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos módulos, para não esquecer nada da casa, na Conversa e no WhatsApp.</span></div>
         <button class="sw${R.escolha ? ' on' : ''}" data-a="rondas-ligar" role="switch" aria-checked="${!!R.escolha}" aria-label="Usar as Rondas"></button></div>`;
   if (!R.ligado) return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}</section>`;
   return html`<section class="card" id="rondas">${cab('ronda', 'Rondas')}${chave}

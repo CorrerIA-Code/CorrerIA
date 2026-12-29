@@ -171,11 +171,11 @@ class Tela(unittest.TestCase):
         self.assertEqual(self.texto(".cab h1"), "Conversa")
         # Os passos (o botão Configurações abria as do próprio CorrerIA, onde não há o que ligar), e a caixa de pergunta apagada: sem nenhum app nem
         # a casa, ninguém responde 1.162.0 (o começo igual nos 8 apps): no cartão «Vamos começar», que não dobra
-        self.assertEqual([self.texto("#comeco h2"), self.texto("#comeco .lead")], ["Vamos começar", "Ligue um app da família para perguntar e pedir por aqui:"])
-        self.assertEqual(self.pg.locator("#comeco .passos li").all_inner_texts(), ["Abra o app.", "Vá em Mais › Configurações › Integrações.", "Ligue o CorrerIA."])
+        self.assertEqual([self.texto("#comeco h2"), self.texto("#comeco .lead")], ["Vamos começar", "Ligue um módulo para perguntar e pedir por aqui:"])
+        self.assertEqual(self.pg.locator("#comeco .passos li").all_inner_texts(), ["Abra o módulo.", "Vá em Mais › Configurações › Integrações.", "Ligue o CorrerIA."])
         self.assertEqual(self.pg.locator("#comeco button, #comeco [data-dobra]").count(), 0)
         self.assertTrue(self.pg.is_disabled("#ch-txt") and self.pg.is_disabled("#ch-pri"))
-        self.assertEqual(self.pg.get_attribute("#ch-txt", "placeholder"), "Ligue um app para perguntar")
+        self.assertEqual(self.pg.get_attribute("#ch-txt", "placeholder"), "Ligue um módulo para perguntar")
         self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.e.casa = { ligado: true, disponivel: true }; T.render(); }")
         self.assertFalse(self.pg.is_disabled("#ch-txt") or self.pg.is_disabled("#ch-pri"), "com a casa ligada, a Conversa responde sem nenhum app")
         self.pg.click('.cab-bts [data-a="mais"]')
@@ -187,7 +187,7 @@ class Tela(unittest.TestCase):
         self.pg.click('.abas [data-v="whatsapp"]')
         self.assertEqual(self.pg.locator(".sync").count(), 0, "0.16.1: sem o \"Falta terminar a configuração\" no alto (o cartão já diz)")
         # O WhatsApp liga e desliga como o conector MCP; desligado de início (nada configurado), só a chave
-        self.assertIn("As pessoas da casa conversam com os apps pelo WhatsApp.", self.texto("#whatsapp"))  # O que faz, sem «Desligado»
+        self.assertIn("As pessoas da casa conversam com os módulos pelo WhatsApp.", self.texto("#whatsapp"))  # O que faz, sem «Desligado»
         self.assertNotRegex(self.texto("#whatsapp"), "Ligad|Desligad")
         self.assertEqual(self.pg.locator("#f-numero, #webhook, #pessoas, #mensagens").count(), 0, "desligado: sem os campos nem as outras seções")
         self.pg.click('[data-a="whatsapp"]')
@@ -302,7 +302,7 @@ class Tela(unittest.TestCase):
         self.abrir()
         self.assertEqual(self.pg.locator(".ch-sug").count(), 0, "sem app, sem sugestões")
         self.opcoes("apps")
-        self.assertIn("Nenhum app ligado. Em cada app, ligue Mais › Configurações › Integrações › CorrerIA.", self.texto("#apps"))
+        self.assertIn("Nenhum módulo ligado. Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA.", self.texto("#apps"))
         # Todos os apps da família aparecem, cada um dizendo que está com a integração desligada
         nomes = [t.strip() for t in self.pg.locator("#apps .app-l.off b").all_inner_texts()]
         self.assertEqual(nomes, ["CronologIA", "EconomIA", "GerencIA", "InventarIA", "MemorIA", "OdisseIA", "ResolvIA"])
@@ -317,13 +317,13 @@ class Tela(unittest.TestCase):
         self.abrir()
         self.opcoes("apps")
         self.assertEqual(self.texto("#apps .app-l b"), "GerencIA")
-        self.assertEqual(self.texto("#apps h2"), "Apps")
+        self.assertEqual(self.texto("#apps h2"), "Módulos")
         self.assertEqual(self.texto("#apps .app-l .le"), "A Conversa faz perguntas e manda fotos e PDF.")
         # O ligado primeiro; os outros da família depois, desligados; Ligado ou Desligado ao lado do nome
         linhas = self.pg.evaluate("[...document.querySelectorAll('#apps .app-l')].map(l => [l.querySelector('b').textContent, l.classList.contains('off'), l.querySelector('.app-st').textContent])")
         self.assertEqual([x[:2] for x in linhas], [["GerencIA", False], ["CronologIA", True], ["EconomIA", True], ["InventarIA", True], ["MemorIA", True], ["OdisseIA", True], ["ResolvIA", True]])
         self.assertEqual((linhas[0][2], {x[2] for x in linhas[1:]}), ("Ligado", {"Desligado"}))
-        self.assertEqual(self.texto("#apps .apps-off-t"), "Desligados (6)\nLigue no app: Mais › Configurações › Integrações › CorrerIA.")
+        self.assertEqual(self.texto("#apps .apps-off-t"), "Desligados (6)\nLigue no módulo: Mais › Configurações › Integrações › CorrerIA.")
         ver = self.pg.evaluate("[...document.querySelectorAll('#apps .app-l')].map(l => [getComputedStyle(l.querySelector('.rot-ic')).opacity, getComputedStyle(l.querySelector('b')).color])")
         self.assertEqual((ver[0][0], {x[0] for x in ver[1:]}), ("1", {"0.55"}), "os desligados, com o ícone apagado")
         self.assertEqual(len({x[1] for x in ver[1:]} - {ver[0][1]}), 1, "1.165.0: e o nome em cinza, que dá para ler")
@@ -523,7 +523,7 @@ class Tela(unittest.TestCase):
             t = self.texto("#mcp")
             self.assertIn("O certificado é de outra-casa.duckdns.org · No app Duck DNS, confira o domínio; depois reinicie o CorrerIA.", t)
             self.assertIn("No roteador, mande a porta 443 para a 8443: o endereço não tem o :8443 no fim.", t)
-            self.assertIn("Nenhuma conexão de fora desde que o app abriu · Pelo 5G, abra o endereço do conector.", t)
+            self.assertIn("Nenhuma conexão de fora desde que o CorrerIA abriu · Pelo 5G, abra o endereço do conector.", t)
             self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
         S.salvar_config({"endereco": "https://casa-exemplo.duckdns.org:8443", "endereco_mcp": "https://casa-exemplo.duckdns.org:8443"})
         S.FORA.update(em=S.agora_iso(), ok=False, erro="o aparelho recusou o certificado")
@@ -567,7 +567,7 @@ class Tela(unittest.TestCase):
             self.opcoes("mcp")
             self.assertEqual(self.pg.input_value("#f-tunel"), "- hostname: correria.casa-exemplo.com.br\n  service: http://192.168.0.10:8444")
         t = self.texto("#mcp")
-        self.assertIn("Nada chegou pelo túnel desde que o app abriu · Confira o app Cloudflared e abra o endereço do conector.", t)
+        self.assertIn("Nada chegou pelo túnel desde que o CorrerIA abriu · Confira o app Cloudflared e abra o endereço do conector.", t)
         self.assertNotIn("Certificado", t, "pelo túnel, o certificado é o da Cloudflare")
         self.assertNotIn("porta 443 para", t)
         self.assertEqual(self.pg.locator('[data-a="copiar"][data-v="f-tunel"]').count(), 1)
@@ -600,7 +600,7 @@ class Tela(unittest.TestCase):
         self.opcoes("mcp")
         self.assertEqual(self.texto("#mcp h2"), "Conector MCP")
         self.assertNotRegex(self.texto("#mcp"), "Claude|Gemini|ChatGPT", "termos genéricos, sem marcas")
-        self.assertIn("As IAs que você aprovar leem os apps e, se você deixar, mudam.", self.texto("#mcp"))
+        self.assertIn("As IAs que você aprovar leem os módulos e, se você deixar, mudam.", self.texto("#mcp"))
         self.assertEqual(self.pg.locator("#f-mcp").count(), 0)
         self.pg.click('[data-a="mcp"]')
         self.aviso("Conector ligado")
@@ -2634,7 +2634,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.route("**/api/conversa", conversa)
         self.pg.goto(self.url)
         self.pg.wait_for_selector(".ch-outros .btn")
-        self.assertEqual(self.pg.locator(".ch-outros > span").inner_text().strip(), "Era para outro app?")
+        self.assertEqual(self.pg.locator(".ch-outros > span").inner_text().strip(), "Era para outro módulo?")
         self.assertEqual([t.strip() for t in self.pg.locator(".ch-outros .btn").all_inner_texts()], ["InventarIA", "ResolvIA"])
         self.assertEqual(self.pg.locator(".ch-outros .btn svg").count(), 2, "todo botão com ícone")
         caixas = self.pg.evaluate("[...document.querySelectorAll('.ch-outros .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
@@ -2823,7 +2823,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.wait_for_selector(".rel-cab")
         self.assertEqual(self.texto(".cab-tela h1"), "Relatório")
         self.assertEqual(self.pg.locator(".rel-cab .app-ic").count(), 1, "o ícone do app")
-        self.assertEqual(self.texto(".rel-app"), "CorrerIA · os apps na Conversa, no WhatsApp e em outras IAs")
+        self.assertEqual(self.texto(".rel-app"), "CorrerIA · os módulos na Conversa, no WhatsApp e em outras IAs")
         self.assertEqual(self.texto(".rel-tit"), "Relatório")
         self.assertRegex(self.texto(".rel-meta"), r"^2 rondas feitas · Últimos 30 dias · \d\d/\d\d/\d{4} a \d\d/\d\d/\d{4} · \d\d/\d\d/\d{4} às \d\d:\d\d$")
         faixa = self.pg.evaluate("getComputedStyle(document.querySelector('.rel-cab')).borderLeftWidth")
@@ -3392,7 +3392,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         lin = ".ch-ed-lin:not(.ch-ed-modelo) > .ch-ed-txt"
         self.assertEqual(self.pg.locator(lin).evaluate_all('els => els.map(e => e.value)'), G6)
         # Os modelos: as outras perguntas dos apps ligados (aqui só o GerencIA) e as de todos os apps
-        self.assertEqual(self.pg.locator(".ch-ed-modelo > span:first-child").all_inner_texts(), ["Como faço para receber os avisos no celular?", "Resume o meu dia", "O que eu tenho para fazer hoje?", "O que vence nos próximos dias, em todos os apps?",
+        self.assertEqual(self.pg.locator(".ch-ed-modelo > span:first-child").all_inner_texts(), ["Como faço para receber os avisos no celular?", "Resume o meu dia", "O que eu tenho para fazer hoje?", "O que vence nos próximos dias, em todos os módulos?",
                                                                                                 "Faz uma análise da casa: como estamos?", "O que piorou neste mês?"])  # As análises
         self.pg.click('.ch-ed-modelo >> nth=1')
         self.assertEqual(self.pg.locator(lin).evaluate_all('els => els.map(e => e.value)')[-1], "Resume o meu dia", "um toque põe o modelo na lista")
@@ -3535,9 +3535,9 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.wait_for_selector(".sobre-topo")
         self.assertEqual(self.texto(".sb-nome"), "CorrerIA Code")
         apps = self.pg.locator(".sb-app b").all_inner_texts()
-        self.assertEqual([a.split("\n")[0].replace("Este app · v" + S.VERSAO, "").strip() for a in apps],
+        self.assertEqual([a.split("\n")[0].replace("Este módulo · v" + S.VERSAO, "").strip() for a in apps],
                          ["CronologIA", "ResolvIA", "GerencIA", "InventarIA", "EconomIA", "MemorIA", "OdisseIA", "CorrerIA"])
-        self.assertEqual(self.texto(".sb-app.aqui .sb-aqui"), "Este app · v" + S.VERSAO)
+        self.assertEqual(self.texto(".sb-app.aqui .sb-aqui"), "Este módulo · v" + S.VERSAO)
         self.assertEqual(self.pg.locator(".sb-app.aqui .mb > span").inner_text().strip(), "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.",
                          "0.7.2: o chat com qualquer app, não só o WhatsApp")
         self.assertEqual(self.pg.get_attribute(".sb-app.aqui", "href"), "https://github.com/CorrerIA-Code/CorrerIA")
@@ -3662,8 +3662,8 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.opcoes("dados")
         t = self.texto("#onde")
         # Só a pasta, como nos outros apps (a lista de arquivos ficou para trás)
-        self.assertEqual([x.strip() for x in t.split("\n") if x.strip()], ["Onde ficam os dados", "Na pasta /data do app, que entra no backup do Home Assistant.",
-                                                                           "A Memória da IA é de todos os apps e fica na pasta share (share/familia/memoria_ia.json)."])
+        self.assertEqual([x.strip() for x in t.split("\n") if x.strip()], ["Onde ficam os dados", "Na pasta /data do CorrerIA, que entra no backup do Home Assistant.",
+                                                                           "A Memória da IA é de todos os módulos e fica na pasta share (share/familia/memoria_ia.json)."])
         self.assertNotIn(TOKEN, self.pg.content(), "o token nunca vai para a tela")
 
     def test_aparencia_tema_no_aparelho_e_cor_da_casa(self):
@@ -3685,7 +3685,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.assertEqual(self.pg.get_attribute(".cores .tsw.on", "data-v"), dia, "a cor do dia, a mesma de todos os apps")
         outra = "azul" if dia != "azul" else "verde"
         self.pg.click(f'.cores [data-v="{outra}"]')
-        self.aviso("Cor do app: " + ("Azul" if outra == "azul" else "Verde"))
+        self.aviso("Cor do módulo: " + ("Azul" if outra == "azul" else "Verde"))
         self.assertEqual(self.pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"), "#62B5FF" if outra == "azul" else "#8BD45F")
         c = S.ler_config()
         self.assertEqual((c["cor"], c["cor_dia"]), (outra, False), "a cor vale para a casa toda (no servidor)")
@@ -3944,7 +3944,7 @@ window.modo = (dark, bg, card) => { document.querySelector("home-assistant").has
         self.abrir()
         self.opcoes("apps")
         self.assertEqual(self.pg.eval_on_selector("#uso .uso-ult li", "e => e.textContent"), "Nenhum pedido.")
-        self.assertEqual(self.texto("#uso .lead"), "Quantas vezes o app usou a IA, dia a dia.", "1.14.1: o texto dos outros apps")
+        self.assertEqual(self.texto("#uso .lead"), "Quantas vezes o CorrerIA usou a IA, dia a dia.", "1.14.1: o texto dos outros apps")
         self.assertEqual(self.pg.locator("#uso .uso-cap").count(), 0, "1.158.0: os números de hoje já estão no quadrinho")
         S.USO.registrar("whatsapp", 4000, 400, 3.2)
         S.USO.registrar("conversa", 800, 0, 1.0, "HTTP 429 Too Many Requests")
@@ -3958,6 +3958,7 @@ window.modo = (dark, bg, card) => { document.querySelector("home-assistant").has
         self.pg.click("#uso .uso-bar >> nth=0")
         self.assertRegex(self.texto("#uso .uso-cap"), r"^[A-Z][a-zá]{2}, \d\d/\d\d: 0 pedidos\.$")
         self.assertEqual(self.pg.locator('#uso .uso-bar[aria-pressed="true"]').count(), 1)
+        self.pg.wait_for_function("() => !document.querySelector('#uso').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
         # 1.142.3 (o Uso da IA no visual do InventarIA): os quadros com a borda e no tom do cartão; as barras cinza, a do dia
         # escolhido na cor do app, sem transparência
         vis = self.pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#uso .uso-t')), c = getComputedStyle(document.querySelector('#uso'));
@@ -4441,7 +4442,7 @@ if (tipo !== 'consumivel') {
         apps_ = self.pg.locator("#nv-menu .nv-app")
         self.assertEqual([" ".join(t.split()) for t in apps_.all_inner_texts()],
                          ["CorrerIA", "InventarIA", "ResolvIA", "CronologIA Integração desligada", "EconomIA Abra pelo Home Assistant",
-                          "GerencIA Integração desligada", "MemorIA Atualize o app", "OdisseIA Integração desligada"],
+                          "GerencIA Integração desligada", "MemorIA Atualize o módulo", "OdisseIA Integração desligada"],
                          "1.138.0: o próprio CorrerIA primeiro; depois os que podem criar; os outros apagados, na ordem da família, com o porquê")
         self.assertEqual(apps_.evaluate_all("bs => bs.map(b => b.disabled)"), [False, False, False, True, True, True, True, True])
         caixa = self.pg.locator("#nv-menu .nv-caixa").bounding_box()
@@ -4594,7 +4595,7 @@ if (tipo !== 'consumivel') {
         # um tipo que o app não tem
         self.abrir_novo("inventario", "inventario:bem", espera=False)  # o app responde na hora: a janela nem chega a aparecer
         self.pg.wait_for_selector("#nv-janela", state="detached")
-        self.aviso("O InventarIA não tem esse cadastro. Atualize o app.")
+        self.aviso("O InventarIA não tem esse cadastro. Atualize o módulo.")
 
     def test_1_112_1_o_quadro_na_altura_do_que_ha_dentro(self):
         """No computador, o quadro fica com a altura da .sheet do app (a dos apps em Lit, que ocupa a página toda) e cresce quando lá dentro cresce;
@@ -5825,9 +5826,9 @@ def _central_cartoes(self):
     self.assertEqual(S.ler_config()["central_limites"]["buscar"], 10)
     self.assertFalse(self.pg.eval_on_selector("#central details.ch-usado", "d => d.open"), "1.137.1: o Quem usou começa recolhido")
     self.assertEqual(self.texto("#central .ch-usado summary"), "Quem usou")
-    self.assertEqual(self.texto("#central .sub-box .como"), "Limite de cada app")
+    self.assertEqual(self.texto("#central .sub-box .como"), "Limite de cada módulo")
     self.pg.click("#central .ch-usado summary")
-    self.assertIn("Nenhum app usou.", self.texto("#central .ch-usado"))
+    self.assertIn("Nenhum módulo usou.", self.texto("#central .ch-usado"))
     os.makedirs(os.path.join(S.SHARE_DIR, "economia"), exist_ok=True)
     with open(os.path.join(S.SHARE_DIR, "economia", "correria.json"), "w") as arq:
         json.dump({"app": "economia", "nome": "EconomIA", "url": "http://127.0.0.1:9", "chave": TC.CHAVE_APP}, arq)
@@ -5848,7 +5849,7 @@ def _central_cartoes(self):
     self.pg.locator("#central").screenshot(path=_yt_print("correria-integracoes-central.png"))
     # desligada, os apps não usam; o Apagar tira a chave
     self.pg.click('[data-a="central-ligar"]')
-    self.aviso("Os outros apps não usam mais as chaves daqui")
+    self.aviso("Os outros módulos não usam mais as chaves daqui")
     self.assertFalse(S.ler_config()["central_apps"])
     self.assertEqual(self.pg.locator("#central .sub-op").count(), 0)
     self.assertEqual(S.CENTRAL.atender("/api/central/buscar", cab, {"pergunta": "preço do café"}, S.ler_config())[0], 403)
@@ -6037,7 +6038,7 @@ def _sentido_na_ia_do_ha(self):
     S.salvar_config({"gemini_chave": TC.GEMINI})
     self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
     self.pg.wait_for_selector('#ia-sentido [data-a="ia-sentido"][aria-checked="false"]')
-    self.assertIn("Entender de qual app é cada pergunta", self.texto("#ia-sentido"))  # O nome novo
+    self.assertIn("Entender de qual módulo é cada pergunta", self.texto("#ia-sentido"))  # O nome novo
     self.pg.click('[data-a="ia-sentido"]')
     self.aviso("Ajuda do Gemini ligada")
     self.assertTrue(S.ler_config()["sentido"])

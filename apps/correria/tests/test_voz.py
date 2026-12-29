@@ -63,7 +63,7 @@ class OQueAVozVe(Casa):
         self.assertTrue(t["economia_lista"]["descricao"].endswith("para a voz." + V.OUVIR), "a descrição para no fim de uma frase")
         self.assertLessEqual(len(t["economia_lista"]["descricao"]), V.DESCRICAO_MAX + len(V.OUVIR) + 1)
         self.assertIn("nome de um remédio", t["cronologia_agora"]["descricao"])
-        self.assertIn("nos apps da casa (CronologIA)", t["correria_procurar_ferramenta"]["descricao"])
+        self.assertIn("nos módulos (CronologIA)", t["correria_procurar_ferramenta"]["descricao"])
         self.c["voz_fora"] = []
         self.assertIn("gerencia_resumo", self.nomes())
         self.c["voz_fora"] = list(V.APPS)
@@ -101,7 +101,7 @@ class OQueAVozVe(Casa):
         self.assertEqual(self.feitos[-1], ("CronologIA", "vacinas", {"pessoa": "Davi"}, {"id": "person.ana", "nome": "Ana"}))
         self.assertEqual([(q["id"], x["id"]) for q, x in self.lidos], [("voz", "cronologia_vacinas")])
         texto, _ = usar("usar_ferramenta", {"ferramenta": "cronologia_vacinas", "argumentos": '{"pessoa": "todos"}'})
-        self.assertTrue(len(texto) < V.RESPOSTA_MAX + 80 and texto.endswith("no app)"), "a resposta comprida para no fim de uma linha")
+        self.assertTrue(len(texto) < V.RESPOSTA_MAX + 80 and texto.endswith("no módulo)"), "a resposta comprida para no fim de uma linha")
         self.assertEqual(usar("usar_ferramenta", {"ferramenta": "cronologia_vacinas", "argumentos": "pessoa: Davi"}), ("Não li os argumentos: mande um objeto em JSON.", True))
         self.assertTrue(usar("usar_ferramenta", {"ferramenta": "cronologia_dar_pontos", "argumentos": "{}"})[1], "em Só ver, não")
         self.c["voz_muda"] = True
@@ -361,7 +361,7 @@ class NaTela(CasaEmDia):
                 self.viu("GerencIA responde por voz")
                 self.pg.click(f'{self.CARD} [data-pode=""]')
                 self.espera(voz_muda=True)
-                self.viu("Por voz, agora vê e muda os apps")
+                self.viu("Por voz, agora vê e muda os módulos")
                 self.assertIn("Por voz, nada é apagado.", self.pg.inner_text(self.CARD))
                 self.agora.update(ligada=True)
                 self.atualiza()

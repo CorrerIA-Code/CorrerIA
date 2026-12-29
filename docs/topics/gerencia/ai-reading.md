@@ -2,18 +2,16 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ler-com-ia.webp" width="260" alt="Ler com IA"></p>
 
-A IA lê a fatura do cartão em PDF, uma nota, um recibo, um extrato, uma mensagem ou o print do banco e da corretora. Em **Adicionar › Ler com IA**, ou nos quadrinhos **Colar mensagem**, **Escolher fotos ou PDF**, **Digitalizar com IA** e **Falar** da Nova despesa e do Novo investimento. No computador, dá também para colar ou arrastar o arquivo. O **Digitalizar com IA** fotografa até 4 páginas.
-
-A IA separa sozinha os **gastos**, os **recebimentos**, as **contas a pagar e a receber** e os **investimentos**. Você confere:
+Depois que a IA lê o que você mandou (veja **Trazer de mensagem ou foto**), você confere:
 
 - Desmarque o que não quiser. **Marcar todos** deixa de fora o que parece já lançado e os pagamentos da fatura.
 - Em cada linha, troque a categoria e a conta. **Lançar todos em** muda todas. Se o banco não está cadastrado, o **+** com o nome dele cadastra ali mesmo.
 - **Fixo**: liga a linha a uma despesa fixa que já existe ou cria um **Novo fixo**. **Não é fixo** desfaz.
 - **Situação** começa em **Automática**: o que é conta a pagar ou a receber fica pendente; o resto segue a data. Dá para trocar para **Tudo pago** ou **Tudo pendente**.
-- Numa fatura com parcelas, o app lança também as próximas. Para lançar só a deste mês, desligue em **Opções**.
+- Numa fatura com parcelas, o GerencIA lança também as próximas. Para lançar só a deste mês, desligue em **Opções**.
 - Os investimentos que já existem têm o valor atualizado. Do **Novo investimento**, a IA só procura investimentos: «1.500 banco lua» é o saldo dele.
 
-Uma fatura muito grande pode passar do limite da resposta da IA. O app tenta uma resposta curta; se ainda passar, aumente o máximo de tokens na tarefa de IA do Home Assistant, na engrenagem, com as configurações recomendadas desligadas.
+Uma fatura muito grande pode passar do limite da resposta da IA. O GerencIA tenta uma resposta curta; se ainda passar, aumente o máximo de tokens na tarefa de IA do Home Assistant, na engrenagem, com as configurações recomendadas desligadas.
 
 ### Trazer o extrato
 
@@ -25,7 +23,7 @@ Quase todo banco deixa baixar o extrato e a fatura num arquivo **OFX** ou **CSV*
 2. Confira a conta, a categoria e o que fica marcado.
 3. Toque em **Adicionar**. Para o arquivo de outro banco, use **Adicionar e abrir outro**.
 
-- O que já está no app vem desmarcado, como **já lançado**: dá para trazer o mesmo período de novo.
+- O que já está no GerencIA vem desmarcado, como **já lançado**: dá para trazer o mesmo período de novo.
 - Uma conta pendente aqui aparece com **Estava a pagar** (ou **Estava a receber**): ao adicionar, ela fica paga no dia e no valor do banco. Se forem duas coisas diferentes, escolha **Lançar separado**.
 - O pagamento da fatura vem desmarcado, em **Pagamentos desconsiderados**.
 
@@ -37,13 +35,13 @@ Em **Mais › Configurações › Integrações › Senhas dos PDFs**, cadastre 
 
 - Se nenhuma servir, a janela pede a **Senha do PDF**. **Guardar para as próximas faturas** vem ligado.
 - Depois de cadastrada, a senha não aparece mais, só o fim. Elas entram no backup do Home Assistant, mas não nas exportações nem na pasta share.
-- O app abre as proteções comuns de PDF (RC4 e AES de 128 e 256 bits). Se mesmo com a senha certa ele não abrir, mande um print da fatura.
+- O GerencIA abre as proteções comuns de PDF (RC4 e AES de 128 e 256 bits). Se mesmo com a senha certa ele não abrir, mande um print da fatura.
 
 ### Faturas por e-mail
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/faturas-email.webp" width="260" alt="As Faturas por e-mail"></p>
 
-O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem você conferir.
+O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem você conferir.
 
 **Pelo Home Assistant**:
 
@@ -51,12 +49,12 @@ O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem voc�
 2. Em **Mais › Configurações › Integrações › Faturas por e-mail**, ligue **Ler as faturas do e-mail**.
 3. Em **De quem**, ponha os remetentes: o endereço (`fatura@bancoazul.com.br`) ou só o fim dele. Sem nenhum, valem os e-mails com PDF e uma palavra como fatura, boleto, recibo, cobrança, nota fiscal, assinatura ou mensalidade.
 
-**Sem o Home Assistant**, o app abre a caixa de entrada sozinho:
+**Sem o Home Assistant**, o GerencIA abre a caixa de entrada sozinho:
 
 1. Crie uma senha de app na sua conta de e-mail. No Gmail, em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-2. No mesmo cartão, escreva o e-mail e a senha de app e toque em **Salvar e testar**. Se o app não conhece o seu provedor, ele pede o servidor IMAP.
+2. No mesmo cartão, escreva o e-mail e a senha de app e toque em **Salvar e testar**. Se o GerencIA não conhece o seu provedor, ele pede o servidor IMAP.
 
-- Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no app e não vai no Exportar nem nos backups.
+- Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
 - O Outlook e o Hotmail não aceitam senha de app: encaminhe as faturas para outro e-mail.
 
 A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está marcado, e o que ficou desmarcado continua em **Para conferir**. **Ignorar** encerra. Se o PDF tem senha, toque e digite: ela abre também as outras que esperavam. Se a leitura deu erro, tocar lê de novo.
@@ -78,7 +76,7 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 3. Na lista de permissão desse sensor, marque só os aplicativos dos bancos (e o de mensagens, se o seu avisa por SMS). Sem a lista, o celular contaria os avisos de todos.
 4. O celular aparece no cartão depois do próximo aviso. Cada um tem uma chave.
 
-**Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os apps usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
+**Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os módulos usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
 
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
 - Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, o Pix, a propaganda e a compra em outra moeda.

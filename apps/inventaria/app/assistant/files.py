@@ -217,7 +217,7 @@ def _anexar_foto(a, quem, anexo, anexos=None) -> str:
         with store.STORE.lock:
             room = values._achar_comodo(a.get("comodo"))
             if isinstance(room, str) or values._area(room):
-                raise values.ErroFerramenta("A foto vai para um cômodo da casa, não para uma área do app.")
+                raise values.ErroFerramenta("A foto vai para um cômodo da casa, não para uma área do InventarIA.")
             arquivos = _fotos_dos_anexos(anexo, anexos, 6)
             for arquivo in arquivos:
                 room = store.STORE.add_room_photo(room["id"], {"file": arquivo})

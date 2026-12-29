@@ -2,9 +2,9 @@
 import { maiuscula } from "../components/ai-usage.js";
 import { ic } from "../components/icons.js";
 import { LIGAR_APPS } from "../components/news-badge.js";
-import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { DUCK, META, NUVEM, cab, fone, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { site } from "../shared/ai-usage.js";
 import { attrs, emTexto, html, pedacos, valorVivo } from "../shared/lit.js";
 import { quando } from "./conversations.js";
 import { icApp } from "./home.js";
@@ -19,7 +19,7 @@ export function cardWhatsApp(e) {
   const audio = !e.pronto ? '' : f.pronta ? html`<div class="status">Áudios do WhatsApp viram texto pelo ${f.nome}.</div>`
     : html`<div class="status manual">Áudios do WhatsApp não viram texto. ${f.motivo || 'Falta a fala para texto no Home Assistant.'}</div>`;
   // Liga e desliga como o conector MCP; ligado, o resto fica no quadro embaixo da chave
-  const usar = html`<div class="linha-sw"><div>${tituloLinha('chat', 'Usar o WhatsApp')}<span>As pessoas da casa conversam com os apps pelo WhatsApp.</span></div>
+  const usar = html`<div class="linha-sw"><div>${tituloLinha('chat', 'Usar o WhatsApp')}<span>As pessoas da casa conversam com os módulos pelo WhatsApp.</span></div>
         <button class="sw${c.whatsapp ? ' on' : ''}" data-a="whatsapp" role="switch" aria-checked="${!!c.whatsapp}" aria-label="Usar o WhatsApp"></button></div>`;
   if (!c.whatsapp) return html`<section class="card" id="whatsapp">${cab('chat', 'WhatsApp')}
       <p class="lead">A conta do WhatsApp Business, criada no ${site(META, 'painel da Meta')}.</p>${usar}</section>`;
@@ -67,7 +67,7 @@ export function caminhoDeFora(e, semCert, { mcp = false } = {}) {
   if (pelaNuvem(e, mcp)) {
     if (!t.aberto) out.push(html`<div class="status erro" data-fora><span><b>A porta ${t.porta} não abriu</b> · Reinicie o CorrerIA.</span></div>`);
     else if (end) out.push(t.em ? html`<div class="status" data-fora>Chegou uma conexão pelo túnel ${quando(t.em)}.</div>`
-      : html`<div class="status manual" data-fora><span><b>Nada chegou pelo túnel desde que o app abriu</b> · Confira o app Cloudflared e abra o endereço do conector.</span></div>`);
+      : html`<div class="status manual" data-fora><span><b>Nada chegou pelo túnel desde que o CorrerIA abriu</b> · Confira o app Cloudflared e abra o endereço do conector.</span></div>`);
     return pedacos(out);
   }
   if (!w.https) out.push(html`<div class="status manual"><span>${semCert}</span></div>`);  // num span: a linha é flex, e os links partiriam o texto
@@ -80,7 +80,7 @@ export function caminhoDeFora(e, semCert, { mcp = false } = {}) {
   if (u && !u.port && Number(w.porta) !== 443 && !(f.ok && f.via !== 'tunel')) out.push(html`<div class="status manual" data-porta><span>No roteador, mande a porta 443 para a ${w.porta}: o endereço não tem o <b>:${w.porta}</b> no fim.</span></div>`);
   // O Claude (e outras IAs) só conectam na porta 443: com outra porta no endereço, o conector não abre
   if (mcp && u && u.port && u.port !== '443') out.push(html`<div class="status erro" data-porta><span><b>As IAs só conectam na porta 443</b> · Tire o :${u.port} do endereço e, no roteador, mande a 443 para a ${w.porta} (ou use o túnel da ${NUVEM()}).</span></div>`);
-  if (end && w.https) out.push(!f.em ? html`<div class="status manual" data-fora><span><b>Nenhuma conexão de fora desde que o app abriu</b> · Pelo 5G, abra o endereço do conector.</span></div>`
+  if (end && w.https) out.push(!f.em ? html`<div class="status manual" data-fora><span><b>Nenhuma conexão de fora desde que o CorrerIA abriu</b> · Pelo 5G, abra o endereço do conector.</span></div>`
     : f.ok ? html`<div class="status" data-fora>Chegou uma conexão de fora ${quando(f.em)}.</div>`
       : html`<div class="status erro" data-fora><span><b>Chegou de fora ${quando(f.em)}, mas não abriu</b> · ${f.erro}.</span></div>`);
   return pedacos(out);
@@ -133,12 +133,12 @@ export function cardApps(e) {
   const nomeApp = a => html`<b class="wm">${a.nome.slice(0, -2)}<span>${a.nome.slice(-2)}</span></b>`;
   const st = on => html`<span class="app-st${on ? ' on' : ''}">${on ? 'Ligado' : 'Desligado'}</span>`;
   const lista = A.length ? pedacos(A.map(a => html`<div class="app-l"><span class="rot-ic">${ic(icApp(a.nome))}</span><span class="app-t"><span class="app-n">${nomeApp(a)}${st(true)}</span><small>${maiuscula(a.assunto || '')}</small>${a.erro ? html`<small class="le erro">${a.erro}</small>` : oQueFaz(a) ? html`<small class="le">${oQueFaz(a)}</small>` : ''}</span></div>`))
-    : html`<div class="status manual">Nenhum app ligado. ${LIGAR_APPS}</div>`;
+    : html`<div class="status manual">Nenhum módulo ligado. ${LIGAR_APPS}</div>`;
   // Todos os apps da família aparecem; os que estão com a integração desligada, depois dos ligados, dizendo isso
   const D = e.apps_desligados || [];
   const fora = pedacos(D.map(a => html`<div class="app-l off"><span class="rot-ic">${ic(icApp(a.nome))}</span><span class="app-t"><span class="app-n">${nomeApp(a)}${st(false)}</span><small>${maiuscula(a.assunto || '')}</small></span></div>`));
-  return html`<section class="card" id="apps">${cab('layers', 'Apps')}
-      ${lista}${D.length ? html`<p class="apps-off-t">${ic('unlink', 'ic-s')}Desligados (${D.length})${A.length ? html`<small>Ligue no app: Mais › Configurações › Integrações › CorrerIA.</small>` : ''}</p>${fora}` : ''}
+  return html`<section class="card" id="apps">${cab('layers', 'Módulos')}
+      ${lista}${D.length ? html`<p class="apps-off-t">${ic('unlink', 'ic-s')}Desligados (${D.length})${A.length ? html`<small>Ligue no módulo: Mais › Configurações › Integrações › CorrerIA.</small>` : ''}</p>${fora}` : ''}
     </section>`;
 }
 
@@ -146,4 +146,4 @@ export function cardApps(e) {
    (sem cota, por exemplo) e no Uso da IA. E a que pesquisa na internet (a conversa da tela), vazia igual à de conversar */
 /* Sem o Home Assistant (no site, com tudo guardado nele), o que depende dele some das Configurações */
 // Sem o Home Assistant, quem conta o que o celular sabe é o aplicativo do site
-export const noCel = item => `No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue ${item}.`;
+export const noCel = item => `No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue ${item}.`;

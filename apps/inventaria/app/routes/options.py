@@ -95,7 +95,7 @@ def aplicar_ajustes(body) -> dict:
         upd["nfce_ignorar"] = nfce.regras_ignorar(body["nfce_ignorar"])
     if "accent" in body:
         if body["accent"] not in settings.ACCENTS:
-            raise settings.ApiError(400, "Escolha uma das cores do app.")
+            raise settings.ApiError(400, "Escolha uma das cores do módulo.")
         upd["accent"] = body["accent"]
     if "accent_daily" in body:
         if not isinstance(body["accent_daily"], bool):

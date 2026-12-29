@@ -8,7 +8,7 @@
 ###### Menos: OdisseIA
 O **clipe**, à esquerda da caixa, manda junto fotos e PDFs, até 6 por mensagem:
 
-- **Tirar foto**: a câmera do app, várias fotos seguidas. **Pronto** volta com todas.
+- **Tirar foto**: a câmera do {{nome}}, várias fotos seguidas. **Pronto** volta com todas.
 - **Escolher fotos**: a galeria.
 - **Escolher arquivo**: fotos e PDFs.
 ###### Só: OdisseIA
@@ -43,7 +43,7 @@ Com a conversa vazia, aparecem 6 perguntas: é só tocar. Depois, o ✨ ao lado 
 ###### Só: GerencIA, InventarIA, EconomIA
 Com a conversa vazia, aparecem perguntas da tela aberta: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 ###### Só: CorrerIA
-Com a conversa vazia, aparecem 6 perguntas, uma de cada app ligado: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
+Com a conversa vazia, aparecem 6 perguntas, uma de cada módulo ligado: é só tocar. Depois, o ✨ ao lado da caixa abre as mesmas.
 ###### Em todos
 
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
@@ -56,7 +56,7 @@ As que você muda valem para todas as telas.
 ###### Menos: CorrerIA
 Na Conversa, pergunte como se faz ou onde fica uma coisa do {{nome}}, do seu jeito: {{como}}. A resposta vem curta, tirada deste manual e do que está ligado.
 ###### Só: CorrerIA
-Pergunte como se faz ou onde fica uma coisa em qualquer app da família, do seu jeito: {{como}}. O CorrerIA pergunta ao manual do app do assunto e responde curto: o que tocar e em que tela.
+Pergunte como se faz ou onde fica uma coisa em qualquer módulo, do seu jeito: {{como}}. O CorrerIA pergunta ao manual do módulo do assunto e responde curto: o que tocar e em que tela.
 ###### Em todos
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 ###### Só: CorrerIA

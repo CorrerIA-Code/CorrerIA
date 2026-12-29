@@ -83,6 +83,16 @@ const doInmet = () => {
   const [n, h] = [Date.now(), 3600000];
   return `<?xml version="1.0"?><rss version="2.0"><channel><title>Avisos</title>${item(101, "Tempestade", "Perigo", n - h, n + 5 * h, "Chuva entre 30 e 60 mm/h, ventos intensos (60-100 km/h), e queda de granizo. Risco de corte de energia elétrica, queda de árvores e de alagamentos.", "Sul Goiano, Norte Goiano")}${item(102, "Baixa Umidade", "Perigo Potencial", n - h, n + 5 * h, "Umidade baixa.", "Norte Goiano")}${item(103, "Acumulado de Chuva", "Grande Perigo", n + h, n + 30 * h, "Chuva superior a 60 mm/h ou acima de 100 mm/dia. Grande risco de alagamentos e transbordamentos de rios.", "Norte Goiano")}</channel></rss>`;
 };
+// GET /dev/alertas: a lista da Defesa Civil, com um alerta alto em Uruaçu e outro numa cidade longe; GET /dev/ibge/…: as cidades do estado e o meio
+// de cada uma
+const doDefesa = () => {
+  const br = (ms) => new Date(ms - 3 * 3600000).toISOString().slice(0, 19) + "-03:00";
+  const [n, h] = [Date.now(), 3600000];
+  const um = (id, cidade, evento) => `<entry><id>${id}</id><content type="text/xml"><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>${id}</identifier><sent>${br(n - h)}</sent><status>Actual</status><msgType>Alert</msgType><info><event>${evento}</event><severity>Severe</severity><onset>${br(n - h)}</onset><expires>${br(n + 4 * h)}</expires><senderName>Defesa Civil Estadual de Goiás</senderName><headline>Defesa Civil:Vento forte.</headline><description>Ventos de até 90 km/h, com risco de queda de árvores e de destelhamento.</description><instruction>Fique longe de árvores e de placas. Emergência: ligue 199 ou 193.</instruction><area><areaDesc>GO</areaDesc><geocode><valueName>IBGE</valueName><value>${cidade}</value></geocode></area></info></alert></content></entry>`;
+  return `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">${um("201/2026", "5221601", "TEMPESTADE LOCAL/CONVECTIVA - VENDAVAL")}${um("202/2026", "5208707", "ONDA DE CALOR")}</feed>`;
+};
+const CIDADES = [["5217609", "Porangatu", "Norte Goiano"], ["5221601", "Uruaçu", "Norte Goiano"], ["5208707", "Goiânia", "Centro Goiano"]];
+const doIbge = (caminho) => (caminho.endsWith("/metadados") ? [{ centroide: { latitude: -14.52, longitude: -49.14 } }] : CIDADES.map(([id, nome, regiao]) => ({ "municipio-id": Number(id), "municipio-nome": nome, "mesorregiao-nome": regiao })));
 // A integração Google Health (FAKE_SONO=1): um aparelho por conta do Google. A de Davi mede tudo; a de Aurora, só as horas. As noites acabaram hoje
 // (de madrugada, há 1 minuto). POST /dev/sono {entity_id, state}: um sensor que mudou
 const SONO = new Map();
@@ -225,8 +235,8 @@ function fakeAI(msg) {
   console.log("fake AI call", JSON.stringify({ entity_id: d.entity_id, files }));
   const text = ((d.instructions || "").split('"""')[1] || "").trim();
   // O Trazer de mensagem ou foto do Novo de um tipo: um item só. O task_name é o nome do Uso da IA, sem o tipo; o tipo sai das instruções
-  // (itemInstructions: «encontre <o nome do tipo> para colocar no app»)
-  const tipo = Object.keys(TIPOS).find((k) => (d.instructions || "").includes(`encontre ${TIPOS[k].nome} para colocar no app`));
+  // (itemInstructions: «encontre <o nome do tipo> para colocar no CronologIA»)
+  const tipo = Object.keys(TIPOS).find((k) => (d.instructions || "").includes(`encontre ${TIPOS[k].nome} para colocar no CronologIA`));
   if (tipo) {
     const item = model.aiItem({ tipo, text });
     // 1.193.0 (os Anexos): a foto ou o PDF de uma nota traz o número de série e o IMEI (o servidor tira) e a garantia;
@@ -444,6 +454,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   // test helpers (no token)
   if (url.pathname === "/dev/notifications") return sendJson(res, notifications);
+  if (url.pathname === "/dev/alertas") return res.writeHead(200, { "content-type": "application/rss+xml" }).end(doDefesa());
+  if (url.pathname.startsWith("/dev/ibge/")) return res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(doIbge(url.pathname)));
   if (url.pathname === "/dev/inmet") return res.writeHead(200, { "content-type": "application/xml" }).end(doInmet());
   // Test helpers for the to-do lists: GET /dev/todo?entity_id=todo.x, POST /dev/todo {entity_id, service, data}
   // (as if the ResolvIA, the Alexa or the Home Assistant screen changed the list)

@@ -83,10 +83,10 @@ function cardTema() {
 const TAG = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', FURO = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
 function cardCor(e) {
   const ap = e.aparencia || {}, dia = ap.cor_dia !== false, atual = corAtual(e);
-  return html`<section class="card" id="cor">${cab('palette', 'Cor do app')}<p class="lead">Vale para todos os aparelhos.</p>
-      <div class="linha-sw"><div>${tituloLinha('calendar', 'Cor do dia')}<span>Muda a cor do app todo dia, a mesma em todos os apps.</span></div>
+  return html`<section class="card" id="cor">${cab('palette', 'Cor do módulo')}<p class="lead">Vale para todos os aparelhos.</p>
+      <div class="linha-sw"><div>${tituloLinha('calendar', 'Cor do dia')}<span>Muda a cor do módulo todo dia, a mesma em todos os módulos.</span></div>
         <button class="sw${dia ? ' on' : ''}" data-a="cor-dia" role="switch" aria-checked="${dia}" aria-label="Cor do dia"></button></div>
-      <div class="cores" role="radiogroup" aria-label="Cor do app">${PALETA.map(c => html`<button class="tsw${c.id === atual ? ' on' : ''}" role="radio" aria-checked="${c.id === atual}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
+      <div class="cores" role="radiogroup" aria-label="Cor do módulo">${PALETA.map(c => html`<button class="tsw${c.id === atual ? ' on' : ''}" role="radio" aria-checked="${c.id === atual}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
         <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + FURO}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${c.nome}</span></button>`)}</div></section>`;
 }
 
@@ -97,11 +97,11 @@ function cardAcesso() {
   if (!A && !FALTOU.acesso) carregarAcesso();
   const bt = (a, v, on, i, n, extra = null) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}" ${attrs(extra)}>${ic(i, 'ic-s')}${n}</button>`;
   const corpo = !A ? (FALTOU.acesso ? deNovo('acesso') : html`<p class="dica">Procurando os logins da casa…</p>`)
-    : html`<div class="chips-tempo" role="group" aria-label="Quem abre este app">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
+    : html`<div class="chips-tempo" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
       <div class="sub-op"><div class="sub-box"><div class="campo">${tituloLinha('users', 'Quem pode abrir')}
         <div class="chips-tempo" role="group" aria-label="Quem pode abrir">${A.logins.map(u => bt('acesso-quem', u.id, u.pode, u.admin ? 'lock' : 'user', u.nome, u.admin ? { disabled: true } : null))}</div>
         <span class="dica">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</span></div></div></div>`}`;
-  return html`<section class="card" id="quem-abre">${cab('lock', 'Quem abre este app')}${corpo}</section>`;
+  return html`<section class="card" id="quem-abre">${cab('lock', 'Quem abre este módulo')}${corpo}</section>`;
 }
 export function carregarAcesso() {
   if (S.acessoPedido) return;
@@ -132,7 +132,7 @@ export function saiuOpcoes(Q) {
   const icone = t => (SAIU.find(([k]) => k === t) || [0, 0, 'plug'])[2];
   return html`${!R ? '' : R.ninguem ? falta('Falta a localização' + (daCasa().ha ? ': ligue no app do Home Assistant de cada celular.' : `. ${noCel('Localização')}`))
     : (R.mudas || []).length ? falta(`Sem notícia de ${emTexto(juntarE(R.mudas))} agora. Enquanto isso, o aviso não sai.`)
-      : sem.length ? falta(`${emTexto(juntarE(sem))} ${sem.length === 1 ? 'não tem' : 'não têm'} localização: sem mais ninguém em casa, o app acha que ela está vazia.`) : ''}
+      : sem.length ? falta(`${emTexto(juntarE(sem))} ${sem.length === 1 ? 'não tem' : 'não têm'} localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia.`) : ''}
       <div class="campo">${tituloLinha('list-checks', 'O que conta')}
         <div class="chips-tempo" role="group" aria-label="O que conta">${SAIU.map(([k, n, i]) => chip('saiu-conta', k, conta.has(k), i, n))}</div></div>
       ${!conta.size ? '' : html`<div class="campo" id="saiu-agora">${tituloLinha('plug', 'Ligado ou aberto agora')}

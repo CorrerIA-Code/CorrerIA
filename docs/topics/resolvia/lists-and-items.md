@@ -42,7 +42,7 @@ No Novo item, «ligar para o dentista sexta às 10h» já vem com o prazo. O tre
 
 - Valem hoje, amanhã, depois de amanhã, os dias da semana, «dia 15», «15/01», «15 de janeiro», «daqui a 3 dias», «semana que vem», «fim de semana», «mês que vem», «fim do mês» e a hora («às 10h», «às 3 da tarde», «ao meio-dia»).
 - O que parece parte do nome fica nele, como «pão de segunda», «segunda via» e «toda sexta».
-- Com um prazo já escolhido nos botões, o app não mexe em nada. Funciona sem IA e sem internet.
+- Com um prazo já escolhido nos botões, o ResolvIA não mexe em nada. Funciona sem IA e sem internet.
 
 ### Lembrar alguém
 
@@ -89,7 +89,7 @@ O **prazo** (veja **Prazo nas listas sem data**) e as **observações** valem em
 
 ### Sem conexão
 
-Com o app já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o app antes, ele manda na próxima vez que abrir.
+Com o ResolvIA já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o ResolvIA antes, ele manda na próxima vez que abrir.
 
 - Um toque no item novo abre a janela dele, para mudar antes de ir. O **X** desiste: o item novo não vai, e o que estava marcado volta a ficar como era.
 - O que outra pessoa já concluiu ou apagou não é mandado. O item que repete e já voltou com outro prazo não é concluído de novo.

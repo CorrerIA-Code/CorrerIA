@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.250.0
+
+- **Colar mensagem**, no Novo item: cole «chegou a cafeteira, 350 reais, na cozinha», e a IA preenche o nome, os detalhes, a categoria, o valor, o cômodo e o dia em que chegou. Você confere antes de adicionar, e o **Desfazer** volta tudo.
+- **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».
+- **Nomes que mudaram**: **Cor do módulo**, **Quem abre este módulo** e, no **Sobre**, **Os módulos**. **Apps do celular** e **Apps do computador** continuam com o mesmo nome.
+- **Campos**: a borda ficou mais forte, no tema claro e no escuro, para ver onde se escreve.
+
 ## 1.249.0
 
 - **Gráficos**: o leitor de tela lê o valor de cada mês.

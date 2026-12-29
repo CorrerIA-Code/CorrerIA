@@ -8,10 +8,10 @@ import { fail } from "../components/toast.js";
 import { CAT, VENCE, fimData, pelaValidade, venceGrupo } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { graficoUsoIA } from "../core/shared-html.js";
 import { BENS_GROUPS, D, S, aiOn, anxOn, bensGroup, bensOn, consOn, deprecOn, diaLocal, garOn, isBens, luzKwh, luzOn, luzReais, valorHoje, vl } from "../core/state.js";
 import { corCat, corRoom } from "../helpers/colors.js";
-import { $, $$, PREVIEW, RS, ic, iconText, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
+import { $, $$, PREVIEW, RS, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
+import { graficoUsoIA } from "../shared/ai-usage-by-kind.js";
 import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
 import { desenhar, emTexto, html, keyed, live, nothing, pedacos, repeat, svg } from "../shared/lit.js";
 import { cotasGraficoHtml } from "./external-apis.js";
@@ -240,7 +240,7 @@ function cardLuz() {
 let usoGraf = null, usoGrafEm = 0, usoGrafPedido = false;
 function cardUsoIAG(u) {
   const icone = { custo: "wallet", ia: "spark", tokens: "bars" };
-  const h = aiOn() ? graficoUsoIA(u, nomeUso, (parte, titulo, corpo, cls = "") => `<div class="iag-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${iconText(icone[parte])}</span>${titulo}</div>${corpo}</div>`) : "";
+  const h = aiOn() ? graficoUsoIA(u, nomeUso, (parte, titulo, corpo, cls = "") => html`<div class="iag-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${ic(icone[parte])}</span>${titulo}</div>${corpo}</div>`) : "";
   return h && html`<section class="panel uso-ia-g" id="g-uso-ia">
       <h2>${secIc("spark")}Uso da IA</h2>
       ${h}

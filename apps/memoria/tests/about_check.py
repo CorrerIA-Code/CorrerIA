@@ -81,7 +81,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         check(view(a) == "more", f"{tag}: Mais open")
         row = a.locator(".more-menu .more-row").last
-        check(row.count() == 1 and " ".join(row.inner_text().split()) == "Sobre CorrerIA Code, os apps e o GitHub.", f"{tag}: Sobre, the last row of Mais ({row.inner_text() if row.count() else ''})")
+        check(row.count() == 1 and " ".join(row.inner_text().split()) == "Sobre CorrerIA Code, os módulos e o GitHub.", f"{tag}: Sobre, the last row of Mais ({row.inner_text() if row.count() else ''})")
         after = a.evaluate("(el) => { const p = [...el.renderRoot.querySelectorAll('section.page > *')]; const i = p.findIndex((x) => x.querySelector && x.querySelector('.more-row')); return p.slice(i + 1).map((x) => x.className); }")
         check(after == ["foot"], f"{tag}: only the foot after the menu ({after})")
         info = a.evaluate("(el) => { const r = [...el.renderRoot.querySelectorAll('.more-row')].pop(); const i = r && r.querySelector('.mais-ic svg'); return i ? i.innerHTML : ''; }")
@@ -134,7 +134,7 @@ with sync_playwright() as p:
         check(not nov.locator(".nov-velhas").is_visible(), f"{tag}: and another hides them")
 
         apps = a.locator(".about-apps .ab-row")
-        check(a.locator(".about .mais-head h2").nth(2).inner_text().strip() == "Os apps", f"{tag}: Os apps")
+        check(a.locator(".about .mais-head h2").nth(2).inner_text().strip() == "Os módulos", f"{tag}: Os apps")
         hrefs = [apps.nth(i).get_attribute("href") for i in range(apps.count())]
         check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, in order, each to its GitHub ({hrefs})")
         wm = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.about-apps .ab-wm')].map((x) => [x.textContent, x.querySelector('span').textContent, getComputedStyle(x).color !== getComputedStyle(x.querySelector('span')).color])")
@@ -143,7 +143,7 @@ with sync_playwright() as p:
         lines = [" ".join(t.split()) for t in apps.locator(".mb > span").all_inner_texts()]
         check(len(lines) == 8 and all(lines), f"{tag}: a line about each app")
         here = a.locator(".ab-row.here")
-        check(here.count() == 1 and here.get_attribute("href") == page_of("memoria") and here.locator(".ab-here").inner_text().strip() == f"Este app · v{VERSION}", f"{tag}: MemorIA marked Este app · v{VERSION}")
+        check(here.count() == 1 and here.get_attribute("href") == page_of("memoria") and here.locator(".ab-here").inner_text().strip() == f"Este módulo · v{VERSION}", f"{tag}: MemorIA marked Este app · v{VERSION}")
         targets = a.locator(".about a").evaluate_all("(xs) => xs.map((x) => x.target + ' ' + x.rel)")
         check(len(targets) == 10 and all(t == "_blank noopener" for t in targets), f"{tag}: 10 links open outside ({targets})")
         gh = a.locator("a.ab-github")

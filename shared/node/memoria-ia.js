@@ -76,7 +76,7 @@ function lerParaGravar(arquivo) {
   const { lista, erro } = lerArquivo(arquivo);
   if (erro) {
     console.error(`[memória da IA] não abri ${arquivo}: ${erro}`); // o motivo é do Registro, e não da tela
-    throw new ErroMemoria("Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do app.");
+    throw new ErroMemoria("Não consegui ler a memória na pasta share. Nada mudou. Veja o motivo no Registro do módulo.");
   }
   guardado.set(arquivo, { em: Date.now(), lista });
   return lista.map((x) => ({ ...x }));
@@ -148,7 +148,7 @@ function gravar(arquivo, lista) {
     fs.renameSync(tmp, arquivo);
   } catch (e) {
     console.error(`[memória da IA] não gravei ${arquivo}: ${e.code || e.message}`);
-    throw new ErroMemoria("Não consegui gravar a memória na pasta share. Veja o motivo no Registro do app.");
+    throw new ErroMemoria("Não consegui gravar a memória na pasta share. Veja o motivo no Registro do módulo.");
   }
   guardado.set(arquivo, { em: Date.now(), lista });
 }

@@ -39,7 +39,7 @@ async def main():
         a = A.locator("cronologia-app"); bb = B.locator("cronologia-app")
         await a.locator(".panel.meds .dose").first.wait_for(timeout=10000)
         # A new installation with the calendars full of routines offers to restore a backup, above everything
-        for x in (a, bb): await x.locator(".panel.comeco", has_text="Os calendários já têm rotinas do app.").wait_for()
+        for x in (a, bb): await x.locator(".panel.comeco", has_text="Os calendários já têm rotinas do CronologIA.").wait_for()
         await a.locator(".panel.comeco .btn", has_text="Agora não").click()
         for x in (a, bb): await x.locator(".panel.comeco").wait_for(state="detached")
         check(True, "Agora não: the card of the backup leaves both screens")

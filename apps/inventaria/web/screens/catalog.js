@@ -72,7 +72,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
             <p class="voice-hint">${on ? "Toque de novo quando terminar." : "Ex.: “Sofá cinza, dois mil reais. TV preta de 55 polegadas, três mil.”"}</p>
           </div>
           ${C.error ? html`<div class="formerr cat-err">${C.error}</div>` : ""}
-          <p class="voice-note">${useAi ? "" : "Sem IA, o app separa pelas vírgulas. "}Até 2 minutos.${PREVIEW ? " Na prévia, o microfone não grava: entra um exemplo." : ""}</p>`, body);
+          <p class="voice-note">${useAi ? "" : "Sem IA, o InventarIA separa pelas vírgulas. "}Até 2 minutos.${PREVIEW ? " Na prévia, o microfone não grava: entra um exemplo." : ""}</p>`, body);
       // Só o Pronto; o X e o Voltar fecham
       desenhar(html`<button type="button" class="btn primary" data-ct="done" ?disabled=${!on}>${ic("check")}Pronto</button>`, foot);
     } else if (C.step === "transcribing") {

@@ -221,7 +221,7 @@ export class MockApi {
     if (sel && !entities.some((e) => e.id === sel)) {
       const central = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA" }[sel];
       const reason = central
-        ? `O ${central} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA.`
+        ? `O ${central} não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.`
         : "A IA escolhida não está mais no Home Assistant. Escolha outra em Mais › Configurações › Integrações.";
       return { ready: false, images: false, selected: sel, selected_photos: this.data.app.ai_photos || "", using: null, entities, reason };
     }
@@ -624,7 +624,7 @@ export class MockApi {
   // Conversa, simulated: "crie uma folha no BLOCO com TEXTO" and "acrescente TEXTO na folha N do BLOCO" propose actions
   async chat(messages, context, files = []) {
     await wait(700);
-    if (files.length) return { reply: `Na prévia eu só simulo: no app, a IA do Home Assistant olha ${files.length > 1 ? `os ${files.length} arquivos` : "o arquivo"} e responde.`, actions: [], provider: "Google AI Task" };
+    if (files.length) return { reply: `Na prévia eu só simulo: no MemorIA, a IA do Home Assistant olha ${files.length > 1 ? `os ${files.length} arquivos` : "o arquivo"} e responde.`, actions: [], provider: "Google AI Task" };
     const last = (messages[messages.length - 1] || {}).text || "";
     const block = (name) => (context.blocos || []).find((b) => b.nome.toLowerCase() === String(name).trim().toLowerCase());
     let m;
@@ -638,7 +638,7 @@ export class MockApi {
       if (f) return { reply: `Posso acrescentar na folha ${f.n} de ${b.nome}.`, actions: [{ tipo: "acrescentar", bloco: b.id, nome: b.nome, folha: f.n, titulo: f.titulo, texto: m[1] }], provider: "Google AI Task" };
     }
     const open = (context.blocos || []).find((b) => b.aberto);
-    return { reply: open ? `Na prévia eu só simulo. Você está em ${open.nome}, com ${open.total} ${open.total === 1 ? "folha" : "folhas"}.` : "Na prévia eu só simulo a conversa. No app, quem responde é a IA do Home Assistant.", actions: [], provider: "Google AI Task" };
+    return { reply: open ? `Na prévia eu só simulo. Você está em ${open.nome}, com ${open.total} ${open.total === 1 ? "folha" : "folhas"}.` : "Na prévia eu só simulo a conversa. No MemorIA, quem responde é a IA do Home Assistant.", actions: [], provider: "Google AI Task" };
   }
 
   // Dados: in the preview nothing leaves the page.
@@ -728,7 +728,7 @@ export class MockApi {
   // 1.138.0, a Receita da internet (inventada): um link com «sem-foto», «sem-passos», «ia» ou «erro» devolve cada caso
   async receita(url) {
     await wait(700);
-    if (/erro/.test(url)) throw Object.assign(new Error("Este site não deixa o app ler a página. Copie o texto da receita e use Colar mensagem."), { code: "barrou" });
+    if (/erro/.test(url)) throw Object.assign(new Error("Este site não deixa o MemorIA ler a página. Copie o texto da receita e use Colar mensagem."), { code: "barrou" });
     const passos = /sem-passos/.test(url) ? [] : ["", "**Modo de preparo**", "1. Bata a cenoura, os ovos e o óleo no liquidificador.", "2. Misture o açúcar, a farinha e o fermento.", "3. Asse em forno médio por 40 minutos."];
     return {
       titulo: "Bolo de cenoura", site: "receitas.exemplo", passos: passos.length ? 3 : 0,

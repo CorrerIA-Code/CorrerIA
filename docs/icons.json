@@ -400,7 +400,7 @@
   },
   "sofa": {
    "titles": [
-    "Cômodos e itens nos outros apps",
+    "Cômodos e itens nos outros módulos",
     "Cômodos e equipamentos (InventarIA)"
    ],
    "svg": "<path d=\"M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3\"/><path d=\"M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6z\"/><path d=\"M5 18v2M19 18v2\"/>"
@@ -477,7 +477,7 @@
   },
   "users": {
    "titles": [
-    "Quem abre este app",
+    "Quem abre este módulo",
     "Família"
    ],
    "svg": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>"

@@ -1,14 +1,13 @@
 /* A barra lateral e a de baixo. */
 import { amadosVer } from "../core/constants.js";
 import { base, hashOf, inAppNavs, setInAppNavs } from "../core/router.js";
-import { dobraLado } from "../core/shared-html.js";
 import { D, S, TIPO, aiOn, bensOn, consOn, itensOn, mainTab, pesqNome } from "../core/state.js";
 import { IN_MORE } from "../core/theme.js";
 import { pontoRoom } from "../helpers/colors.js";
 import { $, $$, APP_ICON, BRAND, PREVIEW, ic, int, numTxt } from "../helpers/format.js";
 import { zonaAqui, zonaDe } from "../screens/room.js";
 import { attrs, desenhar, emTexto, html, nothing, pedacos, valorVivo } from "../shared/lit.js";
-import { CURTO, dicaLado, vestirLado } from "../shared/side-menu.js";
+import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
 import { BUSCA_NADA, dobra, temTudo } from "./search-box.js";
 import { voiceReady } from "./voice.js";
 
@@ -54,7 +53,7 @@ export function renderSide() {
         <button type="button" class="side-room" data-act="room-new">${ic("plus", "sm")}<span class="rn">Novo cômodo</span></button>
       </div>
       <apps-do-site></apps-do-site>
-      <div class="side-foot">${PREVIEW ? "Prévia do app" : `Versão ${emTexto(S.version)}`}</div>`, el);
+      <div class="side-foot">${PREVIEW ? "Prévia do InventarIA" : `Versão ${emTexto(S.version)}`}</div>`, el);
   el.querySelectorAll('a[href^="#/"]').forEach((a) => a.setAttribute("data-caminho", a.getAttribute("href").slice(1)));
   filtraSide();
 }

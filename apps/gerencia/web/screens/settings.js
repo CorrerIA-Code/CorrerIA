@@ -75,10 +75,10 @@ export function maisAparencia() {
       ${maisLead('Cada aparelho guarda a sua escolha.')}
       <div class="seg temas" role="radiogroup" aria-label="Tema">${[['auto', 'Sistema', 'smartphone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']].map(([k, n, i]) =>
         html`<button role="radio" aria-checked="${tema === k}" class="${tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div></section>
-    <section class="card" id="cor">${maisCab('palette', 'Cor do app')}
+    <section class="card" id="cor">${maisCab('palette', 'Cor do módulo')}
       ${maisLead('Vale para todos os aparelhos.')}
-      ${linhaChave('cor_dia', corDiaOn(), 'Cor do dia', 'Muda a cor do app todo dia.')}
-      ${etiquetasCor(cor, 'cor', 'Cor do app')}</section>`;
+      ${linhaChave('cor_dia', corDiaOn(), 'Cor do dia', 'Muda a cor do módulo todo dia.')}
+      ${etiquetasCor(cor, 'cor', 'Cor do módulo')}</section>`;
 }
 
 /* O Avisar no celular da conta que vence (no Fluxo de caixa) e o do investimento que vence. O que avisar e o texto são do vencimentos.py. O horário
@@ -158,9 +158,9 @@ function opcoesAcesso() {
   const A = S.acesso;
   if (A === undefined && !FALTA.has('acesso')) carregarAcesso();
   if (A && !A.administra) return '';
-  let h = juntar(maisCab('lock', 'Quem abre este app'));
+  let h = juntar(maisCab('lock', 'Quem abre este módulo'));
   if (!A) return html`<section class="card" id="op-acesso">${h}${faltaCartao('acesso') || html`<p class="nota">Procurando os logins da casa…</p>`}</section>`;
-  h = juntar(h, html`<div class="seg" role="radiogroup" aria-label="Quem abre este app">${[[true, 'users', 'Todos da casa'], [false, 'user', 'Só alguns']].map(([k, i, n]) =>
+  h = juntar(h, html`<div class="seg" role="radiogroup" aria-label="Quem abre este módulo">${[[true, 'users', 'Todos da casa'], [false, 'user', 'Só alguns']].map(([k, i, n]) =>
     html`<button class="${A.todos === k ? 'on' : ''}" role="radio" aria-checked="${A.todos === k}" data-a="acesso-todos" data-v="${k ? 1 : ''}">${ic(i, 'ic-s')}${n}</button>`)}</div>`);
   h = juntar(h, (!A.todos) ? subOpcoes(html`<div class="campo"><label>${ic('users', 'ic-s')}Quem pode abrir</label><div class="chips c2">${A.logins.map(u =>
     html`<button class="chip quem-p${u.pode ? ' on' : ''}" data-a="acesso-quem" data-v="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? 'lock' : 'user', 'ic-s')}<span>${u.nome}</span></button>`)}</div>
@@ -204,7 +204,7 @@ function opcoesDicas() {
   const auto = a.dicas_auto !== false, aviso = a.dicas_aviso === true, freq = DICAS_FREQ[a.dicas_freq] ? a.dicas_freq : numeroOutro(a.dicas_freq, 'dias') || 'mes';
   let h = juntar(html`${maisCab('percent', 'Dicas de economia')}
     ${maisLead('A IA confere as assinaturas e mostra no Agora onde dá para economizar.')}
-    ${linhaChave('dicas_auto', auto, 'Conferir sozinho', 'O app confere cada assinatura nova assim que você a põe.')}`);
+    ${linhaChave('dicas_auto', auto, 'Conferir sozinho', 'O GerencIA confere cada assinatura nova assim que você a põe.')}`);
   // de quanto em quanto tempo, como as escolhas do ResolvIA (a assinatura nova é conferida logo)
   h = juntar(h, auto ? subOpcoes(escolhaDias('dicas_freq', 'dicas-freq', Object.entries(DICAS_FREQ).map(([k, [t]]) => [k, t]), freq, 'De quanto em quanto tempo', 'A cada', ' op-freq')) : '');
   h = juntar(h, linhaChave('dicas_aviso', aviso, 'Avisar no celular', 'Avisa quando aparece uma dica nova.'));

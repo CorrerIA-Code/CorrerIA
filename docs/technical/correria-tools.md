@@ -46,7 +46,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `promocoes` | as Oportunidades e a IA ligadas |
 | | `email` | **Faturas por e-mail** |
 | | `dicas` | **Dicas de economia** |
-| | `integracao` | **Integrações com outros apps** |
+| | `integracao` | **Integrações com outros módulos** |
 | | `financiamentos` | **Financiamentos** (Opções › Investimentos; `financia`) |
 | | `reembolsos` | **Reembolsos** (Opções › Fluxo de caixa) |
 | | `ia` | **Usar IA** |

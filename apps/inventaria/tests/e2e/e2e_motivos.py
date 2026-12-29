@@ -3,7 +3,7 @@ chave do Valor de hoje), a janela do Vendido (sem a pergunta do recebimento) e a
 computador, claro e escuro. Casa inventada."""
 from e2e_lib import OVERFLOW, main
 
-GER = "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros apps."
+GER = "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos."
 ECO = "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA."
 MEM = "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA."
 

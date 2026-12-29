@@ -64,7 +64,7 @@ def graph_get(caminho, params, token, timeout=25):
             raise settings.ErroBusca("conta não encontrada ou não é comercial (a API só lê contas comerciais e de criador)") from e
         if c in (10, 200) or "permission" in msg.lower():
             raise settings.ErroBusca("a chave não tem as permissões instagram_basic, instagram_manage_insights, pages_show_list e pages_read_engagement") from e
-        raise settings.ErroBusca(settings.com_motivo("O Instagram recusou o pedido. Veja o motivo no Registro do app.", f"{e.code}: {msg}")) from e
+        raise settings.ErroBusca(settings.com_motivo("O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg}")) from e
 
 
 def insta_conta(token):

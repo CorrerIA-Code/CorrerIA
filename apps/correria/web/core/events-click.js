@@ -210,7 +210,7 @@ document.addEventListener('click', async ev => {
       liga ? 'Aviso no celular ligado' : 'Aviso no celular desligado');
   } else if (a === 'aviso-parado') {
     const liga = !(S.e.avisos || {}).parado;
-    await acao('config', { avisa_parado: liga }, `Aviso de app parado ${liga ? 'ligado' : 'desligado'}`);
+    await acao('config', { avisa_parado: liga }, `Aviso de módulo parado ${liga ? 'ligado' : 'desligado'}`);
   } else if (a === 'aviso-urgente') {
     const liga = !(S.e.avisos || {}).urgente;
     await acao('config', { urgente_aviso: liga }, `Aviso de correção urgente ${liga ? 'ligado' : 'desligado'}`);
@@ -288,7 +288,7 @@ document.addEventListener('click', async ev => {
     await acao('voz/mudar', { on: liga }, `Perguntar por voz ${liga ? 'ligado' : 'desligado'}`);
   } else if (a === 'voz-pode') {
     const muda = el.dataset.pode !== 'ver';
-    if (muda !== !!S.e.voz.muda) await acao('voz/mudar', { muda }, muda ? 'Por voz, agora vê e muda os apps' : 'Por voz, agora só vê os apps');
+    if (muda !== !!S.e.voz.muda) await acao('voz/mudar', { muda }, muda ? 'Por voz, agora vê e muda os módulos' : 'Por voz, agora só vê os módulos');
   } else if (a === 'voz-app') {
     const x = S.e.voz.apps.find(y => y.id === el.dataset.v);
     if (x) await acao('voz/mudar', { fora: S.e.voz.apps.filter(y => (y.id === x.id ? !y.fora : y.fora)).map(y => y.id) }, `${x.nome} ${x.fora ? 'responde' : 'não responde mais'} por voz`);
@@ -403,7 +403,7 @@ document.addEventListener('click', async ev => {
     render();
   } else if (a === 'mcp-escolher') {
     const c = S.e.mcp.conexoes.find(x => x.id === el.dataset.v), soVer = el.dataset.pode === 'ver';
-    if (c && !!c.so_ver !== soVer) await acao('mcp/escolher', { id: c.id, so_ver: soVer }, `${c.nome} ${soVer ? 'agora só vê os apps' : 'agora vê e muda os apps'}`);
+    if (c && !!c.so_ver !== soVer) await acao('mcp/escolher', { id: c.id, so_ver: soVer }, `${c.nome} ${soVer ? 'agora só vê os módulos' : 'agora vê e muda os módulos'}`);
   } else if (a === 'mcp-avisar') {
     const liga = !S.e.mcp.avisa;
     await acao('mcp/avisar', { on: liga }, `Aviso de acesso estranho ${liga ? 'ligado' : 'desligado'}`);

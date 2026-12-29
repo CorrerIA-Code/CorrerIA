@@ -35,7 +35,7 @@ export const GravarMixin = (Base) =>
           <div class="grow"><div class="label">${icon("audio-lines", "lbl-ic")}Gravar conversa</div><div class="hint" style="white-space:normal">Grave uma consulta ou uma reunião na Nova folha. A folha sai com o resumo, o que fazer e quem falou o quê.</div></div>
           ${this._switch(on, "Gravar conversa", (e) => this._saveSettings({ app: { gravar_on: e.target.checked ? true : null } }))}
         </div>
-        ${!on ? nothing : html`<span class="field-hint grava-dica">${icon("info")}<span>${da ? AVISO : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os apps e, aqui, Usar com o CorrerIA."}</span></span>`}`;
+        ${!on ? nothing : html`<span class="field-hint grava-dica">${icon("info")}<span>${da ? AVISO : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
     }
 
     /** As gravações daqui, menos a que está gravando neste aparelho (a faixa do alto já a mostra). */

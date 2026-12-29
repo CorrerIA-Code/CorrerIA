@@ -233,7 +233,7 @@ async def body(r, p):
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     card = pg.locator("#p-busca")
     await card.scroll_into_view_if_needed()
-    saiu = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+    saiu = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
     span = card.locator("li:has([data-input=busca-on]) .ot > span")
     r.eq((txt(await span.text_content()), await span.get_attribute("class")), (saiu, "motivo"), "o porquê embaixo da chave")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
@@ -248,7 +248,7 @@ async def body(r, p):
     await ctx.close()
     # sem a central do CorrerIA: a chave desligada, sem tocar, e a frase diz o que fazer
     for correria, buscar, motivo in ((False, True, "Ligue o Usar com o CorrerIA, aqui em Integrações."),
-                                     (True, False, "No CorrerIA, ligue Dividir com os outros apps em Configurações › Integrações › Chaves para os apps.")):
+                                     (True, False, "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos.")):
         r.api("PUT", "/api/settings", {"correria": correria})
         with open(central, "w", encoding="utf-8") as f:
             json.dump({"versao": 1, "url": url, "ip_url": None, **({"buscar": {"modelo": "gemini-2.5-flash", "rota": "/api/central/buscar"}} if buscar else {})}, f)

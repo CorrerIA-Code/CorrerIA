@@ -2,12 +2,12 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 
-Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
+Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada vez**, na Conversa e no **WhatsApp**. Ligue em **Configurações › Opções**. Comece por **Roteiros**, no alto da Conversa. **Mais › Rondas** tem todas, para editar.
 
-- Em cada assunto, o CorrerIA mostra o que já há no app e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao app, já no lugar.
+- Em cada assunto, o CorrerIA mostra o que já há no módulo e pergunta. Responda escrevendo ou falando; cada mudança espera o **Sim**. **Próxima** segue, **Voltar** repete a anterior, e o **X** sai. **Abrir no …** leva ao módulo, já no lugar.
 - Uma foto ou um PDF no meio é da etapa: na dos itens, o InventarIA cadastra.
-- Se o app reiniciar, a ronda continua de onde parou. A parada por mais de 12 horas sai sozinha.
-- Cada ronda só mostra as etapas dos apps ligados. Os cômodos vêm do InventarIA; sem ele, você escreve o nome. Se ele não responder na hora, valem os da última vez.
+- Se o módulo reiniciar, a ronda continua de onde parou. A parada por mais de 12 horas sai sozinha.
+- Cada ronda só mostra as etapas dos módulos ligados. Os cômodos vêm do InventarIA; sem ele, você escreve o nome. Se ele não responder na hora, valem os da última vez.
 - A etapa dos consumíveis pede o **Usar consumíveis** ligado no InventarIA. Sem o **Usar cômodos** no ResolvIA, a etapa das tarefas procura o cômodo no nome delas.
 
 **Pelo WhatsApp**: mande **ronda** e responda com o número ou o nome, ou mande direto **ronda da casa cozinha**. Cada etapa chega com os botões **Próxima** e **Sair da ronda**; **voltar** volta uma. Parada por duas horas, ela acaba. As feitas, aqui e lá, ficam em **Últimas rondas**, em **Mais › Configurações › Opções › Rondas**.
@@ -16,7 +16,7 @@ Uma ronda é um roteiro pronto que passa pelos apps, **uma pergunta de cada vez*
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/escolher-ronda.webp" width="260" alt="A escolha da ronda"></p>
 
-Cada uma lê o que há nos apps e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
+Cada uma lê o que há nos módulos e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
 **Por cômodo**
 
@@ -55,13 +55,13 @@ Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **No
 
 - **Nome** e **Objetivo**: para que serve, numa frase.
 - **Etapas**: arraste para mudar a ordem; a lixeira tira. A **Pergunta** você pode reescrever, terminando com «?»; `{onde}` vira o cômodo.
-- **Quando perguntar** (numa ronda por cômodo): «Não perguntar no Quarto» ou «Só no Banheiro e na Cozinha». Embaixo aparece o que o app entendeu.
-- **Adicionar etapa**: as etapas prontas de cada app e da casa, por tema. A de um app desligado fica inativa, e some a do recurso desligado no app, como os remédios ou a garantia.
+- **Quando perguntar** (numa ronda por cômodo): «Não perguntar no Quarto» ou «Só no Banheiro e na Cozinha». Embaixo aparece o que o módulo entendeu.
+- **Adicionar etapa**: as etapas prontas de cada módulo e da casa, por tema. A de um módulo desligado fica inativa, e some a do recurso desligado no módulo, como os remédios ou a garantia.
 - **Por cômodo**, em **Opções**.
 
-**Voltar ao original** desfaz as mudanças numa ronda do app. A que você criou tem a lixeira, **Apagar ronda**. Pela conversa também dá: «cria uma ronda da manhã com as tarefas de hoje», «tira a etapa da farmácia da ronda da casa». A IA mostra o que vai mudar e espera o **Sim**.
+**Voltar ao original** desfaz as mudanças numa ronda do CorrerIA. A que você criou tem a lixeira, **Apagar ronda**. Pela conversa também dá: «cria uma ronda da manhã com as tarefas de hoje», «tira a etapa da farmácia da ronda da casa». A IA mostra o que vai mudar e espera o **Sim**.
 
-O **Modo avançado**, em **Mais › Configurações › Opções › Rondas** (desligado de início), deixa escrever **O que a IA lê** e criar **etapas livres**, com qualquer leitura dos apps ligados. É onde a IA mais pode errar: uma instrução mal escrita faz ela ler a coisa errada ou inventar. Desligar não apaga o que foi escrito. Ele só existe aqui na tela.
+O **Modo avançado**, em **Mais › Configurações › Opções › Rondas** (desligado de início), deixa escrever **O que a IA lê** e criar **etapas livres**, com qualquer leitura dos módulos ligados. É onde a IA mais pode errar: uma instrução mal escrita faz ela ler a coisa errada ou inventar. Desligar não apaga o que foi escrito. Ele só existe aqui na tela.
 
 ### Lembrar da ronda
 

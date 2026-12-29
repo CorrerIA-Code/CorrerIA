@@ -12,8 +12,6 @@ import "./shared/drag-rows.js";
 import "./shared/card-order.js";
 import "./shared/ai-usage-by-kind.js";
 import "./shared/ai-usage.js";
-import "./core/for-shared.js";
-import "./core/shared-html.js";
 import "./shared/copy-field.js";
 import "./shared/toast.js";
 import "./shared/keep-focus.js";

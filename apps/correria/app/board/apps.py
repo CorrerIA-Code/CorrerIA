@@ -31,7 +31,7 @@ def _do_app(app, apps, filtro=None, vazio="Tudo em dia", pelo_total=False):
         linhas.append({"nome": f"E mais {falta}", "valor": ""})
     # «Nenhuma garantia vencendo» só com todas as linhas do app na mão (as atrasadas vêm na frente: sem nenhuma, não há)
     if filtro and falta <= 0 and lines._cortou(v, atrasadas=filtro({"tom": "atrasado"})):
-        onde = f"veja no {v.get('nome') or 'app'}"
+        onde = f"veja no {v.get('nome') or 'módulo'}"
         if linhas:  # um app de antes manda 8 de 13: com três manutenções entre elas, o quadro parecia completo
             linhas = [*linhas[:catalog.MAX_SENSORES - 1], {"nome": f"Pode haver mais: {onde}", "valor": ""}]
         vazio = f"São muitos itens: {onde}"

@@ -42,7 +42,7 @@ export class Fotos {
   /** Guarda uma foto (os bytes de um JPEG) e devolve o id dela. */
   guardar(d) {
     const t = medidaDoJpeg(d);
-    if (!t) throw Object.assign(new Error("O app não abre esse arquivo como foto. Escolha uma foto JPG ou PNG."), { code: "invalid_format" });
+    if (!t) throw Object.assign(new Error("O MemorIA não abre esse arquivo como foto. Escolha uma foto JPG ou PNG."), { code: "invalid_format" });
     fs.mkdirSync(this.dir, { recursive: true });
     let id;
     do id = `${crypto.randomBytes(4).toString("hex").slice(0, 7)}${formaDe(t)}`;

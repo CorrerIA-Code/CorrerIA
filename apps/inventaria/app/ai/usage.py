@@ -45,7 +45,7 @@ _IA_AGORA = threading.local()
 
 # O nome de cada uso, o mesmo do Uso da IA daqui (USAGE_KIND na tela). O pedido ao CorrerIA vai com ele, e o Uso da IA de lá diz o que gerou o
 # custo
-NOME_DO_USO = {"foto": "Digitalizar com IA", "identificar": "Identificar item pela foto", "catalogo": "Catalogar itens",
+NOME_DO_USO = {"foto": "Digitalizar com IA", "identificar": "Identificar item pela foto", "catalogo": "Catalogar itens", "mensagem": "Ler mensagem colada",
                "busca": "Buscar foto na internet", "parecer": "Avaliar item com IA", "mercado": "Preço de mercado do item",
                "fala": "Falar os itens", "novidades": "Novidades dos equipamentos", "novidades_app": "Novidades dos apps",
                "triagem": "Escolher equipamentos", "triagem_apps": "Escolher apps", "chat": "Conversa por chat",

@@ -77,7 +77,7 @@ def shopee_consulta(query):
         cod = (e0.get("extensions") or {}).get("code")
         with contextlib.suppress(TypeError, ValueError):
             cod = int(cod)
-        raise ErroShopee(SHOPEE_ERROS.get(cod) or settings.com_motivo("A Shopee recusou a consulta. Veja o motivo no Registro do app.", e0.get("message") or cod))
+        raise ErroShopee(SHOPEE_ERROS.get(cod) or settings.com_motivo("A Shopee recusou a consulta. Veja o motivo no Registro do EconomIA.", e0.get("message") or cod))
     return (d.get("data") if isinstance(d, dict) else None) or {}
 
 

@@ -24,7 +24,6 @@ async def body(r, p):
          ["1 item", "2 itens", "1.500 itens"], "plural com milhar")
     r.eq(await ev("() => [__f.pctFmt(0), __f.pctFmt(0.4), __f.pctFmt(37.6), __f.pct(1, 4), __f.pct(1, 0)]"), ["0%", "<1%", "38%", 25, 0], "porcentagens")
     r.eq(await ev("() => [__f.norm('Ação Ótima'), __f.suggestCode('Área de serviço'), __f.suggestCode('Sala')]"), ["acao otima", "ARE", "SAL"], "acentos e código sugerido")
-    r.eq(await ev("() => __f.esc('<img src=x onerror=alert(1)>&\"')"), "&lt;img src=x onerror=alert(1)&gt;&amp;&quot;", "texto escapado (sem HTML de fora)")
     r.eq(await ev("() => __f.siteOf('https://www.loja.exemplo/p?x=1')"), "loja.exemplo", "site de uma foto da internet")
 
     # Cor do dia: uma cor da paleta por dia, pela data local, a mesma em todos os apps da família: as 11 cores sem o Grafite,

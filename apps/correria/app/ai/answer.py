@@ -110,7 +110,7 @@ def erro_para_gente(texto):
     t = re.sub(r"\s*\((?:[a-z]+[-_.:])+[a-z0-9_.:|-]*\)", "", t)  # (c-limpeza), (todo.lista:abc)
     m = re.match(r"(.{12,}?[.!?])(?:\s|$)", t)
     t = ia.o_que_fazer((m.group(1) if m else t)[:220].strip())
-    return t or "o app não aceitou."
+    return t or "o módulo não aceitou."
 
 
 def fotos_de(chave):
@@ -189,7 +189,7 @@ def executar(acoes, pessoa, cliente, chave=None, falhas=None):
         f = context.FERR.achar(str(a.get("ferramenta") or ""), lista)
         if not f:
             mudo, resumo = ia.o_que_fazer(context.FERR.mudo(str(a.get("ferramenta") or "")) or ""), a.get("resumo") or a.get("ferramenta")
-            linhas.append(f"- Não deu: {str(resumo).rstrip('. ')}. {mudo}" if mudo else f"- Não deu: {resumo} (o app não está mais ligado).")
+            linhas.append(f"- Não deu: {str(resumo).rstrip('. ')}. {mudo}" if mudo else f"- Não deu: {resumo} (o módulo não está mais ligado).")
             continue
         recusa = []
         if chave and chave.startswith("tela:"):
@@ -337,7 +337,7 @@ def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""
             # fica o «Não deu» com a frase do app
             de_novo = [(a, e) for a, e in falhas if not a.get("corrigida")]
             if de_novo and context.FERR.tem():
-                nota = ("(Eu disse sim. O app respondeu:\n" + feito + "\nO erro inteiro de cada mudança que não deu:\n"
+                nota = ("(Eu disse sim. O módulo respondeu:\n" + feito + "\nO erro inteiro de cada mudança que não deu:\n"
                         + "\n".join(f"- {a.get('ferramenta')}({json.dumps(a.get('argumentos') or {}, ensure_ascii=False)}) → {e}" for a, e in de_novo)
                         + "\nCorrija os argumentos pelo que o erro diz e chame de novo só as que não deram; se faltar um dado que só eu sei, "
                           "pergunte uma coisa só. Não repita as que já foram feitas.)")

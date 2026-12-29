@@ -57,7 +57,7 @@ def tela(b, w, h, tema):
     a.evaluate("(e) => e._go('/config/opcoes')")
     card = a.locator("#quem-abre")
     card.locator(".seg button").first.wait_for()
-    check(a.evaluate(ORDEM)[-2:] == ["Quem abre este app", "Atalho no celular"], f"{tag}: logo antes do Atalho no celular {a.evaluate(ORDEM)}")
+    check(a.evaluate(ORDEM)[-2:] == ["Quem abre este módulo", "Atalho no celular"], f"{tag}: logo antes do Atalho no celular {a.evaluate(ORDEM)}")
     marcados = lambda: [x.strip() for x in card.locator("[aria-pressed=true]").all_inner_texts()]
     card.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
     check(marcados() == ["Todos da casa"] and card.locator(".pick").count() == 0, f"{tag}: a casa toda {marcados()}")
@@ -81,7 +81,7 @@ def tela(b, w, h, tema):
     nao = contexto(b, w, h, tema, extra_http_headers={"x-remote-user-id": "u-tablet"})
     t = nao.new_page(); r = t.goto(URL)
     lido = " ".join(t.locator("body").inner_text().split())
-    check(r.status == 403 and lido.startswith("ResolvIA Este app não está liberado para você.") and t.locator("resolvia-panel").count() == 0, f"{tag}: quem não pode vê só o aviso ({lido})")
+    check(r.status == 403 and lido.startswith("ResolvIA Este módulo não está liberado para você.") and t.locator("resolvia-panel").count() == 0, f"{tag}: quem não pode vê só o aviso ({lido})")
     t.screenshot(path=f"{SP}/shots/rvacesso-nao-{tema}-{w}.png")
     nao.close()
     card.locator(".seg button", has_text="Todos da casa").click(); pg.wait_for_timeout(400)

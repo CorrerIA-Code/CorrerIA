@@ -48,7 +48,7 @@ export const CameraBase = (Base) =>
           status: "error",
           error: window.isSecureContext === false
             ? "A câmera não abre aqui. Escolha uma foto."
-            : "Este navegador não deixa o app usar a câmera. Escolha uma foto: dá para tirar na hora pela câmera do celular e depois escolher.",
+            : `Este navegador não deixa o ${APP.nome} usar a câmera. Escolha uma foto: dá para tirar na hora pela câmera do celular e depois escolher.`,
         };
         this._camEntry(chat);
         return;
@@ -298,7 +298,7 @@ export const CameraBase = (Base) =>
         // refused (permission, or the app of Home Assistant): no Colar button from now on
         this._clipFailed = true;
         this._focusSheetText();
-        this._showToast("Este aparelho não deixa o app ler o que foi copiado. Toque e segure no campo e escolha Colar.");
+        this._showToast(`Este aparelho não deixa o ${APP.nome} ler o que foi copiado. Toque e segure no campo e escolha Colar.`);
         this.requestUpdate();
         return;
       }

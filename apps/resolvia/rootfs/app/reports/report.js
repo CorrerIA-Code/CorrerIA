@@ -227,7 +227,7 @@ export function graficos(rep) {
 export const AINDA = {
   linha: "O gráfico aparece com 1 semana de histórico.",
   semanas: "O gráfico aparece com 2 semanas de histórico.",
-  pessoas: "O gráfico aparece quando o app souber quem concluiu um item.",
+  pessoas: "O gráfico aparece quando o ResolvIA souber quem concluiu um item.",
   repetidas: "O gráfico aparece quando um item que se repete for concluído.",
 };
 
@@ -245,7 +245,7 @@ function tendencia(rep) {
     atrasadas: rep.dueOn ? { kind: "linha", title: "Atrasados ao longo do tempo", sinal: a.sinal, frase: a.frase, serie: a.serie, ainda: a.pronto ? "" : AINDA.linha } : null,
     semanas: { kind: "colunas", title: "Criados × concluídos por semana", sinal: w.sinal, frase: w.frase, serie: w.serie, ainda: w.pronto ? "" : AINDA.semanas, foot: "Criados conta também os repetidos que voltaram." },
     idades: faixas.length
-      ? { title: "Idade dos itens pendentes", rows: faixas, max: Math.max(...faixas.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${curto(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o app começou a contar.` : "" }
+      ? { title: "Idade dos itens pendentes", rows: faixas, max: Math.max(...faixas.map((f) => f.n)), total: d.total, pct: true, split: false, unit: ["faixa", "faixas"], sinal: d.sinal, frase: d.frase, foot: d.desde ? `Desde ${curto(d.desde.dia)}: ${d.desde.n} já estavam nas listas quando o ResolvIA começou a contar.` : "" }
       : null,
     pessoas: p.linhas.length
       ? { title: "Concluídos por pessoa", rows: p.linhas.map((x) => ({ name: x.nome, n: x.n, color: PALETTE[x.cor] || "" })), max: p.linhas[0].n, total: 0, pct: false, split: false, unit: ["pessoa", "pessoas"], lead: "Nas últimas 4 semanas.", none: p.sem, noneLabel: "Sem saber quem" }

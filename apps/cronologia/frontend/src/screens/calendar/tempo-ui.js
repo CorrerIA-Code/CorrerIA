@@ -1,7 +1,8 @@
-// O tempo na agenda: a chuva e a temperatura na hora de cada compromisso (a linha, o cartão do Agora e a ficha), a faixa do aviso de tempestade no
-// alto do Agora e o cartão Tempo das Integrações. A conta é a do servidor (helpers/tempo-evento.js).
+// O tempo na agenda: a chuva e a temperatura na hora de cada compromisso (a linha, o cartão do Agora e a ficha), a faixa do aviso de tempestade e do
+// alerta da Defesa Civil no alto do Agora e o cartão Tempo das Integrações. A conta é a do servidor (helpers/tempo-evento.js).
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
+import { ADVICE_URL } from "../../../../rootfs/app/integrations/civil-defense.js";
 import { REGIOES, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "../../../../rootfs/app/integrations/inmet.js";
 import { pelaInternet, tempoDoEvento, tempoTexto } from "../../../../rootfs/app/helpers/tempo-evento.js";
 import { TEMPO_IC } from "../now/panel-cards.js";
@@ -41,17 +42,50 @@ export const TempoMixin = (Base) =>
       return texto ? html`<div class="fact">${icon(TEMPO_IC[t.como] || (t.chove ? "cloud-rain" : "cloud"))}<span>${texto}${t.chance ? ` · ${Math.round(t.chance)}% de chance${t.chove ? "" : " de chuva"}` : ""}</span></div>` : nothing;
     }
 
-    /** No alto do Agora: o Perigo e o Grande Perigo do INMET, até acabar. */
+    /** No alto do Agora, até acabar: o Perigo e o Grande Perigo do INMET, e os alertas altos e extremos da Defesa Civil. */
     _renderTempoAvisos() {
       const lista = (this._ix().tempo || {}).avisos || [];
       return lista
         .filter((a) => a.fim > this._now)
         .map(
-          (a) => html`<details class="aviso-det tempo-aviso ${a.grau > 2 ? "grave" : ""}">
+          (a) => {
+            const [link, abre] = a.fonte === "defesa" ? [ADVICE_URL, "O que fazer em cada caso"] : [linkDoAviso(a), "Ver no INMET"];
+            return html`<details class="aviso-det tempo-aviso ${a.grau > 2 ? "grave" : ""}">
             <summary>${icon("cloud-lightning")}<span class="av-t">${nomeDoAviso(a)}<small>${quandoAviso(a, this._now)}</small></span>${icon("chevron-down", "av-ch")}</summary>
-            <div class="av-corpo"><p>${a.texto}</p><a class="site" href=${linkDoAviso(a)} target="_blank" rel="noopener noreferrer">Ver no INMET</a></div>
-          </details>`,
+            <div class="av-corpo"><p>${a.texto}</p>${a.fazer ? html`<p>${a.fazer}</p>` : nothing}${a.quem ? html`<p>Fonte: ${a.quem}.</p>` : nothing}<a class="site" href=${link} target="_blank" rel="noopener noreferrer">${abre}</a></div>
+          </details>`;
+          },
         );
+    }
+
+    /** As cidades da região, uma vez por região; o erro fica até o Tentar de novo. */
+    async _loadCities(regiao) {
+      this._cities = { regiao };
+      try {
+        const lista = await this.api.cidadesDaRegiao(regiao);
+        if (this._cities.regiao === regiao) this._cities = { regiao, lista };
+      } catch {
+        if (this._cities.regiao === regiao) this._cities = { regiao, erro: true };
+      }
+      this.requestUpdate();
+    }
+
+    /** O campo da cidade, embaixo da região. */
+    _renderCivilDefense(regiao, muda) {
+      if ((this._cities || {}).regiao !== regiao) this._loadCities(regiao);
+      const { lista, erro } = this._cities;
+      const cidade = this._app("defesa", null);
+      if (erro) return html`<p class="field-hint" role="alert">${icon("circle-alert")}<span>A lista de cidades não veio do IBGE.</span></p>
+        <div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._loadCities(regiao)}>${icon("rotate-cw")}Tentar de novo</button></div>`;
+      const poe = (ibge) => this._saveAppPrefs({ defesa: lista.find((c) => c.ibge === ibge) || null });
+      return html`<div class="field">
+        <span class="flabel">Alertas da Defesa Civil</span>
+        <select class="select" aria-label="Cidade" ?disabled=${!lista} @change=${(ev) => poe(ev.target.value)}>
+          <option value="" ?selected=${!cidade}>${lista ? "Desligados" : "Buscando as cidades…"}</option>
+          ${(lista || (cidade ? [cidade] : [])).map((c) => html`<option value=${c.ibge} ?selected=${!!cidade && c.ibge === cidade.ibge}>${c.nome}</option>`)}
+        </select>
+        ${cidade ? html`<div class="field-hint">${icon("info")}<span>${muda ? "A Defesa Civil não está respondendo. O CronologIA tenta de novo sozinho." : "Os alertas altos e extremos chegam no celular de todos da casa."}</span></div>` : nothing}
+      </div>`;
     }
 
     /** Configurações › Integrações › Tempo. */
@@ -67,7 +101,8 @@ export const TempoMixin = (Base) =>
         </div>`;
       };
       const poe = (r) => {
-        if (r !== regiao) this._saveAppPrefs({ inmet: r || null });
+        // a cidade é da região: sai junto com ela
+        if (r !== regiao) this._saveAppPrefs({ inmet: r || null, ...(this._app("defesa", null) ? { defesa: null } : {}) });
       };
       const estado = (sigla) => {
         const [, so, outra] = REGIOES[sigla] || [];
@@ -95,8 +130,9 @@ export const TempoMixin = (Base) =>
                 ${regiao ? nothing : html`<option value="" selected>Escolha a região</option>`}
                 ${REGIOES[uf].slice(1).map((r) => html`<option value=${r} ?selected=${r === regiao}>${r}</option>`)}
               </select>
-              ${regiao ? html`<div class="field-hint">${icon("info")}<span>${t.mudo ? "O INMET não está respondendo. O app tenta de novo sozinho." : "Perigo e Grande Perigo chegam no celular de todos da casa. Fonte: INMET."}</span></div>` : nothing}
-            </div>`
+              ${regiao ? html`<div class="field-hint">${icon("info")}<span>${t.mudo ? "O INMET não está respondendo. O CronologIA tenta de novo sozinho." : "Perigo e Grande Perigo chegam no celular de todos da casa. Fonte: INMET."}</span></div>` : nothing}
+            </div>
+            ${regiao ? this._renderCivilDefense(regiao, t.defesaMuda) : nothing}`
           : nothing}
       </div>`;
     }

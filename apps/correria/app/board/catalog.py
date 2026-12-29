@@ -119,10 +119,10 @@ MODELOS_DO_QUADRO = (
     ("horas", "Horas do mês", "As horas lançadas, a média por dia útil e a previsão do salário.", "gerencia"),
     ("contas_hoje", "Contas de hoje e amanhã", "As contas atrasadas e as que vencem hoje ou amanhã.", "gerencia"),
     # O gráfico da casa que cabe num quadro (o indicadores de cada app)
-    ("saude", "Saúde da casa", "A nota da casa (0 a 100) e os números que pedem atenção em todos os apps.", ""),
+    ("saude", "Saúde da casa", "A nota da casa (0 a 100) e os números que pedem atenção em todos os módulos.", ""),
     # Mais cinco dos números de cada app (os Gráficos da casa) e os das Rotinas esquecidas da CronologIA e das Novidades dos jogos do
     # OdisseIA
-    ("piorou", "O que piorou no mês", "Os números que pioraram do penúltimo para o último mês, em todos os apps.", ""),
+    ("piorou", "O que piorou no mês", "Os números que pioraram do penúltimo para o último mês, em todos os módulos.", ""),
     ("acaba", "O que acaba em 14 dias", "Os consumíveis, a reposição, as garantias e o caixa que acabam ou vencem logo.", ""),
     ("orcamento", "Orçamento × realizado", "O gasto do mês em mercado, farmácia e combustível contra a média dos meses.", "gerencia"),
     ("pendencias", "Pendências atrasadas", "As atrasadas, as que vencem hoje e as paradas há mais de 30 dias.", "resolvia"),
@@ -136,7 +136,7 @@ MODELOS_DO_QUADRO = (
     ("compras_semana", "Compras da semana", "O que repor nesta semana e a loja onde a lista sai mais barata.", "economia"),
     ("feriados", "Feriados e pontes", "Os próximos feriados e os que dão fim de semana longo ou ponte.", "cronologia"),
     # Cotas de todos os apps + cartão de embarque do próximo voo
-    ("cotas", "Cotas das integrações", "Quanto do limite gratuito das integrações de cada app já foi usado.", ""),
+    ("cotas", "Cotas das integrações", "Quanto do limite gratuito das integrações de cada módulo já foi usado.", ""),
     ("voo", "Próximo voo", "Quanto tempo falta para o voo, destino, horário e portão.", "cronologia"),
     # Painel único de atrasados + lista rápida de itens amados e odiados. As cópias de um álbum do Google Fotos (fotos.py); só na Tela cheia
     ("fotos", "Fotos", "As fotos de um álbum do Google Fotos, em ordem aleatória, na Tela cheia.", ""),

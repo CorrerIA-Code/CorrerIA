@@ -112,7 +112,7 @@ class TestAgente(unittest.TestCase):
         self.assertEqual(r["pendente"], [{"ferramenta": "gerencia_lancar", "argumentos": {"descricao": "Feira", "valor": 32.5},
                                           "resumo": "Lançar R$ 32,50 de Feira hoje", "app": "GerencIA"}])
         self.assertEqual(self.app.feitos, [], "nada gravado antes do sim")
-        self.assertIn("na tela do app CorrerIA", self.ia.pedidos[0])
+        self.assertIn("na tela do CorrerIA", self.ia.pedidos[0])
         self.assertIn("também pode conversar sobre outros assuntos", self.ia.pedidos[0])
 
     def test_o_sim_escrito_pela_ia_sem_ferramenta_nao_vale(self):
@@ -128,7 +128,7 @@ class TestAgente(unittest.TestCase):
         self.assertEqual(r["resposta"], "Vou lançar a feira.\n\nVou fazer isto:\n- Lançar R$ 3,00 de Feira\n\nToque em *Sim* para confirmar.", "sem o «Pode confirmar?» da IA")
         self.assertEqual(len(r["pendente"]), 1, "agora a mudança espera o sim de verdade")
         p1, p2 = self.ia.pedidos
-        self.assertIn("IA: Vou lançar o pão.\n\n(O app mostrou esta mudança, com os botões Sim e Não:\n- Lançar R$ 5,00 de Pão)\nPessoa: Sim", p1, "o histórico sem o bloco para imitar")
+        self.assertIn("IA: Vou lançar o pão.\n\n(O CorrerIA mostrou esta mudança, com os botões Sim e Não:\n- Lançar R$ 5,00 de Pão)\nPessoa: Sim", p1, "o histórico sem o bloco para imitar")
         self.assertNotIn("Toque em **Sim**", p1.split("A conversa (")[1].split("Responda")[0])
         self.assertIn("não chamou nenhuma ferramenta", p2)
         ag = self.agente(*([falso] * I.RODADAS))
@@ -165,7 +165,7 @@ class TestAgente(unittest.TestCase):
         ag = self.agente(inventou, inventou, inventou, inventou)
         r = ag.responder(self.hist("e a foto?"), ANA, "correria", "CorrerIA", AGORA, foto="Foto 16:44, foto JPG", anexo={"tipo": "image/jpeg", "nome": "f", "b64": "x"})
         self.assertEqual(r["resposta"], "Não consegui ler a foto agora. Pode mandar de novo?")
-        self.assertIn("Chame a ferramenta que lê o arquivo (a do app do assunto) e fale só do que ela devolver.", self.ia.pedidos[1])
+        self.assertIn("Chame a ferramenta que lê o arquivo (a do módulo do assunto) e fale só do que ela devolver.", self.ia.pedidos[1])
         # depois de uma ferramenta que leu o arquivo nesta resposta, falar da foto vale
         base = next(f for f in self.ferr.todas() if not f["grava"])
         leitora = dict(base, id="gerencia_ler_arquivo", nome="ler_arquivo", anexo=["image/jpeg"])
@@ -491,7 +491,7 @@ class TestCriarNaHora175(unittest.TestCase):
         self.assertFalse(I.cria_na_hora(f, {"itens": [{"nome": "Furadeira", "valor": 300}]}, "cadastra a furadeira de 250 reais"))
         self.assertFalse(I.cria_na_hora(dict(f, anexo=["image/jpeg"]), {"itens": [{"nome": "Furadeira"}]}, "cadastra a furadeira"), "com arquivo")
         self.assertFalse(I.cria_na_hora(dict(f, nome="editar_item"), {"nome": "Furadeira"}, "cadastra a furadeira"), "não cria")
-        self.assertFalse(I.cria_na_hora(f, {"itens": [{"nome": "Furadeira"}]}, "(Quero desfazer o que o app acabou de fazer: cadastra a furadeira)"))
+        self.assertFalse(I.cria_na_hora(f, {"itens": [{"nome": "Furadeira"}]}, "(Quero desfazer o que o módulo acabou de fazer: cadastra a furadeira)"))
         self.assertEqual(I.sem_ids("Criada em Casa: Pão. id: todo.casa:a001-b2"), "Criada em Casa: Pão.")
         self.assertEqual(I.sem_ids("Movido (ids: i1, i2) para a Sala"), "Movido para a Sala")
         # O «id» sem os dois pontos, no fim do Feito do InventarIA

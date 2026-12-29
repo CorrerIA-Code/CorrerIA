@@ -44,7 +44,7 @@ Tudo fica guardado com a viagem para todos, até uma semana depois da volta. Com
 
 Em **Rotinas › Remédios**, no fim da lista, **Levar para o médico** monta uma folha em PDF de uma pessoa ou de um pet:
 
-- **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o app viu começar, desde quando.
+- **Em uso**: cada remédio com a dose, os horários, a repetição, as observações e, quando o CronologIA viu começar, desde quando.
 - **Doses tomadas**: quantas das previstas foram marcadas no período. A que ninguém marcou conta como não tomada.
 - **Parou no período**: o que a pessoa tomava e não toma mais. Se a dose mudou, a de antes aparece aqui.
 - **Período**: 30 dias, 2, 3 ou 4 meses, ou **Outro**, até 4 meses.

@@ -80,7 +80,7 @@ class TestRelatorioRondas(unittest.TestCase):
         self.assertIn("Relatório", so)
         self.assertIn("Correr", so)
         self.assertIn("IA", so)
-        self.assertIn("· os apps na Conversa, no WhatsApp e em outras IAs", so)
+        self.assertIn("· os módulos na Conversa, no WhatsApp e em outras IAs", so)
         self.assertIn("90 rondas feitas · Últimos 30 dias · 09/11/2026 a 08/12/2026 · 08/12/2026 às 20:00", so)
         self.assertFalse(any("RELATÓRIO DE RONDAS" in s or s == "CorrerIA Code · CorrerIA" for s in so))
         n = so.count("DESENVOLVIMENTO DE SOFTWARES")

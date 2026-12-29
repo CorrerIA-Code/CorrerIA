@@ -105,7 +105,7 @@ def mandar_aviso(alvos, titulo, mensagem, tag, grupo="correria-rondas", canal="R
 # fora), e o texto vai para os celulares de quem recebe e, inteiro, para a Conversa de cada um. Pelo WhatsApp não vai: a regra das 24 horas
 # da Meta. É um resumo para a casa toda: uma chamada à IA por dia, e mais uma aos domingos.
 RESUMOS_ARQ = os.path.join(settings.DATA_DIR, "resumos.json")
-_SO_LER = ("Só leia: não proponha mudança nenhuma e não faça pergunta. Pule o assunto sem nada e o app que não respondeu, sem dizer que pulou. "
+_SO_LER = ("Só leia: não proponha mudança nenhuma e não faça pergunta. Pule o assunto sem nada e o módulo que não respondeu, sem dizer que pulou. "
            "Sem saudação. Uma linha curta por assunto, começando pelo que pede uma ação.")
 PEDIDOS_RESUMO = {
     "dia": ("Monte o resumo de hoje da casa, com as ferramentas que houver: os compromissos e os remédios de hoje, as tarefas que vencem hoje ou estão "
@@ -238,7 +238,7 @@ def testar_resumo(usuario):
     eu = _meu_celular(usuario)
     texto = gerar_resumo("dia")
     if not texto:
-        raise ValueError("A IA não montou o resumo agora. Confira se há um app ligado e a IA do Home Assistant, e tente de novo.")
+        raise ValueError("A IA não montou o resumo agora. Confira se há um módulo ligado e a IA do Home Assistant, e tente de novo.")
     if not entregar_resumo("dia", texto, [eu]):
         raise ValueError("O Home Assistant não aceitou o aviso.")
     return {"ok": True, "celulares": len(eu["celulares"]), "texto": texto}

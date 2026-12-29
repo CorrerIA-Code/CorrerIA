@@ -23,7 +23,7 @@ class NaConversa(unittest.TestCase):
         self.assertEqual([list(c) for c in ia["caminhos"]], [FLUXO])
         self.assertEqual(S.chat_estado()["mensagens"][-1]["caminhos"], [FLUXO], "ficam na conversa guardada")
         p = self.pedido()["instructions"]
-        self.assertIn("responda só com o que o manual do app diz", p)
+        self.assertIn("responda só com o que o manual do GerencIA diz", p)
         self.assertIn("**Dividir gastos**: vem desligado", p)
         self.assertRegex(p, r'O que está ligado agora: \{"Usar IA":true,.*"Dividir gastos":false')
         ia = S.chat_enviar({"texto": "Quanto gastei com mercado este mês?"})["mensagens"][-1]
@@ -61,7 +61,7 @@ class AFerramenta(unittest.TestCase):
         for a in ({"pergunta": " "}, {}):
             with self.assertRaises(S.ErroFerramenta) as e:
                 S.usar_ferramenta({"nome": "como_usar", "argumentos": a})
-            self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no app.")
+            self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no GerencIA.")
 
     def test_o_que_esta_ligado(self):
         """Cada chave com o nome da tela: a que tem o ajuste desligado, desligada; a que não tem o ajuste, como começa (ligada)."""

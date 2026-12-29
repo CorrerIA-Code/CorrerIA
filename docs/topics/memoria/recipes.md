@@ -14,8 +14,8 @@ A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de p
 
 - A maioria dos sites entrega a receita arrumada, e a IA não é usada. Nos outros, a IA lê o texto da página, e o pedido aparece no **Uso da IA** como «Ler receita de um site».
 - Vídeos e redes sociais (Instagram, TikTok, YouTube, Facebook) ficam de fora.
-- Se o site não deixar o app ler a página, copie o texto da receita e use **Colar mensagem**.
-- O app só abre endereços da internet. Um endereço da rede da casa é recusado.
+- Se o site não deixar o MemorIA ler a página, copie o texto da receita e use **Colar mensagem**.
+- O MemorIA só abre endereços da internet. Um endereço da rede da casa é recusado.
 
 ### Pôr na lista de compras
 
@@ -40,4 +40,4 @@ Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto d
 **Usar antes de vencer**, embaixo dos dias: as receitas do bloco que levam algo que está para vencer nos próximos 14 dias, como «Estrogonofe · Creme de leite vence quinta, 31/12». Um toque põe a receita no primeiro dia livre antes de vencer, com **Desfazer**. O que já vai numa receita da semana sai dali.
 
 - Precisa do InventarIA com **Usar consumíveis** ligado e a **Validade** marcada no produto. Só aparecem receitas que já estão no bloco, com os ingredientes escritos.
-- O app compara os nomes, sem a IA: «creme de leite» acha «Creme de leite Lume 200 g», mas «leite» não acha «leite condensado» nem «leite de coco».
+- O MemorIA compara os nomes, sem a IA: «creme de leite» acha «Creme de leite Lume 200 g», mas «leite» não acha «leite condensado» nem «leite de coco».

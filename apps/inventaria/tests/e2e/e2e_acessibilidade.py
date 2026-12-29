@@ -135,7 +135,7 @@ async def body(r, p):
     await r.open(pg, "#/config/aparencia", ".more-tabs")
     look = await pg.evaluate("""[document.querySelector('.seg.themes').getAttribute('role'), [...document.querySelectorAll('[data-act=theme]')].map(b => b.getAttribute('aria-pressed')),
       document.querySelector('.swatches').getAttribute('role'), document.getElementById(document.querySelector('.swatches').getAttribute('aria-labelledby')).textContent.trim()]""")
-    r.check(look[0] == "group" and look[1].count("true") == 1 and look[2] == "radiogroup" and look[3] == "Cor do app",
+    r.check(look[0] == "group" and look[1].count("true") == 1 and look[2] == "radiogroup" and look[3] == "Cor do módulo",
             f"Aparência: o tema é um grupo de botões marcáveis e a cor, um grupo de opções com nome ({look})")
     await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
     # exact: o Fechar tudo das janelas também tem «Fechar» no nome

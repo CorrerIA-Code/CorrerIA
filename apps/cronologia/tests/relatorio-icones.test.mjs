@@ -26,7 +26,7 @@ test("1.185.0: os ícones dos números e de cada seção, na cor do app", () => 
   assert.equal(c.length, 4 + 4, "os 4 números e as 4 seções (remédios, rotinas, compromissos, pontos)");
   assert.equal(cores(cronologiaReportPdf(dados(true, true), { accent: "#4ED3A6" })).length, 4 + 4 + 3, "com o histórico: quem faz o quê, as doses e o mês");
   assert.equal(cores(cronologiaReportPdf(dados(true, false, true), { accent: "#4ED3A6" })).length, 4 + 4 + 1, "com o índice: as Rotinas atrasadas por cômodo");
-  assert.ok(c.every((x) => x === rgb("#4ED3A6")), "na cor do app");
+  assert.ok(c.every((x) => x === rgb("#4ED3A6")), "na cor do módulo");
   assert.ok(cronologiaReportPdf(dados(true), { accent: "#4ED3A6" }).toString("latin1").includes(`${rgb(mixWhite("#4ED3A6", 0.16))} rg`), "o fundo clarinho");
   assert.equal(cores(cronologiaReportPdf(dados(false), {})).length, 7, "sem o placar, sem os pontos");
   assert.ok(cores(cronologiaReportPdf(dados(false), { accent: "nada" })).every((x) => x === rgb("#62B5FF")), "uma cor que não vale: a de sempre");

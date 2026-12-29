@@ -80,7 +80,7 @@ with sync_playwright() as p:
     pg.click("#uso-ia summary")
     ult = pg.eval_on_selector("#uso-ia details li", "l => l.innerText.replace(/\\s+/g, ' ')")
     confere("Claude pelo CorrerIA" in ult and "2,0 mil tokens · US$ 0,0042" in ult and "≈" not in ult, f"o Uso da IA com os tokens e o custo ({ult})")
-    confere("o limite de cada app, em Chaves para os apps" in pg.inner_text("#uso-ia"), "a nota de onde ficam o consumo e o limite")
+    confere("o limite de cada módulo, em Chaves para os módulos" in pg.inner_text("#uso-ia"), "a nota de onde ficam o consumo e o limite")
     pg.locator("#uso-ia").screenshot(path=os.path.join(SHOTS, "central-uso.png"))
     # a chave saiu do CorrerIA
     os.remove(S.CENTRAL_ARQ)

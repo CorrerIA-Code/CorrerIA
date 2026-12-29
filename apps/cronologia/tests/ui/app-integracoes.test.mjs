@@ -47,7 +47,7 @@ describe("Integrações", () => {
     await caixa("IA para conversar").on.change({ target: { value: "ai_task.google_ai_task" } });
     await caixa("IA para ler fotos e PDFs").on.change({ target: { value: "" } });
     assert.deepEqual(prefs, [{ ai_entity: "ai_task.google_ai_task" }, { ai_photos: null }]);
-    assert.deepEqual(avisos, ["IA do app atualizada", "IA do app atualizada"]);
+    assert.deepEqual(avisos, ["IA do CronologIA atualizada", "IA do CronologIA atualizada"]);
   });
 
   it("Uso da IA read again; failing, nothing is shown and nothing breaks; an api without it, nothing is asked", async () => {

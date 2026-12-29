@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 from base_e2e import CEP, SHOTS, App, HAFalso, abrir_mais, check, espera, pagina, resumo
 
 USO = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
-SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os apps no CorrerIA."
+SAIU = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 PEDIDOS = []
 EXTRA = {}  # O que mais vem no uso (o precos_de do CorrerIA 1.141.0)
 
@@ -106,7 +106,7 @@ async def main():
             check("Claude pelo CorrerIA" in linha and "US$\u00a00,0042" in linha and "≈ 2 mil tokens" in linha, f"a chamada: o nome, os tokens e o custo ({linha})")
             notas = await pg.evaluate("[...document.querySelectorAll('#usoProv .uso-nota')].map((p) => p.textContent.trim())")
             # Sem a nota embaixo do custo, só a de onde ver o consumo
-            check(notas == ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada app, em Chaves para os apps."],
+            check(notas == ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."],
                   f"1.134.1: só a nota de onde ver o consumo, sem a do custo ({notas})")
             nota = " ".join(notas)
             # O custo pelo CorrerIA em quadros e a lista do mês por tipo

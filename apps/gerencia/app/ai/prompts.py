@@ -74,7 +74,7 @@ Uma aplicação nova ("apliquei 3 mil no CDB", "investi", "guardei 500 na caixin
 - "liquidez": "diaria" se der para resgatar a qualquer momento; senão "vencimento".
 - "existente": se for o mesmo investimento de um já cadastrado (lista abaixo), o id dele; senão "".
 - "dono": "" se for da própria pessoa; se o conteúdo disser de quem é (ex.: "dinheiro da Carla", "do Pedro"), o nome, de preferência como aparece no dono da lista abaixo.
-- "aporte": valor aplicado agora, quando o conteúdo fala de uma aplicação nova; 0 se não. Se só falar da aplicação, sem o saldo, deixe "valor" em 0: o app soma o aporte ao que já tinha.
+- "aporte": valor aplicado agora, quando o conteúdo fala de uma aplicação nova; 0 se não. Se só falar da aplicação, sem o saldo, deixe "valor" em 0: o GerencIA soma o aporte ao que já tinha.
 - "confianca": "alta", "media" ou "baixa".
 Ignore saldo parado em conta corrente, cartões, limites e empréstimos.
 

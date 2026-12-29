@@ -7,9 +7,9 @@ import { dataBR } from "../components/title-row.js";
 import { carregar } from "../core/changes.js";
 import { fecharFolha } from "../core/navigation.js";
 import { render } from "../core/render.js";
-import { site } from "../core/shared-html.js";
 import { S, TIPO, api, ehTV } from "../core/state.js";
 import { ep, ligados, pickPessoa } from "../helpers/format.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { attrs, emTexto, html, pedacos, valorVivo } from "../shared/lit.js";
@@ -182,7 +182,7 @@ export function abaDados() {
   const baixar = (rota, rot) => ruim ? html`<button type="button" class="btn out" disabled>${rot}</button>` : html`<a class="btn out" href="api/dados/${rota}" download>${rot}</a>`;
   const linha = (icone, nome, txt, botao) => html`<div class="exp-linha"><div><b>${ic(icone, 'ic-s')}${nome}</b><span>${txt}</span></div>${botao}</div>`;
   // Os dados não passaram para o banco (sem espaço, por exemplo): o app segue nos arquivos de antes
-  const semBanco = S.e.sem_banco && !ruim ? card('sem-banco', 'alert', 'Os dados não mudaram de lugar', html`<p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o app continua com os arquivos de antes. Confira o espaço livre e reinicie o OdisseIA.</p>`) : '';
+  const semBanco = S.e.sem_banco && !ruim ? card('sem-banco', 'alert', 'Os dados não mudaram de lugar', html`<p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o OdisseIA continua com os arquivos de antes. Confira o espaço livre e reinicie o OdisseIA.</p>`) : '';
   return pedacos([semBanco, ruim ? card('nao-abriu', 'alert', 'Os dados não abriram', html`<p class="lead">${naoAbriu()}</p><p class="lead">Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma lista vazia.</p>`) : '', card('exportar', 'baixar', 'Exportar', html`<p class="lead">Um arquivo para guardar ou levar para outra casa.</p>
         ${linha('package', 'Tudo (ZIP)', 'A lista, as categorias e as capas. As chaves e as contas das lojas não vão junto.', baixar('exportar', zip))}
         ${linha('tabela', 'Planilha (Excel)', 'A lista, com a situação, quem, a categoria e a data em que viu.', baixar('planilha', html`${ic('baixar', 'ic-s')}Baixar Excel`))}
@@ -191,8 +191,8 @@ export function abaDados() {
         ${S.dados.sem_espaco && S.e.ajustes.backup_auto ? html`<p class="status erro" role="status">O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${daCasa().maquina}. Libere espaço.</p>` : ''}
         <div class="linha-sw"><div><b>${ic('calendar-clock', 'ic-s')}Criar backup sozinho</b><span>Um por semana. Ficam os 10 últimos.</span></div>
           <button class="sw${S.e.ajustes.backup_auto ? ' on' : ''}" data-a="aj" data-k="backup_auto" role="switch" aria-checked="${S.e.ajustes.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${ruim}></button></div>`), cardAssistidos(), dono ? pedacos([card('importar', 'subir', 'Importar', html`<p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
-        ${S.importar ? confirma(`Trocar tudo pelo arquivo ${S.importar.nome}?`, 'importar', 'subir', 'Importar') : html`<div class="acoes"><button class="btn out" data-a="escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}`), card('versoes', 'archive-restore', 'Versões anteriores', html`<p class="lead">O app guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
-        <div class="acoes"><button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>`)]) : '', card('onde', 'database', 'Onde ficam os dados', html`<p class="lead">${daCasa().dados('odisseia', html`Na pasta <code>/data</code> do app, que entra no backup do Home Assistant.`)}</p>
-        <p class="lead">A Memória da IA é de todos os apps e fica na pasta share (<code>share/familia</code>).</p>`), dono ? card('zerar', 'trash', 'Começar do zero', html`<p class="lead">Apaga os títulos, as capas e a Conversa. As configurações ficam. Antes, o app guarda uma cópia em Versões anteriores.</p>
+        ${S.importar ? confirma(`Trocar tudo pelo arquivo ${S.importar.nome}?`, 'importar', 'subir', 'Importar') : html`<div class="acoes"><button class="btn out" data-a="escolher">${ic('subir', 'ic-s')}Escolher arquivo</button></div>`}`), card('versoes', 'archive-restore', 'Versões anteriores', html`<p class="lead">O OdisseIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
+        <div class="acoes"><button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div>`)]) : '', card('onde', 'database', 'Onde ficam os dados', html`<p class="lead">${daCasa().dados('odisseia', html`Na pasta <code>/data</code> do OdisseIA, que entra no backup do Home Assistant.`)}</p>
+        <p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia</code>).</p>`), dono ? card('zerar', 'trash', 'Começar do zero', html`<p class="lead">Apaga os títulos, as capas e a Conversa. As configurações ficam. Antes, o OdisseIA guarda uma cópia em Versões anteriores.</p>
         ${S.conf === 'zerar' ? confirma('Apagar tudo agora?', 'zerar', 'trash', 'Apagar tudo', null, 'perigo') : html`<div class="acoes"><button class="btn perigo" data-a="conf" data-v="zerar">${ic('trash', 'ic-s')}Apagar tudo</button></div>`}`) : '']);
 }

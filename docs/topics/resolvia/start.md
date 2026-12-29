@@ -21,7 +21,7 @@ No Home Assistant:
 
 No começo, o **Agora** mostra **Vamos começar**: a primeira lista e, com ela, a primeira tarefa.
 
-A barra de baixo tem **Agora**, onde o app abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
+A barra de baixo tem **Agora**, onde o ResolvIA abre, **Tarefas**, **Adicionar**, **Catálogo** e **Mais**. No celular, arrastar para o lado troca de aba.
 
 O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o Voltar do celular e arrastar para a direita voltam:
 

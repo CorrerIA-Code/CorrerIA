@@ -76,7 +76,7 @@ def sensores_da_casa(c, validos):
         for l in linhas:
             por_app[l["app"]] = por_app.get(l["app"], 0) + 1
         out["sensor.correria_hoje_nos_apps"] = {"state": len(linhas), "attributes": {
-            "friendly_name": "CorrerIA: hoje nos apps", "unit_of_measurement": "itens", "state_class": "measurement", "icon": "mdi:calendar-alert",
+            "friendly_name": "CorrerIA: hoje nos módulos", "unit_of_measurement": "itens", "state_class": "measurement", "icon": "mdi:calendar-alert",
             "atrasadas": sum(1 for l in linhas if l["tom"] == "atrasado"), "por_app": por_app,
             "sem_resposta": sorted((lidos.get("correria:mudos") or {}).values()),  # o porquê de o número ter caído
             "itens": [{"app": l["app"], "texto": l["texto"], "detalhe": l.get("detalhe") or "", "tom": l["tom"]} for l in _de_todos(linhas, 20)]}}

@@ -25,7 +25,7 @@ MAX_CELULA = 49_000  # o Google aceita 50 mil letras numa célula
 FORA_DA_AGENDA = ("Remédio", "Rotina da casa")  # repetem todo dia, e o remédio é da saúde de cada um
 TIPOS_INV = {"cdb": "CDB", "lci": "LCI/LCA", "tesouro": "Tesouro", "poupanca": "Poupança", "caixinha": "Caixinha", "fundo": "Fundo", "acoes": "Ações/FII",
              "ouro": "Ouro", "dinheiro": "Dinheiro", "bens": "Bens", "previdencia": "Previdência", "outro": "Outro"}
-NAO_ENTENDI = "O app respondeu de um jeito que não entendi."
+NAO_ENTENDI = "O módulo respondeu de um jeito que não entendi."
 
 
 class ErroLista(ValueError):

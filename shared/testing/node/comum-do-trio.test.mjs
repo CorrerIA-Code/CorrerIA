@@ -91,7 +91,7 @@ describe("a cor em botões com o nome", () => {
     const palette = [{ id: "rosa", label: "Rosa", fill: "#ff77a9" }, { id: "azul", label: "Azul", fill: "#62b5ff" }];
     const escolhidas = [];
     const v = (o = {}) => colorPicker({ palette, value: "azul", onPick: (id) => escolhidas.push(id), ...o });
-    assert.match(desenhar(v()).html, /role="radiogroup" aria-label="Cor do app"/);
+    assert.match(desenhar(v()).html, /role="radiogroup" aria-label="Cor do módulo"/);
     assert.match(desenhar(v({ rotulo: "Cor" })).html, /role="radiogroup" aria-label="Cor"/);
     assert.deepEqual([...desenhar(v()).html.matchAll(/class="tsw (on)?" role="radio" aria-checked="(true|false)" style="--a:(#\w+)"/g)].map((m) => m.slice(1)), [[undefined, "false", "#ff77a9"], ["on", "true", "#62b5ff"]]);
     const bs = botoesDe(v());
@@ -254,8 +254,8 @@ describe("Falar pelo Gemini e pelo ChatGPT do CorrerIA", () => {
       return c.voz.text(PCM).then(() => "", (err) => err.message);
     };
     assert.equal(await diz(200, { texto: "  " }), "Não entendi. Tente de novo, mais perto do microfone.");
-    assert.equal(await diz(429, { erro: "O limite de 100 pedidos por dia deste app acabou.", espera: 3600 }), "O limite do dia no CorrerIA acabou. Tente de novo em 1 h.");
-    assert.equal(await diz(403, {}), "O CorrerIA não deixou: confira Chaves para os apps no CorrerIA.");
+    assert.equal(await diz(429, { erro: "O limite de 100 pedidos por dia deste módulo acabou.", espera: 3600 }), "O limite do dia no CorrerIA acabou. Tente de novo em 1 h.");
+    assert.equal(await diz(403, {}), "O CorrerIA não deixou: confira Chaves para os módulos no CorrerIA.");
     assert.equal(await diz(503, {}), "O Gemini pelo CorrerIA não respondeu. Tente de novo.");
     assert.equal(await diz(200, { data: 1 }), "O Gemini pelo CorrerIA não respondeu no formato esperado. Tente de novo.");
     assert.deepEqual(c.usos.map((u) => u.result), ["ok", "cota", "erro", "erro", "formato"]);

@@ -112,11 +112,11 @@ async def body(r, p):
     await pg.wait_for_selector(J, state="detached")
 
     # -- o endereço não veio: a frase e o Tentar de novo, também com o campo fechado; sem nenhum endereço, o que fazer no Home Assistant
-    ruim = lambda rota: rota.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "O app não respondeu."}))  # noqa: E731
+    ruim = lambda rota: rota.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "O InventarIA não respondeu."}))  # noqa: E731
     await pg.route("**/api/etiqueta?*", ruim)
     await pg.click('.rhead-acts [data-act="etiqueta"]')
     await pg.wait_for_selector(f"{J} .nao-veio")
-    r.eq([(await pg.text_content(f"{J} .nao-veio p")).strip(), await pg.is_disabled(f"{J} .dlg-f .primary")], ["O app não respondeu.", True], "o endereço não veio")
+    r.eq([(await pg.text_content(f"{J} .nao-veio p")).strip(), await pg.is_disabled(f"{J} .dlg-f .primary")], ["O InventarIA não respondeu.", True], "o endereço não veio")
     await pg.unroute("**/api/etiqueta?*", ruim)
     await pg.click("[data-etq-de-novo]")
     await pg.wait_for_selector(f"{J} [data-etq-ok]")

@@ -8,7 +8,7 @@ Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code ou pelo XM
 - **Quando repor**, em cada consumível: vira a **Duração estimada**, de 1 dia a 10 anos.
 - **Já entrou**: a nota repetida avisa o dia em que entrou, e os itens vêm desmarcados.
 - A foto do produto vem do código de barras, quando ele está nas bases abertas (Open Food Facts e as irmãs) ou na SI5 Global.
-- Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o app abre o consumível dele.
+- Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o InventarIA abre o consumível dele.
 
 ### Nunca controlar
 
@@ -25,7 +25,7 @@ Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / D�
 **Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
 
 - A sugestão vem do que você escolheu antes para o produto ou do código fiscal da nota. Não usa IA.
-- **Trocar todos** muda a categoria inteira; tocar num produto muda só ele. O app guarda para a próxima nota.
+- **Trocar todos** muda a categoria inteira; tocar num produto muda só ele. O InventarIA guarda para a próxima nota.
 - Contam todos os produtos, também os desmarcados e os do Nunca controlar: eles foram pagos. O desconto, o acréscimo e os centavos ficam na maior categoria.
 - No GerencIA, cada categoria vira um lançamento da mesma compra. **Desfazer o gasto** tira todos. O GerencIA recebe só os totais; os nomes dos produtos ficam aqui.
 

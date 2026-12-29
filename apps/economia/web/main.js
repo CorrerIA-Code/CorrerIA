@@ -8,7 +8,6 @@ import "./shared/drag-rows.js";
 import "./shared/fold-title.js";
 import "./shared/card-order.js";
 import "./shared/ai-usage.js";
-import "./core/shared-html.js";
 import "./shared/refuse-field.js";
 import "./shared/refused-field.js";
 import "./shared/go-to-panel.js";

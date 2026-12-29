@@ -21,7 +21,7 @@ export const DividirMixin = (Base) =>
 
     _renderDividirOption(sw) {
       return html`<div class="row switch-row">
-        <div class="grow"><div class="label">${icon("users", "lbl-ic")}Dividir as tarefas</div><div class="hint" style="white-space:normal">Selecione as tarefas em Tarefas, e o app reparte entre quem está em casa.</div></div>
+        <div class="grow"><div class="label">${icon("users", "lbl-ic")}Dividir as tarefas</div><div class="hint" style="white-space:normal">Selecione as tarefas em Tarefas, e o ResolvIA reparte entre quem está em casa.</div></div>
         ${sw(this._dividirOn(), "Dividir as tarefas", (e) => this._saveAppPrefs({ dividir_on: e.target.checked ? true : null }))}
       </div>`;
     }

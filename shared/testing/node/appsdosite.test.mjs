@@ -88,7 +88,7 @@ test("no celular, o nome do app no alto abre a lista, também o que a tela desen
   appsDoSite.ligar(raiz);
   appsDoSite.ligar(raiz); // uma vez só
   const nome = raiz.querySelector("#a");
-  assert.deepEqual([nome.getAttribute("aria-label"), nome.classList.contains("com-lista")], ["Apps", true]);
+  assert.deepEqual([nome.getAttribute("aria-label"), nome.classList.contains("com-lista")], ["Módulos", true]);
   assert.ok(p.evento("click", raiz.querySelector("#a b")).defaultPrevented);
   assert.deepEqual([foi, chegou], [["a lista"], 0], "sem ir ao Agora");
   p.evento("click", raiz.querySelector("#lado"));

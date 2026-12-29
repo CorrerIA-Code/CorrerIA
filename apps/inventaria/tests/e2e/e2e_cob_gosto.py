@@ -91,7 +91,7 @@ async def body(r, p):
 
     # -- Substituir pela IA: a mensagem, a foto e o PDF
     r.eq(await js("""const res = []; let foi; T.openSubstituir(IT('Sabão')); await dorme(60); F('POST', '^api/ai/consumivel$', (b) => { foi = b; return { item: { name: 'Sabão Beta', details: 'neutro', cat: 'c-limpeza', dur: 90 } }; });
-        await clica('[data-sb-imp="texto"]', 80); await clica('[data-ok]'); res.push(topo().querySelector('#sb-msg').getAttribute('aria-invalid')); topo().querySelector('#sb-msg').value = 'troquei pelo Beta'; topo().querySelector('[data-sb-msg]').requestSubmit(); await aviso('Preenchido pela IA');
+        await clica('[data-sb-imp="texto"]', 80); await clica('[data-ok]'); res.push(topo().querySelector('#paste-text').getAttribute('aria-invalid')); topo().querySelector('#paste-text').value = 'troquei pelo Beta'; topo().querySelector('[data-paste-form]').requestSubmit(); await aviso('Preenchido pela IA');
         const f = () => topo().querySelector('[data-sb]'); res.push(foi.texto, foi.anexos, f().nome.value, topo().querySelector('[name="sb-dur"]:checked').value);
         await clica('[data-sb-imp="texto"]', 80); await clica('[data-x]', 150); res.push(tx('h2'));
         // sem escolher nada; um arquivo que não é foto; a foto e o PDF juntos; a duração que não está na lista

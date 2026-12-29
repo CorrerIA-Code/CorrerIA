@@ -7,9 +7,9 @@ import path from "node:path";
 import { Stack, waitFor } from "./_harness.mjs";
 import { marca } from "../../rootfs/app/shared/acesso.js";
 
-const NAO = { error: "Este app não está liberado para você.", codigo: "sem_acesso" };
+const NAO = { error: "Este módulo não está liberado para você.", codigo: "sem_acesso" };
 
-describe("Quem abre este app, no servidor", () => {
+describe("Quem abre este módulo, no servidor", () => {
   let stack;
   before(async () => (stack = await new Stack().start()));
   after(() => stack && stack.stop());

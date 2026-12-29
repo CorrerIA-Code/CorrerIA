@@ -34,14 +34,14 @@ export async function createBackup(btn) {
 const toastLigou = (msg, ligou) => toast(ligou ? `${msg}. ${ligou}` : msg, ligou ? { ms: 9000 } : {});
 async function restoreBackup(name) {
   // na confirmação, só o Apagar é vermelho
-  const ok = await confirmBox({ title: "Restaurar este backup?", body: html`O inventário atual vira o de <b>${name}</b>. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
+  const ok = await confirmBox({ title: "Restaurar este backup?", body: html`O inventário atual vira o de <b>${name}</b>. Antes, o InventarIA guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
   try { const res = await API.post("api/backups/restore", { name }); await loadData(); refreshAll(); toastLigou("Backup restaurado", res.ligou); return true; }
   catch (e) { fail(e); return false; }
 }
-const VERSION_WHY = { auto: "automática", restore: "antes de restaurar", import: "antes de importar", erase: "antes de apagar tudo", "ficou-de-fora": "de quando o app estava numa versão antiga" };
+const VERSION_WHY = { auto: "automática", restore: "antes de restaurar", import: "antes de importar", erase: "antes de apagar tudo", "ficou-de-fora": "de quando o InventarIA estava numa versão antiga" };
 async function restoreHistory(v) {
-  const ok = await confirmBox({ title: "Restaurar esta versão?", body: html`O inventário volta a ser o de <b>${shortDateTime(v.date)}</b>${v.items != null ? `, com ${emTexto(plural(v.items, "item", "itens"))} em ${emTexto(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
+  const ok = await confirmBox({ title: "Restaurar esta versão?", body: html`O inventário volta a ser o de <b>${shortDateTime(v.date)}</b>${v.items != null ? `, com ${emTexto(plural(v.items, "item", "itens"))} em ${emTexto(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o InventarIA guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
   try { const res = await API.post("api/history/restore", { name: v.name }); await loadData(); refreshAll(); toastLigou("Versão restaurada", res.ligou); return true; }
   catch (e) { fail(e); return false; }
@@ -184,7 +184,7 @@ async function importFiles(files) {
       if (info.hasData && !confirmed) {
         const ok = await confirmBox({
           title: "Trocar o inventário atual?",
-          body: html`O inventário de agora (${plural(S.items.length, "item", "itens")}) vira o de <b>${file.name}</b> (${plural(info.items, "item", "itens")} em ${plural(info.rooms, "cômodo", "cômodos")}). Antes, o app guarda uma cópia do atual.`,
+          body: html`O inventário de agora (${plural(S.items.length, "item", "itens")}) vira o de <b>${file.name}</b> (${plural(info.items, "item", "itens")} em ${plural(info.rooms, "cômodo", "cômodos")}). Antes, o InventarIA guarda uma cópia do atual.`,
           ok: "Trocar inventário", cancel: "Cancelar", danger: true,
         });
         if (!ok) { cancelled = true; throw stop(); }

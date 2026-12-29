@@ -22,7 +22,7 @@ CORRERIA_ASSUNTO = ("compras da casa: a lista de compras, o preço de cada item 
                     "e online, ofertas e cupons")
 CORRERIA_INSTRUCOES = (
     "EconomIA: a lista de compras da casa e os preços dos mercados, farmácias e pet shops do bairro e online, da última busca "
-    "de preços (que roda no app). Valores em reais e datas no formato AAAA-MM-DD. Comece por economia_lista; economia_preco "
+    "de preços (que roda no EconomIA). Valores em reais e datas no formato AAAA-MM-DD. Comece por economia_lista; economia_preco "
     "diz onde um produto está mais barato. Use o nome do item como está na lista. economia_reposicao mostra o que a casa "
     "compra de tempos em tempos e o que está na hora de repor. Antes de gravar, diga à pessoa o que vai ser feito.")
 

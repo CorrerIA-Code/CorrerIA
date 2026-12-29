@@ -34,7 +34,7 @@
 .inv-c > .inv:active { background: var(--card-2); }
 .inv-acoes-c { padding: 0 16px 14px 20px; }
 .vazio { text-align: center; color: var(--muted); padding: 36px 12px; }
-.busca { display: flex; align-items: center; gap: 10px; min-height: 50px; background: var(--card-2); border: 1.5px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 14px; margin-bottom: 14px; }
+.busca { display: flex; align-items: center; gap: 10px; min-height: 50px; background: var(--card-2); border: 1.5px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 14px; margin-bottom: 14px; }
 .busca > .ic-s { color: var(--muted); }
 .busca input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; outline: none; font-size: 16px; color: var(--text); }
 .busca:focus-within { border-color: var(--accent); }
@@ -117,7 +117,7 @@
 .copiar .inp { min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 .ajuda b { color: var(--text); font-weight: 600; }
 .inp {
-  width: 100%; min-width: 0; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl);
+  width: 100%; min-width: 0; border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl);
   padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; min-height: 50px;
 }
 .inp:focus { border-color: var(--accent); }
@@ -132,11 +132,11 @@ input[type="date"].inp { padding-right: 10px; }
 .duo + .duo { margin-top: 14px; }
 .duo > div > .seg { margin: 0; }
 @media (max-width: 600px) { .duo:has(> div > .seg) { grid-template-columns: minmax(0, 1fr); } }  /* Milhas ou Trechos, com a letra e o ícone de sempre */
-.pref { display: flex; align-items: center; border: 1.5px solid var(--line-2); background: var(--bg); border-radius: var(--r-ctl); padding: 0 12px; min-height: 50px; }
+.pref { display: flex; align-items: center; border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 0 12px; min-height: 50px; }
 .pref:focus-within { border-color: var(--accent); }
 .pref.erro { border-color: var(--danger); }
 /* O valor da conta de luz deste mês, que o consumo atualiza sozinho */
-.pref.travado, .pref.travado:focus-within { background: var(--card-2); border-color: var(--line-2); }
+.pref.travado, .pref.travado:focus-within { background: var(--card-2); border-color: var(--field-line); }
 .pref.travado input { cursor: default; color: var(--text); }
 .pref.travado > .ic-s { color: var(--muted); flex: none; }
 .lf-luz .ajuda { display: flex; gap: 6px; align-items: flex-start; }
@@ -146,7 +146,7 @@ input[type="date"].inp { padding-right: 10px; }
 .ajuda.com-ic > .ic-s { flex: none; margin-top: 1px; }
 /* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (.erro, aria-invalid), a
    borda vermelha, a do Apagar, até a pessoa escrever */
-.inp[aria-required="true"], .pref:has(> input[aria-required="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.inp[aria-required="true"], .pref:has(> input[aria-required="true"]) { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }
 .inp[aria-required="true"]:focus, .pref:has(> input[aria-required="true"]):focus-within { border-color: var(--accent); }
 .inp.erro, .inp.erro:focus, .inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus,
 .pref.erro:has(> input), .pref.erro:has(> input):focus-within,

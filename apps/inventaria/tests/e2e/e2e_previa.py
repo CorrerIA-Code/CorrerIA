@@ -34,7 +34,7 @@ async def body(r, p):
     pg.on("request", lambda q: api.append(q.url) if "/api/" in q.url else None)
     await pg.goto(r.base + "#/")
     await pg.wait_for_selector(".tag", timeout=15000)
-    r.check("Prévia do app" in await pg.text_content(".pv-note"), "aviso de prévia no alto")
+    r.check("Prévia do InventarIA" in await pg.text_content(".pv-note"), "aviso de prévia no alto")
     r.eq(await pg.text_content(".tag-sub"), "38 itens em 6 cômodos", "a casa de teste")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "inicio")

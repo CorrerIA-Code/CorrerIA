@@ -30,16 +30,16 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
       ],
       apagados: "As folhas e os blocos apagados ficam aqui por 30 dias.",
       importar: {
-        lead: "Um .zip ou .json do MemorIA troca tudo o que existe hoje, e o app guarda uma cópia antes. Cada .txt ou .md vira um bloco novo.",
+        lead: "Um .zip ou .json do MemorIA troca tudo o que existe hoje, e o MemorIA guarda uma cópia antes. Cada .txt ou .md vira um bloco novo.",
         botoes: html`<button class="btn outline sm" @click=${() => this._pickImport()}>${icon("upload")}Escolher arquivos</button>`,
       },
       onde: { id: "onde", lead: "Os backups do Home Assistant guardam os blocos, as folhas, os ajustes e as versões anteriores." },
-      zerar: "Apaga os blocos e as folhas. As categorias, os horários e os ajustes ficam. Antes, o app guarda uma cópia em Versões anteriores.",
+      zerar: "Apaga os blocos e as folhas. As categorias, os horários e os ajustes ficam. Antes, o MemorIA guarda uma cópia em Versões anteriores.",
     };
   }
 
   _oQueTem(v) {
-    const why = { "antes-de-importar": "antes de importar", "antes-de-restaurar": "antes de restaurar", "antes-de-apagar": "antes de apagar tudo", "ficou-de-fora": "de quando o app estava numa versão antiga" };
+    const why = { "antes-de-importar": "antes de importar", "antes-de-restaurar": "antes de restaurar", "antes-de-apagar": "antes de apagar tudo", "ficou-de-fora": "de quando o MemorIA estava numa versão antiga" };
     return `${plural(v.blocks, "bloco", "blocos")} · ${plural(v.pages, "folha", "folhas")} · ${why[v.reason] || "automática"}`;
   }
 
@@ -71,7 +71,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
     if (files.length > 1) return this._showToast("Escolha um backup sozinho ou só arquivos de texto.");
     this._openConfirm({
       title: "Importar arquivo?",
-      text: `Os blocos e folhas de agora são trocados pelos de “${clip(file.name, 40)}”. Antes, o app guarda uma cópia do que existe hoje em Versões anteriores.`,
+      text: `Os blocos e folhas de agora são trocados pelos de “${clip(file.name, 40)}”. Antes, o MemorIA guarda uma cópia do que existe hoje em Versões anteriores.`,
       label: "Importar",
       run: async () => {
         this._closeSheet();
@@ -202,7 +202,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
   _confirmRestoreBackup(b) {
     this._openConfirm({
       title: "Restaurar este backup?",
-      text: `Os blocos e folhas de agora são trocados pelos do backup de ${this._dateTime(b.date)}. Antes, o app guarda uma cópia do que existe hoje.`,
+      text: `Os blocos e folhas de agora são trocados pelos do backup de ${this._dateTime(b.date)}. Antes, o MemorIA guarda uma cópia do que existe hoje.`,
       label: "Restaurar",
       run: async () => {
         this._closeSheet();
@@ -219,7 +219,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
   _confirmRestoreVersion(v) {
     this._openConfirm({
       title: "Restaurar esta versão?",
-      text: `Os blocos e folhas de agora são trocados pelos de ${this._dateTime(v.when)}. Antes, o app guarda uma cópia do que existe hoje.`,
+      text: `Os blocos e folhas de agora são trocados pelos de ${this._dateTime(v.when)}. Antes, o MemorIA guarda uma cópia do que existe hoje.`,
       label: "Restaurar",
       run: async () => {
         this._closeSheet();

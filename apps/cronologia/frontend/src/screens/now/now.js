@@ -280,7 +280,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
    */
   _renderDeAntes() {
     if (this._app("de_antes", null) !== "tinha" || !this._administra()) return nothing;
-    return comeco("Os calendários já têm rotinas do app. Um backup traz de volta as marcações, os pontos e os ajustes.", [
+    return comeco("Os calendários já têm rotinas do CronologIA. Um backup traz de volta as marcações, os pontos e os ajustes.", [
       ["archive-restore", "Restaurar um backup", () => this._openBackups(), "primary"],
       ["x", "Agora não", () => this._saveAppPrefs({ de_antes: null })],
     ]);

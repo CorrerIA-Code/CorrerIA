@@ -59,7 +59,7 @@ describe("as opções, a Família e o Agora", () => {
     assert.match(text(app._renderMedidasOpcoes()), /Configurações › Aplicativo complementar.*Gerenciar sensores.*Apple Health/);
     const { casa } = window.appsDoSite;
     window.appsDoSite.casa = () => ({ ...casa(), ha: false }); // no site, sem o Home Assistant, quem conta é o aplicativo dele
-    assert.match(text(app._renderMedidasOpcoes()), /no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam.*Ligue Peso, pressão e febre/);
+    assert.match(text(app._renderMedidasOpcoes()), /no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam.*Ligue Peso, pressão e febre/);
     assert.doesNotMatch(text(app._renderMedidasOpcoes()), /Home Assistant/);
     window.appsDoSite.casa = casa;
     app._ix = () => ({ medidas: { sensores: 2 } });

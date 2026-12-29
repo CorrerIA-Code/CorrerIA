@@ -176,7 +176,7 @@ class AplicativoTest : NoEmulador() {
         ateJs("!!document.querySelector('#celular [data-app=escolher]')")
         assertEquals("nada vai sem a pessoa ligar", "{}", JSONObject(controle("celular")).getJSONObject("estados").toString())
         js("(document.querySelector('#celular [data-app=escolher]').click(), true)")
-        acha(By.text("O que os apps usam"))
+        acha(By.text("O que os módulos usam"))
         foto("10-o-que-usam")
         for (i in Item.entries) {
             val chave = By.clazz("android.widget.Switch").desc(i.nome)
@@ -192,7 +192,7 @@ class AplicativoTest : NoEmulador() {
         ate("a lista de aplicativos") { ui.findObjects(By.clazz("android.widget.Button")).size > 2 }
         foto("12-bancos")
         ui.pressBack()
-        acha(By.text("O que os apps usam"))
+        acha(By.text("O que os módulos usam"))
         guarda.bancos = setOf("com.android.shell") // o aviso do teste vem de lá
         ui.executeShellCommand("cmd notification post -t Compra_aprovada banco1 Compra_de_R$25,00_na_Padaria_Exemplo")
         ui.executeShellCommand("cmd notification post -t Outro_app outro1 nada")

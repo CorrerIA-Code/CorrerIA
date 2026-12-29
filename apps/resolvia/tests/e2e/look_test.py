@@ -54,7 +54,7 @@ async def run(app):
                 await root.locator(".more-tabs button", has_text="Aparência").click(); await pg.wait_for_timeout(500)
                 heads = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
                 if scheme == "dark":
-                    check(heads == ["Tema", "Cor do app"], f"{name}: Aparência headings ({heads})")
+                    check(heads == ["Tema", "Cor do módulo"], f"{name}: Aparência headings ({heads})")
                     labels = [t.strip() for t in await root.locator(".seg.themes button").all_inner_texts()]
                     check(labels == ["Sistema", "Claro", "Escuro"] and await root.locator(".seg.themes button.on", has_text="Sistema").count() == 1, f"{name}: theme buttons, Sistema chosen")
                     n = await root.locator(".tag-swatches .tsw").count()

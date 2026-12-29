@@ -186,7 +186,7 @@ describe("as cópias antigas de rotinas no Google", () => {
 
   it("Ver as cópias: o nome e o dia; o calendário, só quando há mais de um", async () => {
     const abre = async (t) => (await click(t._cartaoCopias(), "Ver as cópias"), text(t._renderCopias()));
-    assert.equal(await abre(com()), "Cópias antigas Ficaram no Google quando a rotina mudou de dia. O app já esconde todas. Regar as plantas 24/10/2026 Trocar os lençóis 02/11/2026");
+    assert.equal(await abre(com()), "Cópias antigas Ficaram no Google quando a rotina mudou de dia. O CronologIA já esconde todas. Regar as plantas 24/10/2026 Trocar os lençóis 02/11/2026");
     assert.match(await abre(com({}, [C[0], { ...C[1], cal: SAUDE.id }])), /Regar as plantas 24\/10\/2026 · Casa Trocar os lençóis 02\/11\/2026 · Saúde$/);
     assert.equal(await abre(com({ copias: () => [] })), "Cópias antigas Nenhuma cópia antiga.");
     const f = com({ copias: () => { throw new TypeError("Failed to fetch"); } });

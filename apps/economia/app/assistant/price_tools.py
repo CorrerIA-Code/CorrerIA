@@ -146,7 +146,7 @@ def _ferr_preco(a, cfg, of):
         linhas.append(f"Ofertas em outro tamanho{quando}; compare pelo preço por quilo, litro ou unidade:")
         linhas += [offers._linha_oferta(o) for o in outras[:5]]
     if not linhas:
-        return f'Não achei preço de "{prod}" na última busca. Com economia_por_na_lista, o preço vem na próxima busca do app.'
+        return f'Não achei preço de "{prod}" na última busca. Com economia_por_na_lista, o preço vem na próxima busca do EconomIA.'
     return "\n".join(linhas)
 
 
@@ -158,7 +158,7 @@ def _ferr_marcas(a, cfg, of):
         return f"Estou buscando as marcas de {prod} nas lojas. Pergunte de novo em 1 minuto."
     if not brands.marcas_frescas(prod):
         if not cfg.get("cep"):
-            raise schema.ErroFerramenta("Falta o CEP da casa: salve em Configurações › Casa, no app, antes de buscar.")
+            raise schema.ErroFerramenta("Falta o CEP da casa: salve em Configurações › Casa, no EconomIA, antes de buscar.")
         queue.pedir_busca("marcas", prod)
         return f"Comecei a buscar as marcas de {prod} nas lojas com busca no site. Leva cerca de 1 minuto; pergunte de novo."
     if not r.get("linhas"):
@@ -184,7 +184,7 @@ def _ferr_historico_precos(a, cfg, of):
         h = hist.get(k) or next((v for kk, v in sorted(hist.items()) if all(w in kk for w in palavras)), None)
         r = price_history._resumo_precos(h) if isinstance(h, dict) else None
         if not r:
-            return f'Não há preço guardado de "{prod}". O app guarda o menor preço de cada item da lista a cada busca, desde a versão 1.58.0.'
+            return f'Não há preço guardado de "{prod}". O EconomIA guarda o menor preço de cada item da lista a cada busca, desde a versão 1.58.0.'
         dias, menor, maior, media = r
         ult = dias[-1]
         linhas = [f'{h["nome"]}: {money.br_preco(ult[1])}' + (f" ({ult[2]})" if ult[2] else "") + f" em {dates.br_data(ult[0])}, {price_history._contra_media(ult[1], media)}.",
@@ -208,7 +208,7 @@ def _ferr_historico_precos(a, cfg, of):
             dias, menor, _, media = r
             achados.append(((dias[-1][1] - media) / media if media else 0, hist[k]["nome"], dias, menor, media))
     if not achados:
-        return "Nenhum item da lista tem 2 dias de preço guardado. O app guarda o menor preço de cada item a cada busca, desde a versão 1.58.0."
+        return "Nenhum item da lista tem 2 dias de preço guardado. O EconomIA guarda o menor preço de cada item a cada busca, desde a versão 1.58.0."
     achados.sort(key=lambda x: (x[0], x[1]))
     abaixo = sum(1 for x in achados if round(x[0] * 100) < 0)
     linhas = [f"{len(achados)} {'item' if len(achados) == 1 else 'itens'} da lista com histórico de preços; {abaixo} abaixo da média hoje:"]
@@ -229,7 +229,7 @@ def buscar_agora_correria(a):
             raise schema.ErroFerramenta("Nenhum desses itens está na lista. Veja os nomes em economia_lista.")
         alvo, args, o_que = queue.buscar_itens, (itens[:focused.MAX_FOCADA],), "a busca de " + ", ".join(itens[:focused.MAX_FOCADA])
     if not config.config_cru().get("cep"):
-        raise schema.ErroFerramenta("Falta o CEP da casa: salve em Configurações › Casa, no app, antes de buscar.")
+        raise schema.ErroFerramenta("Falta o CEP da casa: salve em Configurações › Casa, no EconomIA, antes de buscar.")
     if search_prompts.sem_onde_buscar(config.config_cru()):
         raise schema.ErroFerramenta(search_prompts.SEM_LOJA_ONLINE)
     # A mesma fila da tela (nunca recusa; com outra rodando, começa depois dela)

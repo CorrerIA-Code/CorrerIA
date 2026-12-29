@@ -250,7 +250,7 @@ class TestIADeVerdade(Base):
         self.pedidos.clear()
         with mock.patch.object(S, "MEDIA_ROOT", os.path.join(apoio.PASTA, "sem-media")), self.ha([]):
             r = self.falar("e esta?", anexo={"tipo": "image/jpeg", "b64": foto})
-        self.assertEqual(r["mensagens"][-1]["texto"], "O app não consegue gravar na pasta de mídia do Home "
+        self.assertEqual(r["mensagens"][-1]["texto"], "O OdisseIA não consegue gravar na pasta de mídia do Home "
                          "Assistant, por onde os arquivos vão à IA. Confira se há espaço livre e reinicie o OdisseIA em Configurações › "
                          "Aplicativos do Home Assistant.")
         self.assertEqual(self.pedidos, [])
@@ -350,7 +350,7 @@ class TestAgente(unittest.TestCase):
 
     def test_o_pedido_do_sim_no_historico_vira_nota(self):
         t = "Ok.\n\nVou fazer isto:\n- Pôr X\n\nToque em *Sim* para confirmar."
-        self.assertEqual(IA.sem_o_pedido_do_sim(t), "Ok.\n\n(O app mostrou esta mudança, com os botões Sim e Não:\n- Pôr X)")
+        self.assertEqual(IA.sem_o_pedido_do_sim(t), "Ok.\n\n(O OdisseIA mostrou esta mudança, com os botões Sim e Não:\n- Pôr X)")
 
 
 if __name__ == "__main__":

@@ -244,7 +244,7 @@ def _lista_pronta(a, cfg):
         return None
     listas = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")]
     if not listas:
-        raise schema.ErroFerramenta("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no app em Agora › Nova lista.")
+        raise schema.ErroFerramenta("As listas prontas estão ligadas e não há nenhuma: crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista.")
     nomes = ", ".join(str(x["nome"]) for x in listas)
     pedida = text.norm(a.get("lista") or "")
     if pedida:

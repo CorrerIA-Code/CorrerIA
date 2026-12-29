@@ -25,7 +25,7 @@
   let atual = "c1", mudanca = null;
   const conversa = () => ({ ...D.guardado("api/conversa"), mensagens: D.copia(TUDO[atual] || []), conversa: TUDO[atual] ? atual : null });
   D.le["api/conversa"] = conversa;
-  D.le["api/conversa/passo"] = () => ({ passo: "Consultando os apps…" });
+  D.le["api/conversa/passo"] = () => ({ passo: "Consultando os módulos…" });
   D.le["api/conversas"] = (rota) => {
     const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q"));
     return { ...D.guardado("api/conversas"), conversas: LISTA.filter((c) => !q || semAcento(c.titulo).includes(q) || (TUDO[c.id] || []).some((m) => semAcento(m.texto).includes(q))) };
