@@ -28,7 +28,7 @@ Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato
 2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.
 3. Escolha o **Campeonato** e o **Time**.
 
-- O plano grátis tem o Brasileirão, a Champions League, a Copa do Mundo, a Eurocopa e os campeonatos da Inglaterra (duas divisões), da Espanha, da Itália, da Alemanha, da França, de Portugal e da Holanda. A Libertadores, a Copa do Brasil e os estaduais ficam de fora.
+- Os campeonatos são os do plano da sua chave: a lista vem da football-data.org. O plano grátis tem o Brasileirão, a Champions League e os principais da Europa; [veja todos](https://www.football-data.org/coverage). Se o do seu time sair do plano, o cartão avisa.
 - Aparecem os jogos das últimas 2 semanas e dos próximos 90 dias. O jogo sem horário certo e o adiado ficam no dia todo.
 - O CronologIA pergunta de 6 em 6 horas e, durante um jogo, de 10 em 10 minutos. No plano grátis, o placar chega com atraso.
 - Os jogos não vão para os seus calendários, não contam como algo a fazer e não avisam no celular. **Mostrar os jogos na agenda** desliga sem apagar a chave.

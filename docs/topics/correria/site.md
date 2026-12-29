@@ -1,5 +1,7 @@
 ## Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-entrar.webp" width="260" alt="A tela de entrar no site"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
 - **Neste site**: tudo é cadastrado aqui, e não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
@@ -48,11 +50,15 @@ Nos dois:
 7. Abra esse endereço e escolha onde ficam as pessoas, as listas e as agendas. Quem trouxe os dados do Home Assistant escolhe **Home Assistant**.
 8. Em **Neste site**, escreva o seu nome e crie a sua senha. Em **Home Assistant**, cole o endereço e o token, com o passo a passo na tela, diga quem é você e crie a sua senha.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-primeiro-acesso.webp" width="260" alt="O primeiro acesso ao site"></p>
+
 Os módulos parados no Home Assistant guardam os dados de antes. Só desinstale depois de usar o site por um tempo.
 
 ### Administrar o site
 
-Quem administra abre a lista de módulos e toca em **Administrar o site**, ou vai direto em `/correria/admin`.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-pessoas.webp" width="260" alt="O cartão Quem entra no site, com o convite do Beto"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-listas.webp" width="260" alt="O cartão Listas e agendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-aparelhos.webp" width="260" alt="O cartão Aparelhos da casa"></p>
+
+Quem administra toca em **Administrar o site**: no celular, no pé da lista de módulos; no computador, na sua conta. O endereço direto é `/correria/admin`.
 
 - **Quem entra no site**: toque em **Convidar** e mande o endereço para a pessoa, que cria a própria senha. O endereço vale 2 dias. Para quem esqueceu, **Nova senha**.
 - **Adicionar pessoa**: todos os módulos reconhecem quem você cadastra. O contrário não vale: quem está só no CronologIA, como uma criança, não entra no site.
@@ -62,6 +68,8 @@ Quem administra abre a lista de módulos e toca em **Administrar o site**, ou va
 - **Home Assistant**, com tudo nele: mostra se a ligação está funcionando. **Mudar a ligação** troca o endereço ou o token, que não aparece mais em nenhuma tela.
 
 ### Lugares e tempo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-lugar.webp" width="260" alt="A cidade da casa, em Lugares e tempo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-tempo.webp" width="260" alt="A casa e a Previsão do tempo"></p>
 
 Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da casa e a previsão vêm dele.
 
@@ -79,10 +87,12 @@ Depois de escolher, a linha da **Previsão do tempo** diz quantos dias aquele se
 
 ### Avisos no celular e no computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-conta.webp" width="260" alt="A conta do Beto, com o Receber avisos"></p>
+
 O site manda os lembretes e os avisos de todos os módulos para o Android e para o Windows, com ou sem o Home Assistant. Uma vez em cada aparelho:
 
 1. Abra o site no Chrome ou no Edge e entre com o seu nome.
-2. Na lista de módulos, toque em **A sua conta**.
+2. Abra **A sua conta**: no celular, o botão **A conta de** com o seu nome, no pé da lista de módulos; no computador, o desenho da pessoa ao lado de **Módulos**.
 3. Ligue **Receber avisos** e escolha **Permitir** quando o navegador perguntar.
 4. Toque em **Testar**: o aviso aparece em segundos.
 
@@ -95,6 +105,8 @@ O site manda os lembretes e os avisos de todos os módulos para o Android e para
 O aviso passa pelo serviço do navegador, cifrado: só o seu aparelho lê.
 
 ### O aplicativo do Android
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-celular.webp" width="260" alt="O cartão Este celular"></p>
 
 O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais novo e do endereço seguro do site.
 
@@ -123,6 +135,8 @@ Mais sobre ele:
 
 ### O aplicativo do relógio
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-relogio.webp" width="260" alt="O cartão Relógio"></p>
+
 O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (Android 11 ou mais novo). Ele precisa do aplicativo do Android no celular.
 
 1. No GitHub, na mesma execução do **CorrerIA-apk**, baixe também o **CorrerIA-watch-apk** e abra o arquivo baixado.
@@ -139,11 +153,15 @@ O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (A
 
 ### Google Agenda e Google Tasks
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/agendas-google.webp" width="260" alt="O Google Agenda, na Conta do Google"></p>
+
 Com tudo **neste site**, as agendas do Google aparecem no CronologIA e as listas do Google Tasks, no ResolvIA. O que muda num lado muda no outro. Com o Home Assistant como base, elas chegam por ele.
 
 Siga os passos da **Conta do Google**, com as chaves **Google Agenda** e **Google Tasks**. No fim, em **Quais agendas** e **Quais listas**, toque nas que quer ver. Se o Google disser que não verificou o app, é o seu: toque em **Avançado** e siga.
 
 ### Agenda do Outlook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/agendas-outlook.webp" width="260" alt="O código para entrar com o Outlook"></p>
 
 Vale para a conta pessoal (outlook.com, hotmail.com) e para a do trabalho, quando a empresa deixa.
 

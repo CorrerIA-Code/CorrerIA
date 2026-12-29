@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.154.1
+
+- **IA**: quando ela recusa um pedido e o MemorIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Manual**: imagens novas da foto na folha, dos telefones, da lista de compras, da mensagem colada e do Gemini Notebook.
+
 ## 1.154.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

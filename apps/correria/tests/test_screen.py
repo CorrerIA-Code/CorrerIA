@@ -4972,7 +4972,7 @@ def _yt_embutido(self):
     self.assertTrue(esperar(lambda: self.yt_pedidos))
     self.assertEqual(self.yt_pedidos[-1][1], origem + "/", "o Referer com a origem (sem ele, o YouTube recusa: erro 153)")
     self.assertEqual(self.texto("#yt .yt-tit"), "Vídeo de teste da Ana", "o título pelo oEmbed")
-    player = esperar_quadro(self.pg, lambda x: "youtube.com/embed" in x)
+    esperar_quadro(self.pg, lambda x: "youtube.com/embed" in x)
     self.pg.wait_for_function("() => window.__player && window.__player.state === 1")
     self.assertEqual(_yt_caixa(self, "#yt .yt-tela iframe")[2], 498, "o vídeo na largura do lugar")
     self.pg.screenshot(path=_yt_print("correria-youtube.png"))

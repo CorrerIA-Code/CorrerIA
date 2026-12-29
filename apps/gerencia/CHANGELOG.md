@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.247.1
+
+- **IA**: quando ela recusa um pedido e o GerencIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Manual**: imagens novas do prazo do plano de saúde, da compra separada, da taxa do Tesouro parada e da casa nova.
+
 ## 1.247.0
 
 - **Cotações da B3**: o cartão mostra o limite que a brapi diz para a sua chave, quantas consultas restam e até quando. O plano grátis dela ficou bem menor: com muitos códigos, o GerencIA busca mais devagar para elas durarem.

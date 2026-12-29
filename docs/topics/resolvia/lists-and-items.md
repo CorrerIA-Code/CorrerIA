@@ -60,6 +60,8 @@ Quando uma tarefa que se repete volta, os passos voltam sem riscos. Eles ficam n
 
 ### Quando chegar em
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/quando-chegar.webp" width="260" alt="Os lugares, no Novo item"></p>
+
 No **Novo item** (em **Mais detalhes**) e no **Editar item**, escolha um ou mais lugares do mapa do Home Assistant (Casa, Mercado, Trabalho). Quem chega a um deles recebe a tarefa no celular, com os botões **Concluir** e **Mais tarde (1 h)**. Se a lista é de uma pessoa, só ela recebe.
 
 - Mais de 5 tarefas no mesmo lugar chegam num aviso só. Quem sai e volta em menos de 15 minutos não recebe de novo.
@@ -88,6 +90,8 @@ O **prazo** (veja **Prazo nas listas sem data**) e as **observações** valem em
 - Entram no exportar e no backup, e saem no **Começar do zero**.
 
 ### Sem conexão
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/sem-conexao.webp" width="260" alt="O cartão Vai quando a conexão voltar"></p>
 
 Com o ResolvIA já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o ResolvIA antes, ele manda na próxima vez que abrir.
 

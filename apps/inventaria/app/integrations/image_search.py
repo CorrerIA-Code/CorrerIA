@@ -41,22 +41,30 @@ def si5_chave() -> str | None:
 
 
 def si5_cota() -> dict | None:
+    """As consultas de hoje, com o limite que a SI5 disse na última resposta: {usadas, limite, restam}; None antes de ela dizer."""
     d = (files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}).get("si5")
-    if not isinstance(d, dict) or d.get("dia") != _dia_atual():
+    limit = d.get("limite") if isinstance(d, dict) else None
+    if type(limit) is not int or limit <= 0:
         return None
-    usadas = int(d.get("usadas") or 0)
-    return {"usadas": usadas, "limite": settings.SI5_LIMITE_DIA, "restam": max(0, settings.SI5_LIMITE_DIA - usadas)}
+    left = min(limit, max(0, int(d.get("restam") or 0))) if d.get("dia") == _dia_atual() else limit
+    return {"usadas": limit - left, "limite": limit, "restam": left}
 
 
-def _si5_contar() -> dict:
-    dia = _dia_atual()
+def _si5_ended() -> bool:
+    """A SI5 já recusou hoje por falta de consultas?"""
+    d = (files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}).get("si5")
+    return isinstance(d, dict) and d.get("dia") == _dia_atual() and d.get("acabou") is True
+
+
+def _si5_keep_quota(limit: int | None, left: int | None, ended: bool) -> None:
+    """Guarda o que a resposta disse; sem o limite nela, fica o de antes."""
     with settings.APIS_LOCK:
         tudo = files.read_json_ok(settings.APIS_CACHE_FILE, {}) or {}
-        atual = tudo.get("si5") if isinstance(tudo.get("si5"), dict) and tudo["si5"].get("dia") == dia else {"dia": dia, "usadas": 0}
-        atual["usadas"] = int(atual.get("usadas") or 0) + 1
-        tudo["si5"] = atual
+        limit = limit or (tudo["si5"].get("limite") if isinstance(tudo.get("si5"), dict) else None)
+        if left is None:
+            return
+        tudo["si5"] = {"dia": _dia_atual(), "limite": limit, "restam": left, **({"acabou": True} if ended else {})}
         files.write_json_atomic(settings.APIS_CACHE_FILE, tudo)
-        return {"usadas": atual["usadas"], "limite": settings.SI5_LIMITE_DIA, "restam": max(0, settings.SI5_LIMITE_DIA - atual["usadas"])}
 
 
 def si5_estado() -> dict:
@@ -69,12 +77,9 @@ def si5_consultar(ean: str) -> dict | None:
     chave = si5_chave()
     if not chave:
         return None
-    c = si5_cota()
-    if c and c["restam"] <= 0:
+    if _si5_ended():
         return None
-    achado = barcodes.consultar_si5(ean, chave, base_url=settings.SI5_API)
-    _si5_contar()
-    return achado
+    return barcodes.consultar_si5(ean, chave, base_url=settings.SI5_API, quota=_si5_keep_quota)
 
 
 def testar_si5() -> dict:
@@ -82,13 +87,14 @@ def testar_si5() -> dict:
     if not chave:
         return {"ok": False, "msg": "Falta a chave da SI5 Global."}
     try:
-        achado = barcodes.consultar_si5("7891000100103", chave, base_url=settings.SI5_API, timeout=10)
+        achado = barcodes.consultar_si5("7891000100103", chave, base_url=settings.SI5_API, timeout=10, quota=_si5_keep_quota)
     except barcodes.SI5Error as e:
         return {"ok": False, "msg": e.msg}
-    c = _si5_contar()
+    c = si5_cota()
     ex = f" ({achado['nome']})" if isinstance(achado, dict) and achado.get("nome") else ""
-    msg = f"Pronta{ex}: {c['usadas']} de {c['limite']} consultas usadas hoje (restam {c['restam']})."
-    return {"ok": True, "msg": msg, "cota": c}
+    if not c:
+        return {"ok": True, "msg": f"Pronta{ex}."}
+    return {"ok": True, "msg": f"Pronta{ex}: {c['usadas']} de {c['limite']} consultas usadas hoje (restam {c['restam']}).", "cota": c}
 
 
 VISION_ENDED = "As fotos do Google Cloud Vision chegaram ao limite do mês. Voltam no dia 1º."

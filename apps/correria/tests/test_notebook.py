@@ -256,7 +256,7 @@ class TestMandar(Base):
         self.assertNotIsInstance(e.exception, N.ErroCheio, "outro 400 sobre a fonte não é o cheio")
         for status, message in ((400, "Source text_content exceeds the maximum size of 500000 bytes."), (413, "")):
             self.g.erros = [(status, {"error": {"status": "INVALID_ARGUMENT", "message": message}})]
-            with self.assertRaisesRegex(N.ErroNotebook, "O Google recusou pelo tamanho: .") as e:
+            with self.assertRaisesRegex(N.ErroNotebook, "O Google não aceitou: o conteúdo é grande demais. Mande um menor.") as e:
                 self.nb.mandar("G", "g")
             self.assertNotIsInstance(e.exception, N.ErroCheio, "grande demais não é cheio")
         self.g.erros = [(429, {"error": {"status": "RESOURCE_EXHAUSTED", "message": "Too many sources created per minute."}})] * 3

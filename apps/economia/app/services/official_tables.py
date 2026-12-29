@@ -66,9 +66,12 @@ def check_popular_pharmacy(data):
         raise ValueError("um código ou um remédio repetido")
 
 
+ADDRESSES = "service-addresses"
+DOMAINS = {"anp_prices": "www.gov.br", "rdap_list": "iana.org"}
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
-                                 STORES: store_list.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table},
+                                 STORES: store_list.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table,
+                                 ADDRESSES: lambda data: live_tables.check_addresses(data, DOMAINS)},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
@@ -78,10 +81,17 @@ for _name, _use in USE.items():
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
 TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet"}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
+TOMTOM, TOMTOM_TITLE = ("tomtom_rotas", "tomtom_lugares"), "Limites do TomTom"
 
 
 def for_screen():
-    return [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
+    rows = [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
+    return [*rows, google_limits.row_for_screen(TABLES.table(google_limits.TABLE), *TOMTOM, title=TOMTOM_TITLE)]
+
+
+def address(name):
+    """O endereço de um serviço de fora que a pessoa não escolhe."""
+    return TABLES.data(ADDRESSES)[name]
 
 
 def club_names():
@@ -89,16 +99,16 @@ def club_names():
     return TABLES.data(suggested_names.TABLE)["clubes"]
 
 
-def _google():
-    return [google_limits.free_cap(TABLES.data(google_limits.TABLE), service) for service in GOOGLE]
+def _caps(services):
+    return google_limits.free_caps(TABLES.data(google_limits.TABLE), *services)
 
 
 def refresh_now():
     """Dados › Tabelas › Atualizar agora: {changed: os nomes das que mudaram, failed: quantas não vieram, tables}."""
-    before = _google()
+    google, tomtom = _caps(GOOGLE), _caps(TOMTOM)
     done = TABLES.refresh(force=True)
-    changed = [name for name in done["changed"] if name in TITLES and (name != google_limits.TABLE or _google() != before)]  # o robô relê toda semana: com os mesmos números, não é nova
-    return {"changed": [TITLES[name] for name in changed], "failed": len(done["failed"]), "tables": for_screen()}
+    changed = [name for name in done["changed"] if name in TITLES and (name != google_limits.TABLE or _caps(GOOGLE) != google)]  # o robô relê toda semana: com os mesmos números, não é nova
+    return {"changed": [TITLES[name] for name in changed] + ([TOMTOM_TITLE] if _caps(TOMTOM) != tomtom else []), "failed": len(done["failed"]), "tables": for_screen()}
 
 
 def loop():

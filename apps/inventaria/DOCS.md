@@ -16,6 +16,8 @@ O InventarIA abre pela barra lateral. Quem já entrou no Home Assistant, ou no s
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiro uso
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/comecar.webp" width="260" alt="O Vamos começar, na primeira vez"></p>
+
 Na primeira vez, o **Agora** mostra **Vamos começar**:
 
 - **Criar o primeiro cômodo**: comece por um e vá cadastrando os itens. Basta o nome: a foto e o valor podem ficar para depois.
@@ -37,7 +39,7 @@ Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as tel
 
 ### Os três tipos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="O cartão Inventário"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="O cartão Inventário"></p>
 
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 
@@ -46,6 +48,8 @@ Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica
 - **Usar consumíveis** (desligado de início): o que se gasta e se compra de novo.
 
 ### As zonas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
 
 **Usar zonas**, em **Mais › Configurações › Opções › Zonas** (desligada de início), divide um cômodo em partes, como Estante, Bancada ou Rack da TV. Ao escrever uma zona, o campo mostra as do cômodo que combinam, até 6.
 
@@ -210,13 +214,17 @@ Os bens contam no patrimônio, na busca e na Conversa, mas ficam fora dos cômod
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/fipe.webp" width="260" alt="A Tabela FIPE"></p>
 
-Num **Veículo**, o editor tem o campo **Tabela FIPE**: escreva o código e o ano-modelo, como `001234-5 2020` (o código está no site da FIPE e em muitos documentos do seguro). A ficha mostra o valor do mês. **Usar este valor** troca o valor do bem, com **Desfazer**; sem esse toque, o seu continua. A consulta usa a BrasilAPI, grátis: se ela estiver fora do ar, aparece o último valor guardado. A FIPE é um preço médio, não uma avaliação do seu veículo.
+Num **Veículo**, o editor tem o campo **Tabela FIPE**: escreva o código e o ano-modelo, como `001234-5 2020` (o código está no site da FIPE e em muitos documentos do seguro). A ficha mostra o valor do mês. **Usar este valor** troca o valor do bem, com **Desfazer**; sem esse toque, o seu continua. A consulta usa a BrasilAPI, grátis. Se ela não responde, entra uma segunda fonte aberta, a [Fipe API](https://deividfortuna.github.io/fipe/). Se nenhuma responde, aparece o último valor, com o dia em que foi lido. A FIPE é um preço médio, não uma avaliação do seu veículo.
 
 ### O carro no CronologIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/carro.webp" width="260" alt="O Carro no CronologIA, na ficha"></p>
 
 Com um carro de mesmo nome no CronologIA, a ficha mostra os quilômetros da última leitura, quanto ele anda por mês e as 5 manutenções que vencem primeiro. É só para ver: **Abrir no CronologIA** leva até lá.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/spray-can.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Consumíveis
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="A chave Usar consumíveis, no cartão Inventário"></p>
 
 O que se gasta e se compra de novo, como sabão em pó, filtro de café e pilhas. Ligue **Usar consumíveis** em **Mais › Configurações › Opções › Inventário**: eles ganham uma aba na barra de baixo, e os itens da casa vão para **Mais › Itens**. Sem a aba, ficam em **Mais › Consumíveis**.
 
@@ -260,6 +268,8 @@ Lá ficam também as **Marcas** e os **Produtos** que não estão no inventário
 O EconomIA mostra o coração e o porquê na lista de compras, e nunca sugere uma oferta do que vocês odeiam. O que você marca no **Escolher a marca** de lá vale aqui também.
 
 ### Com o EconomIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/compras-economia.webp" width="260" alt="As Compras no EconomIA, na ficha"></p>
 
 Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A ficha daqui mostra se o consumível está na lista de compras, a última compra e a Reposição, com **Pôr na lista** e **Repor a cada**. Vale o nome igual ou parecido, e a ficha mostra qual achou.
 
@@ -329,7 +339,7 @@ A ordem do palpite:
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/receipt.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Nota fiscal
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-revisar.webp" width="260" alt="A nota aberta, para conferir antes de adicionar"></p>
 
 Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code, pela chave de 44 caracteres ou pelo XML, e os itens entram no inventário. A chave de uma empresa nova pode ter letras. O endereço da consulta de cada estado vem de uma tabela, que se põe em dia sozinha: veja **Mais › Configurações › Dados › Tabelas**. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
@@ -350,6 +360,8 @@ Na nota, o **Ignorar** ao lado do item faz o mesmo: **Só este produto** ou **To
 
 ### Lançar gasto no GerencIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/gasto-gerencia.webp" width="260" alt="O gasto separado por categoria"></p>
+
 Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / Débito**, com as contas que aceitam débito, ou **Cartão de crédito**, com as **Parcelas** (até 120).
 
 **Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
@@ -362,6 +374,8 @@ Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / D�
 A nota que você leu e ainda não lançou fica em **Pendentes de lançamento**. Se os itens entraram e o gasto não, ela diz **Falta o gasto no GerencIA**, e o toque lança só o gasto. Se diz **Confira o gasto no GerencIA**, ou se ele demorou a responder, veja lá se o gasto entrou antes de lançar outra vez.
 
 ### A lista de compras do EconomIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/lista-comprada.webp" width="260" alt="Os itens da lista que estão na nota"></p>
 
 Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, todos marcados. Quando o nome abreviado deixa dúvida, ela pergunta **Qual item da lista é este?**. **Marcar como comprados** tira os itens da lista, guarda lá o que foi pago, com a loja e o dia, e recomeça a Reposição. O **Desfazer** volta tudo.
 
@@ -439,6 +453,8 @@ Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home
 
 ### Fotos da internet
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/fotos-busca.webp" width="260" alt="As fotos achadas na internet"></p>
+
 Num item sem foto, **Buscar na internet** procura o produto no site do fabricante e em lojas e mostra as fotos. A escolhida entra como **foto ilustrativa**, com o site de onde veio. Para o seguro, uma foto sua continua valendo mais.
 
 A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A busca na web da IA pode ter custo à parte.
@@ -456,6 +472,8 @@ Na ficha de um consumível, **Avaliar com IA** pesquisa as avaliações de quem 
 Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos** diz o que o equipamento tem: funções, modos, conexões e ajustes, com a fonte. O mesmo equipamento em outro cômodo ganha os mesmos, sem perguntar de novo. Todos ficam em **Mais › Pesquisas da IA › Recursos**.
 
 ### Novidades do produto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/novidades-item.webp" width="260" alt="As Novidades na ficha de uma TV"></p>
 
 Na ficha de um eletrônico, **Buscar novidades** traz as 3 mais recentes dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
 
@@ -521,17 +539,19 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 
 - **Google Cloud Vision** (com fotos grátis todo mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item. O InventarIA para em 90% das grátis e volta no dia 1º. O quadro no topo mostra o limite.
-- **SerpApi** (250 buscas por mês, 50 por hora): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
+- **SerpApi** (com buscas grátis todo mês; o cartão mostra quantas faltam): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-**O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Vazio, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+**O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
 
 Dentro do Google, nada trava o Vision no mês: a [cota dele](https://docs.cloud.google.com/vision/quotas) é por minuto, e o alerta de orçamento, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail. Se outro programa usa a mesma chave, o que ele gasta não aparece no InventarIA.
 
 **Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o InventarIA olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/sofa.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cômodos e itens nos outros módulos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tarefas-resolvia.webp" width="260" alt="As Tarefas no ResolvIA e os Consertos, na ficha"></p>
 
 A ligação é automática: os outros módulos só leem os cômodos e os itens (nome, cômodo, zona, categoria, valor e a data do valor). O que eles recebem segue os tipos ligados em **Mais › Configurações › Opções**.
 
@@ -773,6 +793,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Desligar corta o acesso na hora: a chave da ligação, em `share/inventario/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-inventaria.webp" width="260" alt="Um pedido ao InventarIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.
@@ -821,6 +843,8 @@ Para ligar:
 Quando uma página precisa do leitor e ele está desligado, o InventarIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do InventarIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -1048,12 +1072,16 @@ Quando sai uma versão nova, o Home Assistant mostra **Atualizar** na página do
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O InventarIA fica em `/correria/inventaria`.
 
 - No computador, a lista de módulos fica no pé da barra lateral.
 - No celular, toque no nome do módulo, no alto da tela.
 - A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
 
 O passo a passo do site está no manual do CorrerIA.
 

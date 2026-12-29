@@ -31,17 +31,23 @@ As conversas são de quem está usando a tela. **Nova conversa** começa outra. 
 
 ### Uma pergunta, vários módulos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/decisao.webp" width="260" alt="A resposta a uma pergunta de decisão"></p>
+
 Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os módulos que têm a ver: o saldo e as contas, se você já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o módulo de onde veio. Precisa de pelo menos dois módulos ligados.
 
 ### Análise da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/analise.webp" width="260" alt="A Análise da casa na Conversa"></p>
 
 Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA lê os números e os gráficos de cada módulo, diz o que está bom, o que está ruim e em qual módulo agir. Fica de fora o que está desligado no módulo e o módulo com o **Usar IA** desligado. Só vão números e nomes que já estão nos módulos.
 
 ### É golpe?
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/golpe.webp" width="260" alt="A resposta do É golpe?"></p>
+
 Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp ou no Telegram, encaminhe ao contato do CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
-- **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria. Os sites oficiais das marcas e os encurtadores ficam em **Mais › Configurações › Dados › Tabelas** e chegam sem versão nova.
+- **O site**: desde quando existe, se imita uma marca e se é um link encurtado ou uma página que qualquer um cria. A idade vem do registro público do endereço. Alguns finais, como o **.io**, não têm esse registro, e aí não dá para saber. A lista dos sites oficiais das marcas e a dos encurtadores se atualizam sozinhas, em **Mais › Configurações › Dados › Tabelas**.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
 - **O texto**: pressa, prêmio, pedido de senha, de código ou de dinheiro, número novo, programa para instalar.
 

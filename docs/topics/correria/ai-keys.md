@@ -25,11 +25,15 @@ No cartão **IA**:
 
 ### Chaves para os módulos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chaves.webp" width="260" alt="O cartão Chaves para os módulos"></p>
+
 **Dividir com os outros módulos** (ligada de início): eles usam o Claude, o Gemini, o ChatGPT e o OpenRouter daqui, sem você colar a chave em cada um. Serve para conversar, ler fotos, pesquisar, passar a fala para texto, reconhecer o mesmo produto (o EconomIA) e escrever uma conversa gravada (o MemorIA; cada 6 minutos e meio contam uma fala). Em cada módulo, elas aparecem como **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** e **OpenRouter pelo CorrerIA**.
 
 **Limite de cada módulo**: **Perguntas por dia** 200, **Pesquisas por dia** 30, **Falas por dia** 100 e **Comparações de produto por minuto** 600. **Quem usou** mostra cada módulo, o quê e quantas vezes hoje. Desligada, os módulos voltam às IAs do Home Assistant.
 
 ### Modelo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/modelo.webp" width="260" alt="O campo Modelo, com o aviso de que ele vai sair do ar"></p>
 
 A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Helium**, do Gemini, no **Opus**, do Claude, ou no **Sol**, do ChatGPT: o mais novo da linha que não tem dia para sair do ar.
 

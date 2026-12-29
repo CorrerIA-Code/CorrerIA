@@ -23,16 +23,21 @@ TABELA = [{"valor": "R$ 60.000,00", "marca": "Marca Exemplo", "modelo": "Carro E
 
 
 class Api(BaseHTTPRequestHandler):
-    pedidos, status = [], {}
+    pedidos, status, spare = [], {}, {}
 
     def log_message(self, *a):
         pass
 
     def do_GET(self):
         cod = self.path.rsplit("/", 1)[-1]
-        type(self).pedidos.append(cod)
-        st = type(self).status.get(cod) or (200 if cod == "001234-5" else 404)
-        dado = json.dumps(TABELA if st == 200 else {"message": "x"}).encode()
+        if self.path.startswith("/spare/"):
+            found = type(self).spare.get(self.path.removeprefix("/spare/"))
+            st, body = found if isinstance(found, tuple) else (200, found) if found else (404, {"error": "x"})
+        else:
+            type(self).pedidos.append(cod)
+            st = type(self).status.get(cod) or (200 if cod == "001234-5" else 404)
+            body = TABELA if st == 200 else {"message": "x"}
+        dado = json.dumps(body).encode()
         self.send_response(st)
         self.send_header("Content-Length", str(len(dado)))
         self.end_headers()
@@ -46,9 +51,12 @@ class Base(UnitBase):
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), Api)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(lambda: (self.srv.shutdown(), self.srv.server_close()))
-        p = mock.patch.object(P, "BASE", f"http://127.0.0.1:{self.srv.server_address[1]}")
-        p.start()
-        self.addCleanup(p.stop)
+        base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        Api.spare = {}
+        for name, value in (("BASE", base), ("SPARE", base + "/spare")):
+            p = mock.patch.object(P, name, value)
+            p.start()
+            self.addCleanup(p.stop)
         S.write_json_atomic(S.FIPE_FILE, {})
 
     def chamar(self, nome, args=None):
@@ -95,6 +103,62 @@ class Modulo(Base):
             P.consultar("001234-5")
 
 
+def spare_price(year, price="R$ 61.000,00", model="Carro Exemplo 1.0", code="001234-5"):
+    return {"vehicleType": 2, "price": price, "brand": "Marca Exemplo", "model": model, "modelYear": year, "fuel": "Gasolina", "codeFipe": code, "referenceMonth": "dezembro de 2026"}
+
+
+class Reserva(Base):
+    """A segunda fonte: entra quando a BrasilAPI não responde ou muda de forma, e só com o mesmo veículo e o mesmo ano."""
+
+    def setUp(self):
+        super().setUp()
+        Api.status = {"001234-5": 500}
+        Api.spare = {"motorcycles/001234-5/years": [{"code": "2020-1", "name": "2020 Gasolina"}, {"code": "2018-1", "name": "2018 Gasolina"}, {"code": "ruim"}], "motorcycles/001234-5/years/2020-1": spare_price(2020), "motorcycles/001234-5/years/2018-1": spare_price(2018, "R$ 50.000,00")}
+
+    def test_the_value_of_the_year(self):
+        r = S.fipe_de("001234-5", 2020)
+        self.assertEqual((r["valor"], r["mes"], r["anos"], r["modelo"]), (61000.0, "dezembro de 2026", [2018, 2020], "Carro Exemplo 1.0"))
+        self.assertNotIn("lido", r)
+        Api.spare = {}
+        self.assertEqual(S.fipe_de("001234-5", 2020)["valor"], 61000.0, "guardado por uma semana")
+        with self.assertRaises(S.ApiError):
+            S.fipe_de("001004-9", 2020)
+
+    def test_the_first_source_that_changed_shape(self):
+        Api.status = {}
+        with mock.patch.object(P, "da_resposta", side_effect=[[], P.da_resposta([{"anoModelo": 2020, "valor": 61000, "modelo": "Carro Exemplo 1.0"}])]):
+            self.assertEqual(S.fipe_de("001234-5", 2020)["valor"], 61000.0)
+
+    def test_another_vehicle_does_not_count(self):
+        for wrong in (spare_price(2019), spare_price(2020, code="009999-9"), spare_price(2020, "x"), [], {"price": "R$ 1,00"}):
+            S.write_json_atomic(S.FIPE_FILE, {})
+            Api.spare["motorcycles/001234-5/years/2020-1"] = wrong
+            with self.subTest(wrong=str(wrong)[:60]), self.assertRaises(S.ApiError) as cm:
+                S.fipe_de("001234-5", 2020)
+            self.assertEqual(cm.exception.status, 502)
+
+    def test_with_a_saved_value(self):
+        Api.status = {}
+        self.assertEqual(S.fipe_de("001234-5", 2020)["valor"], 60000.0)
+        old = (datetime.now() - timedelta(days=S.FIPE_DIAS + 3)).isoformat(timespec="seconds")
+        d = S.read_json(S.FIPE_FILE)
+        d["001234-5"] = {"em": old, "linhas": d["001234-5"]["linhas"]}  # como as versões de antes guardavam
+        S.write_json_atomic(S.FIPE_FILE, d)
+        Api.status = {"001234-5": 500}
+        Api.spare["motorcycles/001234-5/years/2020-1"] = spare_price(2020, model="Outro Carro 2.0")
+        r = S.fipe_de("001234-5", 2020)
+        self.assertEqual((r["valor"], r["lido"]), (60000.0, old[:10]), "outro modelo não vale: fica o último valor, com o dia dele")
+        Api.spare["motorcycles/001234-5/years/2020-1"] = spare_price(2020)
+        self.assertEqual(S.fipe_de("001234-5", 2020)["valor"], 61000.0)
+        Api.spare = {}
+        r = S.fipe_de("001234-5", 2018)
+        self.assertEqual((r["valor"], r["lido"]), (70000.0, old[:10]), "o ano que a reserva não leu continua com o dia de antes")
+
+    def test_a_year_the_code_does_not_have(self):
+        r = S.fipe_de("001234-5", 1999)
+        self.assertEqual((r["valor"], r["anos"], r["modelo"]), (0, [2018, 2020], "Carro Exemplo 1.0"))
+
+
 class Guardado(Base):
     def test_so_num_veiculo_e_o_que_vale(self):
         c = self.carro(fipe="0012345 2020")
@@ -130,7 +194,8 @@ class Guardado(Base):
         d["001234-5"]["em"] = (datetime.now() - timedelta(days=S.FIPE_DIAS + 1)).isoformat(timespec="seconds")
         S.write_json_atomic(S.FIPE_FILE, d)
         Api.status = {"001234-5": 500}
-        self.assertEqual(S.fipe_item(c["id"])["valor"], 60000.0, "sem resposta, vale o guardado")
+        r = S.fipe_item(c["id"])
+        self.assertEqual((r["valor"], r["lido"]), (60000.0, d["001234-5"]["em"][:10]), "sem resposta, vale o guardado, com o dia dele")
         self.assertEqual(len(Api.pedidos), 2)
         self.assertEqual(S.fipe_de("001234-5", 1999)["valor"], 0, "o código não tem esse ano")
         S.write_json_atomic(S.FIPE_FILE, {"001234-5": {"em": "ruim", "linhas": []}})

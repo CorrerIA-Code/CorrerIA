@@ -114,10 +114,20 @@ def said(error):
     return (text[:MAX_SAID].rsplit(" ", 1)[0] + "…" if len(text) > MAX_SAID else text) if re.search(r"[^\W\d_]{3}", text) else ""
 
 
+def reply(error, whose="dela", code=""):
+    """O que quem recusou disse, entre aspas, para o fim de uma frase nossa: « Resposta dela: «Unsupported file type.»». Costuma vir em inglês, e as aspas dizem de quem é.
+    Vazio quando não disse nada que se leia."""
+    text, code = said(error), str(code or "")
+    if not text:
+        return ""
+    number = f" (erro {code})" if code and code not in text else ""
+    return f" Resposta {whose}: «{text}»{number}" + ("" if text[-1] in ".!?…" and not number else ".")
+
+
 def phrase(error, *codes):
-    """A frase para a pessoa: a do motivo ou, sem um conhecido, a da própria IA."""
+    """A frase para a pessoa: a do motivo ou, sem um conhecido, a nossa com a resposta da IA."""
     found = kind(error, *codes)
     if found:
         return PHRASES[found]
-    text = said(error)
-    return f"A IA recusou: {text.rstrip('.')}." if text else NO_ANSWER
+    text = reply(error)
+    return f"A IA recusou o pedido.{text}" if text else NO_ANSWER

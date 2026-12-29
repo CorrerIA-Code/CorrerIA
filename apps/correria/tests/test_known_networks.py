@@ -2,12 +2,14 @@
 import io
 import json
 import os
+import importlib
 import unittest
 import unittest.mock as mock
 import urllib.error
 
-from tests import test_server as TS  # noqa: F401 (abre o servidor de teste, com o app no caminho)
 from tests.base import pasta_temp
+
+importlib.import_module("tests.test_server")  # abre o servidor de teste, com o app no caminho
 
 from data import tables
 from services import access_log, known_networks as N

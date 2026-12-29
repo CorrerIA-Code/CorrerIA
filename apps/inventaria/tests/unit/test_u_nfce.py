@@ -11,7 +11,7 @@ APP = os.path.join(os.path.dirname(__file__), "..", "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from integrations import barcodes  # noqa: E402
+from integrations import barcodes, image_search  # noqa: E402
 from shared import nfce  # noqa: E402
 from assistant import research  # noqa: E402
 
@@ -380,7 +380,12 @@ class TestNfceServidor(UnitBase):
         self.assertEqual(h_put.code, 200)
         self.assertTrue(h_put.data["si5"]["tem_chave"])
 
-        with mock.patch.object(barcodes, "consultar_si5", return_value=res):
+        self.assertNotIn("cota", h_put.data["si5"], "antes da primeira resposta, nenhum número")
+
+        def answer(*_, quota=None, **__):
+            quota(30, 29, False)
+            return res
+        with mock.patch.object(barcodes, "consultar_si5", side_effect=answer):
             h_tst = _H({"servico": "si5"})
             S.r_integracoes_testar(h_tst, {})
         self.assertTrue(h_tst.data["ok"])
@@ -392,7 +397,19 @@ class TestNfceServidor(UnitBase):
         si5_cot = [a for a in cot["apis"] if "SI5 Global" in a["nome"]]
         self.assertEqual(len(si5_cot), 1)
         self.assertEqual(si5_cot[0]["periodo"], "dia")
-        self.assertEqual(si5_cot[0]["usadas"], 1)
+        self.assertEqual((si5_cot[0]["usadas"], si5_cot[0]["limite"], si5_cot[0]["real"]), (1, 30, True))
+
+        # outro plano, outro dia e o fim das consultas
+        images = image_search
+        images._si5_keep_quota(5000, 4000, False)
+        self.assertEqual(images.si5_cota(), {"usadas": 1000, "limite": 5000, "restam": 4000})
+        images._si5_keep_quota(None, None, False)
+        self.assertEqual(images.si5_cota()["restam"], 4000, "a resposta sem os cabeçalhos não muda nada")
+        with mock.patch.object(barcodes, "consultar_si5", return_value=res) as asked:
+            images._si5_keep_quota(None, 0, True)
+            self.assertEqual((images.si5_consultar("7891000100103"), images.si5_cota()["restam"], asked.call_count), (None, 0, 0), "ela disse que acabou: até o outro dia, não se pergunta")
+            with mock.patch.object(images, "_dia_atual", return_value="2099-01-02"):
+                self.assertEqual((images.si5_consultar("7891000100103"), images.si5_cota()), (res, {"usadas": 0, "limite": 5000, "restam": 5000}))
 
         # apagar chave
         h_del = _H({"si5": None})

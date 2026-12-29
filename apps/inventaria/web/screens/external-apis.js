@@ -41,10 +41,10 @@ export function cotasGraficoHtml(j) {
     }
   }
   if (si5.tem_chave) {
-    const c = si5.cota || { usadas: 0, limite: 30, restam: 30 };
-    const u = Number(c.usadas) || 0, lim = Number(c.limite) || 30, r = Number(c.restam != null ? c.restam : Math.max(0, lim - u));
+    const c = si5.cota || {}, u = Number(c.usadas) || 0, lim = Number(c.limite) || 0, r = Number(c.restam != null ? c.restam : Math.max(0, lim - u));
     const pct = Math.min(100, Math.round((u * 100) / Math.max(1, lim)));
-    rows.push({ nome: "SI5 Global (códigos de barras)", val: `${u.toLocaleString("pt-BR")}/${lim.toLocaleString("pt-BR")}`, pct, sub: `restam ${r.toLocaleString("pt-BR")} consultas hoje`, alerta: pct >= 80 || r === 0 });
+    if (!lim) rows.push({ nome: "SI5 Global (códigos de barras)", val: "Ligado", pct: 0, sub: "Toque em Testar em Configurações › Integrações para ver o limite.", alerta: false });
+    else rows.push({ nome: "SI5 Global (códigos de barras)", val: `${u.toLocaleString("pt-BR")}/${lim.toLocaleString("pt-BR")}`, pct, sub: `restam ${r.toLocaleString("pt-BR")} consultas hoje`, alerta: pct >= 80 || r === 0 });
   }
   if (!rows.length) return "";
   rows.sort((a, b) => b.pct - a.pct);
@@ -99,7 +99,7 @@ export function renderExtApis(j) {
         ${campoChave("vis", vis.tem_chave)}
         ${vis.tem_chave && vc && vc.padrao && administra() ? html`<div class="field"><label for="vis-limit">${oti("gauge")}Limite de fotos por mês</label>
           <input id="vis-limit" class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String(vc.padrao)}" .value=${vc.proprio ? String(vc.proprio) : ""}>
-          <p class="help">Vazio, o InventarIA para antes de o Google cobrar. Depois de ${Number(vc.gratis).toLocaleString("pt-BR")} no mês, o que passar vai para o seu cartão.</p>
+          <p class="help">Sem um número aqui, o InventarIA para antes de o Google cobrar. Depois de ${Number(vc.gratis).toLocaleString("pt-BR")} no mês, o Google cobra a diferença no seu cartão.</p>
           <p class="help">Dentro do Google, nada trava o Vision no mês: a cota dele é por minuto, e o alerta de orçamento só avisa por e-mail.</p></div>` : ""}
         ${botoesChave("vis", vis.tem_chave)}`, vslot);
   }
@@ -121,7 +121,7 @@ export function renderExtApis(j) {
   }
   const islot = $('#view [data-slot="si5-panel"]');
   if (islot) {
-    const ic5 = si5.cota || (si5.tem_chave ? { usadas: 0, limite: 30, restam: 30 } : null);
+    const ic5 = si5.cota;
     const ist = PREVIEW ? "No Home Assistant, cole aqui a chave da SI5 Global."
       : si5.tem_chave ? "Ligado · usado nas notas fiscais." : "Desligado.";
     desenhar(html`${keyLine("si5", si5.tem_chave, ist)}

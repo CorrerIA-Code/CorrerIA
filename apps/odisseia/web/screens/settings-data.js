@@ -12,7 +12,7 @@ import { ep, ligados, pickPessoa } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
-import { attrs, emTexto, html, pedacos, valorVivo } from "../shared/lit.js";
+import { attrs, emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { deNovo, naoAbriu } from "./home.js";
 import { SKEL } from "./research.js";
@@ -93,6 +93,7 @@ function cardAssistidos() {
 export function folhaAssistidos() {
   pedirAss();
   const A = S.ass, p = procuraAss(), titulo = FONTES_ASS[p ? p.fonte : A.fonte][1], j = (corpo, pe) => ({ titulo, icone: 'visto', corpo, pe });
+  if (!p && A.colunas) return j(colunasAss(A.colunas), peColunasAss(A.colunas));
   if (!p) return A.pergunta ? j(perguntaAss(A.pergunta)) : j(passosAss(), pePassosAss());
   if (andaAss(p)) {
     const [n, t] = p.estado === 'gravando' ? [p.gravados, p.gravar] : [p.feitos, p.total];
@@ -117,6 +118,15 @@ const pePassosAss = () => {
 };
 const perguntaAss = q => html`<p class="lead">No arquivo, «${q.nome}» foi visto em <b>${q.texto}</b>. Que dia é esse?</p>
     <div class="escolhas">${['dma', 'mda'].map(o => html`<button class="escolha" data-a="ass-ordem" data-v="${o}">${ic('calendar', 'ic-s')}${new Date(q[o] + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</button>`)}</div>`;
+
+// A planilha que ninguém reconheceu: a pessoa diz qual coluna é qual, ou confere o que a IA sugeriu
+const PAPEIS_ASS = [['nome', 'film', 'Título'], ['data', 'calendar', 'Dia em que viu'], ['temp', 'list', 'Temporada'], ['ep', 'play', 'Episódio'], ['perfil', 'users', 'Perfil']];
+const exemploAss = (q, i) => (q.linhas.find(l => l[i]) || [])[i] || 'vazia';
+const colunasAss = q => html`<p class="lead">${q.ia ? 'Não reconheci as colunas deste arquivo, e a IA sugeriu estas. Confira antes de continuar.' : `Não reconheci as colunas deste arquivo: ${q.nomes.join(', ')}. Diga onde está cada coisa.`}</p>
+    ${PAPEIS_ASS.map(([k, icone, nome]) => html`<div class="campo">${lbl(icone, nome, 'ass-col-' + k)}<select class="inp select" id="ass-col-${k}" data-ass-col="${k}">
+      <option value="" .selected=${live(q.escolha[k] == null)}>${k === 'nome' ? 'Escolha a coluna' : 'Não tem'}</option>
+      ${q.nomes.map((n, i) => html`<option value="${i}" .selected=${live(q.escolha[k] === i)}>${n} (${exemploAss(q, i)})</option>`)}</select></div>`)}`;
+const peColunasAss = q => html`<button class="btn out" data-a="ass-colunas-nao">${ic('back', 'ic-s')}Outro arquivo</button><button class="btn pri" data-a="ass-colunas" ?disabled=${q.escolha.nome == null}>${ic('check', 'ic-s')}Continuar</button>`;
 
 // a conferência
 const ABAS_ASS = [['certo', 'Certos', 'check'], ['duvida', 'Dúvidas', 'info'], ['nada', 'Não achei', 'search']];
@@ -166,11 +176,12 @@ function peConferirAss(p) {
 }
 export async function lerAss(corpo) {
   const A = S.ass;
-  Object.assign(A, { lendo: true, erro: '', pergunta: null });
+  Object.assign(A, { lendo: true, erro: '', pergunta: null, colunas: null });
   render();
   try {
     const r = await api.post('assistidos', Object.assign({ acao: 'ler', fonte: A.fonte, quem: A.quem }, corpo));
     if (r.pergunta) A.pergunta = Object.assign(r.pergunta, { corpo });
+    else if (r.colunas) A.colunas = Object.assign(r.colunas, { corpo });
     else porAss(r);
   } catch (err) { A.erro = err.message; }
   A.lendo = false;

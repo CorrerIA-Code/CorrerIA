@@ -26,7 +26,7 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/omdb.webp" width="260" alt="O cartão das notas dos filmes e das séries"></p>
 
-Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consultas por dia, para uso não comercial:
+Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis, para uso não comercial:
 
 1. Em [omdbapi.com › API Key](https://www.omdbapi.com/apikey.aspx), escolha **FREE** e escreva o seu e-mail.
 2. Abra o e-mail deles e toque no link que ativa a chave.
@@ -35,5 +35,6 @@ Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consult
 - As notas aparecem na ficha do filme e da série. Na Conversa, pergunte «qual a nota de…» de um título da lista.
 - Cada nota fica guardada por 7 dias. Abrir a mesma ficha de novo não gasta outra consulta.
 - O link do IMDb abre o título. Os do Rotten Tomatoes e do Metacritic abrem a busca deles pelo nome original.
+- O cartão mostra quantas consultas a sua chave tem por dia e quantas faltam. O número vem da tabela **Limite da OMDb**, em **Dados › Tabelas**; em **Limite de consultas por dia**, você põe o seu.
 - Quando as consultas do dia acabam, as notas guardadas continuam, e as novas voltam no outro dia.
 - **Apagar**, no mesmo cartão, tira a chave e as notas.

@@ -9,7 +9,7 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 
 ## Como é feito
 
-- **O servidor** é Python, só com a biblioteca padrão (`python:3.12-alpine`): `app/server.py` só liga; as rotas ficam em `app/routes/`, as regras em
+- **O servidor** é Python, só com a biblioteca padrão (`python:3.15-alpine`): `app/server.py` só liga; as rotas ficam em `app/routes/`, as regras em
   `app/services/` e o que se guarda em `app/data/`.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/web/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não

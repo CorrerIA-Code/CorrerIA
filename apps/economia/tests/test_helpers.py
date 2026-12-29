@@ -187,7 +187,6 @@ class Periodos(Cenario):
 
 class Robots(Cenario):
     def test_o_mais_especifico_vale(self):
-        S = self.S
         regras = robots.parse_rules("User-agent: *\nDisallow: /busca\nAllow: /busca/ofertas\nDisallow: /*.pdf$\nDisallow:\nAllow: /x\nDisallow: /x\n")
         self.assertTrue(robots.is_allowed(regras, "/busca/ofertas/hoje"))
         self.assertFalse(robots.is_allowed(regras, "/busca?q=leite"))
@@ -197,7 +196,6 @@ class Robots(Cenario):
         self.assertTrue(robots.is_allowed(regras, "/"), "Disallow vazio não proíbe nada")
 
     def test_grupos_com_varios_programas(self):
-        S = self.S
         txt = "User-agent: Googlebot\nUser-agent: *\nDisallow: /a # comentário\nUser-agent: GPTBot\nDisallow: /\nlinha solta\n"
         self.assertEqual(robots.parse_rules(txt), [("disallow", "/a")])
         self.assertEqual(robots.parse_rules(None), [])

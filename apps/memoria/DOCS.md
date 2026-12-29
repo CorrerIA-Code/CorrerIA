@@ -16,6 +16,8 @@ Blocos de anotações que funcionam como um caderno de verdade: folhas com espir
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/comecar.webp" width="260" alt="O Vamos começar, sem nenhum bloco"></p>
+
 No Home Assistant (sem ele, veja **Sem o Home Assistant**):
 
 1. Depois de instalar, toque em **Iniciar**.
@@ -66,6 +68,8 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 ### Fotos na folha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/foto-na-folha.webp" width="260" alt="Uma foto na folha"></p>
+
 **Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, até 6 de uma vez. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
 
 - Um toque na foto abre em tela cheia. **Tirar da folha** fica ali, com o **Desfazer**.
@@ -94,6 +98,8 @@ Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece com
 Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como «Receita da vó». O link entra no fim da folha. **Folhas** acha tanto o nome quanto o endereço.
 
 ### Telefones
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/telefones.webp" width="260" alt="O Ligar e o WhatsApp ao lado dos telefones"></p>
 
 Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem.
 
@@ -240,6 +246,8 @@ No **Adicionar**:
 - **Escolher fotos ou PDF**: prints ou fotos da galeria, ou um PDF. No app do Home Assistant no Android, vem uma foto por vez: use **Mais fotos** na revisão para juntar outras.
 - **Digitalizar com IA**: abre a câmera dentro do MemorIA para fotografar um papel, mesmo escrito à mão. Dá para tirar várias páginas e usar a lanterna. Na primeira vez, o celular pede permissão de câmera. Sem https, abre a câmera do próprio celular, uma foto por vez.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mensagem-colada.webp" width="260" alt="Uma mensagem colada, com o Como está e o Organizar"></p>
+
 A mensagem colada vira uma anotação limpa, sem horários, nomes e saudações. **Como está** guarda sem mexer. Uma mensagem com mais de 20 mil letras é grande demais para a IA e fica inteira. São até 6 fotos de cada vez. **Escrever**, no mesmo lugar, abre uma folha nova no bloco escolhido. Se você fechar a janela com um texto nela, o MemorIA pergunta se quer salvar.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Receitas
@@ -263,6 +271,8 @@ A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de p
 - O MemorIA só abre endereços da internet. Um endereço da rede da casa é recusado.
 
 ### Pôr na lista de compras
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/lista-compras.webp" width="260" alt="Os ingredientes da receita, no Pôr na lista de compras"></p>
 
 No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomIA. Aparece com **Receitas do MemorIA** ligado nas Opções de lá, numa folha que tem o que comprar.
 
@@ -338,9 +348,13 @@ Os cômodos e os itens vêm de 10 em 10 minutos ou no **Verificar de novo**. Des
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/calendar-days.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CronologIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/memoria.webp" width="260" alt="A folha do MemorIA no Agora do CronologIA"></p>
+
 O **CronologIA** pode mostrar no **Agora** dele a folha que vale agora, de quem está usando, com o mesmo papel, letra e cores. Na tela cheia de lá, dá para passar para as folhas dos próximos horários. Ligue no CronologIA, nas Integrações, em MemorIA. Aqui não há nada para ligar, e ele só lê.
 
 ### Como se faz
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/como-se-faz.webp" width="260" alt="As folhas do MemorIA, no Editar item do ResolvIA"></p>
 
 Uma rotina do CronologIA ou uma tarefa do ResolvIA pode levar a folha que explica o passo a passo: a limpeza do filtro, a troca da pilha, o banho do cachorro. Na hora de fazer, aparece lá o botão **Como se faz**, e um toque abre a folha aqui, com as fotos. Ligue a chave nas Integrações de cada um, em MemorIA, e escolha a folha no **Editar** da rotina ou da tarefa. As folhas dos blocos **Só eu vejo** e dos arquivados não entram na lista.
 
@@ -522,6 +536,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Desligar corta o acesso na hora: a chave da ligação, em `share/memoria/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-memoria.webp" width="260" alt="Um pedido ao MemorIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
@@ -535,6 +551,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 As fotos e os arquivos ficam de fora. Os blocos arquivados ficam fora do resumo e da busca, a não ser que você peça. As folhas deles não mudam até o bloco ser desarquivado. O **Diário parado** (14 dias sem escrever) aparece em vermelho no **Hoje nos módulos** do CorrerIA.
 
 ### Gemini Notebook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gemini-notebook.webp" width="260" alt="O Gemini Notebook, nas Opções do bloco"></p>
 
 Com o CorrerIA conectado ao Gemini Notebook, um bloco pode ir para um notebook seu. Nos ajustes do bloco, em **Opções**, ligue **Gemini Notebook** (desligado de início) e toque em **Salvar**. Desligado, nada mais vai; o que já foi fica lá.
 
@@ -554,6 +572,8 @@ O CorrerIA aprende o endereço dessa janela quando você abre o MemorIA uma vez.
 A **Categoria** só aparece com as categorias ligadas. Na folha nova, o **Escrever** vira um campo de texto com o **Criar folha**.
 
 ### Ler foto ou PDF pelo CorrerIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/foto.webp" width="260" alt="Uma foto mandada na Conversa do CorrerIA"></p>
 
 Mande no CorrerIA a foto de uma página ou um PDF e peça para guardar num bloco. A IA do MemorIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 
@@ -579,6 +599,8 @@ Para ligar:
 Quando uma página precisa do leitor e ele está desligado, o MemorIA diz isso. O site que fecha a página para programas, pede verificação de robô ou pede login continua de fora.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do MemorIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -789,12 +811,16 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O MemorIA fica em `/correria/memoria`.
 
 - No computador, a lista de módulos fica no pé da barra lateral.
 - No celular, toque no nome do módulo, no alto da tela.
 - A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
 
 O passo a passo do site está no manual do CorrerIA.
 

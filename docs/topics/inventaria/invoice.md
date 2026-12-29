@@ -1,6 +1,6 @@
 ## Nota fiscal
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-revisar.webp" width="260" alt="A nota aberta, para conferir antes de adicionar"></p>
 
 Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code, pela chave de 44 caracteres ou pelo XML, e os itens entram no inventário. A chave de uma empresa nova pode ter letras. O endereço da consulta de cada estado vem de uma tabela, que se põe em dia sozinha: veja **Mais › Configurações › Dados › Tabelas**. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
@@ -21,6 +21,8 @@ Na nota, o **Ignorar** ao lado do item faz o mesmo: **Só este produto** ou **To
 
 ### Lançar gasto no GerencIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/gasto-gerencia.webp" width="260" alt="O gasto separado por categoria"></p>
+
 Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / Débito**, com as contas que aceitam débito, ou **Cartão de crédito**, com as **Parcelas** (até 120).
 
 **Separar por categoria** (em **Mais › Configurações › Integrações › GerencIA**, vem desligada) troca a Categoria pelas **Categorias** da nota, com o total de cada uma:
@@ -33,6 +35,8 @@ Com o GerencIA ligado, a janela pede a forma de pagamento: **À vista / PIX / D�
 A nota que você leu e ainda não lançou fica em **Pendentes de lançamento**. Se os itens entraram e o gasto não, ela diz **Falta o gasto no GerencIA**, e o toque lança só o gasto. Se diz **Confira o gasto no GerencIA**, ou se ele demorou a responder, veja lá se o gasto entrou antes de lançar outra vez.
 
 ### A lista de compras do EconomIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/lista-comprada.webp" width="260" alt="Os itens da lista que estão na nota"></p>
 
 Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, todos marcados. Quando o nome abreviado deixa dúvida, ela pergunta **Qual item da lista é este?**. **Marcar como comprados** tira os itens da lista, guarda lá o que foi pago, com a loja e o dia, e recomeça a Reposição. O **Desfazer** volta tudo.
 

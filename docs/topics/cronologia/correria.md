@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-cronologia.webp" width="260" alt="Um pedido ao CronologIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo de agora: os compromissos de hoje e de amanhã, os remédios, as rotinas, as contas perto do vencimento, a manutenção, o placar e as férias.

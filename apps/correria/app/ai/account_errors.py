@@ -13,6 +13,5 @@ def account(company, status, message, *codes):
 
 
 def refused(who, message):
-    """A recusa que não tem uma frase nossa: a da própria empresa."""
-    text = ai_errors.said(message)
-    return f"{who} não aceitou o pedido" + (f": {text.rstrip('.')}." if text else ".")
+    """A recusa que não tem uma frase nossa, com a resposta da própria empresa."""
+    return f"{who} não aceitou o pedido.{ai_errors.reply(message, 'dele' if who.startswith('O ') else 'dela')}"

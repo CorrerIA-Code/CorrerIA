@@ -31,6 +31,7 @@
 /correria/app/shared/robots.py
 /correria/app/shared/safe_files.py
 /correria/app/shared/security.py
+/correria/app/shared/site_registry.py
 /correria/app/shared/speech_privacy.py
 /correria/app/shared/speech_text.py
 /correria/app/shared/strip_ids.py
@@ -308,6 +309,7 @@
 /economia/app/shared/robots.py
 /economia/app/shared/safe_files.py
 /economia/app/shared/security.py
+/economia/app/shared/site_registry.py
 /economia/app/shared/speech_privacy.py
 /economia/app/shared/suggested_names.py
 /economia/app/shared/usage_days.py
@@ -321,6 +323,7 @@
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json
 /economia/app/tables/robot-walls.json
+/economia/app/tables/service-addresses.json
 /economia/app/tables/speech-privacy.json
 /economia/app/tables/stores.json
 /economia/app/tables/suggested-names.json
@@ -539,6 +542,7 @@
 /inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
 /inventaria/app/tables/receipt-portals.json
+/inventaria/app/tables/service-addresses.json
 /inventaria/app/tables/speech-privacy.json
 /inventaria/app/web/accessibility.js
 /inventaria/app/web/fold-all.js

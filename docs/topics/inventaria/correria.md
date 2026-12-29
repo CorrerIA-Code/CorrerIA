@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-inventaria.webp" width="260" alt="Um pedido ao InventarIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo: o total, os cômodos, os bens, as categorias e o que pede uma ação, como no Agora.

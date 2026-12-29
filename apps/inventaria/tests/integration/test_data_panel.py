@@ -37,7 +37,7 @@ class Tables(ServerCase):
             self.assertRegex(row["conferida"], r"^\d{4}-\d{2}-\d{2}$")
         law = self.app.ok("GET", "api/data")["prazos"]
         self.assertEqual(law, {"desistir": 7, "reclamar_duravel": 90, "reclamar_nao_duravel": 30})
-        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 3, "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
+        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 4, "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
 
 
 class Exportar(ServerCase):

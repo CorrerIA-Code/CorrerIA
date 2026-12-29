@@ -159,7 +159,7 @@ def run_google_limits(folder, today, save, due=lambda name: True, get=fetch.page
     issues = [{"mark": f"google-limits {page} {today[:7]} {watch.fingerprint(reason)[:16]}", "title": f"{names[page]}: não entendi a página",
                "body": f"**Onde:** {google_limits.READABLE[page]}\n\nContinuam valendo os limites de antes.\n\n{quote(reason)}\n\n"
                        "**O que fazer:** abra a página. Se ela mudou de forma, o `robot/google_limits.py` precisa aprender a nova."} for page, reason in wrong.items()]
-    message = f"Limites do Google: {'; '.join(changed)}" if changed else "Limites do Google: lidos, sem mudança"
+    message = f"Limites grátis: {'; '.join(changed)}" if changed else "Limites grátis: lidos, sem mudança"
     return issues, [f"{names[page]}: {reason}" for page, reason in failed.items()], message if table != before else ""
 
 

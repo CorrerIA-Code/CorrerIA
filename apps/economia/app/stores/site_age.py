@@ -1,32 +1,31 @@
 """Desde quando existe o site da loja."""
 import copy
-import json
 import os
 import threading
 import time
-import urllib.request
 from datetime import datetime, timedelta
 
 from data import files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import store_rating, web as web_mod
+from integrations import store_rating
 from search import compare, queue, results
-from services import price_history
+from services import official_tables, price_history
 import settings
+from shared import site_registry
 
-# Loja nova demais: o dia em que o endereço do site foi criado vem do registro público dele (RDAP: o Registro.br no .br, a Verisign no .com
-# e no .net), sem chave e sem IA; só o domínio vai para fora. O do antigo vale um ano (a data não muda); o do novo e o que o registro não
-# disse, 30 dias. Com menos de 6 meses, a oferta ganha a etiqueta Site novo e o preço fica fora do menor preço: isso é posto na leitura
-# (marca_sites_novos), sem mudar as ofertas guardadas.
-RDAP_BR = os.environ.get("OFERTAS_RDAP_BR", "https://rdap.registro.br")  # os dois, só para testes: o registro falso
-RDAP_COM = os.environ.get("OFERTAS_RDAP_COM", "https://rdap.verisign.com")
+# Loja nova demais: o dia em que o endereço do site foi criado vem do registro público dele (shared/site_registry.py), sem chave e sem IA; só
+# o domínio vai para fora. O do antigo vale um ano (a data não muda); o do novo e o que o registro não disse, 30 dias. Com menos de 6 meses,
+# a oferta ganha a etiqueta Site novo e o preço fica fora do menor preço: isso é posto na leitura (marca_sites_novos), sem mudar as ofertas guardadas.
 SITES_DESDE = os.path.join(settings.DATA, "sites_desde.json")
 SITES_MAX = 500
 SITE_NOVO_MESES = 6
 SITE_DIAS, SITE_NOVO_DIAS = 365, 30
 SITES_LOTE, SITES_LACO, SITES_RESPIRO = 6, 3, 1  # por busca, por minuto no laço, e os segundos entre um e outro
 SITES_PAUSA, SITES_ERRO = 6 * 3600, 600  # o registro que recusou (403 ou 429) espera 6 horas; o que não respondeu, 10 minutos
-_SITES = {"falta": True, "de_novo": 0.0, "pausa": {}}
+_SITES = {"falta": True, "de_novo": 0.0}
+# OFERTAS_RDAP: só para testes, uma lista de registros falsos
+REGISTRY = site_registry.Registry(os.path.join(settings.DATA, "rdap_servers.json"), lambda: os.environ.get("OFERTAS_RDAP") or official_tables.address("rdap_list"),
+                                  "EconomIA (Home Assistant)", SITES_PAUSA)
 _sites_trava = threading.Lock()
 # as lojas montadas dentro de uma plataforma: o endereço é dela, e a data também (uma loja de ontem pareceria antiga)
 PLATAFORMAS = {"myshopify.com", "lojaintegrada.com.br", "mercadoshops.com.br", "lojavirtualnuvem.com.br", "nuvemshop.com.br", "commercesuite.com.br",
@@ -36,10 +35,7 @@ PLATAFORMAS = {"myshopify.com", "lojaintegrada.com.br", "mercadoshops.com.br", "
 
 
 SITE_MUDO = "Não consegui saber agora desde quando o site existe. Tente de novo."
-
-
-class SiteMudo(Exception):
-    """O registro do endereço recusou, não respondeu ou está em pausa."""
+SiteMudo = site_registry.Silent
 
 
 def site_do_link(link):
@@ -70,41 +66,13 @@ def _site_vale(g, hoje):
     return str(g.get("em") or "") > (datetime.strptime(hoje, "%Y-%m-%d") - timedelta(days=dias)).strftime("%Y-%m-%d")
 
 
-def _site_pergunta(d):
-    """O dia em que o endereço foi criado, no registro dele; "" quando ele não diz (outro final, endereço que não existe). SiteMudo:
-    recusou ou não respondeu."""
-    final = d.rsplit(".", 1)[-1]
-    if final not in ("br", "com", "net"):
-        return ""
-    if _SITES["pausa"].get(final, 0) > time.time():
-        raise SiteMudo("em pausa")
-    url = f"{RDAP_BR}/domain/{d}" if final == "br" else f"{RDAP_COM}/{final}/v1/domain/{d}"
-    req = urllib.request.Request(url, headers={"User-Agent": "EconomIA (Home Assistant)", "Accept": "application/rdap+json"})
-    try:
-        with web_mod._abridor_dados.open(req, timeout=10) as r:
-            j = json.loads(web_mod._le(r, 300_000).decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        e.close()
-        if e.code in (400, 404):
-            return ""
-        if e.code in (403, 429):
-            _SITES["pausa"][final] = time.time() + min(max(money.inteiro(e.headers.get("Retry-After")) or 0, SITES_PAUSA), 86400)
-        raise SiteMudo(f"erro {e.code}") from e
-    except (OSError, ValueError) as e:
-        raise SiteMudo(str(e)) from e
-    for ev in (j.get("events") if isinstance(j, dict) else None) or []:
-        if isinstance(ev, dict) and ev.get("eventAction") == "registration":
-            return dates.data_ok(str(ev.get("eventDate") or "")[:10]) or ""
-    return ""
-
-
 def site_desde(d):
     """{"site", "desde": o dia em que foi criado ou None, "novo": menos de 6 meses}, do guardado ou perguntado agora."""
     hoje = dates.hoje_br()
     g = sites_desde().get(d)
     if not _site_vale(g, hoje):
         try:
-            g = {"desde": _site_pergunta(d) or None, "em": hoje}
+            g = {"desde": REGISTRY.created(d) or None, "em": hoje}
         except SiteMudo:
             if not (g and g.get("desde")):  # o que já se sabia continua valendo
                 raise

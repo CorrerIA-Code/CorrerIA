@@ -1,4 +1,5 @@
 """O preço da gasolina na cidade."""
+import http.client
 import json
 import math
 import os
@@ -12,7 +13,7 @@ from data import config, files as data_files
 from flyers import aggregators
 from helpers import dates, text_economia as text
 from integrations import postal_code, web
-from services import numbers
+from services import numbers, official_tables
 import settings
 from stores import map as map_mod, names, routine
 import contextlib
@@ -20,8 +21,9 @@ import contextlib
 # O levantamento semanal de preços dos postos, dos dados abertos da ANP. Só as linhas da cidade do CEP ficam guardadas (/data/combustivel.json). O
 # arquivo é do país todo (uns 4 MB), então a busca roda em segundo plano, só quando alguém pede e o guardado tem mais de COMB_DIAS dias.
 COMBUSTIVEL = os.path.join(settings.DATA, "combustivel.json")
-ANP_BASE = os.environ.get("OFERTAS_ANP") or anp.BASE  # OFERTAS_ANP: só para testes
+ANP_PAGE = os.environ.get("OFERTAS_ANP", "")  # só para testes, no lugar da página da tabela
 COMB_DIAS = 3
+STALE_DAYS = 15  # a pesquisa é semanal e sai com uns dias de atraso: mais que isso, a tela diz de quando é
 COMB = {"rodando": False, "erro": "", "erro_mapa": ""}
 _comb_trava = threading.Lock()
 
@@ -45,13 +47,10 @@ def combustivel_buscar(cidade, uf, raio=0, so_mapa=False):
                 c = data_files.ler_json(COMBUSTIVEL, {}) or {}
                 if set(outras) <= set((c if isinstance(c, dict) else {}).get("outras") or []):
                     return
-        linhas = []
-        for arq in anp.ARQUIVOS:
-            url = ANP_BASE.rstrip("/") + "/" + arq
-            if not aggregators.agreg_permite(url):
-                raise settings.ErroBusca("O site da ANP não deixa programas abrirem esse arquivo agora.")
-            linhas += anp.baixar(url, cidade, uf, outras=outras)
-        data_files.gravar_json(COMBUSTIVEL, {"cidade": cidade, "uf": uf, "outras": outras, "buscado_em": dates.agora(), "linhas": linhas})
+        linhas, urls = [], _files()
+        for url in urls:
+            linhas += anp.baixar(_allowed(url), cidade, uf, outras=outras)
+        data_files.gravar_json(COMBUSTIVEL, {"cidade": cidade, "uf": uf, "outras": outras, "buscado_em": dates.agora(), "linhas": linhas, "arquivos": urls})
         numbers.comb_mes_registrar(cidade, uf, linhas)
         COMB["erro"] = "" if linhas else f"A ANP não tem postos pesquisados em {cidade} nas últimas semanas."
     except settings.ErroBusca as e:
@@ -61,6 +60,37 @@ def combustivel_buscar(cidade, uf, raio=0, so_mapa=False):
         COMB["erro"] = "Não consegui abrir os preços da ANP agora."
     finally:
         COMB["rodando"] = False
+
+
+def source_page():
+    return ANP_PAGE or official_tables.address("anp_prices")
+
+
+def _allowed(url):
+    if not aggregators.agreg_permite(url):
+        raise settings.ErroBusca("A ANP não liberou o arquivo dos preços agora. Tente de novo mais tarde.")
+    return url
+
+
+def _files():
+    """Os arquivos que a página da ANP aponta agora. Se ela não abre ou mudou de forma, os da última vez."""
+    try:
+        return anp.find_files(_allowed(source_page()))
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        saved = data_files.ler_json(COMBUSTIVEL, {}) or {}
+        urls = saved.get("arquivos") if isinstance(saved, dict) else None
+        if not urls:
+            raise
+        settings.log(f"ANP: a página dos dados abertos: {e}")
+        return urls
+
+
+def _stale(lines):
+    """O aviso de que a pesquisa parou, pelo dia da coleta mais nova; "" com ela em dia."""
+    newest = max((x["data"] for x in lines), default="")
+    if not newest or datetime.now(timezone.utc).date() - datetime.fromisoformat(newest).date() <= timedelta(days=STALE_DAYS):
+        return ""
+    return f"Os preços são de {newest[8:10]}/{newest[5:7]}/{newest[:4]}: não consegui outros mais novos na ANP."
 
 
 def combustivel_estado(buscar=False, esperar=False, mapa=True):
@@ -100,12 +130,14 @@ def combustivel_estado(buscar=False, esperar=False, mapa=True):
             erro = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(raio)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
     elif raio and not COMB["rodando"] and c.get("linhas"):
         aviso = COMB["erro_mapa"] or f"Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até {names._km_txt(raio)} km."
+    velho = _stale(linhas)
+    aviso = " ".join(x for x in (aviso, velho) if x)
     r = anp.resumo(linhas)
     ordem = [k for k, _ in anp.PRODUTOS]
     produtos = [{"produto": p, "nome": anp.nome_produto(p), "data": x["data"], "media": x["media"], "n": x["n"], "postos": x["postos"][:5]}
                 for p, x in sorted(r.items(), key=lambda kv: ordem.index(kv[0]) if kv[0] in ordem else 99)]
     return {"cidade": cidade, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": COMB["rodando"], "erro": erro, "produtos": produtos,
-            "raio_km": raio if m is not None else 0, "aviso": aviso}
+            "raio_km": raio if m is not None else 0, "aviso": aviso, "velho": velho, "fonte": source_page()}
 
 
 def combustiveis_cfg(cfg):

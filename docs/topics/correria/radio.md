@@ -2,6 +2,8 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio.webp" width="260" alt="A tela Rádio"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio-card.webp" width="260" alt="O cartão Rádio"></p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio-tela.webp" width="620" alt="A Rádio na Tela cheia"></p>
+
 As estações do mundo todo que tocam na internet, na própria tela ou nas caixas de som da casa. A lista é a do [Radio Browser](https://www.radio-browser.info), aberta e feita por voluntários: sem conta e sem chave.
 
 1. Em **Mais › Configurações › Integrações › Rádio**, ligue **Usar a rádio**.

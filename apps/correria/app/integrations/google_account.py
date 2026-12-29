@@ -27,6 +27,7 @@ import urllib.request
 
 from integrations import notebook
 from services import service_errors
+from shared import ai_errors
 import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -382,5 +383,5 @@ class Conta:
         if codigo == 403:
             return ErroGoogle(f"O Google não deixou ler o {APIS[api]}. Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo." if so_dela else
                               "O Google não deixou mudar este arquivo. Confira no Google Drive se você pode editar e toque em Atualizar agora.", codigo=codigo)
-        dito = service_errors.said(msg, codigo)
-        return ErroGoogle(f"O Google recusou{': ' + dito if dito else f' ({codigo})'}. Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo.", codigo=codigo)
+        dito = ai_errors.reply(msg, "dele", codigo)
+        return ErroGoogle(f"O Google recusou{'.' + dito if dito else f' ({codigo}).'} Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo.", codigo=codigo)

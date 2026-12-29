@@ -18,7 +18,7 @@ Ligue **Mostrar a qualidade do ar** em **Mais › Configurações › Integraç�
 | mais de 300 | Péssima |
 
 - O número é o índice americano (US AQI), que conta as últimas horas de cada poluente. Ele vem de um modelo para a sua região, não de um medidor na sua rua, e pode ser diferente do índice do seu estado.
-- Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal, até 10.000 consultas por dia. O CorrerIA faz uma por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal. O CorrerIA consulta uma vez por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Para fora vai só a posição da casa, arredondada para perto de 1 km. Se o serviço parar, a última leitura vale por 3 horas.
 
 ### Google Safe Browsing

@@ -18,6 +18,7 @@ Em **Configurações › Dados**: o que você já viu nos streamings, com o dia.
 
 Depois de escolher o arquivo:
 
+- **As colunas**: o OdisseIA reconhece o título, o dia, o episódio e o perfil, em português ou em inglês. Numa planilha com outros nomes, a janela pergunta qual coluna é qual. Com a **IA** ligada, ela sugere antes: vê só o nome das colunas e poucas linhas.
 - **De quem é o histórico** (com o **Marcar quem vê** ligado): as pessoas marcadas entram em Quem. Um perfil dividido pode ter mais de uma.
 - **A conferência**: **Certos** já vêm marcados, **Dúvidas** pedem que você escolha o título, e **Não achei** mostra os nomes que o TMDB não tem. Nada entra na lista antes do **Importar**.
 - **O que entra**: o filme, como Visto, no dia em que foi visto. A série com todos os episódios, como Vista; pela metade, em Continuar vendo, no episódio em que parou. Sem o dia, o título fica sem a data.

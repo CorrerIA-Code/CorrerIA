@@ -46,7 +46,7 @@ async def main():
             falso[0].estado = None
             await pg.click("#tTestar")
             await espera(pg, "() => /^Pronta/.test(document.getElementById('tSt').textContent)")
-            check("de 18.000 consultas" in t(await pg.text_content("#tCota")), "as consultas do mês à vista")
+            check(t(await pg.text_content("#tLimits")).count("de 18.000") == 2, "as consultas do mês à vista, dos caminhos e dos endereços")
             await pg.click("#opSairT")
             await pg.wait_for_timeout(700)
             check(app.config_salva()["repor"]["sair"] is True, "a Hora de sair ligada só com o TomTom")

@@ -1,4 +1,4 @@
-// Os jogos do time da casa na agenda, só para ver, pela football-data.org (chave grátis: 10 pedidos por minuto, 12 campeonatos, placar com atraso). A chave
+// Os jogos do time da casa na agenda, só para ver, pela football-data.org (na chave grátis, o placar atrasa; quando pede um tempo, ela diz quanto). Os campeonatos são os do plano da chave, e quem diz é ela. A chave
 // fica no /data/segredos.json (600); o time, nas preferências; os jogos, no /data/football.json, que se busca de novo e não vai no Exportar.
 // https://docs.football-data.org/general/v4/team.html
 import fs from "node:fs";
@@ -12,11 +12,11 @@ const EVERY = 6 * HOUR;
 const LIVE_EVERY = 10 * MIN; // o placar grátis chega com atraso: mais vezes não adianta
 const RETRY = 15 * MIN;
 const GAME = 2 * HOUR;
-const TEAMS_KEEP = DAY;
+const [TEAMS_KEEP, LEAGUES_KEEP, MAX_LEAGUES] = [DAY, DAY, 100];
 const [BACK, AHEAD] = [14, 90]; // dias de jogos para trás e para a frente
 
-/** Os campeonatos do plano grátis (football-data.org/coverage), com o nome daqui. */
-export const LEAGUES = {
+/** O nome daqui de cada campeonato, na ordem da tela. Um que não está aqui aparece com o nome de lá e o lugar; sem a lista da chave, valem estes. */
+export const NAMES = {
   BSA: "Brasileirão",
   CL: "Champions League",
   PL: "Campeonato Inglês",
@@ -33,6 +33,7 @@ export const LEAGUES = {
 const OVER = new Set(["FINISHED", "AWARDED"]);
 const LIVE = new Set(["IN_PLAY", "PAUSED", "EXTRA_TIME", "PENALTY_SHOOTOUT", "SUSPENDED"]);
 const KEY_RE = /^[A-Za-z0-9]{16,64}$/;
+const CODE_RE = /^[A-Z0-9]{2,8}$/;
 
 const text = (v, max) => (typeof v === "string" ? v : "").replace(/\s+/g, " ").trim().slice(0, max);
 const ymd = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -46,7 +47,16 @@ export function cleanTeam(t) {
 
 /** O time que a pessoa escolheu ({id, nome, liga}), ou null. */
 export function cleanChoice(v) {
-  return v && Number.isInteger(v.id) && v.id > 0 && text(v.nome, 60) && Object.hasOwn(LEAGUES, v.liga) ? { id: v.id, nome: text(v.nome, 60), liga: v.liga } : null;
+  return v && Number.isInteger(v.id) && v.id > 0 && text(v.nome, 60) && CODE_RE.test(v.liga) ? { id: v.id, nome: text(v.nome, 60), liga: v.liga } : null;
+}
+
+/** Os campeonatos da resposta: [{codigo, nome}], os conhecidos primeiro. */
+export function cleanLeagues(answer) {
+  const order = Object.keys(NAMES);
+  const place = (c) => (order.includes(c.codigo) ? order.indexOf(c.codigo) : order.length);
+  const all = (Array.isArray((answer || {}).competitions) ? answer.competitions : []).filter((c) => c && CODE_RE.test(c.code) && text(c.name, 60));
+  const list = all.map((c) => ({ codigo: c.code, nome: NAMES[c.code] || [text(c.name, 60), text((c.area || {}).name, 30)].filter(Boolean).join(" · ") }));
+  return [...new Map(list.map((c) => [c.codigo, c])).values()].sort((a, b) => place(a) - place(b) || a.nome.localeCompare(b.nome)).slice(0, MAX_LEAGUES);
 }
 
 /** As preferências do que aparece na agenda só para ver, desligadas de início: o que sai no OdisseIA, os jogos e o time deles. */
@@ -65,8 +75,10 @@ export function cleanMatch(m) {
   const placar = goals(total.home) == null || goals(total.away) == null ? null : [total.home, total.away];
   const situacao = OVER.has(m.status) ? "acabou" : LIVE.has(m.status) ? "agora" : m.status === "POSTPONED" ? "adiado" : "vai";
   const league = m.competition || {};
-  return { id: m.id, quando, hora: m.status !== "SCHEDULED" && situacao !== "adiado", campeonato: LEAGUES[league.code] || text(league.name, 60), casa: casa.nome, fora: fora.nome, situacao, placar: situacao === "vai" || situacao === "adiado" ? null : placar };
+  return { id: m.id, quando, hora: m.status !== "SCHEDULED" && situacao !== "adiado", campeonato: NAMES[league.code] || text(league.name, 60), casa: casa.nome, fora: fora.nome, situacao, placar: situacao === "vai" || situacao === "adiado" ? null : placar };
 }
+
+const wrongKey = () => Object.assign(new Error("A football-data.org não aceitou a chave. Confira se ela foi copiada inteira."), { wait: HOUR });
 
 export class Football {
   /** settings(): {on, team}. onChange(): os jogos mudaram. */
@@ -78,6 +90,9 @@ export class Football {
     this.busy = null;
     const saved = this.readJson(this.file);
     this.data = { team: saved.team || null, at: Number(saved.at) || 0, matches: Array.isArray(saved.matches) ? saved.matches : [] };
+    const kept = saved.leagues && Array.isArray(saved.leagues.list) ? saved.leagues.list.filter((c) => c && CODE_RE.test(c.codigo) && text(c.nome, 95)) : [];
+    this.leagues = { at: kept.length ? Number(saved.leagues.at) || 0 : 0, list: kept }; // os do plano da chave
+    this.leaguesTry = 0;
     this.nextTry = 0;
     this.error = "";
   }
@@ -104,44 +119,87 @@ export class Football {
   /** Testa antes de guardar; vazia, apaga a chave e os jogos. */
   async saveKey(value) {
     const key = String(value == null ? "" : value).replace(/\s+/g, "");
+    let found = [];
     if (key) {
       if (!KEY_RE.test(key)) throw new Error("Essa chave parece incompleta. Copie de novo do e-mail da football-data.org.");
-      await this.ask("/competitions/BSA/teams", { key });
+      found = await this.askLeagues(key);
     }
     const secrets = this.readJson(this.secrets);
     if (key) secrets.football = { key };
     else delete secrets.football;
     this.writeJson(this.secrets, secrets);
     this.forget();
+    if (found.length) this.keepLeagues(found);
     if (key) await this.refresh();
     return this.state();
   }
 
   forget() {
     this.data = { team: null, at: 0, matches: [] };
-    Object.assign(this, { nextTry: 0, error: "" });
+    this.teams.clear();
+    Object.assign(this, { nextTry: 0, error: "", leagues: { at: 0, list: [] }, leaguesTry: 0 });
     fs.rmSync(this.file, { force: true });
     this.onChange();
   }
 
-  async ask(route, { key = this.key(), params = {} } = {}) {
-    let r;
+  save() {
+    this.writeJson(this.file, { ...this.data, leagues: this.leagues });
+  }
+
+  keepLeagues(list, now = Date.now()) {
+    this.leagues = { at: now, list };
+    this.save();
+  }
+
+  /** Os campeonatos que esta chave pode ver. Sem uma chave que valha, a football-data.org responde a lista inteira e diz «anonymous». */
+  async askLeagues(key = this.key()) {
+    let who = "";
+    const answer = await this.ask("/competitions/", { key, heard: (r) => (who = r.headers.get("x-authenticated-client") || "") });
+    if (who === "anonymous") throw wrongKey();
+    return cleanLeagues(answer);
+  }
+
+  /** A lista de hoje, quando alguém abre o cartão. Sem resposta, fica a de antes. */
+  async refreshLeagues(now = Date.now()) {
+    if (!this.key() || now < this.leaguesTry || (this.leagues.list.length && now - this.leagues.at < LEAGUES_KEEP)) return;
+    this.leaguesTry = now + RETRY;
+    try {
+      const list = await this.askLeagues();
+      if (list.length) this.keepLeagues(list, now);
+    } catch (err) {
+      this.log.warn(`Futebol: não li os campeonatos. ${err.message}`);
+    }
+  }
+
+  /** {código: nome} para escolher: os do plano ou, antes de ler a lista, os que têm nome daqui. O do time escolhido fica, mesmo fora do plano. */
+  options() {
+    const { list } = this.leagues;
+    const ligas = list.length ? Object.fromEntries(list.map((c) => [c.codigo, c.nome])) : { ...NAMES };
+    const { team } = this.settings();
+    const gone = !!team && !Object.hasOwn(ligas, team.liga);
+    return { ligas: gone ? { ...ligas, [team.liga]: NAMES[team.liga] || team.liga } : ligas, saiu: gone && list.length ? NAMES[team.liga] || team.liga : "" };
+  }
+
+  async ask(route, { key = this.key(), params = {}, heard = () => {} } = {}) {
+    let r, said;
     try {
       r = await this.fetchFn(`${this.base}${route}${Object.keys(params).length ? `?${new URLSearchParams(params)}` : ""}`, { headers: { "X-Auth-Token": key, accept: "application/json" }, signal: AbortSignal.timeout(15000), redirect: "error" });
+      heard(r);
       if (r.ok) return await r.json();
-      await r.arrayBuffer();
+      said = await r.text();
     } catch {
       throw Object.assign(new Error("A football-data.org não respondeu. O CronologIA tenta de novo sozinho."), { wait: RETRY });
     }
     if (r.status === 429) throw Object.assign(new Error("A football-data.org pediu um tempo. O CronologIA tenta de novo sozinho."), { wait: Math.min(Math.max(Number(r.headers.get("x-requestcounter-reset")) || 60, 1), 3600) * 1000 });
-    // A chave errada vem como 400 ou 403; o 403 também é o que o plano grátis não tem
-    if ([400, 401, 403].includes(r.status)) throw Object.assign(new Error("A football-data.org não aceitou a chave. Confira se ela foi copiada inteira."), { wait: HOUR });
+    // O 403 é o que o plano da chave não tem; com «token» na resposta, e no 400, a errada é a chave
+    if (r.status === 403 && !/token/i.test(said)) throw Object.assign(new Error("Esse campeonato não está no plano da sua chave da football-data.org. Escolha outro."), { wait: DAY });
+    if ([400, 401, 403].includes(r.status)) throw wrongKey();
     throw Object.assign(new Error("A football-data.org não respondeu. O CronologIA tenta de novo sozinho."), { wait: RETRY });
   }
 
   /** Os times de um campeonato, em ordem: [{id, nome}]. */
   async listTeams(league) {
-    if (!Object.hasOwn(LEAGUES, league)) throw new Error("Escolha um campeonato da lista.");
+    if (!Object.hasOwn(this.options().ligas, league)) throw new Error("Escolha um campeonato da lista.");
     const kept = this.teams.get(league);
     if (kept && Date.now() - kept.at < TEAMS_KEEP) return kept.list;
     const answer = await this.ask(`/competitions/${league}/teams`);
@@ -174,7 +232,7 @@ export class Football {
       const answer = await this.ask(`/teams/${team.id}/matches`, { params: { dateFrom: ymd(now - BACK * DAY), dateTo: ymd(now + AHEAD * DAY), limit: "100" } });
       const matches = (Array.isArray(answer.matches) ? answer.matches : []).map(cleanMatch).filter(Boolean).sort((a, b) => a.quando - b.quando);
       Object.assign(this, { data: { team: team.id, at: now, matches }, nextTry: 0, error: "" });
-      this.writeJson(this.file, this.data);
+      this.save();
     } catch (err) {
       this.nextTry = now + (err.wait || RETRY);
       if (this.error !== err.message) this.log.warn(`Futebol: ${err.message}`);
@@ -205,6 +263,6 @@ export class Football {
   state() {
     const key = this.key();
     const { on, team } = this.settings();
-    return { chave: key ? `••••${key.slice(-4)}` : "", on, team, ligas: LEAGUES, erro: key ? this.error : "", jogos: this.index().jogos.filter((m) => m.situacao === "vai").length };
+    return { chave: key ? `••••${key.slice(-4)}` : "", on, team, ...this.options(), erro: key ? this.error : "", jogos: this.index().jogos.filter((m) => m.situacao === "vai").length };
   }
 }

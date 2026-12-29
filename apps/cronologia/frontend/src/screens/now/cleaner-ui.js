@@ -98,7 +98,7 @@ export const DiaristaMixin = (Base) =>
                 ? html`<div class="field"><span class="flabel">Valor do dia</span><span class="money"><span>R$</span><input type="text" id="di-valor" aria-label="Valor do dia" inputmode="decimal" maxlength="10" placeholder="0,00" .value=${o.valor ? o.valor.toFixed(2).replace(".", ",") : ""} @change=${(e) => muda({ valor: parseMoney(e.target.value) || 0 })} /></span></div>`
                 : nothing}
               <div class="field"><span class="flabel">Vencimento da guia do eSocial</span><input type="text" id="di-dia" aria-label="Vencimento da guia do eSocial" inputmode="numeric" maxlength="2" placeholder=${(ix.diarista || {}).diaDaTabela || ""} .value=${o.dia ? String(o.dia) : ""} @change=${dia} />
-                <div class="field-hint">${icon("info")}<span>Vazio, vale o dia da lei. A guia aparece no Agora quando ela vem mais de 2 dias por semana.</span></div></div>
+                <div class="field-hint">${icon("info")}<span>Sem um dia aqui, vale o da lei. A guia aparece no Agora quando ela vem mais de 2 dias por semana.</span></div></div>
               ${ix.diarista && ix.diarista.tem === false ? html`<div class="field-hint" data-sem-economia>${icon("info")}<span>Para a mensagem dizer o que falta comprar, ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios do CronologIA.</span></div>` : nothing}
             </div></div>`
           : nothing}

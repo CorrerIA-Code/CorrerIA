@@ -245,20 +245,21 @@ export function gAtrasadas(host, icon, st, pre) {
 function gCotasCartao(host) {
   const v = host._voos;
   if (!v || !v.tem_chave) return nothing;
-  const c = v.cota || { usadas: 0, limite: 1000, restam: 1000 };
+  const c = v.cota || {};
+  const known = Number(c.limite) > 0; // o limite só se sabe depois da primeira resposta da AirLabs
   const u = Math.max(0, Number(c.usadas) || 0);
-  const lim = Math.max(1, Number(c.limite) || 1000);
+  const lim = known ? Number(c.limite) : 1;
   const r = Math.max(0, Number(c.restam != null ? c.restam : lim - u) || 0);
   const pct = Math.min(100, Math.round((u * 100) / lim));
-  const alerta = pct >= 80 || r === 0;
+  const alerta = known && (pct >= 80 || r === 0);
   const sub = alerta ? "1 perto do limite neste mês." : "1 integração configurada neste mês.";
   return html`<div class="panel g-panel" id="cg-cotas">
     ${host._secHead("gauge", "Cotas das integrações", sub)}
     <ul class="vis-bar">
       <li class=${alerta ? "atrasado" : ""}>
-        <div class="vis-b-l"><span>Voos (AirLabs)</span><b>${u.toLocaleString("pt-BR")}/${lim.toLocaleString("pt-BR")}</b></div>
+        <div class="vis-b-l"><span>Voos (AirLabs)</span><b>${known ? `${u.toLocaleString("pt-BR")}/${lim.toLocaleString("pt-BR")}` : "Ligado"}</b></div>
         <span class="vis-b-t"><i style="width:${pct}%"></i></span>
-        <small>restam ${r.toLocaleString("pt-BR")} ${r === 1 ? "consulta" : "consultas"} no mês</small>
+        <small>${known ? `restam ${r.toLocaleString("pt-BR")} ${r === 1 ? "consulta" : "consultas"} no mês` : "Toque em Testar em Configurações › Integrações para ver o limite."}</small>
       </li>
     </ul>
   </div>`;

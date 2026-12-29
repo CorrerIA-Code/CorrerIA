@@ -85,10 +85,19 @@ export function said(error) {
   return line.length > MAX_SAID ? `${line.slice(0, MAX_SAID).replace(/ [^ ]*$/, "")}…` : line;
 }
 
-/** A frase para a pessoa: a do motivo ou, sem um conhecido, a da própria IA. */
+/**
+ * O que quem recusou disse, entre aspas, para o fim de uma frase nossa: « Resposta dela: «Unsupported file type.»». Costuma vir em inglês, e as aspas dizem de quem é. Vazio
+ * quando não disse nada que se leia.
+ */
+export function reply(error, whose = "dela") {
+  const text = said(error);
+  return text ? ` Resposta ${whose}: «${text}»${/[.!?…]$/.test(text) ? "" : "."}` : "";
+}
+
+/** A frase para a pessoa: a do motivo ou, sem um conhecido, a nossa com a resposta da IA. */
 export function phrase(error, ...codes) {
   const found = kind(error, ...codes);
   if (found) return PHRASES[found];
-  const line = said(error);
-  return line ? `A IA recusou: ${line.replace(/\.+$/, "")}.` : NO_ANSWER;
+  const text = reply(error);
+  return text ? `A IA recusou o pedido.${text}` : NO_ANSWER;
 }

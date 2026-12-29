@@ -39,7 +39,8 @@ class Site:
             answer = answer.pop(0)
         if isinstance(answer, Exception):
             raise answer
-        return (*answer, b"")
+        code, place = answer
+        return code, place, b""
 
     def sleep(self, seconds):
         self.slept.append(seconds)

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock as mock
+from pathlib import Path
 
 from shared import model_lifecycle as life
 
@@ -97,7 +98,7 @@ class ReadTest(Small):
     def test_the_table_of_today(self):
         now = table()
         life.check_table(now["data"])
-        self.assertEqual(robot.dump(now), open(os.path.join(ROOT, "shared", "tables", "ai-models.json"), encoding="utf-8").read())  # noqa: SIM115
+        self.assertEqual(robot.dump(now), Path(os.path.join(ROOT, "shared", "tables", "ai-models.json")).read_text(encoding="utf-8"))
 
 
 class RunTest(Small):

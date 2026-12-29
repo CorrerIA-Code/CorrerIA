@@ -55,6 +55,8 @@ Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A mu
 
 ### Compromissos por e-mail
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/compromissos-email.webp" width="260" alt="Os Compromissos por e-mail"></p>
+
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever, até 12. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
@@ -79,7 +81,7 @@ A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Pro
 
 ## Gemini Notebook
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook-ligado.webp" width="260" alt="O Gemini Notebook conectado"></p>
 
 Em **Configurações › Integrações › Gemini Notebook** (desligado de início), o CorrerIA manda para um notebook seu do [Gemini Notebook](https://notebook.google.com). A API do Google só deixa **mandar**: cada envio é uma fonte nova, e nada se troca nem se apaga por ela. O que vai fica nos servidores do Google.
 

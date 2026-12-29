@@ -23,7 +23,7 @@ class Games {
 
   state() {
     const { football_on: on, football_team: team } = this.prefs();
-    return { chave: this.key && `••••${this.key.slice(-4)}`, on: on === true, team: team || null, ligas: LEAGUES, erro: "", jogos: this.index().jogos.filter((m) => m.situacao === "vai").length };
+    return { chave: this.key && `••••${this.key.slice(-4)}`, on: on === true, team: team || null, ligas: LEAGUES, saiu: "", erro: "", jogos: this.index().jogos.filter((m) => m.situacao === "vai").length };
   }
 }
 

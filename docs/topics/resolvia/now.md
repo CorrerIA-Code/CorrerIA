@@ -43,6 +43,8 @@ Cada resposta tem o **Desfazer**. **Agora não** esconde o cartão até o mês s
 
 ### Como se faz
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/como-se-faz.webp" width="260" alt="As folhas do MemorIA, no Editar item"></p>
+
 Ligue **Como se faz** em **Mais › Configurações › Integrações › MemorIA**. Em **Novo item** ou **Editar item**, o campo **Como se faz** mostra as folhas do MemorIA, com as mudadas por último na frente. Procure pelo nome ou pelo bloco e escolha a que explica a tarefa. A tarefa ganha o botão **Como se faz**, na lista e na janela **Passos**: um toque abre a folha no MemorIA, com as fotos.
 
 O ResolvIA guarda só o nome da folha: o texto continua no MemorIA. As folhas dos blocos **Só eu vejo** não aparecem aqui. Com a chave desligada, o botão e o campo somem, e a escolha fica guardada. Pelo CorrerIA: «a folha do filtro explica a tarefa Limpar o ar».

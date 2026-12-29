@@ -1,7 +1,7 @@
 """A régua da família (tests/screen_ruler.py) no CorrerIA: cada tela com nomes de 60 letras, em 320, 390 e 1280 px, nos dois temas."""
 import json, os, sys, time, unittest
 from datetime import datetime
-from unittest import mock
+import unittest.mock as mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from screen_ruler import Regua
 from tests.test_screen_states import Base

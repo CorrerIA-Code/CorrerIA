@@ -3,9 +3,11 @@
 
   python3 tools/writing.py            confere tudo (sai com 1 se há um caso); o tools/check.py roda
   python3 tools/writing.py <arquivo>  só estes
+  python3 tools/writing.py --since <commit> [módulo]   não confere: lista os textos que mudaram desde esse commit, para a skill text-review
+  python3 tools/writing.py --all <módulo>              lista todos os do módulo
 
 Olha os textos da tela, as frases do servidor, o manual, o README e a versão mais nova de cada CHANGELOG. Não olha comentário, teste, nem o que se escreve para uma IA ler.
-O que ela não vê: se o texto é curto, se diz o que a pessoa precisa e se alguém falaria assim. Isso é de quem escreve."""
+O que ela não vê: se o texto é curto, se diz o que a pessoa precisa e se alguém falaria assim. Isso é da skill text-review."""
 import ast
 import os
 import re
@@ -48,11 +50,18 @@ PROSE = re.compile(r"^docs/topics/.+\.md$|^README\.md$|^apps/[^/]+/(?:README|CHA
 SKIP = re.compile(r"/www/|/tests?/|/vendor/|/ai/|/preview/|\.test\.|/node_modules/")
 STRING = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`")
 COMMENT = re.compile(r"/\*[\s\S]*?\*/|^\s*//[^\n]*$|(?<=[\s;,{}()])//\s[^\n]*$", re.M)
+LOG = re.compile(r"^_?(?:log|print|debug|info|warn|warning|registro)$")  # o registro é para quem conserta
 WORDS = re.compile(r"[a-zà-ú]{2,}(?:[ ,;:]+[\wà-ú«»*()]+){2,}", re.I)
 
 
 def blank(match):
     return re.sub(r"[^\n]", " ", match[0])
+
+
+def joined(source, m):
+    """O texto, com «…» do lado em que o código cola outro pedaço."""
+    before, after = source[max(0, m.start() - 20):m.start()].rstrip()[-1:], source[m.end():m.end() + 20].lstrip()[:1]
+    return f"{m[0][0]}{'…' * (before == '+')}{m[0][1:-1]}{'…' * (after == '+')}{m[0][-1]}"
 
 
 def texts(path, source):
@@ -69,9 +78,10 @@ def texts(path, source):
             except SyntaxError:  # quem confere se o arquivo abre é outro
                 return []
         docs = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}
+        docs |= {id(x) for n in ast.walk(tree) if isinstance(n, ast.Call) and LOG.match(getattr(n.func, "attr", getattr(n.func, "id", ""))) for x in ast.walk(n)}
         return [(n.lineno, n.value) for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and WORDS.search(n.value)]
     source = COMMENT.sub(blank, source)
-    return [(source.count("\n", 0, m.start()) + 1, m[0]) for m in STRING.finditer(source) if WORDS.search(m[0])]
+    return [(source.count("\n", 0, m.start()) + 1, joined(source, m)) for m in STRING.finditer(source) if WORDS.search(m[0])]
 
 
 def problems(path, source):
@@ -85,12 +95,52 @@ def problems(path, source):
     return list(dict.fromkeys(out))
 
 
+def plain(text):
+    """O texto como aparece na tela: sem as marcas do HTML, e com «…» no lugar do que o código completa."""
+    before = None
+    while before != text:  # os ${ } de dentro primeiro
+        before, text = text, re.sub(r"\$\{[^${}]*\}", "…", text)
+    text = re.sub(r"<[^<>]*>", "\n", re.sub(r"</?(?:b|i|a|em|strong|code)\b[^<>]*>", "", text))
+    lines = (re.sub(r"\s+", " ", re.sub(r"[\w-]+=\S*|[{}`]", " ", line)).strip(" \"',;") for line in text.split("\n"))
+    return [line for line in lines if len(re.findall(r"[^\W\d_]{2,}", line)) > 2 and not re.search(r"[;{}]\s*$|=>|===|\?\s*html\b|\bthis\.|\b(?:SELECT|INSERT|const|return|var\(--)", line)]
+
+
+def changed_lines(commit):
+    """{arquivo: as linhas que mudaram desde o commit}"""
+    diff = subprocess.run(["git", "-C", ROOT, "-c", "core.quotepath=off", "diff", "-U0", commit], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
+    out = {}
+    for part in diff.split("\ndiff --git ")[0 if diff.startswith("diff --git ") else 1:]:
+        if path := re.search(r"^\+\+\+ b/(.+?)\t?$", part, re.M):
+            out[path[1]] = {n for start, many in re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", part, re.M) for n in range(int(start), int(start) + int(many or 1))}
+    return out
+
+
+def listing(commit, module):
+    """arquivo:linha: o texto, um por linha, para alguém ler."""
+    out, changed = [], changed_lines(commit) if commit else {}
+    for path in files():
+        if module and f"/{module}/" not in f"/{path}":
+            continue
+        lines = changed.get(path, set()) if commit else None
+        if lines is not None and not lines:
+            continue
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            for line, text in texts(path, f.read()):
+                if lines is None or lines & set(range(line, line + text.count("\n") + 1)):
+                    out += [f"{path}:{line}: {piece}" for piece in ([text.strip()] if path.endswith(".md") and text.strip() and not text.startswith("<") else plain(text))]
+    return list(dict.fromkeys(out))
+
+
 def files():
     listed = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\n")
     return [f for f in listed if (SCREEN.match(f) or SERVER.match(f) or PROSE.match(f)) and not SKIP.search(f)]
 
 
 def main(args):
+    if args and args[0] in ("--since", "--all"):
+        commit, module = (args[1], args[2] if len(args) > 2 else "") if args[0] == "--since" else ("", args[1])
+        print("\n".join(listing(commit, module)))
+        return 0
     found = []
     for path in [os.path.relpath(os.path.abspath(a), ROOT).replace(os.sep, "/") for a in args] or files():
         full = os.path.join(ROOT, path)

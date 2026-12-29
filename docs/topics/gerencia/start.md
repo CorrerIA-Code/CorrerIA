@@ -8,6 +8,8 @@ Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos,
 
 ## Instalar
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/comecar.webp" width="260" alt="O Vamos começar, na primeira vez"></p>
+
 O GerencIA funciona no Home Assistant ou sem ele (veja **Sem o Home Assistant**). No Home Assistant:
 
 1. Abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮ > Repositórios** e cole `https://github.com/CorrerIA-Code/CorrerIA`.

@@ -4,7 +4,7 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { bancoDe, guardado, tmpDir, makeLog, at } from "./helpers.mjs";
-import { Voos, limparCodigo, limparData, horaDe, normalizarStatus, MAX_VOOS, SITUACOES, AIRLABS_BASE, LIMITE_MES_PADRAO } from "../rootfs/app/integrations/flights.js";
+import { Voos, limparCodigo, limparData, horaDe, normalizarStatus, MAX_VOOS, SITUACOES, AIRLABS_BASE } from "../rootfs/app/integrations/flights.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { Home } from "../rootfs/app/services/home.js";
 import { Ferramentas } from "../rootfs/app/ai/tools.js";
@@ -84,8 +84,7 @@ describe("integrations/flights.js — Voos (chaves, CRUD, AirLabs e alertas)", (
 
     const e1 = v.salvarChave("chave-secreta-123");
     assert.equal(e1.tem_chave, true);
-    assert.equal(e1.cota.limite, 1000);
-    assert.equal(e1.cota.usadas, 0);
+    assert.equal(e1.cota, null, "antes da primeira resposta, nenhum número");
     assert.ok(!JSON.stringify(e1).includes("chave-secreta-123"));
 
     assert.throws(() => v.adicionar({ codigo: "xx", data: "2026-12-20" }), { code: "invalid_code" });
@@ -366,10 +365,16 @@ describe("integrations/flights.js — os casos de borda", () => {
     assert.deepEqual(guardado(dir, "voos"), { voos: [], cota: null });
     v.salvarChave("chave-ana");
     v._gravarDados({ cota: { mes: "2026-01", usadas: 5, limite: 0 } });
-    assert.deepEqual(v.cota(new Date(2026, 11, 20)), { mes: "2026-12", usadas: 0, limite: LIMITE_MES_PADRAO, restam: LIMITE_MES_PADRAO, real: false });
-    v._gravarDados({ cota: { mes: "2026-12", usadas: "x", limite: 0 } });
+    assert.equal(v.cota(new Date(2026, 11, 20)), null, "a AirLabs não disse o limite");
+    v._gravarDados({ cota: { mes: "2026-01", usadas: 5, limite: 25000 } });
+    assert.deepEqual(v.cota(new Date(2026, 11, 20)), { mes: "2026-12", usadas: 0, limite: 25000, restam: 25000, real: false }, "o último que ela disse, no mês novo");
+    v._contar(null, new Date(2026, 11, 20));
+    v._contar({ limits_by_month: 500 }, new Date(2026, 11, 20));
+    assert.deepEqual(v.cota(new Date(2026, 11, 20)), { mes: "2026-12", usadas: 2, limite: 500, restam: 498, real: false }, "a resposta sem o limite não muda nada; o plano novo, sim");
+    v._gravarDados({ cota: { mes: "2026-12", usadas: "x", limite: 1000 } });
     assert.equal(v.cota(new Date(2026, 11, 20)).usadas, 0, "usadas que não é número");
-    assert.equal(v._contar(null, new Date(2026, 11, 20)).limite, LIMITE_MES_PADRAO, "sem o limite guardado, o padrão");
+    v._gravarDados({ cota: { mes: "2026-12", usadas: 3 } });
+    assert.equal(v._contar(null, new Date(2026, 11, 20)).usadas, 4, "sem o limite, só a conta daqui");
   });
 
   it("os pedidos: erro sem mensagem, não achado sem o request, resposta vazia, a data em texto e a programação", async () => {
@@ -438,7 +443,7 @@ describe("integrations/flights.js — os casos de borda", () => {
         flight: () => {
           v.adicionar({ codigo: "G31234", data: "2026-12-21" });
           v.remover("AD4050");
-          return { response: { status: "scheduled", dep_iata: "GRU", arr_iata: "GIG" } };
+          return { request: { key: { limits_by_month: 1000 } }, response: { status: "scheduled", dep_iata: "GRU", arr_iata: "GIG" } };
         },
       }),
     });

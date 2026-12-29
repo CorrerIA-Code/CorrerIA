@@ -25,4 +25,4 @@ O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Mov
 2. Copie a chave de API.
 3. No OdisseIA, em **Mais › Configurações › Integrações › O que vai sair do streaming**, cole a chave e toque em **Salvar e testar**.
 
-O plano grátis tem 1.000 consultas por mês, e o OdisseIA pergunta de 2 em 2 dias. A sua lista não vai para o serviço. Ele conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns não contam antes o que vai sair, e aí o aviso não aparece.
+O OdisseIA consulta o serviço a cada 2 dias, o que cabe no plano grátis. A sua lista não vai para lá. O serviço conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns streamings não dizem antes o que vai sair, e aí o aviso não aparece.

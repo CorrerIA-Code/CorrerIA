@@ -5,7 +5,6 @@ import unittest.mock as mock
 from datetime import datetime, timedelta
 
 from tests import support
-from tests.support import S
 from tests.test_tmdb import cliente
 
 from data import tables

@@ -718,7 +718,7 @@ export const ACOES = {
   // Importar o que já vi
   'ass-abrir': el => {
     const p = procuraAss();
-    Object.assign(S.ass, { fonte: el.dataset.v, erro: '', pergunta: null }, p || S.ass.fonte === el.dataset.v ? {} : { texto: '' }, p ? {} : { quem: S.e.ajustes.quem && S.e.eu ? [S.e.eu] : [] });
+    Object.assign(S.ass, { fonte: el.dataset.v, erro: '', pergunta: null, colunas: null }, p || S.ass.fonte === el.dataset.v ? {} : { texto: '' }, p ? {} : { quem: S.e.ajustes.quem && S.e.eu ? [S.e.eu] : [] });
     abrirFolha({ tipo: 'assistidos' });
   },
   'ass-quem': el => { const q = S.ass.quem, v = el.dataset.v; S.ass.quem = q.includes(v) ? q.filter(x => x !== v) : [...q, v]; render(); },
@@ -734,6 +734,8 @@ export const ACOES = {
   'ass-arquivo': () => escolherArquivo($('#ass-arquivo')),
   'ass-ler': () => { if (!S.ass.texto.trim()) { recusar($('#ass-texto')); return toast('Cole o histórico ou escolha o arquivo.'); } return lerAss({ texto: S.ass.texto }); },
   'ass-ordem': el => lerAss(Object.assign({}, S.ass.pergunta.corpo, { ordem: el.dataset.v })),
+  'ass-colunas': () => lerAss(Object.assign({}, S.ass.colunas.corpo, { colunas: S.ass.colunas.escolha })),
+  'ass-colunas-nao': () => { S.ass.colunas = null; render(); },
   'ass-ir': async el => {
     S.conf = '';
     try { porAss(await api.post('assistidos', { acao: el.dataset.v, id: S.ass.id })); } catch (err) { toast(err.message); }

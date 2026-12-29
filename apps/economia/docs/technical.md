@@ -774,9 +774,9 @@ O bloco `#listaAgrupar` (depois da `.lista-barra`) é pintado pelo `pintaAgrupar
 
 ## Combustível (ANP)
 
-`app/integrations/anp.py`: os arquivos das quatro últimas semanas do levantamento de preços da ANP (`BASE` + `ARQUIVOS`: gasolina e etanol, diesel e GNV; CSV com ponto e vírgula, do país todo, uns 4 MB cada). `baixar(url, cidade, uf)` lê linha a linha (UTF-8 ou latin-1, até `LIMITE`) e o `ler` devolve só as linhas da cidade (as colunas achadas pelo nome no cabeçalho; data DD/MM/AAAA e vírgula decimal; até `MAX_LINHAS`); `resumo(linhas)`: por produto, a coleta mais nova de cada posto nos 10 dias antes da última, a média e os postos do mais barato para o mais caro; `produto(v)` entende «álcool», «aditivada», «s10».
+`app/integrations/anp.py`: os arquivos das quatro últimas semanas do levantamento de preços da ANP (`find_files`: os links que a página dos dados abertos, `anp_prices` da `service-addresses`, põe embaixo de «Quatro últimas semanas», gasolina e etanol, diesel e GNV; sem a página, os da última vez, em `arquivos`; CSV com ponto e vírgula, do país todo, uns 4 MB cada). `baixar(url, cidade, uf)` lê linha a linha (UTF-8 ou latin-1, até `LIMITE`) e o `ler` devolve só as linhas da cidade (as colunas achadas pelo nome no cabeçalho; data DD/MM/AAAA e vírgula decimal; até `MAX_LINHAS`); `resumo(linhas)`: por produto, a coleta mais nova de cada posto nos 10 dias antes da última, a média e os postos do mais barato para o mais caro; `produto(v)` entende «álcool», «aditivada», «s10».
 
-No `server.py`: `combustivel_cidade()` (a cidade e o estado do CEP, do `_cep` dos folhetos ou do `cidade_do_cep`), `combustivel_estado(buscar, esperar)` (`/data/combustivel.json`: `{cidade, uf, buscado_em, linhas}`; com `buscar` e o guardado com mais de `COMB_DIAS` 3 dias ou de outra cidade, a `combustivel_buscar` roda numa thread, uma de cada vez, `COMB`), que antes de abrir cada arquivo confere o robots.txt do site (`agreg_permite`). Rota `GET /api/combustivel[?buscar=1]`. Ferramenta `combustivel` (`_ferr_combustivel`; `produto` opcional): sem nada guardado, começa a busca e pede para perguntar de novo em um minuto. `OFERTAS_ANP` troca o endereço nos testes. Na página: `#combustivel` em Mais › Casa (`carregaComb`, `pintaComb`, `#combBuscar`; buscando, pergunta de novo a cada 3 s; o modo exemplo imita). É um cache: fica fora do backup.
+No `server.py`: `combustivel_cidade()` (a cidade e o estado do CEP, do `_cep` dos folhetos ou do `cidade_do_cep`), `combustivel_estado(buscar, esperar)` (`/data/combustivel.json`: `{cidade, uf, buscado_em, linhas, arquivos}`; com `buscar` e o guardado com mais de `COMB_DIAS` 3 dias ou de outra cidade, a `combustivel_buscar` roda numa thread, uma de cada vez, `COMB`), que antes de abrir cada arquivo confere o robots.txt do site (`agreg_permite`). Rota `GET /api/combustivel[?buscar=1]`. Ferramenta `combustivel` (`_ferr_combustivel`; `produto` opcional): sem nada guardado, começa a busca e pede para perguntar de novo em um minuto. `OFERTAS_ANP` troca a página nos testes. Com a coleta mais nova há mais de `STALE_DAYS` (15) dias, a tela e a ferramenta dizem de quando são os preços. Na página: `#combustivel` em Mais › Casa (`carregaComb`, `pintaComb`, `#combBuscar`; buscando, pergunta de novo a cada 3 s; o modo exemplo imita). É um cache: fica fora do backup.
 
 ## O agora
 
@@ -1729,9 +1729,9 @@ O `abrir_fontes` do `base_e2e.py` abre o cartão e as linhas pedidas.
 
 ## O Site novo
 
-- **De onde vem a data**: o registro público do endereço (RDAP), sem chave: `{RDAP_BR}/domain/<domínio>` no .br e
-  `{RDAP_COM}/<com ou net>/v1/domain/<domínio>` nos outros dois; o dia é o do evento `registration`. O 404, a resposta sem esse evento e
-  outro final são «não dá para saber» (`desde: null`). `_site_pergunta` faz a chamada; o 403 e o 429 param aquele registro por 6 horas
+- **De onde vem a data**: o registro público do endereço (RDAP), sem chave, pelo `shared/python/site_registry.py`, o mesmo do «É golpe?» do CorrerIA. O servidor de cada
+  final vem da lista da IANA (`rdap_list` da `service-addresses`), guardada em `rdap_servers.json` e renovada a cada 30 dias; o dia é o do evento `registration`. O 404, a
+  resposta sem esse evento e um final sem registro são «não dá para saber» (`desde: null`). O 403 e o 429 param aquele registro por 6 horas
   (ou o `Retry-After`, até 24), e qualquer outro erro deixa para 10 minutos depois. Só o domínio vai para fora.
 - **Qual é o site**: `site_do_link`, o domínio do link da oferta. O de um buscador, de um marketplace (`SITES_DE_OUTROS`) ou de uma
   plataforma de lojas (`PLATAFORMAS`: a data é a dela, e uma loja de ontem pareceria antiga) não serve. `loja_desde(nome, link)`, da

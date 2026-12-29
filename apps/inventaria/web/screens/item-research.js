@@ -74,7 +74,7 @@ export function loadItemFipe(it) {
     const cur = D.itemById.get(it.id) || it;
     if (r.erro) { desenhar(`${it.fipe} · ${it.fipeYear || ""} · ${r.erro}`, dd); return; }
     if (!r.valor) { desenhar(`${it.fipe} · sem o ano ${it.fipeYear || ""} na tabela`, dd); return; }
-    desenhar(html`<b data-slot="fipe-valor">${money(r.valor)}</b> · ${r.mes || ""}${Math.abs((+cur.value || 0) - r.valor) >= 0.005 ? html`<button type="button" class="btn fipe-usar" data-act="fipe-usar" data-id="${it.id}">${ic("check", "sm")}Usar este valor</button>` : ""}`, dd);
+    desenhar(html`<b data-slot="fipe-valor">${money(r.valor)}</b> · ${r.mes || ""}${r.lido ? ` · lido em ${dataCurta(r.lido)}` : ""}${Math.abs((+cur.value || 0) - r.valor) >= 0.005 ? html`<button type="button" class="btn fipe-usar" data-act="fipe-usar" data-id="${it.id}">${ic("check", "sm")}Usar este valor</button>` : ""}`, dd);
   };
   if (IFIPE[it.id] && IFIPE[it.id].de === `${it.fipe} ${it.fipeYear}`) { paint(); return; }
   API.get(`api/fipe?item=${encodeURIComponent(it.id)}`).then((r) => { IFIPE[it.id] = { ...r, de: `${it.fipe} ${it.fipeYear}` }; paint(); })

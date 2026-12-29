@@ -224,6 +224,22 @@
     await send("DELETE", `api/items/${velho.item.id}`);
     for (const [name, cat, dur] of [["Pilhas AA", "c-outros", 180], ["Filtro de café", "c-despensa", 30], ["Creme de barbear", "c-higiene", 90], ["Pasta de polir", "c-outros", 365]]) await send("POST", "api/items", { room: "consumiveis", name, cat, dur });
   };
+  // o que o ResolvIA, o EconomIA, o CronologIA e o GerencIA responderiam ao InventarIA (o __stage.house("linked")), e uma nota fiscal inventada
+  const product = (nome, preco_total, more = {}) => ({ nome, nome_original: nome.toUpperCase(), qtd: 1, un: "UN", preco_total, ...more });
+  const RECEIPT = { chave: "4326".padEnd(44, "0"), modelo: "65", emitente: "Mercado Sol", data: ymd(0).split("-").reverse().join("/"), total: 412, pagamento: { meio: "debito" }, itens: [product("Café torrado 500 g", 29.8, { qtd: 2 }), product("Sabão em pó 4 kg", 74.7, { qtd: 3 }), product("Azeite 500 ml", 213.5, { qtd: 5 }),
+    product("Ração para gatos 3 kg", 64), product("Vassoura", 30, { destino: "item" })] };
+  const OTHERS = {
+    "api/resolvia/tarefas": () => ({ tarefas: [{ tarefa: "Limpar atrás da geladeira", nome_lista: "Casa", lista: "todo.casa", uid: "t1", prazo: ymd(2) }, { tarefa: "Trocar o filtro da água", nome_lista: "Casa", lista: "todo.casa", uid: "t2", prazo: ymd(9) }],
+      consertos: [{ id: "c1", nome: "Refrigeração Exemplo", fone: "5133330000", valor: 250, data: ymd(-40), garantia: ymd(50), oque: "Trocar a borracha da porta" }] }),
+    "api/economia/compras": () => ({ compras: { na_lista: true, item: "Creme de barbear", vezes: 4, ultima: ymd(-62), reposicao: { texto: "A cada 90 dias", proxima: ymd(28) } } }),
+    "api/cronologia/carro": () => ({ painel: "/app/a1b2c3d4_cronologia", carro: { km: 45210, em: ymd(-3), por_mes: 1000, manutencoes: [{ titulo: "Trocar o óleo", nome: "Trocar o óleo", por: "km", limite_km: 50000, data: ymd(140) }, { titulo: "Rodízio dos pneus", nome: "Rodízio dos pneus", por: "km", limite_km: 48000, data: ymd(84) }, { titulo: "Licenciamento", nome: "Licenciamento", por: "data", data: ymd(95) }] } }),
+    "api/nfce/estado": () => ({ chrome: { disponivel: true, ligado: true, pronto: true, tela: "/nota" }, pendentes: [], separa: true, lista_on: true, gerencia: { ligado: true, contas: [{ id: "k1", nome: "Banco Lua · Ana", debito: true, credito: true }, { id: "k2", nome: "Banco Sol · Beto", debito: true }],
+      categorias: [["c1", "Mercado", "#3dd6a3"], ["c2", "Pets", "#8bd65c"], ["c3", "Contas da casa", "#f2c14e"], ["c4", "Restaurantes", "#ff8a65"]].map(([id, nome, cor]) => ({ id, nome, cor })) } }),
+    "api/nfce/abrir": () => ({ em_cache: true, nota: RECEIPT, chave: RECEIPT.chave }),
+    "api/nfce/separar": () => ({ cats: ["c1", "c1", "c1", "c2", "c3"] }),
+    "api/nfce/salvar": () => ({ itens: 1, consumiveis: 4, renovados: 0, items: [], mudados: [], pendentes: [], gerencia_ok: true, gerencia_compra: "nota-exemplo", gerencia_resumo: "Mercado Sol · R$\u00a0412,00 · Banco Lua · Ana", gerencia_partes: [["c1", 318], ["c2", 64], ["c3", 30]].map(([categoria, valor]) => ({ categoria, valor })) }),
+    "api/nfce/lista": () => ({ certos: [{ produto: "Café", linhas: [0] }, { produto: "Sabão em pó", linhas: [1] }], duvidas: [{ linha: 2, opcoes: ["Azeite de oliva", "Óleo de soja"] }] }),
+  };
   let backend;
   Object.defineProperty(window, "INV_BACKEND", {
     configurable: true,
@@ -234,9 +250,13 @@
         await ready;
         if (path === "api/acesso") return casa.acesso(body);
         if (path === "api/backups" && method === "GET") return { available: true, sozinho: true, backups: [{ name: `inventaria-${ymd(-3)}.zip`, size: 5200000, at: new Date(now - 3 * DAY).toISOString() }] };
+        const others = sessionStorage.getItem("house") === "linked", told = others && OTHERS[path.split("?")[0]];
+        if (told) return told(body || {});
         const r = await real(method, path, body);
+        if (path === "api/data" && sessionStorage.getItem("house") === "empty") return { ...r, rooms: [], items: [] };
         // o GerencIA, o MemorIA e o e-mail ligados, como numa casa com todos os módulos
-        return path === "api/data" ? { ...r, atalho: "/app/a1b2c3d4_inventario", motivos: {}, venda: true, memoria: true, separa: true, nota: { tem: true }, gerencia: { taxas: { eletronicos: 20, moveis: 10 } }, cartoes: [{ id: "k1", nome: "Banco Lua · Ana", meses: 12 }] } : r;
+        const car = (r.items || []).find((i) => i.name === "Carro Exemplo"), linked = others && car ? { economia: true, resolvia: true, cronologia_tela: "/app/a1b2c3d4_cronologia", carros: [car.id] } : {};
+        return path === "api/data" ? { ...r, ...linked, atalho: "/app/a1b2c3d4_inventario", motivos: {}, venda: true, memoria: true, separa: true, nota: { tem: true }, gerencia: { taxas: { eletronicos: 20, moveis: 10 } }, cartoes: [{ id: "k1", nome: "Banco Lua · Ana", meses: 12 }] } : r;
       };
     },
   });

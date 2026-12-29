@@ -83,17 +83,23 @@ As conversas são de quem está usando a tela. **Nova conversa** começa outra. 
 
 ### Uma pergunta, vários módulos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/decisao.webp" width="260" alt="A resposta a uma pergunta de decisão"></p>
+
 Numa pergunta de decisão («posso comprar uma TV nova?», «dá para viajar em janeiro?»), a IA lê os módulos que têm a ver: o saldo e as contas, se você já tem um igual, o preço de hoje, a agenda. A resposta traz a conclusão primeiro, depois os números, cada um com o módulo de onde veio. Precisa de pelo menos dois módulos ligados.
 
 ### Análise da casa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/analise.webp" width="260" alt="A Análise da casa na Conversa"></p>
 
 Peça «faz uma análise da casa», «como estamos?» ou «o que piorou?». A IA lê os números e os gráficos de cada módulo, diz o que está bom, o que está ruim e em qual módulo agir. Fica de fora o que está desligado no módulo e o módulo com o **Usar IA** desligado. Só vão números e nomes que já estão nos módulos.
 
 ### É golpe?
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/golpe.webp" width="260" alt="A resposta do É golpe?"></p>
+
 Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp ou no Telegram, encaminhe ao contato do CorrerIA: com um sinal de golpe, a resposta vem sem você perguntar. O print leva a pergunta na legenda, ou vai logo depois, por até 10 minutos. A resposta mostra o que foi conferido:
 
-- **O site**: desde quando existe (nos endereços **.br**, **.com** e **.net**), se imita uma marca, se é um link encurtado ou uma página que qualquer um cria. Os sites oficiais das marcas e os encurtadores ficam em **Mais › Configurações › Dados › Tabelas** e chegam sem versão nova.
+- **O site**: desde quando existe, se imita uma marca e se é um link encurtado ou uma página que qualquer um cria. A idade vem do registro público do endereço. Alguns finais, como o **.io**, não têm esse registro, e aí não dá para saber. A lista dos sites oficiais das marcas e a dos encurtadores se atualizam sozinhas, em **Mais › Configurações › Dados › Tabelas**.
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
 - **O texto**: pressa, prêmio, pedido de senha, de código ou de dinheiro, número novo, programa para instalar.
 
@@ -126,6 +132,8 @@ Com a conversa vazia, aparecem 6 perguntas, uma de cada módulo ligado: é só t
 Em **Editar perguntas**, toque numa para mudar o texto; o ✕ tira, e **Adicionar** põe outra. **Mais perguntas** traz até 20 modelos: um toque põe na lista. **Padrão** volta às de início. Tudo fica guardado no aparelho.
 
 ### «Como faço para…?»
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/como-faco.webp" width="260" alt="A resposta de um Como faço para…?, com o Abrir"></p>
 
 Pergunte como se faz ou onde fica uma coisa em qualquer módulo, do seu jeito: «como faço para levar os remédios na viagem?», «onde ligo o aviso do lixo?». O CorrerIA pergunta ao manual do módulo do assunto e responde curto: o que tocar e em que tela.
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
@@ -215,11 +223,15 @@ No cartão **IA**:
 
 ### Chaves para os módulos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chaves.webp" width="260" alt="O cartão Chaves para os módulos"></p>
+
 **Dividir com os outros módulos** (ligada de início): eles usam o Claude, o Gemini, o ChatGPT e o OpenRouter daqui, sem você colar a chave em cada um. Serve para conversar, ler fotos, pesquisar, passar a fala para texto, reconhecer o mesmo produto (o EconomIA) e escrever uma conversa gravada (o MemorIA; cada 6 minutos e meio contam uma fala). Em cada módulo, elas aparecem como **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** e **OpenRouter pelo CorrerIA**.
 
 **Limite de cada módulo**: **Perguntas por dia** 200, **Pesquisas por dia** 30, **Falas por dia** 100 e **Comparações de produto por minuto** 600. **Quem usou** mostra cada módulo, o quê e quantas vezes hoje. Desligada, os módulos voltam às IAs do Home Assistant.
 
 ### Modelo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/modelo.webp" width="260" alt="O campo Modelo, com o aviso de que ele vai sair do ar"></p>
 
 A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salvar e testar**. Do Claude e do ChatGPT aparece o mais novo de cada linha; do Gemini, o mais novo de cada família, sem as prévias. Uma chave nova começa no **Helium**, do Gemini, no **Opus**, do Claude, ou no **Sol**, do ChatGPT: o mais novo da linha que não tem dia para sair do ar.
 
@@ -282,6 +294,8 @@ Em todo pedido, o CorrerIA aceita só as empresas que não guardam nem treinam c
 
 ### As escolhas do cartão
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/openrouter-escolhas.webp" width="260" alt="O cartão OpenRouter com a chave"></p>
+
 - **Modelo**: no **Grátis automático**, o OpenRouter escolhe um modelo grátis em cada pedido. Dá para escolher um só, e «lê fotos» marca os que leem. O modelo que sai do ar dá lugar ao Grátis automático.
 - **Mostrar os modelos pagos** (desligado de início): eles gastam o crédito da sua conta no OpenRouter, e a lista mostra o preço de cada um. Desligar volta para o Grátis automático.
 - **Se o limite do dia acabar**: de início, **Avisar e parar**. Com outra IA escolhida ali, ela responde até o dia recomeçar, e a resposta começa dizendo qual foi.
@@ -308,7 +322,7 @@ Ligue **Mostrar a qualidade do ar** em **Mais › Configurações › Integraç�
 | mais de 300 | Péssima |
 
 - O número é o índice americano (US AQI), que conta as últimas horas de cada poluente. Ele vem de um modelo para a sua região, não de um medidor na sua rua, e pode ser diferente do índice do seu estado.
-- Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal, até 10.000 consultas por dia. O CorrerIA faz uma por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal. O CorrerIA consulta uma vez por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Para fora vai só a posição da casa, arredondada para perto de 1 km. Se o serviço parar, a última leitura vale por 3 horas.
 
 ### Google Safe Browsing
@@ -467,6 +481,8 @@ As pessoas conversam com os módulos por um **bot** do Telegram, criado por voc�
 Crie um bot só para o CorrerIA. Se outro programa usar o mesmo, o Telegram entrega as mensagens a um só, e o cartão avisa.
 
 ### Quem conversa
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/telegram-ligar.webp" width="260" alt="O código que liga uma pessoa ao bot"></p>
 
 Só conversa quem você ligar. Quem administra liga uma pessoa por vez:
 
@@ -663,6 +679,8 @@ Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A mu
 
 ### Compromissos por e-mail
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/compromissos-email.webp" width="260" alt="Os Compromissos por e-mail"></p>
+
 Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-mails da companhia aérea, da clínica ou da loja de ingressos, de quem você escrever, até 12. O celular pergunta «Pôr na agenda?», com o dia, a hora e o local.
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
@@ -687,7 +705,7 @@ A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Pro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/notebook.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gemini Notebook
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook-ligado.webp" width="260" alt="O Gemini Notebook conectado"></p>
 
 Em **Configurações › Integrações › Gemini Notebook** (desligado de início), o CorrerIA manda para um notebook seu do [Gemini Notebook](https://notebook.google.com). A API do Google só deixa **mandar**: cada envio é uma fonte nova, e nada se troca nem se apaga por ela. O que vai fica nos servidores do Google.
 
@@ -883,6 +901,8 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/radio.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rádio
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio.webp" width="260" alt="A tela Rádio"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio-card.webp" width="260" alt="O cartão Rádio"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio-tela.webp" width="620" alt="A Rádio na Tela cheia"></p>
 
 As estações do mundo todo que tocam na internet, na própria tela ou nas caixas de som da casa. A lista é a do [Radio Browser](https://www.radio-browser.info), aberta e feita por voluntários: sem conta e sem chave.
 
@@ -1087,10 +1107,14 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 ### Casa em dia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/casa-em-dia.webp" width="260" alt="O quadro Casa em dia"></p>
+
 - **Último backup**: há quantos dias foi o automático do Home Assistant e onde está. **Só em casa** fica em vermelho. Se a cópia não chegou a um lugar, a linha diz o motivo: pede para entrar de novo, não respondeu, está sem espaço ou desconectado. Quem administra vê os passos: adicionar o lugar, ligar em **Configurações > Sistema > Backups** e guardar o kit de emergência, que tem a chave da cópia. O CorrerIA não guarda essa chave.
 - **Atualize hoje**: uma vez por dia, o CorrerIA lê as listas oficiais de alertas e de falhas do Home Assistant. Se a sua versão tem uma falha grave já corrigida, a linha fica em vermelho. Nada da casa sai no pedido. Uma falha pode levar semanas para entrar nas listas: continue atualizando.
 
 ### Fotos na Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
 O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
 
@@ -1119,7 +1143,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 ### YouTube na Tela cheia
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-tela.webp" width="520" alt="O YouTube na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
@@ -1129,6 +1153,8 @@ Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas p
 2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.
 3. Em [Credenciais](https://console.cloud.google.com/apis/credentials), toque em **Criar credenciais > Chave de API** e, nas **Restrições de API**, escolha só a **YouTube Data API v3**.
 4. Em **Configurações › Integrações › YouTube**, cole e toque em **Salvar e testar**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-limite.webp" width="260" alt="O Limite de buscas por dia, no cartão YouTube"></p>
 
 **O limite do dia** vem da tabela **Limites do Google**, que o CorrerIA busca todo dia. No fim dele, a busca para até o outro dia, e colar o link continua funcionando. O Google aumentou o da sua chave, ou você quer parar antes? Escreva o seu em **Limite de buscas por dia**. Dentro do Google, a trava é a própria cota: em [Cotas](https://console.cloud.google.com/iam-admin/quotas), dá para baixar a da YouTube Data API v3.
 
@@ -1169,6 +1195,8 @@ Depois, cada pessoa entra com a conta dela:
 
 ### Chrome virtual
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chrome-virtual.webp" width="620" alt="O Chrome virtual na Tela cheia"></p>
+
 Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
 
 - Ele fecha sozinho depois de 20 minutos sem uso. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
@@ -1178,6 +1206,8 @@ Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login 
 - Ele usa o [neko](https://github.com/m1k1o/neko) (Apache-2.0).
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do CorrerIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -1407,6 +1437,8 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-entrar.webp" width="260" alt="A tela de entrar no site"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
 - **Neste site**: tudo é cadastrado aqui, e não precisa ter o Home Assistant. Se tiver, as luzes, as portas, os sensores e o medidor de luz dele podem ser ligados à parte.
@@ -1455,11 +1487,15 @@ Nos dois:
 7. Abra esse endereço e escolha onde ficam as pessoas, as listas e as agendas. Quem trouxe os dados do Home Assistant escolhe **Home Assistant**.
 8. Em **Neste site**, escreva o seu nome e crie a sua senha. Em **Home Assistant**, cole o endereço e o token, com o passo a passo na tela, diga quem é você e crie a sua senha.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-primeiro-acesso.webp" width="260" alt="O primeiro acesso ao site"></p>
+
 Os módulos parados no Home Assistant guardam os dados de antes. Só desinstale depois de usar o site por um tempo.
 
 ### Administrar o site
 
-Quem administra abre a lista de módulos e toca em **Administrar o site**, ou vai direto em `/correria/admin`.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-pessoas.webp" width="260" alt="O cartão Quem entra no site, com o convite do Beto"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-listas.webp" width="260" alt="O cartão Listas e agendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-aparelhos.webp" width="260" alt="O cartão Aparelhos da casa"></p>
+
+Quem administra toca em **Administrar o site**: no celular, no pé da lista de módulos; no computador, na sua conta. O endereço direto é `/correria/admin`.
 
 - **Quem entra no site**: toque em **Convidar** e mande o endereço para a pessoa, que cria a própria senha. O endereço vale 2 dias. Para quem esqueceu, **Nova senha**.
 - **Adicionar pessoa**: todos os módulos reconhecem quem você cadastra. O contrário não vale: quem está só no CronologIA, como uma criança, não entra no site.
@@ -1469,6 +1505,8 @@ Quem administra abre a lista de módulos e toca em **Administrar o site**, ou va
 - **Home Assistant**, com tudo nele: mostra se a ligação está funcionando. **Mudar a ligação** troca o endereço ou o token, que não aparece mais em nenhuma tela.
 
 ### Lugares e tempo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-lugar.webp" width="260" alt="A cidade da casa, em Lugares e tempo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-tempo.webp" width="260" alt="A casa e a Previsão do tempo"></p>
 
 Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da casa e a previsão vêm dele.
 
@@ -1486,10 +1524,12 @@ Depois de escolher, a linha da **Previsão do tempo** diz quantos dias aquele se
 
 ### Avisos no celular e no computador
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-conta.webp" width="260" alt="A conta do Beto, com o Receber avisos"></p>
+
 O site manda os lembretes e os avisos de todos os módulos para o Android e para o Windows, com ou sem o Home Assistant. Uma vez em cada aparelho:
 
 1. Abra o site no Chrome ou no Edge e entre com o seu nome.
-2. Na lista de módulos, toque em **A sua conta**.
+2. Abra **A sua conta**: no celular, o botão **A conta de** com o seu nome, no pé da lista de módulos; no computador, o desenho da pessoa ao lado de **Módulos**.
 3. Ligue **Receber avisos** e escolha **Permitir** quando o navegador perguntar.
 4. Toque em **Testar**: o aviso aparece em segundos.
 
@@ -1502,6 +1542,8 @@ O site manda os lembretes e os avisos de todos os módulos para o Android e para
 O aviso passa pelo serviço do navegador, cifrado: só o seu aparelho lê.
 
 ### O aplicativo do Android
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-celular.webp" width="260" alt="O cartão Este celular"></p>
 
 O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais novo e do endereço seguro do site.
 
@@ -1530,6 +1572,8 @@ Mais sobre ele:
 
 ### O aplicativo do relógio
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-relogio.webp" width="260" alt="O cartão Relógio"></p>
+
 O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (Android 11 ou mais novo). Ele precisa do aplicativo do Android no celular.
 
 1. No GitHub, na mesma execução do **CorrerIA-apk**, baixe também o **CorrerIA-watch-apk** e abra o arquivo baixado.
@@ -1546,11 +1590,15 @@ O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (A
 
 ### Google Agenda e Google Tasks
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/agendas-google.webp" width="260" alt="O Google Agenda, na Conta do Google"></p>
+
 Com tudo **neste site**, as agendas do Google aparecem no CronologIA e as listas do Google Tasks, no ResolvIA. O que muda num lado muda no outro. Com o Home Assistant como base, elas chegam por ele.
 
 Siga os passos da **Conta do Google**, com as chaves **Google Agenda** e **Google Tasks**. No fim, em **Quais agendas** e **Quais listas**, toque nas que quer ver. Se o Google disser que não verificou o app, é o seu: toque em **Avançado** e siga.
 
 ### Agenda do Outlook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/agendas-outlook.webp" width="260" alt="O código para entrar com o Outlook"></p>
 
 Vale para a conta pessoal (outlook.com, hotmail.com) e para a do trabalho, quando a empresa deixa.
 

@@ -1,4 +1,4 @@
-"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: o limite de buscas do Google Books; os endereços do IsThereAnyDeal, da CheapShark, da Steam, da
+"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: o limite de buscas do Google Books e o de consultas da OMDb; os endereços do IsThereAnyDeal, da CheapShark, da Steam, da
 GamerPower e dos jogos grátis da Epic; o código e as versões com que o Kindle entra na conta da Amazon; os códigos dos aplicativos das lojas de jogos; as faixas da
 classificação indicativa; e os streamings do Brasil."""
 import os
@@ -15,7 +15,7 @@ TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
 DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com"}
 
-LIMITS = OnlyTable(os.path.join(settings.AQUI, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros",
+LIMITS = OnlyTable(os.path.join(settings.AQUI, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={"Limite da OMDb": ("omdb",)},
                    others={ADDRESSES: lambda data: check_addresses(data, DOMAINS), AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
                            streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
                    uses={streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})

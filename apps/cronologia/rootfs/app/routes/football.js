@@ -2,7 +2,8 @@
 import { football } from "../services/wiring.js";
 
 export const footballRoutes = {
-  "cronologia/football/state"(id) {
+  async "cronologia/football/state"(id) {
+    await football.refreshLeagues(); // no máximo uma vez por dia
     return this.result(id, football.state());
   },
 

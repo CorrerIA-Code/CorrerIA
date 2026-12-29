@@ -30,7 +30,7 @@ class Base(Cenario):
         self.config(usar_ia=False, categorias=["mercados", "online"], lista=[{"produto": CAFE["produto"]}])
 
     def perguntas(self):
-        return [c.rsplit("/", 1)[-1] for _, c, _ in self.lojas.pedidos if c.startswith("/registro/")]
+        return [c.rsplit("/", 1)[-1] for _, c, _ in self.lojas.pedidos if c.startswith("/registro/") and not c.endswith(".json")]
 
     def guarda(self, **sites):
         self.S.gravar_json(self.S.SITES_DESDE, {k.replace("_", "."): {"desde": d, "em": em} for k, (d, em) in sites.items()})
@@ -73,7 +73,7 @@ class Registro(Base):
 
     def test_o_que_o_registro_nao_atende(self):
         S = self.S
-        for link in ("https://loja.shop/x", "https://www.google.com/shopping/1", "https://ana.myshopify.com/x", None):
+        for link in ("https://loja.io/x", "https://www.google.com/shopping/1", "https://ana.myshopify.com/x", None):
             self.assertIsNone(S.loja_desde("Loja da Ana", link)["desde"], link)
         self.assertEqual(self.perguntas(), [])
         self.lojas.sites["amazon.com.br"] = "1999-01-01"
@@ -91,7 +91,7 @@ class Registro(Base):
         with self.assertRaises(S.SiteMudo):
             S.site_desde(VELHA)
         self.assertEqual(len(vezes), 1, "recusou: o mesmo registro espera")
-        self.assertGreater(S._SITES["pausa"]["br"], S.time.time() + 6 * 3600 - 60)
+        self.assertGreater(max(S.REGISTRY.paused.values()), S.time.time() + 6 * 3600 - 60)
         self.lojas.sites["exemplo.com"] = "1995-08-14"
         self.assertEqual(S.site_desde("exemplo.com")["desde"], "1995-08-14", "o outro registro continua")
         self.guarda(lojanovinha_com_br=("2026-12-01", "2026-10-01"))
@@ -102,14 +102,14 @@ class Registro(Base):
         for r, sai in ((lambda p: {"events": [None, {"eventAction": "registration", "eventDate": "ontem"}]}, None), (lambda p: {"events": None}, None),
                        (lambda p: [1], None), (lambda p: (400, ""), None)):
             self.lojas.rotas["/registro/domain/" + NOVA] = r
-            self.assertEqual(S._site_pergunta(NOVA) or None, sai)
+            self.assertEqual(S.REGISTRY.created(NOVA) or None, sai)
         for r in (lambda p: (500, ""), lambda p: (200, "<html>")):
             self.lojas.rotas["/registro/domain/" + NOVA] = r
             with self.assertRaises(S.SiteMudo):
-                S._site_pergunta(NOVA)
-        with mock.patch.object(S._abridor_dados, "open", side_effect=urllib.error.URLError("sem rede")), self.assertRaises(S.SiteMudo):
-            S._site_pergunta(NOVA)
-        self.assertEqual(S._SITES["pausa"], {})
+                S.REGISTRY.created(NOVA)
+        with mock.patch.object(S.REGISTRY.opener, "open", side_effect=urllib.error.URLError("sem rede")), self.assertRaises(S.SiteMudo):
+            S.REGISTRY.created(NOVA)
+        self.assertEqual(S.REGISTRY.paused, {})
         S.gravar_json(S.SITES_DESDE, [1])
         self.assertEqual(S.sites_desde(), {})
 

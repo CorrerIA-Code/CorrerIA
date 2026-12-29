@@ -256,7 +256,7 @@ function taxFields(f, erro) {
   return html`${dateDecides(f.tipo) ? campoData('f-aplicado', 'Aplicado em', appliedDay(f), { 'data-f': 'aplicado_em' }, { tipo: 'passado', max: iso(hoje()), ajuda: rulesText(f.tipo) }) : ''}
     <div class="campo dobra-c" data-dobra="inv-imposto" data-fechado><div class="lbl">Imposto de renda<span class="fl-val" id="aj-imposto" ${renderInto(taxChosen(f))}></span></div>
       <div class="pref" ${classes({ erro: !!erro })}><input id="f-aliquota" data-f="aliquota" inputmode="decimal" aria-label="Alíquota do imposto de renda" .value=${valorVivo(typeof f.aliquota === 'number' ? String(f.aliquota).replace('.', ',') : '')} placeholder="${byTable && byTable.length === 1 ? pct(byTable[0][1]) : ''}" autocomplete="off"><span>%</span></div>
-      ${erro ? html`<div class="msg-erro">${erro}</div>` : ''}<div class="ajuda">${byTable ? `Vazio, vale a da tabela: ${taxLabel(byTable).toLowerCase()}.` : 'A alíquota depende do seu plano. Vazio, o imposto não entra na conta.'}</div></div>`;
+      ${erro ? html`<div class="msg-erro">${erro}</div>` : ''}<div class="ajuda">${byTable ? `Sem um número aqui, vale a alíquota da tabela: ${taxLabel(byTable).toLowerCase()}.` : 'A alíquota depende do seu plano. Sem um número aqui, o imposto não entra na conta.'}</div></div>`;
 }
 export function montarFormInv() {
   const f = F;

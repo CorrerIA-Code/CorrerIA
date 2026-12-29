@@ -77,6 +77,8 @@ Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pont
 
 ### Deixar para amanhã
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/amanha.webp" width="260" alt="O Pular, o Hoje e o Amanhã de uma manutenção atrasada"></p>
+
 **Amanhã**, ao lado do **Pular**, deixa só esta vez para amanhã, no mesmo horário, sem pontos e sem entrar no «Feito em». A rotina que se repete pelo calendário não tem o **Amanhã**: a próxima já está na agenda, então é **Pular**. Numa atrasada aparece também o **Hoje**, que traz essa vez para hoje. Dá para desfazer pelo aviso.
 
 ### Feito em parte
@@ -139,6 +141,8 @@ Nos dois jeitos:
 
 ### O aparelho marca a rotina
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/aparelho.webp" width="260" alt="A janela Aparelho"></p>
+
 O robô passou o aspirador, e a rotina já aparece feita. A lavadora parou, e o celular lembra de estender a roupa. Na janela da rotina, em **Opções**, toque em **Escolher** no campo **Aparelho**:
 
 - **Marcar sozinha**: a rotina de hoje, ou a que ficou de ontem, aparece feita, com o nome do aparelho. Os pontos não vão para ninguém.
@@ -167,6 +171,8 @@ Para o que se faz de tempos em tempos e conta **a partir da última vez**: troca
 O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fica vermelho quando vence. **Todas as manutenções** mostra a lista inteira, com o anel de cada prazo.
 
 ### Cômodos e equipamentos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/comodos.webp" width="260" alt="O Cômodo e o Equipamento de uma manutenção"></p>
 
 Com os cômodos e os equipamentos do InventarIA ligados no ResolvIA, a rotina, a manutenção e a tarefa podem dizer onde é.
 

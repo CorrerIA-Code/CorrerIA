@@ -193,7 +193,7 @@ class Livros(unittest.TestCase):
         self.assertIn("0 de 300 buscas", " ".join(pg.inner_text("#gb .api-cota").split()))
         pg.fill("#f-gb-limit", "")
         pg.press("#f-gb-limit", "Tab")
-        self.toast(pg, "O limite da tabela")
+        self.toast(pg, "Voltou ao limite da tabela")
         pg.click("[data-a=aba][data-v=dados]")
         pg.wait_for_selector("#tabelas .exp-linha")
         self.assertIn("O Google não publica este número.", pg.inner_text("#tabelas"))

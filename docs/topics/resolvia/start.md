@@ -11,7 +11,7 @@ Um painel para as **listas de tarefas**.
 
 ## Primeiros passos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
 
 No Home Assistant:
 

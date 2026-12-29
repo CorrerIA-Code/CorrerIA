@@ -131,6 +131,12 @@ export const escolherArquivo = i => { if (!i) return; i.onchange = () => { if (!
 document.addEventListener('change', mudouCampo);
 function mudouCampo(ev) {
   const id = ev.target.id, t = S.folha && S.e.titulos.find(x => x.id === S.folha.id);
+  if (ev.target.dataset.assCol) {  // A coluna de cada coisa, na planilha que ninguém reconheceu
+    const e = S.ass.colunas.escolha, k = ev.target.dataset.assCol, v = ev.target.value;
+    if (v === '') delete e[k]; else e[k] = +v;
+    render();
+    return;
+  }
   if (id === 'cod-foto' && ev.target.files && ev.target.files[0]) { lerFoto(ev.target.files[0]); ev.target.value = ''; return; }
   if ((id === 'add-ler-foto' || id === 'mao-foto-arquivo') && ev.target.files && ev.target.files[0]) {  // A foto diminuída, como na Conversa
     const arq = ev.target.files[0], url = URL.createObjectURL(arq), img = new Image();

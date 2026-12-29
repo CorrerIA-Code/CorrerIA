@@ -38,6 +38,7 @@ export const QUOTAS_TOOL = {
 };
 
 export function quotasText(flights, now) {
-  const c = flights && flights.chave() ? flights.cota(now) : null;
-  return JSON.stringify({ app: "CronologIA", apis: c ? [{ nome: "AirLabs", periodo: "mes", usadas: c.usadas, limite: c.limite, restam: c.restam, real: false }] : [] });
+  if (!flights || !flights.chave()) return JSON.stringify({ app: "CronologIA", apis: [] });
+  const { usadas = null, limite = null, restam = null } = flights.cota(now) || {};
+  return JSON.stringify({ app: "CronologIA", apis: [{ nome: "AirLabs", periodo: "mes", usadas, limite, restam, real: false }] });
 }

@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.278.0
+
+- **Voos (AirLabs)**: o limite do mês é o que a AirLabs informa para a sua chave.
+- **Futebol**: os campeonatos para escolher são os do plano da sua chave, direto da football-data.org. Um campeonato novo aparece sozinho, e o cartão avisa quando o do seu time sai do plano.
+- **IA**: quando ela recusa um pedido e o CronologIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Manual**: imagens novas do Amanhã, do Aparelho, dos cômodos e da casa nova.
+
 ## 1.277.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

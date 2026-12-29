@@ -17,9 +17,9 @@ O Claude Code só procura na `.claude/`. O `python3 tools/build.py` cria ali os 
 Quem só lê não precisa do modelo mais caro. O de todos está no `models.json`; para trocar só no seu computador:
 
 ```
-python3 tools/link_agents.py --model investigator sonnet
+python3 tools/link_agents.py --model investigator haiku
 ```
 
-Vale `haiku`, `sonnet`, `opus`, o nome inteiro de um modelo ou `inherit`, que é o da conversa. Sem o modelo no fim, volta ao de todos. As skills `fixed-values` e `ci-failures` rodam nele.
+Vale `haiku`, `sonnet`, `opus`, o nome inteiro de um modelo ou `inherit`, que é o da conversa. Sem o modelo no fim, volta ao de todos. As skills `fixed-values`, `ci-failures` e `text-review` rodam nele.
 
 Uma ferramenta nova que procura noutro lugar ganha um atalho no `tools/link_agents.py`, nunca uma cópia.

@@ -1,5 +1,7 @@
 ## Cômodos e itens nos outros módulos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tarefas-resolvia.webp" width="260" alt="As Tarefas no ResolvIA e os Consertos, na ficha"></p>
+
 A ligação é automática: os outros módulos só leem os cômodos e os itens (nome, cômodo, zona, categoria, valor e a data do valor). O que eles recebem segue os tipos ligados em **Mais › Configurações › Opções**.
 
 - **ResolvIA** e **CronologIA**: uma tarefa ou uma rotina pode dizer o cômodo e o equipamento. Ligue no ResolvIA.

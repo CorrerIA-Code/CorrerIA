@@ -2,6 +2,8 @@
 
 ## Sensores no Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
+
 Os sensores levam os números do {{nome}} para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
 ###### Só: GerencIA, InventarIA, EconomIA, OdisseIA

@@ -19,7 +19,7 @@ from shared import safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_opcao). Os resultados ficam guardados por 12 h, para economizar buscas do plano
-# grátis (250 por mês).
+# grátis.
 SERPAPI_CACHE = os.path.join(settings.DATA, "serpapi_cache.json")
 SERPAPI_TTL = 12 * 3600
 SERPAPI_MAX_CACHE = 300

@@ -15,6 +15,8 @@ Crie um bot só para o CorrerIA. Se outro programa usar o mesmo, o Telegram entr
 
 ### Quem conversa
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/telegram-ligar.webp" width="260" alt="O código que liga uma pessoa ao bot"></p>
+
 Só conversa quem você ligar. Quem administra liga uma pessoa por vez:
 
 1. Em **Quem conversa**, toque em **Ligar** na linha da pessoa. Aparece um código.

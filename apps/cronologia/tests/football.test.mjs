@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Football, cleanChoice, cleanMatch } from "../rootfs/app/integrations/football.js";
+import { Football, NAMES, cleanChoice, cleanLeagues, cleanMatch } from "../rootfs/app/integrations/football.js";
 import { footballText, matchText } from "../rootfs/app/ai/outside-tools.js";
 import { lista } from "../rootfs/app/ai/tools.js";
 
@@ -42,9 +42,9 @@ describe("um jogo da resposta", () => {
     for (const bad of [null, match(1, "2027-01-09T19:00:00Z", { status: "CANCELLED" }), match(1, "ontem"), match("1", "2027-01-09T19:00:00Z"), match(1, "2027-01-09T19:00:00Z", { awayTeam: { id: null, name: null } })]) assert.equal(cleanMatch(bad), null);
     assert.equal(cleanMatch(match(1, "2027-01-09T19:00:00Z", { competition: { code: "XX", name: "Copa de Teste" } })).campeonato, "Copa de Teste");
   });
-  it("o time escolhido só de um campeonato do plano grátis", () => {
+  it("o time escolhido, de qualquer campeonato com um código que valha", () => {
     assert.deepEqual(cleanChoice({ ...TEAM, escudo: "x" }), TEAM);
-    for (const bad of [null, {}, { ...TEAM, liga: "CLI" }, { ...TEAM, id: "11" }, { ...TEAM, nome: " " }]) assert.equal(cleanChoice(bad), null);
+    for (const bad of [null, {}, { ...TEAM, liga: "<b>" }, { ...TEAM, liga: "" }, { ...TEAM, id: "11" }, { ...TEAM, nome: " " }]) assert.equal(cleanChoice(bad), null);
   });
 });
 
@@ -65,6 +65,57 @@ describe("a chave", () => {
     await f.saveKey("");
     assert.deepEqual([f.state().chave, JSON.parse(fs.readFileSync(path.join(dir, "segredos.json"), "utf8"))], ["", { airlabs: { key: "x" } }], "a dos voos fica");
     assert.deepEqual(f.index(), { on: false, jogos: [] });
+  });
+});
+
+describe("os campeonatos", () => {
+  const league = (code, name, area = "Brazil", over = {}) => ({ id: 1, code, name, area: { id: 2032, name: area, code: "BRA" }, type: "LEAGUE", plan: "TIER_ONE", ...over });
+  const PLAN = { count: 3, competitions: [league("CLI", "Copa Inventada", "South America"), league("PL", "Premier League", "England"), league("BSA", "Campeonato Brasileiro Série A")] };
+  const NEW = "Copa Inventada · South America";
+  const withKey = () => {
+    fs.writeFileSync(path.join(dir, "segredos.json"), JSON.stringify({ football: { key: KEY } }));
+    return make();
+  };
+  const plan = (body = PLAN, headers = { "X-Authenticated-Client": "Ana" }) => (answer = (url) => (url.includes("/competitions/") && !url.includes("/teams") ? reply(200, body, headers) : reply(200, { teams: [team(11, "Time Azul")], matches: [] })));
+
+  it("os conhecidos com o nome daqui e na ordem de sempre; o novo, com o de lá e o lugar", () => {
+    assert.deepEqual(cleanLeagues(PLAN), [{ codigo: "BSA", nome: "Brasileirão" }, { codigo: "PL", nome: "Campeonato Inglês" }, { codigo: "CLI", nome: NEW }]);
+    assert.deepEqual(cleanLeagues({ competitions: [null, league("<b>", "x"), league("AA", " "), league("BB", "Sem lugar", "", { area: null }), league("BB", "De novo")] }), [{ codigo: "BB", nome: "De novo · Brazil" }]);
+    for (const bad of [null, {}, { competitions: 3 }]) assert.deepEqual(cleanLeagues(bad), []);
+  });
+  it("vem com a chave, vale um dia e fica guardada; sem resposta, a de antes", async () => {
+    plan();
+    const f = make();
+    assert.deepEqual(Object.values((await f.saveKey(KEY)).ligas), ["Brasileirão", "Campeonato Inglês", NEW]);
+    const before = asked.length;
+    await f.refreshLeagues();
+    assert.equal(asked.length, before, "a de hoje já veio");
+    assert.deepEqual(Object.keys(make().state().ligas), ["BSA", "PL", "CLI"], "depois de reiniciar");
+    answer = () => reply(500, {});
+    const tomorrow = Date.now() + 25 * HOUR;
+    await f.refreshLeagues(tomorrow);
+    await f.refreshLeagues(tomorrow + 60000);
+    assert.deepEqual([asked.length, Object.keys(f.state().ligas).length], [before + 1, 3], "espera antes de tentar de novo");
+  });
+  it("antes de ler a lista, os que têm nome daqui", () => {
+    assert.deepEqual([withKey().state().ligas, withKey().state().saiu], [NAMES, ""]);
+  });
+  it("o campeonato do time que saiu do plano continua na lista, e o cartão diz", async () => {
+    plan({ competitions: [league("PL", "Premier League", "England")] });
+    const f = withKey();
+    await f.refreshLeagues();
+    const st = f.state();
+    assert.deepEqual([st.saiu, st.ligas], ["Brasileirão", { PL: "Campeonato Inglês", BSA: "Brasileirão" }]);
+    answer = () => reply(403, { message: "The resource you are looking for is restricted. Please check your subscription.", errorCode: 403 });
+    await assert.rejects(f.listTeams("BSA"), /não está no plano da sua chave/);
+    settings = { on: true, team: { ...TEAM, liga: "PL" } };
+    assert.equal(f.state().saiu, "");
+  });
+  it("uma chave que não vale, com a lista inteira na resposta, não é guardada", async () => {
+    plan(PLAN, { "X-Authenticated-Client": "anonymous" });
+    const f = make();
+    await assert.rejects(f.saveKey(KEY), /não aceitou a chave/);
+    assert.equal(f.state().chave, "");
   });
 });
 

@@ -1,5 +1,5 @@
-"""O lugar de um endereço e o caminho de carro com o trânsito, pelo TomTom (chave grátis, sem cartão), sem precisar do Google. O plano grátis dá 20.000
-consultas por mês de cada um (docs.tomtom.com/pricing), e passar disso pode suspender a conta: o app para nas 18.000. Os termos não deixam guardar
+"""O lugar de um endereço e o caminho de carro com o trânsito, pelo TomTom (chave grátis, sem cartão), sem precisar do Google. O plano grátis dá um
+número de consultas por mês de cada um, e passar dele pode suspender a conta: o app para antes (o google_quota.py). Os termos não deixam guardar
 as respostas: cada lugar e cada caminho se pergunta de novo. Pedem também o crédito, © TomTom (cláusula 17). O endereço do pedido leva a chave: nunca vai
 para um erro nem para o registro."""
 import json
@@ -11,18 +11,16 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-from integrations import keys, quotas, web
+from integrations import google_quota, keys, web
 import settings
 from shared import internet
 
 API = os.environ.get("OFERTAS_TOMTOM", "https://api.tomtom.com")
-MONTHLY_LIMIT = 18000
-PLACE, ROUTE = "tomtom_lugar", "tomtom_rota"  # as duas contas no cotas_api.json
+PLACE, ROUTE = "tomtom_lugares", "tomtom_rotas"  # as duas contas do google_quota.py
 MIN_CONFIDENCE = 0.6  # abaixo disto, o endereço achado é outro
 PAUSE = 3600
 CREDIT = "© TomTom"
 REFUSED = "O TomTom recusou a chave. Confira se ela foi copiada inteira e se está ativa no site deles."
-FULL = "As consultas grátis do TomTom deste mês acabaram. Elas voltam no dia 1º."
 SLOW_DOWN = "O TomTom pediu um tempo. Tente de novo em alguns minutos."
 SILENT = "O TomTom não respondeu. Tente de novo."
 NOT_FOUND = "O TomTom não achou este endereço. Escreva o Local com a rua, o número e a cidade."
@@ -60,8 +58,7 @@ def error():
 def _ask(service, path, params):
     if time.time() - _STATE["refused_at"] < PAUSE:
         raise settings.ErroBusca(REFUSED)
-    if (quotas.cota_ler(service) or {}).get("restam") == 0:
-        raise settings.ErroBusca(FULL)
+    google_quota.check(service)
     url = f"{API}{path}?{urllib.parse.urlencode(dict(params, key=key()))}"
     try:
         with internet.abridor().open(urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "EconomIA"}), timeout=20) as r:
@@ -69,7 +66,7 @@ def _ask(service, path, params):
     except urllib.error.HTTPError as e:
         e.close()
         if e.code == 400:  # um ponto longe de qualquer rua, ou sem caminho
-            quotas.cota_contar(service, limite=MONTHLY_LIMIT)
+            google_quota.count(service)
             raise NotFound(NO_ROAD if service == ROUTE else NOT_FOUND) from None
         if e.code in (401, 403):
             _STATE.update(refused_at=time.time(), error=REFUSED)
@@ -77,7 +74,7 @@ def _ask(service, path, params):
         raise settings.ErroBusca(SLOW_DOWN if e.code == 429 else SILENT) from None
     except (OSError, ValueError):
         raise settings.ErroBusca(SILENT) from None
-    quotas.cota_contar(service, limite=MONTHLY_LIMIT)
+    google_quota.count(service)
     _STATE["error"] = None
     return answer if isinstance(answer, dict) else {}
 
@@ -118,8 +115,7 @@ def drive(points, leave_at=None, best_order=False):
 
 def status():
     """Para a linha das Integrações."""
-    quota = lambda s: quotas.cota_ler(s) or {"usadas": 0, "limite": MONTHLY_LIMIT, "restam": MONTHLY_LIMIT}  # noqa: E731
-    return {"tem_chave": bool(key()), **({"cota": quota(ROUTE), "lugares": quota(PLACE)} if key() else {}), **keys.recusa_da_chave("tomtom")}
+    return {"tem_chave": bool(key()), **({"cota": google_quota.state(ROUTE), "limites": google_quota.for_screen(google_quota.TOMTOM)} if key() else {}), **keys.recusa_da_chave("tomtom")}
 
 
 def test_key(home):
@@ -133,4 +129,4 @@ def test_key(home):
         pass  # a chave valeu: só não há rua ali
     except settings.ErroBusca as e:
         return {"ok": False, "msg": str(e)}
-    return {"ok": True, "msg": "Pronta: o tempo de carro vem do TomTom, com o trânsito.", "cota": status()["cota"]}
+    return {"ok": True, "msg": "Pronta: o tempo de carro vem do TomTom, com o trânsito.", "cota": google_quota.state(ROUTE), "limites": google_quota.for_screen(google_quota.TOMTOM)}

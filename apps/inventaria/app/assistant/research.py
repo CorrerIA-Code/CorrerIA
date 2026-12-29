@@ -81,8 +81,8 @@ def _cotas() -> str:
         else:
             apis.append({"nome": "SerpApi", "periodo": "mes", "usadas": None, "limite": None, "restam": None, "real": True})
     if image_search.si5_chave():
-        c = image_search.si5_cota() or {"usadas": 0, "limite": settings.SI5_LIMITE_DIA, "restam": settings.SI5_LIMITE_DIA}
-        apis.append({"nome": "SI5 Global (códigos de barras)", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
+        c = image_search.si5_cota() or dict.fromkeys(("usadas", "limite", "restam"))
+        apis.append({"nome": "SI5 Global (códigos de barras)", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": True})
     return values._json({"app": "InventarIA", "apis": apis})
 
 

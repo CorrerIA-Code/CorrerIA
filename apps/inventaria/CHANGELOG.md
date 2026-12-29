@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.261.0
+
+- **Tabela FIPE**: quando a BrasilAPI não responde, o valor vem de uma segunda fonte. Se nenhuma responde, a ficha mostra o último valor com o dia em que foi lido.
+- **SI5 Global**: o limite de consultas do dia é o que ela informa, também num plano pago. Um código de barras que ela não conhece não gasta mais consulta.
+- **IA**: quando ela recusa um pedido e o InventarIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Manual**: imagens novas da nota fiscal passo a passo, das novidades de um item e do que os outros módulos mostram nele.
+
 ## 1.260.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

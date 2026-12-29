@@ -29,6 +29,10 @@ GAS = "﻿" + "\n".join([CAB,
     linha("CANOAS", "RS", "POSTO DE LONGE", "RUA Z", "CENTRO", "GASOLINA", "23/11/2026", "5,50"), "linha quebrada"])
 DIESEL = "\n".join([CAB, linha("EXEMPLÓPOLIS", "ES", "POSTO DO BETO LTDA", "RUA DO SOL", "ESTAÇÃO", "DIESEL S10", "23/11/2026", "6,05")])
 
+PAGE = """<h3>Dezembro</h3><p><a href="/11-gasolina-etanol.csv">Novembro de 2026</a></p><h3>Quatro &uacute;ltimas semanas <small>(atualizado em 29/12/2026)</small></h3><ul>
+<li><a class="internal-link" href="{base}/ultimas-4-semanas-diesel-gnv.csv" title="">&Oacute;leo Diesel (S-500 e S-10) + GNV</a></li><li><a href="ultimas-4-semanas-gasolina-etanol.csv">Etanol Hidratado + <b>Gasolina C</b></a></li>
+<li><a href="{base}/ultimas-4-semanas-glp.csv">GLP P13</a></li></ul>"""
+
 
 class AnpFalsa:
     def __init__(self):
@@ -48,6 +52,7 @@ class AnpFalsa:
                 self.wfile.write(corpo or b"")
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        self.arquivos["/dados"] = PAGE.format(base=self.url).encode()
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
 
     def fechar(self):
@@ -58,7 +63,10 @@ class AnpFalsa:
 class Base(unittest.TestCase):
     def setUp(self):
         self.anp = AnpFalsa()
-        self.S, self.pasta, self.log = servidor({"OFERTAS_ANP": self.anp.url})
+        self.S, self.pasta, self.log = servidor({"OFERTAS_ANP": self.anp.url + "/dados"})
+        fresh = unittest.mock.patch.object(self.S.fuel, "STALE_DAYS", 10 ** 5)  # as coletas de mentira têm dia fixo
+        fresh.start()
+        self.addCleanup(fresh.stop)
         self.addCleanup(limpa, self.pasta)
         self.addCleanup(self.anp.fechar)
         self.S.gravar_json(self.S.FOLHETOS, {"_cep": {"cep": "01000000", "cidade": "Exemplópolis", "uf": "ES"}})
@@ -85,6 +93,17 @@ class Modulo(Base):
         self.assertEqual((A._preco("6.190,00"), A._preco("5.99"), A._preco("0,01")), (0.0, 5.99, 0.0))
         muitas = [CAB] + [linha("EXEMPLÓPOLIS", "ES", f"POSTO {i}", "RUA", "CENTRO", "GASOLINA", "23/11/2026", "6,00") for i in range(A.MAX_LINHAS + 5)]
         self.assertEqual(len(A.ler(muitas, "Exemplópolis", "ES")), A.MAX_LINHAS)
+
+    def test_the_files_the_page_points_to(self):
+        A, page = self.S.anp, "https://www.gov.br/anp/precos"
+        text = PAGE.format(base="https://www.gov.br/anp/arquivos")
+        self.assertEqual(A.files_in_page(text, page), ["https://www.gov.br/anp/ultimas-4-semanas-gasolina-etanol.csv", "https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel-gnv.csv"], "nunca o do mês nem o do gás de cozinha")
+        new = text.replace("ultimas-4-semanas-gasolina-etanol.csv", "novo/semanas_A.csv").replace("ultimas-4-semanas-diesel-gnv.csv", "novo/semanas_B.csv")
+        self.assertEqual(A.files_in_page(new, page), ["https://www.gov.br/anp/novo/semanas_A.csv", "https://www.gov.br/anp/arquivos/novo/semanas_B.csv"], "o nome novo, pelo que o link diz")
+        for wrong in ("", "<html></html>", text.replace("ltimas semanas", "x"), text.replace("ultimas-4-semanas-gasolina-etanol.csv", "pagina.html"),
+                      text.replace("https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel", "https://outro.exemplo.org/diesel")):
+            with self.subTest(wrong[:40]), self.assertRaises(ValueError):
+                A.files_in_page(wrong, page)
 
     def test_baixar_linha_a_linha_e_o_limite(self):
         A = self.S.anp
@@ -117,6 +136,25 @@ class Servidor(Base):
         S.gravar_config(dict(S.ler_config(), cep="02000-000"))
         e = S.combustivel_estado(buscar=True, esperar=True)
         self.assertEqual((e["produtos"], e["erro"]), ([], "A ANP não tem postos pesquisados em Vila Exemplo nas últimas semanas."))
+
+    def test_the_name_changed_and_the_page_that_does_not_open(self):
+        S = self.S
+        old = "/ultimas-4-semanas-gasolina-etanol.csv"
+        self.anp.arquivos["/semanas-novas.csv"] = self.anp.arquivos.pop(old)
+        self.anp.arquivos["/dados"] = PAGE.format(base=self.anp.url).replace(old[1:], "semanas-novas.csv").encode()
+        S.combustivel_buscar("Exemplópolis", "ES")
+        self.assertEqual((S.COMB["erro"], len(S.ler_json(S.COMBUSTIVEL)["linhas"])), ("", 6), "o arquivo com o nome novo")
+        del self.anp.arquivos["/dados"]
+        S.combustivel_buscar("Exemplópolis", "ES")
+        self.assertEqual((S.COMB["erro"], S.ler_json(S.COMBUSTIVEL)["arquivos"][0]), ("", self.anp.url + "/semanas-novas.csv"), "sem a página, os da última vez")
+        del self.anp.arquivos["/semanas-novas.csv"]
+        S.combustivel_buscar("Exemplópolis", "ES")
+        e = S.combustivel_estado()
+        self.assertEqual((e["erro"], e["produtos"][0]["media"]), ("Não consegui abrir os preços da ANP agora.", 6.09), "o último preço lido continua")
+        with unittest.mock.patch.object(S.fuel, "STALE_DAYS", 15):
+            e = S.combustivel_estado()
+            self.assertEqual((e["velho"], e["aviso"]), ("Os preços são de 24/11/2026: não consegui outros mais novos na ANP.",) * 2)
+            self.assertTrue(S.usar_ferramenta("combustivel", {}, "Claude").endswith(e["velho"]))
 
     def test_mudou_de_cep_os_postos_mudam_na_hora(self):
         """A cidade guardada na última leitura dos encartes valia mesmo depois de a casa mudar de CEP, e os postos seguiam os da cidade antiga até a
@@ -163,7 +201,7 @@ class Servidor(Base):
         S.gravar_json(S.FOLHETOS, {"_cep": {"cep": "01000000", "cidade": "Exemplópolis", "uf": "ES"}})
         S.gravar_config({"cep": "01000-000", "raio_km": 2, "categorias": ["mercados"], "lista": []})
         self.anp.robots = b"User-agent: *\nDisallow: /\n"
-        self.assertEqual(S.combustivel_estado(buscar=True, esperar=True)["erro"], "O site da ANP não deixa programas abrirem esse arquivo agora.")
+        self.assertEqual(S.combustivel_estado(buscar=True, esperar=True)["erro"], "A ANP não liberou o arquivo dos preços agora. Tente de novo mais tarde.")
         S._robots_agreg.clear()
         self.anp.robots = None
         self.anp.arquivos["/ultimas-4-semanas-gasolina-etanol.csv"] = b"a;b\n1;2\n"

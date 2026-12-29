@@ -28,6 +28,8 @@ O título entra com **Quero ver** ou **Já vi** na capa. Tocar na capa põe em Q
 ###### Só: ResolvIA, CronologIA, MemorIA, EconomIA
 ### Ler foto ou PDF pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/foto.webp" width="260" alt="Uma foto mandada na Conversa do CorrerIA"></p>
+
 Mande no CorrerIA {{foto}}. A IA do {{nome}} lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 ###### Só: EconomIA
 Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de uma nota comprida.

@@ -21,7 +21,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `ai-prices.json` | lê as páginas de preço da Anthropic, do Google e da OpenAI, confere e faz o commit sozinho, todo dia |
 | `ai-models.json` | lê as páginas de descontinuação do Google, da Anthropic e da OpenAI, confere e faz o commit sozinho, todo dia: quando cada modelo sai do ar e o que usar no lugar |
 | `airports.json` | na quarta, a cidade de cada aeroporto com voo comercial, da lista aberta do OurAirports |
-| `google-limits.json` | na quarta, o que o Google Maps, o Vision e o YouTube dão de graça: lê, confere e faz o commit sozinho |
+| `google-limits.json` | na quarta, o que o Google Maps, o Vision, o YouTube, o TomTom e a OMDb dão de graça: lê, confere e faz o commit sozinho |
 | `scam-signs.json` | na quarta, os sites oficiais das marcas e os encurtadores de link do «É golpe?»: o que duas fontes confirmam entra sozinho; o resto vira issue |
 | `amazon-app.json` | na quarta, o código e as versões do aplicativo da Alexa, dos projetos abertos aioamazondevices e ha-kindle-reading: a versão nova entra sozinha |
 | `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |

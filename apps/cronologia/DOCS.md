@@ -17,6 +17,8 @@ A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
+
 No Home Assistant:
 
 1. Depois de instalar, toque em **Iniciar**.
@@ -136,7 +138,7 @@ Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato
 2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.
 3. Escolha o **Campeonato** e o **Time**.
 
-- O plano grátis tem o Brasileirão, a Champions League, a Copa do Mundo, a Eurocopa e os campeonatos da Inglaterra (duas divisões), da Espanha, da Itália, da Alemanha, da França, de Portugal e da Holanda. A Libertadores, a Copa do Brasil e os estaduais ficam de fora.
+- Os campeonatos são os do plano da sua chave: a lista vem da football-data.org. O plano grátis tem o Brasileirão, a Champions League e os principais da Europa; [veja todos](https://www.football-data.org/coverage). Se o do seu time sair do plano, o cartão avisa.
 - Aparecem os jogos das últimas 2 semanas e dos próximos 90 dias. O jogo sem horário certo e o adiado ficam no dia todo.
 - O CronologIA pergunta de 6 em 6 horas e, durante um jogo, de 10 em 10 minutos. No plano grátis, o placar chega com atraso.
 - Os jogos não vão para os seus calendários, não contam como algo a fazer e não avisam no celular. **Mostrar os jogos na agenda** desliga sem apagar a chave.
@@ -317,6 +319,8 @@ Toque na rotina e escolha **Pular**, ao lado do Feito. Ela sai da lista sem pont
 
 ### Deixar para amanhã
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/amanha.webp" width="260" alt="O Pular, o Hoje e o Amanhã de uma manutenção atrasada"></p>
+
 **Amanhã**, ao lado do **Pular**, deixa só esta vez para amanhã, no mesmo horário, sem pontos e sem entrar no «Feito em». A rotina que se repete pelo calendário não tem o **Amanhã**: a próxima já está na agenda, então é **Pular**. Numa atrasada aparece também o **Hoje**, que traz essa vez para hoje. Dá para desfazer pelo aviso.
 
 ### Feito em parte
@@ -379,6 +383,8 @@ Nos dois jeitos:
 
 ### O aparelho marca a rotina
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/aparelho.webp" width="260" alt="A janela Aparelho"></p>
+
 O robô passou o aspirador, e a rotina já aparece feita. A lavadora parou, e o celular lembra de estender a roupa. Na janela da rotina, em **Opções**, toque em **Escolher** no campo **Aparelho**:
 
 - **Marcar sozinha**: a rotina de hoje, ou a que ficou de ontem, aparece feita, com o nome do aparelho. Os pontos não vão para ninguém.
@@ -407,6 +413,8 @@ Para o que se faz de tempos em tempos e conta **a partir da última vez**: troca
 O item aparece no Agora alguns dias antes de vencer (você escolhe quantos) e fica vermelho quando vence. **Todas as manutenções** mostra a lista inteira, com o anel de cada prazo.
 
 ### Cômodos e equipamentos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/comodos.webp" width="260" alt="O Cômodo e o Equipamento de uma manutenção"></p>
 
 Com os cômodos e os equipamentos do InventarIA ligados no ResolvIA, a rotina, a manutenção e a tarefa podem dizer onde é.
 
@@ -532,7 +540,7 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/voos.webp" width="260" alt="O cartão Voos"></p>
 
-No cartão **Dias fora**, cadastre os códigos dos voos (por exemplo, `LA3021` ou `G31234`), com a data e, se quiser, uma observação. Precisa de uma chave grátis da **AirLabs** (1.000 consultas por mês), em **Mais › Configurações › Integrações › Voos (AirLabs)**. Só quem administra põe, troca ou apaga a chave, que fica só no Home Assistant.
+No cartão **Dias fora**, cadastre os códigos dos voos (por exemplo, `LA3021` ou `G31234`), com a data e, se quiser, uma observação. Precisa de uma chave grátis da **AirLabs**, em **Mais › Configurações › Integrações › Voos (AirLabs)**. O cartão mostra quantas consultas o seu plano dá por mês e quantas faltam, pelo que a AirLabs diz. Só quem administra põe, troca ou apaga a chave, que fica só no Home Assistant.
 
 Da véspera ao dia seguinte, o cartão das férias no **Agora** mostra a situação, o horário, o atraso, o terminal e o portão. O celular avisa num atraso de 10 minutos ou mais, na mudança de portão e no cancelamento. Dá também para perguntar pelo CorrerIA.
 
@@ -1055,6 +1063,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Desligar corta o acesso na hora: a chave da ligação, em `share/cronologia/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-cronologia.webp" width="260" alt="Um pedido ao CronologIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo de agora: os compromissos de hoje e de amanhã, os remédios, as rotinas, as contas perto do vencimento, a manutenção, o placar e as férias.
@@ -1083,6 +1093,8 @@ A **Tarefa** só aparece com uma lista do ResolvIA que aceita tarefas novas, e o
 
 ### Ler foto ou PDF pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/foto.webp" width="260" alt="Uma foto mandada na Conversa do CorrerIA"></p>
+
 Mande no CorrerIA a foto de um convite, de um bilhete ou de uma receita, ou um PDF, e peça para pôr na agenda. A IA do CronologIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 
 ### Análises e O ano da casa
@@ -1092,6 +1104,8 @@ Mande no CorrerIA a foto de um convite, de um bilhete ou de uma receita, ou um P
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do CronologIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -1373,12 +1387,16 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O CronologIA fica em `/correria/cronologia`.
 
 - No computador, a lista de módulos fica no pé da barra lateral.
 - No celular, toque no nome do módulo, no alto da tela.
 - A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
 
 O passo a passo do site está no manual do CorrerIA.
 

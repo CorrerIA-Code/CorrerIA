@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-resolvia.webp" width="260" alt="Um pedido ao ResolvIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo do dia (o que está atrasado, vence hoje e nos próximos 7 dias) e buscar tarefas por lista, texto, prazo ou cômodo.

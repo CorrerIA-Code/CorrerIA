@@ -1,6 +1,6 @@
 // Acompanhamento de voos nas Férias pela AirLabs API v9 (https://airlabs.co/api/v9):
 // - Chave em /data/segredos.json (600; nunca volta para a tela).
-// - Voos acompanhados e cota mensal no banco (o voos do data/tables.js; plano grátis: 1.000 consultas/mês).
+// - Voos acompanhados e cota mensal no banco (o voos do data/tables.js): as consultas daqui e o limite que a AirLabs diz em cada resposta.
 // - Conferência automática só na janela do voo (véspera ao dia seguinte) para economizar cota e avisar atraso, portão e cancelamento.
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -8,7 +8,6 @@ import path from "node:path";
 import { milhar } from "../services/kinds.js";
 
 export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/v9";
-export const LIMITE_MES_PADRAO = 1000;
 export const CACHE_MIN = 10;
 export const MAX_VOOS = 20;
 
@@ -178,11 +177,13 @@ export class Voos {
     this.dados = structuredClone(novo);
   }
 
+  /** As consultas do mês, com o último limite que a AirLabs disse; null sem a chave ou antes de ela dizer. */
   cota(agora = new Date()) {
     if (!this.chave()) return null;
     const mes = mesDe(agora);
     const c = this._ver().cota;
-    const limite = c && Number(c.limite) > 0 ? Math.round(Number(c.limite)) : LIMITE_MES_PADRAO;
+    const limite = c ? Math.round(Number(c.limite)) || 0 : 0;
+    if (limite <= 0) return null;
     const usadas = c && c.mes === mes ? Math.max(0, Math.round(Number(c.usadas) || 0)) : 0;
     return { mes, usadas, limite, restam: Math.max(0, limite - usadas), real: false };
   }
@@ -190,10 +191,10 @@ export class Voos {
   _contar(reqKey, agora = new Date()) {
     const d = this._lerDados();
     const mes = mesDe(agora);
-    const prev = d.cota && d.cota.mes === mes ? d.cota : { mes, usadas: 0, limite: LIMITE_MES_PADRAO };
-    const limApi = reqKey && Number(reqKey.limits_by_month) > 0 ? Math.round(Number(reqKey.limits_by_month)) : 0;
-    const limite = limApi || prev.limite || LIMITE_MES_PADRAO;
-    const usadas = (Number(prev.usadas) || 0) + 1;
+    const prev = d.cota || {};
+    const said = reqKey && Number(reqKey.limits_by_month) > 0 ? Math.round(Number(reqKey.limits_by_month)) : 0;
+    const limite = said || Number(prev.limite) || 0;
+    const usadas = (prev.mes === mes ? Number(prev.usadas) || 0 : 0) + 1;
     d.cota = { mes, usadas, limite, restam: Math.max(0, limite - usadas), real: false };
     this._gravarDados(d);
     return d.cota;
@@ -278,6 +279,7 @@ export class Voos {
     try {
       await this._pedir("ping", {}, agora);
       const c = this.cota(agora);
+      if (!c) return { ok: true, msg: "Pronta." };
       return { ok: true, msg: `Pronta: ${milhar(c.usadas)} de ${milhar(c.limite)} consultas usadas neste mês (restam ${milhar(c.restam)}).`, cota: c };
     } catch (e) {
       return { ok: false, msg: e.message || "Não deu para testar a AirLabs agora." };

@@ -50,10 +50,17 @@ export function cardSaidas() {
 // Quanto da cota do dia já foi, com a barra
 function quotaBar(q, unit) {
   if (!q || !q.limite) return '';
-  const used = Math.max(0, Number(q.usadas) || 0), limit = Math.max(1, Number(q.limite) || 1000), left = Math.max(0, Number(q.restam != null ? q.restam : limit - used) || 0);
+  const used = Math.max(0, Number(q.usadas) || 0), limit = Math.max(1, Number(q.limite)), left = Math.max(0, Number(q.restam != null ? q.restam : limit - used) || 0);
   const percent = Math.min(100, Math.round((used * 100) / limit)), tone = percent >= 90 || left === 0 ? ' erro' : percent >= 70 ? ' aviso' : '', n = x => x.toLocaleString('pt-BR');
   return html`<div class="api-cota${tone}"><div class="api-cota-top"><span class="api-cota-k">Usado hoje</span><b class="api-cota-v">${n(used)} de ${n(limit)} ${unit}</b><span class="api-cota-r">restam ${n(left)}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${percent}%"></i></div></div>`;
 }
+// O limite do dia que a pessoa põe no lugar do da tabela. route: o do servidor; name: onde a resposta traz o cartão
+const limitField = (id, route, name, unit, quota, note) => html`<div class="campo">${lbl('gauge', `Limite de ${unit} por dia`, id)}<input class="inp" id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String((quota || {}).padrao || '')}" .value=${String((quota || {}).proprio || '')} @change=${async ev => {
+    const limite = Number(ev.target.value.replace(/\D/g, '')) || null;
+    try { S.e[name] = (await api.post(route, { limite }))[name]; toast(limite ? `Até ${limite.toLocaleString('pt-BR')} ${unit} por dia` : 'Voltou ao limite da tabela'); } catch (err) { toast(err.message); }
+    render();
+  }}>
+          <p class="nota">${note}</p></div>`;
 // As notas do IMDb, do Rotten Tomatoes e do Metacritic na ficha, com a chave grátis da OMDb
 export function omdbCard() {
   const t = S.e.omdb || {}, editing = !t.chave || S.changeOmdb;
@@ -65,12 +72,8 @@ export function omdbCard() {
           <li>Cole a chave aqui e toque em <b>Salvar e testar</b>.</li></ol></div>
         <div class="campo">${lbl('key', 'Chave da API', 'f-omdb')}<input class="inp" id="f-omdb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="omdb-cancel">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="omdb-save">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : html`<div class="acoes dois"><button class="btn perigo" data-a="omdb-delete">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="omdb-change">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
-}
-async function saveBooksLimit(ev) {
-  const limite = Number(ev.target.value.replace(/\D/g, '')) || null;
-  try { S.e.gb = (await api.post('googlebooks', { limite })).gb; toast(limite ? `Até ${limite.toLocaleString('pt-BR')} buscas por dia` : 'O limite da tabela'); } catch (err) { toast(err.message); }
-  render();
+      : html`${limitField('f-omdb-limit', 'omdb', 'omdb', 'consultas', t.cota, html`Sem um número aqui, vale o limite da chave grátis. Quem paga o ${site('https://www.patreon.com/join/omdb', 'Patreon da OMDb')} tem um limite maior.`)}
+        <div class="acoes dois"><button class="btn perigo" data-a="omdb-delete">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="omdb-change">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Os livros vêm do Google Books (a chave é opcional: sem ela, a cota grátis dividida com todo mundo) e da BrasilAPI
 export function cardGB() {
@@ -80,8 +83,7 @@ export function cardGB() {
       ${t.chave ? quotaBar(t.cota, 'buscas') : ''}
       ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
         <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : html`<div class="campo">${lbl('gauge', 'Limite de buscas por dia', 'f-gb-limit')}<input class="inp" id="f-gb-limit" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${String((t.cota || {}).padrao || '')}" .value=${String((t.cota || {}).proprio || '')} @change=${saveBooksLimit}>
-          <p class="nota">Vazio, vale o da tabela do Google. O da sua chave aparece em ${site('https://console.cloud.google.com/apis/api/books.googleapis.com/quotas', 'Google Cloud › Cotas')}. Passou dele, o Google só para até o outro dia.</p></div>
+      : html`${limitField('f-gb-limit', 'googlebooks', 'gb', 'buscas', t.cota, html`Sem um número aqui, vale o limite da tabela do Google. O da sua chave aparece em ${site('https://console.cloud.google.com/apis/api/books.googleapis.com/quotas', 'Google Cloud › Cotas')}. Depois do limite, a busca para até o dia seguinte, sem cobrança.`)}
         <div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Cada pessoa entra com a conta dela, e vê só a dela

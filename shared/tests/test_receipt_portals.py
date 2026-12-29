@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from shared import receipt_portals as portals
 
@@ -68,7 +69,7 @@ class RobotTest(unittest.TestCase):
         found = robot.read_page(page())
         self.assertEqual((len(found), found["SP"], found["BA"]), (27, "https://www.nfce.fazenda.sp.gov.br/consulta", "www.sefaz.ba.gov.br/nfce/consulta"), "nada da tabela de homologação")
         self.assertEqual(self.update(page()), (None, [], {}), "o que o ENCAT já dizia não muda nada")
-        self.assertEqual(robot.dump(table()), open(os.path.join(ROOT, "shared", "tables", "receipt-portals.json"), encoding="utf-8").read())  # noqa: SIM115
+        self.assertEqual(robot.dump(table()), Path(os.path.join(ROOT, "shared", "tables", "receipt-portals.json")).read_text(encoding="utf-8"))
 
     def test_a_state_that_moved(self):
         text = page().replace(">www.sefaz.ba.gov.br/nfce/consulta<", ">nota.sefaz.ba.gov.br/nova<")

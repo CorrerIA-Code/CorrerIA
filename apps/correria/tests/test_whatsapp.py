@@ -56,7 +56,7 @@ class TestMensagens(unittest.TestCase):
         e = entrega(statuses=[{"id": "wamid.r", "status": "failed", "recipient_id": ANA_WA, "errors": [{"code": 131047, "title": "Re-engagement message"}]},
                               {"id": "wamid.s", "status": "delivered", "recipient_id": ANA_WA},
                               {"status": "failed", "recipient_id": "1", "errors": [{"code": 999, "title": "Outro erro"}]}])
-        self.assertEqual(list(W.falhas(e)), [(ANA_WA, W.ERROS[131047]), ("1", "Outro erro")])
+        self.assertEqual(list(W.falhas(e)), [(ANA_WA, W.ERROS[131047]), ("1", "O WhatsApp recusou. Resposta dele: «Outro erro» (erro 999).")])
         self.assertEqual(list(W.falhas([])), [])
 
     def test_texto_da_mensagem(self):

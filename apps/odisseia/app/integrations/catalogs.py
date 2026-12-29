@@ -173,15 +173,18 @@ def estado_gb():
                 **({"cota": gb_cota()} if c else {}))
 
 
+def keep_limit(name, value):
+    """O limite que a pessoa pôs no lugar do da tabela; None volta ao dela."""
+    if value is not None and not google_limits.own_limit(value):
+        raise ValueError(google_limits.TOO_FAR)
+    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps({k: v for k, v in {**segredos(), name: value}.items() if v is not None}), 0o600)
+
+
 def salvar_gb(corpo):
     """A chave do Google Books (testada antes de guardar); vazia, apaga (volta a cota sem chave). Com {"limite"}, só o limite de buscas por dia que a pessoa pôs
     (None: o da tabela)."""
     if "limite" in corpo:
-        if corpo["limite"] is not None and not google_limits.own_limit(corpo["limite"]):
-            raise ValueError(google_limits.TOO_FAR)
-        s = segredos()
-        s["google_books_limite"] = corpo["limite"]
-        safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps({k: v for k, v in s.items() if v is not None}), 0o600)
+        keep_limit("google_books_limite", corpo["limite"])
         return estado_gb()
     chave = " ".join(str(corpo.get("chave") or "").split())
     if not chave:

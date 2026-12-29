@@ -690,7 +690,7 @@ class TestErros(Base):
         self.f.modo["claude"] = 400
         st, r = self.central("gerar", gerar)
         self.assertEqual(st, 502)
-        self.assertRegex(r["erro"], "^A Anthropic não aceitou o pedido: .*estranho", "sem uma frase nossa, vai a da empresa")
+        self.assertRegex(r["erro"], "^A Anthropic não aceitou o pedido. Resposta dela: «.*estranho", "sem uma frase nossa, vai a da empresa")
         self.assertIn("estranho", S.USO.resumo()["ultimas"][0]["erro"], "ele fica no Uso da IA")
         self.f.modo["claude"] = "recusa"
         st, r = self.central("gerar", gerar)

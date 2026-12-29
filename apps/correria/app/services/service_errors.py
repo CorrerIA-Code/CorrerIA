@@ -41,13 +41,6 @@ with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
     use_table(json.load(_f)["data"])
 
 
-def said(message, code=""):
-    """O que o serviço disse, numa linha curta e sem chave nenhuma, com o número: «Unsupported message type (erro 131051)». Vazio quando ele não disse nada."""
-    text = ai_errors.said(message)
-    code = str(code or "")
-    return f"{text.rstrip('.')} (erro {code})" if text and code and code not in text else text.rstrip(".")
-
-
 def of_whatsapp(error):
     """A frase para um erro da Meta ({code, message, error_user_msg, error_subcode, error_data}); vazio quando ele não diz nada."""
     error = error if isinstance(error, dict) else {}
@@ -56,8 +49,8 @@ def of_whatsapp(error):
     if known:
         return known
     # O error_user_msg é o que a Meta escreve para uma pessoa; o resto, para quem programa
-    text = next((said(x, code) for x in (error.get("error_user_msg"), details.get("details"), error.get("message"), error.get("title")) if said(x)), "")
-    return f"{text}." if text else ""
+    text = next((x for x in (error.get("error_user_msg"), details.get("details"), error.get("message"), error.get("title")) if ai_errors.said(x)), "")
+    return f"O WhatsApp recusou.{ai_errors.reply(text, 'dele', code)}" if text else ""
 
 
 def of_microsoft(answer):
@@ -68,5 +61,6 @@ def of_microsoft(answer):
     known = next((MICROSOFT[c] for c in codes if c in MICROSOFT), "")
     if known:
         return known
-    text = said(re.split(r"\s*(?:Trace ID|Correlation ID|Timestamp):", re.sub(r"^\s*AADSTS\d+:\s*", "", description))[0], codes[0])
-    return f"A Microsoft recusou o login: {text}." if text else "A Microsoft recusou o login. Confira o registro do aplicativo e tente de novo."
+    text = re.split(r"\s*(?:Trace ID|Correlation ID|Timestamp):", re.sub(r"^\s*AADSTS\d+:\s*", "", description))[0]
+    text = ai_errors.reply(text, "dela", codes[0])
+    return f"A Microsoft recusou o login.{text}" if text else "A Microsoft recusou o login. Confira o ID do aplicativo na Conta do Outlook e tente de novo."

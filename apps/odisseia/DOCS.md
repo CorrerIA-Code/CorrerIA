@@ -170,7 +170,7 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/omdb.webp" width="260" alt="O cartão das notas dos filmes e das séries"></p>
 
-Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consultas por dia, para uso não comercial:
+Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis, para uso não comercial:
 
 1. Em [omdbapi.com › API Key](https://www.omdbapi.com/apikey.aspx), escolha **FREE** e escreva o seu e-mail.
 2. Abra o e-mail deles e toque no link que ativa a chave.
@@ -179,6 +179,7 @@ Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consult
 - As notas aparecem na ficha do filme e da série. Na Conversa, pergunte «qual a nota de…» de um título da lista.
 - Cada nota fica guardada por 7 dias. Abrir a mesma ficha de novo não gasta outra consulta.
 - O link do IMDb abre o título. Os do Rotten Tomatoes e do Metacritic abrem a busca deles pelo nome original.
+- O cartão mostra quantas consultas a sua chave tem por dia e quantas faltam. O número vem da tabela **Limite da OMDb**, em **Dados › Tabelas**; em **Limite de consultas por dia**, você põe o seu.
 - Quando as consultas do dia acabam, as notas guardadas continuam, e as novas voltam no outro dia.
 - **Apagar**, no mesmo cartão, tira a chave e as notas.
 
@@ -269,7 +270,7 @@ O TMDB diz onde o título está, e não até quando. O dia de saída vem do [Mov
 2. Copie a chave de API.
 3. No OdisseIA, em **Mais › Configurações › Integrações › O que vai sair do streaming**, cole a chave e toque em **Salvar e testar**.
 
-O plano grátis tem 1.000 consultas por mês, e o OdisseIA pergunta de 2 em 2 dias. A sua lista não vai para o serviço. Ele conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns não contam antes o que vai sair, e aí o aviso não aparece.
+O OdisseIA consulta o serviço a cada 2 dias, o que cabe no plano grátis. A sua lista não vai para lá. O serviço conhece Netflix, Prime Video, HBO Max, Disney+, Apple TV+, Globoplay, Paramount+, Crunchyroll e MUBI. Alguns streamings não dizem antes o que vai sair, e aí o aviso não aparece.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que sai: o aviso no celular
 
@@ -530,6 +531,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Desligar corta o acesso na hora: a chave da ligação, em `share/odisseia/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-odisseia.webp" width="260" alt="Um pedido ao OdisseIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**, conforme os tipos ligados:
 
 - O que está sendo visto, jogando e lendo, os episódios e os jogos que vão sair, onde assistir e em que plataformas jogar.
@@ -558,6 +561,8 @@ O título entra com **Quero ver** ou **Já vi** na capa. Tocar na capa põe em Q
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do OdisseIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -676,6 +681,7 @@ Em **Configurações › Dados**: o que você já viu nos streamings, com o dia.
 
 Depois de escolher o arquivo:
 
+- **As colunas**: o OdisseIA reconhece o título, o dia, o episódio e o perfil, em português ou em inglês. Numa planilha com outros nomes, a janela pergunta qual coluna é qual. Com a **IA** ligada, ela sugere antes: vê só o nome das colunas e poucas linhas.
 - **De quem é o histórico** (com o **Marcar quem vê** ligado): as pessoas marcadas entram em Quem. Um perfil dividido pode ter mais de uma.
 - **A conferência**: **Certos** já vêm marcados, **Dúvidas** pedem que você escolha o título, e **Não achei** mostra os nomes que o TMDB não tem. Nada entra na lista antes do **Importar**.
 - **O que entra**: o filme, como Visto, no dia em que foi visto. A série com todos os episódios, como Vista; pela metade, em Continuar vendo, no episódio em que parou. Sem o dia, o título fica sem a data.
@@ -773,12 +779,16 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O OdisseIA fica em `/correria/odisseia`.
 
 - No computador, a lista de módulos fica no pé da barra lateral.
 - No celular, toque no nome do módulo, no alto da tela.
 - A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
 
 O passo a passo do site está no manual do CorrerIA.
 

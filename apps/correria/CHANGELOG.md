@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.228.0
+
+- **É golpe?**: a idade do site aparece também em endereços .org, .shop, .store e em quase todos os outros finais. Antes, só no .br, no .com e no .net.
+- **IA**, **WhatsApp**, **Outlook** e **Google**: quando um deles recusa um pedido e o CorrerIA não sabe explicar por quê, aparece a resposta dele entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Memória da IA** e **Exportar**: o campo Procurar e as linhas de baixo não encostam mais no botão de cima.
+- **Manual**: imagens novas da Conversa com cada módulo, da Tela cheia, das chaves e do site próprio.
+
 ## 1.227.1
 
 - **WhatsApp**: a linha do token perde uma maiúscula que estava no meio da frase.

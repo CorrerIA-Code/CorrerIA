@@ -14,6 +14,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
+from services import history_columns
 from services import title_rules as R
 from integrations import tmdb as T
 import contextlib
@@ -89,7 +90,7 @@ def _coluna(nome):
     n = so_letras(nome)
     if not n or len(n) > 40 or re.search(r"identif|identif|url|path|image|asin|duration|duracao|update|zone|country|pais$|bookmark", n):
         return None
-    if re.search(r"^(?:profile|perfil)", n):
+    if re.search(r"^(?:profile|perfil)|^(?:usuario|user(?:name)?|conta|account|membro|member|viewer|assistidopor|vistopor|watchedby)$", n):
         return "perfil", 1
     if n in ("year", "ano", "releaseyear", "anodelancamento"):
         return "ano", 1
@@ -101,12 +102,12 @@ def _coluna(nome):
         return "serie", 1
     if re.search(r"tit(?:le|ulo)", n):
         return "nome", 3 if n in ("title", "titulo") else 2
-    if n in ("nome", "name", "filme", "movie", "programa", "video", "oque", "conteudo"):
+    if re.fullmatch(r"(?:nomed[oae]|name)?(?:nome|name|filme|movie|programa?m?e?|video|oque|conteudo|content|obra|midia|media)(?:name)?", n):
         return "nome", 1
     if n in ("tipo", "type", "contenttype", "tipodeconteudo", "kind"):
         return "tipo", 1
-    if re.search(r"date|^data|time|hora|^dia$|^day$|quando|^created|^criado|(?:watched|viewed|assistido|visto)(?:at|on|em)?$", n):
-        return "data", 3 if re.search(r"watch|view|assist|visto|start|inicio", n) else 2 if re.search(r"^dat[ae]$|^dia$", n) else 1
+    if re.search(r"date|^data|time|hora|^dia$|^day$|quando|when|^created|^criado|(?:watched|viewed|played|assistido|visto|visualizado|reproduzido)(?:at|on|em)?$", n):
+        return "data", 3 if re.search(r"watch|view|play|assist|visto|visualiz|reproduz|start|inicio", n) else 2 if re.search(r"^dat[ae]$|^dia$", n) else 1
     return None
 
 
@@ -171,14 +172,26 @@ def _tabela(texto):
     return melhor
 
 
+def _nomes_da_primeira(ls):
+    """(os nomes das colunas, as linhas) de uma planilha que ninguém reconheceu: a primeira linha é de nomes quando não traz um dia nem um número."""
+    if len(ls) > 1 and not any(_data(c) or re.fullmatch(r"\s*[\d.,]*\s*", c) for c in ls[0]):
+        return ls[0], ls[1:]
+    return [""] * max(len(x) for x in ls), ls
+
+
 def _registros(texto):
-    """As linhas de um texto: [{nome, ep?, temp?, nep?, tipo?, data, utc}]. O data vem como está escrito."""
+    """As linhas de um texto: [{nome, ep?, temp?, nep?, tipo?, data, utc}]. O data vem como está escrito. history_columns.Unknown: uma planilha com colunas que ninguém reconheceu."""
     t = texto.strip()
     if t[:1] in "[{" and t:
         try:
-            return _de_json(json.loads(t))
+            j = json.loads(t)
         except (ValueError, RecursionError):
             pass  # um texto que só começa assim
+        else:
+            out = _de_json(j)
+            if not out and (tabela := _tabela_do_json(j)):
+                raise history_columns.Unknown(*tabela)
+            return out
     tab = _tabela(t)
     if tab:
         nota, ls, cab = tab
@@ -193,7 +206,31 @@ def _registros(texto):
                 col = None
         if col:
             return _das_colunas(ls, col)
+        if nota[2] > 2 and nota[1] >= .8 and len(ls) > 1:  # com duas, pode ser uma lista colada com uma vírgula no nome
+            raise history_columns.Unknown(*_nomes_da_primeira(ls))
     return _soltos(t)
+
+
+def _tabela_do_json(j):
+    """(os nomes, as linhas) da maior lista de objetos de um JSON sem nenhum título reconhecido, ou None."""
+    melhor, fila = [], [(j, 0)]
+    while fila:
+        x, n = fila.pop(0)
+        if isinstance(x, list) and len(objetos := [i for i in x if isinstance(i, dict)]) > len(melhor):
+            melhor = objetos
+        if n < 6 and isinstance(x, (list, dict)):
+            fila += [(i, n + 1) for i in (x.values() if isinstance(x, dict) else x[:2000]) if isinstance(i, (list, dict))]
+    simples = lambda v: isinstance(v, (str, int, float)) and not isinstance(v, bool)  # noqa: E731
+    nomes = list(dict.fromkeys(k for i in melhor[:200] for k, v in i.items() if simples(v)))
+    return (nomes, [[i.get(k) if simples(i.get(k)) else "" for k in nomes] for i in melhor[:MAX_LINHAS]]) if len(nomes) > 1 else None
+
+
+def _da_escolha(desconhecida, escolha):
+    """As linhas de uma planilha com as colunas que a pessoa disse."""
+    col = history_columns.check(escolha, len(desconhecida.names))
+    if "ep" in col and all(re.fullmatch(r"\s*\d{0,3}\s*", str(x[col["ep"]])) for x in desconhecida.rows if len(x) > col["ep"]):
+        col["nep"] = col.pop("ep")  # só o número do episódio, e não o nome dele
+    return _das_colunas(desconhecida.rows, dict(col, utc="data" in col and bool(re.search(r"utc|gmt", R.sem_acento(desconhecida.names[col["data"]])))))
 
 
 def _das_colunas(ls, col):
@@ -388,9 +425,20 @@ def juntar(regs, ordem, hoje):
     return [dict(t, k=i) for i, t in enumerate(itens)]
 
 
-def ler(dado, ordem, hoje):
-    """O arquivo inteiro → {itens, linhas} ou, quando o dia e o mês se confundem, {pergunta: {texto, nome, dma, mda}}."""
-    regs = [r for t in textos(dado) for r in _registros(t)][:MAX_LINHAS]
+def ler(dado, ordem, hoje, escolha=None):
+    """O arquivo inteiro → {itens, linhas} ou, quando o dia e o mês se confundem, {pergunta: {texto, nome, dma, mda}}. escolha: {papel: coluna}, da planilha que ninguém
+    reconheceu (history_columns.Unknown)."""
+    regs, desconhecidas = [], []
+    for t in textos(dado):
+        try:
+            regs += _registros(t)
+        except history_columns.Unknown as e:
+            desconhecidas.append(e)
+    if desconhecidas and not regs:  # num .zip, a que foi reconhecida basta
+        if not escolha:
+            raise desconhecidas[0]
+        regs = [r for e in desconhecidas if e.names == desconhecidas[0].names for r in _da_escolha(e, escolha)]
+    regs = regs[:MAX_LINHAS]
     regs = [r for r in regs if str(r.get("nome") or r.get("serie") or "").strip()]
     if not regs:
         raise ValueError(NAO_LI)

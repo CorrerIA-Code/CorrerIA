@@ -640,7 +640,7 @@ class Painel(Pedido):
             self.enviar(200, {"ok": True, "shopee": {"app_id": str(ch.get("app_id") or ""), "tem_senha": bool(ch.get("secret"))},
                              "aliexpress": {"app_key": str(al.get("app_key") or ""), "tem_senha": bool(al.get("secret"))},
                              "serpapi": serpapi.serpapi_estado(),
-                             "google": {"tem_chave": bool((seg.get("google") or {}).get("key")), "limites": google_quota.for_screen()},
+                             "google": {"tem_chave": bool((seg.get("google") or {}).get("key")), "limites": google_quota.for_screen()}, "tomtom": tomtom.status(),
                              "sentido": meaning.sentido_estado(config.ler_config()), "preco_bom": fair_price.preco_bom_estado(config.ler_config())})
         elif rota == "/api/ofertas":
             dado = self._corpo()

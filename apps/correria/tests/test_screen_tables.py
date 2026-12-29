@@ -72,7 +72,7 @@ class TestTables(Base):
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
         self.pg.fill("#f-yt-limit", "")
         self.pg.press("#f-yt-limit", "Tab")
-        self.viu("O limite da tabela")
+        self.viu("Voltou ao limite da tabela")
         self.assertIsNone(config.ler_config()["youtube_limite"])
 
 

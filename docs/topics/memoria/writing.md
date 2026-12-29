@@ -28,6 +28,8 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 ### Fotos na folha
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/foto-na-folha.webp" width="260" alt="Uma foto na folha"></p>
+
 **Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, até 6 de uma vez. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
 
 - Um toque na foto abre em tela cheia. **Tirar da folha** fica ali, com o **Desfazer**.
@@ -56,6 +58,8 @@ Um endereço escrito ou colado na folha (`https://…` ou `www.…`) aparece com
 Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como «Receita da vó». O link entra no fim da folha. **Folhas** acha tanto o nome quanto o endereço.
 
 ### Telefones
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/telefones.webp" width="260" alt="O Ligar e o WhatsApp ao lado dos telefones"></p>
 
 Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem.
 

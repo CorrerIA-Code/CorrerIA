@@ -8,13 +8,12 @@ import urllib.parse
 import urllib.request
 
 API = "https://www.omdbapi.com"
-DAILY_LIMIT = 1000
 KEY_RE = re.compile(r"^[A-Za-z0-9]{6,40}$")
 IMDB_RE = re.compile(r"^tt\d{7,10}$")
 TEST_ID = "tt1285016"  # o do exemplo da documentação
 MAX_BYTES = 256 * 1024
 BAD_KEY = "A OMDb não aceitou a chave. Confira se ela foi copiada inteira e se você abriu o link do e-mail deles."
-LIMIT = "As consultas grátis de hoje acabaram. As notas voltam amanhã."
+LIMIT = "As consultas de hoje acabaram. As notas voltam amanhã."
 SILENT = "A OMDb não respondeu. Tente de novo daqui a pouco."
 
 

@@ -1,7 +1,6 @@
 """A Tela cheia: a nota fiscal bipada pelo leitor, a janela do Adicionar, o YouTube (a fila, o vídeo que não toca, o que a IA pede), o
 Chrome virtual e a visita. O CronologIA, o player e os outros apps são de mentira; os números das notas, inventados."""
 import base64
-import json
 import unittest
 
 from tests import fake_youtube_script, test_screen as T

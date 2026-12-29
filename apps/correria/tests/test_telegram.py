@@ -10,7 +10,7 @@ import threading
 import time
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_server as TS
 from tests.base import diz_quem_administra, pasta_temp, pelo_painel, porta_livre

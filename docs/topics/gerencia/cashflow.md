@@ -74,6 +74,8 @@ A conta usa o seu investimento com liquidez diária que mais rende, já sem o im
 
 ### Compra separada por categoria
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/compra-separada.webp" width="260" alt="As partes de uma compra de R$ 412,00"></p>
+
 Com o **Separar por categoria** ligado no InventarIA, o gasto de uma nota chega dividido: Mercado R$ 318, Pets R$ 64 e Casa R$ 30. Cada parte conta na categoria dela.
 
 - Cada parte diz **parte da compra de R$ 412,00**. Procurar por 412,00 acha todas.
@@ -104,7 +106,7 @@ Na despesa a pagar, abra **Código do boleto ou do Pix** e cole o código, ou, n
 
 ### Reembolsos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reembolsos.webp" width="260" alt="Os Reembolsos"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reembolsos.webp" width="260" alt="Os Reembolsos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/reembolso-plano.webp" width="260" alt="O Vou pedir de volta, com o prazo do plano de saúde"></p>
 
 Ligue em **Mais › Configurações › Opções › Fluxo de caixa › Reembolsos**. Toda despesa ganha a chave **Vou pedir de volta**, em **Opções**, e a tela **Mais › Reembolsos** junta o que falta pedir e o que falta cair.
 
@@ -161,6 +163,8 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar 
 - Para os investimentos, a chave fica em **Opções › Investimentos**: 7 dias antes de vencer e no dia, às 9h.
 
 ### O que o GerencIA aprende com o uso
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/previsto.webp" width="260" alt="O Gasto previsto no mês, no Agora"></p>
 
 Sem gastar a IA:
 

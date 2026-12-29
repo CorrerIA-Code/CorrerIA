@@ -22,6 +22,7 @@ CASA = {"cep": CEP.replace("-", ""), "cidade": "Exemplópolis", "uf": "EX"}  # A
 
 def antes(S):
     S.gravar_json(S.FOLHETOS, {"_cep": CASA})
+    S.fuel.STALE_DAYS = 10 ** 5  # as coletas de mentira têm dia fixo
     S.gravar_json(S.COMBUSTIVEL, {"cidade": "Exemplópolis", "uf": "EX", "buscado_em": S.agora(), "linhas": LINHAS})
     S.gravar_json(S.POSTOS_MAPA, {"em": S.agora(), "raio_km": 5, "postos": POSTOS, "cidades": []})
 

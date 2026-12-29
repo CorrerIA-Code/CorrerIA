@@ -3,7 +3,6 @@ import functools
 import http.client
 import json
 import os
-import re
 import secrets
 import threading
 import time
@@ -195,7 +194,7 @@ def ia_centrais(d=None):
 # O task_name que vai ao Home Assistant e ao CorrerIA é «OdisseIA: » e o nome do tipo no Uso da IA, o mesmo USO_TIPO da tela (o teste
 # confere). Até 40 letras: o CorrerIA corta o resto. A tela Conversa é a «Conversa por chat»; com foto e com a pesquisa, o mesmo começo
 TAREFAS_IA = {"conversa": "Conversa por chat", "foto": "Conversa por chat com foto", "pesquisa": "Conversa por chat e pesquisa na internet",
-              "novidades": "Novidades dos jogos", "mensagem": "Títulos da mensagem colada", "foto_titulos": "Títulos da foto",
+              "novidades": "Novidades dos jogos", "mensagem": "Títulos da mensagem colada", "foto_titulos": "Títulos da foto", "historico": "Colunas do histórico importado",
               "voz": "Passar a fala para texto"}
 
 

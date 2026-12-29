@@ -8,7 +8,8 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest import mock
+from pathlib import Path
+import unittest.mock as mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
@@ -158,9 +159,9 @@ class RunTest(Base):
             issues, failed, message = run(False)
             self.assertEqual(([x["title"] for x in issues], failed, message), (["É golpe?: conferir o site lojaazul.net, da Loja Azul"], [], "Sites oficiais: novobanco.com.br (do Banco Exemplo)"))
             self.assertIn("scam-signs.json", issues[0]["body"])
-            self.assertEqual(json.load(open(path, encoding="utf-8"))["updated"], "2026-10-01")  # noqa: SIM115
+            self.assertEqual(json.loads(Path(path).read_text(encoding="utf-8"))["updated"], "2026-10-01")
             run(True)
-            self.assertEqual(json.load(open(path, encoding="utf-8"))["data"]["marcas"][0]["outros"], ["novobanco.com.br"])  # noqa: SIM115
+            self.assertEqual(json.loads(Path(path).read_text(encoding="utf-8"))["data"]["marcas"][0]["outros"], ["novobanco.com.br"])
             self.assertEqual(run(True)[2], "", "a segunda rodada não muda nada")
             self.asked.clear()
             self.assertEqual((run(True, lambda name: False), self.asked), (([], [], ""), []), "fora da vez, nem pergunta")

@@ -6,6 +6,9 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from ai import ai_odisseia as IA
+from ai import requests_odisseia as requests
+from services import history_columns
 from services import watch_history as AS
 from services import title_rules as R
 from integrations import tmdb as T
@@ -82,8 +85,20 @@ def assistidos(corpo):
     return assistidos_tela()
 
 
+def pergunta_das_colunas(e, ligada):
+    """A pergunta de uma planilha que ninguém reconheceu: {nomes, linhas, escolha, ia}. escolha: o que a IA sugeriu, para a pessoa conferir; vazia sem ela."""
+    nomes, linhas = history_columns.sample(e)
+    escolha = {}
+    if ligada:
+        try:
+            escolha = history_columns.suggest(nomes, linhas, lambda instr: IA.extrair_json(requests.ia_chamar("historico", instr)))
+        except (IA.ErroIA, ValueError) as erro:  # sem a IA, a pessoa escolhe
+            settings.log("Histórico: a IA não ajudou com as colunas:", erro)
+    return {"nomes": nomes, "linhas": linhas, "escolha": escolha, "ia": bool(escolha)}
+
+
 def assistidos_ler(corpo):
-    """O arquivo (ou o texto colado) → a procura começa, ou {pergunta} quando o dia e o mês se confundem."""
+    """O arquivo (ou o texto colado) → a procura começa, {pergunta} quando o dia e o mês se confundem ou {colunas} quando ninguém reconheceu as da planilha."""
     d = store.ler()
     tipos = [k for k in R.tipos_ligados(d) if k in ("filme", "serie")]
     fonte, quem = corpo.get("fonte"), corpo.get("quem") or []
@@ -105,7 +120,10 @@ def assistidos_ler(corpo):
             raise ValueError("Não consegui ler o arquivo.") from e
     if len(dado) > AS.MAX_ARQUIVO:
         raise ValueError("O arquivo é grande demais. Mande só a planilha do histórico.")
-    r = AS.ler(dado, corpo.get("ordem"), R.dia_de(settings.agora_iso()))
+    try:
+        r = AS.ler(dado, corpo.get("ordem"), R.dia_de(settings.agora_iso()), corpo.get("colunas"))
+    except history_columns.Unknown as e:
+        return {"colunas": pergunta_das_colunas(e, d["ajustes"]["ia"])}
     if "pergunta" in r:
         return r
     nova = AS.Procura(r["itens"], fonte, quem, tipos, AS.indice(d), lambda *a: catalogs.tmdb_fez(catalogs.cliente().procurar, *a), lambda *a: catalogs.tmdb_fez(catalogs.cliente().temporada, *a), search.detalhes)

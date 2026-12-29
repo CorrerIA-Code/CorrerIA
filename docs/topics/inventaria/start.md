@@ -10,6 +10,8 @@ O InventarIA abre pela barra lateral. Quem já entrou no Home Assistant, ou no s
 
 ## Primeiro uso
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/comecar.webp" width="260" alt="O Vamos começar, na primeira vez"></p>
+
 Na primeira vez, o **Agora** mostra **Vamos começar**:
 
 - **Criar o primeiro cômodo**: comece por um e vá cadastrando os itens. Basta o nome: a foto e o valor podem ficar para depois.
@@ -31,7 +33,7 @@ Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as tel
 
 ### Os três tipos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="O cartão Inventário"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="O cartão Inventário"></p>
 
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 
@@ -40,5 +42,7 @@ Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica
 - **Usar consumíveis** (desligado de início): o que se gasta e se compra de novo.
 
 ### As zonas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/zonas.webp" width="260" alt="O cartão Zonas"></p>
 
 **Usar zonas**, em **Mais › Configurações › Opções › Zonas** (desligada de início), divide um cômodo em partes, como Estante, Bancada ou Rack da TV. Ao escrever uma zona, o campo mostra as do cômodo que combinam, até 6.

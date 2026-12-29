@@ -99,12 +99,12 @@ export function moreIntegrations() {
     </section>
     <section class="panel" id="p-serpapi">
       <h2>${secIc("search")}SerpApi (Google Shopping e Imagens)</h2>
-      <p class="lead">Busca preços no Google Shopping, no Mercado Livre e na Amazon, e fotos no Google Imagens. Até 250 buscas grátis por mês em <a class="site" href="https://serpapi.com/users/sign_up?plan=free" target="_blank" rel="noopener noreferrer">serpapi.com</a>.</p>
+      <p class="lead">Busca preços no Google Shopping, no Mercado Livre e na Amazon, e fotos no Google Imagens. A chave é grátis em <a class="site" href="https://serpapi.com/users/sign_up?plan=free" target="_blank" rel="noopener noreferrer">serpapi.com</a>.</p>
       <div data-slot="serpapi-panel"><p class="muted">Carregando…</p></div>
     </section>
     <section class="panel" id="p-si5">
       <h2>${secIc("scan")}SI5 Global (códigos de barras)</h2>
-      <p class="lead">Identifica produtos brasileiros pelo código de barras nas notas fiscais. Até 30 consultas grátis por dia em <a class="site" href="https://global.si5.com.br/" target="_blank" rel="noopener noreferrer">global.si5.com.br</a>.</p>
+      <p class="lead">Identifica produtos brasileiros pelo código de barras nas notas fiscais. A chave é grátis em <a class="site" href="https://global.si5.com.br/" target="_blank" rel="noopener noreferrer">global.si5.com.br</a>.</p>
       <div data-slot="si5-panel"><p class="muted">Carregando…</p></div>
     </section>
     ${sensores.length && daCasa().ha ? html`<section class="panel" id="p-sensors">

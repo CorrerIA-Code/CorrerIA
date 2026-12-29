@@ -1,5 +1,7 @@
 ## Consumíveis
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="A chave Usar consumíveis, no cartão Inventário"></p>
+
 O que se gasta e se compra de novo, como sabão em pó, filtro de café e pilhas. Ligue **Usar consumíveis** em **Mais › Configurações › Opções › Inventário**: eles ganham uma aba na barra de baixo, e os itens da casa vão para **Mais › Itens**. Sem a aba, ficam em **Mais › Consumíveis**.
 
 Um consumível não tem quantidade nem valor: tem a duração. Ele não conta no patrimônio nem vai para o ResolvIA, o CronologIA e o GerencIA. No cadastro:
@@ -42,6 +44,8 @@ Lá ficam também as **Marcas** e os **Produtos** que não estão no inventário
 O EconomIA mostra o coração e o porquê na lista de compras, e nunca sugere uma oferta do que vocês odeiam. O que você marca no **Escolher a marca** de lá vale aqui também.
 
 ### Com o EconomIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/compras-economia.webp" width="260" alt="As Compras no EconomIA, na ficha"></p>
 
 Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A ficha daqui mostra se o consumível está na lista de compras, a última compra e a Reposição, com **Pôr na lista** e **Repor a cada**. Vale o nome igual ou parecido, e a ficha mostra qual achou.
 

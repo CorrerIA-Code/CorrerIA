@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.120.0
+
+- **Notas dos filmes e das séries (OMDb)**: o limite de consultas por dia vem de uma tabela, e você pode pôr o seu.
+- **Importar o que já vi**: quando um streaming muda a planilha dele, a janela pergunta qual coluna é o título, o dia e o episódio, em vez de desistir. Com a IA ligada, ela sugere, e você confere.
+- **IA**: quando ela recusa um pedido e o OdisseIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+
 ## 0.119.1
 
 - **Kindle**: quando o OdisseIA não sabe quem é você, a frase diz o que fazer: entrar com o seu login.

@@ -1,12 +1,13 @@
 """Os códigos dos aplicativos das lojas de jogos vêm da tabela store-codes: a errada não entra, e a nova vai em cada pedido. Os códigos daqui são inventados."""
 import base64
 import copy
+import importlib
 import json
 import unittest
 import unittest.mock as mock
 from urllib.parse import parse_qs, urlparse
 
-from tests.support import S  # noqa: F401 (põe as pastas de teste no lugar)
+importlib.import_module("tests.support")  # põe as pastas de teste no lugar
 from data import tables
 from integrations import game_stores as G, store_codes
 

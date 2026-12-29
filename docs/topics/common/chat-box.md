@@ -53,6 +53,9 @@ As que você muda valem para todas as telas.
 
 ### «Como faço para…?»
 
+###### Só: CorrerIA
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/como-faco.webp" width="260" alt="A resposta de um Como faço para…?, com o Abrir"></p>
+
 ###### Menos: CorrerIA
 Na Conversa, pergunte como se faz ou onde fica uma coisa do {{nome}}, do seu jeito: {{como}}. A resposta vem curta, tirada deste manual e do que está ligado.
 ###### Só: CorrerIA

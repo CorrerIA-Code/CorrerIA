@@ -73,7 +73,7 @@ As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; 
 | Qualquer coisa num app | `apps/<app>/AGENTS.md`, que aponta a regra do assunto, e o `python3 tools/code_map.py <app> [palavra]` |
 | Qualquer código: os nomes, em inglês, e os comentários | `code-standards` |
 | Tela, janela, botão, lista, relatório, CSS | `ui-standards` |
-| Qualquer texto que a pessoa lê | `ui-writing` |
+| Qualquer texto que a pessoa lê | `ui-writing`; antes de publicar, a `text-review` lê o que mudou |
 | Usar IA, Conversa, ferramentas, WhatsApp, avisos, o que um app manda para o outro | `ai-standards` |
 | O que se guarda, o banco, Exportar, backup, Importar | `data` |
 | Rota, arquivo de fora, endereço da internet, chave, senha, login, contêiner | `security` |

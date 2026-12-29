@@ -10,7 +10,7 @@ import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
 from services import known_networks, scam_lists, scam_signs, service_errors, service_limits
-from shared import ai_errors, amazon_app, browser_agent, google_limits, model_lifecycle, receipt_portals, robot_walls as walls, speech_privacy
+from shared import ai_errors, amazon_app, browser_agent, google_limits, model_lifecycle, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
@@ -23,7 +23,7 @@ OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da t
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
-           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com"}
+           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org"}
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
 OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")
 
@@ -98,6 +98,9 @@ def address(name):
         with open(os.path.join(_BUNDLED, f"{ADDRESSES}.json"), encoding="utf-8") as f:
             known = json.load(f)["data"]
     return known[name]
+
+
+scam_signs.REGISTRY = site_registry.Registry(os.path.join(settings.DATA_DIR, "rdap_servers.json"), lambda: address("rdap_list"), "CorrerIA", 3600)
 
 
 def networks(company):

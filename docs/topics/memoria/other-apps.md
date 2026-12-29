@@ -14,8 +14,12 @@ Os cômodos e os itens vêm de 10 em 10 minutos ou no **Verificar de novo**. Des
 
 ## CronologIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/memoria.webp" width="260" alt="A folha do MemorIA no Agora do CronologIA"></p>
+
 O **CronologIA** pode mostrar no **Agora** dele a folha que vale agora, de quem está usando, com o mesmo papel, letra e cores. Na tela cheia de lá, dá para passar para as folhas dos próximos horários. Ligue no CronologIA, nas Integrações, em MemorIA. Aqui não há nada para ligar, e ele só lê.
 
 ### Como se faz
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/como-se-faz.webp" width="260" alt="As folhas do MemorIA, no Editar item do ResolvIA"></p>
 
 Uma rotina do CronologIA ou uma tarefa do ResolvIA pode levar a folha que explica o passo a passo: a limpeza do filtro, a troca da pilha, o banho do cachorro. Na hora de fazer, aparece lá o botão **Como se faz**, e um toque abre a folha aqui, com as fotos. Ligue a chave nas Integrações de cada um, em MemorIA, e escolha a folha no **Editar** da rotina ou da tarefa. As folhas dos blocos **Só eu vejo** e dos arquivados não entram na lista.

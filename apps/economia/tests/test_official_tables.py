@@ -68,7 +68,7 @@ class Refresh(Rotas):
         S, day = self.S, self.S.hoje_br()
         shown = self.pede("GET", "/api/estado")[1]["tabelas"]
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.pede("GET", "/api/estado")[1]["nomes_dos_clubes"])
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet"])
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
         self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.confere("Losartana 50 mg"))
@@ -85,6 +85,9 @@ class Refresh(Rotas):
         google["updated"] = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
         google["data"]["servicos"]["lojas_texto"]["gratis"] = 500
         self.assertEqual((self.pede("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("lojas")["limite"]), (["Limites do Google"], 450))
+        google["updated"] = (date.fromisoformat(day) + timedelta(days=2)).isoformat()
+        google["data"]["servicos"]["tomtom_rotas"]["gratis"] = 2500
+        self.assertEqual((self.pede("POST", "/api/tabelas", {})[1]["changed"], S.google_quota.state("tomtom_rotas")["limite"]), (["Limites do TomTom"], 2250))
         # a lista nova, sem a losartana e com o mês novo, vale na hora, sem reiniciar
         new = self.site.tables["popular-pharmacy"]
         new["updated"] = day

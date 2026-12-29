@@ -160,7 +160,6 @@ Disallow: /api/*$
 """
 
     def test_so_as_regras_de_todos(self):
-        S = self.S
         r = robots.parse_rules(self.TXT)
         self.assertIn(("disallow", "/checkout"), r)
         self.assertNotIn(("disallow", "/"), r, "regra do Googlebot não vale para nós")

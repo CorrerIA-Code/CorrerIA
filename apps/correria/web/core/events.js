@@ -177,7 +177,7 @@ document.addEventListener('change', async ev => {
     return;
   }
   if (el.id === 'f-yt-limit') {  // Vazio, o limite da tabela
-    await acao('config', { youtube_limite: Number(el.value) || null }, Number(el.value) ? `Até ${el.value} buscas por dia` : 'O limite da tabela');
+    await acao('config', { youtube_limite: Number(el.value) || null }, Number(el.value) ? `Até ${el.value} buscas por dia` : 'Voltou ao limite da tabela');
     return;
   }
   if (el.matches('[data-ronda-hora]')) {  // O horário do aviso das rondas

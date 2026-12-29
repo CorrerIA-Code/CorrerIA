@@ -10,6 +10,8 @@ Blocos de anotações que funcionam como um caderno de verdade: folhas com espir
 
 ## Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/comecar.webp" width="260" alt="O Vamos começar, sem nenhum bloco"></p>
+
 No Home Assistant (sem ele, veja **Sem o Home Assistant**):
 
 1. Depois de instalar, toque em **Iniciar**.

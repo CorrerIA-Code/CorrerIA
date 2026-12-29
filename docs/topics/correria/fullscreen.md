@@ -34,10 +34,14 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 ### Casa em dia
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/casa-em-dia.webp" width="260" alt="O quadro Casa em dia"></p>
+
 - **Último backup**: há quantos dias foi o automático do Home Assistant e onde está. **Só em casa** fica em vermelho. Se a cópia não chegou a um lugar, a linha diz o motivo: pede para entrar de novo, não respondeu, está sem espaço ou desconectado. Quem administra vê os passos: adicionar o lugar, ligar em **Configurações > Sistema > Backups** e guardar o kit de emergência, que tem a chave da cópia. O CorrerIA não guarda essa chave.
 - **Atualize hoje**: uma vez por dia, o CorrerIA lê as listas oficiais de alertas e de falhas do Home Assistant. Se a sua versão tem uma falha grave já corrigida, a linha fica em vermelho. Nada da casa sai no pedido. Uma falha pode levar semanas para entrar nas listas: continue atualizando.
 
 ### Fotos na Tela cheia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
 O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
 
@@ -66,7 +70,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 ### YouTube na Tela cheia
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-tela.webp" width="520" alt="O YouTube na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
@@ -76,6 +80,8 @@ Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas p
 2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.
 3. Em [Credenciais](https://console.cloud.google.com/apis/credentials), toque em **Criar credenciais > Chave de API** e, nas **Restrições de API**, escolha só a **YouTube Data API v3**.
 4. Em **Configurações › Integrações › YouTube**, cole e toque em **Salvar e testar**.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-limite.webp" width="260" alt="O Limite de buscas por dia, no cartão YouTube"></p>
 
 **O limite do dia** vem da tabela **Limites do Google**, que o CorrerIA busca todo dia. No fim dele, a busca para até o outro dia, e colar o link continua funcionando. O Google aumentou o da sua chave, ou você quer parar antes? Escreva o seu em **Limite de buscas por dia**. Dentro do Google, a trava é a própria cota: em [Cotas](https://console.cloud.google.com/iam-admin/quotas), dá para baixar a da YouTube Data API v3.
 
@@ -115,6 +121,8 @@ Depois, cada pessoa entra com a conta dela:
 - O Spotify deixa usar só em casa, sem cobrar e sem tocar em lugar aberto ao público.
 
 ### Chrome virtual
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/chrome-virtual.webp" width="620" alt="O Chrome virtual na Tela cheia"></p>
 
 Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
 

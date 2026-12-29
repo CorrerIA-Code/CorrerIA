@@ -1,10 +1,11 @@
 """As regras das páginas vigiadas (watch_rules.py) e o texto de uma página (page_text.py): o que é miolo, o preço e o estoque, o que muda sozinho, a frase e o que
 vai para a IA. Páginas inventadas, também as feitas para prender o programa."""
+import importlib
 import json
 import time
 import unittest
 
-from tests import base  # noqa: F401  o caminho do app
+importlib.import_module("tests.base")  # o caminho do app
 from helpers import page_text as P
 from services import watch_rules as W
 

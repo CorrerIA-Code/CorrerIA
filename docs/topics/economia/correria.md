@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-economia.webp" width="260" alt="Um pedido ao EconomIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - A lista, com o preço mais barato de cada item, onde um produto está mais barato e se o preço de hoje é bom de verdade.

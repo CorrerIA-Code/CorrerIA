@@ -14,11 +14,16 @@ export const FootballMixin = (Base) =>
         this._football = await this.api.footballState();
         this._footballError = "";
         const { chave, team } = this._football;
-        if (chave) await this._loadFootballTeams(this._footballLeague || (team && team.liga) || "BSA");
+        if (chave) await this._loadFootballTeams(this._footballLeague || (team && team.liga) || this._firstLeague());
       } catch (err) {
         this._footballError = naoDeu("Não consegui ver o Futebol", err);
       }
       this.requestUpdate();
+    }
+
+    /** O campeonato que abre escolhido: o primeiro do plano da chave. */
+    _firstLeague() {
+      return Object.keys((this._football || {}).ligas || {})[0] || "";
     }
 
     async _loadFootballTeams(league) {
@@ -43,7 +48,7 @@ export const FootballMixin = (Base) =>
         this._showToast(key ? "Chave da football-data.org funcionando" : "Chave da football-data.org apagada");
         if (key) {
           if (this._app("football_on", false) !== true) await this._saveAppPrefs({ football_on: true });
-          await this._loadFootballTeams(this._footballLeague || "BSA");
+          await this._loadFootballTeams(this._firstLeague());
         }
       } catch (err) {
         this._showToast(err.message);
@@ -85,7 +90,7 @@ export const FootballMixin = (Base) =>
 
     _renderFootballTeam(f) {
       const team = this._app("football_team", null);
-      const league = this._footballLeague || (team && team.liga) || "BSA";
+      const league = this._footballLeague || (team && team.liga) || this._firstLeague();
       const teams = this._footballTeams;
       const chosen = team && team.liga === league ? team : null;
       const erro = this._footballError || f.erro;
@@ -94,6 +99,7 @@ export const FootballMixin = (Base) =>
           <select class="select" aria-label="Campeonato" @change=${(ev) => this._loadFootballTeams(ev.target.value)}>
             ${Object.entries(f.ligas || {}).map(([code, name]) => html`<option value=${code} ?selected=${code === league}>${name}</option>`)}
           </select>
+          ${f.saiu ? html`<div class="field-hint">${icon("info")}<span>O ${f.saiu} saiu do plano da sua chave, e os jogos dele podem não vir. Escolha outro campeonato.</span></div>` : nothing}
         </div>
         <div class="field">
           <span class="flabel">Time</span>

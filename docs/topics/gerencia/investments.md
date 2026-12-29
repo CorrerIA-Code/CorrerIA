@@ -54,7 +54,7 @@ Num investimento aberto:
 
 - **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou até 31/12/2026 fica isento até o fim. Aplicou mais em 2027? Cadastre como outro investimento.
 - **Fundo imobiliário**: antes, ele ficava no tipo **Ações/FII**. O que você já cadastrou continua em **Ações** até você trocar. Abra o investimento e, embaixo do código que termina em 11, toque em **Mudar o tipo**.
-- **Outra alíquota**: abra **Imposto de renda** no investimento e escreva a sua. Vazio, vale a da tabela.
+- **Outra alíquota**: abra **Imposto de renda** no investimento e escreva a sua. Sem um número, vale a da tabela.
 
 ### A tabela do imposto
 

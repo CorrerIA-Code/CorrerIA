@@ -80,12 +80,26 @@ class Key(Base):
         self.assertFalse(ratings.card()["chave"])
         self.api.reply = (200, answer())
         card = ratings.save_key({"chave": f" {KEY}\n"})
-        self.assertEqual((card["chave"], card["fim"], card["cota"]), (True, "••••c3d4", {"usadas": 1, "limite": 1000, "restam": 999}))
+        self.assertEqual((card["chave"], card["fim"], card["cota"]), (True, "••••c3d4", {"usadas": 1, "limite": 1000, "restam": 999, "padrao": 1000, "gratis": 1000}))
         self.assertNotIn(KEY, json.dumps(S.estado()), "a chave inteira nunca volta para a tela")
         if os.name != "nt":
             self.assertEqual(os.stat(S.SEGREDOS_ARQ).st_mode & 0o777, 0o600)
         self.assertEqual(ratings.save_key({"chave": ""}), {"chave": False, "fim": "", "erro": ""})
         self.assertEqual(S.segredos().get("tmdb"), support.CHAVE, "as outras chaves ficam")
+
+    def test_the_limit_the_person_writes(self):
+        self.api.reply = (200, answer())
+        ratings.save_key({"chave": KEY})
+        card = ratings.save_key({"limite": 100000})
+        self.assertEqual((card["chave"], card["cota"]["limite"], card["cota"]["proprio"], card["cota"]["padrao"]), (True, 100000, 100000, 1000), "quem paga tem mais, e a chave fica")
+        for wrong in (0, "10", True, 10**8):
+            with self.subTest(wrong), self.assertRaisesRegex(ValueError, "O limite vai de 1"):
+                ratings.save_key({"limite": wrong})
+        self.assertEqual(ratings.save_key({"limite": None})["cota"]["limite"], 1000)
+        ratings.save_key({"limite": 1})
+        self.assertEqual((self.read(), len(self.api.asked)), ({"notas": [], "erro": omdb.LIMIT}, 1), "no limite, a OMDb não é perguntada")
+        ratings.save_key({"chave": ""})
+        self.assertNotIn("omdb_limite", S.segredos())
 
     def test_only_who_administers(self):
         self.put(S, "recusa_dados", lambda path, user: (403, "Só quem administra.") if path in S.SO_ADMIN else None)

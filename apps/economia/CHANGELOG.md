@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.190.0
+
+- **Combustíveis**: o EconomIA acha o arquivo da ANP mesmo quando ela troca o nome dele, e avisa quando os preços ficam velhos.
+- **TomTom**: o cartão mostra as consultas de caminho e as de endereço, e você pode mudar o limite do mês.
+- **Aviso de site novo**: agora vale para lojas de quase todos os finais de endereço, e não só .br, .com e .net.
+- **IA**: quando ela recusa um pedido e o EconomIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+
 ## 1.189.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

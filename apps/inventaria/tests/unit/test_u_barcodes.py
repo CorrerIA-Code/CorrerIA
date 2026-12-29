@@ -85,6 +85,20 @@ class TestSi5(unittest.TestCase):
             self.assertEqual(cm.exception.status, status)
             self.assertIn(msg, cm.exception.msg)
 
+    def test_the_quota_it_tells(self):
+        told = []
+        answer = _Resp(json.dumps({"produto": "Sabão Exemplo"}).encode())
+        answer.headers = {"X-RateLimit-Limit": "30", "X-RateLimit-Remaining": "12"}
+        barcodes.consultar_si5(EAN13, "tok", abrir=lambda req, timeout=None: answer, quota=lambda *said: told.append(said))
+        barcodes.consultar_si5(EAN13, "tok", abrir=_abrir_que({"produto": "Sabão Exemplo"}), quota=lambda *said: told.append(said))
+        self.assertIsNone(barcodes.consultar_si5(EAN13, "tok", abrir=_abrir_que(_erro_http(404)), quota=lambda *said: told.append(said)))
+        ended, hurry = _erro_http(429), _erro_http(429)
+        ended.headers, hurry.headers = {"X-RateLimit-Limit": "30"}, {"X-RateLimit-Limit": "60", "Retry-After": "20"}
+        for error in (ended, hurry):
+            with self.assertRaises(barcodes.SI5Error):
+                barcodes.consultar_si5(EAN13, "tok", abrir=_abrir_que(error), quota=lambda *said: told.append(said))
+        self.assertEqual(told, [(30, 12, False), (None, None, False), (30, 0, True)], "o que ela não tem e o pedido rápido demais não contam")
+
     def test_respostas(self):
         abrir = _abrir_que({"data": {"descricao": "Biscoito Exemplo 200g", "marca": "Marca Exemplo", "categoria": "Alimentos",
                                      "ncm": "1905.31.00", "imagem": "https://img.exemplo.invalid/b.jpg"}})

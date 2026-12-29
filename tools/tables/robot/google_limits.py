@@ -1,18 +1,21 @@
-"""Os limites grátis do Google, lidos das páginas públicas dele: o Maps (por SKU), o Vision e o YouTube. O do Google Books não está em página nenhuma: fica o que
+"""Os limites grátis do Google, do TomTom e da OMDb, lidos das páginas públicas deles: o Maps (por SKU), o Vision, o YouTube, os preços do TomTom e a chave da OMDb. O do Google Books não está em página nenhuma: fica o que
 uma pessoa pôs. Uma página que não foi entendida não muda nada dela, e um limite não muda mais de 20 vezes de uma vez."""
 import re
 
 import ai_prices
 import fetch
 
-MAPS, VISION, YOUTUBE = "maps", "vision", "youtube"
+MAPS, VISION, YOUTUBE, TOMTOM, OMDB = "maps", "vision", "youtube", "tomtom", "omdb"
 PAGES = {MAPS: "https://developers.google.com/maps/billing-and-pricing/pricing.md.txt", VISION: "https://cloud.google.com/vision/pricing?hl=en",
-         YOUTUBE: "https://developers.google.com/youtube/v3/determine_quota_cost.md.txt"}
-READABLE = {MAPS: "https://developers.google.com/maps/billing-and-pricing/pricing", VISION: "https://cloud.google.com/vision/pricing", YOUTUBE: "https://developers.google.com/youtube/v3/determine_quota_cost"}
-NAMES = {MAPS: "Google Maps", VISION: "Google Vision", YOUTUBE: "YouTube"}
+         YOUTUBE: "https://developers.google.com/youtube/v3/determine_quota_cost.md.txt", TOMTOM: "https://docs.tomtom.com/pricing.md", OMDB: "https://www.omdbapi.com/apikey.aspx"}
+READABLE = {MAPS: "https://developers.google.com/maps/billing-and-pricing/pricing", VISION: "https://cloud.google.com/vision/pricing", YOUTUBE: "https://developers.google.com/youtube/v3/determine_quota_cost",
+            TOMTOM: "https://docs.tomtom.com/pricing", OMDB: PAGES[OMDB]}
+NAMES = {MAPS: "Google Maps", VISION: "Google Vision", YOUTUBE: "YouTube", TOMTOM: "TomTom", OMDB: "OMDb"}
 # de cada serviço da tabela, o SKU em que as chamadas dos módulos caem, pelos campos que elas pedem (o websiteUri é Enterprise; o trânsito e a melhor ordem, Pro)
 SKUS = {"lojas_perto": "Places API Nearby Search Enterprise", "lojas_texto": "Places API Text Search Enterprise", "lugares": "Places API Text Search Pro",
         "rotas": "Routes: Compute Routes Pro", "distancias": "Routes: Compute Route Matrix Essentials"}
+TOMTOM_APIS = {"tomtom_lugares": "Geocoding API", "tomtom_rotas": "Routing API"}  # as que o EconomIA chama
+THOUSANDS = {"": 1, "K": 1000, "M": 1_000_000}
 MAX_CAP, MAX_JUMP = 10_000_000, 20
 
 
@@ -60,7 +63,32 @@ def read_youtube(text):
     return {"videos": _one(text, r"default quota allocation of ([\d,]{1,12}) `search\.list` calls", "YouTube")}
 
 
-READERS = {MAPS: read_maps, VISION: read_vision, YOUTUBE: read_youtube}
+def read_tomtom(text):
+    """{serviço: o limite grátis do mês} pela coluna Free per month de cada tabela da página."""
+    caps, column = {}, None
+    for line in text.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
+        if not cells:
+            column = None
+        elif "Free per month" in cells:
+            column = cells.index("Free per month")
+        elif column is not None and column < len(cells) and (m := re.match(r"\[([^\]]{1,80})\]\(", cells[0])):
+            caps.setdefault(m[1], set()).add(cells[column])
+    out = {}
+    for service, name in TOMTOM_APIS.items():
+        found = caps.get(name) or set()
+        m = re.fullmatch(r"(\d{1,4}(?:\.\d)?)([KM]?)", found.pop()) if len(found) == 1 else None
+        if not m:
+            raise WrongPage(f"não achei o limite de «{name}»")
+        out[service] = _number(str(round(float(m[1]) * THOUSANDS[m[2]])), name)
+    return out
+
+
+def read_omdb(text):
+    return {"omdb": _one(fetch.plain(text), r"FREE! \(([\d,]{1,12}) daily limit\)", "OMDb")}
+
+
+READERS = {MAPS: read_maps, VISION: read_vision, YOUTUBE: read_youtube, TOMTOM: read_tomtom, OMDB: read_omdb}
 
 
 def update(table, today, get=fetch.page, pages=tuple(PAGES)):

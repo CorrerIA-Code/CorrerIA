@@ -98,13 +98,13 @@ async def body(r, p):
         mostra({ vision: { tem_chave: true }, serpapi: { tem_chave: true }, si5: { tem_chave: true } }); res.push(lead(), linhas());
         return res"""),
          [False, "3 integrações configuradas.", [["", "Google Cloud Vision", "0/1.000", "restam 1.000 fotos no mês"],
-          ["", "SerpApi (Google Shopping e Imagens)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."], ["", "SI5 Global (códigos de barras)", "0/30", "restam 30 consultas hoje"]]],
+          ["", "SerpApi (Google Shopping e Imagens)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."], ["", "SI5 Global (códigos de barras)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."]]],
          "Gráficos: as cotas aparecem com a primeira chave, no limite de cada serviço")
     r.eq(await js(linhas + """const res = []; const sec = document.querySelector('#g-cotas'); sec.classList.add('fechada');
         // a conta que veio pela metade (sem o que resta) sai da conta; a perto do limite vem primeiro; o cartão fechado continua fechado
         mostra({ vision: { tem_chave: true, cota: { usadas: 100, limite: 1000 } }, serpapi: { tem_chave: true, cota: { mes: 250, usadas: 225 } }, si5: { tem_chave: true, cota: { usadas: 3, limite: 30 } } });
         res.push(lead(), linhas(), document.querySelector('#g-cotas').classList.contains('fechada'));
-        mostra({ vision: { tem_chave: true, cota: { usadas: 0, limite: 1000, restam: 0 } }, serpapi: { tem_chave: false }, si5: { tem_chave: true, cota: { restam: 30 } } }); res.push(lead(), linhas().map((x) => [x[0], x[3]]));
+        mostra({ vision: { tem_chave: true, cota: { usadas: 0, limite: 1000, restam: 0 } }, serpapi: { tem_chave: false }, si5: { tem_chave: true, cota: { limite: 30, restam: 30 } } }); res.push(lead(), linhas().map((x) => [x[0], x[3]]));
         mostra({ vision: { tem_chave: true, cota: {} }, serpapi: { tem_chave: true, cota: { mes: 100, restam: 0 } } }); res.push(lead(), linhas().map((x) => x[3]));
         mostra({ si5: { tem_chave: true } }); res.push(lead());
         mostra(null); res.push(!!document.querySelector('#g-cotas'));
@@ -114,7 +114,7 @@ async def body(r, p):
          ["1 perto do limite.", [["atrasado", "SerpApi (Google Shopping e Imagens)", "225/250", "restam 25 buscas no mês"], ["", "Google Cloud Vision", "100/1.000", "restam 900 fotos no mês"],
           ["", "SI5 Global (códigos de barras)", "3/30", "restam 27 consultas hoje"]], True,
           "1 perto do limite.", [["atrasado", "restam 0 fotos no mês"], ["", "restam 30 consultas hoje"]],
-          "1 perto do limite.", ["restam 1.000 fotos no mês", "restam 0 buscas no mês"], "1 integração configurada.", False, ["1/1.000", "0/250", "0/30"]],
+          "1 perto do limite.", ["restam 1.000 fotos no mês", "restam 0 buscas no mês"], "1 integração configurada.", False, ["1/1.000", "0/250", "Ligado"]],
          "Gráficos: perto do limite, a conta pela metade e a última chave apagada")
     await ctx.close()
 

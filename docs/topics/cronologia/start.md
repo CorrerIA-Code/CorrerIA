@@ -11,6 +11,8 @@ A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 ## Primeiros passos
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
+
 No Home Assistant:
 
 1. Depois de instalar, toque em **Iniciar**.

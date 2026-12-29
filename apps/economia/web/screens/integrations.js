@@ -12,7 +12,7 @@ import { desenhar, html, nothing } from "../shared/lit.js";
 import { pintaSentido } from "./ai-settings.js";
 import { GR, pintaGraficos } from "./charts.js";
 import { semRespostaTxt, tentaAqui } from "./fuel.js";
-import { renderGoogleLimits } from "./google-limits.js";
+import { renderGoogleLimits, renderTomTomLimits } from "./google-limits.js";
 import { juntaE } from "./lists.js";
 import { pintaDeals } from "./offers.js";
 import { carregaRotas } from "./route.js";
@@ -286,7 +286,7 @@ export function cotasGraficoHtml(so){
   }
   var tt = INTEG.tomtom || {};
   if (tt.tem_chave && tt.cota){
-    var tpct = Math.min(100, Math.round((tt.cota.usadas * 100) / tt.cota.limite));
+    var tpct = Math.max.apply(null, [0].concat(arr(tt.limites).map(function(x){ return Math.min(100, Math.round(x.usadas * 100 / x.limite)); })));
     rows.push({nome:'TomTom', val:tt.cota.usadas.toLocaleString('pt-BR') + '/' + tt.cota.limite.toLocaleString('pt-BR'), pct:tpct, sub:restaTxt(tt.cota.restam) + (tt.cota.restam === 1 ? ' consulta' : ' consultas') + ' no mês', alerta:tpct >= 80});
   }
   if (g.tem_chave){
@@ -326,7 +326,7 @@ function pintaCota(id, c, un){
   }
 }
 function bSt(msg, ok){ fonteSt('bSt', msg, ok); }
-// o teste que traz a cota do mês (o Brave e o Google)
+// o teste que traz a cota do mês
 function testaComCota(servico, quem, st, id, un){
   testaInteg(servico, quem, st, function(j){
     testou(servico, st, j);
@@ -395,11 +395,18 @@ function tSt(msg, ok){ fonteSt('tSt', msg, ok); }
 function pintaTomTom(t){
   guardado('tKey', t.tem_chave); $('tComo').open = !t.tem_chave;
   tSt(t.tem_chave ? 'Ligado: o tempo de carro vem do TomTom.' : 'Desligado.', t.tem_chave ? true : null);
-  pintaCota('tCota', t.tem_chave ? t.cota : null, 'consultas');
+  renderTomTomLimits(t.tem_chave ? t.limites : null);
   $('tSair').hidden = !t.tem_chave;
   $('opSairT').checked = estado.repor.sair;
 }
-function testaTomTom(){ testaComCota('tomtom', 'o TomTom', tSt, 'tCota', 'consultas'); $('tSair').hidden = false; carregaRotas(); }
+function testaTomTom(){
+  testaInteg('tomtom', 'o TomTom', tSt, function(j){
+    testou('tomtom', tSt, j);
+    if (j.limites && INTEG){ INTEG.tomtom = Object.assign({}, INTEG.tomtom, {tem_chave:true, cota:j.cota, limites:j.limites}); renderTomTomLimits(j.limites); pintaCotasInteg(); }
+  });
+  $('tSair').hidden = false;
+  carregaRotas();
+}
 ligaChave('t', tSt, 'Cole a chave do TomTom.', testaTomTom, gravaChave('t', tSt, 'tomtom', 'key', testaTomTom));
 ligaApagar('tApagar', 'tomtom', 'Chave do TomTom apagada', carregaRotas);
 // A Hora de sair do CronologIA: com a chave do TomTom ou a do Google; na do Google, ligada, as consultas do mês

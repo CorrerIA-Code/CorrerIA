@@ -4,9 +4,17 @@ version: 2
 updates:
   # o Python, o Node e a base do Home Assistant, em cada imagem
   - package-ecosystem: docker
-    directories: ["/apps/*", "/site", "/extras/*"]
+    directories: ["/apps/*", "/site"]
     schedule: { interval: monthly }
     groups: { imagens: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
+  # o MCP Brasil fica no Python em que os pacotes dele, presos no requirements.txt, estão prontos: só as correções
+  - package-ecosystem: docker
+    directory: "/extras/mcp-brasil"
+    schedule: { interval: monthly }
+    groups: { mcp-brasil-imagem: { patterns: ["*"] } }
+    ignore:
+      - { dependency-name: "python", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
     commit-message: { prefix: "Versões" }
   # o Caddy e o túnel da Cloudflare, abertos para a internet
   - package-ecosystem: docker-compose

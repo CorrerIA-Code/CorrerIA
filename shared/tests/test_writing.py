@@ -27,6 +27,13 @@ class Writing(unittest.TestCase):
     def test_the_old_versions_stay_as_they_were(self):
         self.assertEqual(self.found("apps/correria/CHANGELOG.md", "# Mudanças\n\n## 2.0.0\n\n- Um item novo.\n\n## 1.0.0\n\n- Item salvo com sucesso.\n"), [])
 
+    def test_the_text_as_the_screen_shows_it(self):
+        self.assertEqual(W.plain('`<p class="lead">Faltam ${n ? `${n} dias` : ""} para a <b>garantia</b> acabar.</p>`'), ["Faltam … para a garantia acabar."])
+        self.assertEqual(W.plain("`<b>Guardar as conversas por</b>`"), ["Guardar as conversas por"])
+        self.assertEqual(W.plain("`SELECT nome FROM itens WHERE id = 1`"), [])
+        self.assertEqual([t for _, t in W.texts("apps/economia/web/x.js", "say('Depois de ' + n + ' no mês, o Google cobra.');")], ["'… no mês, o Google cobra.'"])
+        self.assertEqual(W.texts("apps/economia/app/x.py", 'log("a página da loja não abriu")\n'), [], "o registro não é para a pessoa")
+
 
 if __name__ == "__main__":
     unittest.main()

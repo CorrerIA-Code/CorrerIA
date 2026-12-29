@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-gerencia.webp" width="260" alt="Um pedido ao GerencIA pela Conversa do CorrerIA"></p>
+
 **O que dá para perguntar**:
 
 - O resumo de hoje, os lançamentos de um período, os gastos por categoria e de um mês contra outro, a previsão do mês e os **gastos fora do padrão**: o que veio mais caro que o costume, o que parece lançado duas vezes e a compra grande.

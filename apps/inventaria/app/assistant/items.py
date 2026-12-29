@@ -87,7 +87,9 @@ def _fipe(a) -> str:
         out["item"], out["id"], out["valor_gravado"] = it.get("name") or "", it["id"], it.get("value") or 0
         if r["valor"] and out["valor_gravado"]:
             out["diferenca"] = round(r["valor"] - out["valor_gravado"], 2)
-    out["nota"] = "Referência de mercado da FIPE, pela BrasilAPI. O valor do bem só muda se a pessoa pedir."
+    if r.get("lido"):
+        out["lido_em"] = r["lido"]
+    out["nota"] = "Referência de mercado da FIPE. O valor do bem só muda se a pessoa pedir."
     return values._json(out)
 
 

@@ -27,6 +27,7 @@ from datetime import datetime
 import contextlib
 
 from data import tables
+from shared import ai_errors
 
 API = "https://notebook.googleapis.com/v1"
 UPLOAD = "https://notebook.googleapis.com/upload/v1"
@@ -339,10 +340,10 @@ class Notebook:
                     raise ErroDeNovo(f"O Google não respondeu direito agora ({e.code}).") from e
                 msg = str(err.get("message") or "")
                 if e.code == 413 or e.code == 400 and TAMANHO_RE.search(msg):
-                    raise ErroNotebook(f"O Google recusou pelo tamanho: {msg[:200] or 'mande um menor'}") from e
+                    raise ErroNotebook(f"O Google não aceitou: o conteúdo é grande demais. Mande um menor.{ai_errors.reply(msg, 'dele')}") from e
                 if e.code == 400 and err.get("status") in CHEIO_STATUS and CHEIO_RE.search(msg) and LIMITE_RE.search(msg):
                     raise ErroCheio() from e
-                raise ErroNotebook(f"O Google recusou ({e.code}): {(err.get('message') or '')[:200]}".rstrip(": ")) from e
+                raise ErroNotebook(f"O Google recusou.{ai_errors.reply(msg, 'dele', e.code)}" if ai_errors.said(msg) else f"O Google recusou ({e.code}).") from e
             except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
                 raise ErroDeNovo("Não consegui falar com o Google agora.") from e
         raise ErroDeNovo("O Google não respondeu.")  # pragma: no cover (o laço sempre volta ou levanta)

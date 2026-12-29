@@ -94,13 +94,19 @@
     radio_on: (v) => (E.radio.on = v),
     reader_on: (v) => (E.leitor.on = v),
     reader_engine: (v) => Object.assign(E.leitor, { escolhido: v, leitor: v === "chrome" ? v : "" }),
+    air_on: (v) => (E.air.on = v),
+    sensores: (v) => (E.sensores.ligado = v),
+    youtube_on: (v) => (E.youtube.ligado = v),
+    chrome_on: (v) => (E.chrome.ligado = v),
   };
+  E.air.agora = { indice: 34, nivel: "good", palavra: "Boa", evitar: "" };
   // o Leitor de página de um computador Intel/AMD, com uma página inventada no Testar: nada é aberto
   Object.assign(E.leitor, { chrome: true, leitor: "chrome", escolhido: "", hoje: [{ nome: "EconomIA", hoje: 3 }, { nome: "MemorIA", hoje: 1 }] });
   D.grava["api/leitor/testar"] = ({ link }) => ({ titulo: "Bolo de cenoura da Dona Inventada", url: link, comeco: "Bolo de cenoura. Rende 12 pedaços. Ingredientes: 3 cenouras, 4 ovos, 1 xícara de óleo", letras: 2140, nome: "Chrome do CorrerIA", segundos: 3.4, estado: E });
   // o Telegram com um bot inventado: a Ana conversa por ele e o Beto, não; nada é pedido ao Telegram
   Object.assign(E.telegram, { token: "••••mplo", bot: { name: "Casa de Exemplo", username: "casa_exemplo_bot", url: "https://t.me/BotFather" } });
   E.telegram.people.forEach((p) => (p.account = p.name === "Ana" ? "Ana Exemplo" : ""));
+  D.grava["api/telegram/link"] = ({ person }) => ({ person, code: "KXMP-47RT", url: "https://t.me/casa_exemplo_bot?start=KXMP47RT", seconds: 600 });
   D.grava["api/config"] = (c) => {
     const nomes = Object.keys(c);
     if (!nomes.length || nomes.some((k) => !OPCOES[k])) throw new Error(NAO);

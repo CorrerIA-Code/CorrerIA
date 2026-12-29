@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-odisseia.webp" width="260" alt="Um pedido ao OdisseIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**, conforme os tipos ligados:
 
 - O que está sendo visto, jogando e lendo, os episódios e os jogos que vão sair, onde assistir e em que plataformas jogar.

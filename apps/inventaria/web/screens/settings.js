@@ -152,7 +152,7 @@ document.addEventListener("change", async (e) => {
   const t = e.target;
   if (!t || t.id !== "vis-limit") return;
   const limite = Number(t.value.replace(/\D/g, "")) || null; // Vazio, o limite da tabela
-  try { renderExtApis(await API.put("api/integracoes", { vision: { limite } })); toast(limite ? `Até ${limite.toLocaleString("pt-BR")} fotos por mês` : "O limite da tabela"); }
+  try { renderExtApis(await API.put("api/integracoes", { vision: { limite } })); toast(limite ? `Até ${limite.toLocaleString("pt-BR")} fotos por mês` : "Voltou ao limite da tabela"); }
   catch (err) { toast(err.message); renderExtApis(extInteg); }
 });
 document.addEventListener("change", async (e) => {

@@ -1,8 +1,9 @@
 """O tamanho que cada serviço de fora aceita: a tabela, o que ela recusa e o número novo valendo na hora em cada um."""
+import importlib
 import unittest
 import unittest.mock as mock
 
-from tests import test_server as TS  # noqa: F401 (abre o servidor de teste, com o app no caminho)
+importlib.import_module("tests.test_server")  # abre o servidor de teste, com o app no caminho
 
 from data import tables
 from integrations import alexa, notebook, telegram, whatsapp

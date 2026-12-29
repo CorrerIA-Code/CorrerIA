@@ -9,10 +9,11 @@ from integrations import catalogs, omdb
 from integrations import tmdb as T
 from services import title_rules as R
 from services import stores
-from data import store
+from data import store, tables
 from shared import safe_files
 import settings
 
+OWN_LIMIT = "omdb_limite"  # no segredos.json: as consultas por dia que a pessoa pôs
 CACHE = os.path.join(settings.DATA_DIR, "ratings.json")  # {titles: {"filme:101": {imdb, values, at}}, day, used, error, retry_at}; fora do Exportar: se busca de novo
 FRESH = timedelta(days=7)
 FRESH_EMPTY = timedelta(days=2)  # o que ainda não tem nota nenhuma
@@ -45,7 +46,7 @@ def _save(d):
 def quota(d=None):
     d = _load() if d is None else d
     used = d.get("used") if d.get("day") == settings.agora_iso()[:10] and isinstance(d.get("used"), int) else 0
-    return {"usadas": used, "limite": omdb.DAILY_LIMIT, "restam": max(0, omdb.DAILY_LIMIT - used)}
+    return tables.LIMITS.quota(used, catalogs.segredos().get(OWN_LIMIT), "omdb")
 
 
 def card():
@@ -55,7 +56,10 @@ def card():
 
 
 def save_key(body):
-    """Testada antes de guardar; vazia, apaga a chave e o que ela trouxe."""
+    """Testada antes de guardar; vazia, apaga a chave e o que ela trouxe. Com {"limite"}, só o limite de consultas por dia que a pessoa pôs (None: o da tabela)."""
+    if "limite" in body:
+        catalogs.keep_limit(OWN_LIMIT, body["limite"])
+        return card()
     k = "".join(str(body.get("chave") or "").split())
     if k:
         if not omdb.KEY_RE.match(k):
@@ -70,6 +74,8 @@ def save_key(body):
         secrets.pop("omdb", None)
         if k:
             secrets["omdb"] = k
+        else:
+            secrets.pop(OWN_LIMIT, None)
         safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(secrets), 0o600)
         stores._gravar_json(CACHE, {"titles": _load()["titles"], "day": settings.agora_iso()[:10], "used": 1} if k else {})
     return card()

@@ -17,7 +17,7 @@ Um painel para as **listas de tarefas**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
 
 No Home Assistant:
 
@@ -91,6 +91,8 @@ Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Ago
 Cada resposta tem o **Desfazer**. **Agora não** esconde o cartão até o mês seguinte, só para você. Ficam de fora as tarefas com prazo de hoje em diante, as que se repetem e as que vêm do CronologIA.
 
 ### Como se faz
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/como-se-faz.webp" width="260" alt="As folhas do MemorIA, no Editar item"></p>
 
 Ligue **Como se faz** em **Mais › Configurações › Integrações › MemorIA**. Em **Novo item** ou **Editar item**, o campo **Como se faz** mostra as folhas do MemorIA, com as mudadas por último na frente. Procure pelo nome ou pelo bloco e escolha a que explica a tarefa. A tarefa ganha o botão **Como se faz**, na lista e na janela **Passos**: um toque abre a folha no MemorIA, com as fotos.
 
@@ -210,6 +212,8 @@ Quando uma tarefa que se repete volta, os passos voltam sem riscos. Eles ficam n
 
 ### Quando chegar em
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/quando-chegar.webp" width="260" alt="Os lugares, no Novo item"></p>
+
 No **Novo item** (em **Mais detalhes**) e no **Editar item**, escolha um ou mais lugares do mapa do Home Assistant (Casa, Mercado, Trabalho). Quem chega a um deles recebe a tarefa no celular, com os botões **Concluir** e **Mais tarde (1 h)**. Se a lista é de uma pessoa, só ela recebe.
 
 - Mais de 5 tarefas no mesmo lugar chegam num aviso só. Quem sai e volta em menos de 15 minutos não recebe de novo.
@@ -238,6 +242,8 @@ O **prazo** (veja **Prazo nas listas sem data**) e as **observações** valem em
 - Entram no exportar e no backup, e saem no **Começar do zero**.
 
 ### Sem conexão
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/sem-conexao.webp" width="260" alt="O cartão Vai quando a conexão voltar"></p>
 
 Com o ResolvIA já aberto, o celular pode ficar sem sinal, no mercado ou na garagem. O item que você adicionar ou marcar fica guardado no aparelho, no cartão **Vai quando a conexão voltar**, que aparece no **Agora**, em **Tarefas** e na lista dele. Quando a conexão volta, vai tudo sozinho, uma vez só, com o prazo, a repetição, os pontos, os cômodos, os equipamentos e quem faz. Se você fechar o ResolvIA antes, ele manda na próxima vez que abrir.
 
@@ -410,6 +416,8 @@ As tarefas daqui podem valer pontos no placar do CronologIA. Precisa do Cronolog
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Manutenções e rotinas do CronologIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/levar-resolvia.webp" width="260" alt="O Levar para o ResolvIA, no CronologIA"></p>
+
 No CronologIA, o **Levar para o ResolvIA**, em **Tarefas do ResolvIA**, põe as manutenções e as rotinas da casa como tarefas numa lista daqui, escolhida lá. Cada uma aparece uma vez, com a próxima data e, com **Usar recompensas** ligado, os pontos dela.
 
 - **Concluir** aqui vale como Feito no CronologIA. Os pontos vão para quem concluiu ou para quem você escolher em **Quem fez?**, com o **Foi…** do aviso para trocar. Logo depois, a tarefa volta pendente com a data seguinte.
@@ -418,6 +426,8 @@ No CronologIA, o **Levar para o ResolvIA**, em **Tarefas do ResolvIA**, põe as 
 - Nas observações vai uma marcação, `[cr:…]`, que liga a tarefa à do CronologIA. O ResolvIA a esconde.
 
 ### Levar uma lista para o CronologIA
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/trazer-lista.webp" width="260" alt="O Trazer uma lista, no CronologIA"></p>
 
 No CronologIA, o **Trazer uma lista para o CronologIA**, também em **Tarefas do ResolvIA**, transforma as tarefas de uma lista daqui em **Rotinas da casa** de lá. As que se repetem viram «Depois de feita» com os mesmos dias, e os pontos vão junto. As tarefas levadas saem da lista daqui e perdem a repetição, os pontos, o cômodo e o equipamento, para não voltarem sozinhas. Com o ResolvIA fechado nessa hora, ele faz isso ao abrir, e também guarda o prazo e o cômodo de uma tarefa criada lá.
 
@@ -613,6 +623,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Desligar corta o acesso na hora: a chave da ligação, em `share/resolvia/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-resolvia.webp" width="260" alt="Um pedido ao ResolvIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo do dia (o que está atrasado, vence hoje e nos próximos 7 dias) e buscar tarefas por lista, texto, prazo ou cômodo.
@@ -641,6 +653,8 @@ A **Lista** abre a **Nova lista**, com o Nome e a Cor (a nova vem com a cor que 
 
 ### Ler foto ou PDF pelo CorrerIA
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/foto.webp" width="260" alt="Uma foto mandada na Conversa do CorrerIA"></p>
+
 Mande no CorrerIA a foto de uma lista ou de um bilhete, ou um PDF, e peça as tarefas. A IA do ResolvIA lê, com o **Usar IA** ligado, e o CorrerIA mostra o que achou antes de guardar.
 
 ### Análises e O ano da casa
@@ -650,6 +664,8 @@ Mande no CorrerIA a foto de uma lista ou de um bilhete, ou um PDF, e peça as ta
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/sensores.webp" width="260" alt="O cartão Sensores no Home Assistant"></p>
 
 Os sensores levam os números do ResolvIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -853,12 +869,16 @@ Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Andro
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
+
 O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O ResolvIA fica em `/correria/resolvia`.
 
 - No computador, a lista de módulos fica no pé da barra lateral.
 - No celular, toque no nome do módulo, no alto da tela.
 - A lista mostra só os módulos que a pessoa pode abrir.
 - Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA e a fala vêm do CorrerIA.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-modulos.webp" width="260" alt="A lista de módulos, no celular"></p>
 
 O passo a passo do site está no manual do CorrerIA.
 

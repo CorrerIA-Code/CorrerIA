@@ -70,10 +70,19 @@ def _categoria_si5(cat, nome=""):
     return "c-despensa"
 
 
-def consultar_si5(ean, token, abrir=None, timeout=5, base_url=None):
+SI5_SHORT_WAIT = 600
+
+
+def _si5_quota(headers):
+    """(limite, restam) do dia, pelos cabeçalhos da resposta; None no que não veio (https://global.si5.com.br/openapi.json)."""
+    values = [str((headers.get(name) if headers else "") or "") for name in ("X-RateLimit-Limit", "X-RateLimit-Remaining")]
+    return tuple(int(v) if re.fullmatch(r"\d{1,7}", v) else None for v in values)
+
+
+def consultar_si5(ean, token, abrir=None, timeout=5, base_url=None, quota=None):
     """Consulta um código EAN/GTIN na API SI5 Global (Bearer token).
     Devolve {nome, marca, quantidade, categoria, ncm, imagem_url, fonte} ou None (404).
-    Levanta SI5Error em erro de autenticação, cota ou conexão."""
+    Levanta SI5Error em erro de autenticação, cota ou conexão. quota: quem guarda o (limite, restam, acabou) que a resposta traz."""
     cod = ean_valido(ean)
     tok = str(token or "").strip()
     if not cod or not tok:
@@ -92,9 +101,14 @@ def consultar_si5(ean, token, abrir=None, timeout=5, base_url=None):
     try:
         with fn(req, timeout=timeout) as r:
             dado = json.loads(r.read(2_000_000).decode("utf-8", "replace") or "{}")
+            if quota:
+                quota(*_si5_quota(getattr(r, "headers", None)), False)
     except urllib.error.HTTPError as e:
-        if e.code == 404:
+        if e.code == 404:  # o que ela não tem não gasta consulta
             return None
+        wait = str((e.headers.get("Retry-After") if e.headers else "") or "")
+        if quota and e.code == 429 and not (wait.isdigit() and int(wait) <= SI5_SHORT_WAIT):  # pedidos rápidos demais passam em segundos; o dia, só à meia-noite
+            quota(_si5_quota(e.headers)[0], 0, True)
         if e.code in (401, 403):
             raise SI5Error(e.code, "A SI5 Global recusou a chave. Confira em global.si5.com.br.") from e
         if e.code == 429:
@@ -143,7 +157,7 @@ def _montar_nome_ean(prod):
 
 def consultar_ean(ean, abrir=None, timeout=6, si5_fn=None):
     """Consulta um código EAN/GTIN: tenta primeiro as bases abertas ilimitadas (Open Food/Beauty/Products/Pet Facts)
-    e só consome a cota diária da SI5 Global (30/dia) nos produtos não encontrados.
+    e só consome a cota diária da SI5 Global nos produtos não encontrados.
     Devolve {nome, marca, quantidade, categoria, fonte} ou None (nenhuma tem). NoAnswer: as bases abertas não disseram, e a SI5 também não achou."""
     cod = ean_valido(ean)
     if not cod:

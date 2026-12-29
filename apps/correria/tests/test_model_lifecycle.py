@@ -1,11 +1,8 @@
 """O fim dos modelos de IA na casa: o aviso 30 dias antes, na tela e uma vez no celular; quem entra no lugar; e os modelos de fala e de sentido, que ninguém escolhe e
 trocam sozinhos. Sem rede: o Google, a Anthropic e a OpenAI de mentira do test_central.py. O dia de cada modelo é dito pelo teste."""
-import base64
 import copy
-import json
 import unittest
 from datetime import date, datetime, timedelta
-import unittest.mock as mock
 
 from tests.test_central import vetor
 from tests.test_model_list import P, S

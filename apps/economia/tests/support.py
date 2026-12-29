@@ -187,7 +187,7 @@ class LojasFalsas:
         return {"OFERTAS_VTEX_TESTE": self.base, "OFERTAS_ML_API": self.base + "/ml", "OFERTAS_ML_AUTH": self.base + "/ml-auth",
                 "OFERTAS_OFF": self.base + "/off", "OFERTAS_BRASILAPI": self.base + "/brasilapi",
                 "OFERTAS_ROTAS_MATRIZ": self.base + "/rotas/matriz", "OFERTAS_ROTAS_ROTA": self.base + "/rotas/rota", "OFERTAS_TOMTOM": self.base + "/tomtom",
-                "OFERTAS_RDAP_BR": self.base + "/registro", "OFERTAS_RDAP_COM": self.base + "/registro"}
+                "OFERTAS_RDAP": self.base + "/registro/dns.json"}
 
     def env_servicos(self):
         """env mais o mapa (Overpass, Google), Brave, Instagram, Shopee, SerpApi, sites de encartes e a casa, todos aqui."""
@@ -209,6 +209,8 @@ class LojasFalsas:
                 return None
             st, corpo, tipo = pg[:3]
             return h._out(corpo, st, tipo, pg[3] if len(pg) > 3 else None)
+        if caminho == "/registro/dns.json":  # a lista dos registros, com a forma da IANA
+            return h._out({"services": [[["br"], [self.base + "/registro/"]], [["com", "net"], [self.base + "/registro/com/v1/"]]]})
         if caminho.startswith("/registro/"):
             d = caminho.rsplit("/", 1)[-1]
             if d not in self.sites:
@@ -344,7 +346,7 @@ def servidor(env=None):
               "OFERTAS_GOOGLE_PLACES", "OFERTAS_GOOGLE_TEXTO", "OFERTAS_BRAVE", "OFERTAS_GRAPH", "OFERTAS_FOLHETOS_TESTE",
               "OFERTAS_CASA", "OFERTAS_ANP", "OFERTAS_ITENS", "OFERTAS_VOZ_SIMULADA", "OFERTAS_ESPERA_COTA", "OFERTAS_SYNC_SEG", "OFERTAS_AUTO_ENCARTES",
               "OFERTAS_BRASILAPI", "SUPERVISOR_TOKEN", "HASSIO_TOKEN", "SENTIDO_GEMINI",
-              "OFERTAS_ROTAS_MATRIZ", "OFERTAS_ROTAS_ROTA", "OFERTAS_TOMTOM", "OFERTAS_RDAP_BR", "OFERTAS_RDAP_COM", "OFERTAS_CMED"):
+              "OFERTAS_ROTAS_MATRIZ", "OFERTAS_ROTAS_ROTA", "OFERTAS_TOMTOM", "OFERTAS_RDAP", "OFERTAS_CMED"):
         os.environ.pop(k, None)
     os.environ.update(env or {})
     if APP not in sys.path:

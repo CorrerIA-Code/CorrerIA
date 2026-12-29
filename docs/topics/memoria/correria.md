@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/pedir-memoria.webp" width="260" alt="Um pedido ao MemorIA pela Conversa do CorrerIA"></p>
+
 **O que dá para pedir**:
 
 - O resumo: os blocos, de quem é cada um, as últimas folhas e o bloco do momento de quem pergunta. E **o que abre sozinho hoje** para todos.
@@ -11,6 +13,8 @@
 As fotos e os arquivos ficam de fora. Os blocos arquivados ficam fora do resumo e da busca, a não ser que você peça. As folhas deles não mudam até o bloco ser desarquivado. O **Diário parado** (14 dias sem escrever) aparece em vermelho no **Hoje nos módulos** do CorrerIA.
 
 ### Gemini Notebook
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gemini-notebook.webp" width="260" alt="O Gemini Notebook, nas Opções do bloco"></p>
 
 Com o CorrerIA conectado ao Gemini Notebook, um bloco pode ir para um notebook seu. Nos ajustes do bloco, em **Opções**, ligue **Gemini Notebook** (desligado de início) e toque em **Salvar**. Desligado, nada mais vai; o que já foi fica lá.
 

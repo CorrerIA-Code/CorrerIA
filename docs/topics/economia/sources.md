@@ -15,7 +15,7 @@ O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve par
 3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
 4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
 
-- O plano grátis dá 20.000 consultas por mês para achar endereços e 20.000 para os caminhos. O EconomIA conta as suas e para nas 18.000 de cada, até o dia 1º.
+- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos chega a 90%, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, você põe o seu. Sem um número, vale o da tabela **Limites do TomTom**.
 - O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
 - Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
 - Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
@@ -38,7 +38,7 @@ Quando um para, e como mudar:
 
 - Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
 - Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
-- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Vazio, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
 - Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
 
 **Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
@@ -51,7 +51,7 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 ### SerpApi
 
-Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá 250 buscas por mês. Cada item da lista gasta uma busca em cada um dos três ligados e fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
+Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
 
 ### Shopee
 

@@ -16,6 +16,7 @@ import unittest
 import unittest.mock as mock
 import urllib.error
 import zipfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROBOT, TABLES = os.path.join(ROOT, "tools", "tables", "robot"), os.path.join(ROOT, "shared", "tables")
@@ -255,7 +256,7 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "service-limits": "https://developers.google.com/limites", "service-errors": "https://learn.microsoft.com/codigos", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
                "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
     ENCAT = "https://nfce.encat.org/desenvolvedor/qrcode/"
@@ -275,6 +276,11 @@ class WatchBase(unittest.TestCase):
                      self.SOURCES["health-plan"]: "<main><p>A operadora deverá concluir a análise e efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário.</p></main>".encode(),
                      self.SOURCES["speech-privacy"]: ("<p>When you use Unpaid Services, Google uses the content you submit to improve its products, consistent with our <a>Policy</a>. To help, human reviewers may read your input. "
                                                       "When you use Paid Services, Google doesn't use your prompts to improve our products.</p>").encode(),
+                     self.SOURCES["service-limits"]: ("<td>CreateSource</td><td>20 requests per minute (RPM) per user</td><p>Maximum inline text_content payload size 1,000,000 bytes (1 MB)</p>"
+                                                      "<p>Maximum uploaded file size (<code>UploadSource</code>) 200 MiB (209,715,200 bytes)</p>").encode(),
+                     "https://core.telegram.org/bots/api": b"<td>Text of the message to be sent, 1-4096 characters after entities parsing</td><p>For the moment, bots can download files of up to 20MB in size.</p>",
+                     self.SOURCES["service-errors"]: "".join(f"<tr><td>{code}</td><td>O que este código do exemplo quer dizer.</td></tr>" for code in ("AADSTS50194", "AADSTS650059", "AADSTS700016", "AADSTS7000218")).encode(),
+                     "https://developers.google.com/workspace/drive/api/guides/handle-errors": b"<code>rateLimitExceeded</code> <code>storageQuotaExceeded</code> <code>rateLimitExceeded</code>",
                      self.SOURCES["known-networks"]: ("<p>Outbound IP addresses : leia. Inbound IP addresses: 160.79.200.0/23</p><h2>Outbound IP addresses</h2><p>IPv4</p><code>160.79.104.0/21</code><code>153.61.208.0/20</code>"
                                                       "<h3>Which traffic uses which range</h3><code>153.61.216.0/21</code>").encode(),
                      "https://www.cloudflare.com/ips-v4": b"173.245.48.0/20\n103.21.244.0/22\n", "https://www.cloudflare.com/ips-v6": b"2400:cb00::/32\n2a06:98c0::/29\n",
@@ -311,6 +317,9 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
         self.assertEqual(len(texts["icms-states"].split("\n")), 27)
         self.assertEqual(texts["health-plan"], "efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário")
+        self.assertEqual([len(texts[name].split("\n")) for name in ("notebook-limits", "telegram-limits", "microsoft-errors", "google-errors")], [3, 2, 4, 2])
+        self.assertIn("1-4096 characters", texts["telegram-limits"])
+        self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")
         self.assertEqual((texts["claude-networks"], texts["cloudflare-ipv4"], texts["cloudflare-ipv6"]), ("160.79.104.0/21\n153.61.208.0/20", "173.245.48.0/20\n103.21.244.0/22", "2400:cb00::/32\n2a06:98c0::/29"))
         self.assertEqual(len(texts["gemini-terms"].split("\n")), 3, "o nível grátis, quem pode ler e o nível pago")
         self.assertEqual(texts["age-ratings"], "Portaria MJSP nº 1.048, de 2025\nPortaria MJ nº 502 de 2021")
@@ -332,7 +341,7 @@ class WatchTest(WatchBase):
         self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"
         self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
-        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "cloudflare-ipv4", "cloudflare-ipv6"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "cloudflare-ipv4", "cloudflare-ipv6", "notebook-limits", "telegram-limits", "microsoft-errors", "google-errors"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
         self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
         self.assertIn("não achei a tabela", wrong["receipt-portals-qr"])
@@ -450,7 +459,7 @@ class UpdateTest(WatchBase):
 
         def left():
             path = os.path.join(self.tables, "pending.json")
-            return json.loads(open(path, encoding="utf-8").read()) if os.path.exists(path) else None  # noqa: SIM115
+            return json.loads(Path(path).read_text(encoding="utf-8")) if os.path.exists(path) else None
         with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
              mock.patch.object(update, "run_official_sites", lambda *a: ([], [], "")), mock.patch.object(update, "run_app_codes", lambda *a: ([], [], "")), \
              mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \

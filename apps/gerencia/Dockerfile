@@ -1,6 +1,6 @@
 # GerencIA: imagem do app do Home Assistant.
 # Só Python e a biblioteca padrão; nenhum pacote extra. As fontes vêm junto, em app/www/fonts.
-FROM python:3.12-alpine
+FROM python:3.15-alpine
 
 # o upgrade põe em dia os programas da base, com as correções de segurança que saíram depois dela
 RUN apk upgrade --no-cache && apk add --no-cache tzdata

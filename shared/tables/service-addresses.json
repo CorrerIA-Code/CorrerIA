@@ -23,6 +23,10 @@
   "telegram_chat": "https://t.me",
   "radio_browser": "https://all.api.radio-browser.info",
   "radio_browser_site": "https://www.radio-browser.info",
+  "anp_prices": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+  "fipe": "https://brasilapi.com.br/api/fipe/preco/v1",
+  "fipe_spare": "https://fipe.parallelum.com.br/api/v2",
+  "rdap_list": "https://data.iana.org/rdap/dns.json",
   "outside_ip": "https://1.1.1.1/cdn-cgi/trace",
   "outside_ip_spare": "https://checkip.amazonaws.com"
  }

@@ -16,7 +16,10 @@ def read(path):
 class DependabotTest(unittest.TestCase):
     def setUp(self):
         self.files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout.split("\n")
-        self.blocks = {re.match(r"\S+", b)[0]: re.findall(r'"(/[^"]*)"', re.search(r"director(?:y|ies):.*", b)[0]) for b in read(".github/dependabot.yml").split("package-ecosystem: ")[1:]}
+        blocks = read(".github/dependabot.yml").split("package-ecosystem: ")[1:]
+        self.requests, self.blocks = len(blocks), {}  # um programa pode ter dois assuntos: as pastas dele se juntam
+        for b in blocks:
+            self.blocks.setdefault(re.match(r"\S+", b)[0], []).extend(re.findall(r'"(/[^"]*)"', re.search(r"director(?:y|ies):.*", b)[0]))
 
     def seen(self, ecosystem, path):
         folder = "/" + os.path.dirname(path)
@@ -39,8 +42,7 @@ class DependabotTest(unittest.TestCase):
 
     def test_one_request_a_month_for_each_subject(self):
         text = read(".github/dependabot.yml")
-        self.assertEqual(text.count("interval: monthly"), len(self.blocks))
-        self.assertEqual(text.count("groups:"), len(self.blocks))
+        self.assertEqual((text.count("interval: monthly"), text.count("groups:")), (self.requests, self.requests))
 
 
 if __name__ == "__main__":

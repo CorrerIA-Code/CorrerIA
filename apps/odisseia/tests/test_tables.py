@@ -1,5 +1,6 @@
 """As tabelas que mudam por fora (data/tables.py) e o cartão Tabelas de Configurações › Dados: a nova chega sem versão nova, e a errada não entra."""
 import http.server
+import importlib
 import json
 import os
 import threading
@@ -7,8 +8,9 @@ import unittest
 import unittest.mock as mock
 
 from tests import test_screen as T, test_screen_ticket as I
-from tests.support import S  # noqa: F401 (põe as pastas de teste no lugar)
 from tests.test_screen_database import OBanco
+
+importlib.import_module("tests.support")  # põe as pastas de teste no lugar
 from data import tables
 from shared import internet
 
@@ -73,7 +75,7 @@ class TestTablesCard(unittest.TestCase):
     def test_what_it_shows_and_update_now(self):
         self.casa(I.filme(1, "Rio Lua"))
         shown = [[t["nome"], (f"Conferida em {'/'.join(reversed(t['conferida'].split('-')))}." if t["conferida"] else "O Google não publica este número.") + " Ver a fonte", t["fonte"]] for t in tables.LIMITS.for_screen()]
-        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Limites do Google"])
+        self.assertEqual([row[0] for row in shown], ["Entrada na Amazon, para o Kindle", "Entrada nas lojas de jogos", "Classificação indicativa", "Limites do Google", "Limite da OMDb"])
         for width, theme in ((390, "dark"), (320, "light"), (1280, "light")):
             with self.subTest(width=width):
                 pg = self.dados(width, theme)

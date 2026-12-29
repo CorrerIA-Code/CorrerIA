@@ -16,7 +16,7 @@ before(async () => {
     const ok = req.headers["x-auth-token"] === KEY;
     const matches = [{ id: 7, utcDate: new Date(Date.now() + 86400000).toISOString(), status: "TIMED", competition: { code: "BSA", name: "x" }, homeTeam: team(11, "Time Azul"), awayTeam: team(12, "Time Verde"), score: { fullTime: { home: null, away: null } } }];
     res.writeHead(ok ? 200 : 403, { "content-type": "application/json" });
-    res.end(JSON.stringify(!ok ? { message: "Your API token is invalid." } : req.url.includes("/matches") ? { matches } : { teams: [team(11, "Time Azul"), team(12, "Time Verde")] }));
+    res.end(JSON.stringify(!ok ? { message: "Your API token is invalid." } : req.url.includes("/matches") ? { matches } : req.url === "/competitions/" ? { competitions: [{ code: "BSA", name: "x", area: { name: "Brazil" } }] } : { teams: [team(11, "Time Azul"), team(12, "Time Verde")] }));
   });
   await new Promise((done) => api.listen(0, "127.0.0.1", done));
   stack = await startStack({ env: { FOOTBALL_URL: `http://127.0.0.1:${api.address().port}` } });

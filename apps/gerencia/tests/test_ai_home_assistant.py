@@ -153,7 +153,7 @@ class TestIAReal(unittest.TestCase):
         self.assertIn("A IA está fora do ar ou sobrecarregada agora.", str(cm.exception))
         self.assertNotIn("UNAVAILABLE", str(cm.exception))
         self.assertIn("UNAVAILABLE", json.dumps(S.resumo_uso(), ensure_ascii=False), "o texto técnico fica no Uso da IA")
-        for said, phrase in (("Your credit balance is too low", "Acabou o crédito da IA"), ("Unsupported file type", "A IA recusou: Unsupported file type")):
+        for said, phrase in (("Your credit balance is too low", "Acabou o crédito da IA"), ("Unsupported file type", "Resposta dela: «Unsupported file type»")):
             self.responder = lambda p, said=said: (500, {"message": said})
             with self.assertRaisesRegex(ValueError, phrase):
                 S.ia_ler({"modo": "auto", "texto": "x"})

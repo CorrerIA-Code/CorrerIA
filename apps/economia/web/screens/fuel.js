@@ -14,7 +14,7 @@ import { pintaOpLojas } from "./settings-options.js";
 export var COMB = null, COMB_T = null, COMB_ERRO = '';
 export function setCOMB(v) { return (COMB = v); }
 export function setCOMB_ERRO(v) { return (COMB_ERRO = v); }
-var COMB_EX = {cidade:'Exemplópolis', uf:'EX', buscado_em:'2026-11-24T09:00:00+00:00', buscando:false, erro:'', produtos:[
+var COMB_EX = {cidade:'Exemplópolis', uf:'EX', buscado_em:'2026-11-24T09:00:00+00:00', buscando:false, erro:'', fonte:'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis', produtos:[
   {produto:'gasolina', nome:'Gasolina', data:'2026-11-23', media:6.09, n:2, postos:[{posto:'Posto Da Ana', bairro:'Centro', rua:'Rua Das Flores 10', preco:5.99, data:'2026-11-23', km:1.2}, {posto:'Posto Do Beto', bairro:'Jardim', rua:'Rua Do Sol 20', preco:6.19, data:'2026-11-23', km:4.6}]},
   {produto:'etanol', nome:'Etanol', data:'2026-11-23', media:4.19, n:1, postos:[{posto:'Posto Da Ana', bairro:'Centro', rua:'Rua Das Flores 10', preco:4.19, data:'2026-11-23', km:1.2}]}]};
 // o exemplo com a Distância (a do Onde): só os postos no raio, com o km
@@ -72,7 +72,7 @@ export function pintaComb(){
   var el = $('combCorpo'); if (!el) return;
   if (!COMB){ $('combLinha').hidden = $('combNada').hidden = true; desenhar(COMB_ERRO ? semResposta(COMB_ERRO, 'comb') : html`<p class="hint g-esperando">Carregando…</p>`, el); return; }
   var c = COMB, dm = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }, h = '', sel = combSel(), q = dobraTxt(COMB_Q), achou = false;
-  var anpLink = html`<a class="site" href="https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis" target="_blank" rel="noopener noreferrer">ANP</a>`;
+  var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
   var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>`;
   var ps = arr(c.produtos).filter(function(p){ return sel.indexOf(p.produto) >= 0; });
   ps.forEach(function(p){

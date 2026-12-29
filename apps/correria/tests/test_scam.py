@@ -7,8 +7,8 @@ from datetime import date
 import unittest.mock as mock
 
 from tests import test_server as TS
-from tests.base import ServidorFalso
 from services import scam_signs as G
+from shared import site_registry
 
 S = TS.S
 HOJE = date(2026, 12, 26)
@@ -25,7 +25,7 @@ TAXADA = "LOJA AZUL: sua encomenda foi taxada e será devolvida em 24 horas. Pag
 
 def criado(site):
     if site.startswith("mudo"):
-        raise G.Mudo("erro 500")
+        raise site_registry.Silent("erro 500")
     return CRIADOS.get(site)
 
 
@@ -90,47 +90,34 @@ G_MARCAS = list(G.MARCAS)
 
 
 class Registro(unittest.TestCase):
-    """O registro público dos endereços (RDAP), de mentira."""
+    """O que o registro do endereço disse (o shared/site_registry.py) vale um dia aqui."""
 
     def setUp(self):
-        self.srv = ServidorFalso()
-        self.addCleanup(self.srv.fechar)
         G._sites.clear()
-        G._pausa.clear()
-        for n in ("RDAP_BR", "RDAP_COM"):
-            p = mock.patch.object(G, n, self.srv.url)
-            p.start()
-            self.addCleanup(p.stop)
-        self.hora = 1000.0
+        self.addCleanup(G._sites.clear)
+        self.asked, self.hora = [], 1000.0
+        registry = mock.Mock()
+        registry.created.side_effect = lambda site, clock: self.asked.append(site) or CRIADOS.get(site)
+        p = mock.patch.object(G, "REGISTRY", registry)
+        p.start()
+        self.addCleanup(p.stop)
 
     def criado(self, site):
         return G.criado_em(site, lambda: self.hora)
 
-    def test_o_dia_em_que_foi_criado(self):
-        ev = lambda d: {"events": [{"eventAction": "last changed", "eventDate": "2026-01-01T00:00:00Z"}, {"eventAction": "registration", "eventDate": d}]}  # noqa: E731
-        self.srv.rotas.update({"/domain/novinho.com.br": (200, ev("2026-12-17T10:00:00Z")), "/com/v1/domain/exemplo.com": (200, ev("1995-08-14T04:00:00Z")), "/domain/semdata.com.br": (200, {}), "/domain/lista.com.br": (200, [1]),
-                               "/domain/torto.com.br": (200, ev("ontem"))})
-        self.assertEqual([self.criado(s) for s in ("novinho.com.br", "exemplo.com", "semdata.com.br", "lista.com.br", "torto.com.br", "naoexiste.com.br", "exemplo.xyz", "lixo/../x.com")],
-                         ["2026-12-17", "1995-08-14", "", "", "", None, "", ""])
-        n = len(self.srv.pedidos)
-        self.assertEqual(self.criado("novinho.com.br"), "2026-12-17")
-        self.assertEqual(len(self.srv.pedidos), n, "guardado por um dia")
+    def test_guardado_por_um_dia(self):
+        self.assertEqual([self.criado(s) for s in ("loja-comum.com.br", "naoexiste.com.br", "loja-comum.com.br", "naoexiste.com.br")], ["2013-05-02", None] * 2)
+        self.assertEqual(self.asked, ["loja-comum.com.br", "naoexiste.com.br"])
         self.hora += 86401
-        self.criado("novinho.com.br")
-        self.assertEqual(len(self.srv.pedidos), n + 1)
-        self.assertEqual(self.srv.pedidos[0][2]["User-Agent"], "CorrerIA", "nada da casa vai junto")
+        self.criado("loja-comum.com.br")
+        self.assertEqual(len(self.asked), 3)
 
-    def test_o_registro_mudo(self):
-        self.srv.rotas.update({"/domain/a.com.br": (500, {}), "/domain/b.com.br": (429, {}), "/domain/c.com.br": (200, "não é json"), "/domain/d.com.br": (302, {}, {"Location": "https://outro.exemplo/"})})
-        for s in ("a.com.br", "c.com.br", "d.com.br", "b.com.br"):
-            with self.assertRaises(G.Mudo):
-                self.criado(s)
-        n = len(self.srv.pedidos)
-        with self.assertRaisesRegex(G.Mudo, "pausa"):
-            self.criado("e.com.br")
-        self.assertEqual(len(self.srv.pedidos), n, "recusou: espera uma hora")
-        self.hora += 3601
-        self.assertIsNone(self.criado("e.com.br"))
+    def test_o_registro_mudo_nao_fica_guardado(self):
+        G.REGISTRY.created.side_effect = site_registry.Silent("erro 500")
+        for _ in range(2):
+            with self.assertRaises(site_registry.Silent):
+                self.criado("a.com.br")
+        self.assertEqual(G.REGISTRY.created.call_count, 2)
 
     def test_guarda_os_200_ultimos(self):
         for i in range(201):

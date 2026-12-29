@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.210.1
+
+- **IA**: quando ela recusa um pedido e o ResolvIA não sabe explicar por quê, aparece a resposta dela entre aspas, do jeito que veio, muitas vezes em inglês.
+- **Manual**: imagens novas do Quando chegar em, do Como se faz, do que espera a conexão e da casa nova.
+
 ## 2.210.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

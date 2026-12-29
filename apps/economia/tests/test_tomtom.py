@@ -87,7 +87,7 @@ class HoraDeSair(Base):
         self.S.hora_de_sair({"local": "rua das flores,  100"})
         self.assertEqual([len(self.falso.pedidos), "departAt" in self.falso.pedidos[-1][1]], [4, False])
         self.assertFalse(os.path.exists(self.S.LUGARES_ARQ), "os termos do TomTom não deixam guardar o que ele responde")
-        self.assertEqual(self.S.cota_ler("tomtom_rota"), {"usadas": 2, "limite": 18000, "restam": 17998})
+        self.assertEqual(self.S.google_quota.state("tomtom_rotas"), {"usadas": 2, "limite": 18000, "restam": 17998, "padrao": 18000, "gratis": 20000})
 
     def test_o_que_nao_da_certo_diz_o_que_fazer(self):
         self.falso.certeza = 0.3
@@ -110,8 +110,12 @@ class HoraDeSair(Base):
 
     def test_para_antes_do_limite_gratis(self):
         self.S.gravar_json(self.S.COTAS_API, {"tomtom_rota": {"mes": self.S._mes_br(), "usadas": 18000, "limite": 18000, "restam": 0}})
-        self.erro({"local": "Rua das Flores, 100"}, "consultas grátis do TomTom deste mês acabaram")
+        self.erro({"local": "Rua das Flores, 100"}, "consultas do TomTom chegaram ao limite do mês")
         self.assertEqual(len(self.falso.rotas()), 0)
+        self.S.grava_segredos(dict(self.segredos, tomtom_limites={"tomtom_rotas": 19000}))
+        self.assertEqual(self.S.hora_de_sair({"local": "Rua das Flores, 100"})["minutos"], 35, "o limite que a pessoa pôs vale no lugar do da tabela")
+        self.S.grava_segredos(dict(self.segredos, tomtom_limites={"tomtom_lugares": 1}))
+        self.erro({"local": "Rua das Flores, 100"}, "chegaram ao limite do mês")
         self.hoje = "2026-12-01"
         self.assertEqual(self.S.hora_de_sair({"local": "Rua das Flores, 100"})["minutos"], 35, "no mês novo, volta")
 
@@ -167,7 +171,13 @@ class AChave(Servidor):
         with open(self.S.INTEGRACAO_ARQ, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["sair"], "/api/integracao/sair", "o CronologIA já pode pedir, sem a chave do Google")
         nomes = [x["nome"] for x in json.loads(self.S.usar_ferramenta("cotas", {}, "CorrerIA"))["apis"]]
-        self.assertEqual(nomes, ["TomTom (caminhos)", "TomTom (endereços)"])
+        self.assertEqual(nomes, ["TomTom (Caminho de carro)", "TomTom (Achar endereços)"])
+        self.assertNotIn("lugares", tudo["tomtom"])
+        self.assertEqual([(x["id"], x["nome"], x["limite"]) for x in tudo["tomtom"]["limites"]], [("tomtom_rotas", "Caminho de carro", 18000), ("tomtom_lugares", "Achar endereços", 18000)])
+        st, d = self.pede("PUT", "/api/integracoes", {"tomtom_limites": {"tomtom_rotas": 500}})
+        self.assertEqual((st, d["tomtom"]["limites"][0]["limite"], d["tomtom"]["limites"][0]["proprio"]), (200, 500, 500))
+        self.assertEqual(self.pede("PUT", "/api/integracoes", {"tomtom_limites": {"lojas": 5}}), (400, {"erro": "Não entendi o limite."}), "cada cartão com os dele")
+        self.assertTrue(self.S.mexe_nas_chaves({"tomtom_limites": {"tomtom_rotas": 1}}), "só quem administra")
         self.pede("PUT", "/api/integracoes", {"tomtom": None})
         self.assertEqual(self.pede("GET", "/api/integracoes")[1]["tomtom"], {"tem_chave": False})
         self.assertEqual(self.pede("POST", "/api/integracoes/testar", {"servico": "tomtom"})[1]["msg"], "Falta a chave do TomTom.")

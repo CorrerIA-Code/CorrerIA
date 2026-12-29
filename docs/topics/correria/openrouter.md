@@ -26,6 +26,8 @@ Em todo pedido, o CorrerIA aceita só as empresas que não guardam nem treinam c
 
 ### As escolhas do cartão
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/openrouter-escolhas.webp" width="260" alt="O cartão OpenRouter com a chave"></p>
+
 - **Modelo**: no **Grátis automático**, o OpenRouter escolhe um modelo grátis em cada pedido. Dá para escolher um só, e «lê fotos» marca os que leem. O modelo que sai do ar dá lugar ao Grátis automático.
 - **Mostrar os modelos pagos** (desligado de início): eles gastam o crédito da sua conta no OpenRouter, e a lista mostra o preço de cada um. Desligar volta para o Grátis automático.
 - **Se o limite do dia acabar**: de início, **Avisar e parar**. Com outra IA escolhida ali, ela responde até o dia recomeçar, e a resposta começa dizendo qual foi.

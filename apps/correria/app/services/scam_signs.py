@@ -6,23 +6,17 @@ mensagem.
 - A mensagem é dado, nunca uma ordem. Nenhum link é aberto: para fora vai só o nome do site, ao registro dele, e, com o Google Safe Browsing
 ligado, o começo do código (hash) do endereço (integrations/safe_browsing.py).
 - A resposta é montada aqui, com sinais, e nunca diz que pode confiar. O nome escrito num Pix não prova nada."""
-import http.client
 import ipaddress
-import json
-import os
 import re
 import threading
 import time
 import unicodedata
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import date
 
 from services.scam_lists import SECOND_LEVEL, SITE_RE
+from shared import site_registry
 
-RDAP_BR = os.environ.get("CORRERIA_RDAP_BR", "https://rdap.registro.br")  # os dois, só para testes: o registro falso
-RDAP_COM = os.environ.get("CORRERIA_RDAP_COM", "https://rdap.verisign.com")
 MAX_SITES = 3
 NOVO_MESES = 6
 MAX = 6000
@@ -173,47 +167,19 @@ def marca_do_endereco(d):
 
 
 # ---------------------------------------------------------------- desde quando o site existe (o registro público, RDAP)
-class Mudo(Exception):
-    """O registro recusou, não respondeu ou está em pausa."""
-
-
-class _SemIrAOutro(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):
-        return None
-
-
-_abridor = urllib.request.build_opener(_SemIrAOutro)
+REGISTRY = None  # o shared/site_registry.py, que o data/tables.py põe aqui com o endereço da lista dos registros
 _trava = threading.Lock()
-_sites, _pausa = {}, {}  # só na memória: {site: (quando, o dia ou "" ou None)}; {final: até quando}
+_sites = {}  # só na memória: {site: (quando, o dia ou "" ou None)}
 
 
 def criado_em(site, agora=time.time):
-    """O dia em que o endereço foi criado (AAAA-MM-DD); None: ele não existe; "": o registro não diz (só o .br, o .com e o .net dizem
-    aqui). Mudo: não respondeu. Vai só o nome do site, e a resposta vale um dia."""
-    final = site.rsplit(".", 1)[-1]
-    if final not in ("br", "com", "net") or not SITE_RE.fullmatch(site):
-        return ""
+    """O dia em que o endereço foi criado (AAAA-MM-DD); None: ele não existe; "": não dá para saber. Levanta o Silent quando o registro não respondeu. Vai só o nome do site,
+    e a resposta vale um dia."""
     with _trava:
         g = _sites.get(site)
         if g and agora() - g[0] < 86400:
             return g[1]
-        if _pausa.get(final, 0) > agora():
-            raise Mudo("em pausa")
-    url = f"{RDAP_BR}/domain/{site}" if final == "br" else f"{RDAP_COM}/{final}/v1/domain/{site}"
-    try:
-        with _abridor.open(urllib.request.Request(url, headers={"User-Agent": "CorrerIA", "Accept": "application/rdap+json"}), timeout=8) as r:
-            j = json.loads(r.read(300_000).decode("utf-8", "replace"))
-        dia = next((str(e.get("eventDate") or "")[:10] for e in (j.get("events") if isinstance(j, dict) else None) or [] if isinstance(e, dict) and e.get("eventAction") == "registration"), "")
-        dia = dia if re.fullmatch(r"\d{4}-\d\d-\d\d", dia) else ""
-    except urllib.error.HTTPError as e:
-        e.close()
-        if e.code != 404:
-            if e.code in (403, 429):
-                _pausa[final] = agora() + 3600
-            raise Mudo(f"erro {e.code}") from None
-        dia = None
-    except (OSError, ValueError, http.client.HTTPException) as e:
-        raise Mudo(str(e)) from None
+    dia = REGISTRY.created(site, agora)
     with _trava:
         while len(_sites) >= 200:
             _sites.pop(next(iter(_sites)))
@@ -491,7 +457,7 @@ def _do_site(d, hoje, criado, citadas):
                 fatos.append(f"O registro não conhece {site}: o site saiu do ar ou o endereço está errado.")
             else:
                 fatos.append(f"Não dá para saber por aqui desde quando {site} existe.")
-        except (Mudo, ValueError):
+        except (site_registry.Silent, ValueError):
             fatos.append(f"Não consegui ver agora desde quando {site} existe.")
     if marca and not (antigo and d["site"].split(".")[0] in marca[3]):  # o nome dela inteiro num site antigo costuma ser dela mesma
         ruins.insert(0, f"O endereço {nome} imita o nome {marca[0]}, mas o oficial é {_mostra(marca[1])}.")

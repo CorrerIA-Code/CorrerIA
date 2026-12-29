@@ -20,7 +20,8 @@ Os passos, separados por « › », como o manual escreve:
   @relatorio   no GerencIA, põe na tela o Relatório que o servidor montaria
   @largo       a tela do computador, com a barra lateral
   css:…  js:…  toca no que o seletor acha; roda na página
-Sem [Título], a imagem é a tela inteira."""
+  __stage      em js:__stage.nome(), arma uma cena do manual_shots_stages.js: uma resposta da IA, uma chave conferida
+Sem [Título], a imagem é a tela inteira. As do site sem o Home Assistant (correria/site-…) são do manual_shots_site.py: saem numa volta só."""
 import base64
 import functools
 import http.server
@@ -31,6 +32,7 @@ import sys
 import threading
 from pathlib import Path
 
+import manual_shots_site
 from modules import module_id
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +48,7 @@ SWAP = {
                  "Davi Souza": "Ana Exemplo", "Davi": "Ana", "Aurora": "Beto"},
     "gerencia": {"Na prévia, a fala é simulada.": "Transcreve com Home Assistant Cloud.", "Na prévia, a leitura por IA é simulada.": "Usando a IA padrão do Home Assistant."},
     "inventaria": {"Fala simulada da prévia": "Home Assistant Cloud", "Exemplo simulado na prévia": "IA padrão do Home Assistant", "Na prévia, a leitura é simulada.": "Lê fotos e PDF.",
+                   "Exemplo simulado da prévia, com fotos do próprio inventário. ": "", "Exemplo simulado da prévia. ": "", "exemplo da prévia": "loja.exemplo.com",
                    "administra() && !PREVIEW && !(ACESSO": "administra() && !(ACESSO",
                    "Exemplo da prévia: no Home Assistant, a IA pesquisa as avaliações deste produto e diz se vale a pena.": "Quem comprou gostou: rende bastante e tem o cheiro suave."},
     "economia": {"Davi": "Beto", "Os preços desta aba são ilustrativos, só para mostrar como fica.": "", "GR = GR || {": "GR = window.__charts || {"},
@@ -58,6 +61,12 @@ OPCOES = "Mais › Configurações › Opções"
 PICK_WEATHER = ("js:((name, value, field = document.querySelector('cronologia-app').shadowRoot.querySelector(`#tempo [aria-label=${name}]`)) => "
                 "(field.value = value, field.dispatchEvent(new Event('change')), 0))")
 DADOS = "Mais › Configurações › Dados"
+# um botão do painel do CronologIA, dentro da Tela cheia do CorrerIA
+PANEL = ("js:((title) => document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector(`[title=${title}]`).click())")
+FULL = "@largo › Tela cheia › ~2500"
+# o InventarIA com os outros módulos ligados, e uma nota fiscal inventada aberta nele
+LINKED = "js:__stage.house('linked') › ~1800"
+RECEIPT = f"{LINKED} › Adicionar › Nota fiscal › Cole aqui := {'4326'.ljust(44, '0')} › Abrir a nota › ~600"
 # dois avisos do banco que o GerencIA não entendeu, com o dia de hoje
 UNREAD_NOTICES = """() => { const T = GERENCIA_TESTE, day = T.iso(new Date());
   T.api._unread = [{ id: 'a1', banco: 'Banco Lua', pessoa: 'Ana', quando: `${day}T09:20:00`, loja: '', valor: 32.4, total: 32.4, vezes: 0, cartao: true, texto: 'Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA EXEMPLO' },
@@ -90,6 +99,7 @@ COMMON = {
     "sobre": "Mais › Sobre",
     "procurar-ajustes": "Mais › Configurações › Procurar := memória",
     "atalho": f"{OPCOES} › [Atalho no celular]",
+    "sensores": f"{INTEG} › +Criar sensores › [Sensores no Home Assistant]",
 }
 
 # a Foto da NASA do dia num bloco da Tela cheia: o céu é desenhado aqui, e nada é pedido à NASA
@@ -129,6 +139,10 @@ SHOTS = {
         "tabelas": f"{DADOS} › [Tabelas]",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
+        "quando-chegar": "js:__stage.places() › Adicionar › O que precisa := Comprar pilhas › Mais detalhes › Mercado › ^Quando chegar em",
+        "comecar": "js:__stage.empty('resolvia') › [Vamos começar]",
+        "sem-conexao": "js:__stage.offline() › [Vai quando a conexão voltar]",
+        "como-se-faz": f"js:__stage.pages('resolvia-panel') › {INTEG} › +Como se faz › Tarefas › Trocar filtro do ar-condicionado › ^Como se faz",
     },
     "cronologia": {
         "lembrar": "Lavar a louça › Lembrar alguém",
@@ -185,6 +199,10 @@ SHOTS = {
         "odisseia": f"{INTEG} › +Mostrar na agenda o que sai › [OdisseIA]",
         "memoria": "[MemorIA]",
         "como-se-faz": f"{INTEG} › +Como se faz › [MemorIA]",
+        "comecar": "js:__stage.empty('cronologia') › [Vamos começar]",
+        "amanha": "Limpar o ar-condicionado",
+        "aparelho": "js:__stage.devices() › Mais › Rotinas › Editar Lavar a louça › css:[data-aparelho] button › Robô aspirador",
+        "comodos": "js:__stage.rooms() › Adicionar › Manutenção › Ex.: Trocar o filtro de água := Limpar o filtro do ar › Quarto › ^Cômodo",
     },
     "gerencia": {
         "cambio": "Mais › Bancos › Banco Lua › Global › css:[data-a=bc-global][data-k=debito_global] › ~500 › ^Quem tem conta neste banco",
@@ -239,6 +257,11 @@ SHOTS = {
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório › @relatorio",
         "outros-apps": f"{INTEG} › [Integrações com outros módulos]",
+        "comecar": "js:__stage.empty('gerencia')",
+        "compra-separada": "js:__stage.purchase() › Caixa › Procurar := 412,00 › ~400 › ^Saldo em caixa hoje",
+        "previsto": "js:__stage.forecast() › [Gasto previsto no mês]",
+        "reembolso-plano": f"{OPCOES} › +Reembolsos › Caixa › Adicionar › Ex.: Mercado := Consulta no dentista › Saúde › +Vou pedir de volta › Plano de saúde › ^Opções",
+        "tesouro-parado": "Mais › Índices › ~400 › js:__stage.staleRates() › ^IPCA+",
     },
     "inventaria": {
         "seguro": "Mais › Relatório › Filtros › Para o seguro",
@@ -284,6 +307,15 @@ SHOTS = {
         "fotos-internet": f"{INTEG} › [SerpApi]",
         "aparelhos": f"{INTEG} › +Usar aparelhos do Home Assistant › ~700 › [Aparelhos do Home Assistant]",
         "relatorio": "Mais › Relatório",
+        "comecar": "js:__stage.empty('inventaria') › ~1800",
+        "novidades-item": "Mais › Itens › Smart TV › Buscar novidades › ~4000 › ^Novidades",
+        "fotos-busca": "js:__stage.tables() › Mais › Itens › Mesa de jantar › Buscar na internet › ~4000",
+        "tarefas-resolvia": f"{LINKED} › Mais › Itens › Geladeira frost free inox › ~400 › ^Tarefas no ResolvIA",
+        "carro": f"{LINKED} › Mais › Bens › Carro Exemplo › ~400 › ^Carro no CronologIA",
+        "compras-economia": f"{LINKED} › Consumíveis › Creme de barbear › ~400 › ^Compras no EconomIA",
+        "nota-revisar": RECEIPT,
+        "gasto-gerencia": f"{RECEIPT} › Prosseguir › ~600 › ^Conta / banco",
+        "lista-comprada": f"{RECEIPT} › Prosseguir › ~600 › css:[data-nfce=salvar] › ~900",
     },
     "memoria": {
         "ordem": "Mais › Gráficos › Ordem dos cartões",
@@ -310,6 +342,12 @@ SHOTS = {
         "relatorio": "Mais › Relatório",
         "inventaria": f"{INTEG} › +Cômodos do InventarIA › [InventarIA]",
         "gravar": f"{INTEG} › +Gravar conversa › Agora › Adicionar › Gravar conversa",
+        "comecar": "js:__stage.empty('memoria') › [Vamos começar]",
+        "telefones": "js:__stage.page('Contatos da casa\\nEncanador: (51) 99999-1234\\nEletricista: (51) 3333-0000\\nGás: 0800 000 1234') › Folhas › Contatos da casa",
+        "foto-na-folha": "js:__stage.page('Vaso da varanda\\n[Foto ab12cd3h]\\nRegar às segundas e quintas.\\nAdubar em março.') › Folhas › Vaso da varanda",
+        "lista-compras": "js:__stage.shopping() › js:__stage.page('Panqueca\\nIngredientes:\\n- 2 xícaras de leite\\n- 200 g de farinha\\n- 3 ovos\\n- 1 colher de fermento\\n- queijo ralado') › Folhas › Panqueca › Opções da folha › Pôr na lista de compras › ~400",
+        "gemini-notebook": f"js:__stage.sentBlock() › {INTEG} › +Usar com o CorrerIA › Blocos › Editar bloco › +Gemini Notebook › ^Opções",
+        "mensagem-colada": "Adicionar › Colar mensagem › Mensagem := Beto: a reunião da escola ficou para quinta às 19h. Levar a carteirinha e o caderno novo. Ana: ok, eu levo › Ideias",
     },
     "economia": {
         "ordem": "Mais › Gráficos › Ordem dos cartões",
@@ -430,10 +468,30 @@ SHOTS = {
         "quadros": "Mais › Quadros",
         "quadro-limites": 'Mais › Quadros › css:[data-aqui="qd-nova"] › css:#qd-pronto [data-v="ar_casa"] › ~400',
         "youtube": f"{INTEG} › [YouTube]",
-        "spotify": "@largo › Tela cheia › ~2500 › js:document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector('[title=Spotify]').click() › ~1200",
+        "spotify": f"{FULL} › {PANEL}('Spotify') › ~1200",
         "spotify-ajustes": f"{INTEG} › js:window.abaNova.endereco = (path) => 'https://casa.exemplo' + path › Apagar o Client ID › ~400 › [Spotify]",
         "nasa": "@largo › Tela cheia › ~2500 › js:(" + NASA_BOARD + ")() › ~900",
         "conversas-ajustes": f"{OPCOES} › [Conversas]",
+        "decisao": "js:__stage.decision()",
+        "analise": "js:__stage.review()",
+        "golpe": "js:__stage.scam()",
+        "como-faco": "js:__stage.howTo()",
+        "foto": "js:__stage.photo()",
+        **{f"pedir-{app}": f"js:__stage.asked('{app}')" for app in ("resolvia", "cronologia", "memoria", "gerencia", "inventaria", "economia", "odisseia")},
+        "chaves": f"js:__stage.keys() › {INTEG} › [Chaves para os módulos]",
+        "modelo": f"js:__stage.leaving() › {INTEG} › [ChatGPT]",
+        "openrouter-escolhas": f"js:__stage.openRouter() › {INTEG} › [OpenRouter]",
+        "notebook-ligado": f"js:__stage.notebook() › {INTEG} › [Gemini Notebook]",
+        "telegram-ligar": f"{INTEG} › +Usar o Telegram › Ligar Beto › ^Quem conversa",
+        "compromissos-email": f"{INTEG} › ^Compromissos por e-",
+        "casa-em-dia": "Mais › Gráficos › js:__stage.backup() › [Casa em dia]",
+        "fotos": f"{FULL} › js:__stage.album() › ~900",
+        "youtube-tela": f"js:__stage.youtube() › {FULL} › {PANEL}('YouTube') › ~900 › Link do vídeo ou o que procurar := receita de pão › css:#yt [data-a=yt-ir] › ~900",
+        "youtube-limite": f"js:__stage.youtubeKey() › {INTEG} › [YouTube]",
+        "radio-tela": f"{INTEG} › +Usar a rádio › css:.voltar › css:.voltar › {FULL} › {PANEL}('Rádio') › ~900",
+        "agendas-google": f"js:__stage.calendars() › {INTEG} › [Conta do Google]",
+        "agendas-outlook": f"js:__stage.calendars() › {INTEG} › [Conta do Outlook]",
+        "chrome-virtual": f"js:__stage.chrome() › {FULL} › {PANEL}('YouTube') › ~900 › css:#yt [data-a=yt-modo] › ~2500",
     },
 }
 WITHOUT = {"resolvia": ["falar", "falar-ajustes"], "correria": ["conversar", "ligar-correria", "apagados"], "gerencia": ["apagados"], "economia": ["apagados", "quem-abre"],
@@ -601,7 +659,7 @@ def browser(p):
 def house():
     """O que a demonstração não tem, com os números feitos pelas contas de verdade dos apps em Node."""
     numbers = subprocess.run(["node", ROOT / "tools" / "manual_shots_reports.mjs"], capture_output=True, check=True, timeout=60, encoding="utf-8").stdout
-    return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + (ROOT / "tools" / "manual_shots_house.js").read_text(encoding="utf-8")
+    return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + "".join((ROOT / "tools" / f"manual_shots_{part}.js").read_text(encoding="utf-8") for part in ("house", "stages"))
 
 
 def open_app(b, base, app):
@@ -639,6 +697,13 @@ def shoot(folder, wanted):
                     bad.append(name)
                     print(f"não deu: {app}/{name}: {str(e).splitlines()[0]}", flush=True)
                 page.context.close()
+
+        def save(name, png):
+            (ROOT / "apps" / "correria" / "docs" / f"{name}.webp").write_bytes(webp(plain, png))
+
+        site = {name for name in manual_shots_site.NAMES if not wanted or "correria" in wanted or f"correria/{name}" in wanted}
+        if site:
+            manual_shots_site.shoot(p, folder, site, {"phone": {"width": WIDTH, "height": HEIGHT}, "computer": {"width": 1180, "height": 760}, "scale": SCALE}, save)
         b.close()
     print(f"{total / 1e6:.2f} MB")
     return 1 if bad else 0
@@ -660,7 +725,7 @@ def check():
     pages = [*ROOT.glob("apps/*/DOCS.md"), *ROOT.glob("apps/*/README.md")]
     cited = {m for f in pages for m in IMAGE.findall(f.read_text(encoding="utf-8"))}
     there = {(f.parts[-3], f.name) for ext in ("webp", "png") for f in ROOT.glob(f"apps/*/docs/*.{ext}")}
-    table = {(app, f"{name}.webp") for app, shots in SHOTS.items() for name in shots}
+    table = {(app, f"{name}.webp") for app, shots in SHOTS.items() for name in shots} | {("correria", f"{name}.webp") for name in manual_shots_site.NAMES}
     wrong = [f"citada e não existe: {a}/{n}" for a, n in sorted(cited - there)] + [f"existe e ninguém cita: {a}/{n}" for a, n in sorted(there - cited)]
     wrong += [f"não está na tabela do manual_shots.py: {a}/{n}" for a, n in sorted(there - table) if n.endswith(".webp")]
     print("\n".join(wrong) or f"{len(there)} imagens, todas citadas")

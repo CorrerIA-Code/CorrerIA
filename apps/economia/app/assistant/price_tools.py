@@ -255,6 +255,10 @@ def _ferr_indicadores(a, cfg, of):
     return json.dumps(graficos.indicadores(numbers.dados_graficos(cfg, of), bool(a.get("graficos"))), ensure_ascii=False, separators=(",", ":"))
 
 
+def _monthly(company, kinds):
+    return [{"nome": f"{company} ({x['nome']})", "periodo": "mes", "usadas": x["usadas"], "limite": x["limite"], "restam": x["restam"], "real": False} for x in google_quota.for_screen(kinds)]
+
+
 def _ferr_cotas(a, cfg, of):
     """Cotas das APIs gratuitas configuradas no EconomIA (sem segredos)."""
     apis = []
@@ -274,9 +278,9 @@ def _ferr_cotas(a, cfg, of):
         us = c.get("usadas", 0)
         apis.append({"nome": "Brave Search", "periodo": "mes", "usadas": us, "limite": lim, "restam": rest, "real": lim is not None})
     if map_mod.google_chave():
-        apis += [{"nome": f"Google ({x['nome']})", "periodo": "mes", "usadas": x["usadas"], "limite": x["limite"], "restam": x["restam"], "real": False} for x in google_quota.for_screen()]
+        apis += _monthly("Google", google_quota.KINDS)
     if tomtom.key():
-        apis += [dict(tomtom.status()[k], nome=nome, periodo="mes", real=False) for k, nome in (("cota", "TomTom (caminhos)"), ("lugares", "TomTom (endereços)"))]
+        apis += _monthly("TomTom", google_quota.TOMTOM)
     return json.dumps({"app": "EconomIA", "apis": apis}, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -341,6 +345,8 @@ def _ferr_combustivel(a, cfg, of):
         for x in p["postos"][:5 if prod else 3]:
             onde = ", ".join(v for v in (x["rua"], x["bairro"], x.get("cidade"), f"a {str(x['km']).replace('.', ',')} km" if x.get("km") is not None else "") if v)
             out.append(f"- {money._reais3(x['preco'])}: {x['posto']}" + (f" ({onde})" if onde else "") + (f", {dm(x['data'])}" if x["data"] != p["data"] else ""))
+    if e["velho"]:
+        out.append(e["velho"])
     if e["buscando"]:
         out.append("Estou atualizando com o arquivo desta semana: daqui a um minuto pode ter mudado.")
     return "\n".join(out)

@@ -33,7 +33,8 @@ class ReadTest(unittest.TestCase):
             self.assertTrue(A.has_code(text), text)
 
     def test_what_nobody_knows_is_said_by_the_ai(self):
-        self.assertEqual(A.phrase('O Home Assistant respondeu 500: {"message": "Unsupported file type."}'), "A IA recusou: Unsupported file type.")
+        self.assertEqual(A.phrase('O Home Assistant respondeu 500: {"message": "Unsupported file type."}'), "A IA recusou o pedido. Resposta dela: «Unsupported file type.»")
+        self.assertEqual((A.phrase("Pane geral"), A.reply("Invalid query", "dele", 400), A.reply("(#5) Bad.", "dele", 5), A.reply("")), ("A IA recusou o pedido. Resposta dela: «Pane geral».", " Resposta dele: «Invalid query» (erro 400).", " Resposta dele: «(#5) Bad.»", ""))
         for technical in ("", None, "HTTP Error 500: Internal Server Error", "<urlopen error timed out>", "500 Internal Server Error\n\nServer got itself in trouble", '{"a": 1}', "O Home Assistant respondeu 500: "):
             self.assertEqual(A.phrase(technical), A.NO_ANSWER, technical)
         for secret in ("sk-ant-abc123456789", "AIzaSyA1234567890abc", "Bearer abcdef123"):

@@ -11,6 +11,8 @@ Tudo usa a IA **Para pesquisar na internet**, com a busca na web ligada. No Home
 
 ### Fotos da internet
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/fotos-busca.webp" width="260" alt="As fotos achadas na internet"></p>
+
 Num item sem foto, **Buscar na internet** procura o produto no site do fabricante e em lojas e mostra as fotos. A escolhida entra como **foto ilustrativa**, com o site de onde veio. Para o seguro, uma foto sua continua valendo mais.
 
 A IA traz também o nome, os detalhes, a categoria e um valor, em **Preencher também**. Só preenche o que está vazio. **Usar só os dados, sem foto** serve quando a busca não acha fotos. A IA recebe só o nome, o começo dos detalhes e a quantidade. O InventarIA baixa fotos apenas de endereços públicos e guarda só a que você escolher. A página que só abre num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado. A busca na web da IA pode ter custo à parte.
@@ -28,6 +30,8 @@ Na ficha de um consumível, **Avaliar com IA** pesquisa as avaliações de quem 
 Na ficha de um eletrônico, de uma utilidade ou de um veículo, **Ver recursos** diz o que o equipamento tem: funções, modos, conexões e ajustes, com a fonte. O mesmo equipamento em outro cômodo ganha os mesmos, sem perguntar de novo. Todos ficam em **Mais › Pesquisas da IA › Recursos**.
 
 ### Novidades do produto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/novidades-item.webp" width="260" alt="As Novidades na ficha de uma TV"></p>
 
 Na ficha de um eletrônico, **Buscar novidades** traz as 3 mais recentes dos últimos 12 meses e o que já foi anunciado: atualizações, modelo novo, recalls e fim de suporte. Cada uma com o tipo, a data e a fonte; sem fonte, não entra. Rumor aparece como **Boato**, e recall fica em destaque, só quando o produto é chamado de volta.
 
@@ -93,11 +97,11 @@ As peças que se trocam num item da casa: o filtro, o refil, o saco, a lâmpada.
 Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integrações**. Funcionam também com **Usar IA** desligado. Só quem administra põe, troca e apaga as chaves; elas ficam só no Home Assistant. O quadro no topo mostra quanto da cota do mês foi usado.
 
 - **Google Cloud Vision** (com fotos grátis todo mês): o **Identificar pela foto** da ficha consulta o Vision primeiro, só com a foto do item. O InventarIA para em 90% das grátis e volta no dia 1º. O quadro no topo mostra o limite.
-- **SerpApi** (250 buscas por mês, 50 por hora): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
+- **SerpApi** (com buscas grátis todo mês; o cartão mostra quantas faltam): **Fotos da internet**, pelo Google Imagens, e **Preço de mercado**, com anúncios no Google Shopping e no Mercado Livre.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-**O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Vazio, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+**O limite do Vision.** O número vem da tabela **Limites do Google**, que o InventarIA busca todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Em **Limite de fotos por mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
 
 Dentro do Google, nada trava o Vision no mês: a [cota dele](https://docs.cloud.google.com/vision/quotas) é por minuto, e o alerta de orçamento, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail. Se outro programa usa a mesma chave, o que ele gasta não aparece no InventarIA.
 

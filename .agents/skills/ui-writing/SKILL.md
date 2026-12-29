@@ -5,7 +5,7 @@ description: Use sempre que escrever, mudar ou revisar um texto que a pessoa vê
 
 # Textos da interface
 
-`python3 tools/writing.py [arquivo]` acha os vícios de texto de IA e as palavras de repartição; o `tools/check.py` barra a publicação com um deles. Ele não vê se o texto é curto nem se serve.
+`python3 tools/writing.py [arquivo]` acha os vícios de texto de IA e as palavras de repartição; o `tools/check.py` barra a publicação com um deles. Se o texto está claro, quem diz é a skill `text-review`.
 
 As regras de sempre (**Textos**, **Como escrever**, os nomes iguais, as frases de vazio, espera e erro) estão em
 `reference/texts.md`. As da frase da chave e do texto de cima (**Embaixo de uma chave**, **O texto de cima diz para que

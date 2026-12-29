@@ -2575,7 +2575,7 @@ class TestCasosRaros(Base):
             ult = S.USO.resumo()["ultimas"][0]
             self.assertEqual((ult["ia"], ult["resultado"]), ("IA Azul", "cota"), "o Uso da IA diz qual IA ficou sem cota")
             ha.rotas["/api/services/ai_task/generate_data"] = (500, {"message": "Pane na IA."})
-            with self.assertRaisesRegex(S.ia.ErroIA, r"^A IA recusou: Pane na IA\.$"):
+            with self.assertRaisesRegex(S.ia.ErroIA, r"^A IA recusou o pedido\. Resposta dela: «Pane na IA\.»$"):
                 S.chamar_ia("x")
             self.assertEqual(S.USO.resumo()["ultimas"][0]["erro"], "Pane na IA.", "1.158.0: o que o provedor disse fica no Uso da IA")
             S.salvar_config({"ia_entidade": ""})

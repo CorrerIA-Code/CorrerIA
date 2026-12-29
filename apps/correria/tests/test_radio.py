@@ -6,7 +6,7 @@ import os
 import threading
 import unittest
 import zipfile
-from unittest import mock
+import unittest.mock as mock
 
 from tests import test_server as TS
 from tests.fake_radio import LIST_IP, NAMES, SECOND_IP, STREAM_IP, FakeRadioBrowser, raw, stream_site, uuid

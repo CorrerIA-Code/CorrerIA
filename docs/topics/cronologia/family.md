@@ -29,6 +29,6 @@ Em **Mais › Família**, no cartão **Dias fora**, ligue **Ninguém em casa** e
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/voos.webp" width="260" alt="O cartão Voos"></p>
 
-No cartão **Dias fora**, cadastre os códigos dos voos (por exemplo, `LA3021` ou `G31234`), com a data e, se quiser, uma observação. Precisa de uma chave grátis da **AirLabs** (1.000 consultas por mês), em **Mais › Configurações › Integrações › Voos (AirLabs)**. Só quem administra põe, troca ou apaga a chave, que fica só no Home Assistant.
+No cartão **Dias fora**, cadastre os códigos dos voos (por exemplo, `LA3021` ou `G31234`), com a data e, se quiser, uma observação. Precisa de uma chave grátis da **AirLabs**, em **Mais › Configurações › Integrações › Voos (AirLabs)**. O cartão mostra quantas consultas o seu plano dá por mês e quantas faltam, pelo que a AirLabs diz. Só quem administra põe, troca ou apaga a chave, que fica só no Home Assistant.
 
 Da véspera ao dia seguinte, o cartão das férias no **Agora** mostra a situação, o horário, o atraso, o terminal e o portão. O celular avisa num atraso de 10 minutos ou mais, na mudança de portão e no cancelamento. Dá também para perguntar pelo CorrerIA.

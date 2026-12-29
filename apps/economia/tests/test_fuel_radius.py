@@ -5,10 +5,12 @@ import http.server
 import json
 import threading
 import unittest
+import unittest.mock
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 from support import limpa, servidor
+from test_anp import PAGE
 
 CAB = "Regiao - Sigla;Estado - Sigla;Municipio;Revenda;CNPJ da Revenda;Nome da Rua;Numero Rua;Complemento;Bairro;Cep;Produto;Data da Coleta;Valor de Venda;Valor de Compra;Unidade de Medida;Bandeira"
 LAT, LON = -10.0, -50.0
@@ -56,7 +58,7 @@ class Falso:
 
             def do_GET(self):
                 dono.pedidos.append(self.path)
-                corpo = {"/ultimas-4-semanas-gasolina-etanol.csv": GAS, "/ultimas-4-semanas-diesel-gnv.csv": DIESEL}.get(self.path)
+                corpo = {"/ultimas-4-semanas-gasolina-etanol.csv": GAS, "/ultimas-4-semanas-diesel-gnv.csv": DIESEL, "/dados": PAGE.format(base=dono.url)}.get(self.path)
                 self.send_response(200 if corpo is not None else 404)
                 self.end_headers()
                 self.wfile.write((corpo or "").encode("utf-8"))
@@ -80,10 +82,13 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.f = Falso()
         self.addCleanup(self.f.fechar)
-        self.S, self.pasta, self.log = servidor({"OFERTAS_ANP": self.f.url, "OFERTAS_OVERPASS": self.f.url + "/overpass",
+        self.S, self.pasta, self.log = servidor({"OFERTAS_ANP": self.f.url + "/dados", "OFERTAS_OVERPASS": self.f.url + "/overpass",
                                                  "OFERTAS_CASA": f"{LAT},{LON}"})
         self.addCleanup(limpa, self.pasta)
         self.S.gravar_json(self.S.FOLHETOS, {"_cep": {"cep": "00000000", "cidade": "Exemplópolis", "uf": "EX"}})
+        fresh = unittest.mock.patch.object(self.S.fuel, "STALE_DAYS", 10 ** 5)  # as coletas de mentira têm dia fixo
+        fresh.start()
+        self.addCleanup(fresh.stop)
         self.cfg(2)
 
     def cfg(self, raio, **mais):

@@ -46,7 +46,7 @@ def frase(e):
         return t
     if e.status == 429:
         return A.LIMITE
-    return t if e.status == 400 or re.search(r"a chave d|cortada|não quis responder|não aceitou o pedido: ", t) else A.FORA_DO_AR
+    return t if e.status == 400 or re.search(r"a chave d|cortada|não quis responder|não aceitou o pedido\. Resposta ", t) else A.FORA_DO_AR
 
 
 def nome_claude(f):

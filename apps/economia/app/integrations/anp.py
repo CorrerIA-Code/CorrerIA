@@ -2,16 +2,19 @@
 todo). Daqui só se guarda o que é da cidade da casa. A pesquisa é por amostra: nem todo posto aparece toda semana.
 
 O arquivo: separado por ponto e vírgula, com «Estado - Sigla», «Municipio», «Revenda», «Bairro», «Produto», «Data da Coleta»
-(DD/MM/AAAA), «Valor de Venda» (vírgula decimal) e «Bandeira»."""
+(DD/MM/AAAA), «Valor de Venda» (vírgula decimal) e «Bandeira». O nome dele não está aqui: a página dos dados abertos diz, embaixo de «Quatro últimas semanas»."""
+import html
 import re
 import unicodedata
+import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 
-BASE = "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/"
-ARQUIVOS = ("ultimas-4-semanas-gasolina-etanol.csv", "ultimas-4-semanas-diesel-gnv.csv")
-PAGINA = "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis"
 LIMITE = 40 * 1024 * 1024  # o arquivo tem uns 4 MB; bem mais que isso não é ele
+MAX_PAGE = 4 * 1024 * 1024
+RECENT = re.compile(r"(?i)(?:quatro|4)\s+últimas\s+semanas")
+KINDS = ("gasolina", "diesel")  # os dois arquivos: o da gasolina leva o etanol, e o do diesel, o GNV
+NEAR = 8  # quantos links depois do título ainda são da lista dele
 MAX_LINHAS = 3000
 # como a pessoa fala → o nome do produto no arquivo (sem acento, minúsculo)
 PRODUTOS = (("gasolina", "Gasolina"), ("gasolina aditivada", "Gasolina aditivada"), ("etanol", "Etanol"), ("diesel", "Diesel"),
@@ -34,6 +37,31 @@ def produto(v):
 
 def nome_produto(k):
     return dict(PRODUTOS).get(k, str(k).capitalize())
+
+
+def files_in_page(text, page):
+    """[os endereços dos arquivos das quatro últimas semanas], pelos links que a página põe embaixo do título. ValueError se falta um."""
+    text = html.unescape(text)
+    out = []
+    for title in RECENT.finditer(text):
+        links = re.findall(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]*>(.*?)</a>""", text[title.end():title.end() + 20000])[:NEAR]
+        urls = [(urllib.parse.urljoin(page, url.strip()), chave(re.sub(r"<[^>]*>", " ", name) + " " + url.rsplit("/", 1)[-1])) for url, name in links]
+        out = [next((url for url, name in urls if kind in name and _is_file(url, page)), "") for kind in KINDS]
+        if all(out):
+            return out
+    raise ValueError("não achei os arquivos das quatro últimas semanas na página da ANP")
+
+
+def _is_file(url, page):
+    """Um CSV do mesmo site da página."""
+    a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(page)
+    return (a.scheme, a.netloc) == (b.scheme, b.netloc) and a.path.lower().endswith(".csv") and not a.query
+
+
+def find_files(page, timeout=30):
+    req = urllib.request.Request(page, headers={"User-Agent": "EconomIA (Home Assistant)", "Accept": "text/html,*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return files_in_page(r.read(MAX_PAGE).decode("utf-8", "replace"), page)
 
 
 def _colunas(cab):
@@ -77,7 +105,7 @@ def ler(linhas, cidade, uf, outras=()):
         c = chave(pega("cidade"))
         if (c != cid and c not in vizinhas) or (est and chave(pega("uf")) != est):
             continue
-        p, dt, pr = chave(pega("produto")), _data(pega("data")), _preco(pega("preco"))
+        p, dt, pr = produto(pega("produto")) or chave(pega("produto")), _data(pega("data")), _preco(pega("preco"))
         if not p or not dt or not pr:
             continue
         rua = " ".join(x for x in (pega("rua").title(), pega("numero")) if x)

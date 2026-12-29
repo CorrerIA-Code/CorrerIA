@@ -673,6 +673,10 @@
     "correria",
     "economia"
    ],
+   "site_registry.py": [
+    "correria",
+    "economia"
+   ],
    "rendered_page.py": [
     "gerencia",
     "inventaria",
@@ -1613,6 +1617,8 @@
    ],
    "service-addresses.json": [
     "correria",
+    "economia",
+    "inventaria",
     "odisseia",
     "gerencia"
    ],

@@ -120,7 +120,7 @@ describe("Opções › Dia da diarista", () => {
     const salvou = [];
     app._saveAppPrefs = (p) => salvou.push(p.diarista.dia);
     const muda = (value) => fire(app._renderDiaristaOpcoes(), "Vencimento da guia do eSocial", "change", campo(value));
-    assert.match(text(app._renderDiaristaOpcoes()), /Vencimento da guia do eSocial Vazio, vale o dia da lei\./);
+    assert.match(text(app._renderDiaristaOpcoes()), /Vencimento da guia do eSocial Sem um dia aqui, vale o da lei\./);
     muda("7");
     muda("");
     muda("31");

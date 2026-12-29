@@ -133,7 +133,7 @@ class TestForm(Tela):
         self.assertEqual(self.conta('.folha [data-dobra="inv-imposto"].shut'), 1, "fechado: só abre quem precisa")
         self.open_tax()
         self.assertEqual((self.pg.input_value("#f-aliquota"), self.pg.get_attribute("#f-aliquota", "placeholder")), ("", "20"))
-        self.assertIn("Vazio, vale a da tabela: 20%.", self.folha_texto())
+        self.assertIn("Sem um número aqui, vale a alíquota da tabela: 20%.", self.folha_texto())
         self.preencher("#f-aliquota", "80")
         self.clicar(SAVE)
         self.assertEqual(self.textos(".folha .msg-erro"), ["De 0 a 50%."])

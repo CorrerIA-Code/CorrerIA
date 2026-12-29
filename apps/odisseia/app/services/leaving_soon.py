@@ -1,5 +1,5 @@
 """O que vai sair do streaming, e em que dia. O TMDB diz onde o título está, e não até quando. Quem diz é a Streaming Availability, do Movie
-of the Night, com uma chave grátis (1.000 consultas por mês): uma consulta traz, de 25 em 25, tudo o que sai dos streamings do Brasil no
+of the Night, com uma chave grátis: uma consulta traz, de 25 em 25, tudo o que sai dos streamings do Brasil no
 próximo mês. O app pergunta de 2 em 2 dias só pelos que a casa assina e olha a lista daqui; nada da lista vai para lá."""
 import http.client
 import json
@@ -14,7 +14,7 @@ from services import title_rules as R
 
 API = "https://api.movieofthenight.com/v4"
 SITE = "https://developers.movieofthenight.com"
-PAGINAS = 25  # no máximo, por leitura: de 2 em 2 dias, cabe com folga nas 1.000 do mês
+PAGINAS = 25  # no máximo, por leitura: o plano grátis conta as consultas do mês, e a resposta não diz quantas restam
 SEMANA = 7
 CHAVE_RE = re.compile(r"^[A-Za-z0-9_.-]{16,120}$")
 TMDB_RE = re.compile(r"^(movie|tv)/(\d{1,9})$")
@@ -39,7 +39,7 @@ class Saidas:
             if e.code in (401, 403):
                 raise ErroSaidas("O Movie of the Night não aceitou a chave. Copie de novo no site.") from None
             if e.code == 429:
-                raise ErroSaidas("As consultas grátis do mês acabaram. O OdisseIA volta a perguntar sozinho.") from None
+                raise ErroSaidas("As consultas do mês acabaram. O OdisseIA volta sozinho quando o serviço liberar mais.") from None
             raise ErroSaidas(f"O Movie of the Night respondeu com um erro ({e.code}). O OdisseIA tenta de novo sozinho.") from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             raise ErroSaidas("O Movie of the Night não respondeu. O OdisseIA tenta de novo sozinho.") from None

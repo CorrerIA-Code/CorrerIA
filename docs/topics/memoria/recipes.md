@@ -20,6 +20,8 @@ A folha leva o nome, a foto, o rendimento, o tempo, os ingredientes, o modo de p
 
 ### Pôr na lista de compras
 
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/lista-compras.webp" width="260" alt="Os ingredientes da receita, no Pôr na lista de compras"></p>
+
 No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomIA. Aparece com **Receitas do MemorIA** ligado nas Opções de lá, numa folha que tem o que comprar.
 
 - Os itens são as linhas com caixa de marcar. Sem nenhuma caixa, são as linhas embaixo de **Ingredientes**, as com um traço ou, se não houver, as que começam com uma medida («200 g de farinha»). Até 60 por vez.

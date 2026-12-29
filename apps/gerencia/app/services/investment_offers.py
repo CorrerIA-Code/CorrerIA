@@ -14,7 +14,7 @@ from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store, tables
 from integrations import home_assistant, page_browser
-from services import benefits, calc, due_dates, promotions, savings_tips, work_hours, working_days
+from services import benefits, due_dates, promotions, savings_tips, work_hours, working_days
 import settings
 from shared import safe_files
 

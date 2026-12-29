@@ -3,7 +3,7 @@
 
   python3 tools/link_agents.py                          o tools/build.py já chama
   python3 tools/link_agents.py --model                  que modelo cada ajudante usa
-  python3 tools/link_agents.py --model investigator sonnet   troca, só neste computador: haiku, sonnet, opus, um nome inteiro, ou inherit (o da conversa)
+  python3 tools/link_agents.py --model investigator haiku    troca, só neste computador: haiku, sonnet, opus, um nome inteiro, ou inherit (o da conversa)
   python3 tools/link_agents.py --model investigator     volta ao de todos
 
 Um atalho não é uma cópia: mexer num é mexer no outro. Eles não vão para o git, porque no Windows ele os traria como um arquivo de texto. Só os ajudantes são montados, porque o modelo de cada um

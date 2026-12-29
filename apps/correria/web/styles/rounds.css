@@ -105,6 +105,7 @@ ul.ronda-hist li:last-child { border-bottom: 0; }
 .dados-acoes.nova-fim { margin-top: 6px; }
 /* O Salvar da Memória da IA na largura do cartão, como os outros */
 .dados-acoes.mem-acoes { margin-top: 4px; }
+.mem-acoes + .busca-rapida { margin-top: 14px; }
 
 /* A tela Agora: Hoje nos apps (o ícone e o nome de cada app, as linhas, a atrasada em vermelho), as listas do Quadro (o nome à esquerda, o valor à
    direita e a barra embaixo) e o Placar */

@@ -360,13 +360,13 @@ export const AwayMixin = (Base) => class extends Base {
     const st = this._voos || { tem_chave: false, cota: null, voos: [] };
     const c = st.cota;
     const u = c ? Math.max(0, Number(c.usadas) || 0) : 0;
-    const lim = c ? Math.max(1, Number(c.limite) || 1000) : 1000;
-    const rest = c ? Math.max(0, Number(c.restam != null ? c.restam : lim - u) || 0) : 1000;
+    const lim = c ? Math.max(1, Number(c.limite) || 0) : 1;
+    const rest = c ? Math.max(0, Number(c.restam != null ? c.restam : lim - u) || 0) : 0;
     const pct = Math.min(100, Math.round((u * 100) / lim));
     const cotaCls = pct >= 90 || rest === 0 ? " erro" : pct >= 70 ? " aviso" : "";
     return html`<div class="panel" id="airlabs">
       ${this._secHead("plane", "Voos (AirLabs)", "Avisa no celular atraso, horário e portão dos voos das férias.")}
-      <p class="airlabs-help">Até 1.000 consultas grátis por mês em <a class="site" href="https://airlabs.co/" target="_blank" rel="noopener noreferrer">airlabs.co</a>.</p>
+      <p class="airlabs-help">A chave é grátis em <a class="site" href="https://airlabs.co/" target="_blank" rel="noopener noreferrer">airlabs.co</a>.</p>
       ${this._airlabsMsg ? html`<p class="airlabs-st${st.tem_chave ? " ok" : ""}">${this._airlabsMsg}</p>` : nothing}
       ${st.tem_chave && c ? html`<div class="airlabs-cota${cotaCls}">
         <div class="airlabs-cota-top"><span class="airlabs-cota-k">Usado neste mês</span><b class="airlabs-cota-v">${u.toLocaleString("pt-BR")} de ${lim.toLocaleString("pt-BR")} consultas</b><span class="airlabs-cota-r">restam ${rest.toLocaleString("pt-BR")}</span></div>
