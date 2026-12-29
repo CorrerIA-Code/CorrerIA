@@ -75,6 +75,7 @@ import "./screens/backups.js";
 import "./components/ai-usage.js";
 import "./screens/home-assistant-lists.js";
 import "./screens/import-export.js";
+import "./screens/tables.js";
 import "./screens/settings-house.js";
 import "./components/nav.js";
 import "./screens/brands.js";

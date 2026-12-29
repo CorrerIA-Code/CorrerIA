@@ -44,7 +44,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 - **O que nunca vai para a IA, o MCP nem o WhatsApp**: o token da Meta, a chave secreta, os números das pessoas e o ligar das conexões. Ficam só na tela.
 - **Só as ferramentas dos apps prováveis vão para a IA** (`escopo.escolher`), nunca todas.
 - **Quem abre cada app** vale aqui também: o que um login não abre não chega a ele pela Conversa, pela busca nem por um aviso.
-- **As chaves do Claude, do Gemini e do ChatGPT ficam só aqui**; os outros apps pedem pela Central. Gravar, trocar, conectar e apagar é só de quem
+- **As chaves do Claude, do Gemini, do ChatGPT e do OpenRouter ficam só aqui**; os outros apps pedem pela Central. Gravar, trocar, conectar e apagar é só de quem
   administra (`SO_ADMIN`).
 - **O número, o token e o valor nunca vão para o registro**, nem dentro de um erro.
 - **A central, o MCP e o webhook ficam fora do `permitido()`** e conferem cada um a sua chave: não ponha outra rota ali.
@@ -57,8 +57,8 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | Uma tela, Mais, Configurações, as escolhas | `docs/rules/ui.md` |
 | A Conversa, o WhatsApp, o Sim, a casa, fotos, procurar, o que vai para a IA | `docs/rules/conversation.md` |
 | O conector MCP, Só ver, Aprovar no celular, MCPs de fora, Programar, as telas dentro do Claude | `docs/rules/connected-ais.md` |
-| A Central, os modelos, o ChatGPT, App parado | `docs/rules/central.md` |
-| A Conta do Google, agendas de fora, e-mails do governo, encomendas, a nota | `docs/rules/google-and-email.md` |
+| A Central, os modelos, os preços, o ChatGPT, o OpenRouter, App parado | `docs/rules/central.md` |
+| A Conta do Google, agendas de fora, e-mails do governo, encomendas e o rastreio pelo código, a nota | `docs/rules/google-and-email.md` |
 | Os avisos: backup, correção urgente, saiu, chegada, despertador, golpe; caixas de som, Alexa | `docs/rules/alerts.md` |
 | Rondas, Quadros, Hoje nos apps, kWh | `docs/rules/rounds-and-boards.md` |
 | A Tela cheia, o YouTube e o Spotify | `docs/rules/fullscreen.md` |

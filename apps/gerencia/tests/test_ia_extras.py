@@ -9,7 +9,7 @@ S = importar_servidor()
 
 DICA = {"id": "anual:netflix", "nome": "Netflix", "real": 61.5, "valor": 44.9, "preco_anual": 478.8}
 TESOURO = {"id": "td:selic-2031", "nome": "Tesouro Selic 2031", "origem": "tesouro", "fonte": "Tesouro Direto", "familia": "selic", "indexador": "selic_mais", "taxa": 0.09,
-           "isento": False, "vencimento": "2031-03-01"}
+           "vencimento": "2031-03-01"}
 PROMO = {"nome": "HBO Max", "preco": 9.9, "meses": 3, "normal": 29.9, "ate": "2026-12-31"}
 
 

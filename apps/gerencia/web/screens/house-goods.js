@@ -82,16 +82,16 @@ export function montarBens() {
 // a prévia: taxas inventadas do Tesouro Direto e, para cada banco com página de ofertas, três ofertas do Banco Sol (inventado)
 export function oportDemo() {
   const t = (nome, indexador, taxa, vencimento) => ({ id: 'td:' + semAcento(nome).replace(/[^a-z0-9]+/g, '-'), nome, origem: 'tesouro', fonte: 'Tesouro Direto', produto: 'tesouro',
-    indexador, taxa, isento: false, vencimento, liquidez: 'diaria', minimo: 0 });
+    indexador, taxa, vencimento, liquidez: 'diaria', minimo: 0 });
   const titulos = [t('Tesouro Selic 2031', 'selic_mais', 0.09, '2031-03-01'), t('Tesouro Reserva 2036', 'selic_mais', 0, '2036-01-01'),
     t('Tesouro Prefixado 2029', 'pre', 13.42, '2029-01-01'), t('Tesouro Prefixado 2032', 'pre', 13.71, '2032-01-01'),
     t('Tesouro IPCA+ 2032', 'ipca_mais', 7.04, '2032-08-15'), t('Tesouro IPCA+ 2040', 'ipca_mais', 6.88, '2040-08-15'), t('Tesouro IPCA+ com Juros Semestrais 2045', 'ipca_mais', 6.81, '2045-05-15')];
   const ofertas = [];
   const paginas = paginasDosBancos().paginas.map(({ banco, url }, k) => {
     const dominio = dominioUrl(url);
-    ofertas.push({ id: 'of:demo' + k + 'a', nome: 'CDB Banco Sol', origem: 'pagina', fonte: dominio, url, produto: 'cdb', emissor: 'Banco Sol', indexador: 'cdi_pct', taxa: 118, isento: false, vencimento: '2028-11-06', liquidez: 'vencimento', minimo: 1000 },
-      { id: 'of:demo' + k + 'b', nome: 'LCA Banco Sol', origem: 'pagina', fonte: dominio, url, produto: 'lca', emissor: 'Banco Sol', indexador: 'cdi_pct', taxa: 94, isento: true, vencimento: '2027-11-08', liquidez: 'vencimento', minimo: 1000 },
-      { id: 'of:demo' + k + 'c', nome: 'Caixinha (Banco Sol)', origem: 'pagina', fonte: dominio, url, produto: 'conta', emissor: 'Banco Sol', condicao: 'clientes Sol Mais', indexador: 'cdi_pct', taxa: 112, isento: false, vencimento: '', liquidez: 'diaria', minimo: 0 });
+    ofertas.push({ id: 'of:demo' + k + 'a', nome: 'CDB Banco Sol', origem: 'pagina', fonte: dominio, url, produto: 'cdb', emissor: 'Banco Sol', indexador: 'cdi_pct', taxa: 118, vencimento: '2028-11-06', liquidez: 'vencimento', minimo: 1000 },
+      { id: 'of:demo' + k + 'b', nome: 'LCA Banco Sol', origem: 'pagina', fonte: dominio, url, produto: 'lca', emissor: 'Banco Sol', indexador: 'cdi_pct', taxa: 94, vencimento: '2027-11-08', liquidez: 'vencimento', minimo: 1000 },
+      { id: 'of:demo' + k + 'c', nome: 'Caixinha (Banco Sol)', origem: 'pagina', fonte: dominio, url, produto: 'conta', emissor: 'Banco Sol', condicao: 'clientes Sol Mais', indexador: 'cdi_pct', taxa: 112, vencimento: '', liquidez: 'diaria', minimo: 0 });
     return { banco, url, dominio, status: 'ok', ofertas: 3, em: new Date().toISOString() };
   });
   return { titulos, ofertas: iaOn() ? ofertas : [], paginas: iaOn() ? paginas : [], tesouro: { dia: iso(hoje()), em: new Date().toISOString(), erro: null, fonte: 'investir' }, conferindo: false, atualizado: new Date().toISOString() };

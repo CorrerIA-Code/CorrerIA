@@ -90,8 +90,8 @@ if (window.__selectSheet) window.__selectSheet.icon = sel => {
 };
 // O título de cada campo de uma janela (e de Mais) com o ícone pequeno antes, pelas palavras dele, quando o campo ainda não traz o seu (o padrão da
 // família: todo título de linha com ícone)
-const ICONE_CAMPO = [[/^opções/i, 'toggle-right'], [/^garantia/i, 'clock'], [/^juros/i, 'percent'], [/^código do boleto/i, 'scan'], [/devolveu/i, 'rotate-ccw'], [/^cor\b/i, 'palette'], [/^repetir|^a cada/i, 'repeat'], [/^o que se junta/i, 'plane'], [/^pede$/i, 'target'], [/^você tem$/i, 'check'], [/^nível do cartão/i, 'card'], [/^lançar todos/i, 'bank'], [/^no correria/i, 'chart-column'], [/^nível|^próximo nível/i, 'gift'], [/^descont/i, 'percent'], [/como pagou|onde entrou|de onde sai|^no caixa/i, 'wallet'], [/^situação/i, 'check'],
-  [/^liquidez/i, 'clock'], [/^vale para/i, 'mail'], [/^valor em/i, 'calendar'], [/^o que fazer/i, 'list-checks'], [/fim de semana/i, 'calendar'],
+const ICONE_CAMPO = [[/^opções/i, 'toggle-right'], [/^garantia/i, 'clock'], [/^juros/i, 'percent'], [/^código do boleto/i, 'scan'], [/devolveu/i, 'rotate-ccw'], [/^cor\b/i, 'palette'], [/^repetir|^a cada/i, 'repeat'], [/^o que se junta/i, 'plane'], [/^pede$/i, 'target'], [/^você tem$/i, 'check'], [/^nível do cartão/i, 'card'], [/^lançar todos/i, 'bank'], [/^no correria/i, 'chart-column'], [/^nível|^próximo nível/i, 'gift'], [/^descont|^imposto de renda/i, 'percent'], [/como pagou|onde entrou|de onde sai|^no caixa/i, 'wallet'], [/^situação/i, 'check'],
+  [/^liquidez/i, 'clock'], [/^vale para/i, 'mail'], [/^(valor|aplicado) em/i, 'calendar'], [/^o que fazer/i, 'list-checks'], [/fim de semana/i, 'calendar'],
   [/^atalhos/i, 'zap'], [/ganha/i, 'gift'], [/investi/i, 'trend'], [/de onde v/i, 'bank'], [/a partir de|vale até/i, 'calendar'],
   [/^renova/i, 'repeat'], [/^imagens/i, 'image'], [/^como\b(?!\s+(é|pagou))/i, 'blocks'], [/^fotos/i, 'image'], [/^o que é/i, 'info'], [/senha/i, 'lock'], [/milhas/i, 'plane'], [/taxa|%|índice/i, 'percent'], [/página|endereço|link|^site/i, 'external-link'],
   [/cole|mensagem/i, 'clipboard-paste'], [/valor|quanto|r\$|rendimento|cobrança|saldo|limite|preço|moeda/i, 'wallet'],

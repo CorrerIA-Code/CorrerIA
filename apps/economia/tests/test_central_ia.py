@@ -214,6 +214,11 @@ class Modulo(unittest.TestCase):
         self.assertEqual(C.opcoes(self.arq), [], "sem o arquivo")
         central(self.arq, self.cr.url, ia=("correria.gemini",))
         self.assertEqual(C.opcoes(self.arq), [{"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "imagens": True, "central": True, "modelo": "modelo-gemini"}])
+        d = {"url": "http://x:1", "gerar": {"rota": "/g", "pesquisar": True}, "ia": [{"id": "correria.claude"}, {"id": "correria.openrouter", "imagens": False, "pesquisar": False}]}
+        with open(self.arq, "w") as f:
+            json.dump(d, f)
+        self.assertEqual([(x["nome"], x["imagens"], x.get("pesquisar", False)) for x in C.opcoes(self.arq)],
+                         [("Claude pelo CorrerIA", True, True), ("OpenRouter pelo CorrerIA", False, False)], "o que o CorrerIA diz que aquela não faz")
         self.assertTrue(C.eh_central("correria.claude"))
         self.assertFalse(C.eh_central("ai_task.claude") or C.eh_central(None) or C.eh_central(["correria.claude"]))
 
@@ -418,6 +423,12 @@ class Caixas(ComCorreria):
         self.assertEqual(S.testar_ia("fotos"), {"ok": True, "msg": "Pronta para ler fotos."})
         central(self.arq, self.cr.url, ia=("correria.claude",))
         self.assertEqual(S.testar_ia("fotos"), {"ok": False, "msg": SAIU.replace("Claude", "Gemini")})
+        with open(self.arq, encoding="utf-8") as f:
+            d = json.load(f)
+        with open(self.arq, "w", encoding="utf-8") as f:
+            json.dump(dict(d, ia=[{"id": "correria.openrouter", "modelo": "ana/texto:free", "imagens": False, "pesquisar": False}]), f)
+        self.ajusta(fotos="correria.openrouter")
+        self.assertEqual(S.testar_ia("fotos"), {"ok": False, "msg": "Essa IA não lê imagens."}, "o modelo do OpenRouter escolhido lá só lê texto")
         self.assertEqual(self.cr.pedidos, [], "verificar não gasta: só confere o central.json")
 
 

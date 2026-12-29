@@ -3001,7 +3001,7 @@ class TestDadosQueNaoAbriram1192(TelaServidor):
 class TestSoQuemAdministra1193(TelaServidor):
     """Quem não administra o Home Assistant não vê o Importar, as Versões anteriores, o Começar do zero nem o Ver backups; sem saber quem é, tudo
     aparece (o servidor confere)."""
-    TODOS = ["exportar", "backup", "importar", "versoes", "onde", "zerar"]
+    TODOS = ["exportar", "backup", "tabelas", "importar", "versoes", "onde", "zerar"]
 
     def na_casa(self, usuario, dados=None, tela="dados", **mais):
         """O app dentro do Home Assistant, com essa pessoa: no Agora ou em Configurações › Dados."""
@@ -3022,7 +3022,7 @@ class TestSoQuemAdministra1193(TelaServidor):
             with self.subTest(largura=largura):
                 self.pg.set_viewport_size({"width": largura, "height": 800})
                 self.na_casa({"id": "u-beto", "is_admin": False}, investimentos=[CDB])
-                self.assertEqual(self.cartoes(), ["exportar", "backup", "onde"])
+                self.assertEqual(self.cartoes(), ["exportar", "backup", "tabelas", "onde"])
                 self.assertEqual(self.textos("#backup .btn"), ["Criar backup"])
                 self.assertNotRegex(self.texto("#app .mais-painel"), "Apagar tudo|Importar|Versões anteriores|Ver backups")
                 bt, cartao = (self.js("(() => { const r = document.querySelector(a).getBoundingClientRect(); return [r.left, r.width]; })()", s) for s in ("#backup .btn", "#backup"))

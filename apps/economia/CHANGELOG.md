@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.179.0
+
+- **Tabelas**, em **Mais › Configurações › Dados**: o ICMS dos remédios e a lista da Farmácia Popular se atualizam sozinhos, uma vez por semana. O **Atualizar agora** busca na hora.
+- **ICMS do remédio no seu estado**, em **Opções › Lista de compras**, embaixo de **O mesmo remédio, mais barato**: escolha outro, se o da tabela estiver errado.
+- **Brave Search**: a tela e o manual dizem o plano de hoje, que pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. O EconomIA mostra quantas buscas fez e avisa quando o crédito acaba.
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 1.178.0
 
 - **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».

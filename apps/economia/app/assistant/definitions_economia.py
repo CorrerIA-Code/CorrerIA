@@ -223,7 +223,7 @@ FERRAMENTAS_CORRERIA = [
                   "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
                   "Instagram das lojas), remedios_do_cronologia e "
                   "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito do Google até os compromissos, com a chave do Google Places), receitas_do_memoria (os ingredientes de uma folha "
-                  "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
+                  "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
                   "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
@@ -243,7 +243,7 @@ FERRAMENTAS_CORRERIA = [
                       "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},
                       "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.ENTREGA_KM[-1]},
-                      "avisar_item_que_baixou": {"type": "boolean"}})},
+                      "avisar_item_que_baixou": {"type": "boolean"}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
      "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "
                   "mostrar true, ela volta.",

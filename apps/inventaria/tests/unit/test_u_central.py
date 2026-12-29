@@ -59,10 +59,10 @@ def central(arq, url, ia=("correria.claude", "correria.gemini"), pesquisar=False
     """O central.json como o CorrerIA grava (os nomes de lá: o app mostra o nome de todos os apps). pesquisar: o do CorrerIA
     1.138.0 (o gerar.pesquisar); sem ele, o CorrerIA antigo."""
     os.makedirs(os.path.dirname(arq), exist_ok=True)
-    nomes = {"correria.claude": "Claude (pelo CorrerIA)", "correria.gemini": "Gemini (pelo CorrerIA)", "correria.chatgpt": "ChatGPT (pelo CorrerIA)"}
+    nomes = {"correria.claude": "Claude (pelo CorrerIA)", "correria.gemini": "Gemini (pelo CorrerIA)", "correria.chatgpt": "ChatGPT (pelo CorrerIA)", "correria.openrouter": "OpenRouter (pelo CorrerIA)"}
     with open(arq, "w", encoding="utf-8") as f:
         json.dump({"versao": 1, "url": url, "ip_url": None, "gerar": {"rota": "/api/central/gerar", **({"pesquisar": True} if pesquisar else {})},
-                   "ia": [{"id": i, "nome": nomes[i], "modelo": "modelo-" + i[9:]} for i in ia]}, f)
+                   "ia": [{"id": i, "nome": nomes[i], "modelo": "modelo-" + i[9:], **({"imagens": False, "pesquisar": False} if i == "correria.openrouter" else {})} for i in ia]}, f)
     return arq
 
 def com_falas(arq, *ias):
@@ -189,6 +189,9 @@ class Caixas(ComCorreria):
         self.assertEqual(nomes(), ha + [("correria.claude", "Claude pelo CorrerIA", True), ("correria.gemini", "Gemini pelo CorrerIA", True)],
                          "as do Home Assistant e, no fim, as do CorrerIA, com o nome de todos os apps (curto, cabe no celular)")
         self.assertTrue(all(e["attachments"] for e in S.ai_centrais()), "o Claude e o Gemini leem fotos e PDFs")
+        central(self.arq, self.cr.url, ia=("correria.claude", "correria.openrouter"), pesquisar=True)
+        self.assertEqual([(e["name"], e["attachments"], e.get("pesquisar", False)) for e in S.ai_centrais()],
+                         [("Claude pelo CorrerIA", True, True), ("OpenRouter pelo CorrerIA", False, False)], "o modelo do OpenRouter que só lê texto")
         os.remove(self.arq)
         self.assertEqual(nomes(), ha, "sem o central.json")
         central(self.arq, self.cr.url, ia=("correria.gemini",))
@@ -506,10 +509,12 @@ class CaminhoUnico(unittest.TestCase):
 
     def test_o_central_ia_e_o_dos_outros_apps(self):
         """O mesmo arquivo do GerencIA (tools/iguais.py confere byte a byte): aqui, os nomes e os textos que a tela usa."""
-        self.assertEqual(C.IAS, {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA"})
+        self.assertEqual(C.IAS, {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
+                                 "correria.openrouter": "OpenRouter pelo CorrerIA"})
         self.assertEqual(C.arquivo("/share/inventario"), os.path.join("/share", "correria", "central.json"))
         js = helpers.screen_source()
-        self.assertIn("const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA' };", js)
+        self.assertIn("const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA', "
+                      "'correria.openrouter': 'OpenRouter pelo CorrerIA' };", js)
 
 if __name__ == "__main__":
     unittest.main()

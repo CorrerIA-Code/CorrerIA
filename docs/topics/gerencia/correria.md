@@ -10,7 +10,7 @@
 - Lançar um gasto ou recebimento, também parcelado ou no cartão («lança 45,90 de mercado no cartão do Banco Azul»). Editar, apagar e mudar vários de uma vez.
 - Marcar uma conta, um fixo ou a fatura como paga, ou desfazer («paguei a internet»). Num fixo, mudar daqui em diante, encerrar ou apagar.
 - Cadastrar e mudar categorias, com o **Limite por mês**, bancos, contas e cartões.
-- Atualizar um saldo, aplicar, transferir, cadastrar e apagar investimentos. Ajustar o saldo do caixa.
+- Atualizar um saldo, aplicar, transferir, cadastrar e apagar investimentos. Mudar o tipo, a data da aplicação e a alíquota do imposto. Ajustar o saldo do caixa.
 - Cadastrar e usar um benefício («guarda esse vale de 50»), resgatar milhas e cuidar das oportunidades.
 - **Conferir agora** as dicas, as ofertas, as cotações ou o e-mail. Lançar ou ignorar uma fatura do e-mail e criar regras de remetente.
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.

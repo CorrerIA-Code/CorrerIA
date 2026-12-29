@@ -25,7 +25,7 @@ O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.al
 
 ### Brave Search
 
-Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave grátis em api-dashboard.search.brave.com (2.000 buscas por mês). A resposta fica guardada por 30 dias.
+Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; o crédito que resta aparece no site do Brave.
 
 ### Instagram
 

@@ -9,6 +9,8 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from services import investment_tax
+
 INDEXADORES = {
     "cdi_pct": "% do CDI",
     "cdi_mais": "CDI +",
@@ -28,17 +30,14 @@ TIPOS = {
     "poupanca": "Poupança",
     "caixinha": "Caixinha",
     "fundo": "Fundo",
-    "acoes": "Ações/FII",
+    "acoes": "Ações",
+    "fii": "Fundo imobiliário",
     "ouro": "Ouro",
     "dinheiro": "Dinheiro",
     "bens": "Bens",
     "previdencia": "Previdência",
     "outro": "Outro",
 }
-
-# o imposto de renda de cada tipo (como na tela): reg = tabela regressiva, 15 = 15%, isento, nao = não se aplica
-IR_TIPOS = {"cdb": "reg", "lci": "isento", "tesouro": "reg", "poupanca": "isento", "caixinha": "reg", "fundo": "reg", "acoes": "15",
-            "ouro": "15", "dinheiro": "isento", "bens": "isento", "previdencia": "nao", "outro": "reg"}
 
 # Indexadores de renda variável/sem rendimento não são corrigidos automaticamente.
 SEM_CORRECAO = {"estimado", "parado"}
@@ -186,6 +185,8 @@ def definir_valor(inv, novo, data, ind, corrigir=True, hoje=None):
             resto = round(resto - v, 2)
             out.append(dict(p, valor=v))
         inv["partes"] = out
+    if not inv.get("criado_em") and not inv.get("aplicado_em"):  # Sem o dia do cadastro, o do valor é o que diz de quando é a aplicação
+        inv["aplicado_em"] = investment_tax.applied_on(inv, hoje)
     inv.update(valor=novo, data_valor=data.isoformat(), atualizado_em=datetime.now().isoformat(timespec="seconds"))
 
 
@@ -200,40 +201,34 @@ def valor_em(inv, ind, anos, corrigir=True, hoje=None):
     return valor_hoje(inv, ind, corrigir, hoje) * (1 + taxa_anual(inv, ind)) ** anos
 
 
-def aliquota(ir, dias):
-    """A alíquota do IR (aliquota na tela): na regressiva, 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% depois."""
-    if ir == "reg":
-        return 0.225 if dias <= 180 else 0.2 if dias <= 360 else 0.175 if dias <= 720 else 0.15
-    return 0.15 if ir == "15" else 0.0
-
-
 def renda_reserva(data, hoje=None):
     """Onde o dinheiro de um plano anual renderia (rendaReserva na tela): o seu investimento de liquidez diária que
-    mais rende depois do IR; sem ele, a média dos seus investimentos; sem nada, 100% do CDI. {"r", "ir"}."""
+    mais rende depois do IR; sem ele, a média dos seus investimentos; sem nada, 100% do CDI. {"r", "tax": as faixas do imposto}."""
     ind = data.get("indices") or {}
     corrigir = (data.get("ajustes") or {}).get("corrigir", True) is not False
     meus = [i for i in data.get("investimentos") or [] if i.get("titular") != "terceiros"
             and i.get("indexador") not in SEM_CORRECAO and taxa_anual(i, ind) > 0]
-    ir_de = lambda i: IR_TIPOS.get(i.get("tipo"), "reg")  # noqa: E731
+    net = lambda i: taxa_anual(i, ind) * (1 - investment_tax.tax_rate(investment_tax.tax_bands(i, hoje), 200))  # noqa: E731
+    as_cdb = investment_tax.tax_bands({}, hoje)
     liq = [i for i in meus if i.get("liquidez") == "diaria"]
     if liq:
         melhor = liq[0]
         for i in liq[1:]:
-            if taxa_anual(i, ind) * (1 - aliquota(ir_de(i), 200)) > taxa_anual(melhor, ind) * (1 - aliquota(ir_de(melhor), 200)):
+            if net(i) > net(melhor):
                 melhor = i
-        return {"r": taxa_anual(melhor, ind), "ir": ir_de(melhor)}
+        return {"r": taxa_anual(melhor, ind), "tax": investment_tax.tax_bands(melhor, hoje)}
     if meus:
         vs = [(valor_hoje(i, ind, corrigir, hoje), taxa_anual(i, ind)) for i in meus]
         tot = sum(v for v, _ in vs)
-        return {"r": sum(v * r for v, r in vs) / tot if tot > 0 else 0.0, "ir": "reg"}
-    return {"r": num(ind.get("cdi")) / 100, "ir": "reg"}
+        return {"r": sum(v * r for v, r in vs) / tot if tot > 0 else 0.0, "tax": as_cdb}
+    return {"r": num(ind.get("cdi")) / 100, "tax": as_cdb}
 
 
 def economia_real(mensal, anual, reserva):
     """Quanto o plano anual economiza de verdade (economiaReal na tela): o que precisaria estar investido hoje para
     pagar as 12 mensalidades (rendendo na reserva, com o IR) menos o preço do anual."""
     rm = (1 + reserva["r"]) ** (1 / 12) - 1
-    pv = sum(mensal / (1 + ((1 + rm) ** k - 1) * (1 - aliquota(reserva["ir"], k * 30.44))) for k in range(12))
+    pv = sum(mensal / (1 + ((1 + rm) ** k - 1) * (1 - investment_tax.tax_rate(reserva["tax"], k * 30.44))) for k in range(12))
     return {"real": pv - anual, "rende": 12 * mensal - pv, "desconto": 12 * mensal - anual}
 
 
@@ -252,17 +247,18 @@ ALVO_GRUPO = {"pos": "op_cdi", "pre": "op_pre", "ipca": "op_ipca"}
 
 
 def equivalente(x, ind, hoje=None):
-    """O rendimento de x (uma oportunidade ou um investimento: indexador, taxa, isento, vencimento) como o de um CDB: {"grupo", "valor"};
-    pos: % do CDI, pre: % ao ano, ipca: IPCA + %. Isento de IR (LCI, LCA, poupança): a taxa que um CDB precisaria ter para render o mesmo
-    depois do IR do prazo até o vencimento (sem vencimento, 15%). Fora das famílias (ações, bens…), None. Igual ao equivalente da tela."""
+    """O rendimento de x (uma oportunidade ou um investimento: produto ou tipo, indexador, taxa, vencimento) como o de um CDB: {"grupo", "valor"};
+    pos: % do CDI, pre: % ao ano, ipca: IPCA + %. Com outro imposto (LCI, LCA, poupança): a taxa que um CDB precisaria ter para render o mesmo
+    depois do IR do prazo até o vencimento (sem vencimento, o do prazo mais longo). Fora das famílias (ações, bens…), None. Igual ao equivalente da tela."""
     grupo = GRUPO_IDX.get(x.get("indexador"))
     if not grupo:
         return None
     hoje = hoje or date.today()
     bruta = taxa_anual(x, ind)
-    if x.get("isento"):
-        venc = parse_data(x.get("vencimento"))
-        bruta = bruta / (1 - aliquota("reg", (venc - hoje).days if venc else 9999))
+    venc, tax = parse_data(x.get("vencimento")), investment_tax.tax_bands(x, hoje)
+    if tax:
+        dias = (venc - hoje).days if venc else 9999
+        bruta = bruta * (1 - investment_tax.tax_rate(tax, dias)) / (1 - investment_tax.tax_rate(investment_tax.tax_bands({}, hoje), dias))
     cdi, ipca = num(ind.get("cdi")) / 100, num(ind.get("ipca")) / 100
     if grupo == "pos":
         valor = bruta / cdi * 100 if cdi > 0 else 0.0
@@ -298,10 +294,10 @@ def anual_do_grupo(grupo, v, ind):
     return v / 100 * cdi if grupo == "pos" else v / 100 if grupo == "pre" else (1 + ipca) * (1 + v / 100) - 1
 
 
-def rende_um_ano(grupo, v, valor, ind):
-    """Quanto valor rende em 1 ano, já sem o IR (o de um CDB de 1 ano, 17,5%), a v na unidade da família
-    (rendeUmAno na tela). Com o equivalente em CDB, vale também para LCI e LCA (que não pagam IR)."""
-    return round(num(valor) * anual_do_grupo(grupo, v, ind) * (1 - aliquota("reg", 365)), 2)
+def rende_um_ano(grupo, v, valor, ind, hoje=None):
+    """Quanto valor rende em 1 ano, já sem o IR (o de um CDB de 1 ano), a v na unidade da família
+    (rendeUmAno na tela). Com o equivalente em CDB, vale também para LCI e LCA (que pagam menos)."""
+    return round(num(valor) * anual_do_grupo(grupo, v, ind) * (1 - investment_tax.tax_rate(investment_tax.tax_bands({}, hoje), 365)), 2)
 
 
 def comparar_meus(x, investimentos, ind, hoje=None):
@@ -314,7 +310,7 @@ def comparar_meus(x, investimentos, ind, hoje=None):
     for i in investimentos or []:
         if i.get("titular") == "terceiros" or num(i.get("valor")) <= 0:
             continue
-        e = equivalente({**i, "isento": IR_TIPOS.get(i.get("tipo"), "reg") == "isento"}, ind, hoje)
+        e = equivalente(i, ind, hoje)
         if e and e["grupo"] == eq["grupo"]:
             meus.append((e["valor"], i.get("nome") or ""))
     if not meus:

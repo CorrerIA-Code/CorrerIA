@@ -346,9 +346,9 @@ def ias_disponiveis():
 
 def testar_ia(uso):
     ent = ia_escolhida(uso)
-    if uso == "fotos" and central_ia.eh_central(ent):  # O Claude e o Gemini do CorrerIA leem fotos e PDFs
-        ok = any(x["id"] == ent for x in ia_centrais())
-        return {"ok": ok, "msg": "Pronta para ler fotos." if ok else central_ia.saiu(ent)}
+    if uso == "fotos" and central_ia.eh_central(ent):  # As do CorrerIA leem fotos; alguns modelos do OpenRouter, não
+        chosen = next((x for x in ia_centrais() if x["id"] == ent), None)
+        return {"ok": bool(chosen and chosen["imagens"]), "msg": central_ia.saiu(ent) if not chosen else "Pronta para ler fotos." if chosen["imagens"] else "Essa IA não lê imagens."}
     if uso == "fotos":
         if ent.startswith("conversation."):
             return {"ok": False, "msg": "Assistente de conversa não lê imagens. Escolha uma tarefa de IA."}

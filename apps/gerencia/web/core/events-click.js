@@ -45,7 +45,7 @@ import { acaoReemb } from "../screens/refunds.js";
 import { REL, REL_GR, REL_OB, baixarPdfRelatorio, relDeNovo } from "../screens/report.js";
 import { HF, HV, abrirHoras, abrirVerHoras, apagarHoras, diasSemHoras, horaTravada, montarDiasSemHoras, montarVerHoras, naoTrabalhei, salvarHoras, seguirHorario, tirarFolgas } from "../screens/salary-hours.js";
 import { abrirDicaAnual, carregarDicas, confirmarDicaAnual, juntarE } from "../screens/saving-tips.js";
-import { abrirBackups, abrirVersoes, oQueSai } from "../screens/settings-data.js";
+import { abrirBackups, abrirVersoes, oQueSai, refreshTables } from "../screens/settings-data.js";
 import { antesTxt, carregarPessoasAviso, copiarTexto, freqDicas } from "../screens/settings.js";
 import { mudarAcesso } from "../shared/access.js";
 import { copiarCampo } from "../shared/copy-field.js";
@@ -576,6 +576,7 @@ document.addEventListener('click', ev => {
     case 'backup': api.backup().then(r => { toast(`Backup salvo em ${r.pasta}/${r.arquivo}`); S.backups = null; render(); }).catch(e => toast(naoDeu('Não consegui criar o backup.', e))); break;
     case 'importar': $('#arquivo').click(); break;
     case 'versoes': abrirVersoes(); break;
+    case 'tables-refresh': refreshTables(); break;
     case 'dados-entendi': api.dadosEntendi().then(() => { S.d.dados = {}; render(); }).catch(e => toast(e.message)); break;
     case 'rel-de-novo': relDeNovo(); break;
     case 'ver-backups': abrirBackups(); break;

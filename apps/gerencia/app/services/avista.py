@@ -4,6 +4,7 @@ contas do comparaCompra da tela."""
 from datetime import date
 
 from services import calc
+from services import investment_tax
 
 VEZES = (2, 120)
 
@@ -14,7 +15,7 @@ def comparar(d, avista, vezes, parcela, hoje=None):
     hoje = hoje or date.today()
     rs = calc.renda_reserva(d, hoje)
     rm = (1 + rs["r"]) ** (1 / 12) - 1
-    pv = sum(parcela / (1 + ((1 + rm) ** k - 1) * (1 - calc.aliquota(rs["ir"], k * 30.44))) for k in range(1, vezes + 1))
+    pv = sum(parcela / (1 + ((1 + rm) ** k - 1) * (1 - investment_tax.tax_rate(rs["tax"], k * 30.44))) for k in range(1, vezes + 1))
     dif = pv - avista
     f = calc.fim_do_mes(d, hoje)
     falta = avista - f["resultado"] if f["entra"] > 0 and f["resultado"] >= 0 else 0

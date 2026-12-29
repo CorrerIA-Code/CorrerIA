@@ -13,6 +13,7 @@ A página, a configuração e os dados
 - POST /api/dados/entendi tira o aviso «Os dados não abriram»; POST /api/zerar: o Começar do zero
 - GET /api/exportar/lista.xlsx e lista.json; POST /api/importar/planilha {"xlsx": base64} → {"lista": [{"produto", "compras"}]}
 - GET /api/novidades: as novidades da versão, para o Sobre
+- POST /api/tabelas: Dados › Tabelas › Atualizar agora → {changed, failed, tables}
 
 A busca
 - POST /api/buscar busca tudo agora; POST /api/buscar-itens {"itens": [...]}, só esses. Com outra rodando, entram na fila
@@ -88,7 +89,7 @@ from matching import barcodes, item_name, loose, suggestions, vocabulary
 from search import brands, compare, focused, queue, results, run as search_run, silent_stores
 from services import (
     allergy, at_home, fair_price, fuel, generics, list_sync, month_limit, notices,
-    numbers, offers, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
+    numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
     spending, tastes,
 )
 import state
@@ -284,6 +285,7 @@ class Painel(Pedido):
                 "ofertas": of_e,
                 "amados": tastes.amados_da_lista(cfg_e, of_e, gostos),
                 "comparacoes": compare.comparacoes_da_tela(),  # Com o dia nos preços de um site novo
+                "tabelas": official_tables.for_screen(),  # Dados › Tabelas
                 "farmacia_popular": popular_pharmacy.de_graca_tela(cfg_e, of_e),  # O que sai de graça lá
                 "carrinho": sorted(v["nome"] for v in stores_direct.todas_diretas().values() if v.get("nome")),  # As lojas com o Simular carrinho
                 "usuario":self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or None,
@@ -900,6 +902,10 @@ class Painel(Pedido):
                 return self.enviar(400, {"erro": "Mande itens."})
             generics.cmed_comecar(config.ler_config(), de_novo=dado.get("de_novo") is True)
             return self.enviar(200, generics.genericos(allergy._alerg_itens([dict(i, produto=i["produto"][:120]) for i in itens[:400] if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+        if rota == "/api/tabelas":  # Dados › Tabelas › Atualizar agora
+            if self._corpo(opcional=True) is None:
+                return None
+            return self.enviar(200, official_tables.refresh_now())
         if rota == "/api/alergias":  # O que da lista alguém da casa não pode comer
             dado = self._corpo()
             if dado is None:
@@ -1061,6 +1067,7 @@ def main():
     settings.log("chave do Home Assistant: " + ("encontrada" if home_assistant.token_ha() else "AUSENTE (a busca e a lista do HA não vão funcionar)"))
     threading.Thread(target=list_sync.laco_sincronizacao, daemon=True).start()
     threading.Thread(target=backup.laco_backup, daemon=True).start()  # O Criar backup sozinho
+    threading.Thread(target=official_tables.loop, daemon=True).start()  # Dados › Tabelas, uma vez por semana
     threading.Thread(target=ACESSO.laco, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
     correria.publicar_correria()  # o endereço e a versão de agora (ou apaga o arquivo, se desligado)
     purchases.publicar_integracao()  # O das compras (o InventarIA e o CronologIA), com algum deles ligado em Opções › Reposição

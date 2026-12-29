@@ -34,7 +34,7 @@ const costTile = (k, v) =>
 export const kTokens = (n) => (n >= 1000 ? `${n1(n / 1000)} mil` : String(Math.round(n || 0)));
 const calls = (n) => `${n} ${n === 1 ? "pedido" : "pedidos"}`;
 // the Claude, the Gemini and the ChatGPT of the CorrerIA (shared/correria.js, CENTRAL_IAS): the same name in every app
-const CENTRAL = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA" };
+const CENTRAL = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA", "correria.openrouter": "OpenRouter pelo CorrerIA" };
 /** The id of the AI chosen, in words, when it is not in the list any more: the ones of the CorrerIA (correria.claude: Claude
  *  pelo CorrerIA) and one that left Home Assistant, its code written as a name (ai_task.google_ai_task: Google AI Task). */
 export const aiLabel = (id) =>

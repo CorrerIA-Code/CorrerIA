@@ -93,11 +93,11 @@ class TestOfertas(unittest.TestCase):
         texto = self.texto()
         ofs, recusadas = O.limpar_ofertas(O.simuladas(texto), texto, self.URL, HOJE)
         self.assertEqual(recusadas, 0)
-        self.assertEqual([(o["nome"], o["produto"], o["indexador"], o["taxa"], o["isento"], o["vencimento"], o["liquidez"], o["familia"]) for o in ofs], [
-            ("CDB Banco Sol", "cdb", "cdi_pct", 130.0, False, "", "diaria", "pos"),
-            ("LCA Banco Sol", "lca", "cdi_pct", 95.0, True, "2027-11-10", "", "pos"),
-            ("CDB Banco Sol", "cdb", "ipca_mais", 7.5, False, "2030-05-15", "", "ipca"),
-            ("Caixinha (Banco Sol)", "conta", "cdi_pct", 115.0, False, "", "", "pos")], "o fundo fica de fora")
+        self.assertEqual([(o["nome"], o["produto"], o["indexador"], o["taxa"], o["vencimento"], o["liquidez"], o["familia"]) for o in ofs], [
+            ("CDB Banco Sol", "cdb", "cdi_pct", 130.0, "", "diaria", "pos"),
+            ("LCA Banco Sol", "lca", "cdi_pct", 95.0, "2027-11-10", "", "pos"),
+            ("CDB Banco Sol", "cdb", "ipca_mais", 7.5, "2030-05-15", "", "ipca"),
+            ("Caixinha (Banco Sol)", "conta", "cdi_pct", 115.0, "", "", "pos")], "o fundo fica de fora")
         self.assertEqual(ofs[3]["condicao"], "clientes Sol Mais", "a condição da taxa vai junto")
         self.assertEqual({o["fonte"] for o in ofs}, {"bancosol.exemplo"})
         self.assertEqual(len({o["id"] for o in ofs}), 4)
@@ -248,15 +248,17 @@ class TestConta(unittest.TestCase):
         self.assertEqual(e(indexador="ipca_mais", taxa=7.04), {"grupo": "ipca", "valor": 7.04})
         self.assertIsNone(e(indexador="estimado", taxa=10))
 
-    def test_isento_pelo_ir_do_prazo(self):
-        e = lambda venc: calc.equivalente({"indexador": "cdi_pct", "taxa": 90, "isento": True, "vencimento": venc}, INDICES, HOJE)["valor"]  # noqa: E731
+    def test_lci_e_lca_pelo_ir_do_prazo(self):
+        e = lambda venc: calc.equivalente({"indexador": "cdi_pct", "taxa": 90, "produto": "lci", "vencimento": venc}, INDICES, HOJE)["valor"]  # noqa: E731
         self.assertEqual(e(""), round(90 / 0.85, 2), "sem vencimento, 15%")
         self.assertEqual(e("2026-12-01"), round(90 / 0.775, 2), "até 180 dias, 22,5%")
         self.assertEqual(e("2027-07-01"), round(90 / 0.8, 2), "até 360 dias, 20%")
         self.assertEqual(e("2028-01-10"), round(90 / 0.825, 2), "até 720 dias, 17,5%")
         self.assertEqual(e("2029-01-10"), round(90 / 0.85, 2), "mais de 720 dias, 15%")
-        ipca = calc.equivalente({"indexador": "ipca_mais", "taxa": 6, "isento": True}, INDICES, HOJE)["valor"]
+        ipca = calc.equivalente({"indexador": "ipca_mais", "taxa": 6, "produto": "lca"}, INDICES, HOJE)["valor"]
         self.assertEqual(ipca, round((((1.045 * 1.06 - 1) / 0.85 + 1) / 1.045 - 1) * 100, 2), "o IPCA + que um CDB precisaria ter")
+        de_2027 = calc.equivalente({"indexador": "cdi_pct", "taxa": 90, "produto": "lca"}, INDICES, date(2027, 1, 4))["valor"]
+        self.assertEqual(de_2027, round(90 * 0.95 / 0.85, 2), "vista em 2027, paga 5%")
 
     def test_sem_alvo_melhor_que_os_seus(self):
         invs = [{"nome": "CDB Lua", "tipo": "cdb", "indexador": "cdi_pct", "taxa": 104, "valor": 1000},
@@ -279,7 +281,7 @@ class TestConta(unittest.TestCase):
         self.assertFalse(calc.passa_alvo(cdb, {"op_cdi": 120.5}, INDICES, HOJE))
         self.assertFalse(calc.passa_alvo(cdb, {"op_cdi": None, "op_pre": 10}, INDICES, HOJE), "sem alvo da família")
         self.assertFalse(calc.passa_alvo(cdb, {"op_cdi": True}, INDICES, HOJE))
-        self.assertTrue(calc.passa_alvo({"indexador": "cdi_pct", "taxa": 100, "isento": True}, {"op_cdi": 117}, INDICES, HOJE), "LCI de 100% = CDB de 117,6%")
+        self.assertTrue(calc.passa_alvo({"indexador": "cdi_pct", "taxa": 100, "produto": "lci"}, {"op_cdi": 117}, INDICES, HOJE), "LCI de 100% = CDB de 117,6%")
 
     def test_comparar_com_os_seus(self):
         invs = [{"nome": "CDB Lua", "tipo": "cdb", "indexador": "cdi_pct", "taxa": 104, "valor": 1000},
@@ -329,7 +331,7 @@ class TestAvisarQuais(unittest.TestCase):
         av = {x["nome"]: x for x in self.avaliadas(op_ipca=7)}
         self.assertEqual(O.linha_aviso(av["Tesouro IPCA+ 2032"]), "Tesouro IPCA+ 2032: IPCA + 7,04% (o seu melhor: IPCA + 6,20%)")
         self.assertEqual(O.linha_aviso(av["Tesouro Selic 2031"]), "Tesouro Selic 2031: Selic + 0,10%")
-        lca = {"nome": "LCA Banco Sol", "indexador": "cdi_pct", "taxa": 95, "isento": True, "eq": {"grupo": "pos", "valor": 111.76}, "meus": None}
+        lca = {"nome": "LCA Banco Sol", "indexador": "cdi_pct", "taxa": 95, "produto": "lca", "eq": {"grupo": "pos", "valor": 111.76}, "meus": None}
         self.assertEqual(O.linha_aviso(lca), "LCA Banco Sol: 95% do CDI, como CDB de 111,8% do CDI")
         self.assertEqual(O.taxa_txt({"indexador": "selic_mais", "taxa": 0}), "Selic")
         self.assertEqual(O.taxa_txt({"indexador": "cdi_mais", "taxa": 1.5}), "CDI + 1,50%")

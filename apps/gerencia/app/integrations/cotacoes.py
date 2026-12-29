@@ -11,6 +11,7 @@ import urllib.request
 BASE = os.environ.get("GERENCIA_BRAPI", "https://brapi.dev/api")
 TICKER_RE = re.compile(r"^(?=.*[A-Z])[A-Z0-9]{4,8}$")
 MAX_PAPEIS = 40
+KINDS = ("acoes", "fii")  # Os tipos de investimento com código na bolsa
 
 
 class Erro(Exception):

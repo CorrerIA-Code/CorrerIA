@@ -23,12 +23,6 @@ BAIXA_MAX = 60 * 1024 * 1024  # a planilha tem uns 13 MB
 ABERTA_MAX = 400 * 1024 * 1024  # cada parte dela, aberta: a maior tem uns 70 MB
 TEXTOS_MAX, LINHAS_MAX, PEDACO = 3_000_000, 200_000, 1 << 18
 
-# o ICMS dos remédios em cada estado: (o geral, o do genérico), como as colunas da planilha. Conferido em dezembro de 2026
-ICMS = {"AC": "19", "AL": "20.5", "AM": "20", "AP": "18", "BA": "20.5", "CE": "20", "DF": "17", "ES": "17", "GO": "19", "MA": "23", "MG": "18",
-        "MS": "17", "MT": "17", "PA": "19", "PB": "20", "PE": "20.5", "PI": "22.5", "PR": "19.5", "RJ": "22", "RN": "20", "RO": "19.5",
-        "RR": "20", "RS": "17", "SC": "17", "SE": "19", "SP": "18", "TO": "20"}
-ICMS_GENERICO = {"MG": "12", "SP": "12"}
-
 
 # ---------- a página e a planilha ----------
 
@@ -515,8 +509,8 @@ class Base:
             return None
         return {"linhas": x[0], "codigo": False, "quant": x[1]["quant"], "nome_diz": bool(x[1]["quant"]), "lab": x[2]}
 
-    def consulta(self, nome, ean="", uf=""):
-        """O que a tela e as ferramentas dizem do remédio: {genericos (quantos laboratórios), maximo, receita, quant, nome_diz (a quantidade), lab (o nome
+    def consulta(self, nome, ean="", rates=("", "")):
+        """rates: o ICMS do estado, como as colunas da planilha: (o geral, o dos genéricos ou ""). O que a tela e as ferramentas dizem do remédio: {genericos (quantos laboratórios), maximo, receita, quant, nome_diz (a quantidade), lab (o nome
         diz de quem é), codigo (achou por ele), generico, substancia, dose, quantos («30 comprimidos»),
         busca (o nome para procurar o genérico), alvo}; None sem certeza."""
         a = self.acha(nome, ean)
@@ -526,7 +520,7 @@ class Base:
         iguais = self._ap("subst=? AND doses=? AND forma=?", r["subst"], r["doses"], r["forma"])
         genericos = {x["cnpj"] for x in iguais if x["tipo"] == "g" and x["vendido"] and (not a["quant"] or x["quant"] == a["quant"])}
         # o preço máximo é de cada laboratório: só com o código de barras, a marca ou o laboratório no nome
-        maximos = {self._pmc(x, uf) for x in a["linhas"]} if a["quant"] and (a["codigo"] or a["lab"]) else {0}
+        maximos = {self._pmc(x, rates) for x in a["linhas"]} if a["quant"] and (a["codigo"] or a["lab"]) else {0}
         maximo = maximos.pop() if len(maximos) == 1 else 0
         tarjas = [x["tarja"] for x in iguais if x["tarja"]]
         subst = " + ".join(x.strip().capitalize() for x in r["nome_subst"].split(";"))
@@ -535,9 +529,9 @@ class Base:
                 "busca": nome_da_busca(r["nome_subst"], r["dose"], r["forma"], quant_txt(a["quant"], r["forma"])),
                 "alvo": {k: r[k] for k in ("subst", "doses", "forma")} | {"quant": a["quant"]}}
 
-    def _pmc(self, r, uf):
-        """O preço máximo da apresentação no estado, em centavos; 0 sem ele: o liberado, o isento de ICMS (depende do estado) e o estado que não se sabe."""
-        ali = (ICMS_GENERICO.get(uf) if r["tipo"] == "g" else None) or ICMS.get(uf)
+    def _pmc(self, r, rates):
+        """O preço máximo da apresentação com o ICMS do estado, em centavos; 0 sem ele: o liberado, o isento de ICMS (depende do estado) e o estado que não se sabe."""
+        ali = (rates[1] if r["tipo"] == "g" else "") or rates[0]
         if r["livre"] or r["icms0"] or ali not in self.aliquotas:
             return 0
         return int(r["pmc"].split(",")[self.aliquotas.index(ali)])

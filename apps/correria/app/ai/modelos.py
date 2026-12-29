@@ -10,6 +10,7 @@ e o PDF.
 - Do Gemini: os que conversam e pensam, um por família (o de número maior), sem os de uso especial, as prévias e os 2.x.
 - Do ChatGPT: o de número maior de cada linha (Astra, Sol, Terra, Luna). A lista da OpenAI só traz o id: o que é de uso especial (a foto,
 a voz, o cyber…) sai pelo nome.
+- Do OpenRouter: o automático e os grátis; os pagos, só com a opção do cartão ligada. A lista dele muda toda semana: nenhum conta como novo.
 
 Um modelo novo é avisado uma vez só, até alguém abrir a lista; O mais novo troca sozinho para o do mesmo tipo (a linha ou a família), com
 o preço de antes e o de depois quando muda."""
@@ -19,15 +20,16 @@ import time
 from datetime import datetime
 
 from ai import central as C
+from ai import openrouter as O
 from ai import provedores as P
 
 VALE_POR = 12 * 3600
 DE_NOVO = 20 * 3600  # O modelo que não respondeu ao teste do O mais novo espera o dia seguinte
 AVISA_POR = 30 * 86400  # o aviso do modelo que saiu do ar, se a pessoa não escolhe outro (ficar com o que entrou não dispara nada)
-FIXOS = {"gemini": P.GEMINI_MODELOS, "claude": P.CLAUDE_MODELOS, "chatgpt": P.CHATGPT_MODELOS}
-PADRAO = {"gemini": P.GEMINI_PADRAO, "claude": P.CLAUDE_PADRAO, "chatgpt": P.CHATGPT_PADRAO}
+FIXOS = {"gemini": P.GEMINI_MODELOS, "claude": P.CLAUDE_MODELOS, "chatgpt": P.CHATGPT_MODELOS, "openrouter": O.MODELS}
+PADRAO = {"gemini": P.GEMINI_PADRAO, "claude": P.CLAUDE_PADRAO, "chatgpt": P.CHATGPT_PADRAO, "openrouter": O.FREE}
 COMECO = {"gemini": "gemini", "claude": "claude", "chatgpt": "gpt"}  # como começa o id de cada um
-DONO = {"gemini": "do Google", "claude": "da Anthropic", "chatgpt": "da OpenAI"}
+DONO = {"gemini": "do Google", "claude": "da Anthropic", "chatgpt": "da OpenAI", "openrouter": "do OpenRouter"}
 LINHAS = ("fable", "opus", "sonnet", "haiku")  # do Claude, na ordem do campo: do mais capaz ao mais barato
 # do Gemini: os de uso especial, as prévias e os que têm versão no fim do id; e os que saem do ar ou têm outro no lugar
 FORA_RE = re.compile(r"(?:^|-)(?:image|nano-banana|tts|live|translate|audio|embedding|robotics|computer-use|preview|exp|experimental|latest|customtools|omni[\d.]*)(?:-|$)|-\d{3,}$")
@@ -44,6 +46,8 @@ GPT_FORA = {"audio", "chat", "codex", "cyber", "image", "instruct", "latest", "l
 
 def vale(prov, modelo):
     """O id tem o formato dos modelos do provedor: o que o config.json aceita, mesmo sem estar na lista."""
+    if prov == "openrouter":
+        return O.is_model_id(modelo)
     return isinstance(modelo, str) and re.fullmatch(COMECO[prov] + r"-[a-z0-9.\-]{1,80}", modelo) is not None
 
 
@@ -56,6 +60,8 @@ def versao(prov, modelo):
     """(o tipo, o número) de um modelo: claude-opus-5-6 → ("opus", [5, 6]); gemini-3.8-flash → ("flash", [3, 8]); sem número
     (o Helium), a família é o nome dele."""
     i = P.sem_data(modelo)
+    if prov == "openrouter":  # cada um é o seu próprio tipo: nenhum entra sozinho no lugar de outro
+        return str(modelo), []
     if prov == "claude":
         return linha(i), [int(p) for p in i.split("-") if p.isdigit()]
     if prov == "chatgpt":  # gpt-6.2-sol → ("sol", [6, 2])
@@ -82,7 +88,9 @@ def dolar(v):
 
 def nome_do_id(modelo):
     """O nome de um modelo que nenhuma lista tem mais: claude-opus-5-5 → Claude Opus 5.5; gemini-xenon → Gemini Xenon; gpt-6.2-sol
-    → GPT-6.2 Sol."""
+    → GPT-6.2 Sol; z-ai/glm-5.3:free → glm-5.3."""
+    if "/" in str(modelo):
+        return O.name_from_id(modelo)
     if str(modelo).startswith("gpt-"):
         numero, *resto = P.sem_data(modelo)[4:].split("-")
         return " ".join(["GPT-" + numero, *(p[:1].upper() + p[1:] for p in resto)])
@@ -156,11 +164,14 @@ def do_chatgpt(brutos):
     return [x for _, x in out], [m["id"] for m in meus]
 
 
-LER = {"claude": do_claude, "gemini": do_gemini, "chatgpt": do_chatgpt}
+LER = {"claude": do_claude, "gemini": do_gemini, "chatgpt": do_chatgpt, "openrouter": O.read_models}
 
 
 def comparar(prov, itens):
-    """«o mais capaz» e «o mais barato» nas opções, só quando o app conhece todas (a lista que vem não diz qual é qual)."""
+    """«o mais capaz» e «o mais barato» nas opções, só quando o app conhece todas (a lista que vem não diz qual é qual). No OpenRouter, se
+    lê fotos e se é pago."""
+    if prov == "openrouter":
+        return [dict(x, compara=" · ".join(marca)) if (marca := ["pago"] * bool(x.get("pago")) + ["lê fotos"] * bool(x.get("fotos"))) else x for x in itens]
     if len(itens) < 2:
         return itens
     if prov == "gemini":
@@ -223,9 +234,9 @@ class Modelos:
         def mudar(p):
             """Os novos são os de um tipo que a lista nunca mostrou ou de um número maior. O que o provedor já servia
             não é novo (o de antes, que volta quando o mais novo sai), nem nada da primeira leitura."""
-            tipos = dict(p.get("tipos") or {versao(prov, x["id"])[0]: versao(prov, x["id"])[1] for x in p["lista"]})
-            conta, novos = bool(tipos) and not outra_chave, [x for x in p.get("novos", ()) if x["id"] in [y["id"] for y in lista]]
-            for x in lista:
+            tipos = dict(p.get("tipos") or {versao(prov, x["id"])[0]: versao(prov, x["id"])[1] for x in p["lista"] if prov != "openrouter"})
+            conta, novos = bool(tipos) and not outra_chave and prov != "openrouter", [x for x in p.get("novos", ()) if x["id"] in [y["id"] for y in lista]]
+            for x in lista if prov != "openrouter" else ():
                 tipo, numero = versao(prov, x["id"])
                 if tipo not in tipos or numero > tipos[tipo]:
                     tipos[tipo] = numero
@@ -254,11 +265,12 @@ class Modelos:
         if C._ler_json(self.arq).get(prov) is not None:
             self._gravar(prov, lambda p: None)
 
-    def lista(self, prov, escolhido=""):
+    def lista(self, prov, escolhido="", pagos=False):
         """As opções do campo Modelo: [{id, nome, compara?}]. O escolhido está sempre nelas: depois dos da linha dele (Claude e ChatGPT)
-        ou no fim; se só muda a data no fim do id, é uma opção só, com o id do escolhido."""
+        ou no fim; se só muda a data no fim do id, é uma opção só, com o id do escolhido. pagos: também os do OpenRouter que gastam crédito."""
         fixos = dict(FIXOS[prov])
-        itens = [{"id": x["id"], "nome": fixos.get(P.sem_data(x["id"])) or x["nome"]} for x in self._parte(prov)["lista"]] or [{"id": i, "nome": n} for i, n in FIXOS[prov]]
+        itens = [{"id": x["id"], "nome": fixos.get(P.sem_data(x["id"])) or x["nome"], **{k: x[k] for k in ("fotos", "pago", "preco") if x.get(k)}}
+                 for x in self._parte(prov)["lista"] if pagos or not x.get("pago")] or [{"id": i, "nome": n} for i, n in FIXOS[prov]]
         if escolhido and escolhido not in [x["id"] for x in itens]:
             igual = next((x for x in itens if P.sem_data(x["id"]) == P.sem_data(escolhido)), None)
             if igual:
@@ -274,6 +286,10 @@ class Modelos:
         base = P.sem_data(modelo)
         return dict(FIXOS[prov]).get(base) or next((x["nome"] for x in self._parte(prov)["lista"] if P.sem_data(x["id"]) == base), "") or nome_do_id(modelo)
 
+    def reads_photos(self, prov, modelo):
+        """O modelo lê fotos? Só o OpenRouter tem os que não leem; sem a lista, o teste do pedido confere."""
+        return prov != "openrouter" or next((x.get("fotos") is True for x in self._parte(prov)["lista"] if x["id"] == modelo), True)
+
     # ---------------------------------------------------------------- o que saiu do ar
     def serve(self, prov, modelo):
         return modelo in self._parte(prov)["servidos"]
@@ -281,7 +297,7 @@ class Modelos:
     def sucessor(self, prov, modelo):
         """Quem entra no lugar: o mais novo da mesma linha (Claude e ChatGPT) ou o padrão; sem eles, o primeiro que o app conhece, e só
         então o primeiro da lista. Vazio sem lista."""
-        ids = [x["id"] for x in self._parte(prov)["lista"]]
+        ids = [x["id"] for x in self._parte(prov)["lista"] if not x.get("pago")]  # um pago nunca entra sozinho
         conhecidos = [i for i, _ in FIXOS[prov]]
         fila = [i for i in ids if prov != "gemini" and modelo and versao(prov, i)[0] == versao(prov, modelo)[0]] + [i for i in ids if P.sem_data(i) == PADRAO[prov]] \
             + [i for i in ids if P.sem_data(i) in conhecidos] + ids
@@ -325,8 +341,8 @@ class Modelos:
 
     # ---------------------------------------------------------------- O que a tela e o celular contam
     def _frase_da_troca(self, prov, t, novo, dia=None):
-        """Com o preço diferente, o antes e o depois. O preço de um modelo que acabou de sair só entra na tabela do app numa versão
-        seguinte: até lá, a frase manda conferir no site e, com o preço na tabela, a frase dele aparece se for outro."""
+        """Com o preço diferente, o antes e o depois. O preço de um modelo que acabou de sair pode chegar no dia seguinte (o prices.py):
+        até lá, a frase manda conferir no site e, com o preço na tabela, a frase dele aparece se for outro."""
         de, para, antes, depois = curto(self.nome(prov, t["de"])), self.nome(prov, t["para"]), P.preco(t["de"], dia), P.preco(t["para"], dia)
         entrou = f"O {para} entrou no lugar do {de}."
         if not antes or not depois:

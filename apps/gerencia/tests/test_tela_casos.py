@@ -777,7 +777,7 @@ class TestOportunidadesComPouco(Casos):
     def test_linhas_com_e_sem_os_seus(self):
         linha = lambda x: self.html("T.linhaOport(a)", x)
         t = linha({"nome": "LCI Azul", "origem": "pagina", "emissor": "Banco Azul", "fonte": "bancoazul.example", "indexador": "cdi_pct", "taxa": 95,
-                   "isento": True, "liquidez": "diaria", "condicao": "mínimo R$ 1 mil", "vencimento": "2028-01-01"})
+                   "produto": "lci", "liquidez": "diaria", "condicao": "mínimo R$ 1 mil", "vencimento": "2028-01-01"})
         for s in ("LCI Azul", "bancoazul.example · vence 01/01/2028 · liquidez diária · mínimo R$ 1 mil", "como CDB de", "para o Ouro no Banco Azul"):
             self.assertIn(s, t)
         t = linha({"nome": "Tesouro Selic", "origem": "tesouro", "indexador": "selic_mais", "taxa": 0.1})
@@ -790,7 +790,7 @@ class TestOportunidadesComPouco(Casos):
         for taxa in (90, 130):
             self.assertIn("CDB", linha({"nome": "CDB", "origem": "pagina", "fonte": "x", "indexador": "cdi_pct", "taxa": taxa}))
         self.js("(T.S.d.investimentos = [], true)")
-        self.assertIn("IPCA", linha({"nome": "IPCA", "origem": "tesouro", "indexador": "ipca_mais", "taxa": 7, "isento": True}))
+        self.assertIn("IPCA", linha({"nome": "IPCA", "origem": "tesouro", "indexador": "ipca_mais", "taxa": 7, "produto": "tesouro"}))
 
     def promos(self, p):
         self.js("(T.S.promos = a, true)", p)

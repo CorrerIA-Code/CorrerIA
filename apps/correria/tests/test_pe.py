@@ -133,11 +133,17 @@ def continuar_pedido(pg):
     pg.wait_for_selector('#janela [data-a="prog-mais-enviar"]')
 
 
+def acompanhar(pg):
+    """Acompanhar uma encomenda pelo código."""
+    pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.janela = 'trk-new'; render(); }")
+    pg.wait_for_selector('#janela [data-a="trk-add"]')
+
+
 JANELAS = [("Nova ronda", nova_ronda), ("Editar ronda", editar("GARAGEM")), ("Apagar a ronda", pedir_fim("GARAGEM")), ("Ronda pronta mudada", editar("casa")),
            ("Voltar ao original", pedir_fim("casa")), ("Ronda recusada", recusada), ("Novo quadro", novo_quadro), ("Editar quadro", quadro),
            ("Apagar o quadro", apagar_quadro), ("Ordem dos Gráficos", ordem("agora")), ("Ordem do Relatório", ordem("relatorio")),
            ("Backup fora de casa", backup_fora), ("Encomenda que chegou", encomenda), ("Chegada", chegada),
-           ("MCP de fora", mcp_fora), ("Alarme da Alexa", alarme_da_alexa), ("Continuar o pedido", continuar_pedido)]
+           ("MCP de fora", mcp_fora), ("Alarme da Alexa", alarme_da_alexa), ("Continuar o pedido", continuar_pedido), ("Acompanhar encomenda", acompanhar)]
 
 
 class PeDasJanelas(Base):
@@ -165,8 +171,8 @@ class PeDasJanelas(Base):
 
     def test_toda_janela_com_botao_embaixo_esta_na_lista(self):
         """Uma janela nova com o pé entra na lista de cima: hoje são os passos do backup, o editor da ronda, o guardar
-        da encomenda, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, o do quadro e as duas de ordem."""
-        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "qd-acoes"])
+        da encomenda e o acompanhar uma pelo código, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, o do quadro e as duas de ordem."""
+        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "", "qd-acoes"])
 
 
 if __name__ == "__main__":

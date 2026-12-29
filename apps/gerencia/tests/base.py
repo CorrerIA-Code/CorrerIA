@@ -114,7 +114,7 @@ def casa_que_ja_usava(pasta):
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
 SERVER_MODULES = """assistant.analysis assistant.benefits assistant.definitions_gerencia assistant.email_bills assistant.energy assistant.entries assistant.fixed assistant.hours assistant.investments assistant.registers assistant.values_gerencia ai.conversation ai.prompts ai.reading ai.requests_gerencia ai.speech ai.tools ai.usage ai.whatsapp data.backup data.exports shared.arquivos data.house
-data.imports data.store helpers.pdf_passwords integrations.apps integrations.bill_emails integrations.card_purchases
+data.imports data.store data.tables helpers.pdf_passwords integrations.apps integrations.bill_emails integrations.card_purchases
 integrations.central_bank integrations.energy integrations.home_assistant integrations.open_finance integrations.quotes integrations.sensors
 reports.charts reports.common reports.opportunities reports.wealth services.benefits services.card_limit services.due_dates
 services.investment_offers services.promotions services.savings_tips services.work_hours settings shared.uso_dias shared.ligacao shared.http_app"""
@@ -138,6 +138,7 @@ def importar_servidor():
     os.environ.setdefault("GERENCIA_PTAX", "http://127.0.0.1:9/ptax")
     os.environ.setdefault("GERENCIA_ANEEL", "http://127.0.0.1:9/aneel")  # E os preços da luz
     os.environ.setdefault("GERENCIA_PLUGGY", "http://127.0.0.1:9/pluggy")  # E o extrato dos bancos
+    os.environ.setdefault("TABELAS_URL", "http://127.0.0.1:9/tables")  # E a tabela do imposto dos investimentos
     os.environ.setdefault("GERENCIA_BRASILAPI", "http://127.0.0.1:9/brasilapi")  # E os feriados e os bancos
     os.environ.pop("GERENCIA_ENERGIA_MOCK", None)
     os.environ.setdefault("GERENCIA_BRAPI", "http://127.0.0.1:9/brapi")  # As cotações da B3 também # 1.64.0: as páginas das assinaturas também
@@ -178,6 +179,7 @@ class Servidor:
                   "GERENCIA_TESOURO": "http://127.0.0.1:9/tesouro.csv", "GERENCIA_TESOURO_DADOS": "http://127.0.0.1:9/dados.csv",
                   "GERENCIA_PROMOS_BASE": "http://127.0.0.1:9/promo/",  # E as páginas das assinaturas
                   "GERENCIA_ANEEL": "http://127.0.0.1:9/aneel", "GERENCIA_PLUGGY": "http://127.0.0.1:9/pluggy", "GERENCIA_PTAX": "http://127.0.0.1:9/ptax", "GERENCIA_BRASILAPI": "http://127.0.0.1:9/brasilapi",
+                  "TABELAS_URL": "http://127.0.0.1:9/tables",  # E a tabela do imposto dos investimentos
                   "GERENCIA_BRAPI": "http://127.0.0.1:9/brapi"})  # E as cotações da B3
         e.update(env or {})
         self.log = open(os.path.join(self.raiz, "server.log"), "w")

@@ -10,10 +10,11 @@ from helpers import pdfsenha
 IA_REGRAS = """Para cada investimento, devolva:
 - "nome": nome curto e claro (ex.: "CDB Banco Sol 2028", "Tesouro IPCA+ 2035", "LCI Banco Lua").
 - "banco": instituição ou corretora (ex.: "Inter", "XP"); "" se não aparecer.
-- "tipo": uma destas chaves: cdb, lci (LCI, LCA, CRI, CRA), tesouro, poupanca, caixinha (conta remunerada, cofrinho, caixinha), fundo, acoes (ações, FII, ETF, BDR), ouro (ouro físico, barra, ouro ativo financeiro, ETF de ouro), dinheiro (dinheiro guardado em espécie, em casa, no cofre), bens (carro, moto, móveis e outros bens de uma pessoa, pelo valor total; indexador "deprecia"), previdencia, outro.
+- "tipo": uma destas chaves: cdb, lci (LCI, LCA, CRI, CRA), tesouro, poupanca, caixinha (conta remunerada, cofrinho, caixinha), fundo, acoes (ações, ETF, BDR), fii (fundo imobiliário, FII), ouro (ouro físico, barra, ouro ativo financeiro, ETF de ouro), dinheiro (dinheiro guardado em espécie, em casa, no cofre), bens (carro, moto, móveis e outros bens de uma pessoa, pelo valor total; indexador "deprecia"), previdencia, outro.
 - "valor": saldo atual bruto em reais, número sem símbolo. Se só aparecer o valor aplicado, use ele.
 - "aplicado": valor aplicado originalmente, número; 0 se não aparecer.
 - "data_valor": data do saldo em AAAA-MM-DD, se aparecer; senão "".
+- "aplicado_em": data da aplicação ou da emissão do título em AAAA-MM-DD, se aparecer; senão "".
 - "indexador": cdi_pct (ex.: 110% do CDI), cdi_mais (CDI + 1,5% a.a.), pre (prefixado 13% a.a.), ipca_mais (IPCA + 6% a.a.), selic_mais (Tesouro Selic, Selic + 0,1%), poupanca, estimado (renda variável e ouro), parado (sem rendimento).
 - "taxa": 110 para 110% do CDI; 1.5 para CDI + 1,5%; 13 para 13% a.a.; 6.5 para IPCA + 6,5%; 0.1 para Selic + 0,1%; 0 para poupança e sem rendimento; 10 para renda variável.
 - "vencimento": AAAA-MM-DD, se aparecer; senão "".
@@ -22,7 +23,7 @@ IA_REGRAS = """Para cada investimento, devolva:
 - "confianca": "alta", "media" ou "baixa".
 Ignore saldo parado em conta corrente, cartões, limites e empréstimos. Não invente números: se não der para ler, use 0 ou "".
 Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
-{"itens":[{"nome":"","banco":"","tipo":"cdb","valor":0,"aplicado":0,"data_valor":"","indexador":"cdi_pct","taxa":100,"vencimento":"","liquidez":"vencimento","existente":"","confianca":"media"}]}"""
+{"itens":[{"nome":"","banco":"","tipo":"cdb","valor":0,"aplicado":0,"data_valor":"","aplicado_em":"","indexador":"cdi_pct","taxa":100,"vencimento":"","liquidez":"vencimento","existente":"","confianca":"media"}]}"""
 
 
 IA_REGRAS_CAIXA = """Para cada gasto ou recebimento, devolva:
@@ -64,10 +65,11 @@ Uma aplicação nova ("apliquei 3 mil no CDB", "investi", "guardei 500 na caixin
 "investimentos": aplicações e saldos em investimentos (CDB, LCI, LCA, Tesouro, poupança, caixinha, fundo, ações, FII, previdência), como num print de app de banco ou corretora, extrato, nota de aplicação ou mensagem do gerente. Para cada um:
 - "nome": nome curto e claro (ex.: "CDB Banco Sol 2028", "Tesouro IPCA+ 2035", "LCI Banco Lua").
 - "banco": instituição ou corretora (ex.: "Inter", "XP"); "" se não aparecer.
-- "tipo": uma destas chaves: cdb, lci (LCI, LCA, CRI, CRA), tesouro, poupanca, caixinha (conta remunerada, cofrinho, caixinha), fundo, acoes (ações, FII, ETF, BDR), ouro (ouro físico, barra, ouro ativo financeiro, ETF de ouro), dinheiro (dinheiro guardado em espécie, em casa, no cofre), bens (carro, moto, móveis e outros bens de uma pessoa, pelo valor total; indexador "deprecia"), previdencia, outro.
+- "tipo": uma destas chaves: cdb, lci (LCI, LCA, CRI, CRA), tesouro, poupanca, caixinha (conta remunerada, cofrinho, caixinha), fundo, acoes (ações, ETF, BDR), fii (fundo imobiliário, FII), ouro (ouro físico, barra, ouro ativo financeiro, ETF de ouro), dinheiro (dinheiro guardado em espécie, em casa, no cofre), bens (carro, moto, móveis e outros bens de uma pessoa, pelo valor total; indexador "deprecia"), previdencia, outro.
 - "valor": saldo atual bruto em reais, número sem símbolo. Se só aparecer o valor aplicado, use ele.
 - "aplicado": valor aplicado originalmente, número; 0 se não aparecer.
 - "data_valor": data do saldo em AAAA-MM-DD, se aparecer; senão "".
+- "aplicado_em": data da aplicação ou da emissão do título em AAAA-MM-DD, se aparecer; senão "".
 - "indexador": cdi_pct (ex.: 110% do CDI), cdi_mais (CDI + 1,5% a.a.), pre (prefixado 13% a.a.), ipca_mais (IPCA + 6% a.a.), selic_mais (Tesouro Selic, Selic + 0,1%), poupanca, estimado (renda variável e ouro), parado (sem rendimento).
 - "taxa": 110 para 110% do CDI; 1.5 para CDI + 1,5%; 13 para 13% a.a.; 6.5 para IPCA + 6,5%; 0.1 para Selic + 0,1%; 0 para poupança e sem rendimento; 10 para renda variável.
 - "vencimento": AAAA-MM-DD, se aparecer; senão "".
@@ -80,7 +82,7 @@ Ignore saldo parado em conta corrente, cartões, limites e empréstimos.
 
 Não invente números: se não der para ler, use 0 ou "".
 Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:
-{{"lancamentos":[{{"tipo":"despesa","descricao":"","valor":0,"data":"","categoria":"","parcela_atual":0,"parcelas_total":0,"cartao":false,"banco":"","banco_codigo":"","situacao":"","confianca":"media"}}],"investimentos":[{{"nome":"","banco":"","tipo":"cdb","valor":0,"aplicado":0,"data_valor":"","indexador":"cdi_pct","taxa":100,"vencimento":"","liquidez":"vencimento","existente":"","aporte":0,"confianca":"media"}}]}}"""
+{{"lancamentos":[{{"tipo":"despesa","descricao":"","valor":0,"data":"","categoria":"","parcela_atual":0,"parcelas_total":0,"cartao":false,"banco":"","banco_codigo":"","situacao":"","confianca":"media"}}],"investimentos":[{{"nome":"","banco":"","tipo":"cdb","valor":0,"aplicado":0,"data_valor":"","aplicado_em":"","indexador":"cdi_pct","taxa":100,"vencimento":"","liquidez":"vencimento","existente":"","aporte":0,"confianca":"media"}}]}}"""
 
 
 IA_REGRAS_HOLERITE = """Devolva:
@@ -216,6 +218,7 @@ def ia_limpar(parsed, d):
             "valor": round(max(0.0, calc.num_br(it.get("valor"))), 2),
             "aplicado": round(max(0.0, calc.num_br(it.get("aplicado"))), 2),
             "data_valor": _data_ou_vazio(it.get("data_valor")),
+            "aplicado_em": _data_ou_vazio(it.get("aplicado_em")),
             "indexador": idx if idx in calc.INDEXADORES else "cdi_pct",
             "taxa": round(calc.num_br(it.get("taxa")), 4),
             "vencimento": _data_ou_vazio(it.get("vencimento")),

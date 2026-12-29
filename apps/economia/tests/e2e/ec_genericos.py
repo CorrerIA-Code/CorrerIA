@@ -9,11 +9,13 @@ from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, abrir_mais, categoria, check, espera, pagina, resumo, salvo
 from cmed_falsa import Anvisa, cod
+from fake_tables import bundled
 
 COZA, LOSA, DIPI, ARROZ = "Cozalume 50 mg 30 comprimidos", "Losartana 50 mg", "Dipirona gotas 500 mg/ml 20 ml", "Arroz 5 kg"
 GENERICO = "Losartana Potássica 50 mg Genérico Lume 30 comprimidos"
 LISTA = [{"produto": COZA}, {"produto": LOSA, "ean": cod(10)}, {"produto": DIPI}, {"produto": ARROZ}]
 FORA = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+DIA = "/".join(reversed(bundled("medicine-icms")["updated"].split("-")))
 RECEITA = "Com receita, a troca é com o farmacêutico ou o médico."
 
 
@@ -52,7 +54,19 @@ async def main():
                 await pg.click("#opGenerico")
                 await espera(pg, "() => /^Tabela da Anvisa de 24\\/12\\/2026, com o preço máximo de ES\\.$/.test(document.getElementById('opGenericoSt').textContent)", 60000)
                 check(await salvo(app, lambda c: c["repor"].get("generico") is True), f"{rot}: baixou a tabela e diz de quando ela é")
+                # ---- o ICMS do estado: o da tabela, ou um dos que a planilha tem
+                check(limpo(await pg.text_content("#opIcmsSt")) == f"Muda o preço máximo por lei. Na tabela de {DIA}, é 17%." and await pg.input_value("#opIcms") == "", f"{rot}: o ICMS da tabela, com o dia dela")
+                opcoes = [limpo(x) for x in await pg.locator("#opIcms option").all_text_contents()]
+                check(opcoes[0] == "O da tabela" and {"12%", "17%", "20,5%", "23%"} <= set(opcoes), f"{rot}: só os que a planilha tem ({opcoes})")
+                caixa = await pg.evaluate("() => { const s = document.getElementById('opIcms'), r = s.getBoundingClientRect(), c = s.closest('.sub-box').getBoundingClientRect(); return [Math.round(r.height), r.left >= c.left && r.right <= c.right]; }")
+                check(caixa == [50, True], f"{rot}: a caixa com 50 px, dentro do quadro ({caixa})")
                 await sec.screenshot(path=f"{SHOTS}/ec-genericos-opcoes-{rot}.png")
+                await pg.select_option("#opIcms", "22")
+                check(await salvo(app, lambda c: c["repor"].get("icms") == "22"), f"{rot}: o ICMS escolhido fica guardado")
+                await espera(pg, "() => document.getElementById('wish').textContent.includes('83,20')")
+                await pg.select_option("#opIcms", "")
+                check(await salvo(app, lambda c: "icms" not in c["repor"]), f"{rot}: O da tabela tira o escolhido")
+                await espera(pg, "() => document.getElementById('wish').textContent.includes('78,20')")
                 await pg.click('#lado [data-lado="lista"]' if lado else '.tabbar [data-view="lista"]')
                 await espera(pg, "() => document.querySelectorAll('#wish .i-gen').length === 3")
                 li = lambda nome: pg.locator("#wish .item", has=pg.locator(".i-prod", has_text=nome))  # noqa: B023, E731

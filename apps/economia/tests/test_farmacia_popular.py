@@ -1,26 +1,16 @@
-"""A lista oficial dentro do app, a conferência pelo código de barras e pelo nome com a dose, o que a página, a Conversa e o CorrerIA recebem, e o
-programa que monta a lista do PDF. A casa e as lojas são inventadas; os códigos são os da lista oficial."""
-import contextlib
-from pathlib import Path
-import importlib.util
-import io
-import json
+"""A lista oficial que vem com o app, a conferência pelo código de barras e pelo nome com a dose, e o que a página, a Conversa e o CorrerIA recebem. A casa
+e as lojas são inventadas; os códigos são os da lista oficial. Quem lê o PDF é o robô (shared/tests/test_tables_robot.py)."""
 import os
 import sys
-import tempfile
 import unittest
-import unittest.mock as mock
 
 from apoio import Cenario
 from test_api_rotas import Rotas
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "app"))
-from services import farmacia_popular as F  # noqa: E402
+from services import farmacia_popular as F, official_tables  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("monta_lista", os.path.join(RAIZ, "tools", "farmacia_popular.py"))
-M = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(M)
 LOSARTANA, METFORMINA_AP = "7891317425869", "7891721013201"
 
 
@@ -32,12 +22,9 @@ class Conferencia(unittest.TestCase):
         self.assertEqual([n for n in nomes if F.confere(n)], [])
 
     def test_a_lista_de_dentro_do_app(self):
-        with open(F.ARQ, encoding="utf-8") as f:
-            d = json.load(f)
+        d = official_tables.TABLES.data("popular-pharmacy")
         codigos = [c for r in d["remedios"] for c in r["codigos"]]
         self.assertEqual((d["mes"], len(d["remedios"]), len(codigos), len(set(codigos))), ("2026-10", 41, 656, 656))
-        self.assertTrue(all(M.ean_certo(c) for c in codigos))
-        self.assertEqual({r["para"] for r in d["remedios"]}, set(M.INDICACOES.values()))
         self.assertEqual(F.mes_da_lista(), "outubro de 2026")
         for r in d["remedios"]:  # cada remédio da lista se reconhece pelo próprio nome
             self.assertIn(r["para"], (F.confere(r["nome"]) or {"para": ""})["para"], r["nome"])
@@ -123,50 +110,6 @@ class NaPagina(Rotas):
         cfg = self.S.ler_config()
         st, d = self.pede("PUT", "/api/config", dict(cfg, lista=[{"produto": "Sinvastatina 20 mg"}]))
         self.assertEqual((st, d["de_graca"]), (200, {"sinvastatina 20 mg": {"nome": "Sinvastatina 20 mg", "para": "dislipidemia", "codigo": False}}))
-
-
-PE = "C:\\Casa\\Lista - EAN Novembro - 2026 Atualizada em 13/11/2026\n"
-TEXTO = ("Página 1 de 2\nPRODUTO INDICAÇÃO\nCÓDIGO DE\nBARRAS\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 7891317425869\n"
-         "DAPAGLIFLOZINA 10 MG\nDIABETES MELLITUS + DOENÇA\nCARDIOVASCULAR\n7896004778846\nLista de Medicamentos\n" + PE + "\f"
-         "Página 2 de 2\nINSULINA HUMANA 100UI/ML DIABETES 7896382700583\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n" + PE)
-
-
-class DoPdf(unittest.TestCase):
-    def test_a_tabela_do_pdf(self):
-        d = M.le_texto(TEXTO)
-        self.assertEqual((d["mes"], d["atualizada"], d["errados"]), ("2026-11", "2026-11-13", ["5000456095373"]))
-        self.assertEqual(d["remedios"], [
-            {"nome": "Dapagliflozina 10 mg", "para": "diabetes mellitus com doença cardiovascular", "codigos": ["7896004778846"]},
-            {"nome": "Insulina humana 100 UI/ml", "para": "diabetes", "codigos": ["7896382700583"]},
-            {"nome": "Losartana potássica 50 mg", "para": "hipertensão", "codigos": ["7891317425869"]}])
-
-    def test_o_que_nao_entende_nao_grava(self):
-        for ruim, porque in ((TEXTO.replace("Novembro", "Mês"), "mês"), (TEXTO.replace("50MG HIPERTENSÃO", "50MG GRIPE"), "indicação"),
-                             (TEXTO.replace("7896382700583", "789638"), "sem código"), (TEXTO.replace("7896382700583", "7891317425869"), "repetido"),
-                             (TEXTO.replace("7896382700583", "78963827005834"), "Nem todos"), (PE, "Nem todos")):
-            with self.assertRaisesRegex(M.ListaErrada, porque):
-                M.le_texto(ruim)
-
-    def roda(self, texto, *args):
-        saida = io.StringIO()
-        with mock.patch.object(M.subprocess, "run", lambda *a, **k: mock.Mock(stdout=texto.encode("utf-8"))), contextlib.redirect_stdout(saida):
-            r = M.main(["lista.pdf", *args])
-        return r, saida.getvalue()
-
-    def test_o_programa(self):
-        with tempfile.TemporaryDirectory() as pasta:
-            arq = os.path.join(pasta, "lista.json")
-            r, t = self.roda(TEXTO, arq)
-            self.assertEqual((r, "Lista de 2026-11: 3 remédios, 3 códigos (3 novos, 0 saíram)." in t, "5000456095373" in t), (0, True, True))
-            with open(arq, encoding="utf-8") as f:
-                self.assertEqual((json.load(f)["mes"], len(Path(arq).read_text(encoding="utf-8").splitlines())), ("2026-11", 5))
-            menos = TEXTO.replace("INSULINA HUMANA 100UI/ML DIABETES 7896382700583\n", "").replace("LOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n", "")
-            r, t = self.roda(menos, arq)
-            self.assertEqual((r, "(0 novos, 1 saíram)" in t, "Fora" in t), (0, True, False))
-            r, t = self.roda(PE, arq)
-            self.assertEqual((r, t.startswith("Nada mudou.")), (1, True))
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(M.main([]), 2)
 
 
 if __name__ == "__main__":

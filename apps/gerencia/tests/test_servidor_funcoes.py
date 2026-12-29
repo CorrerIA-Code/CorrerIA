@@ -218,7 +218,7 @@ class TestRespostaDaIA(unittest.TestCase):
             {"tipo": "cripto", "valor": -5, "indexador": "nenhum", "data_valor": "31/12/2026", "vencimento": "2026-02-30", "existente": "nao-existe", "dono": "eu", "confianca": "total"},
             "lixo",
         ]}, d)
-        self.assertEqual(r[0], {"nome": "CDB Azul 2028", "banco": "Azul", "tipo": "cdb", "valor": 15412.37, "aplicado": 15000.0, "data_valor": "2026-11-01", "indexador": "cdi_pct", "taxa": 112.0,
+        self.assertEqual(r[0], {"nome": "CDB Azul 2028", "banco": "Azul", "tipo": "cdb", "valor": 15412.37, "aplicado": 15000.0, "data_valor": "2026-11-01", "aplicado_em": "", "indexador": "cdi_pct", "taxa": 112.0,
                                 "vencimento": "2028-03-13", "liquidez": "diaria", "existente": "i1", "aporte": 0.0, "dono": "Carla", "confianca": "alta"})
         self.assertEqual((r[1]["nome"], r[1]["tipo"], r[1]["valor"], r[1]["indexador"], r[1]["data_valor"], r[1]["vencimento"], r[1]["existente"], r[1]["dono"], r[1]["confianca"]),
                          ("Investimento", "outro", 0.0, "cdi_pct", "", "", "", "", "media"))

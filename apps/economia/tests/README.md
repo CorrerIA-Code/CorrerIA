@@ -126,8 +126,9 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `test_fotos_compra.py` (1.168.0): qual consumível é o item da lista, o último preço, a foto que a pessoa põe, o backup e o Começar do zero.
 - `test_alergia.py` (1.163.0): o que o nome e o código de barras dizem para cada alergia, a ficha guardada, a rota e as ferramentas.
 - `test_em_casa.py` (1.162.0): a comparação dos nomes com os itens do InventarIA, a rota, as ferramentas e a lista da escola.
-- `test_farmacia_popular.py` (1.157.0): a lista oficial de dentro do app, o que casa e o que não casa pelo código e pelo nome com a dose, o
-  que a página, a Conversa e as ferramentas recebem, e o `tools/farmacia_popular.py` com um texto de mentira.
+- `test_farmacia_popular.py` (1.157.0): a lista oficial que vem com o app, o que casa e o que não casa pelo código e pelo nome com a dose, e o
+  que a página, a Conversa e as ferramentas recebem.
+- `test_official_tables.py`: o que confere cada tabela do governo, a nova que vale na hora e o Atualizar agora, com um servidor de mentira.
 - `test_gs1.py` (1.153.0): o `gs1.js` (igual no InventarIA), pelo `gs1.test.mjs` no Node.
 
 ## Visuais
@@ -183,6 +184,7 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_buscar.py`: o Buscar com o andamento, a cota, o erro e os avisos.
 - `e2e/ec_ler_ia.py`: Ler com IA (mensagem, foto, cupons, encarte) e o Falar com microfone falso do Chromium; no encarte,
   as lojas sugeridas no visual do app, embaixo do campo (sem `<datalist>`).
+- `e2e/ec_tabelas.py`: Dados › Tabelas: o dia e a fonte de cada uma, o Atualizar agora e a lista nova que vale na hora (`fake_tables.py`).
 - `e2e/ec_dados.py`: Mais › Configurações › Dados: exportar (downloads), importar, versões e restaurar.
 - `e2e/ec_aparencia.py`: tema claro e escuro, a Cor do dia (ligada de começo, escolher uma cor desliga, a troca na virada do dia com relógio de mentira), sem IA, estados vazios e textos sem inglês.
 - `e2e/ec_tamanhos.py`: os tamanhos do item, a base e o preço por quilo ou litro.

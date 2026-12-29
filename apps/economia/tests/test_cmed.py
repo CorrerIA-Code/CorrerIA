@@ -15,7 +15,10 @@ from test_api_rotas import Rotas
 if APP not in sys.path:
     sys.path.insert(0, APP)
 from integrations import cmed  # noqa: E402
+from services import official_tables  # noqa: E402
 
+DAY = "2026-12-29"
+ES = official_tables.medicine_icms("ES", DAY)
 LOS = "Losartana 50 mg 30 comprimidos"
 
 
@@ -132,7 +135,7 @@ class AConsulta(unittest.TestCase):
         self.b = base(self)
 
     def ve(self, nome, ean="", uf="ES"):
-        x = self.b.consulta(nome, ean, uf)
+        x = self.b.consulta(nome, ean, official_tables.medicine_icms(uf, DAY))
         return x and (x["genericos"], x["maximo"], x["receita"])
 
     def test_pelo_nome(self):
@@ -148,26 +151,26 @@ class AConsulta(unittest.TestCase):
     def test_na_duvida_nada(self):
         for nome in ("Losartana", "Losartana 25 mg", "Losartana + hidroclorotiazida 50 mg", "Losartana 50 mg para cachorro", "Losartana xarope 50 mg", "Losartana 50 mg manipulada",
                      "Losartana HCT 50 mg", "Losartana 50 mg 45 comprimidos", "Arroz 5 kg", "Vitamina 50 mg", ""):
-            self.assertIsNone(self.b.consulta(nome, "", "ES"), nome)
+            self.assertIsNone(self.b.consulta(nome, "", ES), nome)
 
     def test_a_forma(self):
         self.assertEqual(self.ve("Glifalume XR 500 mg 30 comprimidos"), (1, 12.0, True))
         self.assertEqual(self.ve("Metformina 500 mg 30 comprimidos"), (1, None, True))
-        self.assertEqual(self.b.consulta("Metformina XR 500 mg 30 comprimidos", "", "ES")["busca"], "Metformina 500 mg XR 30 comprimidos")
+        self.assertEqual(self.b.consulta("Metformina XR 500 mg 30 comprimidos", "", ES)["busca"], "Metformina 500 mg XR 30 comprimidos")
         self.assertEqual(self.ve("Loselume 20 mg 28 cápsulas"), (0, 120.0, True))
 
     def test_pelo_codigo_de_barras(self):
-        x = self.b.consulta("Remédio da pressão", cod(1), "ES")
+        x = self.b.consulta("Remédio da pressão", cod(1), ES)
         self.assertEqual((x["genericos"], x["maximo"], x["quantos"], x["nome_diz"], x["lab"]), (3, 78.2, "30 comprimidos", False, False))
-        self.assertTrue(self.b.consulta("Cozalume 50 mg 30 comprimidos", cod(1), "ES")["lab"])
+        self.assertTrue(self.b.consulta("Cozalume 50 mg 30 comprimidos", cod(1), ES)["lab"])
         self.assertEqual(self.ve(LOS, "7899999999999"), (3, None, True), "o código que não está na tabela: pelo nome")
 
     def test_o_estado(self):
         for uf, v in (("ES", 78.2), ("SP", 79.2), ("RJ", 83.2), ("AL", 81.7), ("", None), ("XX", None)):
             self.assertEqual(self.ve("Cozalume 50 mg 30 comprimidos", "", uf)[1], v, uf)
         self.assertEqual(self.ve("Losartana 50 mg Lume 30 comprimidos", "", "SP")[1], 33.2, "o genérico tem 12% em São Paulo")
-        self.assertEqual(len(cmed.ICMS), 27)
-        self.assertLessEqual(set(cmed.ICMS.values()) | set(cmed.ICMS_GENERICO.values()), set(self.b.aliquotas))
+        rates = {r for uf in official_tables.STATES for r in official_tables.medicine_icms(uf, DAY) if r}
+        self.assertLessEqual(rates, set(self.b.aliquotas))
 
     def test_liberado_e_isento_sem_o_maximo(self):
         self.assertEqual(self.ve("Dipirona gotas 500 mg/ml 20 ml"), (2, None, False))
@@ -175,7 +178,7 @@ class AConsulta(unittest.TestCase):
         self.assertEqual(self.ve("Metformina 500 mg 30 comprimidos", cod(41)), (1, None, True))
 
     def test_o_que_a_farmacia_vende_e_generico(self):
-        alvo = self.b.consulta("Cozalume 50 mg 30 comprimidos", "", "ES")["alvo"]
+        alvo = self.b.consulta("Cozalume 50 mg 30 comprimidos", "", ES)["alvo"]
         for produto, eh in (("Losartana Potássica 50mg Genérico Lume 30 Comprimidos", True), ("Losartana 50 mg c/ 30", True), ("Losartana 50 mg 60 comprimidos", False), ("Losartana 100 mg 30 comprimidos", False),
                             ("Zartalume 50 mg 30 comprimidos", False), ("Losartana 50 mg", False), ("Shampoo", False), ("Dipirona 50 mg 30 comprimidos", False)):
             self.assertEqual(self.b.e_generico(produto, alvo), eh, produto)
@@ -184,7 +187,7 @@ class AConsulta(unittest.TestCase):
     def test_o_codigo_repetido_em_duas_apresentacoes(self):
         b = base(self, [linha("LOSARTANA POTÁSSICA", "LUME", "LOSARTANA POTÁSSICA", COM30, "Genérico", 38, cod(1)),
                         linha("LOSARTANA POTÁSSICA", "LUME", "LOSARTANA POTÁSSICA", COM30.replace("30", "60"), "Genérico", 70, cod(1))])
-        self.assertIsNone(b.consulta("Caixa branca", cod(1), "ES"))
+        self.assertIsNone(b.consulta("Caixa branca", cod(1), ES))
 
     def test_a_frase(self):
         reais = lambda v: f"R$ {v:.2f}".replace(".", ",")  # noqa: E731
@@ -254,7 +257,7 @@ class NaLista(Rotas):
         self.liga([{"produto": LOS}], ligado=False)
         self.assertIsNone(self.baixa())
         self.S.cmed_na_hora()
-        self.assertEqual((self.S.genericos([(LOS, "", "")]), self.a.pedidos), ({"ligado": False, "buscando": False, "aviso": "", "tabela": "", "uf": "", "itens": {}}, []))
+        self.assertEqual((self.S.genericos([(LOS, "", "")]), self.a.pedidos), ({"ligado": False, "buscando": False, "aviso": "", "tabela": "", "uf": "", "icms": None, "itens": {}}, []))
 
     def test_baixa_uma_vez_e_so_troca_com_uma_nova(self):
         S = self.S
@@ -371,6 +374,23 @@ class NaLista(Rotas):
         S.guarda_marcas(LOS, {"item": LOS, "em": "2026-01-01T00:00:00+00:00", "linhas": [{"chave": "x", "nome": gen, "preco": 11.9, "loja": "Farmácia Lua"}]})
         self.assertIsNone(S.genericos([(coza, "", "")])["itens"][coza]["mais_barato"], "o de mais de uma semana, não")
 
+    def test_o_icms_que_a_pessoa_escolheu(self):
+        S, coza, gen = self.S, "Cozalume 50 mg 30 comprimidos", "Losartana 50 mg Lume 30 comprimidos"
+        self.liga([{"produto": coza}])
+        self.baixa()
+
+        def maximum(own=None, uf="ES"):
+            cfg = dict(S.ler_config(), repor={"generico": True, "icms": own})
+            with mock.patch.object(S, "uf_da_casa", lambda cfg: uf):
+                r = S.genericos([(coza, "", ""), (gen, "", "")], cfg)
+            return [r["itens"][n]["maximo"] for n in (coza, gen)], r["icms"]
+        self.assertEqual(maximum(), ([78.2, 38.2], {"tabela": "17", "conferida": S.TABLES.updated("medicine-icms"), "opcoes": S.rate_columns()}))
+        self.assertEqual(maximum("22")[0], [83.2, 43.2])
+        for wrong in ("16", "22%", 22, ["22"]):
+            self.assertEqual(maximum(wrong)[0], [78.2, 38.2], "só vale o que a planilha tem")
+        self.assertEqual(maximum("22", "SP")[0], [83.2, 33.2], "o dos genéricos continua o da tabela")
+        self.assertEqual(maximum("22", ""), ([None, None], None), "sem o estado, nenhum preço máximo")
+
     def test_o_unico_generico_e_ele_mesmo(self):
         self.liga([])
         self.baixa()
@@ -408,6 +428,14 @@ class NaLista(Rotas):
             self.assertIn("há 3 genéricos com a mesma substância e dose; com receita, a troca é com o farmacêutico ou o médico; preço máximo por lei R$ 78,20, e passa dele o preço de Drogaria Sol", t.replace("\xa0", " "))
         self.assertIn("há 3 genéricos", S.usar_ferramenta("preco", {"produto": LOS}), "o que não está na lista também")
         self.assertIn('"remedio_mais_barato": true', S.usar_ferramenta("opcoes", {}).replace("True", "true"))
+        self.assertIn("ICMS do remédio 20,5%", S.usar_ferramenta("mudar_opcoes", {"icms_do_remedio": "20,5%"}))
+        self.assertEqual((S.ler_config()["repor"]["icms"], json.loads(S.usar_ferramenta("opcoes", {}))["icms_do_remedio"]), ("20.5", "20.5"))
+        with self.assertRaisesRegex(S.ErroFerramenta, "um destes.*17,5"):
+            S.usar_ferramenta("mudar_opcoes", {"icms_do_remedio": "16"})
+        self.assertIn("pela tabela", S.usar_ferramenta("mudar_opcoes", {"icms_do_remedio": ""}))
+        self.assertNotIn("icms", S.ler_config()["repor"])
+        with mock.patch.object(S, "rate_columns", lambda: []), self.assertRaisesRegex(S.ErroFerramenta, "ligue o remedio_mais_barato"):
+            S.usar_ferramenta("mudar_opcoes", {"icms_do_remedio": "17"})
         S.usar_ferramenta("mudar_opcoes", {"remedio_mais_barato": False})
         self.assertFalse(S.ler_config()["repor"]["generico"])
         self.assertNotIn("genéricos", S.usar_ferramenta("lista", {}))

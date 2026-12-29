@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 from services import assinaturas
 from services import calc
+from services import investment_tax
 
 TESOURO_URL = "https://www.tesourodireto.com.br/documents/d/guest/rendimento-investir-csv?download=true"
 TRANSPARENTE_URL = ("https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/"
@@ -31,7 +32,6 @@ PAGINAS_BANCOS = [
     {"nome": "PagBank", "nomes": ("pagbank", "pag bank", "pagseguro", "pag seguro"), "url": "https://pagbank.com.br/cdb"},
     {"nome": "Inter", "nomes": ("inter",), "url": "https://inter.co/pra-voce/investimentos/meu-porquinho/"},
 ]
-ISENTOS = {"lci", "lca"}
 # a taxa que faz sentido em cada indexador (fora disso, a IA leu errado)
 FAIXA = {"cdi_pct": (50, 250), "cdi_mais": (0.01, 15), "pre": (2, 40), "ipca_mais": (0.5, 20)}
 # quanto a taxa precisa subir para uma oportunidade já avisada ser avisada de novo, na unidade da família
@@ -97,7 +97,7 @@ def rendimento(txt):
 
 def titulo(nome, indexador, taxa, vencimento, minimo=0.0, preco=0.0):
     return {"id": "td:" + slug(nome), "nome": nome, "origem": "tesouro", "fonte": "Tesouro Direto", "produto": "tesouro",
-            "familia": familia_tesouro(nome), "indexador": indexador, "taxa": round(float(taxa), 4), "isento": False,
+            "familia": familia_tesouro(nome), "indexador": indexador, "taxa": round(float(taxa), 4),
             "vencimento": vencimento, "liquidez": "diaria", "minimo": round(float(minimo or 0), 2), "preco": round(float(preco or 0), 2)}
 
 
@@ -212,7 +212,7 @@ def _oferta(o, hoje, cmp, url, vistos):
             "nome": (f"{nome_prod} ({emissor})" if nome_prod and emissor and emissor.lower() not in nome_prod.lower() else nome_prod)
                     or f"{PRODUTOS[prod]} {emissor}".strip(), "origem": "pagina", "fonte": dominio(url), "url": url,
             "produto": prod, "emissor": emissor, "condicao": condicao, "familia": calc.GRUPO_IDX[idx], "indexador": idx, "taxa": round(taxa, 4),
-            "isento": prod in ISENTOS, "vencimento": venc, "liquidez": liq,
+            "vencimento": venc, "liquidez": liq,
             "minimo": round(max(0.0, calc.num_br(o.get("minimo"), 0.0)), 2)}, False
 
 
@@ -470,12 +470,12 @@ def para_avisar(avaliadas, avisadas):
 
 
 def linha_aviso(x):
-    """ "Tesouro IPCA+ 2032: IPCA + 7,82%"; isento: ", como CDB de 112% do CDI"; acima de todos os seus: "(o seu
+    """ "Tesouro IPCA+ 2032: IPCA + 7,82%"; com o imposto de LCI ou LCA: ", como CDB de 112% do CDI"; acima de todos os seus: "(o seu
     melhor: IPCA + 6,10%)"."""
     t = f"{x['nome']}: {taxa_txt(x)}"
     if x.get("condicao"):
         t += f" ({x['condicao']})"
-    if x.get("isento"):
+    if investment_tax.is_special(x):
         t += f", como CDB de {valor_txt(x['eq']['grupo'], x['eq']['valor'])}"
     m = x.get("meus")
     if m and m["abaixo"] == m["n"]:

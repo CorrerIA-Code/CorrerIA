@@ -11,6 +11,7 @@ import { ajustarTextos, desenharGraficos } from "../components/tabs-and-folds.js
 import { IAS, carregarVoz } from "../components/voice.js";
 import { OUTRO_ATE, categoriaAprendida, diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
 import { NF0, NF2, brl, hoje, iso, numDinheiro, parseNum, pct } from "../helpers/format.js";
+import { dateDecides } from "../helpers/investment-tax.js";
 import { taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
 import { FB, bancoNomeDigitado, textoLimite, textoMeta } from "../screens/bank-form.js";
 import { FBEN, comGarantia, formOrigem } from "../screens/benefit-form.js";
@@ -86,8 +87,9 @@ document.addEventListener('input', ev => {
       if (F.original && !F.dataEditadaAgora && F.data_valor !== iso(hoje())) { F.data_valor = iso(hoje()); const dv = $('#f-data'); if (dv) { dv.value = F.data_valor; dcPintar('f-data'); } }
       delete F.erros.valor;
     } else if (k === 'taxa') { const n = parseNum(el.value); F.taxa = isNaN(n) ? '' : n; }
+    else if (k === 'aliquota') { const n = parseNum(el.value); F.aliquota = isNaN(n) ? undefined : n; delete F.erros.aliquota; }
     else if (k === 'nb-nome') F.novoBanco.nome = el.value;
-    else if (k === 'data_valor') { F.data_valor = el.value; F.dataEditadaAgora = true; }
+    else if (k === 'data_valor') { F.data_valor = el.value; F.dataEditadaAgora = true; if (dateDecides(F.tipo) && !F.aplicado_em) { pintarFolha(); return; } }  // O Aplicado em acompanha
     else F[k] = el.value;
     ajudasForm();
     return;
@@ -194,7 +196,7 @@ document.addEventListener('input', ev => {
       el.value = dig ? NF2.format(n) : '';
       if (inv && aj) desenhar(aplicarAjuda(valorHoje(inv)), aj);
       if (b) desenhar(applyLabel(), b);
-    } else AP.data = el.value;
+    } else { AP.data = el.value; pintarFolha(); }  // Em LCI e LCA, a data pode mudar o imposto
     return;
   }
   if (el.dataset.aj && AJ) {

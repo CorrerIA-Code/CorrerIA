@@ -7,6 +7,7 @@ import { FOLHA, SAIR, fecharFolha, guardaFolha, sairDaPergunta } from "../compon
 import { carregarVoz } from "../components/voice.js";
 import { definirFeriados, novoAporte } from "../helpers/cash-math.js";
 import { store } from "../helpers/format.js";
+import { TABLES_BUNDLED, useTaxTable } from "../helpers/investment-tax.js";
 import { abrirBanco } from "../screens/bank-form.js";
 import { abrirBeneficio } from "../screens/benefit-form.js";
 import { carregarEmails } from "../screens/bill-emails.js";
@@ -46,6 +47,8 @@ async function iniciar() {
     S.luzFixo = st.energia_auto || '';
     definirFeriados(st.feriados);  // Os da BrasilAPI
     S.pessoasCor = Array.isArray(st.pessoas_cor) ? st.pessoas_cor : [];  // As cores das pessoas (CronologIA)
+    S.tables = st.tables || TABLES_BUNDLED;
+    useTaxTable(st.investment_tax);
     S.d = normalizar(st);
     if (S.d.dados.nao_abriu || S.d.dados.voltou) S.ui.tab = 'inicio';  // O cartão dos dados que não abriram fica no Agora
   } catch (e) {

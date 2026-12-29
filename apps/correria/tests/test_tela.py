@@ -5965,7 +5965,7 @@ def _campo_modelo(self):
     self.abrir()
     self.pg.set_viewport_size({"width": 320, "height": 800})
     self.opcoes()
-    campo, dica = "#f-ch-gemini-modelo", "#ch-gemini .campo:has(select) .dica"
+    campo, dica = "#f-ch-gemini-modelo", "#ch-gemini .campo:has(select) .dica:not(.price)"
     opcoes = lambda prov: self.pg.eval_on_selector_all(f"#f-ch-{prov}-modelo option", "os => os.map(o => o.textContent)")  # noqa: E731
     self.pg.wait_for_selector(campo)
     self.assertEqual(opcoes("gemini"), ["O mais novo", "Xenon", "Helium", "4 Neon", "4 Carbon", "3.8 Flash", "3.5 Flash-Lite"], "com um que o app não conhece, sem a comparação")

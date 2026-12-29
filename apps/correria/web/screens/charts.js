@@ -62,7 +62,7 @@ function cardUsoIAG(c) {
   const barras = (rot, lin, fmt) => html`<ul class="ia-barras" aria-label="${rot}">${lin.map(([k, v]) => html`<li><span class="ia-n">${k}</span>${cgBarra(v, lin[0][1])}<span class="ia-v">${fmt(v)}</span></li>`)}</ul>`;
   const bloco = (titulo, corpo, cls = '') => html`<div class="ia-b${cls}"><div class="ia-st">${titulo}</div>${corpo}</div>`;
   const porIA = soma('ia', t => +t.usd || 0), totIA = porIA.reduce((s, [, v]) => s + v, 0) || 1;
-  const corIA = k => ({ 'Claude API': 'ia-c', 'Gemini API': 'ia-gem', 'ChatGPT API': 'ia-gpt' })[k] || 'ia-o';
+  const corIA = k => ({ 'Claude API': 'ia-c', 'Gemini API': 'ia-gem', 'ChatGPT API': 'ia-gpt', 'OpenRouter API': 'ia-or' })[k] || 'ia-o';
   return html`<section class="card ag-casa ag-ia" id="cg-uso-ia">${cab('sparkles', 'Uso da IA')}
       <div class="uso-ts ia-ts">${tile('Custo do mês', usd(c.mes), `previsão: ${usd(c.mes / agora.getDate() * nDias)}`)}${tile('Tokens do mês', milT(tokens), `${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'}`)}${tile('Hoje', usd(c.hoje), `7 dias: ${usd(c.semana)}`)}</div>
       <div class="ia-graf">

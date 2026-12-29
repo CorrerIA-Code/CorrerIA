@@ -254,8 +254,8 @@ class ListaDeModelos(ComIAs):
                     self.lista(prov)
                     o = self.pg.evaluate(self.OPCOES)
                     self.assertEqual([x["nome"] for x in o], nomes)
-                    self.assertEqual([x["frase"] for x in o if x["frase"]], ["Troca sozinho quando sai um novo do mesmo tipo."])
-                    self.assertTrue(o[0]["frase"])
+                    self.assertEqual(o[0]["frase"], "Troca sozinho quando sai um novo do mesmo tipo.")
+                    self.assertTrue(all(x["frase"].startswith("Entrada US$") for x in o[1:]), "o preço de cada modelo")
                     self.assertEqual([(x["nome"], x["selo"], x["linhas"], x["on"]) for x in o if x["selo"]], [(indicado, "Melhor custo-benefício", 1, True)])
                     self.assertTrue(all(x["cabe"] for x in o), "dentro da linha, sem encostar no ✓")
                     self.contraste(".ss-selo", ".ss-frase", ".ss-opt span")
@@ -282,9 +282,10 @@ class ListaDeModelos(ComIAs):
         self.com_ias(claude="claude-opus-5-5")
         self.abrir()
         self.opcoes()
-        campo, dica = "#f-ch-claude-modelo", "#ch-claude .campo:has(select) .dica"
+        campo, dica = "#f-ch-claude-modelo", "#ch-claude .campo:has(select) .dica:not(.price)"
         fechado = lambda: self.pg.eval_on_selector(campo, "s => s.selectedOptions[0].textContent")
         self.assertEqual((fechado(), self.pg.locator(dica).count()), ("Opus 5.5", 0))
+        self.assertEqual(self.texto("#ch-claude .price"), "Entrada US$\u00a04,00 e saída US$\u00a020,00, por milhão de tokens.")
         self.lista("claude")
         self.pg.click(".ss-opt >> nth=0")
         self.viu("Modelo: Claude Opus 5.6, o mais novo")

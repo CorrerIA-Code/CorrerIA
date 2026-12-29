@@ -7,6 +7,7 @@ from shared import pdf
 from datetime import date, datetime
 
 from services import calc
+from services import investment_tax
 from services import oportunidades
 from ai import usage
 from reports import common, wealth
@@ -162,7 +163,7 @@ def dados_relatorio_ob(d, mostrar="tudo", agora=None, insumos=None):
                 eq, m = x["eq"], x.get("meus")
                 onde = ("Tesouro Direto" if x.get("origem") == "tesouro" else f"{x.get('banco') or ''} · vista em {x.get('fonte') or ''}".strip(" ·")
                         if x.get("origem") == "busca" else str(x.get("fonte") or ""))
-                extra = (f"como CDB de {oportunidades.valor_txt(g, eq['valor'])}" if x.get("isento")
+                extra = (f"como CDB de {oportunidades.valor_txt(g, eq['valor'])}" if investment_tax.is_special(x)
                          else oportunidades.valor_txt("pos", eq["valor"]) if x.get("indexador") in ("selic_mais", "cdi_mais") else "")
                 ganho = calc.rende_um_ano(g, eq["valor"], simular, ind)
                 dif = ganho - calc.rende_um_ano(g, m["melhor"]["valor"], simular, ind) if m else 0

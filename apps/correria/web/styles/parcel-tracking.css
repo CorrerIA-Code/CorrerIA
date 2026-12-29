@@ -1,0 +1,9 @@
+/* O Rastreio de encomendas: o cartão das Configurações, a última movimentação e o histórico de cada uma. */
+ul.zips li > .trk-hist { flex-basis: 100%; margin-top: -6px; }
+.trk-hist .dica { margin: 8px 0 0; }
+.trk-hist .op-testar { margin-top: 12px; }
+.dica.trk-credit a { color: var(--accent-text); font-weight: 600; }
+.nova-fim + .trk-credit { margin-top: 14px; text-align: center; }
+#trk-notice .status { margin: 0; }
+#tracking .trk-back { margin: 6px 0 14px; }
+#tracking #trk-document { margin-top: 18px; }

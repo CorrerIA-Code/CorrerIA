@@ -107,21 +107,16 @@ class TestIgualAoServidor(Tela):
                 js = self.js("T.rendaReserva()")
                 py = calc.renda_reserva(d, HOJE)
                 self.assertAlmostEqual(js["r"], py["r"], places=9)
-                self.assertEqual(js["ir"], py["ir"])
+                self.assertEqual(js["tax"], py["tax"])
                 for mensal, anual in ((23.9, 239), (60, 599), (35.1, 330)):
                     self.assertAlmostEqual(self.js(f"T.economiaReal({mensal}, {anual}).real"), calc.economia_real(mensal, anual, py)["real"], places=6)
 
-    def test_aliquota(self):
-        for ir in ("reg", "15", "isento", "nao"):
-            for dias in (0, 180, 181, 360, 361, 720, 721, 2000):
-                self.assertEqual(self.js(f"T.aliquota('{ir}', {dias})"), calc.aliquota(ir, dias), (ir, dias))
-
     # oportunidades de investimento: a tela (Mais › Invest) e o aviso no celular (servidor) precisam concordar
-    OPS = [{"indexador": "cdi_pct", "taxa": 118}, {"indexador": "cdi_pct", "taxa": 94, "isento": True, "vencimento": "2027-11-08"},
-           {"indexador": "cdi_pct", "taxa": 92, "isento": True, "vencimento": "2027-02-01"}, {"indexador": "cdi_pct", "taxa": 95, "isento": True},
+    OPS = [{"indexador": "cdi_pct", "taxa": 118}, {"indexador": "cdi_pct", "taxa": 94, "produto": "lci", "vencimento": "2027-11-08"},
+           {"indexador": "cdi_pct", "taxa": 92, "produto": "lci", "vencimento": "2027-02-01"}, {"indexador": "cdi_pct", "taxa": 95, "produto": "lci"},
            {"indexador": "selic_mais", "taxa": 0.0950}, {"indexador": "selic_mais", "taxa": 0}, {"indexador": "cdi_mais", "taxa": 1.2},
-           {"indexador": "pre", "taxa": 13.71}, {"indexador": "pre", "taxa": 12.1, "isento": True, "vencimento": "2028-05-01"},
-           {"indexador": "ipca_mais", "taxa": 7.04}, {"indexador": "ipca_mais", "taxa": 6.4, "isento": True, "vencimento": "2029-08-15"},
+           {"indexador": "pre", "taxa": 13.71}, {"indexador": "pre", "taxa": 12.1, "produto": "lci", "vencimento": "2028-05-01"},
+           {"indexador": "ipca_mais", "taxa": 7.04}, {"indexador": "ipca_mais", "taxa": 6.4, "produto": "lci", "vencimento": "2029-08-15"},
            {"indexador": "estimado", "taxa": 9}]
 
     def test_beneficios_periodo_e_origem(self):
@@ -348,13 +343,7 @@ class TestInvestimentos(Tela):
         self.assertAlmostEqual(liquido, 10000 + 1200 * (1 - 0.175), places=4, msg="CDB com 365 dias: 17,5% sobre o rendimento")
         self.assertLess(liquido, bruto)
         self.usar(base(investimentos=[lci]))
-        self.assertAlmostEqual(self.js("T.projetar(T.S.d.investimentos, 1, 0, true).pts.at(-1).valor"), 11200, places=4, msg="LCI é isenta")
-
-    def test_aliquota_regressiva(self):
-        casos = [("reg", 0, 0.225), ("reg", 180, 0.225), ("reg", 181, 0.2), ("reg", 360, 0.2), ("reg", 361, 0.175), ("reg", 720, 0.175), ("reg", 721, 0.15),
-                 ("15", 10, 0.15), ("isento", 900, 0), ("nao", 900, 0)]
-        for ir, dias, esperado in casos:
-            self.assertEqual(self.js("T.aliquota(a[0], a[1])", [ir, dias]), esperado, (ir, dias))
+        self.assertAlmostEqual(self.js("T.projetar(T.S.d.investimentos, 1, 0, true).pts.at(-1).valor"), 11200, places=4, msg="LCI de antes de 2027 é isenta")
 
     def test_bens_na_projecao_perdem_valor(self):
         bem = {"id": "c", "valor": 20000, "indexador": "deprecia", "taxa": 10, "data_valor": "2026-11-02", "tipo": "bens"}

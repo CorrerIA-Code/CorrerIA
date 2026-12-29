@@ -11,7 +11,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 ###### Só: CorrerIA
 Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
 
-Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo.
+Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo. Também não vão a chave e o CPF do Rastreio de encomendas; a lista vai.
 ###### Só: ResolvIA
 - **Planilha (CSV)**: uma linha por item, com lista, situação, prazo, notas, repetição e pontos. Abre direto no Excel.
 - **Dados completos (JSON)**: o mesmo conteúdo do `resolvia.json` do ZIP.
@@ -267,7 +267,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 ###### Só: CorrerIA
-- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
+- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, a aparência), as IAs conectadas e a Memória da IA.
 ###### Só: ResolvIA
 - **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o {{nome}} guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.

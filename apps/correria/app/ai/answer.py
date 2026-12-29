@@ -13,6 +13,8 @@ from integrations import apps
 from integrations import casa
 from ai import direto
 from ai import ia_correria as ia
+from ai import openrouter
+from ai import openrouter_chat
 from ai import provedores
 from services import rondas
 from integrations import whatsapp
@@ -257,7 +259,7 @@ def quem_responde(c=None):
 
 
 def ia_de(c, uso):
-    """Quem faz o uso («fotos» ou «pesquisa»): ("claude" | "gemini" | "chatgpt", "") ou ("ha", a entidade; "" é a padrão).
+    """Quem faz o uso («fotos» ou «pesquisa»): ("claude" | "gemini" | "chatgpt" | "openrouter", "") ou ("ha", a entidade; "" é a padrão).
     Vazia, ou com uma delas sem a chave, é igual à de conversar."""
     v = c[f"ia_{uso}"]
     if v in settings.CHAVE_RE and not c[f"{v}_chave"]:
@@ -269,7 +271,7 @@ def ia_de(c, uso):
 
 
 def motor_conversa(canal, c=None):
-    """O motor da Conversa (o Claude, o Gemini ou o ChatGPT direto, com a chave e o modelo daqui) ou None (a IA do Home
+    """O motor da Conversa (o Claude, o Gemini, o ChatGPT ou o OpenRouter direto, com a chave e o modelo daqui) ou None (a IA do Home
     Assistant)."""
     c = c or config.ler_config()
     tipo = ("whatsapp" if canal == "whatsapp" else "resumo" if canal == "resumo" else "conversa") + ":"
@@ -279,6 +281,8 @@ def motor_conversa(canal, c=None):
         if pq != q:  # Outra IA pesquisa (a internet_pesquisar), não a busca na web desta
             m.busca_web = lambda canal: False
         return m
+    if q == "openrouter":
+        return openrouter_chat.OpenRouter(c["openrouter_chave"], c["openrouter_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
     if q == "gemini":  # As ferramentas pelo sentido (os vetores guardados em /data)
         m = direto.Gemini(c["gemini_chave"], c["gemini_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + "gemini",
                           sentido=direto.Sentido(c["gemini_chave"], VETORES_ARQ, log=settings.log, registrar=providers.registrar_direta))
@@ -309,18 +313,33 @@ class ErroDireto(ia.ErroIA):
     """A IA direta não respondeu; a frase vai para a pessoa como está."""
 
 
-def agente_responder(hist, pessoa, canal, cliente, info, **kw):
-    """A pergunta pelo motor escolhido. Se ele falhar, o erro volta para a pessoa (ErroDireto): a mensagem não vai pela IA do Home Assistant
-    no lugar."""
-    motor = motor_conversa(canal)
+def agente_responder(hist, pessoa, canal, cliente, info, c=None, **kw):
+    """A pergunta pelo motor escolhido. Se ele falhar, o erro volta para a pessoa (ErroDireto): a mensagem não vai por outra IA no lugar. A
+    exceção é o limite do dia do OpenRouter, quando a pessoa deixou outra responder; a resposta começa dizendo quem respondeu."""
+    c = c or config.ler_config()
+    motor = motor_conversa(canal, c)
     if motor:
         try:
             r = context.AGENTE.responder(hist, pessoa, canal, cliente, info=info, motor=motor, **kw)
         except provedores.ErroProvedor as e:
+            other = openrouter.fallback(c, e)
+            if other and not _changed_something(info):
+                r = agente_responder(hist, pessoa, canal, cliente, info, dict(c, conversa_ia=other), **kw)
+                return dict(r, resposta=f"{fallback_note(other)}\n\n{r['resposta']}")
             raise ErroDireto(direto.frase(e), f"{motor.nome} não respondeu: {e.tecnico}") from e
         settings.CANAL.fontes = motor.fontes
         return r
-    return context.AGENTE.responder(hist, pessoa, canal, cliente, info=info, sentido=sentido_ha(config.ler_config()), **kw)
+    return context.AGENTE.responder(hist, pessoa, canal, cliente, info=info, sentido=sentido_ha(c), **kw)
+
+
+def fallback_note(other):
+    return f"{ia.LIMIT_REACHED} Quem respondeu foi {'a' if other == 'ha' else 'o'} {settings.QUEM_RESPONDE[other]}."
+
+
+def _changed_something(info):
+    """A pergunta que parou no limite já tinha feito algo na hora (acender a luz, criar a tarefa)? Então outra IA não a repete."""
+    used = {u.get("ferramenta") for u in info.get("usou") or []}
+    return any(f["grava"] for f in context.FERR.todas() if f["id"] in used)
 
 
 def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""):

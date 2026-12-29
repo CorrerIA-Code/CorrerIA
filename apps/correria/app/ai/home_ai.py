@@ -13,6 +13,7 @@ from datetime import datetime
 from integrations import apps
 from ai import direto
 from ai import ia_correria as ia
+from ai import openrouter
 from ai import provedores
 from ai import answer, providers
 from integrations import home_assistant
@@ -36,7 +37,7 @@ def chamar_ia(instrucoes):
 
 
 SEM_RESPOSTA = "A IA não devolveu resposta."  # o técnico da resposta vazia (a pessoa lê a frase de sempre)
-SEM_IA = "O Home Assistant não tem nenhuma IA. Adicione uma nele ou cole a chave do Claude, do Gemini ou do ChatGPT em Configurações › Integrações."
+SEM_IA = "O Home Assistant não tem nenhuma IA. Adicione uma nele ou cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter em Configurações › Integrações."
 
 
 # A resposta já no formato (o `structure` do ai_task.generate_data): a IA devolve os campos, em vez de um JSON no meio do texto. Uma IA que
@@ -175,13 +176,14 @@ Hoje é {hoje}. O que a pessoa quer saber: {pergunta}"""
 SEM_MIDIA = "A pasta media do Home Assistant não está à mão. Atualize o CorrerIA ou escolha o Claude API, o Gemini API ou o ChatGPT API em Para ler fotos e PDFs."
 
 
-def ler_arquivo_ia(anexo, pergunta):
-    """O que há na foto ou no PDF à mão, pela IA «Para ler fotos e PDFs» (vazia: a de conversar); levanta ia.ErroIA."""
+def ler_arquivo_ia(anexo, pergunta, who=None):
+    """O que há na foto ou no PDF à mão, pela IA «Para ler fotos e PDFs» (vazia: a de conversar); levanta ia.ErroIA. who: (a IA, a entidade),
+    no lugar da escolhida."""
     fotos = [a for a in (anexo if isinstance(anexo, list) else [anexo]) if isinstance(a, dict) and a.get("b64")][-provedores.MAX_ANEXOS:]
     if not fotos:
         raise ia.ErroIA("Não há arquivo nesta conversa.")
     c = config.ler_config()
-    prov, ent = answer.ia_de(c, "fotos")
+    prov, ent = who or answer.ia_de(c, "fotos")
     instr = LER_INSTR.format(hoje=f"{datetime.now():%d/%m/%Y}", pergunta=str(pergunta or "o que há no arquivo").strip()[:500])
     comeco = time.time()
     if prov != "ha":
@@ -193,6 +195,9 @@ def ler_arquivo_ia(anexo, pergunta):
             tecnico, gasto = getattr(e, "tecnico", str(e)), getattr(e, "uso", {})
             providers.registrar_direta(f"arquivo:{prov}", gasto.get("modelo") or modelo, gasto, time.time() - comeco, tecnico)
             settings.log(f"IA ({modelo}): a leitura do arquivo não deu certo: {tecnico}")
+            other = openrouter.fallback(c, e)
+            if other:
+                return ler_arquivo_ia(anexo, pergunta, (other, c["ia_entidade"] if other == "ha" else "")) + f"\n\n({answer.fallback_note(other)})"
             raise ia.ErroIA(direto.frase(e) if isinstance(e, provedores.ErroProvedor) else str(e), tecnico) from None
         providers.registrar_direta(f"arquivo:{prov}", modelo, uso_, time.time() - comeco, None)
         return str(texto).strip()[:6000]

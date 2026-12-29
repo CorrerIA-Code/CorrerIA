@@ -8,7 +8,7 @@ export const usoLido = u => {
 };
 export const milTokens = n => { n = +n || 0; return n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : n >= 1000 ? `${Math.round(n / 1000)} mil` : String(Math.round(n)); };
 /* As linhas do mês. uma por tipo e IA, por tipo ou por IA. Os pedidos de antes, sem a IA, ficam como «IA não anotada» */
-export const USO_IA_NOME = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT' };
+export const USO_IA_NOME = { claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT', openrouter: 'OpenRouter' };
 export function linhasCustoUso(tipos, nomeTipo, por) {
   const g = {};
   const somar = (k, ia, usd, tokens, chamadas) => {

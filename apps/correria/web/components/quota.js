@@ -60,7 +60,7 @@ export function cardCentral(e) {
   };
   const cotas = pedacos([cotaCentral('gerar', 'Perguntas hoje', 'perguntas'), cotaCentral('buscar', 'Pesquisas hoje', 'pesquisas')]);
   return html`<section class="card" id="central">${cab('plug', 'Chaves para os módulos')}
-      <div class="linha-sw" id="central-chave"><div>${tituloLinha('plug', 'Dividir com os outros módulos')}<span>Eles usam o Claude, o Gemini e o ChatGPT daqui, sem colar a chave em cada um.</span></div>
+      <div class="linha-sw" id="central-chave"><div>${tituloLinha('plug', 'Dividir com os outros módulos')}<span>Eles usam o Claude, o Gemini, o ChatGPT e o OpenRouter daqui, sem colar a chave em cada um.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="central-ligar" role="switch" aria-checked="${on}" aria-label="Dividir com os outros módulos"></button></div>
       ${on ? html`<div class="sub-op"><div class="sub-box">${cotas}<div class="como">${tituloLinha('gauge', 'Limite de cada módulo')}</div>${sel('gerar', 'Perguntas por dia', 'spark', 'perguntas')}${sel('buscar', 'Pesquisas por dia', 'globe', 'pesquisas')}${sel('transcrever', 'Falas por dia', 'mic', 'falas')}${sel('embeddings', 'Comparações de produto por minuto', 'gauge', 'vezes')}
         <details class="uso-ult ch-usado" ?open=${live(!!S.chUsado)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Quem usou${U.length ? ` (${U.length})` : ''}</summary><ul>${usados || html`<li>Nenhum módulo usou.</li>`}</ul></details></div></div>` : ''}

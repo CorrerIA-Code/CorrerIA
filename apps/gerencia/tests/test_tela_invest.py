@@ -1032,9 +1032,9 @@ class TestFormulario(_TelaInvest):
                 self.assertEqual(self.salvo()["nome"], nome)
 
     def test_1_99_papel_da_bolsa_com_codigo_e_quantidade(self):
-        """Nas Ações/FII, o Código na bolsa e a Quantidade; com os dois, o valor pode ficar vazio (vem da cotação)."""
+        """Nas Ações e no Fundo imobiliário, o Código na bolsa e a Quantidade; com os dois, o valor pode ficar vazio (vem da cotação)."""
         self.novo()
-        self.assertEqual(self.conta("#f-papel"), 0, "só nas ações")
+        self.assertEqual(self.conta("#f-papel"), 0, "só nos papéis da bolsa")
         self.clicar('.folha [data-a="f-tipo"][data-v="acoes"]')
         self.assertEqual(self.texto("#aj-papel"), "Com o código e a quantidade, o valor se atualiza sozinho pela cotação.")
         self.preencher("#f-ticker", "bo")
@@ -1285,7 +1285,7 @@ class TestEditar(_TelaInvest):
         for k in chaves:
             self.clicar(f'.folha .dobra-c[data-dobra="{k}"] > .lbl')
         vals = self.js("[...document.querySelectorAll('.folha .dobra-c.shut > .lbl .fl-val')].map(e => e.textContent)")
-        self.assertEqual(vals, ["· Banco Azul · Ana", "· CDB", "· 110% do CDI", "· 15 mar 2028", "· Nenhuma"], "1.93.2: sem imagens, «Nenhuma» ao lado")
+        self.assertEqual(vals, ["· Banco Azul · Ana", "· CDB", "· 110% do CDI", "· 15 mar 2028", "· 22,5% a 15%", "· Nenhuma"], "1.93.2: sem imagens, «Nenhuma» ao lado")
         self.assertEqual(self.conta('.folha [data-a="f-banco"]:visible') + self.conta('.folha [data-a="f-tipo"]:visible') + self.conta('.folha [data-a="f-idx"]:visible'), 0)
         self.assertEqual(self.conta('.folha [data-f="taxa"]:visible') + self.conta('.folha [data-dc="f-venc"] .dc-ch:visible') + self.conta('.folha [data-a="f-foto-add"]:visible'), 0)
         self.assertEqual(sorted(self.js("JSON.parse(localStorage.getItem('gerencia.campos'))")), sorted(chaves), "o aparelho lembra")
@@ -1295,7 +1295,7 @@ class TestEditar(_TelaInvest):
         self.clicar('[data-a="f-salvar"]')
         self.assertEqual(self.salvo("CDB Azul 2028")["taxa"], 110, "fechados, os dados continuam")
         self.editar("cdb")
-        self.assertEqual(self.conta('.folha .dobra-c.shut'), 5, "abre como ficou")
+        self.assertEqual(self.conta('.folha .dobra-c.shut'), 6, "abre como ficou; o Imposto de renda começa fechado")
         self.clicar('.folha .dobra-c[data-dobra="inv-rend"] > .lbl')
         self.assertEqual(self.pg.input_value('.folha [data-f="taxa"]'), "110")
 

@@ -112,6 +112,7 @@
       E.google.ligado = true;
       E.google.listas.forEach((l, k) => { l.on = k !== 1; if (l.on) l.em = hora(0, "06:00"); });
       Object.assign(E.emails, { on: true, permitido: true, agenda_on: true, entregas_on: true, agenda: ["clinica.exemplo.com"], entregas: ["loja.exemplo.com"], ultima: hora(0, "09:10") });
+      E.rastreio = { ligado: true, avisos: true, chave: "••••c3d4", documento: "", erro: "", parou: "", cota: { limite: 1000, usado: 212, volta: "28/01/2027" } };
       Object.assign(E.notebook, { ligado: true, conectado: true, tem_segredo: true, notebook: { id: "n1", nome: "Casa" }, fontes: 12 });
       Object.assign(E.youtube, { ligado: true });
       Object.assign(E.prog, { tem: true, ligado: true });
@@ -126,7 +127,11 @@
       R["api/lembrancas"] = ok({ lembrancas: [{ id: "l1", texto: "O café é sempre o da marca azul", em: hora(-30, "09:30"), app: "EconomIA", quem: "Ana" }, { id: "l2", texto: "O Beto trabalha de casa às sextas", em: hora(-12, "18:00"), app: "CorrerIA", quem: "Beto" }], max: 60 });
       R["api/conversas"].corpo.conversas.push({ id: "c2", titulo: "O que falta para a viagem?", atualizada: hora(-1, "20:10"), mensagens: 6 }, { id: "c3", titulo: "Lista do churrasco de domingo", atualizada: hora(-3, "11:32"), mensagens: 4 });
       R["api/encomendas"] = ok({ inventario: true, ligado: true, ultima: hora(0, "09:10"), itens: [
-        { id: "e1", nome: "Cafeteira elétrica", frase: "Chega hoje", de: "Loja Exemplo", grupo: "hoje" }, { id: "e2", nome: "Tênis de corrida", frase: "Era para ontem", de: "Loja Exemplo", grupo: "atrasada" },
+        { id: "e1", nome: "Tênis da Ana", frase: "Saiu para entrega hoje", de: "Loja Exemplo", grupo: "hoje", rastreio: {
+          codigo: "AA123456785BR", transportadora: "Correios", porque: "", vista_em: hora(0, "09:10"), ultima: { quando: hora(0, "08:42"), texto: "Objeto saiu para entrega ao destinatário", onde: "Curitiba, PR" },
+          eventos: [{ quando: hora(-3, "15:09"), texto: "Rastreio fornecido por PacoteVicio.dev", onde: "" }, { quando: hora(-3, "15:10"), texto: "Objeto postado", onde: "Franca, SP" }, { quando: hora(0, "08:42"), texto: "Objeto saiu para entrega ao destinatário", onde: "Curitiba, PR" }],
+        } },
+        { id: "e2", nome: "Cafeteira elétrica", frase: "Era para ontem", de: "Loja Exemplo", grupo: "atrasada" },
         { id: "e3", nome: "Livro O Farol das Marés", frase: "Chega em 3 dias", de: "Livraria Exemplo", grupo: "caminho" }, { id: "e4", nome: "Lâmpadas da varanda", frase: "Chegou ontem", de: "Loja Exemplo", grupo: "chegou", guardado: true },
       ] });
       const caixas = [["a1", "Echo da cozinha"], ["a2", "Echo do quarto"], ["a3", "Echo da sala"]].map(([id, nome]) => ({ id, nome, online: true, tipo: "echo" }));

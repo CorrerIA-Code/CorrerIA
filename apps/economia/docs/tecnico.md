@@ -17,6 +17,7 @@ Todos os dados ficam na pasta `/data` do app. O `config`, o `ofertas`, o `compar
 | `/data/sites_desde.json` | a busca, o Comparar preço e a janela da loja | desde quando existe o site de cada loja: `{domínio: {desde (ou null), em}}`, até 500 (`site_desde`); fora do backup, sai no Começar do zero |
 | `acesso.json` | Quem abre este módulo | `{todos, quem, admins}`: a escolha e os últimos administradores vistos. Fora do backup e do Exportar |
 | `fotos-item/<id>.jpg` | Foto do que vocês compram | a foto que a pessoa pôs num item (900 px, até 400 KB, 80 no máximo); a de um item da lista ou do histórico vai no backup; as outras saem em dois dias |
+| `/data/tabelas/` | Dados › Tabelas | a última cópia baixada de cada tabela do governo (`<nome>.json`); fora do backup e do Exportar |
 | `cmed.db`, `/data/cmed.json` | O mesmo remédio, mais barato | a base feita da planilha da CMED (SQLite: `meta`, `ap`, `eans`) e a última conferência (`{conferido, versao}`); a pasta `cmed-obra`, com a planilha, some no fim de cada leitura; fora do backup, saem no Começar do zero |
 | `/data/inventario-lido.json`, `/data/inventario-fila.json` | o InventarIA | a última resposta dele (`{dia, lido}`) e a compra ou o Desfazer que espera ele voltar (`[{acao, corpo, antes}]`), por até 7 dias; fora do backup, saem no Começar do zero e ao desligar **Consumíveis do InventarIA** |
 | `/data/inventario-feitos.json` | os avisos da página ao InventarIA | `{k: a resposta}` dos últimos 200 já atendidos: o que a página manda outra vez, por não ter ouvido a resposta, não vai de novo; sai com os dois de cima |
@@ -59,6 +60,7 @@ O botão **Buscar** chama `ai_task.generate_data` pela API do Home Assistant (`h
 | POST | `/api/integracao/compras` com `acao: nota_ver, nota_comprei ou nota_desfazer` | 1.158.0, só para o InventarIA: a nota fiscal lida lá contra a lista (`_nota_casa`), a compra com o preço, a loja e o dia da nota (`_compra_da_nota`) e o Desfazer (os 30 últimos, na memória) |
 | GET, POST | `/api/integracao/compras` | Para o InventarIA e, 1.151.0, o CronologIA (fora do ingress, com a chave de `share/economia/integracao.json`; quem pede vem no `X-App`, sem ele é o InventarIA, e cada um só vale com a chave dele ligada: `repor.inventario`, `repor.cronologia`): `?nome=` → `{na_lista, vezes, ultima, compras, reposicao}`; `POST {nome, acao: lista, tirar_lista, repor ou tirar_repor, dias?}` faz e devolve o mesmo com `texto`; 401 `{erro}` com a opção a ligar. |
 | POST | `/api/ofertas/da-lista` | `{itens: [nomes]}` (até 500) → `{da_lista: {id da oferta: [itens]}}`: quais ofertas vivas são um item da lista. |
+| POST | `/api/tabelas` | Dados › Tabelas › Atualizar agora: `{changed: os nomes, failed: quantas, tables: [{nome, conferida, fonte}]}`. |
 | GET | `/api/novidades` | `{versoes: [{versao, itens}]}`: o que o `CHANGELOG.md` diz da versão que está rodando e das cinco de antes. |
 | PUT | `/api/ofertas` | Grava o documento `ofertas` (precisa ter `categorias`). |
 | POST | `/api/chat` | Conversa: `{mensagens: [{de: "eu" ou "ia", texto}], tela}` → `{resposta, acoes}`. Ver "Conversa com a IA". |
@@ -523,7 +525,7 @@ Agropecuárias: `OSM_TIPOS.petshops` inclui `shop=agrarian`; `GOOGLE_BUSCA.petsh
 
 ## Brave Search
 
-`segredos.brave.key`. `brave_busca` chama `GET {OFERTAS_BRAVE}?q=&country=BR&search_lang=pt-br&count=10` com `X-Subscription-Token` (401/403/422 = chave recusada, 429 = limite). `site_pelo_brave(nome, cidade)` busca "nome cidade" e fica com o primeiro resultado que não está em `NAO_SITE` (redes sociais, guias, CNPJ, marketplaces, apps de entrega, sites de encartes, gov.br…), passa em `site_loja` e tem no endereço ou no título uma palavra do nome (`chave_loja`, 4 letras ou mais, sem palavras genéricas nem a cidade; nome só genérico não busca). `sites_por_ia` usa o Brave primeiro (até 15 lojas, 1,1 s entre buscas, `via: "brave"`) e a IA para as que ficaram sem site e ainda não passaram por ela (`via: "ia"`). `forcar` (Testar agora) ignora os 30 dias.
+`segredos.brave.key`. `brave_busca` chama `GET {OFERTAS_BRAVE}?q=&country=BR&search_lang=pt-br&count=10` com `X-Subscription-Token` (401/403/422 = chave recusada, 402 = acabou o crédito, 429 = limite). O limite do mês vem dos cabeçalhos (`brave_month_quota`); o plano de hoje não tem, e a tela só conta as buscas feitas. `site_pelo_brave(nome, cidade)` busca "nome cidade" e fica com o primeiro resultado que não está em `NAO_SITE` (redes sociais, guias, CNPJ, marketplaces, apps de entrega, sites de encartes, gov.br…), passa em `site_loja` e tem no endereço ou no título uma palavra do nome (`chave_loja`, 4 letras ou mais, sem palavras genéricas nem a cidade; nome só genérico não busca). `sites_por_ia` usa o Brave primeiro (até 15 lojas, 1,1 s entre buscas, `via: "brave"`) e a IA para as que ficaram sem site e ainda não passaram por ela (`via: "ia"`). `forcar` (Testar agora) ignora os 30 dias.
 
 ## Textos que dependem de uma opção ou integração
 
@@ -1737,12 +1739,10 @@ Testes: `test_site_novo`, `ec_site_novo` e `ec_reclame`.
 
 ## De graça na Farmácia Popular
 
-- **A lista** é a do Ministério da Saúde, em PDF, com o produto, a indicação e o código de barras de cada um. A de outubro de 2026
-  (atualizada em 16/10/2026) está em `app/services/farmacia_popular.json`: o mês e, por remédio, o nome, para que serve e os códigos. Dos 657
-  códigos do PDF, 656 entraram; o 5000456095373 tem o dígito final errado na própria lista, e a câmera nunca o leria.
-- **Trocar a lista**: baixe a mais nova na página do programa (`www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular`, a pasta do ano) e
-  rode `python3 -I tools/farmacia_popular.py lista.pdf` (precisa do `pdftotext`). Ele só grava quando entendeu a tabela inteira, e diz quantos
-  códigos entraram e saíram. Uma indicação nova para o programa com o nome dela, para conferir e pôr em `INDICACOES`.
+- **A lista** é a do Ministério da Saúde, em PDF, com o produto, a indicação e o código de barras de cada um. É a tabela `popular-pharmacy` (veja **As
+  tabelas do governo**): o mês e, por remédio, o nome, para que serve e os códigos. Dos 657 códigos do PDF de outubro de 2026, 656 entraram; o
+  5000456095373 tem o dígito final errado na própria lista, e a câmera nunca o leria.
+- **Trocar a lista** é com o robô das tabelas (`tools/tables/robot/`, na raiz), toda semana. A conferência daqui refaz a conta quando a tabela muda.
 - **A conferência** (`farmacia_popular.confere(nome, codigo)`): com o código de barras, ele decide. Sem ele, o nome precisa ter todos os
   princípios ativos e exatamente as mesmas doses (`_doses`: mg, mcg e g na mesma conta, «250/25 mg», a vírgula e o ponto). Não casam: a
   concentração que não dá para comparar («20 mg/2 ml», «0,5%»), outro sal (`_SAL`), outro princípio ativo junto (`_OUTRO`, pelo fim do nome), a
@@ -1778,16 +1778,28 @@ Testes: `test_farmacia_popular` e `ec_farmacia_popular`.
 
 Testes: `test_baixas`, `test_graficos` (`Cesta`) e `ec_baixas`.
 
+## As tabelas do governo
+
+- **De onde vêm**: o `services/official_tables.py` usa o `shared/python/live_tables.py`. Vale a mais nova entre a que vem com o app (`app/tables`, cópia de
+  `shared/tables`) e a baixada do repositório `CorrerIA-Code/.github` (`/data/tabelas`), uma vez por semana, no `loop` do servidor. O `TABELAS_URL` troca o
+  endereço nos testes.
+- **O que confere cada uma**: `check_medicine_icms` (os 27 estados, a alíquota como a coluna da planilha, de 0 a 35, e a data) e `check_popular_pharmacy` (25
+  remédios ou mais, os nomes e os códigos de barras certos, sem repetir). A que não passa inteira não entra.
+- **O ICMS** (`medicine_icms(estado, dia)`): de cada estado, a linha de maior `desde` que já começou; o dos genéricos à parte, em MG e SP.
+- **Na página**: `tabelas` no `/api/estado`, o cartão do `web/screens/tables.js` e o `POST /api/tabelas` do **Atualizar agora**.
+
+Testes: `test_official_tables` e `ec_tabelas`; os do robô, em `shared/tests/test_tables_robot.py`.
+
 ## O mesmo remédio, mais barato
 
 - **A fonte**: a página de preços da CMED no site da Anvisa (`cmed.PAGINA`). `acha_link` pega a `lista_pmc_AAAAMMDD_HHMMSSmmm.xlsx` mais nova, só do mesmo site; a data e a hora do nome são a `versao`. O robots.txt é conferido (`agreg_permite`) para a página e para o arquivo.
 - **Quando**: `cmed_comecar(cfg)`, no laço do servidor (`cmed_na_hora`) e no `POST /api/genericos`, só com `repor.generico`: sem a base, ou 7 dias (`CMED_DIAS`) depois da última conferência. A mesma versão não baixa de novo. Um erro fica em `CMED["erro"]` (a chave mostra) e espera 6 horas; ligar a chave tenta na hora (`de_novo`). A base de antes segue valendo.
 - **A leitura** (`_cmed_baixar`): a planilha (até 60 MB) vai para `/data/cmed-obra`; `python3 -I cmed.py planilha base versao` lê num processo à parte, sem o token e com 15 minutos no máximo, e o servidor troca a base de uma vez. A planilha tem uns 80 MB abertos, com 340 mil textos: `_pedacos` lê o XML em partes de 256 KB, com teto por parte (`ABERTA_MAX`), e `_Textos` guarda os textos num bloco só. As colunas são achadas pelo nome (`_cabecalho`).
 - **A apresentação** (`apresenta`): «50 MG COM REV CT BL AL PLAS OPC X 30» → dose, forma e quantidade. A que não se entende inteira fica sem dose e não casa com nada; a de duas cartelas («CT 2 BL X 14») fica sem quantidade.
-- **O remédio** (`Base.consulta(nome, ean, uf)`): pelo código, a apresentação dele; pelo nome, a marca (`_marca`) ou as palavras da substância (`ativos`: a água não conta, o sal conta), com a dose e a forma que o nome diz (`_escolhe_forma`: sem dizer XR ou mastigável, a comum). Com `+` sem a segunda dose, palavra de outro princípio ativo, animal ou manipulado: `None`.
+- **O remédio** (`Base.consulta(nome, ean, rates)`): pelo código, a apresentação dele; pelo nome, a marca (`_marca`) ou as palavras da substância (`ativos`: a água não conta, o sal conta), com a dose e a forma que o nome diz (`_escolhe_forma`: sem dizer XR ou mastigável, a comum). Com `+` sem a segunda dose, palavra de outro princípio ativo, animal ou manipulado: `None`.
 - **Os genéricos**: laboratórios (CNPJ) diferentes, com o genérico igual marcado como vendido na coluna da comercialização.
-- **O máximo**: a coluna do ICMS do estado (`ICMS`; `ICMS_GENERICO` em MG e SP). Sem ele: o liberado, o de «ICMS 0%», o estado que não se sabe, a quantidade que não se sabe e o nome que não diz a marca nem o laboratório. A lista de alíquotas não vem na planilha: confira uma vez por ano.
-- **`genericos(itens)`** → `{ligado, buscando, aviso, tabela, uf, itens: {nome: {genericos, receita, maximo, quantos, acima, acima_nomes, conferir, mais_barato, busca}}}`. `acima` só compara quando o nome diz a quantidade, sem o frete e sem os preços à parte. `conferir`: o código disse o laboratório e o nome não. `mais_barato` vem dos `similares`, das ofertas e do `/data/marcas.json` de até 7 dias, pelo `e_generico`.
+- **O máximo**: a coluna do ICMS do estado, pela tabela `medicine-icms` ou pelo que a pessoa escolheu em **ICMS do remédio no seu estado** (`repor.icms`, só um que a planilha tem: `own_rate`). O dos genéricos em MG e SP é sempre o da tabela. Sem ele: o liberado, o de «ICMS 0%», o estado que não se sabe, a quantidade que não se sabe e o nome que não diz a marca nem o laboratório.
+- **`genericos(itens)`** → `{ligado, buscando, aviso, tabela, uf, icms: {tabela, conferida, opcoes}, itens: {nome: {genericos, receita, maximo, quantos, acima, acima_nomes, conferir, mais_barato, busca}}}`. `acima` só compara quando o nome diz a quantidade, sem o frete e sem os preços à parte. `conferir`: o código disse o laboratório e o nome não. `mais_barato` vem dos `similares`, das ofertas e do `/data/marcas.json` de até 7 dias, pelo `e_generico`.
 - **Na página**: `pedeGenericos` (pergunta de novo a cada 4 s enquanto a tabela baixa), `linhaGenerico`, `acimaCls` e `abreMarcas(nome, j, troca)`: a busca é a do genérico (`busca`), e quem sai da lista é o remédio de agora.
 
 Testes: `test_cmed` e `ec_genericos`, com a planilha e a página de mentira da `tests/cmed_falsa.py`.

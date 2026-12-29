@@ -133,7 +133,7 @@ class TestCartao(TelaOport):
         """O que o servidor devolve com a busca na internet (a prévia não busca: o teste põe na resposta)."""
         self.js("""(T.api._oport0 = T.api._oport0 || T.api.oportunidades, T.api.oportunidades = async () => { const r = T.oportDemo();
             if (a.ofertas) r.ofertas.push({ id: 'of:busca1', nome: 'CDB Banco Lua', origem: 'busca', fonte: 'noticias.exemplo', url: 'https://noticias.exemplo/vitrine',
-              produto: 'cdb', emissor: 'Banco Lua', banco: 'Banco Azul', indexador: 'cdi_pct', taxa: 121, isento: false, vencimento: '2028-12-01',
+              produto: 'cdb', emissor: 'Banco Lua', banco: 'Banco Azul', indexador: 'cdi_pct', taxa: 121, vencimento: '2028-12-01',
               liquidez: 'vencimento', minimo: 1000, data: '2026-11-01', trecho: 'CDB Banco Lua 121% do CDI' });
             r.busca = { status: a.status, em: new Date().toISOString(), bancos: [{ banco: 'Banco Azul', ofertas: a.ofertas ? 1 : 0 }, { banco: 'Banco Verde', ofertas: 0 }] };
             return r; }, true)""", {"status": status, "ofertas": ofertas})

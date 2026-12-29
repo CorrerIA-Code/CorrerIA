@@ -53,7 +53,7 @@ $('iaSentido').addEventListener('change', function(){
 export function pintaIA(){
   var t = (IAS && arr(IAS.tarefas)) || [], a = (IAS && arr(IAS.agentes)) || [], ia = estado.ia;
   // os nomes da família («Claude pelo CorrerIA»), os mesmos do Uso da IA e da escolhida que saiu
-  var c = ((IAS && arr(IAS.centrais)) || []).map(function(x){ return {id:x.id, nome:IA_CENTRAL[x.id] || x.nome, pesquisar:x.pesquisar === true}; });
+  var c = ((IAS && arr(IAS.centrais)) || []).map(function(x){ return {id:x.id, nome:IA_CENTRAL[x.id] || x.nome, pesquisar:x.pesquisar === true, imagens:x.imagens !== false}; });
   // O CorrerIA que pesquisa põe o Claude e o Gemini de lá também na de pesquisar, como no InventarIA
   var cp = c.filter(function(x){ return x.pesquisar; }), convPesq = cp.some(function(x){ return x.id === ia.conversa; });
   var opt = function(x, pre){ return html`<option value="${x.id}">${pre + x.nome}</option>`; };
@@ -64,7 +64,7 @@ export function pintaIA(){
   // CorrerIA, a de pesquisar vazia é a padrão do Home Assistant
   desenhar(html`<option value="">${daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma'}</option>${t.concat(c).map(function(x){ return opt(x, ''); })}${extra(ia.conversa, t.concat(c))}`, $('iaConversa'));
   desenhar(html`<option value="">${IA_CENTRAL[ia.conversa] && !convPesq && daCasa().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar'}</option>${t.map(function(x){ return opt(x, 'Tarefa de IA: '); })}${a.map(function(x){ return opt(x, 'Assistente: '); })}${cp.map(function(x){ return opt(x, ''); })}${extra(ia.busca, t.concat(a, cp))}`, $('iaBusca'));
-  desenhar(html`<option value="">Igual à de conversar</option>${t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); })}${c.map(function(x){ return opt(x, ''); })}${extra(ia.fotos, t.concat(c))}`, $('iaFotos'));
+  desenhar(html`<option value="">Igual à de conversar</option>${t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); })}${c.map(function(x){ return opt(x, x.imagens ? '' : '(não lê imagens) '); })}${extra(ia.fotos, t.concat(c))}`, $('iaFotos'));
   $('iaConversa').value = ia.conversa || ''; $('iaBusca').value = ia.busca; $('iaFotos').value = ia.fotos;
   var sumiu = IAS && !IAS.falhou ? [[ia.conversa, c], [ia.fotos, c], [ia.busca, cp]].filter(function(v){ return IA_CENTRAL[v[0]] && !v[1].some(function(x){ return x.id === v[0]; }); }).map(function(v){ return v[0]; })[0] : '';
   $('iaComo').hidden = daCasa().ha || !IAS || !!IAS.falhou || !!(t.length || c.length);  // sem o Home Assistant e sem o CorrerIA: os passos

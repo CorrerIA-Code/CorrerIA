@@ -53,7 +53,7 @@ class TestTela(ComOpenAI, Base):
         self.pg.select_option("#f-fala", "correria.chatgpt")
         self.pg.wait_for_function("() => document.querySelector('#falar .dica')?.textContent === 'O áudio vai para a OpenAI.'")
         self.assertEqual((S.ler_config()["conversa_ia"], S.ler_config()["fala"]), ("chatgpt", "correria.chatgpt"))
-        self.ve("#central", "Eles usam o Claude, o Gemini e o ChatGPT daqui")
+        self.ve("#central", "Eles usam o Claude, o Gemini, o ChatGPT e o OpenRouter daqui")
         self.assertIn("Custo do mês do ChatGPT API", self.pg.inner_text("#uso"))
         self.assertIn("CorrerIA: Testar o modelo escolhido (ChatGPT API)", self.pg.inner_text("#uso"))
         self.pg.click('#uso .uso-por button[data-v="ia"]')

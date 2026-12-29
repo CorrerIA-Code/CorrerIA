@@ -257,7 +257,7 @@ export function pedeGenericos(ja, deNovo){
   fetch('api/genericos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:alergiaItens(), de_novo:!!deNovo})}).then(function(r){ return r.json(); }).then(function(j){
     var antes = GEN && JSON.stringify(GEN.itens);
     GEN_PEDINDO = false; GEN_T = Date.now(); GEN_K = k;
-    GEN = {aviso:j && j.aviso || '', buscando:!!(j && j.buscando), tabela:j && j.tabela || '', uf:j && j.uf || '', itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
+    GEN = {aviso:j && j.aviso || '', buscando:!!(j && j.buscando), tabela:j && j.tabela || '', uf:j && j.uf || '', icms:j && j.icms || null, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
     pintaGenericoOp();
     if (antes !== JSON.stringify(GEN.itens)) pintaLista();
     if (GEN.buscando) GEN_RELOGIO = setTimeout(function(){ if (document.hidden) GEN_T = 0; else pedeGenericos(true); }, 4000);  // a tabela está baixando
@@ -278,8 +278,24 @@ export function linhaGenerico(x){
     g.acima_nomes.length ? html` <span class="i-acima">Acima dele: ${juntaE(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
   return h;
 }
+function rateText(rate){ return rate.replace('.', ',') + '%'; }
+// o ICMS do estado da casa: o da tabela ou um dos que a planilha da Anvisa tem
+function renderRate(rate){
+  var own = rate && rate.opcoes.indexOf(estado.repor.icms) >= 0 ? estado.repor.icms : '';
+  $('opIcmsG').hidden = !rate;
+  if (!rate) return;
+  desenhar(html`<option value="">O da tabela</option>${rate.opcoes.map(function(r){ return html`<option value=${r}>${rateText(r)}</option>`; })}`, $('opIcms'));
+  $('opIcms').value = own;
+  $('opIcmsSt').textContent = 'Muda o preço máximo por lei. Na tabela de ' + dataAno(rate.conferida) + ', é ' + rateText(rate.tabela) + '.';
+}
+$('opIcms').addEventListener('change', function(){
+  estado.repor.icms = this.value || undefined;
+  var p = salvar('ICMS do remédio: ' + (this.value ? rateText(this.value) : 'o da tabela'));
+  if (p && p.then) p.then(function(){ pedeGenericos(true); });
+});
 export function pintaGenericoOp(){
-  var on = estado.repor.generico, c = MODO !== 'addon' ? {tabela:'2026-12-24', uf:'ES'} : GEN, st = $('opGenericoSt');
+  var on = estado.repor.generico, c = MODO !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:'17', conferida:'2026-12-29', opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('opGenericoSt');
+  renderRate(on && c && c.icms);
   $('opGenerico').checked = on;
   st.textContent = !on ? 'Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.' : !c ? ''
     : !c.tabela ? (c.buscando ? 'Baixando a tabela da Anvisa…' : c.aviso || '')

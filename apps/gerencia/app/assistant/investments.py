@@ -7,6 +7,7 @@ from integrations import cotacoes
 from services import bens as bens_mod
 from services import cofrinho
 from services import financia
+from services import investment_tax
 from integrations import integracao
 from services import reserva
 from assistant import definitions_gerencia as definitions
@@ -22,7 +23,8 @@ def _investimentos(d, hoje, bens=None):
               "de_quem": "meu" if i.get("titular") != "terceiros" else (i.get("terceiro") or "terceiros"),
               "valor_hoje": round(calc.valor_hoje(i, ind, corrigir, hoje), 2), "valor_informado": round(calc.num(i.get("valor")), 2),
               "informado_em": i.get("data_valor") or "", "rendimento": calc.rotulo_taxa(i),
-              "liquidez": "diária" if i.get("liquidez") == "diaria" else "no vencimento"}
+              "liquidez": "diária" if i.get("liquidez") == "diaria" else "no vencimento",
+              "imposto_de_renda": investment_tax.brief(investment_tax.tax_bands(i, hoje)) + (" (informado pela pessoa)" if investment_tax.own_rate(i) is not None else "")}
         if i.get("vencimento"):
             it["vencimento"] = i["vencimento"]
         if i.get("obs"):
@@ -43,7 +45,7 @@ def _investimentos(d, hoje, bens=None):
         pat["bens_da_casa"] = {"valor_hoje": p["bens_da_casa"], "itens": bens.get("n"), "de_onde": "InventarIA, com a depreciação de cada categoria"}
     if d.get("ajustes", {}).get("bens") is not False and bens_mod.frase_aviso(bens):
         pat["aviso"] = bens_mod.frase_aviso(bens)
-    return values._json({"patrimonio": pat, "investimentos": out})
+    return values._json({"patrimonio": pat, "investimentos": out, "imposto_de_renda": investment_tax.describe_table()})
 
 
 def _mudar_cofrinho(d, a, hoje):
@@ -160,11 +162,42 @@ def _mudar_fin(d, a, hoje):
     return f"{f['nome']}: " + (f"faltam {values._brl(r['falta'])}, em {r['faltam']} {'parcela' if r['faltam'] == 1 else 'parcelas'}." if r["faltam"] else "tudo pago.")
 
 
+def _set_details(inv, a, hoje):
+    """O tipo, a data da aplicação e a outra alíquota, como na ficha: o que mudou, em palavras."""
+    if a.get("tipo"):
+        if a["tipo"] not in definitions.TIPOS_INV or "dinheiro" in (a["tipo"], inv.get("tipo")) or inv.get("tipo") == "bens":
+            raise definitions.ErroFerramenta("Esse tipo não dá para trocar por aqui: abra o investimento no GerencIA.")
+        inv["tipo"] = a["tipo"]
+        if a["tipo"] not in cotacoes.KINDS:
+            for k in ("ticker", "qtd", "cotacao"):
+                inv.pop(k, None)
+    if a.get("aplicado_em"):
+        day = values._data(a["aplicado_em"], hoje, "aplicado_em")
+        if day > hoje:
+            raise definitions.ErroFerramenta("aplicado_em: um dia até hoje.")
+        inv["aplicado_em"] = day.isoformat()
+    if a.get("aliquota_da_tabela") is True:
+        inv.pop("aliquota", None)
+    elif a.get("aliquota") is not None:
+        if investment_tax.own_rate(a) is None:
+            raise definitions.ErroFerramenta(f"aliquota: de 0 a {investment_tax.MAX_RATE}, em %.")
+        inv["aliquota"] = a["aliquota"]
+    changed = any(a.get(k) is not None for k in ("tipo", "aplicado_em", "aliquota", "aliquota_da_tabela"))
+    return f"{definitions.TIPOS_INV.get(inv.get('tipo'), ('',))[0]}, imposto de renda: {investment_tax.brief(investment_tax.tax_bands(inv, hoje))}" if changed else ""
+
+
 def _atualizar_inv(d, a, hoje):
     iid = str(a.get("id") or "").strip()
     inv = next((i for i in d.get("investimentos", []) if i.get("id") == iid), None)
     if not inv:
         raise definitions.ErroFerramenta(f"Investimento não encontrado: {iid}. Veja os ids em gerencia_investimentos.")
+    details, name = _set_details(inv, a, hoje), f"Atualizado: {inv.get('nome', '')}: "
+    if details and all(a.get(k) is None for k in ("saldo", "aporte", "resgate", "quantidade")):
+        return f"{name}{details}."
+    return name + _set_value(d, inv, a, hoje) + (f" {details[0].upper()}{details[1:]}." if details else "")
+
+
+def _set_value(d, inv, a, hoje):
     dados = [k for k in ("saldo", "aporte", "resgate", "quantidade") if a.get(k) is not None]
     if len(dados) != 1:
         raise definitions.ErroFerramenta("Mande um só: saldo (o de agora), aporte, resgate ou, num papel da bolsa, quantidade.")
@@ -180,8 +213,8 @@ def _atualizar_inv(d, a, hoje):
         preco = (inv.get("cotacao") or {}).get("preco")
         if preco:
             calc.definir_valor(inv, round(q * preco, 2), hoje, ind, corrigir, hoje)
-            return f"Atualizado: {inv.get('nome', '')}: {q:g} de {inv['ticker']} a {values._brl(preco)} = {values._brl(round(q * preco, 2))} (antes {values._brl(antes)})."
-        return f"Atualizado: {inv.get('nome', '')}: {q:g} de {inv['ticker']}. O valor entra na próxima atualização das cotações."
+            return f"{q:g} de {inv['ticker']} a {values._brl(preco)} = {values._brl(round(q * preco, 2))} (antes {values._brl(antes)})."
+        return f"{q:g} de {inv['ticker']}. O valor entra na próxima atualização das cotações."
     k = dados[0]
     v = values._valor(a[k], k, zero=k == "saldo")
     novo = v if k == "saldo" else antes + v if k == "aporte" else antes - v
@@ -190,7 +223,7 @@ def _atualizar_inv(d, a, hoje):
     calc.definir_valor(inv, novo, hoje, ind, corrigir, hoje)
     dif = round(novo - antes, 2)
     obs = "sem mudança" if abs(dif) < 0.005 else f"{'aporte' if dif > 0 else 'resgate'} de {values._brl(abs(dif))}"
-    return f"Atualizado: {inv.get('nome', '')}: {values._brl(antes)} → {values._brl(novo)} ({obs})."
+    return f"{values._brl(antes)} → {values._brl(novo)} ({obs})."
 
 
 def _inv(d, v, campo="id"):
@@ -294,10 +327,11 @@ def _novo_inv(d, a, hoje):
            "obs": "", "fotos": [], "criado_em": agora, "atualizado_em": agora}
     if ticker:
         inv.update(ticker=ticker, qtd=qtd)
+    tax = _set_details(inv, {k: a.get(k) for k in ("aplicado_em", "aliquota")}, hoje)
     d["investimentos"].append(inv)
     return (f"Cadastrado: {nome}{' · ' + b['nome'] if b else ''} · {definitions.TIPOS_INV[tipo][0]} · {calc.rotulo_taxa(inv)} · {values._brl(valor)}"
             + (f" · {qtd:g} de {ticker} (o valor acompanha a cotação, com a chave da brapi posta no GerencIA)" if ticker else "")
-            + (f" · vence {values._dm(venc)}" if venc else "") + (f" · de {dono}" if dono else "") + f". id: {inv['id']}")
+            + (f" · vence {values._dm(venc)}" if venc else "") + (f" · de {dono}" if dono else "") + (f" · {tax}" if tax else "") + f". id: {inv['id']}")
 
 
 def _meta_reserva(d, a, hoje):

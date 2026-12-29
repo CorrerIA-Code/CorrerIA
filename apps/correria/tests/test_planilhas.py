@@ -93,7 +93,7 @@ class TestListas(Base):
             self.p.escolher(x, True)
         inv = self.g.planilha("Casa — Investimentos").ver("Investimentos")
         self.assertEqual(inv[1], ["Reserva", "Banco Lua", "CDB", "Meu", "R$ 10.250,33", "R$ 10.000,00", "01/10/2026", "110% do CDI", "Diária", "15/01/2028", "", "", "", ""])
-        self.assertEqual(inv[2][2:4] + inv[2][10:], ["Ações/FII", "Carla", "SOLA3", 10, "R$ 90,00", "ver com a Carla"])
+        self.assertEqual(inv[2][2:4] + inv[2][10:], ["Ações", "Carla", "SOLA3", 10, "R$ 90,00", "ver com a Carla"])
         itens = self.g.planilha("Casa — Itens").ver("Itens da casa")
         self.assertEqual([x[1] for x in itens[1:]], ["Sofá", "Cadeira", "Furadeira"])  # sem o consumível
         self.assertEqual(itens[1][5:9], [1, "R$ 2.100,00", "R$ 3.000,00", "01/05/2027"])

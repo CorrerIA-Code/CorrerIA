@@ -298,7 +298,8 @@
   "package": {
    "titles": [
     "Itens e cômodos",
-    "InventarIA"
+    "InventarIA",
+    "Rastreio de encomendas"
    ],
    "svg": "<path d=\"M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z\"/><path d=\"M12 22V12M3.3 7 12 12l8.7-5\"/>"
   },
@@ -369,6 +370,12 @@
     "Reposição"
    ],
    "svg": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>"
+  },
+  "route": {
+   "titles": [
+    "OpenRouter: IAs grátis"
+   ],
+   "svg": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>"
   },
   "scan-text": {
    "titles": [

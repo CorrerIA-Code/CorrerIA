@@ -18,7 +18,7 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 - Em cada família aparecem as 3 melhores; **Ver mais** mostra todas.
 - **Alvo**: a taxa que você quer, como 120% do CDI, 15% ao ano ou IPCA + 7,5%. O que chega fica verde, com **No alvo**. Sem alvo, vale o que rende mais que o melhor dos seus na família.
-- **Como um CDB**: LCI e LCA não pagam IR, então aparecem como o CDB que renderia o mesmo. Uma LCA de 94% do CDI, a pouco mais de um ano, vale um CDB de 113,9%. O alvo compara com esse valor.
+- **Como um CDB**: LCI e LCA pagam menos imposto (nada até 31/12/2026 e 5% a partir de 01/01/2027), então aparecem como o CDB que renderia o mesmo. Uma LCA de 94% do CDI, a pouco mais de um ano, valia um CDB de 113,9% em 2026 e vale um de 108,2% em 2027. O alvo compara com esse valor.
 - **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
 - **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
 - **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.

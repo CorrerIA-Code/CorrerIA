@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.212.0
+
+- **Rastreio de encomendas**: cole o código de uma compra em **Mais › Encomendas** e veja onde ela está, com o histórico e um aviso no celular a cada mudança. Vale para Correios, Shopee, AliExpress, J&T, Total Express, Jadlog e Anjun, sem precisar dos e-mails. Ligue em **Mais › Configurações › Integrações › Rastreio de encomendas**.
+- **OpenRouter**: use IAs grátis na Conversa, no WhatsApp e nos outros módulos. Tem limite por dia, e a resposta pode ser pior que a do Claude e a do Gemini. Ligue em **Mais › Configurações › Integrações › OpenRouter**.
+- **Preço das IAs**: a lista de modelos mostra quanto cada um custa. O CorrerIA lê os preços uma vez por dia, e o **Uso da IA** diz a data.
+- **Planilha dos investimentos**: **Fundo imobiliário** aparece separado de **Ações**.
+
 ## 1.211.1
 
 - **Nota fiscal**: o leitor de código de barras entende também a nota de empresa nova, com letras no CNPJ.

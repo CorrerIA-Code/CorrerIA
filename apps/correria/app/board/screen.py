@@ -4,11 +4,11 @@ import os
 from datetime import datetime
 from integrations import apps
 from integrations import casa
-from services import encomendas
 from integrations import fotos as album_fotos
 import context
 from services import config
 from services import home_alerts
+from services import parcels
 from services import state
 import settings
 from board import catalog
@@ -32,7 +32,7 @@ def _leituras_do_quadro(usa):
     if usa("rondas"):
         apps_ = {**(apps_ or {}), "correria:rondas": feeds.quadro_rondas()}
     if usa("encomendas"):
-        apps_ = {**(apps_ or {}), "correria:encomendas": encomendas.linhas(context.EMAILS.encomendas(), context.EMAILS.hoje())}
+        apps_ = {**(apps_ or {}), "correria:encomendas": parcels.board_lines()}
     if usa("fotos"):
         apps_ = {**(apps_ or {}), "correria:fotos": ALBUM_FOTOS.resumo()}
     if usa("saude"):
@@ -110,7 +110,7 @@ def quadro_desligado(tipo, lista=None):
     if tipo == "por_fazer":
         return bool(feeds.sem_por_fazer(lista))
     if tipo == "encomendas":
-        return not context.EMAILS.le_entregas()
+        return not parcels.has_parcels()
     if tipo == "fotos":
         return bool(sem_painel_de_fotos())
     return not apps.recurso_ligado(lista, catalog.SO_COM.get(tipo, ""))

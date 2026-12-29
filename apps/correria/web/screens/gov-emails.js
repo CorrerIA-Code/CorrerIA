@@ -15,6 +15,7 @@ import { toast } from "../shared/toast.js";
 import { procCorpo, quandoG } from "./find-things.js";
 import { SAIR_G, contaG, loginGoogle, permitirG } from "./google-outlook.js";
 import { diaBR, topoTela } from "./more.js";
+import { isTrackingOn } from "./parcel-tracking.js";
 import { iaOn } from "./rounds-ask.js";
 import { HORAS, carregarRondas, escolhaTempo, quemRecebe } from "./settings-messages.js";
 
@@ -107,9 +108,9 @@ export function cardGov(e) {
   return L.length ? html`<section class="card" id="gov-emails">${cab('mail', 'E-mails do governo')}<ul class="zips">${L.map(x => html`<li data-gov="${x.id}"><span><b>${x.titulo}</b><small>${[x.de, diaBR(x.dia)].filter(Boolean).join(' · ')}</small>
         <small>${x.data ? [govQuando(x), x.local].filter(Boolean).join('. ') : [x.resumo, govMais(x) && maiuscula(govMais(x)) + '.', x.onde].filter(Boolean).join(' ')}</small></span><div class="dados-conf">${botoesGov(x.id)}</div></li>`)}</ul></section>` : '';
 }
-/* Mais › Encomendas: o que chega hoje, o atrasado, o que está a caminho e o que chegou (fechado). Depois do Chegou, a janela que guarda o produto no
+/* Mais › Encomendas, das lojas e do rastreio pelo código: o que chega hoje, o atrasado, o que está a caminho e o que chegou (fechado). Depois do Chegou, a janela que guarda o produto no
    InventarIA (S.enc: a lista; S.encG: a janela) */
-export const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on && !m.entrega_falta); };
+export const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on && !m.entrega_falta) || isTrackingOn(e); };
 export const carregarEncomendas = () => pedir('encomendas').then(r => { S.enc = r; veio('encomendas'); render(); }).catch(err => { FALTOU.encomendas = err; render(); });
 export const ENC_GRUPOS = [['hoje', 'package', 'Chega hoje'], ['atrasada', 'hourglass', 'Atrasadas'], ['caminho', 'refresh', 'A caminho'], ['chegou', 'check', 'Chegaram']];
 /* Um campo só, e cada app ligado responde no seu tempo, num cartão com o que achou. O toque abre no lugar certo do app. S.proc: {texto, vez, de:

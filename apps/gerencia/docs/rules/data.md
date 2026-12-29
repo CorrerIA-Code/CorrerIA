@@ -8,6 +8,7 @@ Os dados ficam no banco `/data/gerencia.db`, lidos e gravados só por `ler()`/`s
 - Feriados e bancos da BrasilAPI (`brasilapi.py`, cache em `/data`); sem internet, a conta dos dois lados e a lista `COMUNS`/`BANCOS_BR`: o app nunca depende da rede para isso
 - Casa nova começa no básico: `casa_nova()` com integração, bens e dicas desligados; casa com arquivo antigo fica com os padrões ligados
 - **Começar do zero** apaga tudo menos as configurações: também as metas, a conversa e as faturas do e-mail com os PDFs (`zerar_extras`; os `vistos` ficam); grava por cima mesmo com o banco que não abre
-- Ações da brapi só no investimento tipo `acoes` (`ticker`, `qtd`); a chave fica só em `/data/brapi.json` (600), fora do banco, das exportações e da tela; o mesmo para `/data/energia.json`
+- O imposto de um investimento: `aplicado_em` (o dia da aplicação; sem ele, o mais antigo entre `criado_em` e `data_valor`) e `aliquota` (só quando a pessoa pôs outra). A tabela baixada fica em `/data/tabelas`, fora do banco e das exportações
+- Papel da brapi só no investimento tipo `acoes` ou `fii` (`ticker`, `qtd`); a chave fica só em `/data/brapi.json` (600), fora do banco, das exportações e da tela; o mesmo para `/data/energia.json`
 - **Chaves e contas da casa**: gravar, trocar, ligar e apagar é só de quem administra (`recusado("chaves")`). Uma rota nova que guarda uma chave entra no `DAS_CHAVES` do `server.py`, com os campos que continuam de todos, e o cartão dela mostra o `SO_CHAVES` no lugar dos campos e dos botões. As senhas dos PDFs são de todos.
 - **O código do boleto** (`codigo`) fica só no lançamento, nunca no fixo, e nunca vai para uma IA: as ferramentas do CorrerIA dizem só que ele está guardado e o que não bate; pôr e tirar é na tela

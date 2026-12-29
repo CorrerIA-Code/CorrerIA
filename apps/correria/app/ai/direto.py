@@ -40,6 +40,8 @@ def frase(e):
     """O que a pessoa lê quando a IA direta falha: o que ela arruma (a chave, o arquivo, a pergunta) vai como está; o limite e o resto, com
     as frases da família (o texto do provedor fica no registro)."""
     t = str(e)
+    if getattr(e, "plain", False):  # a do OpenRouter já diz o que houve e o que fazer
+        return t
     if e.status == 429:
         return A.LIMITE
     return t if e.status == 400 or re.search(r"a chave d|cortada|não quis responder", t) else A.FORA_DO_AR

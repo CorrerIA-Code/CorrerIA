@@ -1,0 +1,49 @@
+# O robô das tabelas, uma vez por semana: põe em dia a lista da Farmácia Popular e, quando muda uma página oficial das outras tabelas, abre uma issue.
+# Mora em .github/workflows/tables.yml do repositório CorrerIA-Code/.github; a fonte dele é o tools/tables/robot do CorrerIA-Code/CorrerIA.
+name: CorrerIA - Tables
+
+on:
+  schedule:
+    - cron: "40 9 * * 3" # toda quarta, 6h40 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tables
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update and watch
+    runs-on: ubuntu-24.04 # preso: outra versão do pdftotext mudaria o texto dos PDFs sem eles mudarem
+    timeout-minutes: 20
+    permissions:
+      contents: write # o commit das tabelas
+      issues: write # o aviso do que mudou
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pdftotext
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils
+      # Lê a internet sem nenhuma chave por perto: o token só existe nos dois passos de baixo
+      - name: Read the official pages
+        run: python3 robot/update.py --tables tables --out "$RUNNER_TEMP/robot"
+      - name: Open the issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 robot/issues.py "$RUNNER_TEMP/robot/issues.json"
+      - name: Save the tables
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git add tables
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -F "$RUNNER_TEMP/robot/message.txt"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -q origin "HEAD:$GITHUB_REF_NAME"
+      - name: Report what could not be read
+        run: |
+          if [ -s "$RUNNER_TEMP/robot/failed.txt" ]; then cat "$RUNNER_TEMP/robot/failed.txt"; exit 1; fi

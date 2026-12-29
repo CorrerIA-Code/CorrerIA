@@ -240,12 +240,12 @@ export class Correria {
   }
 
   /**
-   * The Claude, the Gemini and the ChatGPT of the CorrerIA for the AI selects, shaped as the AI tasks of Home Assistant ({id, name,
+   * The Claude, the Gemini, the ChatGPT and the OpenRouter of the CorrerIA for the AI selects, shaped as the AI tasks of Home Assistant ({id, name,
    * images, available, central, modelo}): only with the CorrerIA option on here and listed in central.json.
    */
   centrais() {
     const c = this.enabled() ? lerCentral(this.centralFile) : null;
-    return c ? c.ia.map((x) => ({ id: x.id, name: x.nome, images: true, available: true, central: true, modelo: x.modelo, ...(c.pesquisar ? { pesquisar: true } : {}) })) : [];
+    return c ? c.ia.map((x) => ({ id: x.id, name: x.nome, images: x.imagens !== false, available: true, central: true, modelo: x.modelo, ...(c.pesquisar && x.pesquisar !== false ? { pesquisar: true } : {}) })) : [];
   }
 
   /**
@@ -340,7 +340,7 @@ export class Correria {
 // (X-App). The same request of ai_task.generate_data: only the way changes.
 
 /** The ids of the selects and the names of Uso da IA. */
-export const CENTRAL_IAS = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA" };
+export const CENTRAL_IAS = { "correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA", "correria.openrouter": "OpenRouter pelo CorrerIA" };
 /** The ones that turn speech into text. */
 const CENTRAL_FALAS = ["correria.gemini", "correria.chatgpt"];
 export const ehCentral = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(CENTRAL_IAS, id);
@@ -368,7 +368,8 @@ const urlDe = (u) => (typeof u === "string" && /^https?:\/\/[^\s]+$/i.test(u) ? 
 
 const rotaDe = (x) => (x && typeof x.rota === "string" && /^\/[A-Za-z0-9/_-]*$/.test(x.rota) ? x.rota : "");
 
-/** share/correria/central.json, checked: {url, ip_url, rota, ia: [{id, nome, modelo}]} (ia empty without gerar); fala: {rota,
+/** share/correria/central.json, checked: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}]} (ia empty without gerar;
+ *  imagens and pesquisar only come false: what that one does not do); fala: {rota,
  *  nome}, with the Gemini key there (the one that tells the voices apart, MemorIA); falas: {id: {rota, nome, escolhe}}, who turns
  *  speech into text (escolhe: the request says which; the CorrerIA before the 1.195.0 has only the Gemini); or null. */
 export function lerCentral(arquivo) {
@@ -394,7 +395,7 @@ export function lerCentral(arquivo) {
   const ia = [];
   for (const x of Array.isArray(c.ia) && rota && (url || ipUrl) ? c.ia : []) {
     if (!x || !ehCentral(x.id) || ia.some((y) => y.id === x.id)) continue;
-    ia.push({ id: x.id, nome: nomeDe(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "" });
+    ia.push({ id: x.id, nome: nomeDe(x, x.id), modelo: typeof x.modelo === "string" ? x.modelo.slice(0, 80) : "", ...(x.imagens === false ? { imagens: false } : {}), ...(x.pesquisar === false ? { pesquisar: false } : {}) });
   }
   return { url, ip_url: ipUrl, rota, ia, ...(pesquisar ? { pesquisar: true } : {}), ...(fala ? { fala } : {}), ...(Object.keys(falas).length ? { falas } : {}) };
 }

@@ -23,9 +23,9 @@ if APP not in sys.path:
 from tests import facade  # noqa: E402
 
 from tests import fakes  # noqa: E402
-# Nenhum teste fala com o Google, a Anthropic nem a OpenAI de verdade, nem o que esquece de pôr os de mentira (o main lê a lista de modelos sozinho):
-# sem eles, os três ficam num endereço que não responde
-os.environ["CORRERIA_GEMINI_API"] = os.environ["CORRERIA_CLAUDE_API"] = os.environ["CORRERIA_OPENAI_API"] = "http://127.0.0.1:9"
+# Nenhum teste fala com o Google, a Anthropic, a OpenAI nem o OpenRouter de verdade, nem o que esquece de pôr os de mentira (o main lê a lista de modelos sozinho):
+# sem eles, todos ficam num endereço que não responde
+os.environ["CORRERIA_GEMINI_API"] = os.environ["CORRERIA_CLAUDE_API"] = os.environ["CORRERIA_OPENAI_API"] = os.environ["CORRERIA_OPENROUTER_API"] = os.environ["CORRERIA_MODELS_DEV"] = "http://127.0.0.1:9"
 
 ANA = "5511987650001"     # com o 9 do celular
 ANA_WA = "551187650001"   # como o WhatsApp manda (sem o 9)
@@ -243,7 +243,7 @@ context data.backup data.store
 integrations.alexa_devices integrations.browser_bridge integrations.calendars integrations.home_assistant integrations.notebooks
 integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player
 services.access services.arrivals services.coding services.config services.from_phone services.government_emails
-services.home_alerts services.house_search services.incoming services.messages services.notices services.parcels services.public_door
+services.home_alerts services.house_search services.incoming services.messages services.notices services.parcel_tracking services.parcels services.public_door
 services.round_steps services.scam_check services.state services.voice settings shared.ligacao shared.http_app"""
 
 

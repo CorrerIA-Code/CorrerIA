@@ -39,7 +39,7 @@ from integrations import integracao
 from services import separada
 from services import vencimentos
 from ai import conversation, reading, requests_gerencia as requests, speech, tools, usage, whatsapp
-from data import backup, exports, house, imports, store
+from data import backup, exports, house, imports, store, tables
 from helpers import pdf_passwords
 from integrations import apps, bill_emails, card_purchases, central_bank, energy, home_assistant, open_finance, quotes, sensors
 from reports import charts, opportunities, wealth
@@ -138,6 +138,7 @@ class Handler(Pedido):
                 d["feriados"] = brasilapi.feriados_para_tela()  # Os da BrasilAPI; o ano que falta, a tela calcula
                 # As pessoas e os pets da CronologIA com a cor de cada um; a tela acha o dono de um investimento pelo nome
                 d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in pessoas_cor.ler(settings.CRONOLOGIA_ARQ)]
+                d.update(tables.for_screen())  # O cartão Tabelas e o imposto dos investimentos
                 return self.enviar(200, store.com_aviso(d))
             if p == "/api/rev":
                 return self.enviar(200, {"rev": store.ler()["rev"], "dados": store.dados_aviso(), "integracao_ultimo": apps.CONEXAO.ultimo, "correria_ultimo": apps.CORRERIA.ultimo,
@@ -328,6 +329,8 @@ class Handler(Pedido):
                 return self.enviar(200, benefits.achado_tirar(self.corpo_json()))
             if p == "/api/milhas/ler":
                 return self.enviar(200, benefits.milhas_ler(self.corpo_json()))
+            if p == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
+                return self.enviar(200, tables.refresh_now())
             if p == "/api/bens/atualizar":
                 return self.enviar(200, apps.bens_estado(store.ler(), forcar=True))
             if p == "/api/senhas":
@@ -575,6 +578,7 @@ def rotina():
             usage.publicar_uso_sensor()  # zera na virada do dia e volta depois que o Home Assistant reinicia
             card_limit.uso_registrar(d)  # O uso do limite dos cartões no mês
             quotes.brasilapi_atualizar()  # Os feriados e os bancos
+            tables.TABLES.refresh()  # Uma vez por semana
         except store.ErroDados:
             pass  # já está no registro
         except Exception as e:  # noqa: BLE001

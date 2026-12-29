@@ -4,6 +4,7 @@ from services import calc
 from ai import chat
 from services import contasano
 from services import financia
+from services import investment_tax
 from services import avista
 from services import reembolso
 from services import reserva
@@ -16,7 +17,7 @@ TIPOS_INV = {  # tipo: (nome, indexador, taxa, liquidez) — os padrões do app 
     "cdb": ("CDB", "cdi_pct", 100, "vencimento"), "lci": ("LCI/LCA", "cdi_pct", 90, "vencimento"),
     "tesouro": ("Tesouro", "selic_mais", 0, "diaria"), "poupanca": ("Poupança", "poupanca", 0, "diaria"),
     "caixinha": ("Caixinha", "cdi_pct", 100, "diaria"), "fundo": ("Fundo", "cdi_pct", 100, "diaria"),
-    "acoes": ("Ações/FII", "estimado", 10, "diaria"), "ouro": ("Ouro", "estimado", 10, "diaria"),
+    "acoes": ("Ações", "estimado", 10, "diaria"), "fii": ("Fundo imobiliário", "estimado", 10, "diaria"), "ouro": ("Ouro", "estimado", 10, "diaria"),
     "dinheiro": ("Dinheiro", "parado", 0, "diaria"), "previdencia": ("Previdência", "cdi_pct", 95, "vencimento"),
     "outro": ("Outro", "pre", 12, "vencimento"),
 }
@@ -39,6 +40,9 @@ def _obj(props, obrig=()):
 
 
 _DATA = {"type": "string", "description": "AAAA-MM-DD"}
+# O Aplicado em e o Imposto de renda da ficha do investimento
+_TAX = {"aplicado_em": {"type": "string", "description": "AAAA-MM-DD: o dia da aplicação ou da emissão. Em LCI e LCA, ele decide o imposto."},
+        "aliquota": {"type": "number", "minimum": 0, "maximum": investment_tax.MAX_RATE, "description": "Só se a pessoa disser outra: a alíquota do imposto de renda, em %. Sem ela, vale a da tabela."}}
 # O O que é e o Site do formulário, também pela IA. De qual cartão da conta o benefício vem (a sala VIP do crédito), como o Quais cartões da
 # tela
 _CARTOES_BEN = {"type": "array", "items": {"type": "string", "enum": ["debito", "credito"]},
@@ -142,8 +146,8 @@ FERRAMENTAS = [
                   "Sem período, de hoje a 45 dias. O id serve em gerencia_marcar_pago.",
      "entrada": _obj({"de": _DATA, "ate": _DATA})},
     {"nome": "investimentos", "titulo": "Investimentos", "grava": False,
-     "descricao": "Cada investimento (e bem) com o valor de hoje, o rendimento, o vencimento, a liquidez e de quem é; e os totais "
-                  "do patrimônio.",
+     "descricao": "Cada investimento (e bem) com o valor de hoje, o rendimento, o vencimento, a liquidez, o imposto de renda e de quem é; os "
+                  "totais do patrimônio; e a regra do imposto de cada tipo.",
      "entrada": _obj({})},
     {"nome": "cadastros", "titulo": "Cadastros", "grava": False,
      "descricao": "Contas de banco (com o cartão de crédito: dia de fechamento e de vencimento), categorias, bancos (com o código "
@@ -334,12 +338,15 @@ FERRAMENTAS = [
                                                                         "sempre desse fixo ou o único da pessoa."}}, ["id"])},
     {"nome": "atualizar_investimento", "titulo": "Atualizar investimento", "grava": True,
      "descricao": "Muda o valor de um investimento: o saldo de agora, ou um aporte (soma ao valor de hoje), ou um resgate "
-                  "(tira), ou, num papel da bolsa, a quantidade de agora. Um só.",
+                  "(tira), ou, num papel da bolsa, a quantidade de agora. Um só. Muda também o tipo, a data da aplicação e a alíquota do imposto, "
+                  "junto com o valor ou sozinhos.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do investimento."},
                       "saldo": {"type": "number", "minimum": 0}, "aporte": {"type": "number", "exclusiveMinimum": 0},
                       "resgate": {"type": "number", "exclusiveMinimum": 0},
                       "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Num papel da bolsa (com código): quantas ações ou cotas a "
-                                                                                           "pessoa tem agora. O valor é a quantidade vezes a cotação."}}, ["id"])},
+                                                                                           "pessoa tem agora. O valor é a quantidade vezes a cotação."},
+                      "tipo": {"type": "string", "enum": [k for k in TIPOS_INV if k != "dinheiro"]}, **_TAX,
+                      "aliquota_da_tabela": {"type": "boolean", "description": "true: volta a valer a alíquota da tabela."}}, ["id"])},
     # O Transferir e o Apagar da ficha
     {"nome": "transferir_investimento", "titulo": "Transferir entre investimentos", "grava": True, "apaga": True,
      "descricao": "Passa um valor de um investimento para outro (o Transferir da ficha): tira do de origem e soma no de destino, "
@@ -360,7 +367,7 @@ FERRAMENTAS = [
                       "indexador": {"type": "string", "enum": list(INDEXADORES)},
                       "taxa": {"type": "number", "description": "Pelo indexador: 110 (% do CDI), 6.5 (IPCA + 6,5% a.a.), 13 (prefixado)."},
                       "vencimento": _DATA, "liquidez": {"type": "string", "enum": ["diaria", "vencimento"]},
-                      "de_quem": {"type": "string"},
+                      "de_quem": {"type": "string"}, **_TAX,
                       "codigo": {"type": "string", "description": "Numa ação, fundo imobiliário, ETF ou BDR: o código na bolsa (PETR4, MXRF11). Com a "
                                                                   "quantidade, o valor se atualiza sozinho pela cotação (com a chave da brapi posta no GerencIA)."},
                       "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Quantas ações ou cotas, junto com o codigo."}}, ["nome", "tipo"])},

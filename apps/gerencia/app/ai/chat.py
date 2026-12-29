@@ -12,6 +12,7 @@ from services import financia
 from services.bens import frase_aviso
 from services import gratis
 from services import horas
+from services import investment_tax
 from integrations import integracao
 from shared import manual
 from services import reembolso
@@ -211,11 +212,12 @@ def resumo(d, hoje=None, bens=None, extras=""):
     if invs:
         bancos = {b.get("id"): b.get("nome", "") for b in d.get("bancos", [])}
         ind, corrigir = d.get("indices", {}), calc.corrige_valores(d)
-        L.append("\nInvestimentos (id | nome | banco | de quem | valor hoje | rendimento | vencimento | liquidez):")
+        L.append("\nInvestimentos (id | nome | banco | de quem | valor hoje | rendimento | vencimento | liquidez | imposto de renda):")
         for i in invs[:80]:
             de = "meu" if i.get("titular") != "terceiros" else (i.get("terceiro") or "terceiros")
             L.append(f"{i.get('id')} | {i.get('nome', '')} | {bancos.get(i.get('banco'), '')} | {de} | {_brl(calc.valor_hoje(i, ind, corrigir, hoje))} | "
-                     f"{calc.rotulo_taxa(i)} | {i.get('vencimento') or '-'} | {'diária' if i.get('liquidez') == 'diaria' else 'no vencimento'}")
+                     f"{calc.rotulo_taxa(i)} | {i.get('vencimento') or '-'} | {'diária' if i.get('liquidez') == 'diaria' else 'no vencimento'} | "
+                     f"{investment_tax.brief(investment_tax.tax_bands(i, hoje))}")
         _mais(L, len(invs), 80, "investimentos (os totais abaixo contam todos)")
         ix = d.get("indices", {})
         L.append(f"Índices ao ano: CDI {calc.fmt_pct(ix.get('cdi', 0))}%, Selic {calc.fmt_pct(ix.get('selic', 0))}%, IPCA {calc.fmt_pct(ix.get('ipca', 0))}%.")
@@ -241,6 +243,7 @@ def resumo(d, hoje=None, bens=None, extras=""):
 
     L += beneficios_linhas(d, hoje)
 
+    L.append("\n" + investment_tax.describe_table())
     if extras:
         L.append("\n" + extras.strip())
     if cats:
@@ -311,7 +314,7 @@ def beneficios_linhas(d, hoje):
 REGRAS_ACOES = """Ações: quando a pessoa pedir para lançar um gasto ou um recebimento, pagar uma conta, atualizar o saldo de um investimento ou aplicar num investimento, proponha a ação. O GerencIA mostra a ação para ela conferir e confirmar: nada é feito sem o toque dela. Não proponha ação que ela não pediu, e diga na resposta, numa frase, o que vai ficar para ela confirmar.
 - "lancamentos": cada gasto ou recebimento para lançar, com "tipo" ("despesa" ou "receita"), "descricao" (curta, como a pessoa escreveria), "valor" (número positivo; em parcelas, o valor da parcela), "data" (AAAA-MM-DD; sem data, hoje; "ontem" e "amanhã" pela data de hoje), "categoria" (um id da lista de categorias, do mesmo tipo), "parcela_atual" e "parcelas_total" (números, só em compra parcelada; senão 0), "cartao" (true se foi no cartão de crédito; numa receita, só no estorno de uma compra no cartão), "banco" (o banco citado ou ""), "situacao" ("feito" se já foi pago ou recebido, "pendente" se ainda vai pagar ou receber).
 - "pagar": cada conta da lista de contas a pagar que ela disse que pagou, com "id" (exatamente o id da lista) e "valor" (o que ela pagou, se disse um valor diferente; senão 0). Uma conta que já está na lista se paga por aqui, não se lança de novo.
-- "investimentos": cada saldo novo ou aplicação, com "existente" (o id da lista de investimentos, se for um deles; senão ""), "valor" (o saldo de agora, se ela disse; senão 0), "aporte" (quanto aplicou agora; senão 0) e, só para um investimento novo, "nome", "banco", "tipo" (cdb, lci, tesouro, poupanca, caixinha, fundo, acoes, ouro, dinheiro, previdencia, outro), "indexador" (cdi_pct, cdi_mais, pre, ipca_mais, selic_mais, poupanca, estimado, parado), "taxa", "vencimento" (AAAA-MM-DD ou "") e "liquidez" ("diaria" ou "vencimento"), e "dono" ("" se for da própria pessoa)."""
+- "investimentos": cada saldo novo ou aplicação, com "existente" (o id da lista de investimentos, se for um deles; senão ""), "valor" (o saldo de agora, se ela disse; senão 0), "aporte" (quanto aplicou agora; senão 0) e, só para um investimento novo, "nome", "banco", "tipo" (cdb, lci, tesouro, poupanca, caixinha, fundo, acoes, fii, ouro, dinheiro, previdencia, outro), "indexador" (cdi_pct, cdi_mais, pre, ipca_mais, selic_mais, poupanca, estimado, parado), "taxa", "vencimento" (AAAA-MM-DD ou ""), "aplicado_em" (o dia da aplicação, AAAA-MM-DD, se ela disse; senão ""), "liquidez" ("diaria" ou "vencimento") e "dono" ("" se for da própria pessoa)."""
 
 
 WHATSAPP = """Você responde pelo WhatsApp do CorrerIA, o contato dos módulos (o GerencIA é o das finanças). Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), curto e direto, como no WhatsApp: frases simples, no máximo uns 4 parágrafos curtos. Formatação do WhatsApp: *negrito* com um asterisco de cada lado e listas com "- "; nada de tabelas, títulos nem links. Valores como R$ 1.234,56 e datas como 20/11.

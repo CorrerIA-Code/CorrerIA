@@ -56,7 +56,7 @@ for t in "${names[@]}"; do
   (cd "$ROOT/app" && GERENCIA_DEV=1 GERENCIA_DATA="$D/data" GERENCIA_SHARE="$D/share/gerencia" GERENCIA_MEDIA="$D/media" GERENCIA_IA_MOCK=1 \
     GERENCIA_FONTES_MOCK="$HERE/fixtures/fonts" GERENCIA_DOLAR=5.04 GERENCIA_BCB="http://127.0.0.1:9/{s}" \
     GERENCIA_TESOURO="$TESOURO_CSV" GERENCIA_TESOURO_DADOS="http://127.0.0.1:9/dados.csv" GERENCIA_PROMOS_BASE="http://127.0.0.1:9/promo/" \
-    GERENCIA_BRASILAPI="http://127.0.0.1:9/brasilapi" GERENCIA_INVENTARIO="$D/share/inventario/integracao.json" exec python3 server.py > "$D/server.log" 2>&1) &
+    GERENCIA_BRASILAPI="http://127.0.0.1:9/brasilapi" TABELAS_URL="http://127.0.0.1:9/tables" GERENCIA_INVENTARIO="$D/share/inventario/integracao.json" exec python3 server.py > "$D/server.log" 2>&1) &
   PIDS+=($!)
   esperar http://127.0.0.1:8099/api/rev || echo "   (o GerencIA demorou para subir)"
   # a pasta temporária do navegador (o perfil do Chromium, os artifacts do Playwright) dentro da do teste, apagada em seguida

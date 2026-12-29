@@ -1,4 +1,4 @@
-"""A central do CorrerIA nos apps em Python: o Claude, o Gemini e o ChatGPT de lá nas caixas de seleção das IAs, sem a chave sair do
+"""A central do CorrerIA nos apps em Python: o Claude, o Gemini, o ChatGPT e o OpenRouter de lá nas caixas de seleção das IAs, sem a chave sair do
 CorrerIA. O contrato está no contract-central.md, na skill ai-standards; os ids, os textos e os erros são os do correria.js dos apps em
 Node.
 
@@ -25,7 +25,8 @@ import urllib.error
 import urllib.request
 
 # os ids das caixas de seleção e os nomes no Uso da IA (iguais nos 8 apps)
-IAS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA"}
+IAS = {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
+       "correria.openrouter": "OpenRouter pelo CorrerIA"}
 GEMINI, CHATGPT = "correria.gemini", "correria.chatgpt"
 FALAS = (GEMINI, CHATGPT)  # as que passam a fala para texto
 # o que vai num pedido: até 5 arquivos, 20 MB ao todo, fotos e PDFs
@@ -94,9 +95,9 @@ def _nome(x, ident):
 
 
 def ler(arq):
-    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo}], pesquisar?: True, falas: {id: {rota, nome, escolhe}}}, ou
+    """O central.json conferido: {url, ip_url, rota, ia: [{id, nome, modelo, imagens?, pesquisar?}], pesquisar?: True, falas: {id: {rota, nome, escolhe}}}, ou
     None sem o arquivo (o CorrerIA sem chave nenhuma, ou não instalado). ia: vazia sem gerar ou sem endereço; falas: as que passam a fala
-    para texto; escolhe: o pedido diz qual."""
+    para texto; escolhe: o pedido diz qual. imagens e pesquisar de cada ia só vêm False: o que aquela não faz."""
     try:
         with open(arq, encoding="utf-8") as f:
             c = json.load(f)
@@ -111,7 +112,8 @@ def ler(arq):
     for x in c.get("ia") if isinstance(c.get("ia"), list) and rota and (url or ip_url) else []:
         if not isinstance(x, dict) or not eh_central(x.get("id")) or any(y["id"] == x["id"] for y in ia):
             continue
-        ia.append({"id": x["id"], "nome": _nome(x, x["id"]), "modelo": x["modelo"][:80] if isinstance(x.get("modelo"), str) else ""})
+        ia.append({"id": x["id"], "nome": _nome(x, x["id"]), "modelo": x["modelo"][:80] if isinstance(x.get("modelo"), str) else "",
+                   **{k: False for k in ("imagens", "pesquisar") if x.get(k) is False}})
     f = c.get("falas") if isinstance(c.get("falas"), dict) else {}
     falas = {}
     if (url or ip_url) and _rota(f):
@@ -127,8 +129,9 @@ def opcoes(arq):
     confere antes a opção CorrerIA do app (desligada: arq None, nada). pesquisar: True quando a caixa de pesquisar do app também as
     mostra."""
     c = ler(arq) if arq else None
-    p = {"pesquisar": True} if (c or {}).get("pesquisar") else {}
-    return [{"id": x["id"], "nome": x["nome"], "imagens": True, "central": True, "modelo": x["modelo"], **p} for x in (c or {}).get("ia", [])]
+    search = bool((c or {}).get("pesquisar"))
+    return [{"id": x["id"], "nome": x["nome"], "imagens": x.get("imagens", True), "central": True, "modelo": x["modelo"], **({"pesquisar": True} if search and x.get("pesquisar", True) else {})}
+            for x in (c or {}).get("ia", [])]
 
 
 def anexos(arquivos):

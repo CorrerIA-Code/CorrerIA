@@ -7,14 +7,33 @@ import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { brl, fData, junta, plural } from "../helpers/format.js";
+import { setMEMO } from "../helpers/cash-math.js";
+import { brl, fData, junta, pData, plural } from "../helpers/format.js";
+import { useTaxTable } from "../helpers/investment-tax.js";
+import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { html, pedacos } from "../shared/lit.js";
+import { toast } from "../shared/toast.js";
 import { naoAbriu } from "./home.js";
 import { juntarE } from "./saving-tips.js";
 
 /* --------- Dados */
+// O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
+const tablesCard = () => html`<section class="card" id="tabelas">${maisCab('sheet', 'Tabelas')}
+      ${maisLead('O que muda por decisão do governo. O GerencIA busca a versão nova toda semana.')}
+      <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('percent', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. ${site(t.fonte, 'Ver a fonte')}</span></div></li>`)}</ul>
+      <button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></section>`;
+export function refreshTables() {
+  S.tablesBusy = true;
+  render();
+  return api.refreshTables().then(({ changed, failed, tables, investment_tax: tax }) => {
+    S.tables = tables;
+    if (tax) useTaxTable(tax);
+    setMEMO({ d: null });  // O que já foi calculado usou a tabela de antes
+    toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
+  }).catch(e => toast(e.message)).finally(() => { S.tablesBusy = false; render(); });
+}
 // Embaixo dos botões do backup, por que ele não sai: a pasta que não deixa gravar ou, com o Criar backup sozinho ligado, menos de 2 GB livres
 // (S.backups: a resposta do api/backups)
 const SEM_SHARE = () => window.appsDoSite.casa().semPasta('GerencIA');
@@ -48,6 +67,7 @@ export function maisDados() {
       ${maisLead(html`Cópia completa em <code>share/gerencia</code>. ${daCasa().backups('GerencIA')}`)}
       ${dono ? html`<div class="btns-2 bk-acoes">${criar}<button class="btn" data-a="ver-backups">${ic('archive-restore')}Ver backups</button></div>` : criar}
       ${notaBackup()}${linhaChave('backup_auto', S.d.ajustes.backup_auto !== false, 'Criar backup sozinho', 'Um por semana. Ficam os 10 últimos.', undefined, naoFaz)}</section>
+    ${tablesCard()}
     ${dono ? html`<section class="card" id="importar">${maisCab('upload', 'Importar')}
       ${maisLead('Um .zip ou .json exportado pelo GerencIA. Antes, o GerencIA guarda uma cópia do que existe hoje.')}
       <button class="btn" data-a="importar">${ic('upload')}Escolher arquivo</button></section>

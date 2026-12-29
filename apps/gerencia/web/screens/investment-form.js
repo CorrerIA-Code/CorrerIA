@@ -3,11 +3,12 @@ import { campoData, ic } from "../components/date-field.js";
 import { botaoObs, fotosFormHTML, rendTexto } from "../components/photos.js";
 import { etiquetasCor, rotuloCampo } from "../components/search.js";
 import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
-import { $, BANCOS_COMUNS, IDX, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBem, taxaBem } from "../core/constants.js";
+import { $, BANCOS_COMUNS, IDX, PAPER_KINDS, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBem, taxaBem } from "../core/constants.js";
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S } from "../core/state.js";
 import { CATEGORIAS_PADRAO, MESES_LONGOS, addYm, contaDe, contas, ehAporte, lancamentosEntre, materializar, nomeConta, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { NF2, brl, clone, corOk, diasEntre, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
+import { MAX_RATE, appliedOn, dateDecides, ownRate, rulesText, taxBands, taxLabel } from "../helpers/investment-tax.js";
 import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
 import { attrs, classes, desenhar, emTexto, html, juntar, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -73,7 +74,7 @@ function montarAplicar() {
       <div class="campo"><label for="ap-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="pref grande" ${classes({ erro: a.erro })}><span>R$</span><input id="ap-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" .value=${valorVivo(a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : ''))} placeholder="0,00"></div>
         ${a.erro ? html`<div class="msg-erro">${a.erro}</div>` : ''}
         <div class="ajuda" id="ap-ajuda" ${renderInto(aplicarAjuda(atual))}></div></div>
-      ${campoData('ap-data', 'Data', a.data, { 'data-ap': 'data' }, { tipo: 'passado', max: iso(hoje()) })}
+      ${campoData('ap-data', 'Data', a.data, { 'data-ap': 'data' }, { tipo: 'passado', max: iso(hoje()), ajuda: otherTax(inv, a.data) })}
       <div class="campo"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
         ${pend.map(l => chip(l.id, `Baixa no ${emTexto(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${MESES_LONGOS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`))}
         ${chip('novo', pend.length ? 'Lançar à parte' : 'Lançar como aporte')}${chip('nenhum', 'Não lançar')}</div>
@@ -81,6 +82,11 @@ function montarAplicar() {
         </div>${a.destino === 'novo' ? html`<div class="campo ap-conta-campo"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${contas().map(k => html`<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${nomeConta(k)}</button>`)}</div></div>` : ''}`,
     pe: html`<button class="btn pri" data-a="ap-ok" ${renderInto(applyLabel())}></button>`,
   };
+}
+// O que entra numa data com outra regra (a LCI de antes de 2027) não paga o mesmo imposto do que já estava
+function otherTax(inv, day) {
+  const now = taxLabel(taxBands({ tipo: inv.tipo, aplicado_em: day }));
+  return ownRate(inv) == null && dateDecides(inv.tipo) && now !== taxLabel(taxBands(inv)) ? `Nesta data, o imposto é outro: ${now.toLowerCase()}. Cadastre como outro investimento, para a conta sair certa.` : '';
 }
 export function aplicarAjuda(atual) {
   if (AP.modo === 'total') {
@@ -134,6 +140,7 @@ export function definirValor(inv, novo, data) {
       return Object.assign({}, p, { valor: v });
     });
   }
+  if (!inv.criado_em && !inv.aplicado_em) inv.aplicado_em = appliedOn(inv);  // Sem o dia do cadastro, o do valor é o que diz de quando é a aplicação
   Object.assign(inv, { valor: novo, data_valor: data || iso(hoje()), atualizado_em: new Date().toISOString() });
 }
 // Transferir de um investimento para outro: sai do valor de hoje de um e soma no do outro. O caixa não muda.
@@ -224,15 +231,30 @@ function camposBens(f) {
 // busca na brapi (a chave fica em Configurações › Integrações › Cotações da B3)
 const limparTicker = v => { let t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z]{4}[0-9]{1,2}F$/.test(t)) t = t.slice(0, -1); return /^(?=.*[A-Z])[A-Z0-9]{4,8}$/.test(t) ? t : ''; };
 const qtdPapel = v => { const n = typeof v === 'string' ? parseNum(v) : +v; return n > 0 && n < 1e9 ? Math.round(n * 1e6) / 1e6 : 0; };
-function camposPapel(f, erro) {
+export function paperHint(f) {
   const c = f.original && f.original.cotacao, t = limparTicker(f.ticker);
   const dica = t && qtdPapel(f.qtd) ? (c && c.preco && limparTicker(f.original.ticker) === t
     ? `${emTexto(t)} a ${brl(c.preco)}: o valor acompanha a cotação.` : 'O valor acompanha a cotação, com a chave posta em Configurações › Integrações › Cotações da B3.')
     : 'Com o código e a quantidade, o valor se atualiza sozinho pela cotação.';
+  // O 11 no fim é dos fundos imobiliários, mas também de alguns ETFs e units: só a pessoa sabe
+  return f.tipo === 'acoes' && /11$/.test(t) ? html`${dica}<br>É um fundo imobiliário? O imposto é outro. <button type="button" class="link" data-a="f-tipo" data-v="fii">${ic(TIPO_IC.fii, 'ic-s')}Mudar o tipo</button>` : dica;
+}
+function camposPapel(f, erro) {
   return html`<div class="campo papel" id="f-papel"><div class="papel-2">
       <div>${rotuloCampo('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" .value=${valorVivo(f.ticker || '')} placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
       <div>${rotuloCampo('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="0" autocomplete="off"></div></div>
-    ${erro || ''}<div class="ajuda" id="aj-papel">${dica}</div></div>`;
+    ${erro || ''}<div class="ajuda" id="aj-papel" ${renderInto(paperHint(f))}></div></div>`;
+}
+// O imposto: a data da aplicação, só no tipo em que ela muda a alíquota, e outra alíquota, para quem não segue a da tabela
+const appliedDay = f => f.aplicado_em || [appliedOn(f), f.original && appliedOn(f.original)].filter(Boolean).sort()[0];
+const taxed = f => ({ tipo: f.tipo, aplicado_em: appliedDay(f), aliquota: f.aliquota });
+const taxChosen = f => html`· ${taxLabel(taxBands(taxed(f)))}`;
+function taxFields(f, erro) {
+  const byTable = taxBands({ ...taxed(f), aliquota: null });
+  return html`${dateDecides(f.tipo) ? campoData('f-aplicado', 'Aplicado em', appliedDay(f), { 'data-f': 'aplicado_em' }, { tipo: 'passado', max: iso(hoje()), ajuda: rulesText(f.tipo) }) : ''}
+    <div class="campo dobra-c" data-dobra="inv-imposto" data-fechado><div class="lbl">Imposto de renda<span class="fl-val" id="aj-imposto" ${renderInto(taxChosen(f))}></span></div>
+      <div class="pref" ${classes({ erro: !!erro })}><input id="f-aliquota" data-f="aliquota" inputmode="decimal" aria-label="Alíquota do imposto de renda" .value=${valorVivo(typeof f.aliquota === 'number' ? String(f.aliquota).replace('.', ',') : '')} placeholder="${byTable && byTable.length === 1 ? pct(byTable[0][1]) : ''}" autocomplete="off"><span>%</span></div>
+      ${erro ? html`<div class="msg-erro">${erro}</div>` : ''}<div class="ajuda">${byTable ? `Vazio, vale a da tabela: ${taxLabel(byTable).toLowerCase()}.` : 'A alíquota depende do seu plano. Vazio, o imposto não entra na conta.'}</div></div>`;
 }
 export function montarFormInv() {
   const f = F;
@@ -278,7 +300,7 @@ export function montarFormInv() {
         <div class="pref" ${err('valor')}><span>R$</span><input id="f-valor" data-f="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00" ?readonly=${f.tipo === 'bens' && f.dividir} aria-readonly=${f.tipo === 'bens' && f.dividir ? 'true' : nothing} title=${f.tipo === 'bens' && f.dividir ? 'A soma das categorias' : nothing}></div>
         ${msg('valor')}<div class="ajuda" id="aj-valor"></div></div>
     ${campoData('f-data', 'Valor em', f.data_valor, { 'data-f': 'data_valor' }, { tipo: 'passado', max: iso(hoje()) })}
-    ${f.tipo === 'acoes' ? camposPapel(f, msg('ticker')) : ''}
+    ${PAPER_KINDS.includes(f.tipo) ? camposPapel(f, msg('ticker')) : ''}
     ${f.tipo === 'bens' ? camposBens(f) : ''}
     <div class="campo dobra-c" data-dobra="inv-rend" ${attrs(oculto)}><div class="lbl">Rendimento${ix.nome ? html`<span class="fl-val">· ${rendTexto(ix, f.taxa)}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
       html`<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`)}</div>
@@ -288,6 +310,7 @@ export function montarFormInv() {
       <button class="${f.liquidez === 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="diaria">${ic('calendar-days')}Diária</button>
       <button class="${f.liquidez !== 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
     ${oculto ? '' : campoData('f-venc', 'Vencimento', f.vencimento || '', { 'data-f': 'vencimento' }, { tipo: 'longe', opcional: true, dobra: 'inv-venc' })}
+    ${oculto ? '' : taxFields(f, f.erros.aliquota)}
     ${fotosFormHTML()}
     <div class="campo">${botaoObs(f, 'f-obs')}
       ${f.obsAberta ? html`<textarea class="inp obs-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
@@ -299,6 +322,8 @@ export function montarFormInv() {
 
 export function ajudasForm() {
   if (!F) return;
+  if ($('#aj-papel')) desenhar(paperHint(F), $('#aj-papel'));
+  if ($('#aj-imposto')) desenhar(taxChosen(F), $('#aj-imposto'));
   const I = S.d.indices;
   const inv = { indexador: F.indexador, taxa: F.taxa };
   const r = taxaAnual(inv);
@@ -336,11 +361,15 @@ export function salvarInvestimento(eOutro) {
   f.erros = {};
   if (f.tipo === 'bens' && f.dividir) f.valor = round2(Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0));
   const ix = idxDe(f.indexador);
-  const ticker = f.tipo === 'acoes' ? limparTicker(f.ticker) : '', qtd = ticker ? qtdPapel(f.qtd) : 0;
-  if (f.tipo === 'acoes' && String(f.ticker || '').trim() && !ticker) f.erros.ticker = 'O código é como PETR4 ou MXRF11.';
+  const ticker = PAPER_KINDS.includes(f.tipo) ? limparTicker(f.ticker) : '', qtd = ticker ? qtdPapel(f.qtd) : 0;
+  if (PAPER_KINDS.includes(f.tipo) && String(f.ticker || '').trim() && !ticker) f.erros.ticker = 'O código é como PETR4 ou MXRF11.';
   else if (ticker && !qtd) f.erros.ticker = 'Coloque a quantidade.';
   if (!(f.valor > 0) && !(ticker && qtd)) f.erros.valor = 'Coloque o valor.';
   if (ix.taxa && (f.taxa === '' || f.taxa == null || isNaN(f.taxa))) f.erros.taxa = 'Coloque a taxa.';
+  const rate = ['dinheiro', 'bens'].includes(f.tipo) || typeof f.aliquota !== 'number' ? null : f.aliquota;
+  if (rate != null && ownRate(f) == null) f.erros.aliquota = `De 0 a ${MAX_RATE}%.`;
+  // O dia da aplicação se guarda onde ele decide o imposto, ou quando nada mais diz de quando ela é
+  const applied = dateDecides(f.tipo) || (f.original && !f.original.criado_em) ? appliedDay(f) : f.aplicado_em;
   if (f.titular === 'terceiros' && !String(f.terceiro || '').trim()) f.erros.terceiro = 'Diga de quem é.';
   if (Object.keys(f.erros).length) { pintarFolha(); toast('Falta preencher ' + Object.keys(f.erros).length + (Object.keys(f.erros).length === 1 ? ' campo' : ' campos')); return; }
   const bancos = [...S.d.bancos, ...f.bancosNovos];
@@ -358,6 +387,7 @@ export function salvarInvestimento(eOutro) {
     })() : { partes: undefined }),
     titular: f.titular === 'terceiros' ? 'terceiros' : 'meu', terceiro: f.titular === 'terceiros' ? String(f.terceiro).trim() : '',
     ...(ticker && qtd ? { ticker, qtd, ...(f.original?.cotacao && limparTicker(f.original.ticker) === ticker ? { cotacao: f.original.cotacao } : {}) } : {}),
+    ...(applied ? { aplicado_em: applied } : {}), ...(rate != null ? { aliquota: rate } : {}),
     obs: (f.obs || '').trim(), fotos: (f.fotos || []).slice(), criado_em: f.original?.criado_em || new Date().toISOString(), atualizado_em: new Date().toISOString(),
   };
   const novosBancos = f.bancosNovos.filter(b => b.id === inv.banco || S.d.investimentos.some(i => i.banco === b.id));

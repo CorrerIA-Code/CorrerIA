@@ -30,9 +30,35 @@ Num investimento aberto:
 | Sem rendimento | — | o valor fica parado |
 
 - O valor de hoje parte do último que você informou, em dias úteis (base 252). Atualize com o saldo do banco de vez em quando: o GerencIA avisa quando passa de 2 meses.
-- **Dinheiro em espécie** só pede nome e valor. O **Ouro** vem com 10% ao ano, para você trocar; com Descontar IR, 15% sobre o ganho.
+- **Dinheiro em espécie** só pede nome e valor. O **Ouro** vem com 10% ao ano, para você trocar.
 - Os índices vêm do Banco Central a cada 12 horas e ficam em **Mais › Índices e oportunidades › Índices de mercado**, onde também dá para digitar.
 - As projeções usam os índices de hoje, e a previsão do caixa, os fixos, as parcelas e as médias. São estimativas, não promessas.
+
+### Imposto de renda dos investimentos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/imposto-investimento.webp" width="260" alt="O Aplicado em e o Imposto de renda de uma LCI"></p>
+
+**Descontar imposto de renda**, em **Invest › Filtros**, mostra a projeção já sem o imposto. A mesma alíquota vale no À vista ou parcelado, nos Financiamentos, nas Dicas e nas Oportunidades.
+
+| Tipo | Quanto paga |
+|---|---|
+| CDB, Tesouro, Caixinha, Fundo e Outro | 22,5% do que rendeu até 180 dias, 20% até 360, 17,5% até 720 e 15% depois |
+| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; 5%, a partir de 01/01/2027 |
+| Ações, com ETF e BDR | 15% do ganho na venda |
+| Fundo imobiliário | 20% do ganho na venda |
+| Ouro | 15% do ganho |
+| Poupança | nada |
+| Previdência | não entra na conta, porque depende do seu plano |
+
+- **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou até 31/12/2026 fica isento até o fim. Aplicou mais em 2027? Cadastre como outro investimento.
+- **Fundo imobiliário**: antes, ele ficava no tipo **Ações/FII**. O que você já cadastrou continua em **Ações** até você trocar. Abra o investimento e, embaixo do código que termina em 11, toque em **Mudar o tipo**.
+- **Outra alíquota**: abra **Imposto de renda** no investimento e escreva a sua. Vazio, vale a da tabela.
+
+### A tabela do imposto
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova toda semana. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
 ### Aporte
 
@@ -51,7 +77,7 @@ Um aporte é uma conta a pagar: o compromisso de aplicar. Em **Adicionar › Apo
 
 Em **Invest › Reserva**, quantos meses você vive com o que dá para sacar na hora, se a renda parar. Aparece quando há um investimento seu e os gastos de um mês inteiro.
 
-- **O que conta**: os seus investimentos com liquidez diária. Ações, ouro, bens e o que é de outra pessoa ficam de fora.
+- **O que conta**: os seus investimentos com liquidez diária. Ações, fundos imobiliários, ouro, bens e o que é de outra pessoa ficam de fora.
 - **Gasto por mês**: o do meio dos últimos 6 meses fechados, com o que vence de vez em quando dividido pelos meses. Os aportes não contam.
 - **Mudar a meta**: 3, 6 ou 12 meses, ou outro número, até 60.
 
@@ -70,7 +96,7 @@ Ligue em **Mais › Configurações › Opções › Investimentos › Financiam
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/b3.webp" width="260" alt="O cartão Cotações da B3"></p>
 
-Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações/FII**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
+Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Ações** ou **Fundo imobiliário**, preencha o **Código na bolsa** (como PETR4) e a **Quantidade**: o valor passa a ser a quantidade vezes a cotação. Cada papel é um investimento.
 
 Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O GerencIA busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 

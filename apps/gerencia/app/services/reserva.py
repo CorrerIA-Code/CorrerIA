@@ -8,7 +8,7 @@ from datetime import date
 from services import calc
 from services import contasano
 
-FORA = ("acoes", "ouro", "bens")
+FORA = ("acoes", "fii", "ouro", "bens")
 MESES, META, META_ATE = 6, 6, 60
 
 

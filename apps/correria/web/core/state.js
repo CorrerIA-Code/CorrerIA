@@ -5,7 +5,7 @@ import { iaOn } from "../screens/rounds-ask.js";
 export const S = { e: null, salvando: false, form: {}, tela: '', busca: {}, aba: guardada('correria-aba') || 'apps', tema: guardada('correria-tema') || 'auto', usoPor: guardada('correria-uso-por') || 'linha',
   rel: { periodo: '30d', ronda: '', dados: null, lendo: false },  // o Mostrar histórico: relHist
   ano: { qual: 0, primeiro: 0, dados: null, lendo: false },  // O ano da casa; os valores em dinheiro: anoReais
-  chTesta: {},  // {gemini, claude, chatgpt}: o modelo que está respondendo ao teste
+  chTesta: {},  // {gemini, claude, chatgpt, openrouter}: o modelo que está respondendo ao teste
   outro: {}, num: {},  // O Outro aberto de cada tempo (TEMPOS) e o que se escreve no número dele, pelo id do campo
   ch: { msgs: null, texto: '', anexos: [], enviando: false, pessoa: '', ola: '', conversa: null, lista: undefined, fala: '', novas: {} } };
 /* No computador (1000 px ou mais, fora da Tela cheia), a barra lateral da família (como no GerencIA, no CronologIA e no ResolvIA), em todas as

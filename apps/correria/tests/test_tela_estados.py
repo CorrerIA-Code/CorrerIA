@@ -254,7 +254,7 @@ class Configuracoes(Base):
             self.pg.set_input_files("#dados-arquivo", {"name": "meu.zip", "mimeType": "application/zip", "buffer": b"PK-inventado"})
             self.pg.wait_for_selector("#importar .dados-conf")
             self.assertEqual(self.pg.inner_text("#importar .dados-conf p"), f"Trocar tudo pelo arquivo meu.zip{fim}?")
-        self.assertEqual(self.pg.inner_text("#exportar .lead"), "O ZIP leva as configurações, as conversas e as suas chaves (WhatsApp, Claude, Gemini, ChatGPT e YouTube): guarde como uma senha. O Gemini Notebook e a Conta do Google, você liga de novo.")
+        self.assertEqual(self.pg.inner_text("#exportar .lead"), "O ZIP leva as configurações, as conversas e as suas chaves (WhatsApp, Claude, Gemini, ChatGPT, OpenRouter e YouTube): guarde como uma senha. O Gemini Notebook e a Conta do Google, você liga de novo.")
 
     def test_o_limpar_no_fim_das_mensagens(self):
         """No cabeçalho, o Limpar deixava o título em duas linhas no celular; agora vem depois da última mensagem."""
@@ -369,7 +369,7 @@ class Configuracoes(Base):
         self.assertEqual([i for i in icones if i not in map(without_comments, self.pg.evaluate("[...document.querySelectorAll('.sb-apps .rot-ic svg')].map(s => s.innerHTML)"))], [], "o mesmo ícone do Sobre")
         self.recarregar()
         self.aba("apps")
-        self.ve("#ia", "Nenhuma IA", "Cole a chave do Claude, do Gemini ou do ChatGPT mais abaixo")
+        self.ve("#ia", "Nenhuma IA", "Cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter mais abaixo")
         self.ve("#falar", "Transcreve com a fala para texto do Home Assistant", "O escolhido não foi encontrado", "Áudios do WhatsApp")
         self.assertEqual(self.pg.inner_text("#f-fala option[value='']"), "Automático: Whisper")
 

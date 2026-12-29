@@ -116,8 +116,8 @@ async def main():
             check(await st(pg, "bSt", "Pronta") == "Pronta: o EconomIA procura o site das lojas que o mapa não traz.", "Brave pronto")
             # O uso do mês na faixa da cota, embaixo do estado
             bc, gc = " ".join((await pg.text_content("#bCota")).split()), " ".join((await pg.text_content("#gCota")).split())
-            check("Usado neste mês" in bc and "1 de 2.000 buscas" in bc and "restam 1.999" in bc, f"Brave mostra cota usada ({bc})")
-            check("Usado neste mês" in gc and "pedidos" in gc and "pelo EconomIA" in gc, f"Google mostra pedidos do mês ({gc})")
+            check(bc == "Usado neste mês1 buscapelo EconomIA", f"o Brave sem limite por mês: só quantas buscas foram ({bc})")
+            check(gc == "Usado neste mês1 pedidopelo EconomIA", f"Google mostra pedidos do mês ({gc})")
             await pg.click("#spSalvar")
             check(await pg.text_content("#spSt") == "Cole a chave do SerpApi.", "SerpApi sem chave: pede a chave")
             await pg.fill("#spKey", "chave-errada")

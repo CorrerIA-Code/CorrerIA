@@ -17,9 +17,11 @@ from services import indicadores
 from ai import mcp
 from integrations import microsoft_conta
 from ai import modelos
+from ai import prices
 from integrations import notebook
 from integrations import planilhas
 from integrations import relogio
+from integrations import tracked_parcels
 from ai import telas_ia
 from services import vendido
 from ai import voz
@@ -27,7 +29,7 @@ from integrations import youtube
 from ai import answer, app_tools, home_ai, mcp_server, memory, providers, round_tools, screen_chat
 from data import backup, store
 from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, youtube_player
-from services import coding, config, from_phone, government_emails, home_alerts, parcels, round_steps, scam_check, voice
+from services import coding, config, from_phone, government_emails, home_alerts, parcel_tracking, parcels, round_steps, scam_check, voice
 import settings
 from board import screen
 
@@ -55,6 +57,10 @@ EMAILS = emails_gov.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_e
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
                            depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),
                            ia_entrega=depois(parcels, "ia_da_encomenda"), entrega_falta=depois(parcels, "entrega_falta"))
+# As encomendas acompanhadas pelo código, sem a leitura de e-mails. A lista e as escolhas vão no backup; a chave, não
+TRACKED_ARQ = os.path.join(settings.DATA_DIR, "rastreio.json")
+TRACKED = tracked_parcels.TrackedParcels(os.path.join(settings.DATA_DIR, "rastreio_chave.json"), lambda: store.ler_json(TRACKED_ARQ), lambda d: store.gravar_arquivo(TRACKED_ARQ, d),
+                                         lambda d: store._guardar_conta(TRACKED_ARQ, d), settings.log)
 # As agendas do Google e do Outlook e as listas do Google Tasks, só no site do CorrerIA com a base nele (site/app/lib/external.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
 MICROSOFT = microsoft_conta.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
@@ -70,6 +76,7 @@ FALA = fala.Fala(settings.HA_API, settings.TOKEN, settings.log, simulada=setting
 CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), settings.SHARE_DIR, settings.log, registrar=providers.registrar_direta)
 VENDA = vendido.Venda(APPS, settings.log)
 CUSTOS = central.Custos(os.path.join(settings.DATA_DIR, "custo_ia.json"), store.ler_json, store._guardar_conta)
+PRICES = prices.Prices(os.path.join(settings.DATA_DIR, "precos_ia.json"), settings.log)
 MODELOS = modelos.Modelos(os.path.join(settings.DATA_DIR, "modelos.json"), settings.log)  # Os modelos que o Google, a Anthropic e a OpenAI servem
 
 
@@ -97,8 +104,9 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                           lambda: config.ler_config()["planilhas_on"] and GOOGLE.conectado()),
                                          (app_tools.EMAILS_F, lambda args, pessoa: government_emails.texto_emails(pessoa), lambda: EMAILS.escolhas()["on"]),
                                          (app_tools.TRATAR_EMAIL_F, depois(government_emails, "tratar_email"), lambda: EMAILS.escolhas()["on"]),
-                                         (app_tools.ENCOMENDAS_F, lambda args, pessoa: parcels.texto_encomendas(), lambda: EMAILS.le_entregas()),
-                                         (app_tools.MUDAR_ENCOMENDA_F, depois(parcels, "tratar_encomenda"), lambda: EMAILS.le_entregas()),
+                                         (app_tools.ENCOMENDAS_F, lambda args, pessoa: parcels.texto_encomendas(args), depois(parcels, "has_parcels")),
+                                         (app_tools.MUDAR_ENCOMENDA_F, depois(parcels, "tratar_encomenda"), depois(parcels, "has_parcels")),
+                                         (app_tools.ACOMPANHAR_ENCOMENDA_F, depois(parcel_tracking, "follow_by_tool"), lambda: TRACKED.is_ready()),
                                          (app_tools.ALEXAS_F, lambda args, pessoa: app_tools.texto_alexas(), lambda: alexa_devices.ALEXA.ligada()),
                                          (app_tools.FALAR_ALEXA_F, lambda args, pessoa: app_tools.ferr_falar_alexa(args), lambda: alexa_devices.ALEXA.ligada()),
                                          (app_tools.ALARME_ALEXA_F, lambda args, pessoa: app_tools.ferr_alarme_alexa(args), lambda: alexa_devices.ALEXA.ligada()),

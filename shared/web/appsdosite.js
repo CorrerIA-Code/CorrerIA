@@ -114,9 +114,9 @@
     semCelular: "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.",
     ninguemTem: "Ninguém da casa ligou os avisos. Cada um liga no próprio aparelho, em A sua conta.",
     comoLigar: "cada um liga os avisos no próprio aparelho, em A sua conta.",
-    ia: "Usa o Claude, o Gemini e o ChatGPT pelo CorrerIA.",
+    ia: "Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.",
     passosIa: [
-      "No CorrerIA, abra Mais › Configurações › Integrações e cole a chave do Claude, do Gemini ou do ChatGPT.",
+      "No CorrerIA, abra Mais › Configurações › Integrações e cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter.",
       "Em Chaves para os módulos, ligue Dividir com os outros módulos.",
       "Volte aqui, toque em Verificar de novo e escolha essa IA na lista.",
     ],

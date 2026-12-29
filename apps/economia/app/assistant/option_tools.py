@@ -8,7 +8,7 @@ from assistant import common
 from data import export
 from helpers import money, text_economia as text
 from integrations import postal_code
-from services import fuel, offers, options, restock
+from services import fuel, generics, offers, options, restock
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -30,6 +30,7 @@ def _ferr_opcoes(a, cfg, of):
         "ja_tem_em_casa": restock.repor_ligado(cfg, "casa"),
         "alergias_da_familia": restock.repor_ligado(cfg, "alergia"),
         "remedio_mais_barato": restock.repor_ligado(cfg, "generico"),
+        "icms_do_remedio": (cfg.get("repor") or {}).get("icms") or "o da tabela",
         "foto_do_que_compram": restock.repor_ligado(cfg, "fotos"),
         "hora_de_sair_do_cronologia": (cfg.get("repor") or {}).get("sair") is True, "sensores": cfg.get("sensores") is True,
         "descontos": {(info.get(r) or {}).get("nome") or str(r).removeprefix("nome:"): d for r, d in (cfg.get("descontos") or {}).items() if money.desconto_pct(cfg, r)} if isinstance(cfg.get("descontos"), dict) else {},
@@ -103,6 +104,15 @@ def _ferr_mudar_opcoes(a, cfg, of):
                 raise schema.ErroFerramenta(f"{k}: true ou false.")
             cfg.setdefault("repor", {})[chave] = a[k]
             mud.append(f"{k.replace('_', ' ')} {'ligado' if a[k] else 'desligado'}")
+    if a.get("icms_do_remedio") is not None:
+        rate, columns = str(a["icms_do_remedio"]).strip().rstrip("% ").replace(",", "."), generics.rate_columns()
+        if rate and rate not in columns:
+            raise schema.ErroFerramenta("icms_do_remedio: " + (f"um destes, que estão na tabela da Anvisa: {', '.join(columns).replace('.', ',')}; vazio, o da tabela." if columns else
+                                                                "ligue o remedio_mais_barato antes e espere a tabela da Anvisa baixar."))
+        cfg.setdefault("repor", {}).pop("icms", None)
+        if rate:
+            cfg["repor"]["icms"] = rate
+        mud.append(f"ICMS do remédio {rate.replace('.', ',')}%" if rate else "ICMS do remédio pela tabela")
     if a.get("sensores") is not None:
         if not isinstance(a["sensores"], bool):
             raise schema.ErroFerramenta("sensores: true ou false.")

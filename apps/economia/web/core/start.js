@@ -18,6 +18,7 @@ import { pintaSync } from "../screens/settings-house.js";
 import { carregaMemoria, setCORRERIA_ST } from "../screens/settings-options.js";
 import { carregaVoz } from "../screens/speak.js";
 import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
+import { renderTables } from "../screens/tables.js";
 import { desenhar, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { $, EX, NOVO, TOQUE_CEDO, arr, setTOQUE_CEDO } from "./boot.js";
@@ -57,7 +58,7 @@ function iniciar(){
 }
 function usarExemplo(){
   setMODO('exemplo'); setD(EX); setExemplo(true); indexa();
-  setEstado(normaliza(lerLocal(KEY) || EX.config_exemplo)); iniciar();
+  setEstado(normaliza(lerLocal(KEY) || EX.config_exemplo)); renderTables(null); iniciar();
 }
 /* Dentro do Home Assistant, o Exemplo nunca. Sem resposta, a tela diz «Sem conexão com o Home Assistant.», sem nada que grave, e tenta de novo
    sozinha. Só a página solta (um arquivo, ou um endereço sem servidor do app: a 1ª resposta é um 404 ou outra página) usa o Exemplo. */
@@ -97,7 +98,7 @@ function chegou(api){
     pintaAtalho(api.atalho);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setExemplo(D === EX); indexa();
-    setSEM_BANCO(!!api.sem_banco); pintaDados(api.dados);
+    setSEM_BANCO(!!api.sem_banco); pintaDados(api.dados); renderTables(arr(api.tabelas));
     setEstado(normaliza(api.config)); setBASE(copia(estado));
     var pend = NOVO ? null : lerLocal(KEY_PEND);
     if (pend && pend.base && pend.estado){  // o app fechou com uma mudança por salvar: ela entra por cima do que o servidor tem

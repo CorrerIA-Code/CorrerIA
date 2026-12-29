@@ -2,7 +2,7 @@
 import { ic } from "../components/date-field.js";
 import { rotIc, tituloLinha } from "../components/search.js";
 import { abrirFolha, fecharFolha } from "../components/sheet.js";
-import { $, $$, TIPOS } from "../core/constants.js";
+import { $, $$ } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { S, salvarUI } from "../core/state.js";
 import { addYm, aporteMensal, aportesFixos, compHoje, contaDe, ehAporte, ehRec, lancamentosEntre, maiuscula, mesesFixo, nomeConta, nomeMes, quandoFixo } from "../helpers/cash-math.js";
@@ -25,7 +25,7 @@ export const comBensG = () => bensOn() && escopoFiltro() !== 'terc' && !S.ui.gSe
 const temBensG = () => (bensOn() && escopoFiltro() !== 'terc') || porEscopo(escopoFiltro()).some(i => i.tipo === 'bens');
 export const chaveSemBens = () => temBensG() ? html`<div class="linha-sw sem-bens"><div>${tituloLinha('eye', 'Ocultar bens e imóveis')}<span>Mostra só os investimentos, sem os bens do InventarIA nem os do tipo Bens.</span></div>
       <button class="sw${S.ui.gSemBens ? ' on' : ''}" data-a="g" data-k="gSemBens" data-v="${S.ui.gSemBens ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gSemBens}" aria-label="Ocultar bens e imóveis"></button></div>` : '';
-export const chaveIR = () => html`<div class="linha-sw com-ir"><div>${tituloLinha('percent', 'Descontar imposto de renda')}<span>Tabela regressiva na renda fixa e 15% em ações. LCI, LCA e poupança são isentas.</span></div>
+export const chaveIR = () => html`<div class="linha-sw com-ir"><div>${tituloLinha('percent', 'Descontar imposto de renda')}<span>Pela tabela de Configurações › Dados › Tabelas ou pela alíquota que você pôs no investimento.</span></div>
       <button class="sw${S.ui.gIR ? ' on' : ''}" data-a="g" data-k="gIR" data-v="${S.ui.gIR ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gIR}" aria-label="Descontar imposto de renda"></button></div>`;
 export const bensEm = m => (S.bens.categorias || []).reduce((a, c) => a + c.hoje * Math.pow(1 - (c.taxa || 0) / 100, m / 12), 0);
 
@@ -254,6 +254,8 @@ export function desenharEvolucao() {
   el.onpointerleave = esconder;
 }
 
+// A cor de cada tipo é a do lugar dele aqui (--c1, --c2…), para nenhum mudar de cor quando entra outro; fora daqui, a cinza (--c0)
+const TYPE_COLORS = ['cdb', 'lci', 'tesouro', 'poupanca', 'caixinha', 'fundo', 'acoes', 'ouro', 'fii'];
 function grupos(lista, agrup) {
   const ps = pessoas();
   const m = new Map();
@@ -261,7 +263,7 @@ function grupos(lista, agrup) {
     let k, nome, cor;
     if (agrup === 'banco') { const b = bancoDe(i.banco); k = i.banco || '-'; nome = b?.nome || 'Sem banco'; cor = corOk(b?.cor) || 'var(--c0)'; }
     else if (agrup === 'dono') { k = dono(i); nome = k === 'Meu' ? 'Seu' : k; cor = k === 'Meu' ? 'var(--accent)' : corDaPessoa(k) || `var(--c${(ps.indexOf(k) % 7) + 2})`; }
-    else if (agrup === 'tipo') { const ti = TIPOS.findIndex(t => t.id === i.tipo); k = i.tipo || 'outro'; nome = tipoDe(i.tipo).nome; cor = ti >= 0 && ti < 8 ? `var(--c${ti + 1})` : 'var(--c0)'; }
+    else if (agrup === 'tipo') { k = i.tipo || 'outro'; nome = tipoDe(i.tipo).nome; cor = `var(--c${TYPE_COLORS.indexOf(k) + 1})`; }
     else { k = i.liquidez === 'diaria' ? 'diaria' : 'venc'; nome = k === 'diaria' ? 'Liquidez diária' : 'Só no vencimento'; cor = k === 'diaria' ? 'var(--c1)' : 'var(--c2)'; }
     const g = m.get(k) || { k, nome, cor, v: 0, n: 0, mes: 0, perde: 0 };
     const v = valorHoje(i);

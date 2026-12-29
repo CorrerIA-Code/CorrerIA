@@ -30,9 +30,9 @@ def e_cota(msg):
 
 
 def ia_do_pedido(entidade):
-    """De qual IA foi o pedido (o Agrupar por IA do custo), pelo nome da entidade: claude, gemini, chatgpt ou vazio."""
+    """De qual IA foi o pedido (o Agrupar por IA do custo), pelo nome da entidade: claude, gemini, chatgpt, openrouter ou vazio."""
     e = str(entidade or "").lower()
-    return next((ia for ia, nomes in (("claude", ("claude", "anthropic")), ("gemini", ("gemini", "google")), ("chatgpt", ("gpt", "openai"))) if any(n in e for n in nomes)), "")
+    return next((ia for ia, nomes in (("openrouter", ("openrouter",)), ("claude", ("claude", "anthropic")), ("gemini", ("gemini", "google")), ("chatgpt", ("gpt", "openai"))) if any(n in e for n in nomes)), "")
 
 
 class UsoPorDia:

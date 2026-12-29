@@ -19,7 +19,7 @@ TELAS = {  # tela: (título, as seções)
 }
 ABAS = {
     'Integrações': ['Integrações com outros módulos', 'Bens no InventarIA', 'CorrerIA', 'IA', 'Memória da IA', 'Falar', 'Uso da IA', 'Faturas por e-mail', 'Senhas dos PDFs', 'Compras do cartão', 'Bancos pelo Open Finance', 'Conta de luz', 'Salário por hora', 'Cotações da B3', 'Sensores no Home Assistant'],
-    'Dados': ['Exportar', 'Backup na pasta share', 'Importar', 'Versões anteriores', 'Onde ficam os dados', 'Começar do zero'],
+    'Dados': ['Exportar', 'Backup na pasta share', 'Tabelas', 'Importar', 'Versões anteriores', 'Onde ficam os dados', 'Começar do zero'],
     'Aparência': ['Tema', 'Cor do módulo'],
     'Opções': ['Agora', 'Dicas de economia', 'Fluxo de caixa', 'Investimentos', 'Oportunidades', 'Benefícios', 'Quem abre este módulo'],  # O Procurar sozinho
 }

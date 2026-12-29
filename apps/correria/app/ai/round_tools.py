@@ -111,7 +111,8 @@ def texto_opcoes():
         "aviso_despertador": c["desp_on"], "despertador_horario": c["desp_hora"], "despertador_antes": c["desp_folga"], "despertador_para": _nomes_de(c["desp_para"]),
         "falar_nas_caixas": c["falar_on"], "caixas": _nomes_das_caixas(c["falar_onde"]) if c["falar_onde"] else [], "caixas_falam": c["falar_que"], "caixas_sininho": c["falar_sino"],
         "caixas_silencio": f"{c['falar_de']}-{c['falar_ate']}" if c["falar_de"] else "nunca",
-        **{f"{prov}_{k}": v for prov in modelos.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))},
+        **{f"{prov}_{k}": v for prov in modelos.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))
+           if prov != "openrouter" or k == "modelo"},
         "whatsapp": config.wa_ligado(c), "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
         "aprovar_no_celular": c["aprovar"], "quem_aprova": _nomes_de(c["aprovar_para"]) or "quem conectou a IA", "listas_em_planilhas": c["planilhas_on"],
         **({"agendas_de_fora": [agendas.TIPOS[k].nome for k in context.AGENDAS.ligados()]} if context.AGENDAS.disponivel else {}),

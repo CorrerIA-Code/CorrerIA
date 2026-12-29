@@ -10,6 +10,7 @@ import re
 from datetime import date
 
 from services import calc
+from services import investment_tax
 
 MAX, VEZES_MAX, JUROS_MAX = 20, 600, 100
 TIPOS = ("casa", "carro", "emprestimo", "outro")
@@ -120,7 +121,7 @@ def simular(d, f, valor, corta="parcelas", hoje=None):
         dif = p["valor"] - (com["resta"][k]["valor"] if k < com["faltam"] else 0)
         dias = (date.fromisoformat(p["data"]) - hoje).days
         poupa += dif
-        pv += dif / (1 + ((1 + rs["r"]) ** (dias / 365) - 1) * (1 - calc.aliquota(rs["ir"], dias)))
+        pv += dif / (1 + ((1 + rs["r"]) ** (dias / 365) - 1) * (1 - investment_tax.tax_rate(rs["tax"], dias)))
     economia, renderia = max(0.0, _c(poupa - valor)), max(0.0, _c(valor * poupa / pv - valor)) if pv > 0 else 0.0
     dif = economia - renderia
     return {"valor": valor, "menos": sem["faltam"] - com["faltam"], "economia": economia, "renderia": renderia, "quita": not com["resta"],

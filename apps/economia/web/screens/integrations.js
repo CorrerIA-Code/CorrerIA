@@ -276,10 +276,11 @@ export function cotasGraficoHtml(so){
     }
   }
   if (br.tem_chave){
-    var bc = br.cota || {usadas:0, limite:2000, restam:2000};
-    var bu = Number(bc.usadas) || 0, bl = Number(bc.limite) || 2000, brr = Number(bc.restam != null ? bc.restam : Math.max(0, bl - bu));
-    var bpct = Math.min(100, Math.round((bu * 100) / Math.max(1, bl)));
-    rows.push({nome:'Brave Search', val:bu.toLocaleString('pt-BR') + '/' + bl.toLocaleString('pt-BR'), pct:bpct, sub:restaTxt(brr) + (brr === 1 ? ' busca' : ' buscas') + ' no mês', alerta:bpct >= 80 || brr === 0});
+    var bc = br.cota || {}, bu = Number(bc.usadas) || 0, bl = Number(bc.limite) || 0, brr = Number(bc.restam) || 0;
+    if (bl){
+      var bpct = Math.min(100, Math.round((bu * 100) / bl));
+      rows.push({nome:'Brave Search', val:bu.toLocaleString('pt-BR') + '/' + bl.toLocaleString('pt-BR'), pct:bpct, sub:restaTxt(brr) + (brr === 1 ? ' busca' : ' buscas') + ' no mês', alerta:bpct >= 80 || brr === 0});
+    } else rows.push({nome:'Brave Search', val:bu.toLocaleString('pt-BR'), pct:0, sub:'buscas feitas neste mês', alerta:false});  // o plano com crédito não tem limite de buscas
   }
   if (g.tem_chave){
     var gc = g.cota || {usadas:0};
@@ -315,7 +316,7 @@ function pintaCota(id, c, un){
       class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`, el);
   } else {
     desenhar(html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
-      u.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">pelo EconomIA</span></div></div>`, el);
+      u.toLocaleString('pt-BR')} ${u === 1 ? un.replace(/s$/, '') : un}</b><span class="api-cota-r">pelo EconomIA</span></div></div>`, el);
   }
 }
 function bSt(msg, ok){ fonteSt('bSt', msg, ok); }

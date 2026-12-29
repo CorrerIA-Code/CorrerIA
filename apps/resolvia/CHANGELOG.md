@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.204.1
+
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 2.204.0
 
 - **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».

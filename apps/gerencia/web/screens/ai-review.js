@@ -232,7 +232,7 @@ export function aplicarIAInvest(d, itens) {
       }
       let b = bancoPorNome(it.banco, d);
       if (!b && it.banco) { b = { id: 'b-' + uid(), nome: it.banco, cor: CORES_BANCO.find(c => !d.bancos.some(x => x.cor === c)) || CORES_BANCO[0], obs: '', contas: [] }; d.bancos.push(b); }
-      d.investimentos.push({ id: uid(), nome: it.nome, banco: b?.id || '', tipo: it.tipo, valor: it.valor, data_valor: it.data_valor || hj,
+      d.investimentos.push({ id: uid(), nome: it.nome, banco: b?.id || '', tipo: it.tipo, valor: it.valor, data_valor: it.data_valor || hj, ...(it.aplicado_em ? { aplicado_em: it.aplicado_em } : {}),
         indexador: it.indexador, taxa: ['poupanca', 'parado'].includes(it.indexador) ? 0 : it.taxa, liquidez: it.liquidez, vencimento: it.vencimento || null,
         titular: donoIA(it) ? 'terceiros' : 'meu', terceiro: donoIA(it), obs: it.aplicado ? `Valor aplicado: ${brlFora(it.aplicado).replace(/\u00a0/g, ' ')}` : '', fotos: foto ? [foto] : [],
         criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() });

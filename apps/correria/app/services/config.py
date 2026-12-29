@@ -15,6 +15,7 @@ from services import chegada
 from services import despertador
 from integrations import mcp_fora
 from ai import modelos
+from ai import openrouter
 from services import programar
 from services import rondas
 from services import saiu
@@ -151,7 +152,10 @@ def _config_de(c):
               else {"falar_de": caixas.DE, "falar_ate": caixas.ATE}),
            # O mais novo da lista de modelos de cada um: troca sozinho; desligado de início, e só com a chave
            **{f"{q}_novo": c.get(f"{q}_novo") is True and bool(c.get(f"{q}_chave")) for q in settings.CHAVE_RE},
-           # As chaves do Gemini, do Claude e do ChatGPT só aqui (na tela, só o fim), o modelo de cada um e a central dos outros apps (ligada de
+           # Do OpenRouter: mostrar também os modelos que gastam crédito, e a outra IA que responde quando o limite do dia acaba (vazio: nenhuma)
+           "openrouter_pagos": c.get("openrouter_pagos") is True,
+           "openrouter_reserva": other if (other := str(c.get("openrouter_reserva") or "")) in settings.QUEM_RESPONDE and other != "openrouter" else "",
+           # As chaves do Gemini, do Claude, do ChatGPT e do OpenRouter só aqui (na tela, só o fim), o modelo de cada um e a central dos outros apps (ligada de
            # início: «Os apps podem usar estas chaves»), com os limites de cada app
            **{f"{q}_chave": str(c.get(f"{q}_chave") or "") if rx.match(str(c.get(f"{q}_chave") or "")) else "" for q, rx in settings.CHAVE_RE.items()},
            # O modelo é qualquer um no formato certo (a lista vem do provedor); quem já usava continua no que tem
@@ -307,7 +311,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")
@@ -426,6 +430,8 @@ def salvar_config(corpo):
                     raise ValueError("IA desconhecida.")
                 if e in settings.CHAVE_RE and not (str(corpo.get(f"{e}_chave") or "").strip() or c[f"{e}_chave"]):
                     raise ValueError(home_ai.falta_chave(e))
+                if k == "ia_pesquisa" and e == "openrouter":
+                    raise ValueError(openrouter.NO_SEARCH)
                 c[k] = e
         if "cor" in corpo:  # escolher uma cor desliga a Cor do dia (a tela manda os dois)
             if corpo.get("cor") not in CORES:
@@ -446,9 +452,18 @@ def salvar_config(corpo):
                     raise ValueError("Essa chave parece incompleta.")
                 c[f"{prov}_chave"] = v
             if f"{prov}_modelo" in corpo:  # Um dos que o campo mostra
-                if corpo[f"{prov}_modelo"] not in [m["id"] for m in context.MODELOS.lista(prov, c[f"{prov}_modelo"])]:
+                if corpo[f"{prov}_modelo"] not in [m["id"] for m in context.MODELOS.lista(prov, c[f"{prov}_modelo"], c["openrouter_pagos"])]:
                     raise ValueError("Modelo desconhecido.")
                 c[f"{prov}_modelo"] = corpo[f"{prov}_modelo"]
+        if not c["openrouter_pagos"] and not openrouter.is_free(c["openrouter_modelo"]):  # sem os pagos, o escolhido volta para o grátis
+            c["openrouter_modelo"] = openrouter.FREE
+        if "openrouter_reserva" in corpo:  # Quem responde quando o limite do dia do OpenRouter acaba (vazio: ninguém)
+            other = str(corpo["openrouter_reserva"] or "")
+            if other and (other == "openrouter" or other not in settings.QUEM_RESPONDE):
+                raise ValueError("Escolha quem responde quando o limite acabar.")
+            if other not in ("", "ha") and not c[f"{other}_chave"]:
+                raise ValueError(home_ai.falta_chave(other))
+            c["openrouter_reserva"] = other
         if "conversa_ia" in corpo:  # Quem responde na Conversa (o Claude direto só com a chave dele)
             q = corpo.get("conversa_ia")
             if q not in settings.QUEM_RESPONDE:

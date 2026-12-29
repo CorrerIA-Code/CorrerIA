@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.235.0
+
+- **LCI e LCA**: as aplicadas a partir de 01/01/2027 entram na conta com 5% de imposto. As de antes continuam isentas: confira o **Aplicado em** no investimento.
+- **Fundo imobiliário** agora é um tipo separado de **Ações**, com 20% de imposto na venda. O que você já cadastrou fica em Ações até você trocar: abra o investimento e toque em **Mudar o tipo**.
+- **Outra alíquota**: se o seu investimento paga um imposto diferente, escreva em **Imposto de renda**, no próprio investimento.
+- **Tabelas**, em **Mais › Configurações › Dados**: o imposto dos investimentos se atualiza sozinho quando a lei muda. O **Atualizar agora** busca na hora.
+- **Conversa**: a IA diz o imposto de cada investimento.
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 1.234.0
 
 - **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».

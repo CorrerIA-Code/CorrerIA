@@ -45,6 +45,8 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_tela_189.py` | a janela da chegada, o que falta, o Salvar, o Apagar com o Desfazer, quem não administra e quem não tem localização, em 390, 320 e 1280 px (1.189.0) |
 | `test_vendido.py` | o item vendido no InventarIA: o que era dele em cada app, o que é de outro, o app de antes ou mudo, parar só o escolhido, voltar na ordem certa, o que não deu e as rotas com a chave (1.185.0) |
 | `test_encomendas.py` | Encomendas por e-mail: o que vai para a IA, a conferência, os e-mails da mesma compra, as frases, o aviso da manhã, o Procurar lojas, o guardar no InventarIA, o quadro e as ferramentas (1.186.0) |
+| `test_parcel_tracking.py` | o Rastreio de encomendas: o código, a resposta do PacoteVício de mentira (`fake_tracking.py`), as horas e a cota, a junção com os e-mails, a chave e o CPF, os avisos, as ferramentas, o backup e o Começar do zero |
+| `test_screen_tracking.py` | o cartão do Rastreio de encomendas, a janela Acompanhar encomenda, o histórico com o crédito e o que a tela diz quando parou, em 390, 320 e 1280 px |
 | `test_tela_186.py` | as lojas, a hora do aviso, Mais › Encomendas, o Chegou com o Desfazer e a janela Guardar no InventarIA, em 390, 320 e 1280 px (1.186.0) |
 | `test_acesso.py` | quem abre cada app: a escolha, os administradores, o Home Assistant fora do ar, o menu e o que os outros apps leem (igual nos cinco apps em Python; 1.187.0) |
 | `test_quem_abre.py` | o CorrerIA com quem não abre um app: os quadros, o Hoje, a Conversa e as rotas sem os dados dele, e o cartão Quem abre este módulo, em 390, 320 e 1280 px (1.187.0) |

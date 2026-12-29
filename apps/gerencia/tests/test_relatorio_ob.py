@@ -39,7 +39,7 @@ def casa(hoje=None):
            {"id": "t2", "nome": "Tesouro Prefixado 2029", "indexador": "pre", "taxa": 13.4, "vencimento": "2029-01-01", "origem": "tesouro"},
            {"id": "t3", "nome": "Tesouro Selic 2031", "indexador": "selic_mais", "taxa": 0.08, "vencimento": "2031-03-01", "origem": "tesouro"},
            {"id": "p1", "nome": "CDB Banco Sol", "indexador": "cdi_pct", "taxa": 110, "origem": "pagina", "fonte": "Banco Sol", "liquidez": "diaria"},
-           {"id": "p2", "nome": "LCI Banco Lua", "indexador": "cdi_pct", "taxa": 95, "origem": "pagina", "fonte": "Banco Lua", "isento": True,
+           {"id": "p2", "nome": "LCI Banco Lua", "indexador": "cdi_pct", "taxa": 95, "origem": "pagina", "fonte": "Banco Lua", "produto": "lci",
             "vencimento": (hoje + timedelta(days=400)).isoformat()}]
     ins = {"avaliadas": S.oportunidades.avaliar(ops, d), "tesouro_dia": hoje.isoformat(), "ia": True,
            "promos": [{"nome": "Cine Mais", "plano": "Padrão", "preco": 9.9, "meses": 3, "normal": 29.9, "ate": (hoje + timedelta(days=9)).isoformat()},

@@ -91,7 +91,7 @@ def ai_centrais() -> list[dict]:
     caixa Para pesquisar na internet também as mostra."""
     if not integrations_apps.correria_enabled():
         return []
-    return [{"id": c["id"], "name": central_ia.IAS[c["id"]], "attachments": True, "central": True, "modelo": c["modelo"],
+    return [{"id": c["id"], "name": central_ia.IAS[c["id"]], "attachments": c["imagens"], "central": True, "modelo": c["modelo"],
              **({"pesquisar": True} if c.get("pesquisar") else {})} for c in central_ia.opcoes(settings.CENTRAL_ARQ)]
 
 

@@ -897,7 +897,12 @@ PERGUNTA_SIM_RE = re.compile(r"\s*(?:Pode(?:mos)? confirmar|Posso confirmar|Conf
 FALSO_SIM_RE = re.compile(r"Toque em \*{0,2}Sim\b|Vou fazer isto|\b(?:pode|posso) confirmar\s*\?|responda \*{0,2}sim\b", re.I)
 
 
+LIMIT_REACHED = "O limite de hoje do OpenRouter acabou."  # o começo da resposta que veio de outra IA
+LIMIT_NOTE_RE = re.compile(re.escape(LIMIT_REACHED) + r"[^\n]*\n+")
+
+
 def sem_o_pedido_do_sim(texto):
+    texto = LIMIT_NOTE_RE.sub("", str(texto or ""))  # senão a IA imita a nota nas respostas dela
     t = BLOCO_SIM_RE.sub(lambda m: "(O CorrerIA mostrou esta mudança, com os botões Sim e Não:\n" + m.group(1).strip() + ")", str(texto or "").strip())
     return PERGUNTA_SIM_RE.sub("", t).strip()[:2000]
 

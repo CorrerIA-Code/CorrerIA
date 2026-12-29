@@ -81,7 +81,7 @@ export const DataMixin = (Base) =>
 
     /** O que muda por lei ou pelo governo, e vem de fora sozinho (shared/live-tables.js). Sem nada que use uma tabela, não aparece. */
     _tablesCard() {
-      const tables = this._ix().tables || [];
+      const tables = (this._ix && this._ix().tables) || [];
       if (!tables.length) return nothing;
       const busy = this._dadosIndo === "tables";
       return html`<div class="panel" id="tabelas">

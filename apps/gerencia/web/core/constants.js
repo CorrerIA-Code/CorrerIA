@@ -4,7 +4,7 @@ import { S } from "./state.js";
 
 export const DEMO = !!window.GERENCIA_DEMO;
 export const noCelular = () => typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-export const VERSAO = '1.234.0';
+export const VERSAO = '1.235.0';
 
 // ordem para sugerir cor a um banco novo
 export const CORES_BANCO = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];
@@ -35,21 +35,24 @@ export const BANCOS_BR = [['001', '00000000', 'Banco do Brasil'], ['004', '07237
 // O ícone de cada escolha em botões (todo botão com texto tem ícone, padrão da família)
 export const SEG_IC = { investido: 'wallet', gasto: 'card', plano: 'repeat', mes: 'calendar-days', ano: 'calendar', nunca: 'x', milhas: 'plane', trechos: 'plane',
   contagem: 'list-checks', saldo: 'wallet', vantagem: 'gift', BRL: 'wallet', USD: 'wallet', 6: 'calendar', 12: 'calendar', 24: 'calendar' };
-export const TIPO_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', ouro: 'zap',
+export const TIPO_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', fii: 'home', ouro: 'zap',
   dinheiro: 'wallet', bens: 'sofa', previdencia: 'clock', outro: 'dots' };
+// Os tipos com código na bolsa e cotação (o KINDS do cotacoes.py)
+export const PAPER_KINDS = ['acoes', 'fii'];
 export const TIPOS = [
-  { id: 'cdb', nome: 'CDB', ir: 'reg', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'vencimento' } },
-  { id: 'lci', nome: 'LCI/LCA', ir: 'isento', p: { indexador: 'cdi_pct', taxa: 90, liquidez: 'vencimento' } },
-  { id: 'tesouro', nome: 'Tesouro', ir: 'reg', p: { indexador: 'selic_mais', taxa: 0, liquidez: 'diaria' } },
-  { id: 'poupanca', nome: 'Poupança', ir: 'isento', p: { indexador: 'poupanca', taxa: 0, liquidez: 'diaria' } },
-  { id: 'caixinha', nome: 'Caixinha', ir: 'reg', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'diaria' } },
-  { id: 'fundo', nome: 'Fundo', ir: 'reg', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'diaria' } },
-  { id: 'acoes', nome: 'Ações/FII', ir: '15', p: { indexador: 'estimado', taxa: 10, liquidez: 'diaria' } },
-  { id: 'ouro', nome: 'Ouro', ir: '15', p: { indexador: 'estimado', taxa: 10, liquidez: 'diaria' } },
-  { id: 'dinheiro', nome: 'Dinheiro', ir: 'isento', p: { indexador: 'parado', taxa: 0, liquidez: 'diaria' } },
-  { id: 'bens', nome: 'Bens', ir: 'isento', p: { indexador: 'deprecia', taxa: 10, liquidez: 'diaria' } },
-  { id: 'previdencia', nome: 'Previdência', ir: 'nao', p: { indexador: 'cdi_pct', taxa: 95, liquidez: 'vencimento' } },
-  { id: 'outro', nome: 'Outro', ir: 'reg', p: { indexador: 'pre', taxa: 12, liquidez: 'vencimento' } },
+  { id: 'cdb', nome: 'CDB', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'vencimento' } },
+  { id: 'lci', nome: 'LCI/LCA', p: { indexador: 'cdi_pct', taxa: 90, liquidez: 'vencimento' } },
+  { id: 'tesouro', nome: 'Tesouro', p: { indexador: 'selic_mais', taxa: 0, liquidez: 'diaria' } },
+  { id: 'poupanca', nome: 'Poupança', p: { indexador: 'poupanca', taxa: 0, liquidez: 'diaria' } },
+  { id: 'caixinha', nome: 'Caixinha', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'diaria' } },
+  { id: 'fundo', nome: 'Fundo', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'diaria' } },
+  { id: 'acoes', nome: 'Ações', p: { indexador: 'estimado', taxa: 10, liquidez: 'diaria' } },
+  { id: 'fii', nome: 'Fundo imobiliário', p: { indexador: 'estimado', taxa: 10, liquidez: 'diaria' } },
+  { id: 'ouro', nome: 'Ouro', p: { indexador: 'estimado', taxa: 10, liquidez: 'diaria' } },
+  { id: 'dinheiro', nome: 'Dinheiro', p: { indexador: 'parado', taxa: 0, liquidez: 'diaria' } },
+  { id: 'bens', nome: 'Bens', p: { indexador: 'deprecia', taxa: 10, liquidez: 'diaria' } },
+  { id: 'previdencia', nome: 'Previdência', p: { indexador: 'cdi_pct', taxa: 95, liquidez: 'vencimento' } },
+  { id: 'outro', nome: 'Outro', p: { indexador: 'pre', taxa: 12, liquidez: 'vencimento' } },
 ];
 
 export const IDX = [

@@ -15,6 +15,7 @@ import { comProcurar } from "./add-menu.js";
 import { ENC_GRUPOS } from "./gov-emails.js";
 import { icApp } from "./home.js";
 import { topoTela } from "./more.js";
+import { canTrack, followButton, isTrackingOn, trackingCredit, trackingHistory, trackingLines, trackingNotice } from "./parcel-tracking.js";
 import { semAcento } from "./rounds.js";
 import { quandoCurto } from "./settings-house.js";
 
@@ -66,11 +67,12 @@ export function telaEncomendas() {
   if (!E) return pedacos([topo, FALTOU.encomendas ? cardDeNovo('encomendas') : html`<p class="vazio">Abrindo…</p>`]);
   const botoes = x => (x.grupo !== 'chegou' ? html`<button class="btn out peq" data-a="enc-chegou" data-v="${x.id}">${ic('check', 'ic-s')}Chegou</button><button class="bt-icone peq" data-a="enc-tirar" data-v="${x.id}" aria-label="Tirar ${x.nome} da lista" title="Tirar da lista">${ic('x', 'ic-s')}</button>`
     : html`${E.inventario && !x.guardado ? html`<button class="btn out peq" data-a="enc-guardar" data-v="${x.id}">${ic('package', 'ic-s')}Guardar</button>` : ''}<button class="bt-icone peq" data-a="enc-voltar" data-v="${x.id}" aria-label="${x.nome}: não chegou" title="Não chegou">${ic('rotate-ccw', 'ic-s')}</button>`);
-  const linha = x => html`<li data-enc="${x.id}"><span><b>${x.nome}</b><small class="${x.grupo === 'atrasada' ? 'erro' : ''}">${x.frase}</small><small>${x.de}${x.guardado ? ' · No InventarIA' : ''}</small></span>${botoes(x)}</li>`;
+  const linha = x => html`<li data-enc="${x.id}"><span><b>${x.nome}</b><small class="${x.grupo === 'atrasada' ? 'erro' : ''}">${x.frase}</small>${x.rastreio ? trackingLines(x) : html`<small>${x.de}${x.guardado ? ' · No InventarIA' : ''}</small>`}</span>${botoes(x)}${x.rastreio ? trackingHistory(x) : ''}</li>`;
   const cards = ENC_GRUPOS.map(([g, icone, nome]) => { const L = E.itens.filter(x => x.grupo === g); return L.length ? html`<section class="card" id="enc-${g}">${cab(icone, nome)}<ul class="zips">${L.map(linha)}</ul></section>` : ''; });
-  const abertas = E.itens.some(x => x.grupo !== 'chegou');
-  return html`${topo}${FALTOU.encomendas ? cardDeNovo('encomendas') : ''}${abertas ? '' : html`<section class="card"><p class="vazio">Nenhuma encomenda a caminho.${((S.e.emails || {}).entregas || []).length ? '' : ' Escolha as lojas em Mais › Configurações › Integrações › Conta do Google.'}</p></section>`}
-      ${cards.some(Boolean) ? pedacos([dobrarTudoBt('.card > .rot'), cards]) : ''}`;
+  const abertas = E.itens.some(x => x.grupo !== 'chegou'), lojas = ((S.e.emails || {}).entregas || []).length;
+  const como = canTrack(S.e) ? ' Toque em Acompanhar encomenda e cole o código.' : isTrackingOn(S.e) || lojas ? '' : ' Escolha as lojas em Mais › Configurações › Integrações › Conta do Google.';
+  return html`${topo}${FALTOU.encomendas ? cardDeNovo('encomendas') : ''}${trackingNotice(S.e)}${abertas ? '' : html`<section class="card"><p class="vazio">Nenhuma encomenda a caminho.${como}</p></section>`}
+      ${cards.some(Boolean) ? pedacos([dobrarTudoBt('.card > .rot'), cards]) : ''}${followButton(S.e)}${E.itens.some(x => x.rastreio) ? trackingCredit() : ''}`;
 }
 export async function encMudar(corpo, dito, desfazer) {
   try {

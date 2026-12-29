@@ -132,7 +132,7 @@ export function telaInvest() {
 }
 /* Quantos meses a casa vive com o que dá para sacar na hora. Contam os seus com liquidez diária, sem ações, ouro e bens; o gasto é o do meio dos
    últimos 6 meses fechados, mais a parte por mês do que vence de vez em quando. O reserva.py */
-const RESERVA_FORA = ['acoes', 'ouro', 'bens'];
+const RESERVA_FORA = ['acoes', 'fii', 'ouro', 'bens'];
 const gastoDoLanc = l => l.ajuste || ehAporte(l) || l.vinculo || l.desconto || ehEntrada(l) ? 0 : valorSaida(l);
 function gastoDeCostume() {
   const recs = recPorId(), tot = [];

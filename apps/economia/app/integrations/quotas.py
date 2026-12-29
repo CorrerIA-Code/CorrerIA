@@ -9,6 +9,7 @@ import settings
 
 COTAS_API = os.path.join(settings.DATA, "cotas_api.json")
 _COTAS_TRAVA = threading.Lock()
+MONTH_WINDOW = 28 * 86400  # segundos: o prazo de um mês, no menor
 
 
 def cota_ler(servico):
@@ -30,15 +31,21 @@ def cota_contar(servico, limite=None, restam=None):
             if limite:
                 atual["limite"] = int(limite)
                 atual["restam"] = max(0, int(limite) - atual["usadas"])
+            else:  # um limite de antes não vale para o plano de agora
+                atual.pop("limite", None)
+                atual.pop("restam", None)
         tudo[servico] = atual
         data_files.gravar_json(COTAS_API, tudo)
         return {k: v for k, v in atual.items() if k != "mes"}
 
 
-def _brave_cota_cab(cab):
-    """Lê X-RateLimit-Limit e X-RateLimit-Remaining do Brave (ex. '1, 2000' -> limite mensal 2000)."""
-    def ultimo(v):
-        partes = [int(x) for x in re.findall(r"\d+", str(v or ""))]
-        return partes[-1] if partes else None
-    lim, rem = ultimo(cab.get("X-RateLimit-Limit")), ultimo(cab.get("X-RateLimit-Remaining"))
-    return (lim, rem) if lim and rem is not None and lim >= 10 else (2000, None)
+def brave_month_quota(headers):
+    """(limite, restam) do mês, pelos cabeçalhos do Brave; (None, None) no plano sem limite de buscas por mês, que é o de hoje: o que acaba é o crédito, e
+    ele não vem na resposta. Cada cabeçalho traz um número por prazo, e o X-RateLimit-Policy diz o prazo de cada um («50;w=1, 0;w=2592000»); 0 é sem limite.
+    https://api-dashboard.search.brave.com/documentation/guides/rate-limiting"""
+    limits, remaining = ([int(x) for x in re.findall(r"\d+", str(headers.get(name) or ""))] for name in ("X-RateLimit-Limit", "X-RateLimit-Remaining"))
+    windows = [int(x) for x in re.findall(r"w=(\d+)", str(headers.get("X-RateLimit-Policy") or ""))] or [1, MONTH_WINDOW]
+    month = next((i for i, seconds in enumerate(windows) if seconds >= MONTH_WINDOW), None)
+    if month is None or month >= min(len(limits), len(remaining)) or not limits[month]:
+        return None, None
+    return limits[month], remaining[month]

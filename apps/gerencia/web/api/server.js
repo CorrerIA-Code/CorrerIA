@@ -101,6 +101,7 @@ export const apiServidor = {
   dicas: () => pedir('api/dicas', { cache: 'no-store' }).then(jsonOk),
   bens: () => pedir('api/bens', { cache: 'no-store' }).then(jsonOk),
   usoCartoes: () => pedir('api/graficos/uso', { cache: 'no-store' }).then(jsonOk),
+  refreshTables: () => pedir('api/tables/refresh', { method: 'POST' }).then(jsonOk),
   bensAtualizar: () => pedir('api/bens/atualizar', { method: 'POST' }).then(jsonOk),
   iaUso: () => pedir('api/ia/uso', { cache: 'no-store' }).then(jsonOk),
   vozStatus: novo => pedir(`api/voz/status${novo ? '?novo=1' : ''}`, { cache: 'no-store' }).then(jsonOk),

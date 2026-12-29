@@ -75,9 +75,11 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 - **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
 - Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
-- A lista vem dentro do EconomIA. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
+- A lista é uma das **Tabelas do governo**, logo abaixo: a nova chega sozinha. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
 
 ### O mesmo remédio, mais barato
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/remedio-mais-barato.webp" width="260" alt="A chave O mesmo remédio, mais barato e o ICMS"></p>
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
 
@@ -86,7 +88,15 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
 
-Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. O preço usa o ICMS de cada estado em dezembro de 2026.
+Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista.
+
+O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra tabela. Se o do seu estado mudou e a tabela não, escolha o certo em **ICMS do remédio no seu estado**, logo abaixo da chave. Aparecem só os que a Anvisa usa. **O da tabela** volta ao de antes.
+
+### Tabelas do governo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+O ICMS dos remédios em cada estado e a lista da Farmácia Popular mudam por decisão do governo. O EconomIA busca a versão nova uma vez por semana, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 

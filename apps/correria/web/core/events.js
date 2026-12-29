@@ -29,6 +29,8 @@ document.addEventListener('click', ev => {
   else if (tem('leu')) (S.leuAberto = S.leuAberto || {})[d.dataset.v] = abre;  // O que cada IA conectada leu
   else if (tem('ronda-ult')) S.rondaUltAberta = abre;
   else if (tem('nb-ult')) S.nbAberto = abre;  // Os Últimos envios do Gemini Notebook
+  else if (tem('trk-hist')) (S.trackOpen = S.trackOpen || {})[d.dataset.v] = abre;  // O histórico de cada encomenda
+  else if (tem('trk-how')) S.trackHow = abre;
   else if (tem('yt-como')) S.ytComoAberto = abre;  // O Como criar outra chave do YouTube
   else if (tem('ch-como')) (S.chComo = S.chComo || {})[d.dataset.v] = abre;
   else if (tem('ch-usado')) S.chUsado = abre;  // O Quem usou, recolhido como o Como criar outra chave
@@ -191,6 +193,10 @@ document.addEventListener('change', async ev => {
     render();  // sem resposta, o campo volta para o de antes
     const campo = $(`#f-ch-${prov}-modelo`);
     if (campo && document.activeElement === document.body) campo.focus({ preventScroll: true });  // desligado, ele perdeu o foco do teclado
+    return;
+  }
+  if (el.matches('[data-or-reserva]')) {  // Quem responde quando o limite do dia do OpenRouter acaba
+    await acao('config', { openrouter_reserva: el.value }, 'Se o limite do dia acabar: ' + el.options[el.selectedIndex].text);
     return;
   }
   if (el.matches('[data-ch-limite]')) {  // os limites de cada app na central

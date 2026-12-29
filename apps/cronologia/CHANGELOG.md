@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.268.1
+
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 1.268.0
 
 - **Vacinas**: a lista agora segue o calendário do SUS de outubro de 2026. Entram o **2º reforço da poliomielite**, aos 4 anos, e a pneumocócica 20. Confira quem já tem mais de 4 anos.

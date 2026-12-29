@@ -91,6 +91,7 @@ ul.ia-barras > li { display: grid; grid-template-columns: minmax(0, 8.5em) minma
 .ia-div > i, .ia-leg i { background: var(--accent); }
 .ia-div > i.ia-gem, .ia-leg i.ia-gem { background: color-mix(in srgb, var(--accent) 40%, var(--card-2)); }
 .ia-div > i.ia-gpt, .ia-leg i.ia-gpt { background: color-mix(in srgb, var(--accent) 45%, var(--text)); }
+.ia-div > i.ia-or, .ia-leg i.ia-or { background: var(--text-2); }
 .ia-div > i.ia-o, .ia-leg i.ia-o { background: var(--line-2); }
 ul.ia-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 ul.ia-leg > li { display: flex; align-items: center; gap: 6px; }

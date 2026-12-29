@@ -89,7 +89,7 @@ export async function cliqueContas(a, el, ev) {
     if (!r) el.disabled = false;
   } else if (a === 'yt-chave-apagar') {
     await acao('youtube/chave', { chave: '' }, 'Chave do YouTube apagada');
-  } else if (a === 'ch-salvar') {  // A chave do Gemini, do Claude ou do ChatGPT
+  } else if (a === 'ch-salvar') {  // A chave do Gemini, do Claude, do ChatGPT ou do OpenRouter
     const nome = CH[el.dataset.v].nome, v = ($('#f-ch-' + el.dataset.v) || {}).value || '';
     if (!v.trim()) { toast(`Cole a chave do ${nome}.`); return; }
     travar(el);
@@ -97,6 +97,9 @@ export async function cliqueContas(a, el, ev) {
     if (!r) el.disabled = false;
   } else if (a === 'ch-apagar') {
     await acao('central/chave', { provedor: el.dataset.v, chave: '' }, `Chave do ${CH[el.dataset.v].nome} apagada`);
+  } else if (a === 'or-pagos') {  // Os modelos pagos do OpenRouter
+    const on = !!S.e.central.openrouter.pagos;
+    await acao('config', { openrouter_pagos: !on }, on ? 'Modelos pagos fora da lista' : 'Modelos pagos na lista');
   } else if (a === 'ia-sentido') {
     const on = !!(((S.e.conversa_ia || {}).sentido || {}).ligado);
     await acao('config', { sentido: !on }, on ? 'Ajuda do Gemini desligada' : 'Ajuda do Gemini ligada');

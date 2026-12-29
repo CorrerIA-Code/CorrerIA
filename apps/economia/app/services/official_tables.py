@@ -1,0 +1,98 @@
+"""As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado e a lista da Farmácia Popular. Aqui fica o que confere
+cada uma: a que não passa inteira não entra, e a de antes continua valendo."""
+import os
+import re
+import time
+
+from helpers import dates
+from matching import barcodes
+import settings
+from shared import live_tables
+
+STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
+# como a coluna da planilha da CMED: «17», «20.5»
+RATE = re.compile(r"(?:\d|[12]\d|3[0-4])(?:\.[1-9])?|35")
+MAX_ROWS, MIN_MEDICINES, MAX_MEDICINES = 500, 25, 400
+FIRST_CHECK, CHECK_EVERY = 60, 3600  # a cada hora o LiveTables vê se passou uma semana
+
+
+def _text(value, longest):
+    return isinstance(value, str) and 3 <= len(value) <= longest and value == value.strip() and not re.search(r"[<>\x00-\x1f]", value)
+
+
+def _check_rates(rows):
+    if not isinstance(rows, list) or len(rows) > MAX_ROWS:
+        raise ValueError("a lista de alíquotas")
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("uf"), str) or row["uf"] not in STATES or not dates.data_ok(row.get("desde")):
+            raise ValueError("o estado ou a data")
+        if not isinstance(row.get("icms"), str) or not RATE.fullmatch(row["icms"]):
+            raise ValueError(f"a alíquota de {row['uf']}")
+        if (row["uf"], row["desde"]) in seen:
+            raise ValueError(f"duas alíquotas de {row['uf']} no mesmo dia")
+        seen.add((row["uf"], row["desde"]))
+
+
+def check_medicine_icms(data):
+    if not isinstance(data, dict):
+        raise ValueError("a tabela do ICMS")
+    _check_rates(data.get("geral"))
+    _check_rates(data.get("generico"))
+    if {row["uf"] for row in data["geral"] if row["desde"] <= dates.hoje_br()} != STATES:
+        raise ValueError("falta um estado")
+
+
+def check_popular_pharmacy(data):
+    if not isinstance(data, dict) or not dates.data_ok(f"{data.get('mes')}-01") or not dates.data_ok(data.get("atualizada")):
+        raise ValueError("o mês da lista")
+    medicines = data.get("remedios")
+    if not isinstance(medicines, list) or not MIN_MEDICINES <= len(medicines) <= MAX_MEDICINES:
+        raise ValueError("quantos remédios")
+    codes, names = [], []
+    for item in medicines:
+        # o nome começa por uma palavra: só com a dose, ele casaria com qualquer remédio da mesma dose
+        if not isinstance(item, dict) or not _text(item.get("nome"), 160) or not _text(item.get("para"), 80) or not re.match(r"[^\W\d_]{4}", item["nome"]):
+            raise ValueError("o nome de um remédio")
+        if not isinstance(item.get("codigos"), list) or not item["codigos"] or not all(isinstance(c, str) and re.fullmatch(r"\d{13}", c) and barcodes.ean_valido(c) for c in item["codigos"]):
+            raise ValueError(f"os códigos de {item['nome']}")
+        codes += item["codigos"]
+        names.append((item["nome"], item["para"]))
+    if len(set(codes)) != len(codes) or len(set(names)) != len(names):
+        raise ValueError("um código ou um remédio repetido")
+
+
+TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy},
+                                os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
+                                log=lambda *a: settings.log(" ".join(map(str, a))))
+# Dados › Tabelas: o nome de cada uma para a pessoa
+TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular"}
+
+
+def for_screen():
+    return TABLES.list(TITLES)
+
+
+def refresh_now():
+    """Dados › Tabelas › Atualizar agora: {changed: os nomes das que mudaram, failed: quantas não vieram, tables}."""
+    done = TABLES.refresh(force=True)
+    return {"changed": [TITLES[name] for name in done["changed"]], "failed": len(done["failed"]), "tables": for_screen()}
+
+
+def loop():
+    time.sleep(FIRST_CHECK)
+    while True:
+        try:
+            TABLES.refresh()
+        except Exception as e:  # noqa: BLE001
+            settings.log(f"as tabelas: {type(e).__name__}: {e}")
+        time.sleep(CHECK_EVERY)
+
+
+def medicine_icms(state, day):
+    """O ICMS dos remédios no estado neste dia: (o geral, o dos genéricos); "" no que não há. De cada estado vale a linha mais nova que já começou."""
+    def rate(rows):
+        started = [row for row in rows if row["uf"] == state and row["desde"] <= day]
+        return max(started, key=lambda row: row["desde"])["icms"] if started else ""
+    data = TABLES.data("medicine-icms")
+    return rate(data["geral"]), rate(data["generico"])

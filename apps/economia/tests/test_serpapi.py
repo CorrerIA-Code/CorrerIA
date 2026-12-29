@@ -262,6 +262,22 @@ class SerpApiTestes(Cenario):
         self.assertEqual({x["nome"] for x in cotas["apis"]}, {"Brave Search", "Google (Places/Routes)"})
         self.assertNotIn("b-k", str(cotas))
         self.assertNotIn("g-k", str(cotas))
+        # o plano de hoje não tem limite de buscas por mês (0): só conta as de aqui, e o limite do plano de antes sai
+        lj.rotas["/brave"] = lambda p: (200, {"web": {"results": []}}, "application/json", {"X-RateLimit-Limit": "50, 0", "X-RateLimit-Policy": "50;w=1, 0;w=2592000", "X-RateLimit-Remaining": "49, 0"})
+        self.assertEqual(S.testar_brave()["cota"], {"usadas": 16})
+        brave = next(x for x in json.loads(S.usar_ferramenta("cotas", {}))["apis"] if x["nome"] == "Brave Search")
+        self.assertEqual((brave["usadas"], brave["limite"], brave["restam"], brave["real"]), (16, None, None, False))
+        lj.rotas["/brave"] = lambda p: (402, {"error": {"code": "CREDIT_EXHAUSTED"}})
+        self.assertEqual(S.testar_brave(), {"ok": False, "msg": "O crédito do mês no Brave acabou. Confira em api-dashboard.search.brave.com."})
+
+    def test_o_limite_do_brave_vem_do_cabecalho(self):
+        def quota(limit, remaining, policy=None):
+            return self.S.brave_month_quota({k: v for k, v in (("X-RateLimit-Limit", limit), ("X-RateLimit-Remaining", remaining), ("X-RateLimit-Policy", policy)) if v is not None})
+        self.assertEqual(quota("1, 2000", "0, 1985", "1;w=1, 2000;w=2678400"), (2000, 1985))
+        self.assertEqual(quota("1, 2000", "0, 0"), (2000, 0), "sem o prazo de cada um, o segundo é o do mês")
+        self.assertEqual(quota("50, 1000, 100", "49, 990, 99", "50;w=1, 1000;w=2419200, 100;w=1"), (1000, 990), "o terceiro é o da organização, por segundo")
+        for none in (("50, 0", "49, 0", "50;w=1, 0;w=2592000"), ("50", "49", "50;w=1"), ("50", "49"), (None, None), ("50, 1000", "49"), ("x", "y", "z")):
+            self.assertEqual(quota(*none), (None, None), none)
 
 
 CAFE = "Café Pilão 500 g"

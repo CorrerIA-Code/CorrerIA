@@ -258,9 +258,11 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 - **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
 - Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
-- A lista vem dentro do EconomIA. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
+- A lista é uma das **Tabelas do governo**, logo abaixo: a nova chega sozinha. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
 
 ### O mesmo remédio, mais barato
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/remedio-mais-barato.webp" width="260" alt="A chave O mesmo remédio, mais barato e o ICMS"></p>
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
 
@@ -269,7 +271,15 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
 
-Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. O preço usa o ICMS de cada estado em dezembro de 2026.
+Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista.
+
+O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra tabela. Se o do seu estado mudou e a tabela não, escolha o certo em **ICMS do remédio no seu estado**, logo abaixo da chave. Aparecem só os que a Anvisa usa. **O da tabela** volta ao de antes.
+
+### Tabelas do governo
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+O ICMS dos remédios em cada estado e a lista da Farmácia Popular mudam por decisão do governo. O EconomIA busca a versão nova uma vez por semana, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 
@@ -411,7 +421,7 @@ O **App Key** e o **App Secret** da API de afiliados. Crie a conta em portals.al
 
 ### Brave Search
 
-Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave grátis em api-dashboard.search.brave.com (2.000 buscas por mês). A resposta fica guardada por 30 dias.
+Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-dashboard.search.brave.com, no plano **Search**. O Brave pede um cartão e dá US$ 5 de crédito por mês, cerca de 1.000 buscas. Cada loja sem site gasta uma, e a resposta fica guardada por 30 dias. O EconomIA conta as buscas que fez no mês; o crédito que resta aparece no site do Brave.
 
 ### Instagram
 
@@ -573,11 +583,12 @@ Desligada, somem a leitura de fotos e mensagens, os cupons e encartes por print,
 
 ### Claude, Gemini e ChatGPT pelo CorrerIA
 
-1. No CorrerIA, ponha a chave do Claude, do Gemini ou do ChatGPT e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**.
+1. No CorrerIA, ponha a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**.
 2. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**.
-3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA** ou **ChatGPT pelo CorrerIA**.
+3. Nas caixas da IA, escolha **Claude pelo CorrerIA**, **Gemini pelo CorrerIA**, **ChatGPT pelo CorrerIA** ou **OpenRouter pelo CorrerIA**.
 
 - A chave fica só no CorrerIA. As fotos e os PDFs vão por ele, até 5 de cada vez e 20 MB ao todo.
+- O **OpenRouter pelo CorrerIA** tem modelos grátis, com limite por dia. Ele não lê PDF nem pesquisa na internet, e alguns modelos dele não leem foto.
 - Em **Para pesquisar na internet**, o Claude e o ChatGPT usam a busca na web deles, e o Gemini, a Busca do Google. Não precisa ligar nada no Home Assistant. Com **Igual à de conversar**, a de conversar pelo CorrerIA também pesquisa.
 - Um CorrerIA desatualizado não pesquisa, e os três não aparecem nessa caixa. Atualize o CorrerIA ou escolha uma IA do Home Assistant.
 - Cada módulo tem um limite de pedidos por dia, de início 200. Ele fica no CorrerIA, em **Chaves para os módulos**.
@@ -623,7 +634,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 - **Os pedidos** de hoje, dos últimos 7 dias e do mês, com os recusados pelo limite.
 - **Um gráfico por dia**: toque numa barra para ver o dia.
 - **Custo pelo CorrerIA**: aparece quando há custo. Mostra o de hoje, o dos 7 dias e o do mês (menos de 1 centavo aparece como US$ 0) e a lista do mês por tipo, como «EconomIA: Ler os encartes das lojas», com o valor, os tokens e quantos pedidos.
-- **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage.
+- **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage. O OpenRouter, em openrouter.ai/activity.
   Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada módulo, em **Chaves para os módulos**.
 - **Últimos pedidos**: cada um com o tipo, a IA, o tempo e o resultado. Um erro mostra o motivo.
 

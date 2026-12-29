@@ -56,7 +56,7 @@ describe("Integrações: sem resposta do Home Assistant, os cartões dizem isso,
       const t = tela({ _voice: { ready: false, reason: "Crie um assistente de voz no Home Assistant.", options: [] }, _ai: { entities: [], ready: false, sem_ia: true, reason: "Sem IA configurada." } });
       const fala = text(t._renderVoicePanel()), ia = text(t._renderAiPanel());
       assert.match(fala, /Sem fala para texto Veja abaixo como ligar\. .*cole a chave do Gemini ou do ChatGPT\./);
-      assert.match(ia, /Não configurada Nenhuma IA escolhida\. Siga os passos abaixo\. .*cole a chave do Claude, do Gemini ou do ChatGPT\./);
+      assert.match(ia, /Não configurada Nenhuma IA escolhida\. Siga os passos abaixo\. .*cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter\./);
       assert.doesNotMatch(fala + ia, /Home Assistant/);
     } finally {
       volta();

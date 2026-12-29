@@ -59,7 +59,7 @@ async def main():
         await wait_for(lambda: pessoa("Davi").get("nasc") == NASC, "o nascimento, guardado")
         await wait_for(lambda: janela.locator(".vac-dose").count(), "e as doses aparecem")
         t = await txt(janela)
-        check("Confira na caderneta" in t and "BCG" in t and "aos 2 meses" in t and "Penta" in t and "em 7 dias" in t and "Pelo calendário do SUS de 2026" in t, f"o que falta marcar e as próximas ({t[:400]!r})")
+        check("Confira na caderneta" in t and "BCG" in t and "aos 2 meses" in t and "Penta" in t and "em 7 dias" in t and "Pelo calendário do SUS de outubro de 2026" in t, f"o que falta marcar e as próximas ({t[:400]!r})")
         await foto("davi")
         await janela.locator(".vac-longe").scroll_into_view_if_needed(); await foto("davi-longe")
 

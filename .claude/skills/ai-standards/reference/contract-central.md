@@ -4,15 +4,16 @@ Mudar um formato exige mudar os dois lados na mesma versão. Os arquivos `.py` c
 
 ## Central do CorrerIA (v1)
 
-As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
-(`/data/config.json`, 600); os outros apps usam as três por estas rotas, sem nunca recebê-las.
+As chaves do Gemini, do Claude, do ChatGPT e do OpenRouter ficam só no CorrerIA
+(`/data/config.json`, 600); os outros apps usam todas por estas rotas, sem nunca recebê-las.
 
 - **O arquivo** `share/correria/central.json` (gravado de uma vez, sem segredo; some quando o CorrerIA fica sem chave
   nenhuma; gravado de novo ao ligar e quando uma chave, um modelo ou a chave **Os apps podem usar estas chaves** muda):
   `{"versao": 1, "url": "http://<host>:8099", "ip_url": "http://<ip>:8099", "embeddings": {"modelo": "gemini-embedding-001", "dim": 768, "rota": "/api/central/embeddings"}, "buscar": {"modelo": "<o modelo do Gemini ou, sem a chave dele, o do Claude>", "rota": "/api/central/buscar", "ia": ["correria.claude", "correria.gemini"]}, "gerar": {"rota": "/api/central/gerar", "pesquisar": true}, "ia": [{"id": "correria.claude", "nome": "Claude (pelo CorrerIA)", "modelo": "claude-opus-5-6"}, {"id": "correria.gemini", "nome": "Gemini (pelo CorrerIA)", "modelo": "gemini-helium"}, {"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)", "modelo": "gpt-6.2-sol"}], "falas": {"rota": "/api/central/transcrever", "ia": [{"id": "correria.gemini", "nome"}, {"id": "correria.chatgpt", "nome"}]}, "gravado_em": "<ISO 8601 com o fuso>"}`.
   `embeddings` só com a chave do Gemini; `buscar` com a chave de qualquer uma, e o `buscar.ia` lista
   as IAs que podem buscar; `gerar` e `ia` só com os provedores que têm chave (cada um entra nas
-  caixas de seleção das IAs do app, ao lado das do Home Assistant); com a chave **Os apps podem usar estas chaves**
+  caixas de seleção das IAs do app, ao lado das do Home Assistant). Na `ia`, `"imagens": false` e `"pesquisar": false` só vêm
+  naquela que não lê foto ou não pesquisa (o `correria.openrouter`): sem eles, ela faz as duas coisas. Com a chave **Os apps podem usar estas chaves**
   desligada, só `versao`, `url`, `ip_url` (e `gravado_em`). O `url` sai do nome do contêiner (`CORRERIA_URL_INTERNA`
   troca, fora do Home Assistant); o app tenta o `url` e, sem resposta, o `ip_url`.
   O `modelo` é o escolhido no CorrerIA, da lista que o Google, a Anthropic e a OpenAI mandam: um id que nenhum app conhece
@@ -41,7 +42,7 @@ As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
   `fontes` são as páginas da resposta (`groundingMetadata.groundingChunks[].web`, sem repetir, só http e https, até 20);
   `dados` só com `formato` json e um objeto JSON na resposta. A busca com fonte só funciona com o faturamento ligado no
   projeto do Google. Com o ChatGPT, a busca na web dele (`web_search`), até 3 buscas; as `fontes` são as citadas.
-- `POST /api/central/gerar` `{"ia": "correria.claude"|"correria.gemini"|"correria.chatgpt", "task_name": "…", "instructions": "…", "structure"?: {…},
+- `POST /api/central/gerar` `{"ia": "correria.claude"|"correria.gemini"|"correria.chatgpt"|"correria.openrouter", "task_name": "…", "instructions": "…", "structure"?: {…},
   "anexos"?: [{"nome", "tipo", "base64"}]}` → `{"data", "ia", "modelo", "uso": {"entrada", "saida", "custo_usd", "precos_de", "sem_preco"?}}`. É o
   mesmo pedido do `ai_task.generate_data` do Home Assistant: o app troca só o caminho. `structure` é a mesma do ai_task
   (cada campo com `selector` text, number, boolean, select com `options`, object com `fields`; `multiple` vira lista;
@@ -53,7 +54,8 @@ As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
   diz `"gerar": {"rota", "pesquisar": true}`) é a IA de pesquisar na internet: o Claude e o ChatGPT com a busca na web, o Gemini com
   a Busca do Google; o formato vai escrito no pedido e a resposta volta igual; sem anexos (400). `modelo` é o que respondeu (no Claude, pode ser o da
   reserva automática quando o modelo escolhido recusa); `custo_usd` é a estimativa pela tabela de preços do CorrerIA (a de
-  `precos_de`, ano e mês). `"sem_preco": true` só vem quando um modelo que respondeu não está na tabela: os tokens
+  `precos_de`, ano e mês da última leitura dos preços). O `correria.openrouter` não lê PDF nem aceita `"pesquisar": true` (400); quando o
+  limite do dia dele acaba, outra IA pode responder, se a pessoa deixou no CorrerIA, e a `ia` da resposta diz qual. `"sem_preco": true` só vem quando um modelo que respondeu não está na tabela: os tokens
   estão certos, e o `custo_usd` não soma o dele (0 quando foi só ele).
 - `POST /api/central/transcrever` `{"audio": "<o som em base64: PCM de 16 kHz, 16 bits, mono, de 0,4 s a 2 min, como o
   Assist manda>"}` → `{"texto", "modelo", "uso": {"entrada", "saida", "custo_usd", "precos_de"}}`, pelo Gemini Transcribe
@@ -66,8 +68,8 @@ As chaves do Gemini, do Claude e do ChatGPT ficam só no CorrerIA
   Com `"ia": "correria.chatgpt"`, a fala vai pelo ChatGPT (`gpt-transcribe`); sem `ia`, pelo Gemini, como antes. O
   `falas.ia` do `central.json` lista as que têm chave: um app só manda a `ia` quando o `falas` existe e a tem. `"vozes"` só com o
   Gemini (400).
-- **O que nunca sai**: em todo texto que vai para o Google, para a Anthropic ou para a OpenAI, o IMEI, o número de série e o telefone
+- **O que nunca sai**: em todo texto que vai para o Google, para a Anthropic, para a OpenAI ou para o OpenRouter, o IMEI, o número de série e o telefone
   viram `[…]` (`provedores.limpar`); no `buscar`, uma pergunta em que ainda sobra um número desses volta 400.
 - **No CorrerIA**: o **Uso da IA** conta cada pedido como «<App>: comparar pelo sentido», «<App>: busca com fonte» e
-  «<App>: IA direta (Claude|Gemini|ChatGPT)» (os tipos `sentido:<app>`, `busca:<app>`, `fala:<app>:gemini|chatgpt` e `direta:<app>:claude|gemini|chatgpt`), com os
+  «<App>: IA direta (Claude|Gemini|ChatGPT|OpenRouter)» (os tipos `sentido:<app>`, `busca:<app>`, `fala:<app>:gemini|chatgpt` e `direta:<app>:claude|gemini|chatgpt|openrouter`), com os
   tokens; o custo estimado fica no documento `custo_ia` do banco. O cartão **Chaves para os apps** mostra quem usou e quando.

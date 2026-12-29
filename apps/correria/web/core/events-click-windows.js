@@ -17,6 +17,7 @@ import { carregarAlexa, comAlexa } from "../screens/external-mcps.js";
 import { abrirGuardar, abrirProcurar, encMudar, procurarNaCasa } from "../screens/find-things.js";
 import { armarRecolher } from "../screens/full-screen.js";
 import { carregarEncomendas, comEncomendas } from "../screens/gov-emails.js";
+import { clickTracking } from "../screens/parcel-tracking.js";
 import { carregarProg, comProg, progOlhar, progPost } from "../screens/program.js";
 import { abrirEditor, erroEtapa, semAcento } from "../screens/rounds.js";
 import { carregarDados } from "../screens/settings-data.js";
@@ -131,7 +132,7 @@ export async function cliqueJanelas(a, el, ev) {
     descartarEditor();
   } else if (a === 'sair-salvar') {
     S.sair = false; render();
-    const b = document.querySelector('#janela [data-a="rd-salvar"], #janela [data-a="qd-salvar"], #janela [data-a="chegada-salvar"], #janela [data-a="mc-salvar"], #janela [data-a="alexa-criar"], #janela [data-a="prog-mais-enviar"]');
+    const b = document.querySelector('#janela [data-a="rd-salvar"], #janela [data-a="qd-salvar"], #janela [data-a="chegada-salvar"], #janela [data-a="mc-salvar"], #janela [data-a="alexa-criar"], #janela [data-a="prog-mais-enviar"], #janela [data-a="trk-add"]');
     if (b) b.click();
   } else if (a === 'busca-limpar') {  // O X limpa o campo e a lista volta inteira
     const k = el.dataset.v, tudo = k === 'config' && !!semAcento(buscaTxt(k));
@@ -327,6 +328,8 @@ export async function cliqueJanelas(a, el, ev) {
       render();
       toast('Alarme apagado', x.hora && x.repete ? { rotulo: 'Desfazer', fazer: async () => { if (await alexaPost('alarme', { onde: [x.aparelho], hora: x.hora, dias: x.repete }, 'De volta')) render(); } } : undefined);
     }
+  } else if (a.startsWith('trk-')) {
+    await clickTracking(a, el);
   } else if (a === 'enc-chegou') {
     const v = el.dataset.v;
     if (await encMudar({ id: v, acao: 'chegou' }, 'Chegou', 'nao_chegou') && S.enc.inventario && S.tela === 'encomendas') abrirGuardar(v);

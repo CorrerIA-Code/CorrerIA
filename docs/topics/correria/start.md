@@ -18,7 +18,7 @@ Cada módulo, com a opção **CorrerIA** ligada nele, diz o que dá para ler e m
 
 Sem nenhuma IA ou sem nenhum módulo ligado, a **Conversa** mostra **Vamos começar**, com o passo que falta:
 
-1. **Uma IA**: uma do Home Assistant (Anthropic, Google Gemini, OpenAI, Ollama) ou a chave do Claude, do Gemini ou do ChatGPT, em **Configurações › Integrações**.
+1. **Uma IA**: uma do Home Assistant (Anthropic, Google Gemini, OpenAI, Ollama) ou a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter, que tem modelos grátis, em **Configurações › Integrações**.
 2. **Os módulos**: em cada um, nas Configurações, na aba Integrações, ligue **Usar com o CorrerIA**. Aqui, a aba **Integrações** mostra os ligados e os **Desligados**.
 3. **O WhatsApp e o conector MCP**, se quiser: precisam do CorrerIA na internet, com https.
 

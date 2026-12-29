@@ -129,10 +129,12 @@ describe("Central do CorrerIA: o arquivo e as caixas de seleção", () => {
     assert.deepEqual(casa({ arquivo: { ...central("http://c:8099"), ia: [IAS[1]] } }).c.centrais().map((x) => x.id), ["correria.gemini"], "só o que tem chave lá");
     const comChatgpt = casa({ arquivo: { ...central("http://c:8099"), ia: [...IAS, { id: "correria.chatgpt", nome: "ChatGPT (pelo CorrerIA)", modelo: "gpt-de-mentira" }] } }).c.centrais();
     assert.deepEqual(comChatgpt[2], { id: "correria.chatgpt", name: "ChatGPT (pelo CorrerIA)", images: true, available: true, central: true, modelo: "gpt-de-mentira" });
+    const semFoto = { ...central("http://c:8099", null, { gerar: { rota: ROTA, pesquisar: true } }), ia: [IAS[0], { id: "correria.openrouter", imagens: false, pesquisar: false }] };
+    assert.deepEqual(casa({ arquivo: semFoto }).c.centrais().map((x) => [x.name, x.images, x.pesquisar === true]), [["Claude (pelo CorrerIA)", true, true], ["OpenRouter pelo CorrerIA", false, false]], "o que o CorrerIA diz que aquela não faz");
   });
 
   it("os ids, os nomes e o aviso de quando some", () => {
-    assert.deepEqual(Object.keys(CENTRAL_IAS), ["correria.claude", "correria.gemini", "correria.chatgpt"]);
+    assert.deepEqual(Object.keys(CENTRAL_IAS), ["correria.claude", "correria.gemini", "correria.chatgpt", "correria.openrouter"]);
     assert.ok(ehCentral("correria.claude") && ehCentral("correria.gemini") && ehCentral("correria.chatgpt"));
     for (const x of ["ai_task.claude", "correria.", "correria.toString", "", null, undefined]) assert.equal(ehCentral(x), false, String(x));
     assert.equal(centralSaiu("correria.claude"), "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA.");

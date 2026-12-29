@@ -11,7 +11,7 @@ from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, house_search, messages, notices, public_door, round_steps
+from services import coding, config, from_phone, government_emails, house_search, messages, notices, parcel_tracking, public_door, round_steps
 import settings
 from board import catalog
 from board import screen
@@ -83,7 +83,9 @@ def estado(chave=None):
         "ia": settings.ESTADO["ia"] or {"ok": None, "erro": "", "em": None, "simulada": context.AGENTE.simulada, "nome": home_assistant.nome_da_ia(c)},
         "ias": {"lista": home_assistant.ias_ha(), "escolhida": c["ia_entidade"], "pesquisa": c["ia_pesquisa"], "fotos": c["ia_fotos"]},
         # «Quem responde na Conversa»: as opções (o Claude direto só com a chave dele) e o modelo de cada uma
-        "conversa_ia": {"escolhida": answer.quem_responde(c), "opcoes": [{"id": q, "nome": n, **({"modelo": context.MODELOS.nome(q, c[f"{q}_modelo"])} if q != "ha" else {})}
+        "conversa_ia": {"escolhida": answer.quem_responde(c), "opcoes": [{"id": q, "nome": n, **({"modelo": context.MODELOS.nome(q, c[f"{q}_modelo"])} if q != "ha" else {}),
+                                                                 # o que o OpenRouter não faz: pesquisar e, em alguns modelos, ler fotos
+                                                                 **({"pesquisa": False, "imagens": context.MODELOS.reads_photos(q, c[f"{q}_modelo"])} if q == "openrouter" else {})}
                                                                 for q, n in settings.QUEM_RESPONDE.items() if q == "ha" or c[f"{q}_chave"]],
                         "sentido": {"pode": bool(c["gemini_chave"]), "ligado": answer.sentido_ligado(c)}},
         "sensores": {"ligado": c["sensores"], "lista": sensors.sensores_validos(c)},
@@ -105,6 +107,7 @@ def estado(chave=None):
         # A conta do Google (o e-mail só pelo começo) e cada lista: a última vez, o link e o erro
         "google": dict(context.PLAN.publico(todas), ligado=c["planilhas_on"]),
         "emails": government_emails.emails_da_tela(chave, conversas),
+        "rastreio": parcel_tracking.on_screen(),
         "agendas": context.AGENDAS.publico(), "outlook": public_door.outlook_da_tela(),
         # As chaves do Gemini e do Claude (só o fim), a central dos apps e o custo das chamadas diretas
         "central": providers.central_estado(c), "custo_ia": providers.custo_estado(),

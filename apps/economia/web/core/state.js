@@ -176,7 +176,8 @@ export function normaliza(c){
     }).slice(0, 200),
     repor: {cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, 60),
-      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true},
+      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
+      icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela
     // A escolha do Comparar pelo sentido (gravada pelo servidor, em Integrações) vai junto no Salvar (só Pelo CorrerIA ou desligado; a chave própria
     // saiu)
     sentido: ['correria', 'desligado'].indexOf(c.sentido) >= 0 ? c.sentido : undefined,

@@ -44,11 +44,13 @@ def brave_busca(q, chave, n=10):
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             d = json.loads(web._le(r, 3_000_000).decode("utf-8") or "{}")
-            lim, rem = quotas._brave_cota_cab(r.headers)
+            lim, rem = quotas.brave_month_quota(r.headers)
         quotas.cota_contar("brave", limite=lim, restam=rem)
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 422):
             raise settings.ErroBusca(settings.com_motivo("O Brave recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço.", f"erro {e.code}")) from e
+        if e.code == 402:
+            raise settings.ErroBusca("O crédito do mês no Brave acabou. Confira em api-dashboard.search.brave.com.") from e
         if e.code == 429:
             raise settings.ErroBusca("O Brave pediu para esperar: acabou o limite de buscas do plano. Tente de novo mais tarde.") from e
         raise settings.ErroBusca(settings.com_motivo("O Brave não respondeu. Tente de novo.", f"erro {e.code}")) from e
@@ -108,7 +110,7 @@ def sites_por_ia(cfg, lojas, forcar=False):
             cache[text.norm(l["nome"])] = {"site": u, "em": dates.agora(), "via": "brave"}
             mudou = True
             settings.log(f"site de {l['nome']} pelo Brave: {u or 'não achei'}")
-            time.sleep(1.1)  # plano grátis: uma busca por segundo
+            time.sleep(1.1)  # a chave do plano grátis de antes: uma busca por segundo
     # a IA tenta as que ninguém achou ainda (ou que só o Brave procurou)
     falta = [l for l in lojas if velho(l) or (not (cache.get(text.norm(l["nome"])) or {}).get("site")
                                              and (cache.get(text.norm(l["nome"])) or {}).get("via") != "ia")][:15]

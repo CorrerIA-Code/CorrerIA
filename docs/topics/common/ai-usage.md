@@ -11,12 +11,12 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 ###### Menos: CorrerIA
 - **Custo pelo CorrerIA**: aparece quando há custo. Mostra o de hoje, o dos 7 dias e o do mês (menos de 1 centavo aparece como US$ 0) e a lista do mês por tipo, como «{{nome}}: {{uso}}», com o valor, os tokens e quantos pedidos.
 ###### Só: CorrerIA
-- **O custo** do Claude, do Gemini e do ChatGPT, também pelos outros módulos: o de hoje, o dos 7 dias e o do mês, e a lista do mês, como «GerencIA: Ler holerite (Gemini)». **Agrupar por** junta por **Módulo e tipo**, **Módulo**, **IA** ou **Tipo**. Um modelo novo pode aparecer como «Sem preço na tabela»: os tokens contam.
+- **O custo** do Claude, do Gemini, do ChatGPT e do OpenRouter (zero nos modelos grátis), também pelos outros módulos: o de hoje, o dos 7 dias e o do mês, e a lista do mês, como «GerencIA: Ler holerite (Gemini)». **Agrupar por** junta por **Módulo e tipo**, **Módulo**, **IA** ou **Tipo**. Um modelo novo pode aparecer como «Sem preço na tabela»: os tokens contam.
 - **Quanto cada pergunta gasta**, em média.
 ###### Só: GerencIA, InventarIA
   **Agrupar por** junta essa lista por **Tipo e IA**, **Tipo** ou **IA**; o aparelho lembra a escolha. Um pedido em que o {{nome}} não anotou a IA aparece como «IA não anotada».
 ###### Em todos
-- **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage.
+- **Onde ver o consumo e o saldo**, fechado de início: o site de cada IA em uso. O Gemini, no Google AI Studio (o consumo e o limite em Dashboard > Usage, o saldo em Billing). O Claude, no Claude Console (o saldo dos créditos em Billing). A OpenAI, em platform.openai.com/usage. O OpenRouter, em openrouter.ai/activity.
 ###### Menos: CorrerIA
   Com todas pelo CorrerIA, o consumo e o custo ficam no **Uso da IA** do CorrerIA, e o limite de cada módulo, em **Chaves para os módulos**.
 ###### Em todos
@@ -27,6 +27,8 @@ O Home Assistant não informa tokens nem custo: o {{nome}} conta os pedidos e es
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 ###### Só: CorrerIA
 Com as chaves daqui, vêm os tokens de verdade e o custo estimado, em dólar. O custo de verdade é o do painel de cada empresa.
+
+Os preços do Claude, do Gemini e do ChatGPT são lidos uma vez por dia no [models.dev](https://models.dev/), e uma linha diz a data da última leitura. Sem internet, valem os de antes. O que já foi somado não muda quando o preço muda. O custo do OpenRouter é o que ele cobrou.
 ###### Só: GerencIA
 Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 ###### Só: ResolvIA, CronologIA

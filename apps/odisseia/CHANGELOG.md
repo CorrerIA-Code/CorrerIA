@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.110.1
+
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 0.110.0
 
 - **Atalho no celular**, em **Mais › Configurações › Opções**: o caminho para um ícone na tela inicial que abre o OdisseIA direto, sem passar pelo menu do Home Assistant.

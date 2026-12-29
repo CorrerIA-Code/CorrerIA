@@ -33,7 +33,7 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
   nada de fingir ser o usuário, nada de usar login ou chave que a loja não abriu para nós. Respeitar o `robots.txt`
   (`robots_permite`) e o `Content-Signal: ai-input=no`. Site bloqueado fica de fora e o app diz por quê.
   Ficam de fora: Catálogos Ofertas (verificação de robô), Raia (403), Tiendeo (sem downloads), VipCommerce (busca só
-  com chave da plataforma), SiteMercado (token de sessão), Instabuy (bloqueia o IP por horas). A consulta da NFC-e da SEF/SC (`sat.sef.sc.gov.br`, a página do QR code da nota): o `robots.txt` do site não deixa robôs entrarem, então a nota é lida pela foto (`ler_arquivo` com `nota`). O plano grátis do Brave
+  com chave da plataforma), SiteMercado (token de sessão), Instabuy (bloqueia o IP por horas). A consulta da NFC-e da SEF/SC (`sat.sef.sc.gov.br`, a página do QR code da nota): o `robots.txt` do site não deixa robôs entrarem, então a nota é lida pela foto (`ler_arquivo` com `nota`). O Brave
   não serve para guardar preços.
 - **Primeiro o que não gasta IA** (busca direta VTEX, busca do site, páginas de produto, catálogos, Shopee, AliExpress, folhetos);
   a IA do Home Assistant (`ai_task.generate_data`) entra por último, só para o que faltou, e pode ser desligada.
@@ -65,8 +65,9 @@ Só para testes: `OFERTAS_VTEX_TESTE` (lojas VTEX falsas), `OFERTAS_ML_API`/`OFE
 - **Comprar um item é sempre o `compraHoje(its, lista)`** da página, venha de onde vier.
 - **O preço guardado só sai quando a loja dele respondeu**: loja fora do ar não apaga preço.
 - **Os odiados do InventarIA somem de tudo**; só o Escolher a marca os mostra, no fim, em cinza.
-- **Listas geradas não se editam à mão**: `app/matching/itens_comuns.txt` (`tools/itens_comuns.py` e, para as marcas, `tools/itens_marcas.py`) e
-  `app/services/farmacia_popular.json` (`tools/farmacia_popular.py`).
+- **A lista gerada não se edita à mão**: `app/matching/itens_comuns.txt` (`tools/itens_comuns.py` e, para as marcas, `tools/itens_marcas.py`).
+- **O que muda por decisão do governo** (o ICMS dos remédios, a lista da Farmácia Popular) nunca fica no código: vem do `official_tables.py`, que confere a
+  tabela. O robô que cuida delas: `tools/tables/robot/README.md`, na raiz.
 - Uma ideia para propor? Veja antes as que já foram recusadas: `docs/rules/ideas.md`.
 
 ## Vai mexer em quê → leia isto

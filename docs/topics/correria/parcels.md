@@ -1,0 +1,26 @@
+## Rastreio de encomendas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rastreio.webp" width="260" alt="O Rastreio de encomendas"></p>
+
+Mostra onde está cada compra, pelo código de rastreio: Correios, Shopee, AliExpress, J&T, Total Express, Jadlog e Anjun. Não precisa ler e-mails nem ter conta do Google. As consultas são do [PacoteVício](https://pacotevicio.dev), com uma chave grátis sua, que dá 1.000 por mês.
+
+Para ligar (só quem administra põe a chave):
+
+1. Abra **Mais › Configurações › Integrações › Rastreio de encomendas** e ligue **Acompanhar pelo código**.
+2. No site do [PacoteVício](https://pacotevicio.dev), crie a conta, confirme o telefone e escolha o plano **Básico**, que é grátis.
+3. Em **Chaves de API**, crie uma chave e copie.
+4. Cole no cartão e toque em **Salvar e testar**. O teste não gasta consulta.
+
+Para acompanhar uma encomenda, abra **Mais › Encomendas**, toque em **Acompanhar encomenda** e cole o código. O nome é opcional: «Tênis da Ana». Pela Conversa: «acompanha a encomenda AA123456785BR, é o tênis da Ana».
+
+- Cada encomenda mostra a situação, a transportadora e a última movimentação. **Histórico** abre todas, com o **Atualizar agora**.
+- **Chegou** marca e oferece guardar no InventarIA. O **X** tira da lista, com o **Desfazer**. A que a transportadora entregou vai para **Chegaram** sozinha depois de 3 dias.
+- O CorrerIA pergunta sozinho 4 vezes por dia, das 7h às 22h, e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
+- Perto do fim das consultas, ele para e guarda as últimas para o **Atualizar agora**. A tela diz até quando.
+- Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. São até 40 de cada vez.
+- **J&T**: só ela pede o CPF de quem recebe. Escreva em **CPF de quem recebe**, no cartão. O CPF vai junto da consulta das encomendas da J&T.
+- **Avisar no celular**: saiu para entrega, esperando você retirar, tem imposto a pagar, a entrega não deu certo e chegou. Um aviso para cada mudança, nunca de madrugada. O **Quem recebe** é o mesmo das [Encomendas por e-mail](#encomendas-por-e-mail).
+- Com as **Encomendas por e-mail** ligadas, a compra que traz um código dos Correios no e-mail passa a ser acompanhada sozinha, e as duas aparecem como uma só.
+- **Rastreio fornecido por PacoteVicio.dev** aparece no histórico e embaixo da lista: é o que o plano grátis pede.
+- **Falta o CPF**, **Sem notícia da transportadora** ou outro problema: a frase em vermelho diz o que fazer.
+- A chave e o CPF ficam só no CorrerIA, fora do Exportar e do backup. Num backup restaurado, a lista volta, e você cola a chave de novo. **Apagar a chave** apaga também o CPF.

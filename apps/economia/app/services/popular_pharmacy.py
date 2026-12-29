@@ -6,8 +6,8 @@ from helpers import text_economia as text
 from services import restock
 
 # ---------- De graça na Farmácia Popular ----------
-# O que a casa compra e o programa do Ministério da Saúde dá: a conta é do farmacia_popular.py (a lista oficial vai dentro do app, sem
-# rede e sem IA). O do pet shop fica fora: o remédio de bicho pode ter o mesmo nome e a mesma dose.
+# O que a casa compra e o programa do Ministério da Saúde dá: a conta é do farmacia_popular.py (a lista oficial fica em Dados › Tabelas; a
+# conta é aqui, sem rede e sem IA). O do pet shop fica fora: o remédio de bicho pode ter o mesmo nome e a mesma dose.
 
 
 def de_graca_da_casa(cfg):

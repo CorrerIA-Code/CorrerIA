@@ -1,16 +1,17 @@
-"""De graça na Farmácia Popular: o item da casa está na lista oficial do programa? A lista é a do Ministério da Saúde (o
-farmacia_popular.json, montado pelo tools/farmacia_popular.py): cada remédio com o princípio ativo, a dose, para que serve e os códigos
+"""De graça na Farmácia Popular: o item da casa está na lista oficial do programa? A lista é a do Ministério da Saúde (a
+popular-pharmacy do official_tables.py): cada remédio com o princípio ativo, a dose, para que serve e os códigos
 de barras. Nada sai da casa: a conta é aqui.
 
 Com o código de barras do item, ele decide. Sem o código, decide o nome, e só com certeza: todos os princípios ativos e a mesma dose.
 «Losartana» sozinha não casa (há a de 100 mg, fora do programa), nem «Losartana 50 mg + hidroclorotiazida 12,5 mg» (é outro remédio)."""
+import copy
 import functools
-import json
-import os
 import re
 import unicodedata
 
-ARQ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "farmacia_popular.json")
+from services import official_tables
+
+TABLE = "popular-pharmacy"
 FARMACIAS = "https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_PFPB_ENDERECOS/index.html"  # a busca oficial das farmácias do programa
 MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 
@@ -57,10 +58,14 @@ def _palavras(t):
     return set(re.findall(r"[a-z]+", t))
 
 
-@functools.lru_cache(maxsize=1)
 def _lista():
-    with open(ARQ, encoding="utf-8") as f:
-        d = json.load(f)
+    return _prepare(official_tables.TABLES.updated(TABLE))
+
+
+@functools.lru_cache(maxsize=1)
+def _prepare(updated):
+    """A lista com o que a conferência usa de cada remédio, uma vez por tabela (updated: o dia dela)."""
+    d = copy.deepcopy(official_tables.TABLES.data(TABLE))
     por_codigo = {}
     for r in d["remedios"]:
         t = _limpo(r["nome"].split(", ")[0])  # sem o «3 cartelas com 21 comprimidos»
@@ -98,8 +103,12 @@ def _pelo_nome(nome):
     return [r for r in achou if len(r["ativos"]) == maior]
 
 
-@functools.lru_cache(maxsize=4096)
 def confere(nome, codigo=""):
+    return _check(official_tables.TABLES.updated(TABLE), nome, codigo)
+
+
+@functools.lru_cache(maxsize=4096)
+def _check(updated, nome, codigo):
     """{"nome": o remédio na lista, "para": para que serve, "codigo": achou pelo código de barras}; None fora da lista ou na dúvida."""
     codigo = re.sub(r"\D", "", str(codigo or ""))
     if codigo:

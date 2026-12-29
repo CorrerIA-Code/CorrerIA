@@ -1,4 +1,4 @@
-"""A central do CorrerIA: os outros 7 apps usam as chaves do Gemini, do Claude e do ChatGPT daqui sem nunca recebê-las. O CorrerIA publica
+"""A central do CorrerIA: os outros 7 apps usam as chaves do Gemini, do Claude, do ChatGPT e do OpenRouter daqui sem nunca recebê-las. O CorrerIA publica
 share/correria/central.json (sem segredo: o endereço e as rotas) e atende:
 
 - POST /api/central/embeddings {textos, tipo} → {modelo, dim, vetores}: comparar pelo sentido (Gemini).
@@ -26,6 +26,7 @@ from datetime import date, datetime, timedelta
 
 from integrations import apps as A
 from shared import fala as F
+from ai import openrouter
 from ai import provedores as P
 
 ROTAS = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "buscar", "/api/central/gerar": "gerar",
@@ -40,12 +41,13 @@ MAX_PERGUNTA = 2000
 MAX_INSTRUCOES = 4000
 MAX_INSTRUCTIONS = 200000  # o gerar: o pedido inteiro, como o do ai_task
 IAS = {"correria.claude": ("claude", "Claude (pelo CorrerIA)"), "correria.gemini": ("gemini", "Gemini (pelo CorrerIA)"),
-       "correria.chatgpt": ("chatgpt", "ChatGPT (pelo CorrerIA)")}
-NOME_IA = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT"}
-PADRAO = {"claude": P.CLAUDE_PADRAO, "gemini": P.GEMINI_PADRAO, "chatgpt": P.CHATGPT_PADRAO}
-# sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
+       "correria.chatgpt": ("chatgpt", "ChatGPT (pelo CorrerIA)"), "correria.openrouter": ("openrouter", "OpenRouter (pelo CorrerIA)")}
+NOME_IA = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT", "openrouter": "OpenRouter"}
+PADRAO = {"claude": P.CLAUDE_PADRAO, "gemini": P.GEMINI_PADRAO, "chatgpt": P.CHATGPT_PADRAO, "openrouter": openrouter.FREE}
+# As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 ORDEM_BUSCA = ("gemini", "claude", "chatgpt")
 DIAS_CUSTO = 120
+PRICES_FROM = {"month": P.PRECOS_DE}  # de que mês são os preços das contas: o da tabela fixa ou o da última leitura (prices.py)
 
 
 def limites(v):
@@ -83,6 +85,7 @@ class Recusa(Exception):
     def __init__(self, status, corpo):
         super().__init__(corpo.get("erro") or status)
         self.status, self.corpo = status, corpo
+        self.limit = ""  # "day": o limite do dia do OpenRouter acabou (o fallback dele olha)
 
 
 def _erro(status, msg, **extra):
@@ -117,7 +120,7 @@ class Central:
     @staticmethod
     def info(cfg, url, ip_url):
         """O que vai no central.json (nenhum segredo). Desligada, só versao, url e ip_url; sem a chave do Gemini, sem
-        embeddings nem buscar; em ia, só os provedores com chave."""
+        embeddings nem buscar; em ia, só os provedores com chave (imagens e pesquisar false: o que aquela IA não faz)."""
         out = {"versao": 1, "url": url, "ip_url": ip_url}
         if not cfg.get("central_apps"):
             return out
@@ -129,11 +132,12 @@ class Central:
         if falas:
             out["falas"] = {"rota": "/api/central/transcrever", "ia": [{"id": i, "nome": IAS[i][1]} for i in falas]}
         # A busca com fonte (ia: os que têm chave); o modelo é o de quando o app não diz qual
-        busca = [i for i, (prov, _) in IAS.items() if cfg.get(f"{prov}_chave")]
+        busca = [i for i, (prov, _) in IAS.items() if prov in ORDEM_BUSCA and cfg.get(f"{prov}_chave")]
         if busca:
             prov = next(p for p in ORDEM_BUSCA if cfg.get(f"{p}_chave"))
             out["buscar"] = {"modelo": cfg.get(f"{prov}_modelo") or PADRAO[prov], "rota": "/api/central/buscar", "ia": busca}
-        ias = [{"id": i, "nome": nome, "modelo": cfg.get(f"{prov}_modelo") or ""} for i, (prov, nome) in IAS.items() if cfg.get(f"{prov}_chave")]
+        ias = [{"id": i, "nome": nome, "modelo": cfg.get(f"{prov}_modelo") or "", **({} if prov in ORDEM_BUSCA else {"imagens": cfg.get(f"{prov}_fotos") is not False, "pesquisar": False})}
+               for i, (prov, nome) in IAS.items() if cfg.get(f"{prov}_chave")]
         if ias:
             out["gerar"] = {"rota": "/api/central/gerar", "pesquisar": True}  # Aceita o pesquisar
             out["ia"] = ias
@@ -231,7 +235,9 @@ class Central:
             out, uso = fazer()
         except P.ErroProvedor as e:
             self.registrar(tipo, e.uso.get("modelo") or modelo, e.uso, self.agora() - comeco, e.tecnico)
-            raise _erro(e.status if e.status in (400, 429, 502) else 503, str(e), **({"espera": e.espera or 60} if e.status == 429 else {})) from None
+            refusal = _erro(e.status if e.status in (400, 429, 502) else 503, str(e), **({"espera": e.espera or 60} if e.status == 429 else {}))
+            refusal.limit = getattr(e, "limit", "")
+            raise refusal from None
         self.registrar(tipo, uso.get("modelo") or modelo, uso, self.agora() - comeco, None)  # O que respondeu
         return out
 
@@ -273,6 +279,8 @@ class Central:
         ia = c.get("ia")  # Quem busca; sem ia, o de antes (o Gemini, ou outro quando só ele tem chave)
         if ia is not None and ia not in IAS:
             raise ValueError("ia: " + " ou ".join(IAS) + ".")
+        if ia is not None and IAS[ia][0] not in ORDEM_BUSCA:
+            raise ValueError(f"O {NOME_IA[IAS[ia][0]]} não pesquisa na internet: escolha outra IA.")
         return {"pergunta": perg, "instrucoes": P.limpar(instr), "formato": formato, "ia": ia}
 
     def _buscar(self, app, p, cfg):
@@ -329,7 +337,7 @@ class Central:
         return {"entrada": u.get("entrada", 0) + u.get("cache_lida", 0) + u.get("cache_gravada", 0), "saida": u.get("saida", 0),
                 "custo_usd": usd,
                 # O mês da tabela de preços
-                "precos_de": P.PRECOS_DE,
+                "precos_de": PRICES_FROM["month"],
                 # Um modelo que a tabela ainda não tem: o custo_usd não conta tudo
                 **({"sem_preco": True} if sem_preco else {})}
 
@@ -349,11 +357,24 @@ class Central:
         anexos = P.conferir_anexos(c.get("anexos"))
         if pesquisar and anexos:
             raise ValueError("anexos: não vão junto com pesquisar.")
+        if pesquisar and IAS[c["ia"]][0] not in ORDEM_BUSCA:
+            raise ValueError(f"O {NOME_IA[IAS[c['ia']][0]]} não pesquisa na internet: escolha outra IA.")
         return {"ia": c["ia"], "task_name": str(c.get("task_name") or "")[:100], "instructions": P.limpar(instr),
                 "structure": estrutura or None, "anexos": anexos, "pesquisar": pesquisar}
 
     def _gerar(self, app, p, cfg):
+        """Pela IA que o app pediu. Só o limite do dia do OpenRouter passa para outra, a que a pessoa deixou no cartão dele; a resposta diz
+        quem respondeu."""
         prov = IAS[p["ia"]][0]
+        try:
+            return self._gerar_por(prov, app, p, cfg)
+        except Recusa as r:
+            other = openrouter.fallback(cfg, r)
+            if other not in NOME_IA:  # sem outra, ou a do Home Assistant, que os apps chamam sozinhos
+                raise
+            return self._gerar_por(other, app, p, cfg)
+
+    def _gerar_por(self, prov, app, p, cfg):
         chave, modelo = cfg.get(f"{prov}_chave"), cfg.get(f"{prov}_modelo") or PADRAO[prov]
         if not chave:
             raise _erro(503, f"O CorrerIA está sem a chave do {NOME_IA[prov]}.")
@@ -366,7 +387,7 @@ class Central:
         t = tarefa(app, p["task_name"])
         dados = self._chamar(app, f"direta:{app}:{prov}" + (f":{t}" if t else ""), modelo, 1, "gerar", cfg, fazer)
         quem = usado.get("modelo") or modelo
-        return {"data": dados, "ia": p["ia"], "modelo": quem, "uso": self._uso(quem, usado["uso"])}
+        return {"data": dados, "ia": f"correria.{prov}", "modelo": quem, "uso": self._uso(quem, usado["uso"])}
 
 
 class Custos:
@@ -418,5 +439,5 @@ class Custos:
                         x["ia"] = t["ia"]
                     sem_preco.update(t.get("sem_preco") or [])
         # O custo de cada dia do mês até hoje (o Custo por dia do cartão Uso da IA nos Gráficos)
-        return {"hoje": soma([hoje.isoformat()]), "semana": soma(semana), "mes": soma(mes), "precos_de": P.PRECOS_DE, "sem_preco": sorted(sem_preco),
+        return {"hoje": soma([hoje.isoformat()]), "semana": soma(semana), "mes": soma(mes), "precos_de": PRICES_FROM["month"], "sem_preco": sorted(sem_preco),
                 "tipos": sorted(tipos.values(), key=lambda x: -x["usd"])}

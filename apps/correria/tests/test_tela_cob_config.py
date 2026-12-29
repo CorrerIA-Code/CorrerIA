@@ -12,7 +12,7 @@ class EmCadaEstado(Desenhos):
         site = self.sem_a_casa()
         self.tabela("#ia", [
             # no site, sem nenhuma IA: com ou sem uma chave guardada
-            (site + "e.ias = { lista: [] }; e.apps = [{ app: 'gerencia', nome: 'GerencIA', ferramentas: true }];", ["Nenhuma IA · Cole a chave do Claude, do Gemini ou do ChatGPT mais abaixo."], ["Home Assistant"]),
+            (site + "e.ias = { lista: [] }; e.apps = [{ app: 'gerencia', nome: 'GerencIA', ferramentas: true }];", ["Nenhuma IA · Cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter mais abaixo."], ["Home Assistant"]),
             (site + "e.ias = { lista: [] }; e.apps = [{ app: 'gerencia', nome: 'GerencIA', ferramentas: true }]; e.conversa_ia = { opcoes: [{ id: 'ha', nome: 'A da casa' }, { id: 'claude', nome: 'Claude API' }] };",
              ["Nenhuma IA · Escolha uma na lista abaixo.", "Para conversar"], ["Padrão do Home Assistant"]),
             # a direta, com e sem o nome do modelo

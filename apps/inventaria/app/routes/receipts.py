@@ -1,7 +1,6 @@
 """Rotas: a nota fiscal."""
 import contextlib
 import os
-import re
 import time
 
 from shared import nfce

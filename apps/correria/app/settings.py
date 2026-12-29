@@ -65,13 +65,14 @@ def agora_iso():
 
 
 IA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+)?$")
-IA_ESCOLHA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+|claude|gemini|chatgpt)?$")  # A de ler fotos e a de pesquisar
-QUEM_RESPONDE = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API"}  # os nomes em Quem responde na Conversa
+IA_ESCOLHA_RE = re.compile(r"^(ai_task\.[a-z0-9_]+|claude|gemini|chatgpt|openrouter)?$")  # A de ler fotos e a de pesquisar
+QUEM_RESPONDE = {"ha": "IA do Home Assistant", "claude": "Claude API", "gemini": "Gemini API", "chatgpt": "ChatGPT API", "openrouter": "OpenRouter API"}  # os nomes em Quem responde na Conversa
 GEMINI_CHAVE_RE = re.compile(r"^[A-Za-z0-9._-]{30,200}$")  # A do Google AI Studio (AIza…, 39 letras)
 CLAUDE_CHAVE_RE = re.compile(r"^sk-ant-[A-Za-z0-9_-]{20,250}$")  # e a do Claude Console (sk-ant-api03-…)
-CHATGPT_CHAVE_RE = re.compile(r"^sk-(?!ant-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)
-CHAVE_RE = {"gemini": GEMINI_CHAVE_RE, "claude": CLAUDE_CHAVE_RE, "chatgpt": CHATGPT_CHAVE_RE}
-CHAVE_COMECA = {"gemini": "AIza", "claude": "sk-ant-", "chatgpt": "sk-"}
+CHATGPT_CHAVE_RE = re.compile(r"^sk-(?!ant-|or-)[A-Za-z0-9_-]{20,300}$")  # A da OpenAI (sk-proj-…)
+OPENROUTER_CHAVE_RE = re.compile(r"^sk-or-[A-Za-z0-9_-]{20,250}$")  # sk-or-v1-… e 64 letras e números
+CHAVE_RE = {"gemini": GEMINI_CHAVE_RE, "claude": CLAUDE_CHAVE_RE, "chatgpt": CHATGPT_CHAVE_RE, "openrouter": OPENROUTER_CHAVE_RE}
+CHAVE_COMECA = {"gemini": "AIza", "claude": "sk-ant-", "chatgpt": "sk-", "openrouter": "sk-or-"}
 STT_RE = re.compile(r"^(stt\.[a-z0-9_]{1,80}|correria\.(?:gemini|chatgpt))?$")  # Ou o Gemini daqui; Ou o ChatGPT
 # A tela mostra as de sempre e o Outro; aqui vale qualquer número da faixa
 RECOLHER_MAX = 120  # em minutos: a Conversa da Tela cheia recolhe depois de tanto sem uso (a tela: 1, 3, 5 e 10)

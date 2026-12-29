@@ -1,0 +1,419 @@
+"""O robô das tabelas (tools/tables/robot), com páginas, PDFs e um GitHub de mentira: a lista da Farmácia Popular só entra conferida, a vigia abre uma issue por
+mudança, e o que vem da internet nunca vira comando."""
+import contextlib
+import http.server
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROBOT = os.path.join(ROOT, "tools", "tables", "robot")
+sys.path.insert(0, ROBOT)
+import fetch  # noqa: E402
+import issues  # noqa: E402
+import popular_pharmacy as pharmacy  # noqa: E402
+import update  # noqa: E402
+import watch  # noqa: E402
+
+FOOTER = "C:\\Casa\\Lista - EAN Novembro - 2026 Atualizada em 13/11/2026\n"
+TEXT = ("Página 1 de 2\nPRODUTO INDICAÇÃO\nCÓDIGO DE\nBARRAS\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 7891317425869\n"
+        "DAPAGLIFLOZINA 10 MG\nDIABETES MELLITUS + DOENÇA\nCARDIOVASCULAR\n7896004778846\nLista de Medicamentos\n" + FOOTER + "\f"
+        "Página 2 de 2\nINSULINA HUMANA 100UI/ML DIABETES 7896382700583\nLOSARTANA POTÁSSICA 50MG HIPERTENSÃO 5000456095373\n" + FOOTER)
+START, YEARS = pharmacy.START, pharmacy.START + "/codigos-de-barras"
+
+
+def ean(n):
+    code = f"789{n:09d}"
+    return next(code + str(d) for d in range(10) if pharmacy.is_ean(code + str(d)))
+
+
+def catalog(count=30, month="2026-10", day="2026-10-16", codes=3, first=0):
+    """Uma lista inventada: count remédios, cada um com codes códigos."""
+    return {"mes": month, "atualizada": day, "remedios": [{"nome": f"Remédio {i:03d} 50 mg", "para": "asma", "codigos": [ean(i * 10 + c) for c in range(codes)]} for i in range(first, first + count)]}
+
+
+def as_text(data):
+    year, month, day = data["atualizada"].split("-")
+    return "".join(f"{r['nome'].upper()} ASMA {c}\n" for r in data["remedios"] for c in r["codigos"]) + f"Atualizada em {day}/{month}/{year}\n"
+
+
+def pages(**extra):
+    """As páginas do programa: {endereço: os links dela}."""
+    site = {START: ["/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras", f"{START}/publicacoes", "https://outro.exemplo.org/farmacia-popular/codigos-de-barras"],
+            YEARS: [f"{YEARS}/2025", f"{YEARS}/2026"],
+            f"{YEARS}/2025": [f"{YEARS}/2025/lista-de-medicamentos-pfpb-ean-outubro-2025.pdf/view"],
+            f"{YEARS}/2026": [f"{YEARS}/2026/lista-de-medicamentos-ean-{m}-2026.pdf/view" for m in ("marco", "outubro", "junho")] + [f"{YEARS}/2026/lista-de-fraldas-geriatricas-ean-novembro-2026.pdf/view"],
+            f"{START}/publicacoes": []}
+    site.update({START + k: v for k, v in extra.get("more", {}).items()})
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        if site.get(url) is None:
+            raise fetch.FetchError("o site respondeu 404")
+        return "".join(f'<a href="{x}">x</a>' for x in site[url])
+    get.asked = asked
+    return get
+
+
+class ReadTest(unittest.TestCase):
+    def test_a_tabela_do_pdf(self):
+        data, wrong = pharmacy.read_list(TEXT)
+        self.assertEqual((data["mes"], data["atualizada"], wrong), ("2026-11", "2026-11-13", ["5000456095373"]))
+        self.assertEqual(data["remedios"], [
+            {"nome": "Dapagliflozina 10 mg", "para": "diabetes mellitus com doença cardiovascular", "codigos": ["7896004778846"]},
+            {"nome": "Insulina humana 100 UI/ml", "para": "diabetes", "codigos": ["7896382700583"]},
+            {"nome": "Losartana potássica 50 mg", "para": "hipertensão", "codigos": ["7891317425869"]}])
+
+    def test_os_jeitos_que_o_ministerio_ja_escreveu(self):
+        data, _ = pharmacy.read_list("DAPAGLIFLOZINA 10 MG DIABETES MELLITUS + DOENÇA 7896004778846\nBECLOMETASONA 0,05 MG RINIITE 7891317425869\nhttps://exemplo Atualizada em 18/06/2026\n")
+        self.assertEqual((data["mes"], [r["para"] for r in data["remedios"]]), ("2026-06", ["rinite", "diabetes mellitus com doença cardiovascular"]))
+
+    def test_o_que_nao_entende_nao_entra(self):
+        for bad, why in ((TEXT.replace("Atualizada", "Feita"), "o dia"), (TEXT.replace("50MG HIPERTENSÃO", "50MG GRIPE"), "indicação"), (TEXT.replace("50MG HIPERTENSÃO", "50MG ANEMIA"), "indicação"),
+                         (TEXT.replace("7896382700583", "789638"), "sem código"), (TEXT.replace("7896382700583", "7891317425869"), "repetido"),
+                         (TEXT.replace("7896382700583", "78963827005834"), "Nem todos"), (FOOTER, "Nem todos"), ("INSULINA DIABETES REGULAR DIABETES 7896382700583\n" + FOOTER, "Duas linhas")):
+            with self.subTest(why), self.assertRaisesRegex(pharmacy.WrongList, why):
+                pharmacy.read_list(bad)
+
+    def test_a_tabela_de_hoje_se_escreve_igual(self):
+        path = os.path.join(ROOT, "shared", "tables", "popular-pharmacy.json")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        table = json.loads(text)
+        self.assertEqual(pharmacy.dump(table), text)
+        self.assertTrue(all(pharmacy.is_ean(c) for c in pharmacy.codes_of(table["data"])))
+        self.assertLessEqual({r["para"] for r in table["data"]["remedios"]}, set(pharmacy.INDICATIONS.values()))
+
+
+class FindTest(unittest.TestCase):
+    def test_o_pdf_mais_novo(self):
+        get = pages()
+        self.assertEqual(pharmacy.find_newest(get), (f"{YEARS}/2026/lista-de-medicamentos-ean-outubro-2026.pdf", (2026, 10)))
+        self.assertTrue(all(u.startswith(START) for u in get.asked), "nenhuma página de outro site")
+        self.assertNotIn(f"{YEARS}/2025", get.asked)
+
+    def test_em_janeiro_a_pasta_nova_esta_vazia(self):
+        get = pages(more={"/codigos-de-barras": [f"{YEARS}/2026", f"{YEARS}/2027"], "/codigos-de-barras/2027": []})
+        self.assertEqual(pharmacy.find_newest(get)[1], (2026, 10))
+
+    def test_a_pagina_que_mudou_de_lugar(self):
+        get = pages(more={"": [f"{START}/publicacoes", f"{START}/lista-nova"], "/lista-nova": [f"{START}/arquivos/medicamentos-ean-dezembro-de-2026-1.pdf"]})
+        self.assertEqual(pharmacy.find_newest(get), (f"{START}/arquivos/medicamentos-ean-dezembro-de-2026-1.pdf", (2026, 12)))
+        with self.assertRaisesRegex(pharmacy.WrongList, "Não achei"):
+            pharmacy.find_newest(pages(more={"": []}))
+        with self.assertRaises(fetch.FetchError):
+            pharmacy.find_newest(pages(more={"": None}))
+
+
+class ChangeTest(unittest.TestCase):
+    OLD = {"name": "popular-pharmacy", "updated": "2026-10-16", "source": START, "about": "Exemplo", "data": catalog()}
+
+    def run_with(self, text):
+        return pharmacy.update(self.OLD, "2026-12-30", pages(more={"/codigos-de-barras/2026": [f"{YEARS}/2026/lista-de-medicamentos-ean-dezembro-2026.pdf"]}), lambda url: text)
+
+    def test_a_igual_nao_muda_nada(self):
+        table, said, url = pharmacy.update(self.OLD, "2026-12-30", pages(), lambda url: as_text(self.OLD["data"]))
+        self.assertIsNone(table)
+        self.assertIn("30 remédios, 90 códigos (0 novos, 0 saíram)", said)
+        self.assertTrue(url.endswith("outubro-2026.pdf"))
+
+    def test_a_nova_entra_com_o_dia_de_hoje(self):
+        new = catalog(33, "2026-12", "2026-12-10", first=2)
+        table, said, _ = self.run_with(as_text(new))
+        self.assertEqual(table, {**self.OLD, "updated": "2026-12-30", "data": new})
+        self.assertIn("(15 novos, 6 saíram)", said)
+        self.assertEqual(json.loads(pharmacy.dump(table)), table)
+
+    def test_o_bom_senso(self):
+        for new, why in ((catalog(30, "2026-11", "2026-11-10"), "O arquivo diz 12/2026"), (catalog(20, "2026-12", "2026-12-10"), "Só 20"), (catalog(45, "2026-12", "2026-12-10"), "entram 45"),
+                         (catalog(30, "2026-12", "2026-12-10", first=11), "saem 33"), (catalog(30, "2026-12", "2026-12-10", codes=1), "saem 60")):
+            with self.subTest(why), self.assertRaisesRegex(pharmacy.WrongList, why) as raised:
+                self.run_with(as_text(new))
+            self.assertTrue(raised.exception.url.endswith(".pdf"))
+        wrong = "".join(f"REMÉDIO {i:03d} 50 MG ASMA 789000000{i:03d}{(int(ean(i)[12]) + 1) % 10}\n" for i in range(500, 510))
+        with self.assertRaisesRegex(pharmacy.WrongList, "10 códigos com o dígito errado"):
+            self.run_with(wrong + as_text(catalog(30, "2026-12", "2026-12-10")))
+        with self.assertRaisesRegex(pharmacy.WrongList, "mais velha que a nossa"):
+            pharmacy.check_change(catalog(30, "2026-06", "2026-06-18"), [], self.OLD["data"], (2026, 6))
+
+
+class FetchTest(unittest.TestCase):
+    def setUp(self):
+        self.reply, self.asked = (200, b"ola", {}), []
+        test = self
+
+        class Site(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                test.asked.append((self.path, self.headers["User-Agent"]))
+                code, body, headers = test.reply(len(test.asked)) if callable(test.reply) else test.reply
+                self.send_response(code)
+                for k, v in headers.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                with contextlib.suppress(OSError):
+                    self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+        site = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        threading.Thread(target=site.serve_forever, daemon=True).start()
+        self.addCleanup(site.server_close)
+        self.addCleanup(site.shutdown)
+        self.url = f"http://127.0.0.1:{site.server_address[1]}/"
+        for name, value in (("HOSTS", {"127.0.0.1"}), ("SCHEMES", {"http"}), ("RETRY_WAIT", (0, 0))):
+            patch = mock.patch.object(fetch, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_baixa_e_diz_quem_e(self):
+        self.assertEqual(fetch.page(self.url), "ola")
+        self.assertIn("CorrerIA-tables", self.asked[0][1])
+
+    def test_so_os_sites_da_lista(self):
+        for url in ("https://outro.exemplo.org/", "http://127.0.0.1@outro.exemplo.org/", "file:///etc/passwd", "ftp://127.0.0.1/"):
+            with self.subTest(url), self.assertRaisesRegex(fetch.FetchError, "não está na lista"):
+                fetch.download(url)
+        self.reply = (302, b"", {"Location": "http://localhost:1/"})
+        with self.assertRaisesRegex(fetch.FetchError, "outro site"):
+            fetch.download(self.url)
+
+    def test_os_limites_e_as_tentativas(self):
+        self.reply = (200, b"x" * 200_000, {})
+        with self.assertRaisesRegex(fetch.FetchError, "grande demais"):
+            fetch.download(self.url, 100_000)
+        with mock.patch.object(fetch, "TOTAL_TIME", -1), self.assertRaisesRegex(fetch.FetchError, "demorou"):
+            fetch.download(self.url)
+        self.asked.clear()
+        self.reply = lambda n: (503, b"", {}) if n < 3 else (200, b"voltou", {})
+        self.assertEqual(fetch.download(self.url), b"voltou")
+        self.asked.clear()
+        self.reply = (404, b"", {})
+        with self.assertRaisesRegex(fetch.FetchError, "404"):
+            fetch.download(self.url)
+        self.assertEqual(len(self.asked), 1, "o que não existe não se pede de novo")
+
+    def test_o_texto_de_um_elemento(self):
+        page = '<div>fora<div id="content-core"><p>um<br>dois<script>x()</script><b>três</p><img src=a></div>depois</div>'
+        self.assertEqual(fetch.element_text(page, "content-core").split(), ["um", "dois", "três"])
+        with self.assertRaisesRegex(fetch.FetchError, "mudou de forma"):
+            fetch.element_text(page, "outro")
+
+    def test_o_que_nao_e_pdf(self):
+        with self.assertRaisesRegex(fetch.FetchError, "não é um PDF"):
+            fetch.pdf_text(b"<html>", True)
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "sem o pdftotext")
+    def test_o_pdf(self):
+        stream = b"BT /F1 12 Tf 72 700 Td (Texto de exemplo) Tj ET"
+        body = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+                b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>endobj\n"
+                b"4 0 obj<</Length " + str(len(stream)).encode() + b">>stream\n" + stream + b"\nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n")
+        self.assertIn("Texto de exemplo", fetch.pdf_text(body, True))
+        with mock.patch.object(fetch, "TEXT_BYTES", 4), self.assertRaisesRegex(fetch.FetchError, "não consegui ler"):
+            fetch.pdf_text(body, True)
+        with self.assertRaisesRegex(fetch.FetchError, "não consegui ler"):
+            fetch.pdf_text(b"%PDF-1.4\nnada", False)
+
+
+def sheet(columns):
+    texts = ["LISTA DE PREÇOS", "SUBSTÂNCIA", *columns]
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as z:
+        z.writestr("xl/sharedStrings.xml", "<sst>" + "".join(f"<si><t>{t}</t></si>" for t in texts) + "</sst>")
+        z.writestr("xl/worksheets/sheet1.xml", '<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData>')
+        z.writestr("xl/worksheets/sheet2.xml", '<sheetData><row r="1">' + "".join(f'<c r="A{i}" s="1" t="s"><v>{i}</v></c>' for i in range(1, len(texts))) + "</row></sheetData>")
+    return data.getvalue()
+
+
+class WatchBase(unittest.TestCase):
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "medicine-icms": watch.CMED}
+
+    def setUp(self):
+        columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
+        self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
+                     "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
+                     watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
+                     watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
+                     "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
+                     self.SOURCES["vaccines"]: b"%PDF"}
+        self.pdf = "Instrução de 2026\nA dose aos 2 meses.\n   1\f2\nOutra dose aos 4 meses.\nImpresso em 29/12/2026 10:22\n"
+        patch = mock.patch.object(fetch, "pdf_text", lambda data, layout: self.pdf)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def get(self, url, limit=0):
+        if url not in self.site:
+            raise fetch.FetchError("o site respondeu 404")
+        return self.site[url]
+
+
+class WatchTest(WatchBase):
+    def read(self):
+        return watch.read_all(self.SOURCES, self.get)
+
+    def test_o_que_cada_pagina_diz(self):
+        texts, failed = self.read()
+        self.assertEqual(failed, {})
+        self.assertEqual(texts["vaccines-instruction"], "Instrução de 2026 A dose aos 2 meses.\nOutra dose aos 4 meses.", "sem o número da página nem o dia em que imprimiram")
+        self.assertEqual(texts["vaccines-list"], "https://www.gov.br/saude/instrucao-normativa-do-calendario-2026.pdf")
+        self.assertEqual(texts["tax-investments"], "Rendimentos de Capital 22,5% até 180 dias.\n15,0% depois.")
+        self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
+        self.assertEqual(len(texts["icms-states"].split("\n")), 27)
+
+    def test_uma_pagina_ruim_nao_para_as_outras(self):
+        del self.site[watch.RECEITA]
+        self.site[watch.RECEITA + "/2026"] = b'<div id="content-core">outra coisa</div>'
+        self.site["https://brasilindicadores.com.br/icms/"] = b"<tr><td>AC</td><td>19%</td></tr>"
+        self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
+        self.site[watch.CMED] = b"<html>"
+        texts, failed = self.read()
+        self.assertEqual((set(texts), failed["tax-years"], failed["icms-states"]), ({"vaccines-instruction"}, "o site respondeu 404", "achei 1 dos 27 estados"))
+        self.assertIn("não achei a planilha", failed["icms-columns"])
+        for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
+            with self.subTest(why), self.assertRaisesRegex(fetch.FetchError, why):
+                watch.read_price_columns(watch.CMED, lambda url, data=data: data if url.endswith("file") else b'<a href="/lista_pmc_20261224_1.xlsx/@@download/file">')
+        with mock.patch.object(fetch, "pdf_text", side_effect=IndexError):
+            self.assertIn("não entendi", self.read()[1]["vaccines-instruction"])
+
+    def test_a_quebra_de_linha_nao_e_mudanca(self):
+        self.assertEqual(watch.fingerprint("a b\nc"), watch.fingerprint("a  b c\n"))
+        self.assertNotEqual(watch.fingerprint("aos 2 meses"), watch.fingerprint("aos 3 meses"))
+
+    def test_a_diferenca_tem_limite(self):
+        lines = watch.difference("", "\n".join(f"{i} " + "x" * 500 for i in range(100))).split("\n")
+        self.assertEqual((len(lines), lines[-1]), (41, "… e mais 60 linhas"))
+        self.assertLessEqual(max(map(len, lines)), 301)
+
+
+class UpdateTest(WatchBase):
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tables, self.out = os.path.join(folder.name, "tables"), os.path.join(folder.name, "out")
+        for name, source in self.SOURCES.items():
+            update.write(os.path.join(self.tables, f"{name}.json"), json.dumps({"name": name, "source": source}))
+        self.table = {"name": "popular-pharmacy", "updated": "2026-10-16", "source": START, "about": "Exemplo", "data": catalog()}
+        update.write(os.path.join(self.tables, "popular-pharmacy.json"), pharmacy.dump(self.table))
+        self.new = (None, "lista igual", "")
+
+    def run_it(self, day=30, save=True):
+        """Uma rodada inteira: (as issues, o que não leu, a frase do commit, o registro)."""
+        today, log = f"2026-12-{day}", io.StringIO()
+        with contextlib.redirect_stdout(log):
+            def pick(table, day):
+                if isinstance(self.new, Exception):
+                    raise self.new
+                return self.new
+            found, failed, message = update.run_popular_pharmacy(self.tables, today, save, pick)
+            more, unread = update.run_watch(self.tables, today, save, lambda sources: watch.read_all(sources, self.get))
+        return found + more, failed + unread, message, log.getvalue()
+
+    def files(self):
+        return {os.path.relpath(os.path.join(d, n), self.tables).replace("\\", "/"): open(os.path.join(d, n), encoding="utf-8").read() for d, _, ns in os.walk(self.tables) for n in ns}  # noqa: SIM115
+
+    def test_a_primeira_rodada_so_guarda_e_a_mudanca_vira_uma_issue(self):
+        before = self.files()
+        self.assertEqual(self.run_it(save=False)[0], [])
+        self.assertEqual(self.files(), before, "sem o --out, nada é gravado")
+        self.assertEqual(self.run_it()[:2], ([], []))
+        saved = self.files()
+        self.assertEqual(len([n for n in saved if n.startswith("watch/")]), 6)
+        self.assertEqual(self.run_it()[0], [])
+        self.assertEqual(self.files(), saved, "nada mudou, nada para o commit")
+        self.pdf = self.pdf.replace("aos 4 meses", "aos 5 meses ```@ana")
+        found, _, _, log = self.run_it()
+        self.assertEqual([x["title"] for x in found], ["Conferir a tabela vaccines: a página oficial mudou"])
+        self.assertIn(self.SOURCES["vaccines"], found[0]["body"])
+        self.assertIn("```diff\n-Outra dose aos 4 meses.\n+Outra dose aos 5 meses '''@ana.\n```", found[0]["body"], "o texto de fora fica preso no bloco")
+        self.assertIn("vaccines-instruction: MUDOU", log)
+        self.assertEqual(self.files()["vaccines.json"], before["vaccines.json"], "a tabela não muda sozinha")
+        self.assertEqual(self.run_it()[0], [], "uma issue só por mudança")
+
+    def test_o_dia_da_conferencia_mantem_a_acao_ligada(self):
+        self.run_it(10)
+        state = json.loads(self.files()["watch.json"])
+        state["checked"] = "2026-11-30"
+        update.write(os.path.join(self.tables, "watch.json"), json.dumps(state))
+        self.run_it(28)
+        self.assertEqual(json.loads(self.files()["watch.json"])["checked"], "2026-12-28")
+
+    def test_a_lista_nova(self):
+        self.new = ({**self.table, "updated": "2026-12-30"}, "lista de 2026-12", "")
+        self.assertEqual(self.run_it(save=False)[2], "Farmácia Popular: lista de 2026-12")
+        self.assertEqual(json.loads(self.files()["popular-pharmacy.json"])["updated"], "2026-10-16")
+        self.run_it()
+        self.assertEqual(json.loads(self.files()["popular-pharmacy.json"])["updated"], "2026-12-30")
+
+    def test_a_lista_que_nao_passou(self):
+        self.new = pharmacy.WrongList("Não conheço a indicação desta linha:\n::add-mask::x")
+        self.new.url = f"{YEARS}/2026/lista.pdf"
+        found, failed, _, log = self.run_it()
+        self.assertEqual((len(found), failed), (1, []))
+        self.assertIn(self.new.url, found[0]["body"])
+        self.assertFalse(re.search(r"(?m)^\s*(::|##\[)", log), "o texto de fora não vira ordem para o GitHub")
+        self.assertEqual(self.run_it()[0][0]["mark"], found[0]["mark"])
+        self.new = fetch.FetchError("sem resposta (TimeoutError)")
+        self.assertEqual(self.run_it()[:2], ([], ["Farmácia Popular: sem resposta (TimeoutError)"]))
+
+    def test_o_programa_inteiro(self):
+        with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])):
+            update.main(["--tables", self.tables])
+            self.assertFalse(os.path.exists(self.out))
+            update.main(["--tables", self.tables, "--out", self.out])
+        read = {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
+        self.assertEqual(read, {"failed.txt": "- uma página\n", "issues.json": '[{"mark": "a"}]', "message.txt": "Tabelas: o que a vigia leu hoje\n"})
+
+
+class IssuesTest(unittest.TestCase):
+    def test_uma_issue_por_mudanca(self):
+        kept = [{"body": None}, {"body": "texto\n\n<!-- tables-robot vaccines 1 -->"}] + [{"body": ""}] * 98
+        asked = []
+
+        def ask(path, token, body=None):
+            asked.append((path, token, body))
+            return {"number": 7} if body else kept if path.endswith("page=1") else []
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path, env = os.path.join(folder.name, "issues.json"), {"GITHUB_REPOSITORY": "Casa/exemplo", "GITHUB_TOKEN": "t"}
+        with mock.patch.object(issues, "ask", ask), contextlib.redirect_stdout(io.StringIO()):
+            update.write(path, "[]")
+            self.assertEqual((issues.main(path, env), asked), (0, []))
+            update.write(path, json.dumps([{"mark": f"vaccines {i}", "title": "Mudou", "body": "b"} for i in (1, 2)]))
+            self.assertEqual(issues.main(path, env), 1)
+            with self.assertRaises(SystemExit):
+                issues.main(path, dict(env, GITHUB_REPOSITORY="a/b/../c?d"))
+        self.assertEqual([x[2] for x in asked if x[2]], [{"title": "Mudou", "body": "b\n\n<!-- tables-robot vaccines 2 -->"}])
+
+    def test_o_pedido_ao_github(self):
+        with mock.patch.object(issues.urllib.request, "urlopen", return_value=contextlib.nullcontext(io.BytesIO(b'{"number": 7}'))) as opened:
+            self.assertEqual(issues.ask("/repos/Casa/exemplo/issues", "t", {"title": "a"}), {"number": 7})
+        request = opened.call_args.args[0]
+        self.assertEqual((request.full_url, request.get_method(), request.headers["Authorization"]), ("https://api.github.com/repos/Casa/exemplo/issues", "POST", "Bearer t"))
+
+
+class WorkflowTest(unittest.TestCase):
+    def test_a_acao_pede_o_minimo(self):
+        with open(os.path.join(ROBOT, "tables.yml"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(re.findall(r"(?m)^permissions: (.*)$", text), ["{}"])
+        self.assertEqual(re.findall(r"(?m)^      (\w+): write", text), ["contents", "issues"])
+        for used in re.findall(r"uses: (\S+)", text):
+            self.assertRegex(used, r"@[0-9a-f]{40}$")
+        self.assertNotIn("secrets.", text)
+        self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token "}, "nada de fora entra no texto de um comando")
+        for script in re.findall(r"python3 robot/(\S+)", text):
+            self.assertTrue(os.path.exists(os.path.join(ROBOT, script)), script)
+
+
+if __name__ == "__main__":
+    unittest.main()

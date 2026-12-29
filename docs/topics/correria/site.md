@@ -10,7 +10,7 @@ Nos dois:
 - O CorrerIA fica em `/correria`, e cada módulo no endereço dele: `/correria/economia`, `/correria/resolvia` e assim por diante.
 - No computador, a lista de módulos fica no pé da barra lateral. No celular, toque no nome do módulo, no alto da tela. Ela mostra só os módulos que a pessoa pode abrir.
 - Cada pessoa entra com um nome e uma senha só do site.
-- Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA vem do CorrerIA, com a chave do Claude, do Gemini ou do ChatGPT; a fala, com a do Gemini ou a do ChatGPT.
+- Sem o Home Assistant, as Configurações mostram só o que funciona no site. A IA vem do CorrerIA, com a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter; a fala, com a do Gemini ou a do ChatGPT.
 
 ### Do que você precisa
 

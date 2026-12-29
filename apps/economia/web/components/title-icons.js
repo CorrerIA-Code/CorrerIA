@@ -21,8 +21,9 @@ export var T_IC = {
 };
 export function svgT(n){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${T_IC[n] || T_IC.toggle}</svg>`; }
 T_IC.camera = svg`<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>`;
+T_IC.percent = svg`<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>`;
 T_IC.pill = svg`<path d="M10.5 20.5a5 5 0 0 1-7-7l9-9a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>`; T_IC.box = svg`<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>`;
-var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis/, 'box'], [/^Receitas/, 'list'], [/^Limite do mercado/, 'tag'], [/^Já tem em casa/, 'box'], [/^Alergias da família/, 'wheat'], [/^O mesmo remédio/, 'pill'], [/^Foto do que/, 'camera'], [/^Hora de sair/, 'truck'], [/CorrerIA/, 'zap'], [/^Usar IA/, 'spark'], [/buscar ofertas|pesquisar na internet|^Buscar n[ao] /i, 'search'], [/ler fotos/i, 'image'], [/falar|^Fala para texto/i, 'mic'], [/^Para conversar/, 'chat'],
+var T_PAL = [[/^O que lembrar/, 'edit'], [/^Remédios/, 'pill'], [/^Consumíveis/, 'box'], [/^Receitas/, 'list'], [/^Limite do mercado/, 'tag'], [/^Já tem em casa/, 'box'], [/^Alergias da família/, 'wheat'], [/^O mesmo remédio/, 'pill'], [/^ICMS/, 'percent'], [/^Foto do que/, 'camera'], [/^Hora de sair/, 'truck'], [/CorrerIA/, 'zap'], [/^Usar IA/, 'spark'], [/buscar ofertas|pesquisar na internet|^Buscar n[ao] /i, 'search'], [/ler fotos/i, 'image'], [/falar|^Fala para texto/i, 'mic'], [/^Para conversar/, 'chat'],
   [/^Sincronizar/, 'list'], [/novos/i, 'plus'], [/acabando/i, 'clock'], [/sensores/i, 'activity'], [/Cor do dia/, 'calendar'],
   [/lojas|Lojas|loja/, 'store'], [/folhetos|encartes|Encartes/i, 'file'], [/listas|Listas/, 'list'], [/itens|Itens|baixou de preço/, 'tag'], [/App ID|App Key|ID|Chave|Senha|Token|Secret/i, 'key'],
   [/CEP|endereço|Onde|km/i, 'pin'], [/entrega|frete|online/i, 'truck'], [/Nome|nome/, 'edit'], [/Telefone|WhatsApp|celular/i, 'phone'], [/Quem|pessoa/i, 'user']];

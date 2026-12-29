@@ -7,8 +7,8 @@ import { attrs, html, live } from "./lit.js";
    atributos da barra, mil(tokens), num(n), dia(d, hoje), openai } */
 export const DIA_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 export const diaSem = d => DIA_SEM[new Date(d + 'T12:00:00').getDay()];
-// o Claude, o Gemini e o ChatGPT do CorrerIA (central_ia.py): o mesmo nome em todos os apps
-export const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA' };
+// o Claude, o Gemini, o ChatGPT e o OpenRouter do CorrerIA (central_ia.py): o mesmo nome em todos os apps
+export const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA', 'correria.openrouter': 'OpenRouter pelo CorrerIA' };
 export const usdCurto = n => (n > 0 && n < 0.01 ? 'menos de US$\u00a00,01' : `US$\u00a0${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')}`);
 export const usdPedido = v => `US$\u00a0${(v >= 0.01 ? v.toFixed(2) : v.toFixed(4)).replace('.', ',')}`;  // o de um pedido, com os milésimos
 // função, e não const: há tela que a usa já ao carregar
@@ -70,6 +70,7 @@ export function custoUso(v, linhas, { titulo = usoTitulo('Custo pelo CorrerIA'),
 
 // onde ver o consumo e o saldo de cada IA em uso, uma nota por provedor, com o site
 export const PROVEDORES_IA = [
+  [/openrouter/, () => html`OpenRouter: veja o consumo em ${site('https://openrouter.ai/activity', 'openrouter.ai/activity')} e o crédito em ${site('https://openrouter.ai/credits', 'openrouter.ai/credits')}.`],
   [/google|gemini/, () => html`Gemini: veja o consumo e o limite no ${site('https://aistudio.google.com/', 'Google AI Studio')}, em Dashboard › Usage. O saldo fica em Billing.`],
   [/openai|chatgpt|gpt/, () => (USO_APP.openai ? USO_APP.openai() : html`OpenAI: veja o consumo e o custo em ${site('https://platform.openai.com/usage', 'platform.openai.com/usage')}.`)],
   [/anthropic|claude/, () => html`Claude: veja o consumo e o custo no ${site('https://platform.claude.com/usage', 'Claude Console')}. O saldo fica em ${site('https://platform.claude.com/settings/billing', 'Billing')}.`],

@@ -14,7 +14,7 @@ from flyers import aggregators
 from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from search import brands
-from services import allergy, fuel, offers, restock, tastes
+from services import allergy, fuel, offers, official_tables, restock, tastes
 import settings
 import contextlib
 
@@ -139,6 +139,19 @@ def uf_da_casa(cfg):
     return str(uf or "").upper()
 
 
+def own_rate(cfg, columns):
+    """O ICMS que a pessoa pôs em Opções no lugar do da tabela, se a planilha tem a coluna dele; "" sem."""
+    rate = (cfg.get("repor") or {}).get("icms")
+    return rate if isinstance(rate, str) and rate in columns else ""
+
+
+def rate_columns():
+    """As alíquotas que a planilha guardada tem, como «20.5»; [] sem ela."""
+    with _CMED_TRAVA:
+        base = _cmed_base()
+        return list(base.aliquotas) if base else []
+
+
 def _precos_do_remedio(cfg, of):
     """{nome normalizado: {rede: (o preço do produto, sem o frete; o nome da loja)}}: as lojas acompanhadas, sem os preços à parte."""
     info, acompanha = export.redes_acompanhadas(cfg, of)
@@ -168,10 +181,10 @@ def _generico_mais_barato(base, x, nome, teto, similares, ofertas, marcas):
 
 
 def genericos(itens, cfg=None, of=None):
-    """O que a página, a Conversa e o CorrerIA dizem dos remédios da lista: {ligado, buscando, aviso, tabela (o dia), uf, itens: {nome: {genericos,
+    """O que a página, a Conversa e o CorrerIA dizem dos remédios da lista: {ligado, buscando, aviso, tabela (o dia), uf, icms: {tabela, conferida, opcoes}, itens: {nome: {genericos,
     receita, maximo, quantos, acima (as redes), acima_nomes, conferir, mais_barato, busca}}}. itens: [(nome, ean, setor)]."""
     cfg = cfg if cfg is not None else config.ler_config()
-    out = {"ligado": restock.repor_ligado(cfg, "generico"), "buscando": CMED["rodando"], "aviso": CMED["erro"], "tabela": "", "uf": "", "itens": {}}
+    out = {"ligado": restock.repor_ligado(cfg, "generico"), "buscando": CMED["rodando"], "aviso": CMED["erro"], "tabela": "", "uf": "", "icms": None, "itens": {}}
     if not out["ligado"]:
         return dict(out, buscando=False, aviso="")
     of = of if of is not None else tastes.sem_odiados(data_files.ler_json(settings.OFERTAS, {}) or {}, cfg)
@@ -188,8 +201,12 @@ def genericos(itens, cfg=None, of=None):
             return out
         d = base.versao[:8]
         out["tabela"] = f"{d[:4]}-{d[4:6]}-{d[6:]}" if dates.data_ok(f"{d[:4]}-{d[4:6]}-{d[6:]}") else ""
+        general, generic = official_tables.medicine_icms(out["uf"], dates.hoje_br())
+        if general:
+            out["icms"] = {"tabela": general, "conferida": official_tables.TABLES.updated("medicine-icms"), "opcoes": list(base.aliquotas)}
+            general = own_rate(cfg, base.aliquotas) or general
         for nome, ean, setor in itens:
-            x = base.consulta(nome[:200], ean, out["uf"]) if setor != "petshops" else None
+            x = base.consulta(nome[:200], ean, (general, generic)) if setor != "petshops" else None
             if not x:
                 continue
             n = 0 if x["generico"] and x["genericos"] == 1 else x["genericos"]  # o único genérico é o próprio item
@@ -212,5 +229,5 @@ def so_genericos(j, remedio):
     ean, setor = next(((e, s) for n, e, s in allergy._alerg_itens(config.ler_config().get("lista") or []) if text.norm(n) == text.norm(remedio)), ("", ""))
     with _CMED_TRAVA:
         base = _cmed_base()
-        x = base.consulta(remedio, ean, "") if base and setor != "petshops" else None
+        x = base.consulta(remedio, ean) if base and setor != "petshops" else None
         return dict(j, linhas=[l for l in j.get("linhas") or [] if x and base.e_generico(str(l.get("nome") or "")[:200], x["alvo"])])

@@ -7,8 +7,8 @@ recusa); o effort vai sempre escrito, e o fallback do servidor, sempre ligado: a
 - ChatGPT: o gerar, a busca na web, a fala em texto e a lista de modelos. store: false em todo pedido, para a OpenAI não guardar a
 conversa.
 
-Nenhum texto sai sem o limpar: o IMEI, o número de série e o telefone viram «[…]» (o áudio da fala vai como veio). Quem escolhe o que
-aparece no campo Modelo é o modelos.py."""
+O texto que os apps mandam pela central passa antes pelo limpar: o IMEI, o número de série e o telefone viram «[…]». O da Conversa e o áudio da
+fala vão como vieram. Quem escolhe o que aparece no campo Modelo é o modelos.py."""
 import contextlib
 import base64
 import binascii
@@ -30,6 +30,7 @@ GEMINI_API = os.environ.get("CORRERIA_GEMINI_API") or "https://generativelanguag
 CLAUDE_API = os.environ.get("CORRERIA_CLAUDE_API") or "https://api.anthropic.com"
 OPENAI_API = os.environ.get("CORRERIA_OPENAI_API") or "https://api.openai.com"
 dormir = time.sleep  # a espera entre as tentativas (os testes trocam)
+OTHERS = {}  # a IA que mora num arquivo só dela (openrouter.py): o nome → o módulo, com list_models, is_up, generate e test_model
 
 
 def ao_sumir(prov):
@@ -73,19 +74,21 @@ def sem_data(modelo):
 
 
 def provedor(modelo):
-    """De quem é o modelo, pelo id; "" quando não é de nenhum dos três (os embeddings e a fala do Google começam por gemini)."""
+    """De quem é o modelo, pelo id; "" quando não é de nenhum (os embeddings e a fala do Google começam por gemini; só o id do OpenRouter tem
+    a barra, também nos modelos do Google e da OpenAI)."""
     m = str(modelo or "").lower()
-    return next((prov for comeco, prov in (("claude", "claude"), ("gemini", "gemini"), ("gpt-", "chatgpt")) if m.startswith(comeco)), "")
+    return "openrouter" if "/" in m else next((prov for comeco, prov in (("claude", "claude"), ("gemini", "gemini"), ("gpt-", "chatgpt")) if m.startswith(comeco)), "")
 
 
 def indicado(prov, dia=None):
-    """O modelo do melhor custo-benefício neste dia (com o relógio do aparelho atrasado, o primeiro)."""
+    """O modelo do melhor custo-benefício neste dia (com o relógio do aparelho atrasado, o primeiro); "" no OpenRouter, que é grátis."""
     dia = dia or date.today()
-    return next((m for desde, m in reversed(INDICADOS[prov]) if dia >= desde), INDICADOS[prov][0][1])
+    return "" if prov not in INDICADOS else next((m for desde, m in reversed(INDICADOS[prov]) if dia >= desde), INDICADOS[prov][0][1])
 
 
 # ---------------------------------------------------------------- os preços (dezembro de 2026)
 PRECOS_DE = "2026-12"
+LATEST = {}  # os do models.dev, que valem antes desta tabela (prices.py): modelo → (os quatro preços, o PRECOS_GRANDE dele ou None)
 # US$ por milhão de tokens: (entrada, saída, cache lido, cache gravado).
 # Claude (platform.claude.com): o cache gravado é o de 5 min, 1,25 × a entrada; entram também os modelos do fallback.
 # Gemini (aistudio.google.com/docs/models): a saída conta o pensamento; o cache vem dentro da entrada e é cobrado como ela, uma estimativa
@@ -142,9 +145,9 @@ FALA_CHATGPT_MIN = 0.0045     # a fala em texto do ChatGPT, por minuto de áudio
 def preco(modelo, dia=None):
     """O preço do modelo (com ou sem a data no fim do id); None: não está na tabela."""
     dia, m = dia or date.today(), sem_data(modelo)
-    if dia >= date(2027, 1, 1) and m in PRECOS_2027:
-        return PRECOS_2027[m]
-    return PRECOS.get(m)
+    if dia < date(2027, 1, 1) and m in PRECOS_2027:  # o models.dev já traz o de 2027
+        return PRECOS[m]
+    return LATEST[m][0] if m in LATEST else PRECOS_2027.get(m) or PRECOS.get(m)
 
 
 def custo(modelo, uso, dia=None):
@@ -154,7 +157,7 @@ def custo(modelo, uso, dia=None):
     if p is None:
         return None
     u = {k: int((uso or {}).get(k) or 0) for k in ("entrada", "saida", "cache_lida", "cache_gravada", "buscas")}
-    grande = PRECOS_GRANDE.get(sem_data(modelo))
+    grande = LATEST[sem_data(modelo)][1] if sem_data(modelo) in LATEST else PRECOS_GRANDE.get(sem_data(modelo))
     if grande and u["entrada"] + u["cache_lida"] + u["cache_gravada"] > grande[0]:
         p = grande[1]
     e, s, cl, cg = p
@@ -638,6 +641,8 @@ def listar_claude(chave):
 def no_ar(prov, chave, modelo):
     """O modelo que não veio na lista ainda responde? A lista pode vir pela metade, e o apelido sem a data não está nela.
     Só o 404 (ou, no Claude, o retired) quer dizer que ele saiu; outro erro sobe."""
+    if prov in OTHERS:
+        return OTHERS[prov].is_up(chave, modelo)
     m = urllib.parse.quote(modelo, safe="")
     try:
         r = (claude_pedir(chave, "GET", "/v1/models/" + m, tentativas=1, timeout=20) if prov == "claude"
@@ -1058,16 +1063,20 @@ def transcrever_chatgpt(chave, audio, formato="wav", timeout=90):
 # ---------------------------------------------------------------- pelo provedor escolhido
 def listar(prov, chave):
     """Os modelos que a chave pode usar, como o provedor manda."""
-    return {"claude": listar_claude, "chatgpt": listar_chatgpt, "gemini": listar_gemini}[prov](chave)
+    return OTHERS[prov].list_models(chave) if prov in OTHERS else {"claude": listar_claude, "chatgpt": listar_chatgpt, "gemini": listar_gemini}[prov](chave)
 
 
 def pesquisar(prov, chave, modelo, pergunta, instrucoes="", formato="texto"):
     """A pergunta com a busca na web: {texto, fontes, modelo, dados?, uso}."""
+    if prov in OTHERS:
+        raise ErroProvedor(400, OTHERS[prov].NO_SEARCH)
     return {"claude": buscar_claude, "chatgpt": buscar_chatgpt, "gemini": buscar}[prov](chave, modelo, pergunta, instrucoes, formato)
 
 
 def gerar(prov, chave, modelo, instrucoes, estrutura=None, anexos=(), pesquisar=False):
     """O generate_data: (data: texto, ou o objeto quando há estrutura; uso; o modelo que respondeu)."""
+    if prov in OTHERS:
+        return OTHERS[prov].generate(chave, modelo, instrucoes, estrutura, anexos, pesquisar)
     if prov != "gemini":
         return (gerar_claude if prov == "claude" else gerar_chatgpt)(chave, modelo, instrucoes, estrutura=estrutura, anexos=anexos, pesquisar=pesquisar)
     dados, uso = pesquisar_gemini(chave, modelo, instrucoes, estrutura) if pesquisar else gerar_gemini(chave, modelo, instrucoes, estrutura=estrutura, anexos=anexos)
@@ -1077,6 +1086,8 @@ def gerar(prov, chave, modelo, instrucoes, estrutura=None, anexos=(), pesquisar=
 def testar_modelo(prov, chave, modelo):
     """O modelo escolhido no campo Modelo, num pedido de verdade bem pequeno, com o que os apps pedem (o formato, o esforço
     e, no Claude, o fallback): devolve o uso ou levanta ErroProvedor."""
+    if prov in OTHERS:
+        return OTHERS[prov].test_model(chave, modelo)
     pedido, estrutura = "Teste do modelo: responda com ok verdadeiro.", {"ok": {"selector": {"boolean": {}}}}
     if prov in ("claude", "chatgpt"):
         return (gerar_claude if prov == "claude" else gerar_chatgpt)(chave, modelo, pedido, estrutura, timeout=60, tentativas=1)[1]

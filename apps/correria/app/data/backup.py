@@ -196,6 +196,7 @@ def comecar_do_zero():
     context.SPOTIFY.forget()
     context.PLAN.esquecer()
     context.EMAILS.esquecer()  # O que chegou do governo; as escolhas saíram com os dados
+    context.TRACKED.forget()  # A chave do rastreio e o CPF; a lista saiu com os dados
     home_alerts.BOTOES.esquecer()
     mcp_server.ACESSOS.esquecer()
     arquivos.apagar(from_phone.CELULAR_ARQ)

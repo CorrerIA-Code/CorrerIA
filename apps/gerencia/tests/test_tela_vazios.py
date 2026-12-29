@@ -54,8 +54,8 @@ class TestValoresVazios(Tela):
             ("[T.anualGrupo('pos', 100, {}), T.anualGrupo('pre', 12, {}), Math.round(T.anualGrupo('ipca', 6, {}) * 1000) / 1000]", [0, 0.12, 0.06]),
             ("[T.rendeUmAno('pre', 10), T.rendeUmAno('pre', 10, 1000, {})]", [0, 82.5]),
             ("[T.valorOp('outro', 5), T.valorOp('pos', 105), T.valorOp('ipca', 6.5)]", ["", "105% do CDI", "IPCA + 6,50%"]),
-            ("[T.equivalente({ indexador: 'estimado' }), T.equivalente({ indexador: 'cdi_pct', taxa: 100, isento: true }, {})]", [None, {"grupo": "pos", "valor": 0}]),
-            ("T.equivalente({ indexador: 'cdi_pct', taxa: 94, isento: true }, { cdi: 10 })", {"grupo": "pos", "valor": 110.59}),
+            ("[T.equivalente({ indexador: 'estimado' }), T.equivalente({ indexador: 'cdi_pct', taxa: 100, produto: 'lci' }, {})]", [None, {"grupo": "pos", "valor": 0}]),
+            ("T.equivalente({ indexador: 'cdi_pct', taxa: 94, produto: 'lci' }, { cdi: 10 })", {"grupo": "pos", "valor": 110.59}),
             ("(delete T.S.d.ajustes.bens_taxas, ['veiculos', 'nao-existe'].map(T.taxaBem))", [15, 10]),
         )
 

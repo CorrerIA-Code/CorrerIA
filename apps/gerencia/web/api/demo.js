@@ -4,6 +4,7 @@ import { BANCOS_BR, INDICES_PADRAO } from "../core/constants.js";
 import { S } from "../core/state.js";
 import { carimbarPagos, mesesFixo, pagosDe, ymHoje } from "../helpers/cash-math.js";
 import { addMeses, clone, hoje, iso, uid } from "../helpers/format.js";
+import { TABLES_BUNDLED } from "../helpers/investment-tax.js";
 import { registrarHistorico, totais } from "../helpers/investments-math.js";
 import { acharInvSaldo, donoDe } from "../screens/ai-reader.js";
 import { origensLote } from "../screens/benefit-cards.js";
@@ -24,6 +25,7 @@ export function apiDemo() {
   return {
     async state() { d = d || gerarExemplo(); return Object.assign(clone(d), { usuario: 'Ana', energia_auto: this._en && this._en.ligado ? this._en.fixo : '' }); },
     async previsao() { return null; },
+    async refreshTables() { return { changed: [], failed: 0, tables: TABLES_BUNDLED }; },
     // a conta de luz pelo consumo: na prévia, um medidor e um consumo de exemplo (a conta é a do energia.py)
     async energia() {
       const e = this._en = this._en || { ligado: false, fixo: '', sensor: '', preco: 0, extra: 0, onde: '', tarifa: null, ultimo: null, erro: '', hora: { ligado: false, de: '', ini: 0 } };

@@ -9,7 +9,8 @@ import { api } from "../core/save.js";
 import { S } from "../core/state.js";
 import { diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
 import { NF0, brl, diasEntre, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
-import { aliquota, taxaAnual, tipoDe } from "../helpers/investments-math.js";
+import { isSpecial, taxBands, taxRate } from "../helpers/investment-tax.js";
+import { taxaAnual } from "../helpers/investments-math.js";
 import { site } from "../shared/ai-usage.js";
 import { classes, emTexto, html, intercalar, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { brlCurto, metaNivel } from "./bank-form.js";
@@ -25,13 +26,14 @@ const GRUPO_IDX = { cdi_pct: 'pos', cdi_mais: 'pos', selic_mais: 'pos', poupanca
 const ALVO_GRUPO = { pos: 'op_cdi', pre: 'op_pre', ipca: 'op_ipca' };
 const GRUPOS_OP = [['pos', 'Pós-fixado'], ['pre', 'Prefixado'], ['ipca', 'IPCA+']];
 export const r2 = v => Math.round(v * 100) / 100;
-// o rendimento como o de um CDB, na unidade da família (pos: % do CDI; pre: % ao ano; ipca: IPCA + %); isento de IR: a
-// taxa que um CDB precisaria ter para render o mesmo depois do IR do prazo até o vencimento (sem vencimento, 15%)
+// o rendimento como o de um CDB, na unidade da família (pos: % do CDI; pre: % ao ano; ipca: IPCA + %); com outro imposto (LCI, LCA): a
+// taxa que um CDB precisaria ter para render o mesmo depois do IR do prazo até o vencimento (sem vencimento, o do prazo mais longo)
 function equivalente(x, I = S.d.indices, h = hoje()) {
   const grupo = GRUPO_IDX[x.indexador];
   if (!grupo) return null;
   let bruta = taxaAnual(x, I);
-  if (x.isento) { const v = pData(x.vencimento); bruta = bruta / (1 - aliquota('reg', v ? diasEntre(h, v) : 9999)); }
+  const v = pData(x.vencimento), dias = v ? diasEntre(h, v) : 9999, tax = taxBands(x, iso(h));
+  if (tax) bruta = bruta * (1 - taxRate(tax, dias)) / (1 - taxRate(taxBands({}, iso(h)), dias));
   const cdi = (+I.cdi || 0) / 100, ipca = (+I.ipca || 0) / 100;
   const valor = grupo === 'pos' ? (cdi > 0 ? bruta / cdi * 100 : 0) : grupo === 'pre' ? bruta * 100 : ((1 + bruta) / (1 + ipca) - 1) * 100;
   return { grupo, valor: r2(valor) };
@@ -53,7 +55,7 @@ function compararMeus(x, invs = S.d.investimentos, I = S.d.indices, h = hoje()) 
   const meus = [];
   for (const i of invs || []) {
     if (i.titular === 'terceiros' || !((+i.valor || 0) > 0)) continue;
-    const e = equivalente(Object.assign({}, i, { isento: tipoDe(i.tipo).ir === 'isento' }), I, h);
+    const e = equivalente(i, I, h);
     if (e && e.grupo === eq.grupo) meus.push([e.valor, i.nome || '']);
   }
   if (!meus.length) return null;
@@ -63,7 +65,7 @@ function compararMeus(x, invs = S.d.investimentos, I = S.d.indices, h = hoje()) 
 // a taxa anual (decimal) de um valor na unidade da família, e quanto valor rende em 1 ano sem o IR de um CDB de 1 ano
 // (anual_do_grupo e rende_um_ano no calc.py)
 const anualGrupo = (grupo, v, I = S.d.indices) => { const cdi = (+I.cdi || 0) / 100, ipca = (+I.ipca || 0) / 100; return grupo === 'pos' ? v / 100 * cdi : grupo === 'pre' ? v / 100 : (1 + ipca) * (1 + v / 100) - 1; };
-const rendeUmAno = (grupo, v, valor, I = S.d.indices) => r2((+valor || 0) * anualGrupo(grupo, v, I) * (1 - aliquota('reg', 365)));
+const rendeUmAno = (grupo, v, valor, I = S.d.indices) => r2((+valor || 0) * anualGrupo(grupo, v, I) * (1 - taxRate(taxBands({}), 365)));
 // como o banco escreve (taxa_txt e valor_txt no oportunidades.py)
 // casas = 0: inteiro quando dá, senão uma casa (113,9% do CDI)
 export const numOp = (v, casas = 2) => casas === 0 ? (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',')) : v.toFixed(casas).replace('.', ',');
@@ -122,7 +124,7 @@ function linhaOport(x) {
   // A da busca na internet diz o banco e onde foi vista, com a data
   const sub = [x.origem === 'tesouro' ? 'Tesouro Direto' : x.origem === 'busca' ? `${x.banco} · vista em ${x.fonte}${x.data ? ', ' + fData(pData(x.data)) : ''}` : x.fonte, x.vencimento ? `vence ${fData(pData(x.vencimento))}` : '',
     x.origem !== 'tesouro' && x.liquidez === 'diaria' ? 'liquidez diária' : '', x.condicao || ''].filter(Boolean).join(' · ');
-  const extra = x.isento ? `como CDB de ${eq.grupo === 'pos' ? numOp(eq.valor, 0) + '%' : valorOp(eq.grupo, eq.valor)}` : ['selic_mais', 'cdi_mais'].includes(x.indexador) ? valorOp('pos', eq.valor) : '';
+  const extra = isSpecial(x) ? `como CDB de ${eq.grupo === 'pos' ? numOp(eq.valor, 0) + '%' : valorOp(eq.grupo, eq.valor)}` : ['selic_mais', 'cdi_mais'].includes(x.indexador) ? valorOp('pos', eq.valor) : '';
   const meus = !m ? '' : m.abaixo === m.n ? (m.n === 1 ? 'Mais que o seu' : `Mais que os seus ${m.n}`) : !m.abaixo ? (m.n === 1 ? 'Menos que o seu' : 'Menos que os seus')
     : `Mais que ${m.abaixo} dos seus ${m.n}`;
   // quanto o valor da simulação rende em 1 ano aqui, perto do seu melhor; e a meta de nível no banco da oferta

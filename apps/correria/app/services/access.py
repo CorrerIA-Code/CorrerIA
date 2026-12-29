@@ -14,7 +14,7 @@ SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaura
             **dict.fromkeys(("/api/central/chave", "/api/youtube/chave", *("/api/google/" + r for r in ("cliente", "outro", "esquecer", "login", "concluir", "sair")),
                              *("/api/notebook/" + r for r in ("cliente", "esquecer", "login", "concluir", "desconectar")),
                              *("/api/outlook/" + r for r in ("cliente", "esquecer", "login", "cancelar", "sair")),
-                             "/api/spotify/client", "/api/spotify/forget"), "chaves")}  # O login do Spotify é de cada pessoa
+                             "/api/spotify/client", "/api/spotify/forget", "/api/rastreio/chave", "/api/rastreio/documento"), "chaves")}  # O login do Spotify é de cada pessoa
 # E o que só existe aqui, com a frase dele (o administra.py é igual nos apps e só conhece os dados). E deixar uma IA de fora entrar ou
 # passar a mudar (quem não administra não aprova a conexão pelo endereço do app)
 SO_ADMIN_DAQUI = {"/api/mcp/desconectar-todas": "desconecta todas as IAs.", "/api/mcp/decidir": "deixa uma IA se conectar.",

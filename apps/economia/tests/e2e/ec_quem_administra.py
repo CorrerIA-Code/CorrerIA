@@ -15,7 +15,7 @@ from apoio import estraga
 from quem_abre import CASA, fecha, na_casa
 
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}, {"produto": "Feijão de Exemplo"}]}
-TODOS = ["Exportar", "Backup na pasta share", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]
+TODOS = ["Exportar", "Backup na pasta share", "Tabelas", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"]
 SO = "Só quem administra "
 PEDE = "Quem administra pode restaurar uma versão."
 DADOS = """() => { const v = (e) => !!(e && e.getClientRects().length), q = (s) => [...document.querySelectorAll(s)].filter(v);
@@ -41,7 +41,7 @@ async def os_cartoes(p, app):
             quem = "quem administra" if usuario and dono else "sem saber quem é" if dono else "quem não administra"
             await abrir_mais(fr, "dados", largura > 999)
             d = await fr.evaluate(DADOS)
-            check(d["cartoes"] == (TODOS if dono else ["Exportar", "Backup na pasta share", "Onde ficam os dados"]), f"[{largura}] {quem}: os cartões ({d['cartoes']})")
+            check(d["cartoes"] == (TODOS if dono else ["Exportar", "Backup na pasta share", "Tabelas", "Onde ficam os dados"]), f"[{largura}] {quem}: os cartões ({d['cartoes']})")
             check(d["bk"] == (["Criar backup", "Ver backups"] if dono else ["Criar backup"]) and d["sobra"] <= 0, f"[{largura}] {quem}: os botões do Backup ({d['bk']})")
             if not dono:
                 falta = [t for t in ("Importar", "Versões anteriores", "Apagar tudo", "Ver backups") if t in d["texto"]]

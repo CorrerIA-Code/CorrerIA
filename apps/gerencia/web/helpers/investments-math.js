@@ -7,6 +7,7 @@ import { round2 } from "../screens/entry-form-parts.js";
 import { attrs, html, nothing } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { addMeses, diasEntre, diasUteis, hoje, iso, pData, pct } from "./format.js";
+import { taxBands, taxRate } from "./investment-tax.js";
 
 /* ------------------------------------------------------------------ cálculos */
 export function taxaAnual(inv, I = S.d.indices) {
@@ -65,11 +66,6 @@ export const corDaPessoa = nome => {
 };
 // o botão de uma pessoa pelo nome: com cor, o pontinho na cor dela e, marcado, o fundo clarinho nessa cor (.pcor.on)
 export const chipPessoa = (nome, on, attributes) => { const c = corDaPessoa(nome); return html`<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}" ${attrs(attributes)} style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="bol"></span>` : ic('user', 'ic-s')}${nome}</button>`; };
-export function aliquota(ir, dias) {
-  if (ir === 'reg') return dias <= 180 ? 0.225 : dias <= 360 ? 0.2 : dias <= 720 ? 0.175 : 0.15;
-  if (ir === '15') return 0.15;
-  return 0;
-}
 
 export function rotuloTaxa(inv) {
   const t = pct(+inv.taxa || 0);
@@ -107,8 +103,8 @@ export function porEscopo(esc) {
 export function projetar(lista, anos, aporte, comIR) {
   const h = hoje(), I = S.d.indices, meses = anos * 12;
   const base = lista.flatMap(i => i.indexador === 'deprecia' && i.partes && i.partes.length
-    ? partesHoje(i, h).map(p => ({ v: p.v, r: p.r, ir: 'isento', idade: 0 }))
-    : [{ v: valorHoje(i, h), r: taxaAnual(i), ir: tipoDe(i.tipo).ir, idade: Math.max(0, diasEntre(pData(i.data_valor) || h, h)) }]);
+    ? partesHoje(i, h).map(p => ({ v: p.v, r: p.r, tax: null, idade: 0 }))
+    : [{ v: valorHoje(i, h), r: taxaAnual(i), tax: taxBands(i), idade: Math.max(0, diasEntre(pData(i.data_valor) || h, h)) }]);
   const V0 = base.reduce((s, b) => s + b.v, 0);
   const rMed = V0 > 0 ? base.reduce((s, b) => s + b.v * b.r, 0) / V0 : I.cdi / 100;
   const fMed = Math.pow(1 + rMed, 1 / 12);
@@ -119,12 +115,13 @@ export function projetar(lista, anos, aporte, comIR) {
     for (const b of base) {
       const vm = b.v * Math.pow(1 + b.r, m / 12);
       bruto += vm;
-      if (comIR) imposto += Math.max(0, vm - b.v) * aliquota(b.ir, b.idade + m * 30.44);
+      if (comIR) imposto += Math.max(0, vm - b.v) * taxRate(b.tax, b.idade + m * 30.44);
     }
     if (aporte > 0) {
       const ap = Math.abs(fMed - 1) < 1e-12 ? aporte * m : aporte * (Math.pow(fMed, m) - 1) / (fMed - 1);
       bruto += ap;
-      if (comIR) imposto += Math.max(0, ap - aporte * m) * aliquota('reg', m * 30.44 / 2);
+      // na média, o aporte entra no meio do caminho: a regra é a desse dia
+      if (comIR) imposto += Math.max(0, ap - aporte * m) * taxRate(taxBands({}, iso(addMeses(h, Math.floor(m / 2)))), m * 30.44 / 2);
     }
     const valor = bruto - imposto;
     pts.push({ t: addMeses(h, m).getTime(), m, valor, aplicado: V0 + aporte * m, real: valor / Math.pow(ipcaM, m) });

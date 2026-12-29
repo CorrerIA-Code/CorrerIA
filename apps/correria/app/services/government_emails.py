@@ -17,6 +17,7 @@ from integrations import emails_gov
 from integrations import google_conta
 from services import gov
 from ai import ia_correria as ia
+from ai import openrouter
 from ai import provedores
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, providers, round_tools, screen_chat
@@ -50,18 +51,18 @@ def agenda_falta():
     return "ia" if not config.ler_config()["ia_on"] else "" if any(a["app"] == "cronologia" for a in context.APPS.lista()) else "cronologia"
 
 
-def ia_dos_emails(pedido, estrutura=gov.ESTRUTURA, tipo="email", tarefa="e-mail do governo"):
+def ia_dos_emails(pedido, estrutura=gov.ESTRUTURA, tipo="email", tarefa="e-mail do governo", who=None):
     """Os campos do resumo de um e-mail (a estrutura), pela IA que conversa, sem ferramenta nenhuma: uma ordem escondida nele não
     tem com o que ser feita. None com a IA desligada, ou sem nenhuma; na falha, levanta, e a mensagem vai com o assunto."""
     c = config.ler_config()
-    prov = answer.quem_responde(c)
+    prov = who or answer.quem_responde(c)
     if not c["ia_on"] or prov == "ha" and not settings.TOKEN:
         return None
     if prov == "ha" and not home_assistant.ias_ha():
         if home_assistant._ias_cache["v"] is None:  # o Home Assistant está abrindo: não é o mesmo que não ter nenhuma
             raise ia.ErroIA("Não consegui ver as IAs do Home Assistant.")
         return None
-    comeco, nome, gasto, dados, falha = time.time(), "", {}, None, "sem resposta"
+    comeco, nome, gasto, dados, falha, other = time.time(), "", {}, None, "sem resposta", ""
     try:
         if prov == "ha":
             nome = home_assistant.nome_da_ia(c)
@@ -69,12 +70,14 @@ def ia_dos_emails(pedido, estrutura=gov.ESTRUTURA, tipo="email", tarefa="e-mail 
         else:
             dados, gasto, nome = provedores.gerar(prov, c[f"{prov}_chave"], c[f"{prov}_modelo"], pedido, estrutura)
     except provedores.ErroProvedor as e:
-        gasto, falha = e.uso, e.tecnico
+        gasto, falha, other = e.uso, e.tecnico, openrouter.fallback(c, e)
     erro = None if dados else FALHA_IA_EMAIL.get(uso.resultado(falha), "A IA não respondeu.")
     if prov == "ha":
         home_assistant.contar_uso(tipo, len(pedido), len(json.dumps(dados, ensure_ascii=False)) if dados else 0, time.time() - comeco, erro, ia=nome)
     else:
         providers.registrar_direta(f"{tipo}:{prov}", gasto.get("modelo") or nome or c[f"{prov}_modelo"], gasto, time.time() - comeco, erro)
+    if other:  # o limite do dia do OpenRouter acabou, e a pessoa deixou outra responder
+        return ia_dos_emails(pedido, estrutura, tipo, tarefa, other)
     if erro:
         raise ia.ErroIA("A IA não resumiu o e-mail.", erro)
     return dados

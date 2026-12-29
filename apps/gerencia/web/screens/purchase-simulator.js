@@ -6,7 +6,8 @@ import { persistir, recusar } from "../core/save.js";
 import { S } from "../core/state.js";
 import { MESES_LONGOS, compHoje, diaExtenso, memo } from "../helpers/cash-math.js";
 import { NF2, brl, brlFora, diasEntre, hoje, iso, pData, pct, plural, uid } from "../helpers/format.js";
-import { aliquota, porEscopo, rotuloTaxa, taxaAnual, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { taxBands, taxRate } from "../helpers/investment-tax.js";
+import { porEscopo, rotuloTaxa, taxaAnual, valorHoje } from "../helpers/investments-math.js";
 import { classes, emTexto, html, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { lixeiraPe } from "./benefit-form.js";
 import { maisMesesD } from "./benefits.js";
@@ -21,24 +22,24 @@ import { nomeMesH } from "./salary-hours.js";
 function rendaReserva() {
   return memo('reserva', () => {
     const meus = porEscopo('meu').filter(i => !['estimado', 'parado'].includes(i.indexador) && taxaAnual(i) > 0);
-    const liquida = i => taxaAnual(i) * (1 - aliquota(tipoDe(i.tipo).ir, 200));
+    const liquida = i => taxaAnual(i) * (1 - taxRate(taxBands(i), 200));
     const liq = meus.filter(i => i.liquidez === 'diaria');
     if (liq.length) {
       const i = liq.reduce((a, b) => liquida(b) > liquida(a) ? b : a);
-      return { r: taxaAnual(i), ir: tipoDe(i.tipo).ir, onde: `em ${i.nome} (${rotuloTaxa(i)})`, curto: i.nome };
+      return { r: taxaAnual(i), tax: taxBands(i), onde: `em ${i.nome} (${rotuloTaxa(i)})`, curto: i.nome };
     }
     if (meus.length) {
       const V = meus.reduce((s, i) => s + valorHoje(i), 0);
       const r = V > 0 ? meus.reduce((s, i) => s + valorHoje(i) * taxaAnual(i), 0) / V : 0;
-      return { r, ir: 'reg', onde: `na média dos seus investimentos (${pct(r * 100)}% a.a.)`, curto: 'seus investimentos' };
+      return { r, tax: taxBands({}), onde: `na média dos seus investimentos (${pct(r * 100)}% a.a.)`, curto: 'seus investimentos' };
     }
-    return { r: (+S.d.indices.cdi || 0) / 100, ir: 'reg', onde: `a 100% do CDI (${pct(+S.d.indices.cdi || 0)}% a.a.)`, curto: '100% do CDI' };
+    return { r: (+S.d.indices.cdi || 0) / 100, tax: taxBands({}), onde: `a 100% do CDI (${pct(+S.d.indices.cdi || 0)}% a.a.)`, curto: '100% do CDI' };
   });
 }
 export function economiaReal(mensal, anual) {
   const rs = rendaReserva(), rm = Math.pow(1 + rs.r, 1 / 12) - 1;
   let pv = 0; // quanto precisa estar investido hoje para pagar as 12 mensalidades
-  for (let k = 0; k < 12; k++) pv += mensal / (1 + (Math.pow(1 + rm, k) - 1) * (1 - aliquota(rs.ir, k * 30.44)));
+  for (let k = 0; k < 12; k++) pv += mensal / (1 + (Math.pow(1 + rm, k) - 1) * (1 - taxRate(rs.tax, k * 30.44)));
   return { real: pv - anual, rende: 12 * mensal - pv, desconto: 12 * mensal - anual, rs };
 }
 export const realDe = x => memo('real:' + x.id + ':' + x.valor + ':' + x.preco_anual, () => economiaReal(x.valor, x.preco_anual));
@@ -49,7 +50,7 @@ export let AV = null;
 function comparaCompra(avista, vezes, parcela) {
   const rs = rendaReserva(), rm = Math.pow(1 + rs.r, 1 / 12) - 1;
   let pv = 0;
-  for (let k = 1; k <= vezes; k++) pv += parcela / (1 + (Math.pow(1 + rm, k) - 1) * (1 - aliquota(rs.ir, k * 30.44)));
+  for (let k = 1; k <= vezes; k++) pv += parcela / (1 + (Math.pow(1 + rm, k) - 1) * (1 - taxRate(rs.tax, k * 30.44)));
   const dif = pv - avista, f = fimDoMes();
   return { melhor: Math.abs(dif) < Math.max(1, avista * 0.005) ? 'tanto_faz' : dif > 0 ? 'avista' : 'parcelado', dif: round2(Math.abs(dif)), total: round2(parcela * vezes),
     falta: f.ent > 0 && f.res >= 0 ? Math.max(0, round2(avista - f.res)) : 0, rs };
@@ -121,7 +122,7 @@ function simularFin(f, valor, corta) {
   sem.resta.forEach((p, k) => {
     const dif = p.valor - (com.resta[k] ? com.resta[k].valor : 0), dias = diasEntre(h, pData(p.data));
     poupa += dif;
-    pv += dif / (1 + (Math.pow(1 + rs.r, dias / 365) - 1) * (1 - aliquota(rs.ir, dias)));
+    pv += dif / (1 + (Math.pow(1 + rs.r, dias / 365) - 1) * (1 - taxRate(rs.tax, dias)));
   });
   const economia = Math.max(0, round2(poupa - valor)), renderia = pv > 0 ? Math.max(0, round2(valor * poupa / pv - valor)) : 0, dif = economia - renderia;
   return { valor, menos: sem.faltam - com.faltam, economia, renderia, quita: !com.faltam, rs,

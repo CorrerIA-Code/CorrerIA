@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.251.1
+
+- **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.
+
 ## 1.251.0
 
 - **Nota fiscal**: entra também a de empresa nova, com letras no CNPJ, pela chave, pelo leitor de código de barras e pelo link. Uma nota já lida não entra duas vezes.

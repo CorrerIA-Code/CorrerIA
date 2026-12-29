@@ -23,7 +23,7 @@ AGENDA_DIAS = 30
 MESES_DE_ANTES = 3  # de janeiro a março, os três últimos meses do ano passado ainda mudam (uma conta paga atrasada)
 MAX_CELULA = 49_000  # o Google aceita 50 mil letras numa célula
 FORA_DA_AGENDA = ("Remédio", "Rotina da casa")  # repetem todo dia, e o remédio é da saúde de cada um
-TIPOS_INV = {"cdb": "CDB", "lci": "LCI/LCA", "tesouro": "Tesouro", "poupanca": "Poupança", "caixinha": "Caixinha", "fundo": "Fundo", "acoes": "Ações/FII",
+TIPOS_INV = {"cdb": "CDB", "lci": "LCI/LCA", "tesouro": "Tesouro", "poupanca": "Poupança", "caixinha": "Caixinha", "fundo": "Fundo", "acoes": "Ações", "fii": "Fundo imobiliário",
              "ouro": "Ouro", "dinheiro": "Dinheiro", "bens": "Bens", "previdencia": "Previdência", "outro": "Outro"}
 NAO_ENTENDI = "O módulo respondeu de um jeito que não entendi."
 

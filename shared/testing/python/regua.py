@@ -20,6 +20,7 @@ TELAS = [("Agora", " => …"), ("Mais", lambda pg: pg.click("…")), …]
 O nome comprido entra na página: o JSON que chega do servidor passa por `alongar`, que troca sempre o mesmo nome pelo mesmo nome comprido (também
 onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
 Em cada tela, também o que o leitor de tela e o teclado encontram (screen_reader.py); SCREEN_READER=only mede só isso, num navegador só."""
+import contextlib
 import json
 import os
 import re
@@ -36,6 +37,9 @@ LARGURAS = ((320, 700), (390, 844), (1280, 860))
 TEMAS = (("light", "claro"), ("dark", "escuro"))
 CORES = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "índigo", "lilás", "rosa")
 APPS = ["ResolvIA", "CronologIA", "MemorIA", "GerencIA", "InventarIA", "EconomIA", "OdisseIA", "CorrerIA", "Home Assistant"]
+
+# Nenhuma animação com fim ainda andando (o girador não conta)
+PARADA = "() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)"
 
 # Roda antes da página: alonga os nomes do JSON que chega e sabe derrubar a conexão (window.__regua.cair)
 ANTES = r"""(cfg) => {
@@ -99,7 +103,9 @@ MEDE = r"""(cfg) => {
 
   const so = cfg.so;
   // a tela mais larga que o celular
-  if (!so && document.documentElement.scrollWidth > W + 1) { const e = usa.filter((x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 1 && est(x).position !== 'fixed'; }).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px' + (e ? ' · «' + limpo(e.innerText).slice(0, 30) + '»' : '')); }
+  // o que está dentro de uma barra que rola para o lado não alarga a página
+  const rola = (x) => { for (let p = x.parentElement; p && p !== document.body; p = p.parentElement) if (est(p).overflowX !== 'visible') return true; return false; };
+  if (!so && document.documentElement.scrollWidth > W + 1) { const e = usa.filter((x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 1 && est(x).position !== 'fixed' && !rola(x); }).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px' + (e ? ' · «' + limpo(e.innerText).slice(0, 30) + '»' : '')); }
 
   const BOTAO = 'button, a[href], [role=button], [role=tab], [role=switch], summary, select, input[type=checkbox], input[type=radio]';
   for (const e of usa) {
@@ -195,6 +201,8 @@ class Regua:
         try:
             pg.evaluate(ir) if isinstance(ir, str) else ir(pg)
             pg.wait_for_timeout(self.espera)
+            with contextlib.suppress(Exception):  # numa máquina lenta, a janela ainda pode estar subindo
+                pg.wait_for_function(PARADA, timeout=3000)
             return True
         except Exception as e:  # noqa: BLE001
             with self.trava:

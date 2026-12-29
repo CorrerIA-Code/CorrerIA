@@ -30,6 +30,7 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
   | `avista.py`: `comparar` | `purchase-simulator.js`: `comparaCompra` |
   | `reembolso.py`: `itens`, `entradas`, `estado_escrito`, `avisos` | `refunds.js`: `reembolsos`, `entradasReemb`, `estadoReemb`, `avisosReembolso` |
   | `gratis.py`: `abertos` | `home.js`: `gratisAbertos` |
+  | `investment_tax.py`: `applied_on`, `tax_bands`, `tax_rate` | `investment-tax.js`: `appliedOn`, `taxBands`, `taxRate` |
   | `reserva.py`: `gasto_do_mes`, `resumo` | `investments.js`: `reservaDaCasa` |
   | `boleto.py`: `ler`, `conferir` | `payment-code.js`: `lerCodigo`, `avisoCodigo` |
   | `calc.py`: `juntar_compra` | `cash-math.js`: `juntarCompra` |
@@ -40,4 +41,6 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 - **O cofrinho** de cada criança não entra no Caixa nem no patrimônio; a mesada do CronologIA vem com o `ref` do período, e a mesma de novo não soma
 - **O reembolso** é um campo do próprio lançamento; num mês do fixo, `None` é não pedir. Se o recebimento que o fechou some, ele reabre
 - **À vista ou parcelado?** só calcula: nada fica gravado
+- **O imposto dos investimentos** sai só da tabela viva (`shared/tables/investment-tax.json`, o `data/tables.py`), nunca de um número no código: a regra é a do dia da aplicação, e a tela usa a que o servidor manda no `api/state`. Uma oferta usa a regra de hoje; um aporte futuro, a do dia dele
+- O tipo `acoes` de antes podia ser um fundo imobiliário: nada troca sozinho, a ficha só pergunta quando o código termina em 11
 - **As ofertas de investimento** só valem com o trecho conferido na página e com FGC
