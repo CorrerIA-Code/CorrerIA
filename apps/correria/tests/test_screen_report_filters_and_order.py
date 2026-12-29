@@ -11,6 +11,7 @@ from tests import test_screen_states as TE
 from tests import test_screen_read_only_connections as T166
 from tests.test_new_models import FLASH_4, SONNET_57, no_dia
 from tests.test_screen_states import S, T
+from tests.base import with_official_prices
 from ai import provider_apis as P
 
 
@@ -451,7 +452,7 @@ class ModeloNovo(ComIAs):
 
     def test_o_que_entrou_sozinho_com_o_preco(self):
         self.com_ias(claude_novo=True)
-        with mock.patch.dict(P.PRECOS, {"claude-sonnet-5-7": (3.0, 15.0, 0, 0)}):
+        with with_official_prices({"claude-sonnet-5-7": (3.0, 15.0)}):
             self.saiu(SONNET_57)
             self.abrir(largura=320, altura=700)
             self.assertEqual(self.pg.evaluate(self.LINHAS), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])

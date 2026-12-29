@@ -235,14 +235,14 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "medicine-icms": watch.CMED}
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED}
 
     def setUp(self):
         columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
         self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
                      watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
-                     watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
+                     watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
                      self.SOURCES["vaccines"]: b"%PDF"}
         self.pdf = "Instrução de 2026\nA dose aos 2 meses.\n   1\f2\nOutra dose aos 4 meses.\nImpresso em 29/12/2026 10:22\n"
@@ -266,6 +266,7 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["vaccines-instruction"], "Instrução de 2026 A dose aos 2 meses.\nOutra dose aos 4 meses.", "sem o número da página nem o dia em que imprimiram")
         self.assertEqual(texts["vaccines-list"], "https://www.gov.br/saude/instrucao-normativa-do-calendario-2026.pdf")
         self.assertEqual(texts["tax-investments"], "Rendimentos de Capital 22,5% até 180 dias.\n15,0% depois.")
+        self.assertEqual(texts["tax-education"].strip(), "Dedução anual por dependente: R$ 2.275,08 Limite anual de despesa com instrução: R$ 3.561,50".replace(": ", ":\n"))
         self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
         self.assertEqual(len(texts["icms-states"].split("\n")), 27)
 
@@ -327,13 +328,14 @@ class UpdateTest(WatchBase):
         self.assertEqual(self.files(), before, "sem o --out, nada é gravado")
         self.assertEqual(self.run_it()[:2], ([], []))
         saved = self.files()
-        self.assertEqual(len([n for n in saved if n.startswith("watch/")]), 6)
+        self.assertEqual(len([n for n in saved if n.startswith("watch/")]), len(watch.PAGES))
         self.assertEqual(self.run_it()[0], [])
         self.assertEqual(self.files(), saved, "nada mudou, nada para o commit")
         self.pdf = self.pdf.replace("aos 4 meses", "aos 5 meses ```@ana")
         found, _, _, log = self.run_it()
-        self.assertEqual([x["title"] for x in found], ["Conferir a tabela vaccines: a página oficial mudou"])
+        self.assertEqual([x["title"] for x in found], ["Conferir vaccines: a página oficial mudou"])
         self.assertIn(self.SOURCES["vaccines"], found[0]["body"])
+        self.assertIn("veja se a tabela `tables/vaccines.json` muda", found[0]["body"])
         self.assertIn("```diff\n-Outra dose aos 4 meses.\n+Outra dose aos 5 meses '''@ana.\n```", found[0]["body"], "o texto de fora fica preso no bloco")
         self.assertIn("vaccines-instruction: MUDOU", log)
         self.assertEqual(self.files()["vaccines.json"], before["vaccines.json"], "a tabela não muda sozinha")
@@ -366,12 +368,20 @@ class UpdateTest(WatchBase):
         self.assertEqual(self.run_it()[:2], ([], ["Farmácia Popular: sem resposta (TimeoutError)"]))
 
     def test_o_programa_inteiro(self):
-        with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])):
+        def read():
+            return {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
+        daily = ([{"mark": "p"}], ["um preço"], "Preços das IAs: lidos", "resumo\n")
+        with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])), \
+             mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
             update.main(["--tables", self.tables])
             self.assertFalse(os.path.exists(self.out))
             update.main(["--tables", self.tables, "--out", self.out])
-        read = {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
-        self.assertEqual(read, {"failed.txt": "- uma página\n", "issues.json": '[{"mark": "a"}]', "message.txt": "Tabelas: o que a vigia leu hoje\n"})
+            self.assertEqual(read(), {"failed.txt": "- um preço\n- uma página\n", "issues.json": '[{"mark": "p"}, {"mark": "a"}]', "message.txt": "Preços das IAs: lidos\n", "summary.md": "resumo\n"})
+            daily = ([], [], "", "")
+            update.main(["--tables", self.tables, "--out", self.out, "--only", "ai-prices"])
+            self.assertEqual(read(), {"failed.txt": "", "issues.json": "[]", "message.txt": "Tabelas: o que a vigia leu hoje\n", "summary.md": ""}, "todo dia, só os preços")
+            update.main(["--tables", self.tables, "--out", self.out])
+            self.assertEqual(read()["issues.json"], '[{"mark": "a"}]')
 
 
 class IssuesTest(unittest.TestCase):
@@ -407,6 +417,7 @@ class WorkflowTest(unittest.TestCase):
             text = f.read()
         self.assertEqual(re.findall(r"(?m)^permissions: (.*)$", text), ["{}"])
         self.assertEqual(re.findall(r"(?m)^      (\w+): write", text), ["contents", "issues"])
+        self.assertEqual(re.findall(r'- cron: "(.+?)"', text), ["40 9 * * *"])
         for used in re.findall(r"uses: (\S+)", text):
             self.assertRegex(used, r"@[0-9a-f]{40}$")
         self.assertNotIn("secrets.", text)

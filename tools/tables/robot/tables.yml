@@ -1,10 +1,10 @@
-# O robô das tabelas, uma vez por semana: põe em dia a lista da Farmácia Popular e, quando muda uma página oficial das outras tabelas, abre uma issue.
+# O robô das tabelas: todo dia, os preços das IAs; na quarta, a lista da Farmácia Popular e a vigia das outras, que abre uma issue quando a página oficial muda.
 # Mora em .github/workflows/tables.yml do repositório CorrerIA-Code/.github; a fonte dele é o tools/tables/robot do CorrerIA-Code/CorrerIA.
 name: CorrerIA - Tables
 
 on:
   schedule:
-    - cron: "40 9 * * 3" # toda quarta, 6h40 em Brasília
+    - cron: "40 9 * * *" # todo dia, 6h40 em Brasília
   workflow_dispatch:
 
 permissions: {}
@@ -25,13 +25,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # À mão, tudo
+      - name: Choose what to read
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 3 ]; then echo "ONLY=--only ai-prices" >> "$GITHUB_ENV"; fi
       - name: Install pdftotext
+        if: env.ONLY == ''
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends poppler-utils
       # Lê a internet sem nenhuma chave por perto: o token só existe nos dois passos de baixo
       - name: Read the official pages
-        run: python3 robot/update.py --tables tables --out "$RUNNER_TEMP/robot"
+        run: |
+          python3 robot/update.py --tables tables --out "$RUNNER_TEMP/robot" $ONLY
+          cat "$RUNNER_TEMP/robot/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Open the issues
         env:
           GITHUB_TOKEN: ${{ github.token }}

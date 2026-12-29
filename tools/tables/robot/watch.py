@@ -101,15 +101,16 @@ def _page(url, get):
 
 # ---------- o que vigiar ----------
 
-# (nome, a tabela, o que é, o endereço ou None: o source da tabela, como ler)
+# (nome, as tabelas que dependem dela, o que é, o endereço ou None: o source da primeira, como ler)
 PAGES = [
-    ("vaccines-instruction", "vaccines", "Instrução Normativa do Calendário Nacional de Vacinação", None, read_pdf),
-    ("vaccines-list", "vaccines", "Publicações de vacinação do Ministério da Saúde (a instrução do ano que vem)", "https://www.gov.br/saude/pt-br/vacinacao/publicacoes",
+    ("vaccines-instruction", ("vaccines",), "Instrução Normativa do Calendário Nacional de Vacinação", None, read_pdf),
+    ("vaccines-list", ("vaccines",), "Publicações de vacinação do Ministério da Saúde (a instrução do ano que vem)", "https://www.gov.br/saude/pt-br/vacinacao/publicacoes",
      read_links(r"instrucao-normativa[^/]*calendario")),
-    ("tax-investments", "investment-tax", "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECEITA}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
-    ("tax-years", "investment-tax", "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
-    ("icms-columns", "medicine-icms", "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
-    ("icms-states", "medicine-icms", "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
+    ("tax-investments", ("investment-tax",), "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECEITA}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
+    ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECEITA}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
+    ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
+    ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
+    ("icms-states", ("medicine-icms",), "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
 ]
 
 
@@ -127,9 +128,9 @@ def difference(before, now):
 def read_all(sources, get=fetch.download):
     """({nome: o texto de agora}, {nome: por que não deu para ler}). sources: {tabela: o endereço da fonte dela}."""
     texts, failed = {}, {}
-    for name, table, _, url, read in PAGES:
+    for name, tables, _, url, read in PAGES:
         try:
-            text = read(url or sources[table], get)
+            text = read(url or sources[tables[0]], get)
             if not text:
                 raise fetch.FetchError("a página veio sem o que ler")
             texts[name] = text
@@ -144,14 +145,14 @@ def compare(saved, before, texts, sources, today):
     """Cada página contra a guardada: (o que guardar, as que mudaram). saved: {nome: {fingerprint, since}}; before: {nome: o texto guardado}. A primeira leitura de
     uma página só é guardada."""
     state, changes = dict(saved), []
-    for name, table, title, url, _ in PAGES:
+    for name, tables, title, url, _ in PAGES:
         if name not in texts:
             continue
         mark = fingerprint(texts[name])
         old = saved.get(name)
         if old and old["fingerprint"] == mark:
             continue
-        state[name] = {"title": title, "url": url or sources[table], "fingerprint": mark, "since": today}
+        state[name] = {"title": title, "url": url or sources[tables[0]], "fingerprint": mark, "since": today}
         if old:
-            changes.append({"name": name, "table": table, "title": title, "url": url or sources[table], "fingerprint": mark, "difference": difference(before.get(name, ""), texts[name])})
+            changes.append({"name": name, "tables": tables, "title": title, "url": url or sources[tables[0]], "fingerprint": mark, "difference": difference(before.get(name, ""), texts[name])})
     return state, changes

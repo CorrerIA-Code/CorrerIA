@@ -1612,7 +1612,7 @@ que estava fora do padrão da família.
 
 - O `config.yaml` diz o Home Assistant mais velho em que o app funciona inteiro (`homeassistant: "2025.8.0"`), igual nos 8 e na
   Instalação do `README.md`.
-- O `Dockerfile` diz a imagem de base (`ARG BUILD_FROM`). A opção de IA da
+- O `Dockerfile` diz a imagem de base (no `FROM`). A opção de IA da
   aba **Configuração** do Home Assistant saiu: o `opcao_ia_migrar()` passa a escolha para dentro do app, uma vez.
 - As ferramentas recusam o argumento que não existe e dizem os que valem (`conferir_argumentos`). A `reposicao` marca o que já
   está no Para repor (`repor_no_agora`) e o que já está na lista, e termina com o que está acabando no InventarIA.

@@ -331,7 +331,6 @@ class TestPedidos(unittest.TestCase):
             self.assertEqual((e.exception.status, str(e.exception), e.exception.uso["entrada"], e.exception.uso["saida"]), (502, frase, 50, 10))
 
     def test_o_preco_de_cada_um(self):
-        self.assertEqual(P.PRECOS_DE, "2026-12")
         for m, _ in P.GEMINI_MODELOS + P.CLAUDE_MODELOS:
             self.assertIsNotNone(P.preco(m), m)
         for m in ("claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-sonnet-5-5", "claude-sonnet-5", "claude-fable-5-1"):  # os do fallback

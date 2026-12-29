@@ -9,6 +9,7 @@
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
 /correria/app/shared/late_call.py
+/correria/app/shared/live_tables.py
 /correria/app/shared/manual.py
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
@@ -25,6 +26,7 @@
 /correria/app/shared/strip_ids.py
 /correria/app/shared/usage_estimate.py
 /correria/app/shared/ws_ha.py
+/correria/app/tables/ai-prices.json
 /correria/app/www/accessibility.js
 /correria/app/www/fold-all.js
 /correria/app/www/fonts/OFL.txt
@@ -346,6 +348,7 @@
 /gerencia/app/shared/usage_days.py
 /gerencia/app/shared/voice_input.py
 /gerencia/app/shared/ws_ha.py
+/gerencia/app/tables/income-tax.json
 /gerencia/app/tables/investment-tax.json
 /gerencia/app/www/accessibility.js
 /gerencia/app/www/fold-all.js

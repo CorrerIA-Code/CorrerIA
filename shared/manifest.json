@@ -83,7 +83,8 @@
   "tables": {
    "cronologia": "rootfs/app/tables",
    "gerencia": "app/tables",
-   "economia": "app/tables"
+   "economia": "app/tables",
+   "correria": "app/tables"
   }
  },
  "files": {
@@ -646,6 +647,7 @@
     "odisseia"
    ],
    "live_tables.py": [
+    "correria",
     "gerencia",
     "economia"
    ],
@@ -1467,6 +1469,12 @@
    ],
    "investment-tax.json": [
     "gerencia"
+   ],
+   "income-tax.json": [
+    "gerencia"
+   ],
+   "ai-prices.json": [
+    "correria"
    ]
   }
  }

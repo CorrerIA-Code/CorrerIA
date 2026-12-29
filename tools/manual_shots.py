@@ -374,6 +374,7 @@ SHOTS = {
         "chegou": f"{OPCOES} › ^Chegou em casa",
         "despertador": f"{OPCOES} › ^Despertador de amanhã",
         "escolher-ronda": "Roteiros",
+        "tabelas": f"{DADOS} › [Tabelas]",
         "emails-governo": f"{INTEG} › ^E-mails do governo",
         "ordem": "Mais › Gráficos › Ordem dos cartões",
         "perguntas": "Perguntas prontas › Editar perguntas",

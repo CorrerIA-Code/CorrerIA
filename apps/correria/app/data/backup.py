@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from services import data_panel as copias
 from ai import answer, home_ai, mcp_server, providers
 import context
-from data import store
+from data import store, tables
 from integrations import alexa_devices, browser_bridge, outside_mcp
 from services import config, from_phone, home_alerts, public_door, round_steps
 import settings
@@ -47,7 +47,7 @@ def ias_ficam():
 
 
 def dados_estado():
-    return {"backups": copias.listar(BACKUPS_DIR), "versoes": copias.listar(VERSOES_DIR), "ias_ficam": ias_ficam(),
+    return {"backups": copias.listar(BACKUPS_DIR), "versoes": copias.listar(VERSOES_DIR), "ias_ficam": ias_ficam(), "tables": tables.for_screen(),
             **({"sem_espaco": True} if sem_espaco() else {})}  # O cartão diz que o backup sozinho parou
 
 

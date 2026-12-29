@@ -1,4 +1,5 @@
-"""Os preços do models.dev (prices.py): a leitura do dia, o que vale antes da tabela fixa, o valor absurdo, o modelo novo e o gasto que já foi somado.
+"""Os preços do models.dev (prices.py), a reserva da tabela oficial: a leitura do dia, quando ele passa na frente, o valor absurdo, o modelo novo e o gasto
+que já foi somado. A tabela oficial: test_official_prices.py.
 Sem rede: um models.dev de mentira. Dados inventados."""
 import gzip
 import json
@@ -6,13 +7,14 @@ import os
 import time
 import unittest
 import unittest.mock as mock
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from tests.base import ServidorFalso, importar_servidor, pasta_temp, remover
+from tests.base import ServidorFalso, importar_servidor, pasta_temp, remover, with_official_prices
 from tests.test_central import CLAUDE, GEMINI, Base
 
 S = importar_servidor()
 from ai import central as C  # noqa: E402
+from ai import official_prices  # noqa: E402
 from ai import prices as PR  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
 from shared import internet  # noqa: E402
@@ -58,11 +60,10 @@ class WithModelsDev:
 class TestPrices(WithModelsDev, unittest.TestCase):
     def setUp(self):
         self.path, self.logs, self.time = os.path.join(pasta_temp(self), "precos_ia.json"), [], time.time()
-        self.addCleanup(self.reset)
-
-    def reset(self):
-        P.LATEST.clear()
-        C.PRICES_FROM["month"] = P.PRECOS_DE
+        self.addCleanup(lambda: (P.LATEST.clear(), P.LATEST_DAY.update(day="")))
+        old = with_official_prices(read="2026-01-01")  # o robô não lê há muito tempo: o models.dev passa na frente
+        old.start()
+        self.addCleanup(old.stop)
 
     def prices(self):
         return PR.Prices(self.path, self.logs.append, lambda: self.time)
@@ -75,24 +76,37 @@ class TestPrices(WithModelsDev, unittest.TestCase):
 
     def test_a_good_answer(self):
         p = self.read(catalog(claude_nova_1=cost(3, 9, 0.3, 4), claude_opus_5_6=cost(3, 15, 0.15, 3.75)))
-        self.assertEqual(P.preco("claude-opus-5-6"), (3.0, 15.0, 0.15, 3.75), "o de lá vale antes da tabela")
+        self.assertEqual(P.preco("claude-opus-5-6"), (3.0, 15.0, 0.15, 3.75), "o de lá vale antes da tabela velha")
         self.assertEqual(P.preco("claude-nova-1"), (3.0, 9.0, 0.3, 4.0), "um modelo que a tabela não tem")
         self.assertEqual(P.preco("claude-haiku-4-5"), (1.0, 5.0, 0.1, 1.25), "o id de lá tem a data")
         self.assertEqual(P.preco("gemini-helium"), (1.5, 7.5, 0.0, 0.0), "no Gemini, o cache vem dentro da entrada")
-        self.assertEqual(P.preco("claude-sonnet-5-6"), P.PRECOS["claude-sonnet-5-6"], "o que não veio fica na tabela fixa")
+        self.assertEqual(P.preco("claude-sonnet-5-6"), official_prices.model_price("claude-sonnet-5-6", date.today())[0], "o que não veio fica na tabela oficial")
         self.assertIsNone(P.preco("mistral-large"))
         self.assertAlmostEqual(P.custo("claude-haiku-5-5", {"entrada": 200_000}), 0.12, msg="o pedido grande, pelo preço de lá")
-        self.assertAlmostEqual(P.custo("claude-opus-5-6", {"entrada": 1e6, "buscas": 2}), 3 + 2 * P.BUSCA_CLAUDE, msg="a busca continua na tabela daqui")
-        self.assertEqual((p.day(), C.PRICES_FROM["month"]), (date.today().isoformat(), date.today().isoformat()[:7]))
+        self.assertAlmostEqual(P.custo("claude-opus-5-6", {"entrada": 1e6, "buscas": 2}), 3 + 2 * 0.01, msg="a busca continua na tabela daqui")
+        self.assertEqual((p.day(), P.prices_day()), (date.today().isoformat(),) * 2)
         self.assertEqual(self.logs, [])
         with open(self.path, encoding="utf-8") as f:
             self.assertEqual(sorted(json.load(f)), ["em", "precos"])
 
-    def test_the_price_of_2027_only_in_2027(self):
-        self.read(catalog())
-        self.assertEqual([P.preco("gemini-3.8-flash", d)[:2] for d in (date(2026, 12, 31), date(2027, 1, 1))], [(0.75, 3.75), (1.5, 7.5)])
-        self.reset()
-        self.assertEqual(P.preco("gemini-3.8-flash", date(2027, 1, 1))[:2], (1.5, 7.5), "e na reserva também")
+    def test_the_official_table_comes_first(self):
+        """O models.dev só vale no modelo que a tabela oficial não tem, enquanto ela é lida."""
+        self.read(catalog(claude_opus_5_6=cost(3, 15, 0.15, 3.75), claude_nova_1=cost(3, 9)))
+        with with_official_prices(read=date.today().isoformat()):
+            self.assertEqual((P.preco("claude-opus-5-6"), P.preco("claude-nova-1")[:2]), ((4.0, 20.0, 0.2, 5.0), (3.0, 9.0)))
+        week = date.today() - timedelta(days=7)
+        with with_official_prices(read=week.isoformat()):
+            self.assertEqual(P.preco("claude-opus-5-6")[0], 4.0, "até 7 dias, a oficial")
+        with with_official_prices(read=(week - timedelta(days=1)).isoformat()):
+            self.assertEqual(P.preco("claude-opus-5-6")[0], 3.0)
+            P.LATEST_DAY["day"] = (week - timedelta(days=2)).isoformat()
+            self.assertEqual(P.preco("claude-opus-5-6")[0], 4.0, "as duas velhas: a leitura mais nova")
+
+    def test_when_the_house_asks_models_dev(self):
+        self.assertTrue(PR.is_needed(["claude"], ["claude-opus-5-6"]), "a tabela está velha")
+        with with_official_prices(read=date.today().isoformat()):
+            self.assertFalse(PR.is_needed(["claude", "gemini", "chatgpt"], ["claude-haiku-4-5-20251001", "gemini-helium", "gpt-6.2-sol"]))
+            self.assertTrue(PR.is_needed(["claude"], ["claude-nova-1"]), "um modelo que ela não tem")
 
     def test_once_a_day_also_after_a_restart(self):
         dev = self.models_dev(catalog())
@@ -128,7 +142,7 @@ class TestPrices(WithModelsDev, unittest.TestCase):
         p = self.prices()
         p.refresh()  # sem o de mentira, o endereço não é da internet: nem abre
         self.assertIn("o models.dev não respondeu", self.logs[0])
-        self.assertEqual((p.day(), P.LATEST, os.path.exists(self.path)), ("", {}, False), "vale a tabela fixa")
+        self.assertEqual((p.day(), P.LATEST, os.path.exists(self.path)), ("", {}, False), "vale a tabela oficial")
         self.models_dev({}, status=503)
         p.refresh()
         self.assertIn("503", self.logs[1])
@@ -163,7 +177,7 @@ class TestPrices(WithModelsDev, unittest.TestCase):
                       '{"em": "2026-12-29T10:00:00-03:00", "precos": {"gpt-6.2-sol": {"preco": [1, 1, 1, 1], "grande": [2]}}}', '{"precos": []}'):
             with open(self.path, "w", encoding="utf-8") as f:
                 f.write(saved)
-            self.assertEqual((self.prices().day(), P.preco("gpt-6.2-sol")), ("", P.PRECOS["gpt-6.2-sol"]), saved)
+            self.assertEqual((self.prices().day(), P.preco("gpt-6.2-sol")), ("", (2.0, 10.0, 0.1, 2.5)), saved)
 
     def test_no_room_on_the_disk(self):
         with mock.patch.object(C, "_gravar_json", side_effect=OSError("cheio")):
@@ -179,6 +193,9 @@ class TestServer(WithModelsDev, Base):
         S.PRICES.asked_at = None
         S.PRICES._use({})
         self.addCleanup(lambda: (S.PRICES._use({}), remover(S.PRICES.path)))
+        old = with_official_prices(read="2026-01-01")
+        old.start()
+        self.addCleanup(old.stop)
 
     def test_what_was_spent_does_not_change(self):
         """O custo de cada pedido é somado na hora dele: o preço novo só vale daí em diante."""
@@ -186,7 +203,7 @@ class TestServer(WithModelsDev, Base):
         S.conferir_modelos()
         self.assertEqual(dev.pedidos, [], "sem uma chave que gasta, nada sai")
         S.salvar_config({"claude_chave": CLAUDE, "gemini_chave": GEMINI})
-        self.assertEqual((S.custo_estado()["precos_em"], S.custo_estado()["precos_de"]), ("", P.PRECOS_DE))
+        self.assertEqual((S.custo_estado()["precos_em"], S.custo_estado()["precos_de"]), ("2026-01-01", "2026-01"))
         S.registrar_direta("conversa:claude", "claude-opus-5-6", {"entrada": 1_000_000}, 1.0, None)
         S.conferir_modelos()
         S.conferir_modelos()

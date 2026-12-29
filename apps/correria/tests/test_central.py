@@ -470,7 +470,7 @@ class TestServicos(Base):
         self.assertEqual(r["data"], {"nome": "Furadeira", "itens": [{"qual": {"a": 1}}], "ok": True})
         self.assertEqual((r["ia"], r["modelo"], r["uso"]["entrada"], r["uso"]["saida"]), ("correria.claude", "claude-opus-5-6", 1000, 200))
         self.assertAlmostEqual(r["uso"]["custo_usd"], (1000 * 4 + 200 * 20) / 1e6)
-        self.assertEqual(r["uso"]["precos_de"], P.PRECOS_DE, "1.141.0: o mês da tabela de preços, para a nota do custo dos apps")
+        self.assertEqual(r["uso"]["precos_de"], P.prices_day()[:7], "o mês da tabela de preços, para a nota do custo dos apps")
         _, _, cab, corpo = self.f.pedidos("claude", "/v1/messages")[-1]
         self.assertEqual((cab["Anthropic-Beta"], corpo["fallbacks"], corpo["max_tokens"]), ("server-side-fallback-2026-07-01", "default", 16000))
         for proibido in ("temperature", "top_p", "top_k", "thinking", "tool_choice"):
@@ -578,7 +578,7 @@ class TestServicos(Base):
         pcm = bytes(range(256)) * 100
         st, r = self.central("transcrever", {"audio": base64.b64encode(pcm).decode()})
         self.assertEqual((st, r["texto"], r["modelo"]), (200, "Comprar leite amanhã.", "gemini-transcribe-1"))
-        self.assertEqual(r["uso"], {"entrada": 2000, "saida": 100, "custo_usd": 0.00325, "precos_de": P.PRECOS_DE})
+        self.assertEqual(r["uso"], {"entrada": 2000, "saida": 100, "custo_usd": 0.00325, "precos_de": P.prices_day()[:7]})
         c = self.f.pedidos("google", "/interactions")[-1][3]
         som = base64.b64decode(c["input"][0]["data"])
         with wave.open(io.BytesIO(som)) as w:

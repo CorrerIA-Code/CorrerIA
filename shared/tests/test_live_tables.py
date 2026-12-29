@@ -91,6 +91,15 @@ class LiveTablesTest(unittest.TestCase):
         self.assertEqual(t.data("taxes"), {"value": 2})
         self.assertIn("fica a de 2026-12-20", self.said[-1])
 
+    def test_a_que_se_le_todo_dia(self):
+        def daily():
+            return live_tables.LiveTables({"taxes": valid}, self.bundled, self.saved, base=self.base, clock=lambda: self.now, every=DAY)
+        daily().refresh()
+        os.utime(os.path.join(self.saved, "taxes.json"), (NOW, NOW))
+        for self.now, times in ((NOW + 0.9 * DAY, 1), (NOW + DAY, 2)):
+            daily().refresh()
+            self.assertEqual(len(self.asked), times)
+
     def test_a_que_nao_confere_nao_entra(self):
         t = self.tables()
         for self.reply in (table("2026-12-20", "2"), table("2027-01-20", 2), table("ontem", 2), table("2026-12-20", 2, "outra"), b"<html>", b"[]", b" " * (3 * 1024 * 1024)):
@@ -119,7 +128,7 @@ class BundledTest(unittest.TestCase):
                 t = json.load(f)
                 self.assertEqual(t["name"] + ".json", n)
                 datetime.date.fromisoformat(t["updated"])
-                self.assertRegex(t["source"], r"^https://[^/]+\.gov\.br/")
+                self.assertRegex(t["source"], r"^https://([^/]+\.gov\.br|platform\.claude\.com)/")
                 self.assertTrue(t["about"])
 
 

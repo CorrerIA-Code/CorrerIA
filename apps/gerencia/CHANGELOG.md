@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.238.0
+
+- **Imposto de renda**: o limite da educação vem de uma tabela que se atualiza sozinha, com um valor para cada ano. Se a Receita ainda não publicou o do ano, o cartão do Relatório avisa e usa o do ano anterior.
+
 ## 1.237.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

@@ -3,13 +3,14 @@ outra IA do limite do dia, o que ele não faz e o Uso da IA. Dados inventados.""
 import os
 import unittest
 import unittest.mock as mock
-from datetime import datetime
+from datetime import date
 
 from tests import test_central as TC
 from tests.fakes import porta_fechada
 from tests.test_openrouter import GLM, KEY, NEMOTRON, WithOpenRouter, answer, error
 from tests.test_screen_report_filters_and_order import Base
 from tests.test_screen_states import S
+from ai import provider_apis
 from integrations import tavily
 
 PHOTOS = os.environ.get("CORRERIA_FOTOS")
@@ -118,11 +119,7 @@ class TestScreen(WithOpenRouter, Base):
         self.pg.click('#uso .uso-por button[data-v="ia"]')
         self.assertEqual(self.pg.locator("#uso .uso-custo li b").all_inner_texts(), ["OpenRouter API"])
         self.photo("#uso", "openrouter-uso")
-        self.assertEqual(self.pg.inner_text("#uso-precos"), "Preços de dezembro de 2026.")
-        S.PRICES.read_at = datetime(2026, 12, 29, 10, 0)
-        self.addCleanup(setattr, S.PRICES, "read_at", None)
-        self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.pg.wait_for_function("() => document.querySelector('#uso-precos').textContent === 'Preços lidos em 29/12/2026.'")
+        self.assertEqual(self.pg.inner_text("#uso-precos"), f"Preços lidos em {date.fromisoformat(provider_apis.prices_day()):%d/%m/%Y}.")
 
 
 if __name__ == "__main__":

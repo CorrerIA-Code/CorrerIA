@@ -4,16 +4,55 @@ todos os meses dele; o mês que tem o seu `ir` (ou None, que é não abater) val
 tela.
 
 As regras são do Perguntas e Respostas do IRPF 2026 da Receita (perguntas 368, 389, 392 e 401): a saúde não tem limite, menos o que o
-plano devolveu no ano; a educação vai até o LIMITE por pessoa, e o que passa não serve para outra."""
+plano devolveu no ano; a educação vai até o limite do ano por pessoa, e o que passa não serve para outra. O limite vem da tabela de app/tables ou da
+mais nova que o data/tables.py baixou."""
+import json
+import os
 import re
 
 from services import calc
 from services import refund
 
-LIMITE, ANO_REGRA = 3561.50, 2025  # o limite da educação e o ano dos gastos em que ele vale: conferir todo ano
+MAX_LIMIT = 100_000
 PAGINA = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis"
 SAUDE = re.compile(r"saude|\bmedic[oa]s?\b|dentista|psicolog|hospital")
 EDUCACAO = re.compile(r"educa|escola|colegio|faculdade|creche")
+
+
+def check_table(data):
+    """Confere a tabela inteira ({"educacao": [{ano, limite, fonte}]}, um ano por linha, em ordem); levanta ValueError no primeiro erro."""
+    rows = data.get("educacao") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("imposto de renda: uma lista de anos")
+    for row in rows:
+        year, limit = row.get("ano"), row.get("limite")
+        if type(year) is not int or not 2000 <= year <= 2100:
+            raise ValueError(f"imposto de renda: o ano {year!r}")
+        if type(limit) not in (int, float) or not 0 < limit <= MAX_LIMIT:
+            raise ValueError(f"imposto de renda: o limite de {year}")
+    years = [row["ano"] for row in rows]
+    if years != sorted(set(years)):
+        raise ValueError("imposto de renda: a ordem dos anos")
+
+
+def _bundled():
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "income-tax.json"), encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
+_table = _bundled()
+
+
+def use_table(data):
+    global _table
+    _table = data
+
+
+def education_limit(year):
+    """(o limite da educação por pessoa, o ano da regra) para os gastos do ano. O ano que a tabela não tem usa a regra do mais perto: a do mais novo, até a
+    Receita publicar a dele."""
+    row = min(_table["educacao"], key=lambda r: abs(r["ano"] - year))
+    return row["limite"], row["ano"]
 
 
 def tipo(cat):
@@ -92,7 +131,7 @@ def resumo(d, hoje, ano=None):
     ano = ano_certo(anos, ano, hoje)
     if ano is None:
         return None
-    pessoas, sem_doc = {}, []
+    (limit, rule_year), pessoas, sem_doc = education_limit(ano), {}, []
     for g in todos:
         if g["ano"] != ano:
             continue
@@ -104,16 +143,17 @@ def resumo(d, hoje, ano=None):
         grupos = {t: sorted(p[t].values(), key=lambda x: -x["valor"]) for t in ("saude", "educacao")}
         s, e = (round(sum(x["valor"] for x in grupos[t]), 2) for t in ("saude", "educacao"))
         out.append({"nome": p["nome"], "saude": {"total": s, "itens": grupos["saude"]},
-                    "educacao": {"total": e, "itens": grupos["educacao"], "abate": min(e, LIMITE), "falta": round(max(0, LIMITE - e), 2)},
-                    "abate": round(s + min(e, LIMITE), 2)})
+                    "educacao": {"total": e, "itens": grupos["educacao"], "abate": min(e, limit), "falta": round(max(0, limit - e), 2), "limite": limit},
+                    "abate": round(s + min(e, limit), 2)})
         sem_doc += [x["nome"] for t in grupos.values() for x in t if not x["doc"]]
-    return {"ano": ano, "anos": anos, "pessoas": out, "sem_doc": sem_doc, "abate": round(sum(p["abate"] for p in out), 2)}
+    return {"ano": ano, "anos": anos, "pessoas": out, "sem_doc": sem_doc, "abate": round(sum(p["abate"] for p in out), 2),
+            "limite_educacao": limit, "ano_da_regra": rule_year}
 
 
 def frase_educacao(e):
     if e["falta"]:
         return f"Educação: faltam {calc.fmt_brl(e['falta'])} para o limite."
-    return f"Educação: abate até {calc.fmt_brl(LIMITE)}, o limite por pessoa."
+    return f"Educação: abate até {calc.fmt_brl(e['limite'])}, o limite por pessoa."
 
 
 def linhas(r):
@@ -128,9 +168,16 @@ def linhas(r):
     return out
 
 
+def _limit_note(r):
+    limit = calc.fmt_brl(r["limite_educacao"])
+    if r["ano"] > r["ano_da_regra"]:
+        return f"A Receita não publicou o limite da educação de {r['ano']}: a conta usa o de {r['ano_da_regra']}, {limit} por pessoa."
+    return f"Limite da educação: {limit} por pessoa, a regra dos gastos de {r['ano_da_regra']}."
+
+
 def notas(r):
     return [f"Os gastos de {r['ano']}, para a declaração de {r['ano'] + 1}: só o que já foi pago, pelo dia do gasto.",
-            f"Limite da educação: {calc.fmt_brl(LIMITE)} por pessoa, a regra dos gastos de {ANO_REGRA}.",
+            _limit_note(r),
             "Quem escolhe o desconto simplificado não usa esses gastos."]
 
 

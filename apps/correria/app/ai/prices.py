@@ -1,23 +1,25 @@
-"""Os preços do Claude, do Gemini e do ChatGPT, lidos do models.dev (aberto, licença MIT, sem chave) uma vez por dia.
+"""Os preços do models.dev (aberto, licença MIT, sem chave): a reserva da tabela oficial (official_prices.py), lida uma vez por dia e só quando a tabela não tem
+o modelo de uma chave da casa ou não é lida há mais de 7 dias.
 
 O que serve fica em /data/precos_ia.json, fora do backup (a casa lê de novo): {em, precos: {modelo: {preco: [entrada, saída, cache lido, cache
 gravado], grande?: [a partir de tantos tokens de entrada, os quatro]}}}, em US$ por milhão de tokens. Daqui os preços vão para o LATEST do
-provider_apis.py, que vale antes da tabela fixa dele; ela fica de reserva: sem internet, com uma resposta estranha ou para o modelo que não veio.
+provider_apis.py, que escolhe entre eles e a tabela oficial. Sem internet ou com uma resposta estranha, ficam os da última leitura.
 
 O preço da busca na internet e o da fala por minuto não vêm de lá, e os do OpenRouter vêm dele. O gasto já somado não muda."""
 import http.client
 import json
-import math
 import os
 import threading
 import time
 import urllib.error
 import urllib.request
 import zlib
-from datetime import datetime
+from datetime import date, datetime
 
 from ai import central
+from ai import official_prices
 from ai import provider_apis as P
+from ai.official_prices import price_number
 from shared import internet
 
 URL = os.environ.get("CORRERIA_MODELS_DEV") or "https://models.dev/api.json"  # os testes trocam por um de mentira
@@ -25,27 +27,21 @@ SOURCES = {"anthropic": ("claude", "claude-"), "google": ("gemini", "gemini-"), 
 READ_EVERY = 24 * 3600
 MAX_BYTES = 20 * 1024 * 1024  # o arquivo aberto; em dezembro de 2026 tinha 7,5 MB, e 0,8 MB comprimido
 MAX_JUMP = 20       # de um dia para o outro, nenhum preço sobe nem cai mais do que tantas vezes
-MAX_PRICE = 2000.0  # US$ por milhão de tokens: acima disso, é erro de quem digitou
 
 
 class BadAnswer(Exception):
     """O models.dev respondeu, mas não com a lista de preços."""
 
 
-def _price(v):
-    """O número de um preço; None: texto, negativo, infinito ou alto demais."""
-    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and 0 <= v <= MAX_PRICE else None
-
-
 def _row(cost, cached_apart):
     """(entrada, saída, cache lido, cache gravado) de um cost do models.dev, ou None. No Gemini, o cache vem dentro da entrada e é cobrado como
-    ela (a nota do PRECOS)."""
-    entry, out = _price(cost.get("input")), _price(cost.get("output"))
+    ela (o _four do official_prices.py)."""
+    entry, out = price_number(cost.get("input")), price_number(cost.get("output"))
     if not entry or out is None:
         return None
     if not cached_apart:
         return entry, out, 0.0, 0.0
-    read, write = _price(cost.get("cache_read", entry)), _price(cost.get("cache_write", entry))
+    read, write = price_number(cost.get("cache_read", entry)), price_number(cost.get("cache_write", entry))
     return None if read is None or write is None else (entry, out, read, write)
 
 
@@ -111,6 +107,12 @@ def download():
     return raw
 
 
+def is_needed(companies, models):
+    """Falta à tabela oficial alguma coisa que a casa usa? companies: as que têm chave; models: os ids que o campo Modelo delas mostra."""
+    today = date.today()
+    return any(official_prices.is_stale(company, today) for company in companies) or any(not official_prices.model_price(P.sem_data(m), today) for m in models)
+
+
 class Prices:
     def __init__(self, path, log=print, now=time.time):
         self.path, self.log, self.now = path, log, now
@@ -122,7 +124,7 @@ class Prices:
         latest = {}
         for name, x in saved["precos"].items() if isinstance(saved.get("precos"), dict) else ():
             row, big = x.get("preco") if isinstance(x, dict) else None, x.get("grande") if isinstance(x, dict) else None
-            good = lambda v: isinstance(v, list) and len(v) == 4 and all(_price(n) is not None for n in v)  # noqa: E731
+            good = lambda v: isinstance(v, list) and len(v) == 4 and all(price_number(n) is not None for n in v)  # noqa: E731
             if good(row) and (big is None or isinstance(big, list) and len(big) == 2 and isinstance(big[0], int) and good(big[1])):
                 latest[name] = (tuple(row), (big[0], tuple(big[1])) if big else None)
         try:
@@ -131,7 +133,7 @@ class Prices:
             latest, self.read_at = {}, None
         P.LATEST.clear()
         P.LATEST.update(latest)
-        central.PRICES_FROM["month"] = self.day()[:7] or P.PRECOS_DE
+        P.LATEST_DAY["day"] = self.day()
 
     def _is_due(self):
         last = self.asked_at if self.asked_at is not None else self.read_at.timestamp() if self.read_at else None
@@ -169,5 +171,5 @@ class Prices:
                 self.log(f"Preços das IAs: não consegui guardar: {e}")
 
     def day(self):
-        """O dia da última leitura (2026-12-29); "" enquanto vale a tabela fixa."""
+        """O dia da última leitura do models.dev (2026-12-29); "" sem nenhuma."""
         return self.read_at.date().isoformat() if self.read_at else ""

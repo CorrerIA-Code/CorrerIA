@@ -47,7 +47,6 @@ PADRAO = {"claude": P.CLAUDE_PADRAO, "gemini": P.GEMINI_PADRAO, "chatgpt": P.CHA
 # As que pesquisam na internet (o OpenRouter, não). Sem a ia no pedido (o contrato de antes), a busca vai pela primeira destas que tem a chave
 ORDEM_BUSCA = ("gemini", "claude", "chatgpt")
 DIAS_CUSTO = 120
-PRICES_FROM = {"month": P.PRECOS_DE}  # de que mês são os preços das contas: o da tabela fixa ou o da última leitura (prices.py)
 
 
 def limites(v):
@@ -337,7 +336,7 @@ class Central:
         return {"entrada": u.get("entrada", 0) + u.get("cache_lida", 0) + u.get("cache_gravada", 0), "saida": u.get("saida", 0),
                 "custo_usd": usd,
                 # O mês da tabela de preços
-                "precos_de": PRICES_FROM["month"],
+                "precos_de": P.prices_day()[:7],
                 # Um modelo que a tabela ainda não tem: o custo_usd não conta tudo
                 **({"sem_preco": True} if sem_preco else {})}
 
@@ -439,5 +438,5 @@ class Custos:
                         x["ia"] = t["ia"]
                     sem_preco.update(t.get("sem_preco") or [])
         # O custo de cada dia do mês até hoje (o Custo por dia do cartão Uso da IA nos Gráficos)
-        return {"hoje": soma([hoje.isoformat()]), "semana": soma(semana), "mes": soma(mes), "precos_de": PRICES_FROM["month"], "sem_preco": sorted(sem_preco),
+        return {"hoje": soma([hoje.isoformat()]), "semana": soma(semana), "mes": soma(mes), "precos_de": P.prices_day()[:7], "sem_preco": sorted(sem_preco),
                 "tipos": sorted(tipos.values(), key=lambda x: -x["usd"])}

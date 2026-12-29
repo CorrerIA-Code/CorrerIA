@@ -1,5 +1,5 @@
 # A entrada do site: só o Node, sem nenhum pacote a mais. O compose.yml monta esta imagem aqui mesmo.
-FROM node:22-alpine
+FROM node:24-alpine
 # os programas de base em dia, com as correções de segurança; e sem o npm, que o site não usa e traz as falhas dele
 RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 ENV NODE_ENV=production

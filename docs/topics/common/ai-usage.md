@@ -28,7 +28,7 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 ###### Só: CorrerIA
 Com as chaves daqui, vêm os tokens de verdade e o custo estimado, em dólar. O custo de verdade é o do painel de cada empresa.
 
-Os preços do Claude, do Gemini e do ChatGPT são lidos uma vez por dia no [models.dev](https://models.dev/), e uma linha diz a data da última leitura. Sem internet, valem os de antes. O que já foi somado não muda quando o preço muda. O custo do OpenRouter é o que ele cobrou.
+Os preços do Claude, do Gemini e do ChatGPT são os das páginas oficiais, lidas uma vez por dia, e uma linha diz a data da última leitura. Veja **Tabelas**. Sem internet, valem os de antes. O que já foi somado não muda quando o preço muda. O custo do OpenRouter é o que ele cobrou.
 ###### Só: GerencIA
 Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 ###### Só: ResolvIA, CronologIA

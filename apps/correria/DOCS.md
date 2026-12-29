@@ -229,7 +229,15 @@ A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salva
 - **Melhor custo-benefício** marca, em cada empresa, o modelo que mais entrega pelo preço.
 - Quando sai um modelo, uma linha na Conversa e nos Gráficos diz o nome. Se O mais novo trocou e o preço mudou, ela mostra os dois.
 
-**O preço de cada modelo** aparece na lista e embaixo do campo **Modelo**, em US$ por milhão de tokens de entrada e de saída. Um pedido muito grande custa mais em alguns modelos. O CorrerIA lê os preços uma vez por dia no [models.dev](https://models.dev/), e o **Uso da IA** diz a data da última leitura.
+**O preço de cada modelo** aparece na lista e embaixo do campo **Modelo**, em US$ por milhão de tokens de entrada e de saída. Um pedido muito grande custa mais em alguns modelos. O **Uso da IA** diz a data da última leitura.
+
+### Tabelas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
+
+Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela que o CorrerIA busca todo dia, sem você atualizar o módulo. Um preço com dia marcado, como o do Gemini 3.8 Flash em 01/01/2027, troca sozinho no dia certo.
+
+Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a página foi lida e abre a fonte. **Atualizar agora** busca na hora. O modelo que a tabela não tem usa o preço do [models.dev](https://models.dev/), e todos usam se ela ficar mais de 7 dias sem leitura nova.
 
 Nos pedidos dos outros módulos, o CorrerIA tira do texto o IMEI, o número de série e o telefone antes de mandar para a IA. Na Conversa, no WhatsApp e na leitura dos e-mails, não: o que você escreve e o que os módulos respondem vão inteiros. As fotos e os PDFs também vão como estão. O CorrerIA pede para a OpenAI não guardar a conversa.
 
@@ -348,7 +356,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 O Home Assistant não informa tokens nem custo: o CorrerIA conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Com as chaves daqui, vêm os tokens de verdade e o custo estimado, em dólar. O custo de verdade é o do painel de cada empresa.
 
-Os preços do Claude, do Gemini e do ChatGPT são lidos uma vez por dia no [models.dev](https://models.dev/), e uma linha diz a data da última leitura. Sem internet, valem os de antes. O que já foi somado não muda quando o preço muda. O custo do OpenRouter é o que ele cobrou.
+Os preços do Claude, do Gemini e do ChatGPT são os das páginas oficiais, lidas uma vez por dia, e uma linha diz a data da última leitura. Veja **Tabelas**. Sem internet, valem os de antes. O que já foi somado não muda quando o preço muda. O custo do OpenRouter é o que ele cobrou.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/phone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;WhatsApp
 

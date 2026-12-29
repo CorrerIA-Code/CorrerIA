@@ -36,7 +36,7 @@ from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
 from ai import answer, mcp_server, memory, providers, round_tools, screen_chat
-from data import backup, store
+from data import backup, store, tables
 from integrations import (
     alexa_devices, browser_bridge, calendars, home_assistant, notebooks, outside_mcp, receipts, sensors,
     spotify_player, whatsapp_account, youtube_player,
@@ -600,6 +600,8 @@ class Tela(Pedido):
             if p == "/api/dados/entendi":  # O aviso de que os dados voltaram a uma versão sai, para a casa toda
                 store.esquecer_volta()
                 return self.enviar(200, state.estado())
+            if p == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
+                return self.enviar(200, tables.refresh_now())
             if p.startswith("/api/dados/"):  # Backup, restaurar, importar e começar do zero
                 if p == "/api/dados/backup":
                     backup.fazer_backup()

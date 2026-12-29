@@ -1,0 +1,43 @@
+"""O cartão Tabelas de Configurações › Dados, na tela de verdade: uma linha por empresa, com o dia e a página oficial, e o Atualizar agora."""
+import unittest
+import unittest.mock as mock
+
+from tests.test_screen_report_filters_and_order import Base
+from data import tables
+
+ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('a').href])"
+BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.getBoundingClientRect(), v = document.querySelector('#versoes .btn, #backup .btn.out').getBoundingClientRect(), c = document.getElementById('tabelas').getBoundingClientRect();
+  const [first, second] = [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => l.getBoundingClientRect()), last = [...document.querySelectorAll('#tabelas .exp-linha')].pop().getBoundingClientRect();
+  return {gaps: [Math.round(second.top - first.bottom), Math.round(r.top - last.bottom)], same: Math.round(r.height) === Math.round(v.height), inside: r.left >= c.left && r.right <= c.right, wide: document.documentElement.scrollWidth > innerWidth}; }"""
+
+
+class TestTables(Base):
+    def card(self):
+        self.abrir(largura=390, altura=844)
+        self.aba("dados")
+        self.pg.wait_for_selector("#tabelas .exp-linha")
+
+    def test_what_it_shows(self):
+        shown = [[t["nome"], f"Conferidos em {'/'.join(reversed(t['conferida'].split('-')))}. Ver a fonte", t["fonte"]] for t in tables.for_screen()]
+        self.card()
+        for width in (390, 320, 1280):
+            with self.subTest(width):
+                self.pg.set_viewport_size({"width": width, "height": 844})
+                self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
+                self.assertEqual(self.pg.evaluate(ROWS), shown)
+                self.assertEqual(self.pg.evaluate(BUTTON), {"gaps": [14, 18], "same": True, "inside": True, "wide": False})
+        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT"])
+
+    def test_update_now(self):
+        self.card()
+        for answer, said in (({"changed": [], "failed": 0}, "As tabelas já estão em dia"), ({"changed": [], "failed": 1}, "Não consegui buscar agora. Continua valendo a tabela que está aqui."),
+                             ({"changed": ["Preços das IAs"], "failed": 0}, "Tabela nova: Preços das IAs")):
+            with self.subTest(said), mock.patch.object(tables, "refresh_now", lambda answer=answer: {**answer, "tables": [dict(t, conferida="2027-01-02") for t in tables.for_screen()]}):
+                self.pg.click('[data-a="tables-refresh"]')
+                self.viu(said)
+                self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")
+        self.assertIn("Conferidos em 02/01/2027.", self.pg.inner_text("#tabelas"))
+
+
+if __name__ == "__main__":
+    unittest.main()

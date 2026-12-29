@@ -1,5 +1,5 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
-import { pedir } from "../api/server.js";
+import { api, carregar, pedir } from "../api/server.js";
 import { ic } from "../components/icons.js";
 import { FALTOU, veio } from "../components/news-badge.js";
 import { render } from "../core/render.js";
@@ -8,12 +8,13 @@ import { cab, tituloLinha } from "../core/theme.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { attrs, html } from "../shared/lit.js";
+import { toast } from "../shared/toast.js";
 import { DE_FORA } from "./google-outlook.js";
 import { dataCurta } from "./settings-messages.js";
 import { naoAbriu } from "./settings.js";
 
 /* ---------- Configurações › Dados e Aparência (como nos outros apps) */
-// Configurações › Dados, na ordem da família: Exportar › Backup na pasta share › Importar › Versões anteriores › Onde ficam os dados › Começar do
+// Configurações › Dados, na ordem da família: Exportar › Backup na pasta share › Tabelas › Importar › Versões anteriores › Onde ficam os dados › Começar do
 // zero. O arquivo leva tudo (o token, a chave secreta e as conversas).
 export function carregarDados() {
   return pedir('dados').then(r => { S.dados = r; veio('dados'); render(); }).catch(err => { S.dados = S.dados || { backups: [], versoes: [] }; FALTOU.dados = err; render(); });
@@ -37,7 +38,21 @@ export function listaZips(origem, lista) {
         ${S.confirma === chave ? confirma('dados-restaurar', `${origem === 'backup' ? 'Restaurar este backup' : 'Restaurar esta versão'}? Troca tudo o que há agora${menosIas()}.`, 'archive-restore', 'Restaurar', { 'data-origem': origem, 'data-nome': x.nome }) : ''}</li>`;
   })}</ul>`;
 }
-// Os seis cartões da família, na ordem e com os nomes de todos os apps; os backups e as versões numa janela (Ver backups, Ver versões)
+// Os preços oficiais das IAs, que o servidor busca sozinho (o data/tables.py)
+const tablesCard = () => html`<section class="card" id="tabelas">${cab('sheet', 'Tabelas')}
+        <p class="lead">Os preços oficiais das IAs, para a conta do Uso da IA. O CorrerIA busca a versão nova todo dia.</p>
+        ${((S.dados || {}).tables || []).map(t => html`<div class="exp-linha"><span class="exp-ic">${ic('sheet', 'ic-s')}</span><div><b>${t.nome}</b><small>Conferidos em ${t.conferida.split('-').reverse().join('/')}. <a href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></small></div></div>`)}
+        <div class="dados-acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div></section>`;
+export function refreshTables() {
+  S.tablesBusy = true;
+  render();
+  return api.post('tables/refresh', {}).then(({ changed, failed, tables }) => {
+    S.dados = { ...S.dados, tables };
+    toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
+    return carregar();  // o custo e a lista de modelos, com o preço novo
+  }).catch(err => toast(err.message)).finally(() => { S.tablesBusy = false; render(); });
+}
+// Os sete cartões da família, na ordem e com os nomes de todos os apps; os backups e as versões numa janela (Ver backups, Ver versões)
 export function cardDados(e) {
   // Relidos a cada vez que se entra na aba: o app cria backup e versão sozinho, e o espaço que faltava pode ter voltado
   if (!S.dadosPedidos) { S.dadosPedidos = true; carregarDados(); }
@@ -61,6 +76,7 @@ export function cardDados(e) {
         ${e.backup_auto && (S.dados || {}).sem_espaco ? html`<div class="status erro" role="status"><span>O backup sozinho está parado: há menos de 2&nbsp;GB livres no ${daCasa().maquina}. Libere espaço.</span></div>` : ''}
         <div class="linha-sw"><div>${tituloLinha('calendar-clock', 'Criar backup sozinho')}<span>Um por semana. Ficam os 10 últimos.</span></div>
           <button class="sw${e.backup_auto ? ' on' : ''}" data-a="backup-auto" role="switch" aria-checked="${!!e.backup_auto}" aria-label="Criar backup sozinho" ?disabled=${ruim}></button></div></section>
+      ${tablesCard()}
       ${dono ? html`<section class="card" id="importar">${cab('subir', 'Importar')}
         <p class="lead">O arquivo de um Exportar ou de um backup. Troca tudo o que há agora.</p>
         ${imp ? confirma('dados-importar', `Trocar tudo pelo arquivo ${imp.nome}${menosIas()}?`, 'subir', 'Importar')

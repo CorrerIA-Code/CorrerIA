@@ -11,7 +11,7 @@ from ai import prices
 from ai import provider_apis
 from ai import home_ai
 import context
-from data import store
+from data import store, tables
 from integrations import home_assistant
 from services import config, notices, state
 import settings
@@ -233,11 +233,14 @@ def refresh_day_usage(c, wait=False):
 
 
 def conferir_modelos(ao_ligar=False):
-    """Ao ligar o app e de hora em hora: os preços, uma vez por dia e só com uma chave que gasta; a lista de cada chave, quando a guardada tem mais
-    de 12 horas; e o aviso do que saiu."""
+    """Ao ligar o app e de hora em hora: os preços, uma vez por dia e só com uma chave que gasta (os oficiais e, para o que falta neles, os do
+    models.dev); a lista de cada chave, quando a guardada tem mais de 12 horas; e o aviso do que saiu."""
     c = config.ler_config()
-    if any(c[f"{prov}_chave"] for prov, _ in prices.SOURCES.values()):
-        context.PRICES.refresh()
+    companies = [prov for prov, _ in prices.SOURCES.values() if c[f"{prov}_chave"]]
+    if companies:
+        tables.TABLES.refresh()
+        if prices.is_needed(companies, [x["id"] for prov in companies for x in context.MODELOS.lista(prov, c[f"{prov}_modelo"])]):
+            context.PRICES.refresh()
     for prov in model_list.FIXOS:
         if ao_ligar or context.MODELOS.velha(prov):
             renovar_modelos(prov)
@@ -315,4 +318,4 @@ def central_estado(c):
 def custo_estado():
     """O custo do mês para a tela, com o nome dos modelos que ainda não estão na tabela de preços."""
     r = context.CUSTOS.resumo()
-    return dict(r, precos_em=context.PRICES.day(), sem_preco=[context.MODELOS.nome(provider_apis.provedor(m) or "gemini", m) for m in r["sem_preco"]])
+    return dict(r, precos_em=provider_apis.prices_day(), sem_preco=[context.MODELOS.nome(provider_apis.provedor(m) or "gemini", m) for m in r["sem_preco"]])

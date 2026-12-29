@@ -186,7 +186,7 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 - O cartão **Imposto de renda** fica em **Relatório › Financeiro** e no PDF: por pessoa, o total que abate, quanto falta para o limite da educação e o que está sem o CPF ou CNPJ. Entra só o que já foi pago.
 - De janeiro a maio, o cartão mostra os gastos do ano passado; depois, os deste ano. O ano se troca nos **Filtros**.
-- As regras são as da Receita para os gastos de 2025. A saúde não tem limite. A educação abate até R$ 3.561,50 por pessoa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. A regra pode mudar: confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
+- As regras são as da Receita. A saúde não tem limite. A educação abate até um limite por pessoa: R$ 3.561,50 nos gastos de 2026. O limite de cada ano vem de uma tabela, que o GerencIA busca toda semana: veja o dia dela em **Mais › Configurações › Dados › Tabelas**. No ano em que a Receita não publicou o limite, a conta usa o do ano anterior, e o cartão avisa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. Confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
 - Num fixo, **Salvar todos os meses** marca também os já lançados. Numa compra parcelada, vale para todas as parcelas.
 - Quem escolhe o desconto simplificado não usa esses gastos. Guarde os recibos. O CPF ou CNPJ fica só na tela: a IA não vê.
 

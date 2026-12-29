@@ -2,6 +2,7 @@
 da família) e o servidor do CorrerIA com tudo em pastas temporárias. Pessoas e números inventados (Ana, Beto)."""
 import atexit
 import contextlib
+import copy
 import importlib
 import json
 import os
@@ -26,6 +27,7 @@ from tests import fakes  # noqa: E402
 # Nenhum teste fala com o Google, a Anthropic, a OpenAI nem o OpenRouter de verdade, nem o que esquece de pôr os de mentira (o main lê a lista de modelos sozinho):
 # sem eles, todos ficam num endereço que não responde
 os.environ["CORRERIA_GEMINI_API"] = os.environ["CORRERIA_CLAUDE_API"] = os.environ["CORRERIA_OPENAI_API"] = os.environ["CORRERIA_OPENROUTER_API"] = os.environ["CORRERIA_MODELS_DEV"] = "http://127.0.0.1:9"
+os.environ["TABELAS_URL"] = "http://127.0.0.1:9/tables"  # e a tabela dos preços fica na que vem com o app
 
 ANA = "5511987650001"     # com o 9 do celular
 ANA_WA = "551187650001"   # como o WhatsApp manda (sem o 9)
@@ -34,6 +36,17 @@ BETO = "5521912340002"
 
 # Quem administra o Home Assistant de mentira (a resposta do config/auth/list): a Ana; o Beto, não
 CASA_ADM = [{"id": "u-ana", "is_owner": True, "group_ids": ["system-admin"]}, {"id": "u-beto", "is_owner": False, "group_ids": ["system-users"]}]
+
+
+def with_official_prices(models=None, read=None):
+    """A tabela oficial dos preços com estes modelos a mais, {id: (entrada, saída)}; read: o dia em que o robô leu as três páginas (longe, o models.dev passa na frente)."""
+    from ai import official_prices
+    table = copy.deepcopy(official_prices.current())
+    for model, (entry, out) in (models or {}).items():
+        table["modelos"][model] = [{"desde": "2026-01-01", "entrada": entry, "saida": out, "cache_lido": None, "cache_gravado": None}]
+    for company in table["empresas"].values() if read else ():
+        company["lido"] = read
+    return mock.patch.object(official_prices, "_table", table)
 
 
 def screen_source():

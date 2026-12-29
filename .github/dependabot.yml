@@ -1,0 +1,41 @@
+# As versões dos programas de fora: uma vez por mês, o GitHub procura as novas e abre um pedido por assunto, com os testes rodando nele.
+# Nada entra sozinho. Uma falha de segurança conhecida abre o pedido na hora, fora do dia.
+version: 2
+updates:
+  # o Python, o Node e a base do Home Assistant, em cada imagem
+  - package-ecosystem: docker
+    directories: ["/apps/*", "/site", "/extras/*"]
+    schedule: { interval: monthly }
+    groups: { imagens: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
+  # o Caddy e o túnel da Cloudflare, abertos para a internet
+  - package-ecosystem: docker-compose
+    directory: "/site"
+    schedule: { interval: monthly }
+    groups: { site: { patterns: ["*"] } }
+    ignore:
+      - dependency-name: "ghcr.io/correria-code/*" # as nossas, sempre no latest
+    commit-message: { prefix: "Versões" }
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule: { interval: monthly }
+    groups: { acoes: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
+  # as ferramentas de montar e conferir a tela
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: monthly }
+    groups: { ferramentas: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
+  # o aplicativo do celular e do relógio
+  - package-ecosystem: gradle
+    directory: "/android"
+    schedule: { interval: monthly }
+    groups: { android: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
+  # o MCP Brasil é código de terceiro: antes de aceitar, releia o que mudou nele (extras/mcp-brasil/README.md)
+  - package-ecosystem: pip
+    directory: "/extras/mcp-brasil"
+    schedule: { interval: monthly }
+    groups: { mcp-brasil: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }

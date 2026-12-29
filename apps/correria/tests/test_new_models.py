@@ -7,7 +7,7 @@ import unittest
 from datetime import date, datetime
 import unittest.mock as mock
 
-from tests.base import pasta_temp
+from tests.base import pasta_temp, with_official_prices
 from tests.test_central import LISTA_CLAUDE, LISTA_GEMINI, modelo_claude, modelo_gemini
 from tests.test_model_list import Casa, MD, P, S
 from tests.test_server import pedir_url
@@ -178,16 +178,16 @@ class TestOMaisNovo(Lista):
 
     def entrou(self, precos=None, visto=False):
         """O Sonnet 5.7 no lugar do 5.6, com estes preços na tabela do app."""
-        with mock.patch.dict(P.PRECOS, {"claude-sonnet-5-7": precos} if precos else {}):
+        with with_official_prices({"claude-sonnet-5-7": precos} if precos else {}):
             return self.frases("claude", "claude-sonnet-5-7", dia=date(2026, 12, 25))
 
     def test_a_frase_diz_o_preco_de_antes_e_o_de_depois(self):
         self.le("claude")
         self.le("claude", SONNET_57)
         self.m.subiu("claude", "claude-sonnet-5-6", "claude-sonnet-5-7")
-        self.assertEqual(self.entrou((3.0, 15.0, 0, 0)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
-        self.assertEqual(self.entrou((2.0, 12.5, 0, 0)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: saída de US$ 10 para US$ 12,50, por milhão de tokens."])
-        self.assertEqual(self.entrou((2.0, 10.0, 0, 0)), ["Saiu o Claude Sonnet 5.7, que já entrou no lugar do Sonnet 5.6."], "uma linha só com o que saiu")
+        self.assertEqual(self.entrou((3.0, 15.0)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
+        self.assertEqual(self.entrou((2.0, 12.5)), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: saída de US$ 10 para US$ 12,50, por milhão de tokens."])
+        self.assertEqual(self.entrou((2.0, 10.0)), ["Saiu o Claude Sonnet 5.7, que já entrou no lugar do Sonnet 5.6."], "uma linha só com o que saiu")
         self.assertEqual(self.entrou(), ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. Confira o preço no site da Anthropic."])
         self.m.avisou("claude")
         self.assertEqual(self.frases("claude", "claude-sonnet-5-7", por_avisar=True), [], "o celular já contou")
@@ -201,9 +201,9 @@ class TestOMaisNovo(Lista):
         self.assertEqual(self.frases(atual="gemini-4-flash", **dia), ["O Gemini 4 Flash entrou no lugar do 3.8 Flash. Confira o preço no site do Google."])
         self.m.viu("gemini")
         self.assertEqual(self.frases(atual="gemini-4-flash", **dia), [])
-        with mock.patch.dict(P.PRECOS, {"gemini-4-flash": (0.75, 3.75, 0, 0)}):
+        with with_official_prices({"gemini-4-flash": (0.75, 3.75)}):
             self.assertEqual(self.frases(atual="gemini-4-flash", **dia), [], "o mesmo preço: nada a dizer")
-        with mock.patch.dict(P.PRECOS, {"gemini-4-flash": (1.0, 5.0, 0, 0)}):
+        with with_official_prices({"gemini-4-flash": (1.0, 5.0)}):
             self.assertEqual(self.frases(atual="gemini-4-flash", **dia), ["O Gemini 4 Flash entrou no lugar do 3.8 Flash. O preço mudou: entrada de US$ 0,75 para US$ 1 e saída de US$ 3,75 para US$ 5, por milhão de tokens."])
             self.assertEqual(self.frases(atual="gemini-helium", **dia), [])
             self.m.viu("gemini")
@@ -229,7 +229,7 @@ class TestIndicado(unittest.TestCase):
         for prov, fila in P.INDICADOS.items():
             self.assertEqual([d for d, _ in fila], sorted(d for d, _ in fila))
             for _, m in fila:
-                self.assertIn(m, P.PRECOS)
+                self.assertIsNotNone(P.preco(m), m)
                 self.assertIn(m, dict(MD.FIXOS[prov]))
 
     def test_no_gemini_a_virada_e_o_dia_em_que_os_dois_custam_o_mesmo(self):
@@ -432,7 +432,7 @@ class TestNaCasa(Casa):
     def test_o_que_entrou_sozinho_vai_no_aviso_com_o_preco(self):
         self.ha()
         self.casa(modelo_aviso=True, modelo_para=["person.ana"], claude_novo=True)
-        with mock.patch.dict(P.PRECOS, {"claude-sonnet-5-7": (3.0, 15.0, 0, 0)}):
+        with with_official_prices({"claude-sonnet-5-7": (3.0, 15.0)}):
             self.sai(SONNET_57)
         self.assertEqual([x[2] for x in self.idos], ["O Claude Sonnet 5.7 entrou no lugar do Sonnet 5.6. O preço mudou: entrada de US$ 2 para US$ 3 e saída de US$ 10 para US$ 15, por milhão de tokens."])
         self.assertEqual(self.idos[0][4], "/app/abc_correria/modelos/claude")

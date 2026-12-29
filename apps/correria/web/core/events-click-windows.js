@@ -20,7 +20,7 @@ import { carregarEncomendas, comEncomendas } from "../screens/gov-emails.js";
 import { clickTracking } from "../screens/parcel-tracking.js";
 import { carregarProg, comProg, progOlhar, progPost } from "../screens/program.js";
 import { abrirEditor, erroEtapa, semAcento } from "../screens/rounds.js";
-import { carregarDados } from "../screens/settings-data.js";
+import { carregarDados, refreshTables } from "../screens/settings-data.js";
 import { abrirCelular, carregarCelular, celMudar, comCelular } from "../screens/settings-house.js";
 import { carregarEditor, carregarRondas } from "../screens/settings-messages.js";
 import { travar } from "../shared/lit.js";
@@ -154,6 +154,8 @@ export async function cliqueJanelas(a, el, ev) {
     S.confirma = ''; S.importar = null; render();
   } else if (a === 'backup-auto') {
     await acao('config', { backup_auto: !S.e.backup_auto }, S.e.backup_auto ? 'Criar backup sozinho desligado' : 'Criar backup sozinho ligado');
+  } else if (a === 'tables-refresh') {
+    refreshTables();
   } else if (a === 'dados-escolher') {
     escolherArquivo($('#dados-arquivo'));
   } else if (a === 'dados-backup' || a === 'dados-restaurar' || a === 'dados-importar' || a === 'dados-zerar') {

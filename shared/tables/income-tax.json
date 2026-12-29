@@ -1,0 +1,19 @@
+{
+"name": "income-tax",
+"updated": "2026-12-29",
+"source": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+"about": "O limite anual de despesa com instrução no Imposto de renda, por pessoa: ano é o dos gastos (o ano-calendário), e fonte, a página da Receita em que ele foi conferido.",
+"data": {"educacao": [
+{"ano": 2016, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2017, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2018, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2019, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2020, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2021, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2022, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2016"},
+{"ano": 2023, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2023"},
+{"ano": 2024, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/copy_of_2024"},
+{"ano": 2025, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2025"},
+{"ano": 2026, "limite": 3561.50, "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"}
+]}
+}

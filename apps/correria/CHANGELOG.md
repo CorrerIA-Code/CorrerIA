@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.216.0
+
+- **Preço das IAs**: vem das páginas oficiais do Claude, do Gemini e do ChatGPT, lidas todo dia. Um aumento com dia marcado entra no dia certo.
+- **Tabelas**, em **Mais › Configurações › Dados**: mostra o dia e a fonte de cada preço. O **Atualizar agora** busca na hora.
+
 ## 1.215.0
 
 - **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.

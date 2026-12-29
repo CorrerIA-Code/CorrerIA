@@ -34,8 +34,8 @@ def _check(table, name, valid, today):
 class LiveTables:
     """valid: {nome: o que confere o data}. bundled: a pasta que vem com o módulo; saved: a das baixadas."""
 
-    def __init__(self, valid, bundled, saved, log=lambda *a: None, changed=lambda name: None, base=BASE, clock=time.time):
-        self.valid, self.bundled, self.saved, self.log, self.changed, self.base, self.clock = valid, bundled, saved, log, changed, base, clock
+    def __init__(self, valid, bundled, saved, log=lambda *a: None, changed=lambda name: None, base=BASE, clock=time.time, every=WEEK):
+        self.valid, self.bundled, self.saved, self.log, self.changed, self.base, self.clock, self.every = valid, bundled, saved, log, changed, base, clock, every
         self._lock, self._tables, self._tried = threading.Lock(), {}, {}
 
     def _today(self):
@@ -83,12 +83,12 @@ class LiveTables:
         os.replace(path + ".tmp", path)
 
     def _due(self, name):
-        """Uma vez por semana; falhou, de novo em 6 horas. O dia da última vez é o do arquivo, para um reinício não perguntar tudo de novo."""
+        """Uma vez por semana, ou a cada every segundos; falhou, de novo em 6 horas. O dia da última vez é o do arquivo, para um reinício não perguntar tudo de novo."""
         tried, ok = self._tried.get(name, (0, False))
         if not tried:
             with contextlib.suppress(OSError):
                 tried, ok = os.path.getmtime(os.path.join(self.saved, f"{name}.json")), True
-        return self.clock() - tried >= (WEEK if ok else RETRY)
+        return self.clock() - tried >= (self.every if ok else RETRY)
 
     def refresh(self, force=False):
         """Baixa as que estão na hora (force: todas); devolve {"changed", "failed"}: os nomes das que mudaram e das que não vieram."""

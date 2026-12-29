@@ -1,7 +1,9 @@
 """Os gastos que abatem no Imposto de renda (income_tax.py), o cartão do Relatório › Financeiro, na página e no PDF, e as ferramentas do CorrerIA.
 Gente, lugares e números inventados."""
+import copy
 import json
 import unittest
+import unittest.mock as mock
 from datetime import date
 
 from tests.base import importar_servidor, ler_pdf
@@ -9,7 +11,9 @@ S = importar_servidor()
 from ai import tools_gerencia as F  # noqa: E402
 from services import income_tax as I  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
+from data import tables  # noqa: E402
 
+LIMIT = 3561.50  # o de todos os anos da tabela que vem com o módulo
 HOJE = date(2026, 11, 10)
 CPF, CNPJ, NOVO = "52998224725", "11222333000181", "12ABC34501DE35"
 
@@ -68,10 +72,10 @@ class TestConta(unittest.TestCase):
         r = I.resumo(d, HOJE)
         self.assertEqual((r["ano"], r["anos"]), (2026, [2026]))
         self.assertEqual([(p["nome"], p["saude"]["total"], p["educacao"]["total"], p["educacao"]["abate"], p["educacao"]["falta"], p["abate"]) for p in r["pessoas"]],
-                         [("Ana", 500, 0, 0, I.LIMITE, 500), ("Beto", 250, 0, 0, I.LIMITE, 250), ("Davi", 0, 4000, I.LIMITE, 0, I.LIMITE),
+                         [("Ana", 500, 0, 0, LIMIT, 500), ("Beto", 250, 0, 0, LIMIT, 250), ("Davi", 0, 4000, LIMIT, 0, LIMIT),
                           ("Falta dizer de quem", 0, 80, 80, 3481.5, 80)])
         self.assertEqual(r["pessoas"][0]["saude"]["itens"], [{"nome": "Dentista Lume", "doc": CPF, "valor": 500}], "o mesmo CPF, uma linha")
-        self.assertEqual((r["sem_doc"], r["abate"]), (["Consulta", "Escola Aurora"], round(830 + I.LIMITE, 2)))
+        self.assertEqual((r["sem_doc"], r["abate"]), (["Consulta", "Escola Aurora"], round(830 + LIMIT, 2)))
         self.assertEqual(I.linhas(r)[:2] + I.linhas(r)[-1:], [("pessoa", "Ana", "", "R$ 500,00"), ("item", "Dentista Lume", "Saúde · 529.982.247-25", "R$ 500,00"),
                                                               ("nota", "Educação: faltam R$ 3.481,50 para o limite.", "", "")])
         self.assertIn(("nota", "Educação: abate até R$ 3.561,50, o limite por pessoa.", "", ""), I.linhas(r))
@@ -83,6 +87,46 @@ class TestConta(unittest.TestCase):
         self.assertEqual([I.resumo(d, HOJE, a)["ano"] for a in (2025, 2019, None)], [2025, 2026, 2026])
         self.assertEqual(I.resumo(casa(d["lancamentos"][0]), HOJE)["ano"], 2025, "só há um ano")
         self.assertIsNone(I.resumo(casa(), HOJE))
+
+
+class TestLimit(unittest.TestCase):
+    def rules(self, *rows):
+        self.addCleanup(I.use_table, tables.TABLES.data(tables.INCOME_TAX))
+        I.use_table({"educacao": [{"ano": y, "limite": v, "fonte": ""} for y, v in rows]})
+
+    def notes(self, year):
+        d = casa(l("a", "Escola Aurora", 4200, f"{year}-03-10", "c-educacao", gasto("Davi")))
+        r = I.resumo(d, date(year, 12, 1), year)
+        return I.notas(r)[1], r["abate"]
+
+    def test_each_year_has_its_own(self):
+        self.rules((2025, 3561.50), (2026, 4000), (2027, 5000))
+        self.assertEqual(self.notes(2025), ("Limite da educação: R$ 3.561,50 por pessoa, a regra dos gastos de 2025.", 3561.50))
+        self.assertEqual(self.notes(2026), ("Limite da educação: R$ 4.000,00 por pessoa, a regra dos gastos de 2026.", 4000))
+        self.assertEqual(self.notes(2027)[1], 4200, "tudo cabe no limite")
+
+    def test_the_year_without_a_rule_uses_the_newest_and_says_so(self):
+        self.rules((2025, 3561.50), (2026, 4000))
+        self.assertEqual(self.notes(2028), ("A Receita não publicou o limite da educação de 2028: a conta usa o de 2026, R$ 4.000,00 por pessoa.", 4000))
+        self.assertEqual(self.notes(2020), ("Limite da educação: R$ 3.561,50 por pessoa, a regra dos gastos de 2025.", 3561.50))
+        self.assertIn("a conta usa o de 2026", I.texto(casa(l("a", "Escola", 10, "2027-03-10", "c-educacao", gasto("Davi"))), date(2027, 5, 1), 2027)["regra"])
+
+    def test_the_table(self):
+        good = tables.TABLES.data(tables.INCOME_TAX)
+        self.assertEqual({row["limite"] for row in good["educacao"]}, {LIMIT})
+        for change in (lambda d: d.clear(), lambda d: d.update(educacao=[]), lambda d: d.update(educacao=[2026]), lambda d: d["educacao"][0].update(ano="2016"), lambda d: d["educacao"][0].update(ano=True),
+                       lambda d: d["educacao"][0].update(limite="3561.50"), lambda d: d["educacao"][0].update(limite=0), lambda d: d["educacao"][0].update(limite=1e9),
+                       lambda d: d["educacao"][0].update(limite=float("nan")), lambda d: d["educacao"].reverse(), lambda d: d["educacao"].append(dict(d["educacao"][-1]))):
+            bad = copy.deepcopy(good)
+            change(bad)
+            with self.subTest(str(bad)[:80]), self.assertRaises(ValueError):
+                I.check_table(bad)
+
+    def test_a_newer_one_is_used_at_once(self):
+        self.addCleanup(I.use_table, tables.TABLES.data(tables.INCOME_TAX))
+        with mock.patch.object(tables.TABLES, "data", lambda name: {"educacao": [{"ano": 2026, "limite": 5000, "fonte": ""}]}):
+            tables.TABLES.changed(tables.INCOME_TAX)
+        self.assertEqual(I.education_limit(2026), (5000, 2026))
 
 
 class TestRelatorio(unittest.TestCase):
@@ -98,7 +142,7 @@ class TestRelatorio(unittest.TestCase):
         self.assertIn(f"Imposto de renda {self.a + 1}</span>", h)
         self.assertIn("<td>Dentista &lt;Lume&gt;<small>Saúde · 529.982.247-25</small></td><td class=n>R$ 300,00</td>", h)
         self.assertIn(f'href="{I.PAGINA}" target="_blank" rel="noopener"', h)
-        self.assertIn("a regra dos gastos de 2025", h)
+        self.assertIn(I.notas(I.resumo(self.d, self.hoje, self.a))[1], h)
         self.assertNotIn("Beto", h)
         esc = json.loads(h.split('data-escolhas="')[1].split('"')[0].replace("&quot;", '"'))
         self.assertEqual((esc["ano_ir"], esc["anos_ir"], "imposto" in esc["cartoes"]), (self.a, [self.a + 1, self.a], True))

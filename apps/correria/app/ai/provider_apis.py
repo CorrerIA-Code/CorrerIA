@@ -25,6 +25,8 @@ import urllib.request
 import uuid
 from datetime import date
 
+from ai import official_prices
+
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
 GEMINI_API = os.environ.get("CORRERIA_GEMINI_API") or "https://generativelanguage.googleapis.com/v1beta"
 CLAUDE_API = os.environ.get("CORRERIA_CLAUDE_API") or "https://api.anthropic.com"
@@ -55,8 +57,8 @@ CLAUDE_PADRAO = "claude-opus-5-6"
 CHATGPT_MODELOS = (("gpt-6.3-astra", "GPT-6.3 Astra"), ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6-luna", "GPT-6 Luna"))
 CHATGPT_PADRAO = "gpt-6.2-sol"
 # A etiqueta Melhor custo-benefício da lista de modelos, um por provedor, a partir de cada dia: a nota do Artificial Analysis no esforço que
-# o app usa (o médio) contra o preço da tabela PRECOS. Quem tira menos da metade da nota do melhor não entra (o Haiku 5.5 e o GPT-6 Luna);
-# na dúvida entre dois, o padrão de cima. O 3.8 Flash dá lugar ao Helium quando os dois passam a custar o mesmo (PRECOS_2027). A etiqueta
+# o app usa (o médio) contra o preço oficial. Quem tira menos da metade da nota do melhor não entra (o Haiku 5.5 e o GPT-6 Luna);
+# na dúvida entre dois, o padrão de cima. O 3.8 Flash dá lugar ao Helium quando os dois passam a custar o mesmo. A etiqueta
 # não muda o modelo de uma chave nova
 INDICADOS = {"claude": ((date(2026, 12, 1), "claude-sonnet-5-6"),),
              "gemini": ((date(2026, 12, 1), "gemini-3.8-flash"), (date(2027, 1, 1), "gemini-helium")),
@@ -86,82 +88,51 @@ def indicado(prov, dia=None):
     return "" if prov not in INDICADOS else next((m for desde, m in reversed(INDICADOS[prov]) if dia >= desde), INDICADOS[prov][0][1])
 
 
-# ---------------------------------------------------------------- os preços (dezembro de 2026)
-PRECOS_DE = "2026-12"
-LATEST = {}  # os do models.dev, que valem antes desta tabela (prices.py): modelo → (os quatro preços, o PRECOS_GRANDE dele ou None)
-# US$ por milhão de tokens: (entrada, saída, cache lido, cache gravado).
-# Claude (platform.claude.com): o cache gravado é o de 5 min, 1,25 × a entrada; entram também os modelos do fallback.
-# Gemini (aistudio.google.com/docs/models): a saída conta o pensamento; o cache vem dentro da entrada e é cobrado como ela, uma estimativa
-# por cima.
-# ChatGPT (developers.openai.com/api/docs/pricing): o cache gravado é o de 30 min.
-# Um modelo que não está aqui conta os tokens, e o Uso da IA diz que o custo dele não está somado
-PRECOS = {
-    "claude-fable-5-2": (8.00, 40.00, 0.20, 10.00),
-    "claude-mythos-5-2": (8.00, 40.00, 0.20, 10.00),
-    "claude-fable-5-1": (10.00, 50.00, 0.25, 12.50),
-    "claude-opus-5-6": (4.00, 20.00, 0.20, 5.00),
-    "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00),
-    "claude-opus-5": (5.00, 25.00, 0.50, 6.25),
-    "claude-opus-4-8": (5.00, 25.00, 0.50, 6.25),
-    "claude-opus-4-7": (5.00, 25.00, 0.50, 6.25),
-    "claude-opus-4-6": (5.00, 25.00, 0.50, 6.25),
-    "claude-sonnet-5-6": (2.00, 10.00, 0.10, 2.50),
-    "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),
-    "claude-sonnet-5": (2.00, 10.00, 0.20, 2.50),
-    "claude-sonnet-4-6": (3.00, 15.00, 0.30, 3.75),
-    "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
-    "claude-haiku-4-5": (1.00, 5.00, 0.10, 1.25),
-    "gemini-helium": (1.50, 7.50, 0.0, 0.0),
-    "gemini-4-neon": (3.00, 15.00, 0.0, 0.0),
-    "gemini-4-carbon": (4.00, 20.00, 0.0, 0.0),
-    "gemini-4-hydrogen": (1.50, 7.50, 0.0, 0.0),
-    "gemini-3.8-flash": (0.75, 3.75, 0.0, 0.0),
-    "gemini-3.5-flash-lite": (0.30, 2.50, 0.0, 0.0),
-    "gemini-embedding-001": (0.15, 0.0, 0.0, 0.0),
-    "gemini-transcribe-1": (1.25, 7.50, 0.0, 0.0),
-    "gpt-6.3-astra": (8.00, 40.00, 0.40, 10.00),
-    "gpt-6.2-astra": (8.00, 40.00, 0.40, 10.00),
-    "gpt-6-astra": (10.00, 50.00, 1.00, 12.50),
-    "gpt-6.2-sol": (2.00, 10.00, 0.10, 2.50),
-    "gpt-6.1-sol": (2.00, 10.00, 0.10, 2.50),
-    "gpt-6-sol": (2.00, 10.00, 0.20, 2.50),
-    "gpt-5.6-sol": (5.00, 30.00, 0.50, 6.25),
-    "gpt-6.1-terra": (1.00, 5.00, 0.05, 1.25),
-    "gpt-5.6-terra": (2.00, 12.00, 0.20, 2.50),
-    "gpt-6-luna": (0.10, 0.50, 0.01, 0.125),
-    "gpt-5.6-luna": (0.20, 1.20, 0.02, 0.25),
-}
-PRECOS_2027 = {"gemini-3.8-flash": (1.50, 7.50, 0.0, 0.0)}  # o Google dobra o 3.8 Flash em 1º de janeiro de 2027
-# o pedido grande: acima de tantos tokens de entrada (com o cache) num pedido só, ele inteiro sai por este preço
-PRECOS_GRANDE = {"claude-haiku-5-5": (100_000, (0.50, 2.50, 0.05, 0.625)),
-                 "gpt-6.3-astra": (272_000, (16.00, 60.00, 0.80, 20.00)), "gpt-6.2-sol": (272_000, (4.00, 15.00, 0.20, 5.00)),
-                 "gpt-6.1-terra": (272_000, (2.00, 7.50, 0.10, 2.50)), "gpt-6-luna": (272_000, (0.20, 0.75, 0.02, 0.25))}
-BUSCA_CLAUDE = 10.00 / 1000  # a busca na web do Claude, por busca
-BUSCA_GEMINI = 14.00 / 1000  # a Busca do Google, por consulta, depois das 5.000 grátis do mês (aqui, sempre pelo preço cheio)
-BUSCA_CHATGPT = 10.00 / 1000  # a busca na web do ChatGPT, por busca
-FALA_CHATGPT_MIN = 0.0045     # a fala em texto do ChatGPT, por minuto de áudio
+# ---------------------------------------------------------------- os preços
+# Vale a tabela oficial (official_prices.py). O models.dev entra no modelo que ela não tem e, se ela não é lida há mais de 7 dias, em tudo o que ele leu depois dela.
+# Um modelo que nenhum dos dois tem conta os tokens, e o Uso da IA diz que o custo dele não está somado
+LATEST = {}  # os do models.dev (prices.py): modelo → (os quatro preços, (acima de quantos tokens de entrada, os quatro do pedido grande) ou None)
+LATEST_DAY = {"day": ""}  # o dia em que eles foram lidos
+
+
+def _use_latest(company, day):
+    """O models.dev passa na frente da tabela oficial desta empresa?"""
+    return official_prices.is_stale(company, day) and LATEST_DAY["day"] > official_prices.read_on(company)
+
+
+def prices_day(day=None):
+    """O dia da leitura mais antiga entre os preços que valem (2026-12-29)."""
+    day = day or date.today()
+    return min(LATEST_DAY["day"] if _use_latest(company, day) else official_prices.read_on(company) for company in official_prices.COMPANIES)
+
+
+def _price(modelo, day):
+    """(os quatro preços, a faixa de pedido grande ou None) do modelo neste dia; None: não se sabe."""
+    model = sem_data(modelo)
+    official, latest = official_prices.model_price(model, day), LATEST.get(model)
+    return latest if latest and (not official or _use_latest(provedor(model), day)) else official
 
 
 def preco(modelo, dia=None):
-    """O preço do modelo (com ou sem a data no fim do id); None: não está na tabela."""
-    dia, m = dia or date.today(), sem_data(modelo)
-    if dia < date(2027, 1, 1) and m in PRECOS_2027:  # o models.dev já traz o de 2027
-        return PRECOS[m]
-    return LATEST[m][0] if m in LATEST else PRECOS_2027.get(m) or PRECOS.get(m)
+    """(entrada, saída, cache lido, cache gravado) do modelo, com ou sem a data no fim do id, em US$ por milhão de tokens; None: não se sabe."""
+    found = _price(modelo, dia or date.today())
+    return found[0] if found else None
 
 
 def custo(modelo, uso, dia=None):
-    """O custo estimado de um pedido, em US$: uso = {entrada, saida, cache_lida, cache_gravada, buscas}; None: o modelo não está
-    na tabela."""
-    p = preco(modelo, dia)
-    if p is None:
+    """O custo estimado de um pedido, em US$: uso = {entrada, saida, cache_lida, cache_gravada, buscas}; None: não se sabe o preço do modelo. Acima de tantos
+    tokens de entrada (com o cache) num pedido só, ele inteiro sai pelo preço do pedido grande."""
+    dia = dia or date.today()
+    found = _price(modelo, dia)
+    if found is None:
         return None
     u = {k: int((uso or {}).get(k) or 0) for k in ("entrada", "saida", "cache_lida", "cache_gravada", "buscas")}
-    grande = LATEST[sem_data(modelo)][1] if sem_data(modelo) in LATEST else PRECOS_GRANDE.get(sem_data(modelo))
+    p, grande = found
     if grande and u["entrada"] + u["cache_lida"] + u["cache_gravada"] > grande[0]:
         p = grande[1]
     e, s, cl, cg = p
-    busca = {"claude": BUSCA_CLAUDE, "chatgpt": BUSCA_CHATGPT}.get(provedor(modelo), BUSCA_GEMINI)
+    # a Busca do Google tem 5.000 grátis por mês; aqui, sempre pelo preço cheio
+    busca = official_prices.extra_price(provedor(modelo), "busca", dia) / 1000
     return round((u["entrada"] * e + u["saida"] * s + u["cache_lida"] * cl + u["cache_gravada"] * cg) / 1e6 + u["buscas"] * busca, 6)
 
 
@@ -1054,7 +1025,7 @@ def transcrever_chatgpt(chave, audio, formato="wav", timeout=90):
     except (TypeError, ValueError):
         segundos = 0.0
     segundos = segundos or (0.0 if formato == "ogg" else len(audio) / 32000)
-    uso = {"usd": round(segundos / 60 * FALA_CHATGPT_MIN, 6), "modelo": FALA_CHATGPT}
+    uso = {"usd": round(segundos / 60 * official_prices.extra_price("chatgpt", "fala", date.today()), 6), "modelo": FALA_CHATGPT}
     if not isinstance(r.get("text"), str):
         raise ErroProvedor(502, "A OpenAI não passou a fala para texto. Tente de novo.", uso=uso)
     return r["text"].strip(), uso

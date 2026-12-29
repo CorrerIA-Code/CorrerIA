@@ -209,8 +209,9 @@ class TestRoutes(unittest.TestCase):
         self.addCleanup(s.parar)
         state = s.get("/api/state")[2]
         self.assertEqual(state["investment_tax"], table())
-        self.assertEqual(state["tables"], [{"nome": "Imposto dos investimentos", "conferida": BUNDLED["updated"], "fonte": BUNDLED["source"]}])
-        self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": 1}, "sem internet, fica a que estava")
+        self.assertEqual(state["tables"][0], {"nome": "Imposto dos investimentos", "conferida": BUNDLED["updated"], "fonte": BUNDLED["source"]})
+        self.assertEqual([t["nome"] for t in state["tables"]], ["Imposto dos investimentos", "Limite da educação no Imposto de renda"])
+        self.assertEqual({k: s.post("/api/tables/refresh", {})[2][k] for k in ("changed", "failed")}, {"changed": [], "failed": 2}, "sem internet, fica a que estava")
 
     def test_a_newer_one_is_used_at_once(self):
         old = tables.TABLES.table(tables.TAX)
@@ -225,7 +226,7 @@ class TestRoutes(unittest.TestCase):
         self.addCleanup(restore)
         with mock.patch.object(tables.TABLES, "base", site.url), mock.patch.object(tables.TABLES, "clock", lambda: 1811851200):  # 01/06/2027
             got = tables.refresh_now()
-        self.assertEqual((got["changed"], got["failed"], got["tables"][0]["conferida"]), (["Imposto dos investimentos"], 0, "2027-06-01"))
+        self.assertEqual((got["changed"], got["failed"], got["tables"][0]["conferida"]), (["Imposto dos investimentos"], 1, "2027-06-01"))
         self.assertEqual(tax.tax_bands({"tipo": "fii"}), [[None, 17]])
 
 

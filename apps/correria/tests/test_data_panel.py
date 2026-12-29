@@ -14,6 +14,7 @@ import urllib.request
 from tests import base as T
 from tests.base import diz_quem_administra, pelo_painel, remover
 from tests.test_rounds import Base, S
+from data import tables
 
 D = S.copias
 
@@ -147,7 +148,7 @@ class TestPelaTela(Base):
         self.assertNotIn("lembrancas.json", arquivos)
         self.assertIn("Garagem", arquivos["rondas_minhas.json"])
         # backup na pasta share
-        self.assertEqual(self.j("/api/dados")[1], {"backups": [], "versoes": [], "ias_ficam": False})
+        self.assertEqual(self.j("/api/dados")[1], {"backups": [], "versoes": [], "ias_ficam": False, "tables": tables.for_screen()})
         st, r = self.j("/api/dados/backup", {})
         self.assertEqual((st, len(r["backups"]), r["versoes"]), (200, 1, []))
         self.assertTrue(os.path.exists(os.path.join(S.BACKUPS_DIR, r["backups"][0]["nome"])))
