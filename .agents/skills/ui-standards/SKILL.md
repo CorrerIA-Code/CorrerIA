@@ -52,7 +52,7 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 | Título de campo ou de grupo | o campo ou os botões dele | 7–8 px |
 | Campo ou botões | o próximo título, campo ou botão: também o Salvar, o Adicionar e o Procurar | **18 px** |
 | Botão | o do lado e o de baixo, na mesma escolha ou na mesma dupla (Salvar e Testar) | 8 px |
-| Campo | a dica dele | 8 px |
+| Campo | a dica dele, ou o botão que só mexe nele (Copiar, Adicionar na lista) | 8 px |
 | Frase do alto do cartão | o primeiro título, campo ou botão | 14 px |
 | Nome da opção | a frase dela | 2 px |
 | Cartão | o cartão de baixo | 18 px |

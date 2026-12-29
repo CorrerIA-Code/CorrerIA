@@ -53,12 +53,18 @@ jobs:
           git add tables
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -F "$RUNNER_TEMP/robot/message.txt"
-          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -q origin "HEAD:$GITHUB_REF_NAME"
+          # outra pessoa pode ter mandado uma tabela enquanto ele lia: a dele vai em cima da dela
+          for try in 1 2 3; do
+            git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" rebase -q FETCH_HEAD
+          done
+          exit 1
       - name: Close the issue of a robot that works again
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          gh issue list --repo "$GITHUB_REPOSITORY" --app github-actions --json number,title --jq '.[] | select(.title == "O robô das tabelas quebrou") | .number' |
+          gh issue list --repo "$GITHUB_REPOSITORY" --json number,title,author --jq '.[] | select(.author.is_bot and .title == "O robô das tabelas quebrou") | .number' |
             while read -r number; do gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "A rodada voltou a funcionar."; done
       # Só os sites que não respondem há 7 dias, que já têm a issue deles; antes disso, ficam no resumo
       - name: Report what could not be read
@@ -82,7 +88,7 @@ jobs:
           ASSIGNEE: diegozapella1990
         run: |
           title="O robô das tabelas quebrou"
-          if gh issue list --repo "$GITHUB_REPOSITORY" --app github-actions --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
+          if gh issue list --repo "$GITHUB_REPOSITORY" --json title,author --jq '.[] | select(.author.is_bot) | .title' | grep -qxF "$title"; then exit 0; fi
           body="A rodada parou no meio: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
           As casas continuam com as tabelas de antes. O robô tenta de novo amanhã, e esta issue se fecha sozinha quando ele voltar.

@@ -222,6 +222,11 @@ export const windowsStyles = css`
     color: #fff;
     font-weight: 600;
   }
+  .btn > .i {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
   .btn.outline {
     border: 1.5px solid var(--rv-line-strong);
   }

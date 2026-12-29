@@ -26,6 +26,8 @@ STANDARD = {
     "chave: largura": (50, 50), "chave: altura": (30, 30), "cantos do cartão": (20, 20), "margem do cartão": (18, 18),
     "fileira: diferença de altura": (0, 1), "fora do alinhamento à esquerda": (0, 1), "texto cortado": (0, 1), "link na cor do navegador": (0, 0),
 }
+# o outro caso certo: uma escolha e, embaixo, o botão que é outra coisa; um campo e o botão que só mexe nele (Copiar, Adicionar)
+ALSO = {"vão: botões → botões": (17, 19), "vão: campo → botões": (7, 9), "ícone do título": (17, 17)}
 MEASURE = r"""() => {
   const all = (root) => { let out = []; for (const n of root.querySelectorAll('*')) { out.push(n); if (n.shadowRoot) out = out.concat(all(n.shadowRoot)); } return out; };
   const shown = (n) => { const r = n.getBoundingClientRect(), s = getComputedStyle(n); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0'; };
@@ -130,7 +132,8 @@ def measure(folder, app):
 
 def off(rule, px):
     low, high = STANDARD.get(rule, (px, px))
-    return not low <= round(px, 1) <= high
+    also = ALSO.get(rule, (px + 1, px + 1))
+    return not low <= round(px, 1) <= high and not also[0] <= round(px, 1) <= also[1]
 
 
 def main(args):

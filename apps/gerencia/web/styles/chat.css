@@ -114,7 +114,7 @@
 .senhas { display: flex; flex-direction: column; }
 /* A Memória da IA: o campo de uma linha (aumenta puxando o canto), o Salvar e a lista das frases */
 #mem-texto { height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; }
-.mem-salvar { margin-top: 10px; }
+.mem-salvar { margin-top: 0; }
 @media (min-width: 1000px) { .mem-salvar { width: 280px; display: flex; margin-left: auto; } }
 .mem-lista { margin-top: 14px; }
 .mem-lista b { font-weight: 500; overflow-wrap: anywhere; }

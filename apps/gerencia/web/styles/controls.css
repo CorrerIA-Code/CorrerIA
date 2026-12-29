@@ -46,6 +46,7 @@
   padding: 12px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font);
   border: 1.5px solid var(--line-2); background: transparent; color: var(--text); text-decoration: none;
 }
+.btn > .ic { width: 18px; height: 18px; flex: none; }
 /* a ação principal em verde, as escolhas na cor do app */
 .btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
 /* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */

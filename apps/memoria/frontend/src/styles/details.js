@@ -284,6 +284,10 @@ export const detailsStyles = css`
   #periodos > .row {
     border-top: 0;
   }
+  #periodos > .row {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
   .sub-box {
     padding: 12px 14px 14px;
     border: 1px solid var(--rv-line);

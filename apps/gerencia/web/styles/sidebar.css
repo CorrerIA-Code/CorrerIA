@@ -198,7 +198,7 @@ button.side-brand.marca { display: block; width: 100%; }
 .bens-partes > .bens-tx { padding: 6px 0; border-bottom: 1px solid var(--line); }
 /* Perde ou Valoriza, e a % por ano: os dois botões do mesmo tamanho, à direita */
 .bens-ctl { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.seg.tx-dir { margin: 0; gap: 6px; }
+.seg.tx-dir { margin: 0; gap: 8px; }
 .seg.tx-dir button { flex: 1 1 0; width: 84px; padding: 9px 6px; font-size: 14px; }
 .bens-tx > span:first-child { min-width: 0; }
 .bens-tx small { display: block; color: var(--muted); font-size: 13px; }

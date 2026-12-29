@@ -4,6 +4,7 @@
 /* Configurações › Dados: os botões no padrão da família (o modelo é o GerencIA): na largura do cartão no celular (250 px a
    partir de 1000 px), da mesma altura, com o ícone ao lado do texto; Criar backup cheio, os outros com borda, Apagar tudo vermelho */
 .sec-acao { display: flex; margin: 4px 0 12px; }
+.mem-campo + .sec-acao { margin-top: 18px; }
 /* A Memória da IA: o campo de uma linha (aumenta puxando o canto) e a lista das frases */
 .mem-campo { margin-bottom: 10px; }
 #mem-texto { height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; padding-top: 12px; padding-bottom: 12px; }
@@ -14,7 +15,7 @@
 @media (min-width: 1000px) { .sec-acao { justify-content: flex-end; } .sec-acao > .btn, #p-export .opts .oa > .btn:not(.icon) { width: 280px; } #p-export .opts .oa { flex: none; } }
 #p-backup .bk-lista:empty { display: none; }
 /* Criar backup e Ver backups lado a lado, do mesmo tamanho (a linha toda no celular; 250 px cada no computador) */
-.sec-acao.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sec-acao.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sec-acao.dois > .btn { width: auto; min-width: 0; white-space: nowrap; padding: 0 10px; }
 /* O Criar backup e o Ver backups ficam com o ícone; o no-clipping.js quebra o nome antes */
 @media (min-width: 1000px) { .sec-acao.dois { grid-template-columns: 280px 280px; justify-content: end; } }

@@ -157,7 +157,7 @@
 .busca-nada:not([hidden]) + ul { display: none; }
 #results > .busca-nada { margin-top: 14px; }
 #zones > .busca-nada { margin-top: 8px; }
-.mem-campo + .sec-acao + .busca-rapida { margin-top: 14px; }
+.mem-campo + .sec-acao + .busca-rapida { margin-top: 18px; }
 .more-anchor + .busca-rapida, .more-anchor + .busca-linha { margin-top: 14px; }
 /* A busca que abre a tela, o mesmo vão */
 .mscreen > .busca-rapida:first-child, .mscreen > .busca-linha:first-child { margin-top: 14px; }

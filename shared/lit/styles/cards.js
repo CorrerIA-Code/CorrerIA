@@ -221,7 +221,7 @@ export const cardsStyles = css`
   }
   .ai-actions {
     display: flex;
-    margin: 14px 0 6px;
+    margin: 18px 0 6px;
   }
   /* No fim do cartão, o mesmo respiro do alto dele, como nos de Dados */
   .panel > .ai-actions:last-child { margin-bottom: 16px; }

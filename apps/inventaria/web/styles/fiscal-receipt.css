@@ -125,7 +125,7 @@
   .nfce-dur-ops > .dur-outra > .err { grid-column: 1 / -1; }
 }
 /* Configurações › Opções › Nota fiscal: o campo e o Adicionar lado a lado; cada um da lista com o X */
-.nfce-ign-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.nfce-ign-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 /* No celular (e no cartão estreito de 1000 a 1100 px), o texto de exemplo saía cortado: o campo na largura toda e o Adicionar embaixo */
 @container card (max-width: 380px) { .nfce-ign-add { grid-template-columns: minmax(0, 1fr); } }
 .nfce-ign-l { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }

@@ -384,8 +384,8 @@ export const themeStyles = css`
     animation: none;
   }
   .pick .i {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
   .pick.list .dot {
     width: 10px;

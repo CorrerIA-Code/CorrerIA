@@ -82,7 +82,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .conexao-t span { display: block; color: var(--muted); font-size: 13px; }
 .conexao-t .saiu { color: var(--danger); }
 /* No celular, o Desconectar na linha de baixo: ao lado, o nome da IA e o último uso sumiam */
-@media (max-width: 480px) { .conexao > .btn { order: 1; width: 100%; } .conexao + .dados-conf > .dados-acoes.dois { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .conexao > .btn { order: 1; width: 100%; margin-top: 6px; } .conexao + .dados-conf > .dados-acoes.dois { grid-template-columns: 1fr; } }
 .aviso-topo { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 18px; padding: 11px 13px; border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--terc) 32%, transparent); background: color-mix(in srgb, var(--terc) 12%, var(--card)); color: var(--terc); font: 650 14px/1.35 var(--font); text-align: left; }
 .aviso-topo span { flex: 1; min-width: 0; }

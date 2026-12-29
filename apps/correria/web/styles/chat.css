@@ -32,7 +32,7 @@ ul.rd-etapas > li:last-child { border-bottom: 0; }
 .rd-av { margin: 16px 0 0; }
 /* Configurações › Dados: os botões na largura do cartão (dois lado a lado dividem a linha; no computador, 280 px), a lista dos backups e das versões
    e a confirmação no lugar do botão */
-.dados-acoes { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.dados-acoes { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .dados-acoes.dois { grid-template-columns: 1fr 1fr; }
 .dados-acoes .btn { width: 100%; min-width: 0; text-decoration: none; }
 /* Até 359 px, um botão por linha («Salvar e testar» encostava na borda); o Criar backup e o Ver backups cabem lado a lado */
@@ -46,7 +46,7 @@ ul.rd-etapas > li:last-child { border-bottom: 0; }
 /* «Os dados não abriram» na coluna da Conversa ao lado da Tela cheia: os dois botões dividem a linha dela */
 body.cheia #dados-aviso .dados-acoes.dois { grid-template-columns: 1fr 1fr; justify-content: stretch; }
 .dados-acoes + .linha-sw { margin-top: 18px; }
-.dados-acoes + .dados-acoes { margin-top: 10px; }
+.dados-acoes + .dados-acoes { margin-top: 8px; }
 #backup .status { margin: 18px 0; }  /* O backup sozinho parado, sem espaço */
 /* O Adicionar e abrir outro e o Adicionar, do mesmo tamanho, na largura da janela; o nome longo quebra a linha */
 .dados-acoes.outro-pe, .janela .dados-acoes.outro-pe { grid-template-columns: 1fr 1fr; }

@@ -74,7 +74,7 @@ body.cheia .bt-icone { width: 40px; height: 40px; }
   }
 }
 /* Configurações › Opções › Tela cheia: o tempo para a Conversa recolher sozinha (quatro botões iguais, lado a lado) */
-.chips-tempo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.chips-tempo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 /* O botão de escolha da família: 500 14px, borda 1.5px; marcado, 600 */
 .chips-tempo .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 6px; border-radius: 12px; border-width: 1.5px; font: 500 14px/1.2 var(--font); color: var(--text-2); white-space: nowrap; }
 .chips-tempo .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }

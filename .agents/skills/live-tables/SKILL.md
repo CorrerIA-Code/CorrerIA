@@ -26,6 +26,9 @@ tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `servic
    - **vigia** a página e abre uma issue quando ela muda (`PAGES`, no `watch.py`): lei, e o que só uma pessoa entende;
    - **lembra**, quando a página não deixa robô ler (`BY_HAND`, no `update.py`), por ano ou por trimestre.
 
+   **Vale também para o que não é tabela**: a versão que só o nosso código sabe falar (o MCP), a página que o módulo lê direto, um sistema novo (o Android). Tudo o que vem de fora tem o robô de
+   olho, e **toda novidade abre uma issue**, não só o que quebrou: uma versão nova, uma data para acabar, um item novo na lista.
+
    Leia o `robots.txt` antes. Um site que proíbe não é lido, nem de vez em quando. O robô não troca sozinho nada de duas leituras que discordam.
 5. **O manual** diz onde ver o número na tela, não o número. A tela nova pede a imagem.
 6. **O teste**: a tabela boa entra, cada tipo de ruim é recusado, o valor novo vale sem reiniciar, e o módulo sem a tabela usa a que veio com ele.

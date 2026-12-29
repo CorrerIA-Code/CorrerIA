@@ -31,11 +31,12 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .btn:active:not(:disabled) { transform: translateY(1px); }
 /* O botão que espera a resposta (o Vi o episódio): apagado, sem tirar o foco do teclado */
 .btn[aria-disabled="true"], .mais1[aria-disabled="true"] { opacity: .45; cursor: default; }
-.acoes { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.acoes { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .acoes.dois { grid-template-columns: 1fr 1fr; }
 .acoes .btn { width: 100%; min-width: 0; }
 @media (max-width: 430px) { .acoes.dois .btn { padding-left: 12px; padding-right: 12px; } }  /* Dois por linha no celular */
-.acoes + .acoes, .campo + .acoes, .status + .acoes { margin-top: 10px; }
+.acoes + .acoes, .status + .acoes { margin-top: 8px; }
+.campo + .acoes, .acoes + .campo { margin-top: 18px; }
 .inp + .acoes { margin-top: 18px; }
 @media (min-width: 1000px) { .card .acoes { grid-template-columns: 280px; justify-content: end; } .card .acoes.dois { grid-template-columns: 280px 280px; } }
 /* O Testar no meu celular, a largura toda */

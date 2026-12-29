@@ -180,5 +180,12 @@ class RunTest(unittest.TestCase):
             self.assertEqual(links.dump(json.loads(text)), text)
 
 
+class SameOwner(unittest.TestCase):
+    def test_the_same_name_in_another_country_is_the_same_site(self):
+        self.assertTrue(links.same_owner("pt.loja.com", "www.loja.us"))
+        self.assertFalse(links.same_owner("www.loja.com.br", "www.outra.com.br"))
+        self.assertTrue(links.same_owner("nota.fazenda.gov.br", "www.sefaz.gov.br"))
+
+
 if __name__ == "__main__":
     unittest.main()

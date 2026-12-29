@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.229.2
+
+- **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.
+
 ## 1.229.1
 
 - **Sensores no Home Assistant**: um nome comprido quebra no traço, e não no meio da palavra.

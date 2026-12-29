@@ -37,6 +37,12 @@ def registered(host):
     return ".".join(host.lower().split(".")[-3 if host.endswith(".br") else -2:])
 
 
+def same_owner(host, other):
+    """O mesmo domínio, ou o mesmo nome noutro país: quem abre dos Estados Unidos é levado de aliexpress.com para aliexpress.us."""
+    a, b = registered(host), registered(other)
+    return a == b or a.split(".")[0] == b.split(".")[0]
+
+
 def ask(url, limit=0, cookies=None):
     """(o código, para onde manda, o começo do que veio) de um pedido só, sem seguir para outro endereço."""
     request = urllib.request.Request(url, headers={"User-Agent": fetch.AGENT, "Accept-Language": "pt-BR", "Accept": "text/html,*/*;q=0.5"})
@@ -89,7 +95,7 @@ class Visitor:
 
     def look(self, url):
         """(OPENED, DEAD ou UNKNOWN, por quê)."""
-        first, cookies = registered(urllib.parse.urlsplit(url).hostname or ""), http.cookiejar.CookieJar()  # há página que só abre com o cookie que ela mesma deu
+        first, cookies = urllib.parse.urlsplit(url).hostname or "", http.cookiejar.CookieJar()  # há página que só abre com o cookie que ela mesma deu
         try:
             for _ in range(HOPS):
                 if not self.may_open(url):
@@ -101,7 +107,7 @@ class Visitor:
                     return (OPENED, "") if 200 <= code < 300 else (UNKNOWN, f"o site respondeu {code}")
                 url = urllib.parse.urldefrag(urllib.parse.urljoin(url, moved))[0]
                 parts = urllib.parse.urlsplit(url)
-                if parts.scheme not in ("http", "https") or registered(parts.hostname or "") != first:
+                if parts.scheme not in ("http", "https") or not same_owner(parts.hostname or "", first):
                     return DEAD, f"manda para outro site: {parts.hostname or parts.scheme}"[:120]
             return UNKNOWN, "manda de uma página para outra sem parar"
         except (OSError, http.client.HTTPException, ValueError) as e:

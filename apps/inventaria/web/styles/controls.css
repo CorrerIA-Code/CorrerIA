@@ -12,10 +12,11 @@
 /* ---------- botões e campos */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
-  border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  border-radius: var(--r); border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink);
   font: 500 15px/1 var(--font); text-decoration: none; white-space: nowrap; user-select: none;
   transition: background-color 0.15s, border-color 0.15s;
 }
+.btn:not(.icon) > .ic { width: 18px; height: 18px; flex: none; }
 .btn:active { transform: translateY(1px); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 /* a ação principal em verde, as escolhas na cor do app */

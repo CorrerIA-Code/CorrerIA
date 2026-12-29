@@ -152,7 +152,7 @@
 }
 .cx-grupo.fechado .cx-grupo-h::after { transform: rotate(-90deg); }
 /* O código na bolsa e a quantidade, lado a lado, no investimento em ações */
-.en-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.en-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .en-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .en-conta > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .en-conta span, .en-conta small { color: var(--muted); font-size: 13px; }
@@ -183,7 +183,7 @@
 /* As linhas e os grupos que a busca de uma tela do Mais esconde (o LINHAS_BUSCA e os grupos do buscaNasLinhas); o display: flex de cada uma passava
    por cima do hidden, e a linha que não casava continuava na tela */
 .mais-painel :is(.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip, .linha-sw, .ben-grupo, .op-grupo, .chips, .recolhido)[hidden] { display: none !important; }
-.mem-salvar + .busca-rapida { margin: 14px 0 0; }
+.mem-salvar + .busca-rapida { margin: 18px 0 0; }
 .busca-nada { margin: 0 0 14px; }
 /* «Salvar as mudanças?», por cima da janela */
 .sair-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }

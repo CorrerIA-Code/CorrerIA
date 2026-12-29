@@ -579,7 +579,7 @@ export const awayStyles = css`
   }
   /* Levar para o ResolvIA: a list for the maintenance and one for the routines */
   .field.mirror-pick {
-    margin: 6px 0 10px;
+    margin: 6px 0 18px;
   }
   /* Casa ou Bens: before the rooms of a task, two halves of the same size */
   .seg.where {

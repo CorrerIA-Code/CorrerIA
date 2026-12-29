@@ -31,7 +31,7 @@
 .ronda-grupos { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
 .ronda-card .acoes .btn { width: 100%; }
 @media (min-width: 1000px) { .ronda-card .acoes .btn { width: 280px; } }
-.ronda-outro { margin-top: 10px; }
+.ronda-outro { margin-top: 8px; }
 .duas-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; margin-top: 14px; }  /* O De e o Até do horário de silêncio */
 .duas-horas .campo { margin: 0; }
 .duas-horas .btn { grid-column: 1 / -1; }
@@ -52,7 +52,7 @@ ul.ronda-hist li:last-child { border-bottom: 0; }
 .quem-p .pdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
 .quem-p.pcor.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--text); }
 .quem-p.pcor.on span { color: var(--muted); }
-.op-testar { width: 100%; margin-top: 14px; }
+.op-testar { width: 100%; margin-top: 18px; }
 .campo + .op-testar { margin-top: 0; }  /* o campo de cima já tem os 16 px embaixo: o vão é um só */
 #ronda-aviso .sub-box .campo + .campo { margin-top: 14px; }
 
@@ -105,7 +105,7 @@ ul.ronda-hist li:last-child { border-bottom: 0; }
 .dados-acoes.nova-fim { margin-top: 6px; }
 /* O Salvar da Memória da IA na largura do cartão, como os outros */
 .dados-acoes.mem-acoes { margin-top: 4px; }
-.mem-acoes + .busca-rapida { margin-top: 14px; }
+.mem-acoes + .busca-rapida { margin-top: 18px; }
 
 /* A tela Agora: Hoje nos apps (o ícone e o nome de cada app, as linhas, a atrasada em vermelho), as listas do Quadro (o nome à esquerda, o valor à
    direita e a barra embaixo) e o Placar */

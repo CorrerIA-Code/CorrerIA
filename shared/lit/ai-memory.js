@@ -26,9 +26,9 @@ export const memoriaIaStyles = `
     border: 1px solid var(--rv-field-line); background: var(--rv-surface-2); color: var(--rv-text); font: inherit; }
   .mem-ia textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mem-ia textarea:focus { outline: none; border-color: var(--rv-accent); }
-  .mem-ia .ai-actions { margin-top: 10px; }
+  .mem-ia .ai-actions { margin-top: 18px; padding-top: 0; }
   .mem-ia .mem-lista { list-style: none; margin: 14px 0 0; padding: 0; }
-  .mem-ia .busca-rapida { margin: 14px 0 0; }
+  .mem-ia .busca-rapida { margin: 18px 0 0; }
   .mem-ia .busca-nada { margin: 10px 0 0; }
   .mem-ia .mem-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rv-line); }
   .mem-ia .mem-lista li:first-child { border-top: 0; padding-top: 0; }

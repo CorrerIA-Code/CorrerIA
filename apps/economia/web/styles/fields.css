@@ -37,7 +37,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-ove
 .sug-op:first-child{border-top:0}
 .sug-op:active,.sug-op:focus-visible{background:var(--accent-soft);outline:none}
 .mono{font-family:var(--font-mono);letter-spacing:.04em}
-.row-form{display:flex;gap:8px;flex-wrap:wrap}
+.row-form{display:flex;gap:8px;flex-wrap:wrap}.sub-box > .set-row + .row-form{margin-top:8px}
 /* a auditoria UX de 9/12: o Adicionar do Nunca mostrar embaixo do campo */
 @media (max-width:999px){.row-form.campo-e-botao > .btn{flex:1 1 100%;justify-content:center}}
 @media (min-width:1000px){.row-form.campo-e-botao > .field{flex-grow:999}.row-form.campo-e-botao > .btn{flex:1 1 auto}} /* Sem caber ao lado (o cartão estreito, a 1000 px), o botão desce e ocupa a linha */

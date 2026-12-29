@@ -14,7 +14,7 @@
 @media (max-width: 480px) { :is(.sf-pick, .chips.grid:not(.durs, .dur-saltos)):not(:has(> [hidden])) > :is(.pk, .chip):last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* a lista do ResolvIA: a bolinha na cor de lá; escolhida, o fundo na cor dela */
 .lchip { gap: 8px; }
-.chip > .ic.sm, .pick-grid .pk > .ic.sm, .quem-p > .ic.sm { width: 17px; height: 17px; } /* A medida do botão de escolha dos 8 apps */
+.chip > .ic.sm, .seg button > .ic.sm, .pick-grid .pk > .ic.sm, .quem-p > .ic.sm { width: 17px; height: 17px; } /* A medida do botão de escolha dos 8 apps */
 .chip[data-outra], .chip:has(> .ic) { gap: 6px; } /* O ícone de toda escolha com o vão do Outra data (o Hoje, o Lançar, a Garantia) */
 /* Outra data: o mês, no visual do app */
 .tcal { margin-top: 10px; padding: 8px 8px 10px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); }
@@ -98,6 +98,7 @@
 .sub-box .opts > li:has(> .oa > .switch) .oa { flex: none; }
 /* o Verificar de novo no fim do cartão (IA e Falar), como nos outros apps; no computador, à direita */
 .opts > li.oa-fim { justify-content: flex-end; }
+.opts > li.campo-li + li.oa-fim { padding-top: 6px; }
 .opts > li.oa-fim .oa { flex: 1 1 100%; }
 .opts > li.oa-fim .oa > .btn { width: 100%; justify-content: center; }
 @media (min-width: 1000px) { .opts > li.oa-fim .oa { flex: none; } .opts > li.oa-fim .oa > .btn { width: 280px; } }

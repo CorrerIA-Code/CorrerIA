@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.262.1
+
+- **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.
+
 ## 1.262.0
 
 - **Quanto dura cada tipo**: em **Mais › Configurações › Opções**, ponha quantos anos dura cada categoria. O **Consertar ou trocar?** usa o seu número na hora.
