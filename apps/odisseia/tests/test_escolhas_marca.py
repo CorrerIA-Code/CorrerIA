@@ -1,4 +1,4 @@
-"""Dois padrões da família, lidos no app.js e no styles.css:
+"""Dois padrões da família, lidos na web/ e no styles.css:
 
 - «Escolhas em botões»:
   as barras de escolhas (.seg, .modo, .temas) são feitas de botões com a borda, a marcada cheia na cor do app.
@@ -9,6 +9,8 @@ import os
 import re
 import unittest
 
+from tests.apoio import fonte_da_tela
+
 WWW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www")
 
 
@@ -18,7 +20,7 @@ def ler(nome):
 
 
 CSS = ler("styles.css")
-APP = ler("app.js")
+APP = fonte_da_tela()
 
 
 def regra(sel):
@@ -68,7 +70,7 @@ class Marca(unittest.TestCase):
         botao = ('<button type="button" class="{} ir-inicio" data-a="ir" data-v="agora" tabindex="-1" '
                  'aria-label="Ir para o Agora" title="Agora">${{ICONE_APP}}Odisse<span>IA</span></button>')
         self.assertIn(botao.format("brand"), APP)
-        self.assertIn(botao.format("side-brand").replace("Odisse<span>IA</span>", "${CURTO ? '' : 'Odisse<span>IA</span>'}"), APP)  # recolhida, só o ícone
+        self.assertIn(botao.format("side-brand").replace("Odisse<span>IA</span>", "${CURTO ? '' : html`Odisse<span>IA</span>`}"), APP)  # recolhida, só o ícone
         self.assertNotIn('<span class="brand">', APP)
         self.assertNotIn('<div class="side-brand">', APP)
         self.assertIn("ir: el => ir(el.dataset.v),", APP)

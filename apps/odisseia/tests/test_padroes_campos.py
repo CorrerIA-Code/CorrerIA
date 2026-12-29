@@ -12,9 +12,11 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from tests.apoio import fonte_da_tela
+
 RAIZ = Path(__file__).resolve().parent.parent
 WWW = RAIZ / "app" / "www"
-APP = (WWW / "app.js").read_text(encoding="utf-8")
+APP = fonte_da_tela()
 CSS = (WWW / "styles.css").read_text(encoding="utf-8")
 
 
@@ -85,7 +87,7 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
 class Tab(unittest.TestCase):
     def test_fora_do_tab(self):
         self.assertIn('<button class="fechar" data-a="fechar" tabindex="-1" aria-label="Fechar">', APP)
-        self.assertIn('<button class="icbtn" data-a="mem-del" data-v="${esc(x.id)}" tabindex="-1" aria-label="Apagar">', APP)
+        self.assertIn('<button class="icbtn" data-a="mem-del" data-v="${x.id}" tabindex="-1" aria-label="Apagar">', APP)
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
     def test_o_abrir_tudo_e_o_fechar_tudo(self):

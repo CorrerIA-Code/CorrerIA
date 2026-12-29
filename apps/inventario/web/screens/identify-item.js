@@ -10,7 +10,8 @@ import { CCATS, durNum, durText } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
 import { D, aiOn, consComodoOn, derive, garOn, setRev, upsertItem, visionOn } from "../core/state.js";
-import { $, esc, ic, money } from "../helpers/format.js";
+import { $, ic, money } from "../helpers/format.js";
+import { desenhar, emTexto, html, live, nothing, pedacos, travar, trechos, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { showItemSheet } from "./item-sheet.js";
 import { catsCasa } from "./search.js";
@@ -23,7 +24,7 @@ export function openIdentificar(it0) {
   let gen = 0, busy = false, last = null;
   const entry = openDialog({
     cls: "modal", label: "Identificar com IA",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan", "Identificar com IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan", "Identificar com IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b">
           <div class="field"><label for="id-dica">${oti("spark")}Dica para a IA</label><div class="id-refino">
             <input type="text" id="id-dica" class="input" data-id-hint maxlength="400" autocomplete="off" placeholder="Ex.: qual modelo é esse?">
@@ -40,7 +41,7 @@ export function openIdentificar(it0) {
   const hintIn = $("[data-id-hint]", dlg), againBtn = $("[data-id-again]", dlg), saveBtn = $("[data-id-save]", dlg);
   const catOpts = (sel) => {
     const list = cons ? CCATS : bem ? [["imoveis", "Imóvel"], ["veiculos", "Veículo"], ["outros", "Outro"]] : catsCasa(sel);
-    return list.map(([k, v]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
+    return pedacos(list.map(([k, v]) => html`<option value="${k}" .selected=${live(k === sel)}>${v}</option>`));
   };
   const renderRes = (r, example) => {
     const it = D.itemById.get(it0.id) || it0;
@@ -48,21 +49,21 @@ export function openIdentificar(it0) {
     const useValDefault = showVal && !(+it.value > 0);
     const showDur = cons && durNum(r.dur) > 0;
     const useDurDefault = showDur && !durNum(it.dur);
-    const paras = String(r.resumo || "").split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-    slot.innerHTML = `
-        ${example ? `<p class="help">Exemplo simulado da prévia: no Home Assistant, a IA analisa as fotos reais do item.</p>` : ""}
-        ${paras ? `<div class="id-resumo">${paras}</div>` : ""}
+    const paras = pedacos(String(r.resumo || "").split(/\n{2,}/).filter(Boolean).map((p) => html`<p>${trechos(p, /\n/g, () => html`<br>`)}</p>`));
+    desenhar(html`
+        ${example ? html`<p class="help">Exemplo simulado da prévia: no Home Assistant, a IA analisa as fotos reais do item.</p>` : ""}
+        ${paras ? html`<div class="id-resumo">${paras}</div>` : ""}
         <form class="form id-form" data-id-form novalidate>
-          <div class="field"><label for="id-name">${oti("edit")}Nome atualizado</label><textarea id="id-name" class="input grow" rows="1" name="name" maxlength="200">${esc(r.name || it.name)}</textarea></div>
-          ${cons ? "" : `<div class="row2">
-            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="60" autocomplete="off" value="${esc(r.brand || it.brand || "")}" placeholder="Ex.: Electrolux"></div>
-            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" value="${esc(r.model || it.model || "")}" placeholder="Ex.: SF100"></div>
+          <div class="field"><label for="id-name">${oti("edit")}Nome atualizado</label><textarea id="id-name" class="input grow" rows="1" name="name" maxlength="200" .value=${valorVivo(r.name || it.name)}></textarea></div>
+          ${cons ? "" : html`<div class="row2">
+            <div class="field"><label for="id-brand">${oti("tag")}Marca</label><input id="id-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(r.brand || it.brand || "")} placeholder="Ex.: WAP"></div>
+            <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: SF100"></div>
           </div>`}
-          <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="4000">${esc(r.details || it.details || "")}</textarea></div>
-          ${bem ? campoEscolha("id-cat", "cat", `${oti("grid")}Tipo`, catOpts(r.cat || it.cat), "seg tipo") : campoEscolha("id-cat", "cat", `${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}
-          ${campoOpcoes(showVal ? `<label class="id-opt"><span><b>Atualizar valor estimado</b><small>Sugerido: ${money(r.value)}${+it.value > 0 ? ` · atual: ${money(it.value)}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useVal"${useValDefault ? " checked" : ""}><span class="track"></span></span></label>` : "",
-        showDur ? `<label class="id-opt"><span><b>Atualizar duração estimada</b><small>Sugerida: ${esc(durText(r.dur))}${durNum(it.dur) ? ` · atual: ${esc(durText(it.dur))}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useDur"${useDurDefault ? " checked" : ""}><span class="track"></span></span></label>` : "")}
-        </form>`;
+          <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="4000" .value=${valorVivo(r.details || it.details || "")}></textarea></div>
+          ${bem ? campoEscolha("id-cat", "cat", html`${oti("grid")}Tipo`, catOpts(r.cat || it.cat), "seg tipo") : campoEscolha("id-cat", "cat", html`${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}
+          ${campoOpcoes(showVal ? html`<label class="id-opt"><span><b>Atualizar valor estimado</b><small>Sugerido: ${money(r.value)}${+it.value > 0 ? ` · atual: ${money(it.value)}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useVal" .checked=${live(!!useValDefault)}><span class="track"></span></span></label>` : "",
+        showDur ? html`<label class="id-opt"><span><b>Atualizar duração estimada</b><small>Sugerida: ${durText(r.dur)}${durNum(it.dur) ? ` · atual: ${emTexto(durText(it.dur))}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useDur" .checked=${live(!!useDurDefault)}><span class="track"></span></span></label>` : "")}
+        </form>`, slot);
     pintaEscolhas($("[data-id-form]", slot));
     iconesCampos(slot); dobrarCampos(dlg); // Os campos chegam depois de a janela abrir: fecham pelo título, menos o nome
     saveBtn.disabled = false;
@@ -70,8 +71,8 @@ export function openIdentificar(it0) {
   async function run() {
     if (busy) return;
     const my = ++gen;
-    busy = true; err.hidden = true; saveBtn.disabled = true; againBtn.disabled = true;
-    slot.innerHTML = `<div class="wbusy"><span class="spin lg"></span><p><b>Identificando pela foto…</b><span>Analisando a foto para identificar o item…</span></p></div>`;
+    busy = true; err.hidden = true; travar(saveBtn); travar(againBtn);
+    desenhar(html`<div class="wbusy"><span class="spin lg"></span><p><b>Identificando pela foto…</b><span>Analisando a foto para identificar o item…</span></p></div>`, slot);
     try {
       const res = await API.post("api/ai/item", { item: it0.id, hint: hintIn.value.trim() });
       if (my !== gen || !document.contains(dlg)) return;
@@ -79,10 +80,10 @@ export function openIdentificar(it0) {
       renderRes(res.item, !!res.example);
     } catch (e) {
       if (my !== gen || !document.contains(dlg)) return;
-      slot.replaceChildren();
+      desenhar(nothing, slot);
       err.hidden = false; err.textContent = e.message;
     } finally {
-      if (my === gen && document.contains(dlg)) { busy = false; againBtn.disabled = false; againBtn.innerHTML = `${ic("refresh")}Identificar de novo`; }
+      if (my === gen && document.contains(dlg)) { busy = false; againBtn.disabled = false; desenhar(html`${ic("refresh")}Identificar de novo`, againBtn); }
     }
   }
   async function aplicar() {
@@ -114,7 +115,7 @@ export function openIdentificar(it0) {
       if (garOn()) body.warranty = it.warranty || "";
       if (bem && it.fipe) body.fipe = it.fipe;
     }
-    saveBtn.disabled = true; err.hidden = true;
+    travar(saveBtn); err.hidden = true;
     try {
       const res = await API.put(`api/items/${encodeURIComponent(it.id)}`, body);
       setRev(res.rev); upsertItem(res.item); derive();

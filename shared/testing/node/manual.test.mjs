@@ -75,6 +75,7 @@ describe("o manual em trechos", () => {
     assert.ok(comprido.length >= 3 && comprido.every((t) => t.texto.length <= 1100));
     assert.deepEqual(separar(""), []);
     assert.equal(separar("### Só isto\n\nTexto.")[0].titulo, "Só isto");
+    assert.equal(separar('<h1 align="center">GerencIA</h1>\n\nTexto.')[0].titulo, "GerencIA", "o título centralizado");
   });
   test("acha pelas palavras, o mais certo primeiro; nada quando o manual não fala disso", () => {
     assert.equal(m.procurar("como recebo uma notificação no telefone?")[0].titulo, "Avisos");

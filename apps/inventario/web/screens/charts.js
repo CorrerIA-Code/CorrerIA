@@ -8,10 +8,12 @@ import { fail } from "../components/toast.js";
 import { CAT, VENCE, fimData, pelaValidade, venceGrupo } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
+import { graficoUsoIA } from "../core/shared-html.js";
 import { BENS_GROUPS, D, S, aiOn, anxOn, bensGroup, bensOn, consOn, deprecOn, diaLocal, garOn, isBens, luzKwh, luzOn, luzReais, valorHoje, vl } from "../core/state.js";
-import { $, $$, PREVIEW, RS, corCat, corRoom, esc, ic, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
-import { graficoUsoIA } from "../shared/ai-usage-by-kind.js";
+import { corCat, corRoom } from "../helpers/colors.js";
+import { $, $$, PREVIEW, RS, ic, iconText, int, moneyR, nf1, pct, plural } from "../helpers/format.js";
 import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
+import { desenhar, emTexto, html, keyed, live, nothing, pedacos, repeat, svg } from "../shared/lit.js";
 import { cotasGraficoHtml } from "./external-apis.js";
 import { emptyMark, primeiroItem } from "./home.js";
 import { alca } from "./room-forms.js";
@@ -68,10 +70,10 @@ export function chartData() {
 function hbars(rows, conta = false, max = Math.max(...rows.map((x) => x.v), 1), itens = false) { // barras de uma cor, da maior para a menor (conta: quantos, não reais)
   const fmt = conta ? int : moneyR;
   // x.cor: a cor da categoria
-  return `<ul class="hbars${itens ? " itens" : ""}">${rows.map((x) => `<li><div class="hbar"${x.cor ? ` data-accent="${esc(x.cor)}"` : ""}>
-        <span class="hb-t"><span class="hb-n">${x.cor ? `<span class="cat-dot" aria-hidden="true"></span>` : ""}${x.tag || ""}<b>${esc(x.name)}</b></span><span class="hb-s">${esc(x.sub)}</span></span>
-        <span class="hb-v"><b>${x.vt != null ? esc(x.vt) : fmt(x.v)}</b><span>${esc(x.share)}</span></span>
-        <span class="hb-bar" aria-hidden="true"><i style="width:${Math.max(0.6, (x.v / max) * 100).toFixed(2)}%"></i></span></div></li>`).join("")}</ul>`;
+  return html`<ul class="hbars${itens ? " itens" : ""}">${rows.map((x) => html`<li><div class="hbar" data-accent=${x.cor || nothing}>
+        <span class="hb-t"><span class="hb-n">${x.cor ? html`<span class="cat-dot" aria-hidden="true"></span>` : ""}${x.tag || ""}<b>${x.name}</b></span><span class="hb-s">${x.sub}</span></span>
+        <span class="hb-v"><b>${x.vt != null ? x.vt : fmt(x.v)}</b><span>${x.share}</span></span>
+        <span class="hb-bar" aria-hidden="true"><i style="width:${Math.max(0.6, (x.v / max) * 100).toFixed(2)}%"></i></span></div></li>`)}</ul>`;
 }
 // Os gráficos que levam a uma ação, cada um com a frase que diz se a notícia é boa ou ruim (na cor do sinal). As mesmas contas do graficos.py (o PDF
 // e a ferramenta indicadores do CorrerIA; o e2e_graficos_acao confere as frases). O Categorias dos consumíveis saiu: só contava.
@@ -143,46 +145,39 @@ function deprecData() {
 // os gráficos novos, na ordem: o que acaba, as garantias, os valiosos sem foto e a depreciação (o Amados × odiados saiu na 1.190.0: «popde tirar
 // fora esse nos gráfricos e relatório»). A tela Gráficos e o Relatório usam os mesmos
 export function graficosNovos() {
-  const out = [], cap = (t) => `<p class="muted bands-cap">${t}</p>`;
+  const out = [], cap = (t) => html`<p class="muted bands-cap">${t}</p>`;
   const a = acabaData();
   if (a) out.push({ id: "acaba", icon: "hourglass", title: "O que acaba e quando", d: a,
-    body: hbars(a.grupos.filter((g) => g.n).map((g) => ({ name: g.nome, sub: g.itens.slice(0, 2).map((it) => it.name).join(", ") + (g.n > 2 ? "…" : ""), v: g.n, share: pctTxt(g.n, a.total) })), true)
-      + (a.sem ? cap(`${plural(a.sem, "consumível está", "consumíveis estão")} sem duração.`) : "") });
+    body: pedacos([hbars(a.grupos.filter((g) => g.n).map((g) => ({ name: g.nome, sub: g.itens.slice(0, 2).map((it) => it.name).join(", ") + (g.n > 2 ? "…" : ""), v: g.n, share: pctTxt(g.n, a.total) })), true), a.sem ? cap(`${plural(a.sem, "consumível está", "consumíveis estão")} sem duração.`) : ""]) });
   const g = garantiasData();
   if (g) out.push({ id: "garantias", icon: "calendar", title: "Garantias vencendo", d: g,
-    body: g.linhas.length ? hbars(g.linhas.slice(0, 10).map(({ it, n, anexo }) => ({ name: it.name, sub: anexo ? anexo.nome : "",
-      v: n, vt: dm(diaLocal(garAte(it))), share: n === 0 ? "hoje" : plural(n, "dia", "dias") })), true, GAR_JANELA, true)
-      + (g.linhas.length > 10 ? cap(`E mais ${plural(g.linhas.length - 10, "garantia", "garantias")}.`) : "") : "" });
+    body: g.linhas.length ? pedacos([hbars(g.linhas.slice(0, 10).map(({ it, n, anexo }) => ({ name: it.name, sub: anexo ? anexo.nome : "",
+      v: n, vt: dm(diaLocal(garAte(it))), share: n === 0 ? "hoje" : plural(n, "dia", "dias") })), true, GAR_JANELA, true), g.linhas.length > 10 ? cap(`E mais ${plural(g.linhas.length - 10, "garantia", "garantias")}.`) : ""]) : "" });
   const v = valiososData();
   if (v) out.push({ id: "valiosos", icon: "image", title: "Valiosos sem foto", d: v,
-    body: v.linhas.length ? hbars(v.linhas.slice(0, 10).map(({ it, v: val }) => ({ name: it.name,
-      sub: D.roomById.get(it.room)?.name || "", v: val, share: "" })), false, undefined, true)
-      + (v.linhas.length > 10 ? cap(`E mais ${plural(v.linhas.length - 10, "item", "itens")}.`) : "") : "" });
+    body: v.linhas.length ? pedacos([hbars(v.linhas.slice(0, 10).map(({ it, v: val }) => ({ name: it.name,
+      sub: D.roomById.get(it.room)?.name || "", v: val, share: "" })), false, undefined, true), v.linhas.length > 10 ? cap(`E mais ${plural(v.linhas.length - 10, "item", "itens")}.`) : ""]) : "" });
   const dp = deprecData();
   if (dp) out.push({ id: "deprec", icon: "clock", title: "Valor dos bens daqui a um ano", d: dp,
-    body: `<div class="area" data-slot="area" data-serie="deprec" role="img" aria-label="${esc(`Valor dos bens mês a mês, de ${dp.serie[0].label} a ${dp.serie[23].label}, com a previsão a partir de ${dp.serie[12].label}: de ${moneyR(dp.serie[0].v)} a ${moneyR(dp.serie[23].v)}`)}"></div>` });
+    body: html`<div class="area" data-slot="area" data-serie="deprec" role="img" aria-label="${`Valor dos bens mês a mês, de ${dp.serie[0].label} a ${dp.serie[23].label}, com a previsão a partir de ${dp.serie[12].label}: de ${moneyR(dp.serie[0].v)} a ${moneyR(dp.serie[23].v)}`}"></div>` });
   return out;
 }
-export const leadSinal = (g) => `<p class="lead ${g.d.sinal}">${esc(g.d.frase)}</p>`;
-const painelNovo = (g) => `<section class="panel" id="g-${g.id}"><h2>${secIc(g.icon)}${g.title}</h2>${leadSinal(g)}${g.body}</section>`;
+export const leadSinal = (g) => html`<p class="lead ${g.d.sinal}">${g.d.frase}</p>`;
+const painelNovo = (g) => html`<section class="panel" id="g-${g.id}"><h2>${secIc(g.icon)}${g.title}</h2>${leadSinal(g)}${g.body}</section>`;
 /* Os gráficos que só repartem o valor (os cômodos, as categorias, os mais valiosos e os bens) não dizem se a notícia é boa ou ruim nem levam a uma
    ação: ficam juntos em «Onde está o valor», no fim, fechado de início nos Gráficos (data-recolhida; o Relatório e o PDF mostram aberto). As Faixas
    de valor saíram. pre: o começo dos ids (g nos Gráficos, rg no Relatório); leads: a frase de cada um (só nos Gráficos, como antes). */
 export function ondeValor(c, pre, leads) {
   const T = c.total, nb = c.bens.length, of = nb ? "do que há em casa" : "do patrimônio";
-  const lead = (t) => (leads ? `<p class="lead">${t}</p>` : "");
-  const parte = (id, icon, title, body) => `<div class="valor-parte" id="${pre}-${id}"><h3>${secIc(icon)}${title}</h3>${body}</div>`;
+  const lead = (t) => (leads ? html`<p class="lead">${t}</p>` : "");
+  const parte = (id, icon, title, body) => html`<div class="valor-parte" id="${pre}-${id}"><h3>${secIc(icon)}${title}</h3>${body}</div>`;
   const top = c.valued.slice(0, 10);
-  return [
-    c.rooms.length ? parte("rooms", "rooms", "Cômodos", (c.rooms.length > 1 ? lead(c.half === 1 ? `${esc(c.rooms[0].r.name)} tem ${pctTxt(c.rooms[0].v, T)} ${of}.` : `${int(c.half)} cômodos somam metade ${of}.`) : "")
-      + hbars(c.rooms.map((x) => ({ tag: `<span class="mt soft">${esc(x.r.code)}</span>`, cor: corRoom(x.r.id), name: x.r.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))) : "",
-    c.cats.length ? parte("cats", "grid", "Categorias", (c.cats.length > 1 ? lead(`${esc(c.cats[0].name)} vale ${pctTxt(c.cats[0].v, T)} do total.`) : "")
-      + hbars(c.cats.map((x) => ({ cor: corCat(x.k), name: x.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))) : "",
-    top.length ? parte("top", "gem", "Itens mais valiosos", (c.items.length >= 10 ? lead(`Os 10 itens mais caros somam ${pctTxt(c.top10, T)} ${of}.`) : "")
-      + hbars(top.map((i) => ({ name: i.name, sub: D.roomById.get(i.room)?.name || "", v: vl(i), share: pctTxt(vl(i), T) })), false, undefined, true)) : "",
-    nb ? parte("bens", "home", "Bens", lead(c.groups.length > 1 ? `${esc(c.groups[0].name)} são ${pctTxt(c.groups[0].v, D.bensTotal)} dos bens.` : `${plural(nb, "bem", "bens")} fora de casa, ${moneyR(D.bensTotal)}.`)
-      + hbars(c.bens.slice(0, 10).map((i) => ({ name: i.name, sub: { imoveis: "Imóvel", veiculos: "Veículo" }[i.cat] || CAT[i.cat] || "Outro", v: vl(i), share: pctTxt(vl(i), D.bensTotal) })), false, undefined, true)) : "",
-  ].join("");
+  return pedacos([
+    c.rooms.length ? parte("rooms", "rooms", "Cômodos", pedacos([c.rooms.length > 1 ? lead(c.half === 1 ? `${emTexto(c.rooms[0].r.name)} tem ${pctTxt(c.rooms[0].v, T)} ${of}.` : `${int(c.half)} cômodos somam metade ${of}.`) : "", hbars(c.rooms.map((x) => ({ tag: html`<span class="mt soft">${x.r.code}</span>`, cor: corRoom(x.r.id), name: x.r.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))])) : "",
+    c.cats.length ? parte("cats", "grid", "Categorias", pedacos([c.cats.length > 1 ? lead(`${emTexto(c.cats[0].name)} vale ${pctTxt(c.cats[0].v, T)} do total.`) : "", hbars(c.cats.map((x) => ({ cor: corCat(x.k), name: x.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))])) : "",
+    top.length ? parte("top", "gem", "Itens mais valiosos", pedacos([c.items.length >= 10 ? lead(`Os 10 itens mais caros somam ${pctTxt(c.top10, T)} ${of}.`) : "", hbars(top.map((i) => ({ name: i.name, sub: D.roomById.get(i.room)?.name || "", v: vl(i), share: pctTxt(vl(i), T) })), false, undefined, true)])) : "",
+    nb ? parte("bens", "home", "Bens", pedacos([lead(c.groups.length > 1 ? `${emTexto(c.groups[0].name)} são ${pctTxt(c.groups[0].v, D.bensTotal)} dos bens.` : `${plural(nb, "bem", "bens")} fora de casa, ${moneyR(D.bensTotal)}.`), hbars(c.bens.slice(0, 10).map((i) => ({ name: i.name, sub: { imoveis: "Imóvel", veiculos: "Veículo" }[i.cat] || CAT[i.cat] || "Outro", v: vl(i), share: pctTxt(vl(i), D.bensTotal) })), false, undefined, true)])) : "",
+  ]);
 }
 export function viewCharts() {
   // Um cartão por id (a Ordem dos cartões); nomes: o título de cada um que muda (o dos valiosos), para a janela
@@ -190,15 +185,15 @@ export function viewCharts() {
   for (const g of graficosNovos()) { C[g.id] = painelNovo(g); nomes[g.id] = g.title; }
   const usoH = cardUsoIAG(usoGraf);  // O Uso da IA, só com custo neste mês (com ou sem patrimônio)
   if (usoH) C.uso_ia = usoH;
-  const dobrar = `<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.charts" hidden></button></div>`;
+  const dobrar = html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.charts" hidden></button></div>`;
   if (!D.pat.length) {
     delete C.deprec; // sem patrimônio, só os gráficos que levam a uma ação (como antes)
-    if (!Object.keys(C).length) return `<div class="empty">${emptyMark()}<h2>Nada para mostrar ainda</h2><p>Cadastre itens com valor para ver os gráficos.</p><div class="acts">${primeiroItem().acts}</div></div>`;
-    return `<div class="mscreen charts">${dobrar}${cartoesGraficos(C, nomes)}</div>`;
+    if (!Object.keys(C).length) return html`<div class="empty">${emptyMark()}<h2>Nada para mostrar ainda</h2><p>Cadastre itens com valor para ver os gráficos.</p><div class="acts">${primeiroItem().acts}</div></div>`;
+    return html`<div class="mscreen charts">${dobrar}${cartoesGraficos(C, nomes)}</div>`;
   }
   const c = chartData(), T = c.total, nb = c.bens.length;
-  const lead = (t) => `<p class="lead">${t}</p>`;
-  C.kpis = `<section class="panel" id="g-kpis">
+  const lead = (t) => html`<p class="lead">${t}</p>`;
+  C.kpis = html`<section class="panel" id="g-kpis">
       <h2>${secIc("gauge")}Resumo</h2>
       <div class="kpis" style="${kpiN(moneyR(D.total))}">
       ${kpiCard("wallet", "Patrimônio", moneyR(D.total), nb ? `${moneyR(D.bensTotal)} em bens` : "")}
@@ -208,21 +203,21 @@ export function viewCharts() {
       </div>
     </section>`;
   if (c.series.length >= 2) {
-    C.time = `<section class="panel" id="g-time">
+    C.time = html`<section class="panel" id="g-time">
       <h2>${secIc("history")}Patrimônio mês a mês</h2>
-      ${lead(`Pela data de cadastro: ${moneyR(c.series[c.series.length - 1].v)} em ${esc(c.series[c.series.length - 1].label)}.`)}
-      <div class="area" data-slot="area" role="img" aria-label="${esc(`Patrimônio cadastrado mês a mês, de ${c.series[0].label} a ${c.series[c.series.length - 1].label}: de ${moneyR(c.series[0].v)} a ${moneyR(c.series[c.series.length - 1].v)}`)}"></div>
+      ${lead(`Pela data de cadastro: ${moneyR(c.series[c.series.length - 1].v)} em ${emTexto(c.series[c.series.length - 1].label)}.`)}
+      <div class="area" data-slot="area" role="img" aria-label="${`Patrimônio cadastrado mês a mês, de ${c.series[0].label} a ${c.series[c.series.length - 1].label}: de ${moneyR(c.series[0].v)} a ${moneyR(c.series[c.series.length - 1].v)}`}"></div>
     </section>`;
   }
   const luzH = cardLuz();
   if (luzH) C.luz = luzH;
-  C.valor = `<section class="panel valor" id="g-valor" data-recolhida>
+  C.valor = html`<section class="panel valor" id="g-valor" data-recolhida>
       <h2>${secIc("wallet")}Onde está o valor</h2>
       <div class="valor-partes mosaico">${ondeValor(c, "g", true)}</div>
     </section>`;
   const cotasH = cotasGraficoHtml(extInteg);
   if (cotasH) C.cotas = cotasH;
-  return `<div class="mscreen charts">
+  return html`<div class="mscreen charts">
     ${dobrar}
     ${cartoesGraficos(C, nomes)}
     </div>`;
@@ -233,7 +228,7 @@ function cardLuz() {
   if (!gs.length) return "";
   const r = gs.every((g) => g.reais != null), soma = (k) => gs.reduce((s, g) => s + g[k], 0);
   const linhas = gs.map((g) => { const it = D.itemById.get(g.id); return { name: it.name, sub: (D.roomById.get(it.room) || {}).name || "", v: g.kwh, vt: r ? luzReais(g.reais) : luzKwh(g.kwh), share: r ? luzKwh(g.kwh) : "" }; });
-  return `<section class="panel" id="g-luz">
+  return html`<section class="panel" id="g-luz">
       <h2>${secIc("bulb")}Gasto de luz</h2>
       <p class="lead">${gs.length > 1 ? `Juntos, ${plural(gs.length, "item", "itens")} gastam ${r ? luzReais(soma("reais")) : luzKwh(soma("kwh"))} por mês.` : "Por mês, pela média dos últimos 30 dias."}</p>
       ${hbars(linhas, false, Math.max(...linhas.map((x) => x.v), 0.01), true)}
@@ -243,8 +238,8 @@ function cardLuz() {
 let usoGraf = null, usoGrafEm = 0, usoGrafPedido = false;
 function cardUsoIAG(u) {
   const icone = { custo: "wallet", ia: "spark", tokens: "bars" };
-  const h = aiOn() ? graficoUsoIA(u, nomeUso, (parte, titulo, corpo, cls = "") => `<div class="iag-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${ic(icone[parte])}</span>${titulo}</div>${corpo}</div>`) : "";
-  return h && `<section class="panel uso-ia-g" id="g-uso-ia">
+  const h = aiOn() ? graficoUsoIA(u, nomeUso, (parte, titulo, corpo, cls = "") => `<div class="iag-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${iconText(icone[parte])}</span>${titulo}</div>${corpo}</div>`) : "";
+  return h && html`<section class="panel uso-ia-g" id="g-uso-ia">
       <h2>${secIc("spark")}Uso da IA</h2>
       ${h}
     </section>`;
@@ -254,9 +249,9 @@ export function loadUsoGraf() {
   if (PREVIEW || !aiOn() || usoGrafPedido || Date.now() - usoGrafEm < 30000) return;
   usoGrafPedido = true;
   API.get("api/ai/usage").then((u) => {
-    const antes = cardUsoIAG(usoGraf);
+    const mudou = JSON.stringify(u) !== JSON.stringify(usoGraf);
     usoGraf = u;
-    if (base.name === "charts" && cardUsoIAG(u) !== antes) renderView(false);
+    if (base.name === "charts" && mudou) renderView(false);
   }).catch(() => { /* sem os números, sem o cartão */ }).finally(() => { usoGrafPedido = false; usoGrafEm = Date.now(); });
 }
 const GRAF_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que acaba e quando"], ["garantias", "calendar", "Garantias vencendo"],
@@ -295,15 +290,15 @@ function cartoesGraficos(C, nomes) {
     const [, icone, nome] = GRAF_CARTOES.find((x) => x[0] === id);
     return [id, icone, nomes[id] || nome];
   });
-  let h = "", par = "";
-  const fecha = () => { if (par) h += `<div class="chart-pair mosaico">${par}</div>`; par = ""; };
+  const h = [], cartoes = (ids) => repeat(ids, (id) => id, (id) => C[id]);
+  let par = [];
+  const fecha = () => { if (par.length) h.push([`par-${par[0]}`, html`<div class="chart-pair mosaico">${cartoes(par)}</div>`]); par = []; };
   for (const id of graficosAMostrar(st).filter((x) => C[x])) {
-    if (GRAF_PAR.includes(id)) par += C[id];
-    else { fecha(); h += C[id]; }
+    if (GRAF_PAR.includes(id)) par.push(id);
+    else { fecha(); h.push([id, C[id]]); }
   }
   fecha();
-  return (h || `<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`)
-    + `<button type="button" class="ordem-fim" data-act="graf-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
+  return html`${h.length ? repeat(h, (x) => x[0], (x) => x[1]) : html`<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`}<button type="button" class="ordem-fim" data-act="graf-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
 }
 /* A janela: a frase do ResolvIA, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado fica apagado) e, no pé, sempre à
    vista, o Voltar à ordem de sempre (na ordem de sempre, desativado), que volta só a ordem. Arrastar é o alca e o arrastar dos cômodos (o evento
@@ -319,15 +314,15 @@ export function abrirOrdemGraficos(q = "graficos") {
   const cfg = ordCfg(q);
   const entry = openDialog({
     cls: "modal narrow ordem-graf", label: "Ordem dos cartões", onClose: () => { ordemPinta = null; },
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("grip", "Ordem dos cartões")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("grip", "Ordem dos cartões")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><p class="muted ord-nota">${cfg.nota}</p><ol class="ord-lista" data-slot="ord"></ol></div>
         <div class="dlg-f"><button type="button" class="btn ord-voltar" data-ord-voltar>${ic("rotate-ccw")}Voltar à ordem de sempre</button></div></div>`,
   });
   const dlg = entry.dlg, lista = $('[data-slot="ord"]', dlg), voltar = $("[data-ord-voltar]", dlg);
   ordemPinta = (foco) => {
     const st = S.settings || {}, vistos = ordCfg(q).vistos, oc = new Set(cartoesGraf(st[cfg.ocultos], cfg.ids)), n = vistos.length;
-    lista.innerHTML = vistos.map(([id, icone, nome], i) => `<li class="ord-linha${oc.has(id) ? " off" : ""}" data-ordem="${i}" data-id="${id}">${secIc(icone)}<b class="ord-nome">${esc(nome)}</b>
-        ${n > 1 ? alca("graf", nome) : ""}<label class="switch"><input type="checkbox" role="switch" switch data-mostrar="${id}" aria-label="${esc(`Mostrar ${nome}`)}"${oc.has(id) ? "" : " checked"}><span class="track" aria-hidden="true"></span></label></li>`).join("");
+    desenhar(pedacos(vistos.map(([id, icone, nome], i) => html`<li class="ord-linha${oc.has(id) ? " off" : ""}" data-ordem="${i}" data-id="${id}">${secIc(icone)}<b class="ord-nome">${nome}</b>
+        ${n > 1 ? alca("graf", nome) : ""}<label class="switch"><input type="checkbox" role="switch" switch data-mostrar="${id}" aria-label="${`Mostrar ${nome}`}" .checked=${live(!oc.has(id))}><span class="track" aria-hidden="true"></span></label></li>`)), lista);
     voltar.disabled = ordemGraficos(st[cfg.ordem], cfg.ids).join() === cfg.ids.join();
     if (foco) $(`[data-id="${foco}"] .grip`, lista)?.focus({ preventScroll: true });
   };
@@ -372,25 +367,25 @@ function desenhaArea(box, series) {
   const x = (i) => L + (i / (series.length - 1)) * (W - L - R), y = (v) => Tp + (1 - v / nice) * (H - Tp - B);
   const pts = series.map((s, i) => [x(i), y(s.v)]);
   const line = pts.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("");
-  const grid = [0.5, 1].map((f) => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(nice * f).toFixed(1)}" y2="${y(nice * f).toFixed(1)}"/><text class="gt" x="${L - 8}" y="${(y(nice * f) + 4).toFixed(1)}" text-anchor="end">${esc(moneyK(nice * f))}</text>`).join("");
+  const grid = pedacos([0.5, 1].map((f) => svg`<line class="g" x1="${L}" x2="${W - R}" y1="${y(nice * f).toFixed(1)}" y2="${y(nice * f).toFixed(1)}"/><text class="gt" x="${L - 8}" y="${(y(nice * f) + 4).toFixed(1)}" text-anchor="end">${moneyK(nice * f)}</text>`));
   // Um mês a cada 60 px no mínimo, e nenhum a menos de 60 px do último (que termina no fim do gráfico, alinhado à direita): o dez/27 não cobre mais
   // o out/27
   const passo = (W - L - R) / (series.length - 1), every = Math.max(1, Math.ceil(60 / passo));
-  const ticks = series.map((s, i) => i === series.length - 1 || (i % every === 0 && (series.length - 1 - i) * passo >= 60)
-    ? `<text class="xt" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === series.length - 1 ? "end" : "middle"}">${esc(s.label)}</text>` : "").join("");
+  const ticks = pedacos(series.map((s, i) => i === series.length - 1 || (i % every === 0 && (series.length - 1 - i) * passo >= 60)
+    ? svg`<text class="xt" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === series.length - 1 ? "end" : "middle"}">${s.label}</text>` : ""));
   const iHoje = series.findIndex((s) => s.prev) - 1; // A depreciação, depois de hoje, tracejada
   const solida = iHoje > 0 ? pts.slice(0, iHoje + 1).map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("") : line;
   const prevista = iHoje > 0 ? pts.slice(iHoje).map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("") : "";
   const [ex, ey] = pts[iHoje > 0 ? iHoje : pts.length - 1];
-  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+  desenhar(keyed({}, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       ${grid}<line class="base" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
-      <path class="fill" d="${line}L${(W - R).toFixed(1)} ${y(0)}L${L} ${y(0)}Z"/><path class="ln" d="${solida}"/>${prevista ? `<path class="ln prev" d="${prevista}"/>` : ""}
+      <path class="fill" d="${line}L${(W - R).toFixed(1)} ${y(0)}L${L} ${y(0)}Z"/><path class="ln" d="${solida}"/>${prevista ? svg`<path class="ln prev" d="${prevista}"/>` : ""}
       <circle class="end" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5"/>${ticks}
       <line class="cross" x1="0" x2="0" y1="${Tp}" y2="${y(0)}" visibility="hidden"/><circle class="dot" r="4.5" visibility="hidden"/></svg>
-      <div class="ctip" hidden></div>`;
-  const svg = $("svg", box), tip = $(".ctip", box), cross = $(".cross", svg), dot = $(".dot", svg);
+      <div class="ctip" hidden></div>`), box); // de novo a cada desenho: os ouvintes e a linha que segue o dedo são deste
+  const graf = $("svg", box), tip = $(".ctip", box), cross = $(".cross", graf), dot = $(".dot", graf);
   const show = (clientX) => {
-    const rx = clientX - svg.getBoundingClientRect().left;
+    const rx = clientX - graf.getBoundingClientRect().left;
     const i = Math.max(0, Math.min(series.length - 1, Math.round(((rx - L) / (W - L - R)) * (series.length - 1))));
     const [px, py] = pts[i];
     cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
@@ -403,9 +398,9 @@ function desenhaArea(box, series) {
     tip.style.left = `${Math.max(0, Math.min(W - tip.offsetWidth, px - tip.offsetWidth / 2))}px`;
   };
   const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
-  svg.addEventListener("pointermove", (e) => show(e.clientX));
-  svg.addEventListener("pointerdown", (e) => show(e.clientX));
-  svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); }); // no toque, o valor fica até tocar fora
+  graf.addEventListener("pointermove", (e) => show(e.clientX));
+  graf.addEventListener("pointerdown", (e) => show(e.clientX));
+  graf.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); }); // no toque, o valor fica até tocar fora
 }
 let areaTimer = null;
 window.addEventListener("resize", () => { clearTimeout(areaTimer); areaTimer = setTimeout(() => { if (base.name === "charts" || base.name === "report") drawArea(); }, 150); });

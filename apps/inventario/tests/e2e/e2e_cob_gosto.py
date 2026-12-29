@@ -44,7 +44,7 @@ async def body(r, p):
         F('POST', '/gosto$', { __erro: 'Sem rede.' }); await clica('[data-ok]'); res.push(tx('[data-err]')); await T.mudarGosto(IT('Café'), 'odiei'); res.push(ultimo(), g('Café')); Flimpa(); await clica('[data-ok]', 0); await aviso('Porquê guardado'); res.push(g('Café'));
         F('POST', '/gosto$', { __erro: 'Não voltou.' }); await acao(); res.push(ultimo()); Flimpa(); T.refreshAll(); await T.mudarGosto(IT('Vela'), 'odiei'); await T.mudarGosto(IT('Pilha'), 'amei');
         // na ficha: quem marcou e quando
-        res.push(/Por quê: suave/.test(T.gostoHtml(IT('Café')).replace(/<[^>]+>/g, '')), /Sem o porquê/.test(T.gostoHtml({ ...IT('Pilha'), gosto: { v: 'amei' } }))); return res"""),
+        res.push(/Por quê: suave/.test(toMarkup(T.gostoHtml(IT('Café'))).replace(/<[^>]+>/g, '')), /Sem o porquê/.test(toMarkup(T.gostoHtml({ ...IT('Pilha'), gosto: { v: 'amei' } })))); return res"""),
          [False, "Sem rede.", "Sem rede.", ["amei", ""], ["amei", "suave"], "Não voltou.", True, True], "o porquê que não gravou fica na janela")
 
     # -- Amados e odiados: as marcas e os produtos de fora do inventário

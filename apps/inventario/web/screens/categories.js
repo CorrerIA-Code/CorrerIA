@@ -8,9 +8,11 @@ import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { CAT, CATS, CCAT, CCATS, applyCats } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
-import { JAN, janelaAdicionou } from "../core/start.js";
+import { JAN, janelaAdicionou } from "../core/add-window.js";
 import { D, bensOn, consOn, derive, itensOn, setRev } from "../core/state.js";
-import { $, $$, campoCor, corCat, corLivre, cursorNo, esc, ic, plural } from "../helpers/format.js";
+import { campoCor, corCat, corLivre } from "../helpers/colors.js";
+import { $, $$, cursorNo, ic, plural } from "../helpers/format.js";
+import { emTexto, html, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { FIXED_CATS } from "./item-parts.js";
 
@@ -20,19 +22,19 @@ export function viewCats() {
   // A Nova categoria só na lista em que o + da barra não cria (o openAddMenu: a da casa; só com os consumíveis, a deles), ou numa lista vazia: a
   // Nova categoria fica só no alto (o + da barra, o Adicionar do computador e o F2), que pergunta de qual lista (openCatName); no fim, só numa lista
   // vazia. Desfaz a 1.122.8 (a Nova categoria no fim das duas listas)
-  const linhas = (pares, cons) => pares.map(([k, v]) => {
+  const linhas = (pares, cons) => pedacos([pares.map(([k, v]) => {
     const n = D.catTotals.get(k)?.count || 0;
-    return `<button type="button" class="catrow" data-resultado data-act="cat-open" data-cat="${esc(k)}"><span class="cat-tile" data-accent="${esc(corCat(k))}">${ic("tag")}</span>
-        <span class="mb"><b>${esc(v)}</b><span>${n ? plural(n, cons ? "consumível" : "item", cons ? "consumíveis" : "itens") : cons ? "Nenhum consumível" : "Nenhum item"}</span></span>${ic("chev", "sm")}</button>`;
-  }).join("") + (!pares.length ? `<div class="nova-fim"><button type="button" class="btn nova nova-cat" data-act="cat-new"${cons ? ' data-kind="consumiveis"' : ""}>${ic("plus")}Nova categoria</button></div>` : "");
+    return html`<button type="button" class="catrow" data-resultado data-act="cat-open" data-cat="${k}"><span class="cat-tile" data-accent="${corCat(k)}">${ic("tag")}</span>
+        <span class="mb"><b>${v}</b><span>${n ? plural(n, cons ? "consumível" : "item", cons ? "consumíveis" : "itens") : cons ? "Nenhum consumível" : "Nenhum item"}</span></span>${ic("chev", "sm")}</button>`;
+  }), !pares.length ? html`<div class="nova-fim"><button type="button" class="btn nova nova-cat" data-act="cat-new" data-kind=${cons ? 'consumiveis' : nothing}>${ic("plus")}Nova categoria</button></div>` : ""]);
   // Ao lado da busca; com um cartão só (sem os consumíveis), aparece também (data-min="1")
-  const dobrar = `<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.cats" data-min="1" hidden></button>`;
-  return `${campoBusca("cats", "Procurar categoria", dobrar)}
+  const dobrar = html`<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.cats" data-min="1" hidden></button>`;
+  return html`${campoBusca("cats", "Procurar categoria", dobrar)}
     <section class="panel" id="p-cats">
       <h2>${secIc("tag")}Categorias de itens <span class="cnt">${CATS.length}</span></h2>
       <div class="catlist" data-resultados>${linhas(CATS, false)}</div>
     </section>
-    ${consOn() ? `<section class="panel" id="p-cats-cons">
+    ${consOn() ? html`<section class="panel" id="p-cats-cons">
       <h2>${secIc("drop")}Categorias dos consumíveis <span class="cnt">${CCATS.length}</span></h2>
       <div class="catlist">${linhas(CCATS, true)}</div>
     </section>` : ""}`;
@@ -45,19 +47,19 @@ export function openCatName(id = null, kind = "") {
   const cor0 = id ? corCat(id) : corLivre(cons);
   // A nova, com os itens (ou os bens) e os consumíveis em uso, escolhe a lista (o Tipo); de início, a do kind
   const escolhe = !id && consOn() && (itensOn() || bensOn());
-  const tipoBtns = () => [["", "tag", "Itens"], ["consumiveis", "drop", "Consumíveis"]].map(([k, i, t]) =>
-    `<button type="button" data-cn-tipo="${k}" aria-pressed="${(k === "consumiveis") === cons}">${ic(i, "sm")}<span>${t}</span></button>`).join("");
+  const tipoBtns = () => pedacos([["", "tag", "Itens"], ["consumiveis", "drop", "Consumíveis"]].map(([k, i, t]) =>
+    html`<button type="button" data-cn-tipo="${k}" aria-pressed="${(k === "consumiveis") === cons}">${ic(i, "sm")}<span>${t}</span></button>`));
   const entry = openDialog({
     cls: "modal narrow", label: id ? "Editar categoria" : "Nova categoria",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", id ? "Editar categoria" : "Nova categoria")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", id ? "Editar categoria" : "Nova categoria")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-cn><div class="dobrar-linha dt-janela"><button type="button" class="dobrar-tudo" data-cabecas=".field.dobravel > [aria-expanded]" data-escopo="^.dlg-b" data-min="1" tabindex="-1" hidden></button></div><div class="form">
-          ${fixa ? `<div><p class="news-of">${esc(old)}</p><p class="help">As novidades e os recursos usam esta categoria: o nome não muda.</p></div>`
-          : `<div class="field"><label for="cn-name">Nome</label><textarea id="cn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="${cons ? "Ex.: Piscina" : "Ex.: Ferramentas"}" autocomplete="off">${esc(old)}</textarea></div>`}
-          ${escolhe ? `<div class="field"><span class="lbl" id="cn-tipo-l">Tipo</span><div class="seg cn-tipo" role="group" aria-labelledby="cn-tipo-l">${tipoBtns()}</div></div>` : ""}
+          ${fixa ? html`<div><p class="news-of">${old}</p><p class="help">As novidades e os recursos usam esta categoria: o nome não muda.</p></div>`
+          : html`<div class="field"><label for="cn-name">Nome</label><textarea id="cn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="${cons ? "Ex.: Piscina" : "Ex.: Ferramentas"}" autocomplete="off" .value=${valorVivo(old)}></textarea></div>`}
+          ${escolhe ? html`<div class="field"><span class="lbl" id="cn-tipo-l">Tipo</span><div class="seg cn-tipo" role="group" aria-labelledby="cn-tipo-l">${tipoBtns()}</div></div>` : ""}
           ${campoCor("cn-cor", cor0)}
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f">${id && !fixa && !outros ? `<button class="btn danger so-ic" data-del aria-label="Apagar" title="Apagar">${ic("trash")}</button>` : ""}${id ? "" : `<button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button>`}<button class="btn primary" data-ok>${ic(id ? "check" : "plus")}${id ? "Salvar" : "Adicionar"}</button></div></div>`,
+        <div class="dlg-f">${id && !fixa && !outros ? html`<button class="btn danger so-ic" data-del aria-label="Apagar" title="Apagar">${ic("trash")}</button>` : ""}${id ? "" : html`<button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button>`}<button class="btn primary" data-ok>${ic(id ? "check" : "plus")}${id ? "Salvar" : "Adicionar"}</button></div></div>`,
   });
   const form = $("[data-cn]", entry.dlg), err = $("[data-err]", entry.dlg);
   if (!fixa) cursorNo(form.name, !id);
@@ -106,7 +108,7 @@ export function openCatName(id = null, kind = "") {
 async function deleteCat(id) {
   const name = CAT[id] || CCAT[id], n = D.catTotals.get(id)?.count || 0;
   if (!name) return;
-  const ok = await confirmBox({ title: `Apagar ${name}?`, body: n ? `${plural(n, "item vai", "itens vão")} para ${esc((CCAT[id] ? CCAT["c-outros"] : CAT.outros) || "Outros")}.` : "", ok: "Apagar categoria", danger: true });
+  const ok = await confirmBox({ title: `Apagar ${name}?`, body: n ? `${plural(n, "item vai", "itens vão")} para ${emTexto((CCAT[id] ? CCAT["c-outros"] : CAT.outros) || "Outros")}.` : "", ok: "Apagar categoria", danger: true });
   if (!ok) return;
   try {
     await API.del(`api/cats/${encodeURIComponent(id)}`);

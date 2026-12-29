@@ -100,7 +100,7 @@ def separar(texto):
             continue
         if codigo or linha.startswith(("<p ", "<table")):  # as capturas e o índice são para quem lê na tela
             continue
-        h = re.match(r"(#{1,4})\s+(.*)", linha)
+        h = re.match(r"(#{1,4})\s+(.*)", re.sub(r"^<h1[^>]*>(.*)</h1>$", r"# \1", linha))  # o título centralizado
         if h:
             fecha()
             n = len(h.group(1))

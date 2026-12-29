@@ -25,8 +25,9 @@ import { carregaRepFontes, pintaReposicao } from "../screens/restock.js";
 import { pintaPerfil } from "../screens/settings-look.js";
 import { carregaDiretas, iaOn } from "../screens/settings-options.js";
 import { pintaLojas } from "../screens/stores.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 import { arrastarTelas } from "../shared/swipe.js";
-import { $, arr, esc } from "./boot.js";
+import { $, arr } from "./boot.js";
 import { gravadoFora } from "./save.js";
 import { CONFIG_ABAS, D, KEY, MAIS_IDS, MAIS_TELAS, MODO, PAGINA, ROTULO_TAG, TITULOS, VIEWS, estado, exemplo, gravarLocal, ui } from "./state.js";
 import { salvarUI } from "./theme.js";
@@ -72,7 +73,7 @@ export function porQue(o){
   return '';
 }
 // A oferta de um site com menos de 6 meses fica na lista com a etiqueta, sempre por último, e nunca é o Destaque nem o menor preço
-export function chipNovo(desde){ return '<span class="chip deal" title="O site existe desde ' + dataAno(desde) + '">Site novo</span>'; }
+export function chipNovo(desde){ return html`<span class="chip deal" title="O site existe desde ${dataAno(desde)}">Site novo</span>`; }
 export function nota(o){ return (naLista(o) ? 1000 : 0) + (interesse(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && estado.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
 
 // ---------- telas ----------
@@ -95,7 +96,7 @@ export function irPara(v, tela){
   else if (t !== antes) TELA_DE = antes || de === 'mais' ? null : de;  // do menu (ou de outra tela de Mais), o Voltar vai ao menu
   // O título com o ícone da tela num quadrado (o da aba de baixo ou o da linha de Mais)
   var icT = t ? document.querySelector('#maisMenu [data-mais="' + t + '"] .h-ic svg') : document.querySelector('#views [data-view="' + v + '"] svg');
-  $('screenTitle').innerHTML = (icT ? '<span class="tela-ic" aria-hidden="true">' + icT.outerHTML + '</span>' : '') + esc(t ? MAIS_TELAS[t] : TITULOS[v]);
+  desenhar(pedacos([icT ? html`<span class="tela-ic" aria-hidden="true">${icT.cloneNode(true)}</span>` : '', t ? MAIS_TELAS[t] : TITULOS[v]]), $('screenTitle'));
   VIEWS.forEach(function(x){ $('v-' + x).hidden = x !== v; });
   if (v === 'lista' && typeof alinhaMelhorLista === 'function') requestAnimationFrame(alinhaMelhorLista);
   Array.prototype.forEach.call($('views').querySelectorAll('button[data-view]'), function(b){

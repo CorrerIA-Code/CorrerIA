@@ -21,7 +21,7 @@ import java.util.UUID
 /**
  * Os avisos do site neste celular, com o aplicativo fechado. Quem entrega é o serviço de avisos do Google que já está no celular (o mesmo do
  * Chrome), pelo distribuidor do UnifiedPush embutido aqui: sem conta, sem projeto no Google e sem nada ligado o tempo todo. O site manda como
- * manda a um navegador (site/app/lib/avisos.js), e o que chega é aberto aqui (Cifra.kt) e mostrado como o site/app/www/avisos.js mostra.
+ * manda a um navegador (site/app/lib/notices.js), e o que chega é aberto aqui (Cifra.kt) e mostrado como o site/app/www/notices.js mostra.
  */
 object Avisos {
     private const val DISTRIBUIDOR = "org.unifiedpush.android.distributor"

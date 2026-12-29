@@ -69,13 +69,13 @@ async def body(r, p):
          [4, True, ["Barco Exemplo", "Carro Exemplo", "Moto Exemplo", "Terreno Exemplo"], 1, 3, 1], "Bens: pela garantia, sem grupo e o selecionado que sumiu")
 
     # -- a garantia do cartão, na ficha
-    r.eq(await js("""const res = []; T.S.settings.garantia_cartao = true; T.S.settings.anexos = true; const it = { ...IT('sal-009'), warranty: T.diaMais(30), card: { id: 'c1', nome: 'Cartão Exemplo', ate: T.diaMais(395) } }; const html = (x) => { const d = document.createElement('div'); d.innerHTML = T.cartaoHtml(x); return d; };
+    r.eq(await js("""const res = []; T.S.settings.garantia_cartao = true; T.S.settings.anexos = true; const it = { ...IT('sal-009'), warranty: T.diaMais(30), card: { id: 'c1', nome: 'Cartão Exemplo', ate: T.diaMais(395) } }; const html = (x) => { const d = document.createElement('div'); T.desenhar(T.cartaoHtml(x), d); return d; };
         res.push(html(it).querySelectorAll('[data-act="cartao-doc"]').length, /Emita o bilhete/.test(html(it).textContent), html({ ...it, anexos: [{ file: 'a', nome: 'Fatura do cartão.pdf' }, { file: 'b' }] }).querySelectorAll('[data-act="anexo-baixar"]').length);
-        T.S.settings.anexos = false; res.push(html(it).querySelectorAll('.car-docs').length); res.push(html({ ...it, card: { ...it.card, ate: T.diaMais(-1) } }).innerHTML, /acabou em/.test(html({ ...it, warranty: T.diaMais(-5) }).textContent));
+        T.S.settings.anexos = false; res.push(html(it).querySelectorAll('.car-docs').length); res.push(html({ ...it, card: { ...it.card, ate: T.diaMais(-1) } }).children.length, /acabou em/.test(html({ ...it, warranty: T.diaMais(-5) }).textContent));
         // Já emiti o bilhete: sem rede, e com o Desfazer
         const x = IT('sal-009'); x.card = { id: 'c1' }; F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await T.marcarBilhete(x); res.push(ultimo()); let foi = []; F('PUT', '^api/items/', (b) => { foi.push(b.card.bilhete); return { rev: T.S.rev, item: { ...x, card: b.card } }; }); await T.marcarBilhete(IT('sal-009')); await aviso('Bilhete emitido'); await acao(); await T.marcarBilhete({ ...x, card: { id: 'c1', bilhete: true } }); res.push(foi, ultimo()); Flimpa();
         res.push(T.cartoesDe({ card: { id: 'velho' } }).length, T.mesesTxt(12), T.mesesTxt(18), T.mesesTxt(1)); T.S.settings.garantia_cartao = false; await T.loadData(); return res"""),
-         [3, True, 1, 0, "", True, "Sem rede.", [True, "", False], "Bilhete desmarcado", 1, "1 ano", "18 meses", "1 mês"], "a garantia do cartão: o bilhete, os documentos e o cartão que saiu do GerencIA")
+         [3, True, 1, 0, 0, True, "Sem rede.", [True, "", False], "Bilhete desmarcado", 1, "1 ano", "18 meses", "1 mês"], "a garantia do cartão: o bilhete, os documentos e o cartão que saiu do GerencIA")
 
     # -- o Agora: os cartões que chegam depois, no lugar deles
     r.eq(await js("""const res = []; const soCasa = () => [...document.querySelectorAll('#view section[id^="home-"]')].map((s) => s.id.slice(5)); for (const i of T.D.pat) delete i.warranty; await vai('#/'); res.push(soCasa().includes('garantias'));
@@ -86,10 +86,10 @@ async def body(r, p):
         // as notas por lançar: dispensar, desfazer e o erro
         F('POST', 'nfce/dispensar$', { __erro: 'Sem rede.' }); await T.dispensarNota('n1'); res.push(ultimo()); F('POST', 'nfce/dispensar$', { pendentes: [] }); T.S.notas = [{ chave: 'n1', emitente: 'Mercado Exemplo' }]; await T.dispensarNota('n1'); res.push(ultimo()); await acao(); await T.dispensarNota('n2'); res.push(ultimo()); Flimpa();
         // todos os cartões escondidos
-        res.push(/Todos os cartões estão escondidos/.test(T.cartoesAgora({})), T.cartoesAgora({ total: '' }) !== null); const oc = T.S.settings.agora_ocultos; T.S.settings.agora_ocultos = [...T.AGORA_IDS]; T.renderView(false); res.push(/Todos os cartões estão escondidos/.test(tela())); T.S.settings.agora_ocultos = oc; T.renderView(false); return res"""),
+        res.push(/Todos os cartões estão escondidos/.test(toMarkup(T.cartoesAgora({}))), T.cartoesAgora({ total: '' }) !== null); const oc = T.S.settings.agora_ocultos; T.S.settings.agora_ocultos = [...T.AGORA_IDS]; T.renderView(false); res.push(/Todos os cartões estão escondidos/.test(tela())); T.S.settings.agora_ocultos = oc; T.renderView(false); return res"""),
          [False, True, ["Smart TV 55 polegadas", "Soundbar"], False, 2, "Novidades", 0, "Sem rede.", "Nota dispensada: Mercado Exemplo", "Nota dispensada", False, True, True], "o Agora: os cartões que chegam depois, as notas dispensadas e tudo escondido")
-    r.eq(await js("""const res = []; const s = { ...T.S.settings }, r0 = T.D.rooms; const c = () => { const x = T.primeiroItem(); return [x.nome, /catalog/.test(x.acts)]; };
-        res.push(c()); T.S.settings.ai = false; res.push(c()); T.D.rooms = []; res.push(T.primeiroItem().acts.includes('room-new')); T.D.rooms = r0; T.S.settings.itens = false; res.push(c()); T.S.settings.bens = false; res.push(c()); T.S.settings = s; return res"""),
+    r.eq(await js("""const res = []; const s = { ...T.S.settings }, r0 = T.D.rooms; const c = () => { const x = T.primeiroItem(); return [x.nome, /catalog/.test(toMarkup(x.acts))]; };
+        res.push(c()); T.S.settings.ai = false; res.push(c()); T.D.rooms = []; res.push(toMarkup(T.primeiroItem().acts).includes('room-new')); T.D.rooms = r0; T.S.settings.itens = false; res.push(c()); T.S.settings.bens = false; res.push(c()); T.S.settings = s; return res"""),
          [["item", True], ["item", False], True, ["bem", False], ["consumível", False]], "o convite para o primeiro: o item, o bem e o consumível")
 
     # -- o Gasto de luz e a lista de compras: o que não veio fica como estava

@@ -10,24 +10,25 @@ import { renderView } from "../core/render.js";
 import { base, hashOf, setBase } from "../core/router.js";
 import { S } from "../core/state.js";
 import { accentDaily, accentOf, moreTab } from "../core/theme.js";
-import { $, LS, PREVIEW, esc, ic, shortDateTime } from "../helpers/format.js";
+import { SWATCH } from "../helpers/colors.js";
+import { $, LS, PREVIEW, ic, shortDateTime } from "../helpers/format.js";
 import { administra } from "../shared/home-assistant.js";
+import { desenhar, html, live, valorVivo } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { renderExtApis } from "./external-apis.js";
 import { loadAppsDet, loadNewsTargets } from "./phone-apps.js";
-import { SWATCH } from "./room.js";
 import { loadPeople, switchHtml } from "./settings-integrations.js";
 import { loadAcesso } from "./settings-options.js";
 
 export function moreLook() {
   const theme = LS.get("theme", "auto");
   const accent = accentOf();
-  return `
+  return html`
     <section class="panel" id="p-look">
       <h2>${secIc("contrast")}Tema</h2>
       <p class="lead">Cada aparelho guarda a sua escolha.</p>
       <div class="seg themes" role="group" aria-label="Tema">
-        ${[["auto", "Sistema", "phone"], ["light", "Claro", "sun"], ["dark", "Escuro", "moon"]].map(([k, v, i]) => `<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${ic(i)}<span>${v}</span></button>`).join("")}
+        ${[["auto", "Sistema", "phone"], ["light", "Claro", "sun"], ["dark", "Escuro", "moon"]].map(([k, v, i]) => html`<button type="button" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${ic(i)}<span>${v}</span></button>`)}
       </div>
     </section>
     <section class="panel" id="p-accent">
@@ -35,7 +36,7 @@ export function moreLook() {
       <p class="lead">Vale para todos os aparelhos.</p>
       <ul class="opts"><li><div class="ot"><b id="daily-h">${oti("calendar")}Cor do dia</b><span>Muda a cor do app todo dia.</span></div>
         <div class="oa">${switchHtml("accent-daily", accentDaily(), "daily-h")}</div></li></ul>
-      <div class="swatches" role="radiogroup" aria-labelledby="accent-h">${PALETA.map(({ id: k, nome: v }) => `<label class="sw" data-accent="${k}"><input type="radio" name="accent" value="${k}" data-input="accent"${k === accent ? " checked" : ""}>${SWATCH}<span>${v}</span></label>`).join("")}</div>
+      <div class="swatches" role="radiogroup" aria-labelledby="accent-h">${PALETA.map(({ id: k, nome: v }) => html`<label class="sw" data-accent="${k}"><input type="radio" name="accent" value="${k}" data-input="accent" .checked=${live(k === accent)}>${SWATCH}<span>${v}</span></label>`)}</div>
     </section>`;
 }
 // Trocar de aba substitui o endereço (não enche o histórico: Voltar sai de Mais) e mantém as abas no alto.
@@ -56,20 +57,20 @@ export function setMoreTab(k) {
 export function showMoreTab() {
   const bar = $("#view .more-tabs"), on = bar && $('[aria-selected="true"]', bar);
   if (!on) return;
-  const l = on.offsetLeft, r = l + on.offsetWidth;
-  if (l < bar.scrollLeft) bar.scrollLeft = l - 8;
-  else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth + 8;
+  const l = on.offsetLeft, r = l + on.offsetWidth, from = bar.scrollLeft;
+  if (from && l - 8 < from) bar.scrollLeft = l - 8;  // a folga vale também para a aba que já aparece: a barra é a mesma de uma aba para a outra
+  else if (r + 8 > from + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth + 8;
 }
 
 // A Memória da IA (Integrações, depois do IA): uma lista só, de todos os apps da casa, na pasta share
 function renderMemoria(slot, r) {
   const lista = (r && r.lista) || [];
-  slot.innerHTML = `<label class="field mem-campo"><span class="lbl">${oti("edit")}O que lembrar</span>
-        <textarea class="input" id="mem-texto" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene"></textarea></label>
+  desenhar(html`<label class="field mem-campo"><span class="lbl">${oti("edit")}O que lembrar</span>
+        <textarea class="input" id="mem-texto" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo("")}></textarea></label>
       <div class="sec-acao"><button class="btn nova" data-act="mem-add">${ic("plus")}Adicionar na memória</button></div>
       ${lista.length > 1 ? campoBusca("mem", "Procurar na memória") : ""}
-      ${lista.length ? `<ul class="opts mem-lista">${lista.map((x) => `<li><div class="ot"><b>${esc(x.texto)}</b><span>${esc([shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · "))}</span></div>
-        <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${esc(x.id)}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`).join("")}</ul>` : ""}`;
+      ${lista.length ? html`<ul class="opts mem-lista">${lista.map((x) => html`<li><div class="ot"><b>${x.texto}</b><span>${[shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · ")}</span></div>
+        <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${x.id}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`)}</ul>` : ""}`, slot);
   aplicarBuscas();
 }
 export async function memoriaAcao(corpo, ok) {
@@ -86,7 +87,7 @@ export async function loadDataPanels() {
   const tab = temBusca("config") ? "tudo" : moreTab(base.tab), em = (t) => tab === t || tab === "tudo";
   const mslot = em("integracoes") ? $('#view [data-slot="memoria-ia"]') : null;
   if (mslot) API.get("api/memoria-ia").then((r) => { if (document.contains(mslot)) renderMemoria(mslot, r); })
-    .catch((e) => { if (document.contains(mslot)) mslot.innerHTML = naoVeio(e); });
+    .catch((e) => { if (document.contains(mslot)) desenhar(naoVeio(e), mslot); });
   if (em("opcoes")) { loadNewsTargets(); loadAppsDet(); loadAcesso(); }
   if (em("integracoes") && S.busca && S.busca.recall_aviso) loadPeople(); // O Quem recebe da conferência de recall
   const bslot = em("dados") ? $('#view [data-slot="backups"]') : null;
@@ -96,11 +97,11 @@ export async function loadDataPanels() {
     if (document.contains(bslot)) {
       // o Ver backups é de quem administra; sozinho, o Criar backup fica como os outros botões da aba
       const dono = administra();
-      bslot.innerHTML = `<div class="sec-acao${dono ? " dois" : ""}"><button class="btn primary" data-act="backup-create"${b.available === false || S.naoAbriu ? " disabled" : ""}>${ic("archive")}Criar backup</button>${dono ? `
+      desenhar(html`<div class="sec-acao${dono ? " dois" : ""}"><button class="btn primary" data-act="backup-create" ?disabled=${b.available === false || S.naoAbriu}>${ic("archive")}Criar backup</button>${dono ? html`
           <button class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button>` : ""}</div>
-          ${b.available === false ? `<p class="help">${esc(SEM_SHARE())}</p>` : b.sem_espaco && S.settings.backup_auto !== false ? `<p class="help">${esc(SEM_ESPACO())}</p>` : ""}`;
+          ${b.available === false ? html`<p class="help">${SEM_SHARE()}</p>` : b.sem_espaco && S.settings.backup_auto !== false ? html`<p class="help">${SEM_ESPACO()}</p>` : ""}`, bslot);
     }
-  } catch (e) { bslot.innerHTML = naoVeio(e); }
+  } catch (e) { desenhar(naoVeio(e), bslot); }
   if (aslot) { const st = await aiStatus(true); if (document.contains(aslot)) { renderAiPanel(aslot, st); paintVoiceLead(); } }
   showMoreTab();
   const vslot = em("integracoes") ? $('#view [data-slot="voice-panel"]') : null;
@@ -108,7 +109,7 @@ export async function loadDataPanels() {
   const uslot = em("integracoes") ? $('#view [data-slot="usage"]') : null;
   if (uslot) {
     try { setUsageData(PREVIEW ? usageExample() : await API.get("api/ai/usage")); if (document.contains(uslot)) renderUsage(uslot); }
-    catch (e) { if (document.contains(uslot)) uslot.innerHTML = naoVeio(e); }
+    catch (e) { if (document.contains(uslot)) desenhar(naoVeio(e), uslot); }
   }
   if (em("integracoes")) loadExtApis();
   aplicarBuscas(); // Os cartões que chegaram depois também passam pela busca

@@ -367,7 +367,7 @@ class PeloCorreria(ComCorreria):
     def test_o_nome_de_cada_uso_e_o_da_tela(self):
         """O pedido ao CorrerIA vai com o nome do Uso da IA daqui, e os dois nomes são os mesmos do USAGE_KIND da tela."""
         import re
-        js = Path(os.path.join(os.path.dirname(S.__file__), "web", "app.js")).read_text(encoding="utf-8")
+        js = helpers.screen_source()
         bloco = re.search(r"const USAGE_KIND = \{(.*?)\};", js, re.S).group(1)
         tela = dict(re.findall(r'(\w+): "([^"]+)"', bloco))
         self.assertEqual(S.NOME_DO_USO, tela)
@@ -508,8 +508,7 @@ class CaminhoUnico(unittest.TestCase):
         """O mesmo arquivo do GerencIA (tools/iguais.py confere byte a byte): aqui, os nomes e os textos que a tela usa."""
         self.assertEqual(C.IAS, {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA"})
         self.assertEqual(C.arquivo("/share/inventario"), os.path.join("/share", "correria", "central.json"))
-        with open(os.path.join(helpers.WEB, "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = helpers.screen_source()
         self.assertIn("const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA' };", js)
 
 if __name__ == "__main__":

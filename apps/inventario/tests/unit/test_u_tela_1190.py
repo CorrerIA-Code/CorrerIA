@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "web")
 # o que conta como ícone dentro de uma escolha: o ic, o icTxt, o ícone passado à chip e a bolinha da cor
 ICONE = re.compile(r"\bic\(|icTxt\(|\bicone\b|pontoCat\(|class=\"dot\"|class=\"sw\"")
@@ -36,8 +38,7 @@ def _chamadas(js):
 class Escolhas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with open(os.path.join(WEB, "app.js"), encoding="utf-8") as f:
-            cls.js = f.read()
+        cls.js = helpers.screen_source()
 
     def test_toda_escolha_tem_icone(self):
         sem = []
@@ -77,13 +78,13 @@ class Escolhas(unittest.TestCase):
         self.assertNotIn("okBtn.textContent", self.js)
         self.assertNotIn('ok.textContent = "Usar foto"', self.js)
         self.assertIn('$("span", okBtn).textContent = n > 1 ? `Usar ${n} fotos` : "Usar foto";', self.js)
-        self.assertIn('ok.innerHTML = `${ic("check")}<span>Usar foto</span>`;', self.js)
+        self.assertIn('data-ok disabled>${ic("check")}<span>Usar foto</span></button>', self.js)
 
     def test_os_icones_das_duracoes(self):
         self.assertIn('${icTxt("check", "A mesma")}', self.js)
         self.assertIn('${icTxt("calendar", t)}', self.js)
         self.assertIn('${icTxt("edit", "Outra")}', self.js)
-        self.assertIn('icTxt(k === "" ? "close" : k === "outra" ? "edit" : "calendar", esc(t))', self.js)
+        self.assertIn('icTxt(k === "" ? "close" : k === "outra" ? "edit" : "calendar", t)', self.js)
 
     def test_os_valiosos_sem_a_nota_e_sem_o_amados_odiados(self):
         for fora in ("Valiosos sem foto ou nota", "gostosData", "duplas(", '"Amados × odiados"', "sem foto e nota"):

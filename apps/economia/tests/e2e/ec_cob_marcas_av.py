@@ -126,7 +126,7 @@ async def o_preco_bom():
         for resposta, frases in casos:
             api.respostas["POST api/preco-bom"] = resposta
             api.pedidos.clear()
-            r = await pg.evaluate("async (i) => { T.precoBom(i); T.precoBom(i); const d = document.createElement('div'), t = () => { d.innerHTML = T.blocoPrecoBom(i); return d.textContent; }; const a = t(); await quieto(); await ate(() => !T.PB_PEDE[i]); return [a, t()]; }", i)
+            r = await pg.evaluate("async (i) => { T.precoBom(i); T.precoBom(i); const t = () => renderDetached(T.blocoPrecoBom(i)).textContent; const a = t(); await quieto(); await ate(() => !T.PB_PEDE[i]); return [a, t()]; }", i)
             check(r[0] == "Procurando o preço no Brasil…" and all(f in r[1] for f in frases) and api.pedidos.count(("POST", "api/preco-bom")) == 1, f"o preço está bom? ({resposta[1]}): {r}")
 
 

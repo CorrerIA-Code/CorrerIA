@@ -140,4 +140,4 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .sb-app .mb > span { color: var(--muted); font-size: 14px; line-height: 1.35; }
 .sb-ext { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .sb-aqui { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 12px/1.3 var(--font); }
-.sb-github { margin: 0 0 8px; text-decoration: none; }
+.sb-report, .sb-github { margin: 0 0 8px; text-decoration: none; }

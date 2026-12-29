@@ -6,6 +6,8 @@ import unittest
 
 from _boot import server as S
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -17,7 +19,7 @@ def ler(nome):
 class Tela1156(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
         cls.css = ler("style.css")
 
     def corpo(self, inicio, n=2500):
@@ -32,16 +34,16 @@ class Tela1156(unittest.TestCase):
         self.assertLess(cartao, v.index('<div class="kpis" style="${kpiN('), "os números dentro do cartão")
         # Sem itens com valor, só os gráficos novos (num return só deles); O chart-pair depois do Resumo e, no fim, Onde está o valor; Cada um é um
         # cartão (C), e o cartoesGraficos os põe na Ordem dos cartões (a de sempre é essa: o e2e_ordem_cartoes confere a tela)
-        self.assertIn('C.kpis = `<section class="panel" id="g-kpis">', v)
-        self.assertLess(cartao, v.index('C.valor = `<section class="panel valor" id="g-valor" data-recolhida>', cartao))
-        self.assertLess(v.index('C.valor = `', cartao), v.index("${cartoesGraficos(C, nomes)}", cartao))
+        self.assertIn('C.kpis = html`<section class="panel" id="g-kpis">', v)
+        self.assertLess(cartao, v.index('C.valor = html`<section class="panel valor" id="g-valor" data-recolhida>', cartao))
+        self.assertLess(v.index("C.valor = html`", cartao), v.index("${cartoesGraficos(C, nomes)}", cartao))
         self.assertIn("#view .mscreen > section.panel", self.js, "o foldPanels fecha o cartão")
         self.assertIn(".mscreen > .dobrar-linha + #g-kpis { margin-top: 0; }", self.css)
 
     def test_tarefas_com_o_concluir_e_o_abrir(self):
         t = self.corpo("function tarefasHtml(it) {")
         self.assertIn('class="tchk" data-act="tarefa-concluir"', t)
-        self.assertIn('aria-label="Concluir: ${esc(t.tarefa)}"', t)
+        self.assertIn('aria-label="Concluir: ${t.tarefa}"', t)
         self.assertIn('button type="button" class="tabre" data-act="tarefa-abrir"', t)
         self.assertIn("const abre = podeAbrir(t);", t, "sem a tela do ResolvIA (nem a da CronologIA), o nome não abre nada")
         c = self.corpo("async function concluirTarefa(it, k) {", 700)

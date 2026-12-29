@@ -13,6 +13,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 def ler(nome):
@@ -37,7 +39,7 @@ def hovers(css):
 class Tela1138(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css, cls.teclas, cls.ss = ler("app.js"), ler("style.css"), ler("teclas.js"), ler("selectsheet.js")
+        cls.js, cls.css, cls.teclas, cls.ss = helpers.screen_source(), ler("style.css"), ler("teclas.js"), ler("selectsheet.js")
 
     # -- o foco
     def test_o_teclas_marca_o_jeito_da_ultima_mexida(self):
@@ -77,15 +79,15 @@ class Tela1138(unittest.TestCase):
     # -- o alto das telas e o cômodo
     def test_o_catalogar_esta_dentro_do_adicionar(self):
         # Catalogar itens com IA saiu da barra do alto e fica dentro do menu Adicionar
-        top = self.js[self.js.index("function renderTop()"):self.js.index("// ------------------------------------------------------------------ renderização das telas")]
+        top = self.js[self.js.index("function renderTop()"):self.js.index("function addAqui(")]
         self.assertNotIn('data-act="catalog"', top)
         self.assertIn('["catalog", "scan", "Catalogar itens com IA"', self.js)
 
     def test_no_comodo_o_adicionar_e_o_catalogar_so_no_alto(self):
-        top = self.js[self.js.index("function renderTop()"):self.js.index("// ------------------------------------------------------------------ renderização das telas")]
-        self.assertNotIn('r.name !== "room" ? `<div class="top-actions">', top)
+        top = self.js[self.js.index("function renderTop()"):self.js.index("function addAqui(")]
+        self.assertNotIn('r.name !== "room" ? html`<div class="top-actions">', top)
         # O botão do alto sempre Adicionar, com a ação da tela (o addAqui); no cômodo, o menu com o cômodo
-        self.assertIn('${aq.act === "add-menu" && r.name === "room" ? ` data-room="${esc(r.id)}"` : ""}', top)
+        self.assertIn('data-room=${aq.act === "add-menu" && r.name === "room" ? r.id : nothing}', top)
         sala = self.js[self.js.index("function viewRoom(id, zona"):self.js.index("function zonesHtml(id)")]
         acoes = sala[sala.index('<section class="rhead">'):sala.index("</section>")]
         self.assertNotIn('data-act="item-new"', acoes)
@@ -95,7 +97,7 @@ class Tela1138(unittest.TestCase):
 
     def test_no_comodo_a_busca_o_agrupar_e_as_fotos(self):
         sala = self.js[self.js.index("function viewRoom(id, zona"):self.js.index("function zonesHtml(id)")]
-        busca, agrupar, fotos = sala.index('data-input="room-filter"'), sala.index('agruparHtml("comodo-agrupar"'), sala.index('<div class="strip"')
+        busca, agrupar, fotos = sala.index("'data-input': 'room-filter'"), sala.index('agruparHtml("comodo-agrupar"'), sala.index('<div class="strip"')
         self.assertLess(busca, agrupar)
         self.assertLess(agrupar, fotos)
         # O Abrir tudo ao lado do Procurar do cômodo; sem a busca (6 itens ou menos), na linha da contagem
@@ -113,7 +115,7 @@ class Tela1138(unittest.TestCase):
     def test_no_catalogar_a_zona_embaixo_do_comodo(self):
         cat = self.js[self.js.index("async function openCatalog("):self.js.index("const setFile = async (files)")]
         self.assertNotIn('<div class="${zonesUse ? "row2" : ""}">', cat)
-        self.assertRegex(cat, r'\$\{roomField\(C\.room, \["", "A IA escolhe"\]\)\}\n\s*\$\{zonesUse \? `<div class="field"><label for="c-zone">Zona</label>')  # Sem o (opcional)
+        self.assertRegex(cat, r'\$\{roomField\(C\.room, \["", "A IA escolhe"\]\)\}\n\s*\$\{zonesUse \? html`<div class="field"><label for="c-zone">Zona</label>')  # Sem o (opcional)
 
     def test_a_busca_de_foto_diz_procurar(self):
         m = re.search(r'<input id="wq"[^>]*>', self.js)

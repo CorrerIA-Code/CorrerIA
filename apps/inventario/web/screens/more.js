@@ -3,9 +3,11 @@ import { API } from "../api/server.js";
 import { secIc } from "../components/item-row.js";
 import { renderView } from "../core/render.js";
 import { base } from "../core/router.js";
+import { sobreApps, versoesHtml } from "../core/shared-html.js";
 import { S, aiOn, anxOn, bensOn, consOn, itensOn, mainTab, pesqDesc, pesqNome, pesqOn } from "../core/state.js";
-import { LS, PREVIEW, esc, ic } from "../helpers/format.js";
-import { GITHUB, SOBRE_PORQUE, sobreApps, versoesHtml } from "../shared/about.js";
+import { LS, PREVIEW, ic, iconText } from "../helpers/format.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl } from "../shared/about.js";
+import { emTexto, html, nothing } from "../shared/lit.js";
 import { repItens, repSeguro } from "./report.js";
 
 // -- Mais: um menu com o que não cabe na barra (Novidades, Relatório), Configurações e, por último, Sobre: as linhas que a barra lateral do
@@ -27,20 +29,20 @@ export function viewMenu() {
     ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
     ["#/sobre", "info", "Sobre", "CorrerIA Code, os apps e o GitHub."],
   ].filter(Boolean);
-  return `<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => `<li${NA_LATERAL.includes(h) ? ' class="na-lateral"' : ""}><a class="menu-row" href="${h}">${secIc(i)}
-        <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`).join("")}</ul></nav>
-    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${esc(S.version)}`} · Inventário: cômodos, itens e valores.</p>`;
+  return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${NA_LATERAL.includes(h) ? 'na-lateral' : nothing}><a class="menu-row" href="${h}">${secIc(i)}
+        <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`)}</ul></nav>
+    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${emTexto(S.version)}`} · Inventário: cômodos, itens e valores.</p>`;
 }
-export const SOBRE = { este: "inventario", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => secIc(k), fora: ic("external", "sm"),
+export const SOBRE = { este: "inventario", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => `<span class="sec-ic" aria-hidden="true">${iconText(k)}</span>`, fora: iconText("external", "sm"),
   cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };
-const outLink = (href, body, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
+const outLink = (href, body, cls) => html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
 /* Novidades da versão (o novidadesCard do CronologIA): o que o CHANGELOG.md diz da versão que está rodando e, numa linha que dobra, das de antes. O
    servidor manda uma vez, ao abrir o Sobre; sem versões, sem cartão. */
 export let novVersoes = null, novPedido = false, novAntes = false;
 export function setNovAntes(v) { return (novAntes = v); }
-const novidadesCard = (V) => (!V || !V.length ? "" : `<section class="panel about-nov">
+const novidadesCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-nov">
       <h2>${secIc("megaphone")}Novidades da versão</h2>
-      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: 'data-act="nov-antes"', icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
+      ${versoesHtml(V, { aberta: novAntes, todas: true, botao: 'data-act="nov-antes"', icone: iconText("archive-restore", "sm"), seta: iconText("chev", "sm seta") })}
     </section>`);
 export function loadNovidadesVersao() {
   if (novVersoes || novPedido) return;
@@ -49,7 +51,7 @@ export function loadNovidadesVersao() {
     .catch(() => { /* fora do ar: sem o cartão, e pede de novo ao abrir */ }).finally(() => { novPedido = false; });
 }
 export function viewAbout() {
-  return `<div class="mscreen about">
+  return html`<div class="mscreen about">
     <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2" data-escopo=".mscreen.about" data-min="1" hidden></button></div>
     <div class="about-hero">
       <span class="ab-mark" aria-hidden="true">${ic("flash")}</span>
@@ -66,6 +68,7 @@ export function viewAbout() {
       <h2>${secIc("layers")}Os apps</h2>
       ${sobreApps()}
     </section>
-    ${outLink(GITHUB, `${ic("external")}Meu GitHub`, "btn primary ab-github")}
+    ${outLink(problemUrl(), html`${ic("external")}Relatar problema`, "btn ab-report")}
+    ${outLink(GITHUB, html`${ic("external")}Meu GitHub`, "btn primary ab-github")}
     </div>`;
 }

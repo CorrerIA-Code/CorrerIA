@@ -1,7 +1,8 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { NOMES, S, ehTV, lerJSON } from "../core/state.js";
 import { estiloCor } from "../core/theme.js";
+import { attrs, html } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 
 /* ---------- datas e textos */
@@ -115,6 +116,6 @@ export const corPessoa = id => {
 // o botão de uma pessoa (Quem, Quem recebe, Alterar vários): com a cor da CronologIA, como o da categoria (o pontinho na cor e, marcado, o fundo
 // clarinho nessa cor, .escolha.cor.on); sem ela, neutro como antes; o tema não muda
 export const corCron = id => { const p = S.e.pessoas.find(x => x.id === id); return p && PALETA.some(c => c.id === p.cor) ? p.cor : ''; };
-export const pickPessoa = (a, p, on, extra = '', fim = '') => corCron(p.id)
-  ? `<button class="escolha cor${on ? ' on' : ''}" style="${estiloCor(corCron(p.id))}" data-a="${a}" data-v="${esc(p.id)}"${extra}><span class="dot"></span>${esc(p.nome.split(' ')[0])}${fim}</button>`
-  : `<button class="escolha${on ? ' on' : ''}" data-a="${a}" data-v="${esc(p.id)}"${extra}>${ic(on ? 'check' : 'user', 'ic-s')}${esc(p.nome.split(' ')[0])}${fim}</button>`;
+export const pickPessoa = (a, p, on, extra = null, fim = '') => corCron(p.id)
+  ? html`<button class="escolha cor${on ? ' on' : ''}" style="${estiloCor(corCron(p.id))}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}><span class="dot"></span>${p.nome.split(' ')[0]}${fim}</button>`
+  : html`<button class="escolha${on ? ' on' : ''}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}>${ic(on ? 'check' : 'user', 'ic-s')}${p.nome.split(' ')[0]}${fim}</button>`;

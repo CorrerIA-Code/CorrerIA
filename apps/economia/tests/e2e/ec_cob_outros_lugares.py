@@ -34,7 +34,7 @@ async def no_exemplo():
         check("Os gráficos aparecem no app instalado" in r[0] and r[1] == "Rua das Flores, Centro, Exemplópolis - SP" and r[2] is None, f"os gráficos e o CEP ({r})")
     # falar, com o microfone recusado: o Exemplo simula
     async with tela(respostas=SOLTA, init=CAMERA) as (pg, _api):
-        r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.irPara('lista'); T.abreFala(); await ate(() => T.vozRec === 'on'); T.GRAV.segundos = () => 9999; await ate(() => T.vozRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = txt('#fotoItens'); if (T.JN) T.fechaJanela(); await dorme(80);
+        r = await pg.evaluate("""async () => { window.MIDIA_ERRO = 'NotAllowedError'; T.irPara('lista'); T.abreFala(); await ate(() => T.vozRec === 'on'); T.GRAV.segundos = () => 9999; await ate(() => T.vozRec === 'off' && !el('fotoItens').hidden && el('fotoItens').children.length, 6000); const a = [...el('fotoItens').querySelectorAll('textarea')].map((x) => x.value).join(' '); if (T.JN) T.fechaJanela(); await dorme(80);
           T.abreChat(); await dorme(80); el('chatMic').click(); await ate(() => T.CHAT.voz === 'on'); T.CHAT.grav.segundos = () => 9999; await ate(() => el('chatTxt').value, 4000); return [a, el('chatTxt').value]; }""")
         check("Leite" in r[0] and r[1] == "Onde a compra fica mais barata?", f"falar, no Exemplo, até o tempo máximo ({r})")
     # num arquivo, aberto direto
@@ -57,7 +57,7 @@ async def no_site():
           T.IA_ST = {}; T.IAS = {tarefas: [], agentes: [], centrais: []}; T.pintaIA(); r.push(el('iaConversa').options[0].textContent, el('iaComo').hidden, el('iaFotosSt').textContent); T.IAS = {falhou: true}; T.pintaIA(); r.push(el('iaComo').hidden); return r; }""")
         check(r[:6] == [False, "Lista de tarefas", True, 3, "do site", True], f"as Configurações no site ({r})")
         check(r[6] == "Escolha uma" and r[8] == "Escolha a IA em Para conversar." and r[9] is True, f"a IA no site ({r})")
-        r = await pg.evaluate("() => { T.AV_PESSOAS = {pessoas: []}; const a = T.quemRecebe('lojas', 'lojas'); T.AV_PESSOAS = {pessoas: null}; return [a, T.quemRecebe('lojas', 'lojas'), T.erroMicrofone({name: 'NoApi'}), T.erroMicrofone({name: 'NotAllowedError'}), T.semHA()]; }")
+        r = await pg.evaluate("() => { T.AV_PESSOAS = {pessoas: []}; const a = renderDetached(T.quemRecebe('lojas', 'lojas')).textContent; T.AV_PESSOAS = {pessoas: null}; return [a, renderDetached(T.quemRecebe('lojas', 'lojas')).textContent, T.erroMicrofone({name: 'NoApi'}), T.erroMicrofone({name: 'NotAllowedError'}), T.semHA()]; }")
         check("Nenhuma pessoa cadastrada no site." in r[0] and "Não consegui ver as pessoas da casa." in r[1] and r[2] == "O microfone só funciona num endereço seguro (https)." and "bloqueado para o site" in r[3] and r[4].startswith("Sem conexão com o site."), f"as frases no site ({r})")
         await pg.click(".eyebrow .brand")
         check(await pg.evaluate("() => window.LISTA") == 1, "o nome do app no alto abre a lista de apps")

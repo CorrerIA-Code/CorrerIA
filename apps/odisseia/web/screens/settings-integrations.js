@@ -1,49 +1,50 @@
 /* Configurações › Integrações. */
 import { guarda } from "../components/fields.js";
 import { card, lbl } from "../components/header.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { vaiSair } from "../components/title-row.js";
 import { render } from "../core/render.js";
+import { site } from "../core/shared-html.js";
 import { S, api } from "../core/state.js";
 import { soDono } from "../core/theme.js";
 import { dia, juntos, ligados, plural } from "../helpers/format.js";
-import { site } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
+import { emTexto, html } from "../shared/lit.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { preOn } from "./prices.js";
 import { temStream } from "./search.js";
 
 export function cardTMDB() {
   const t = S.e.tmdb, mostrar = !t.chave || S.trocarChave;
-  return card('tmdb', 'film', 'Filmes e séries (TMDB)', `<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o app acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
+  return card('tmdb', 'film', 'Filmes e séries (TMDB)', html`<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o app acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
       <p class="credito">Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
-      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · funcionando`}</p>` : ''}
-      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave da API ou token de leitura', 'f-chave')}<input class="inp" id="f-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
-        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="chave-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="chave-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : `<div class="acoes dois"><button class="btn perigo" data-a="chave-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="chave-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+      ${t.chave ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Chave ${emTexto(t.fim)} · funcionando`}</p>` : ''}
+      ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave da API ou token de leitura', 'f-chave')}<input class="inp" id="f-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="chave-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="chave-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : html`<div class="acoes dois"><button class="btn perigo" data-a="chave-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="chave-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Os jogos vêm do IGDB (da Twitch), com o Client ID e o Client Secret de um app grátis no Twitch Developers
 export function cardIGDB() {
   const t = S.e.igdb, mostrar = !t.chave || S.trocarIGDB;
-  return card('igdb', 'gamepad', 'Jogos (IGDB)', `<p class="lead">Com um app grátis da Twitch, o OdisseIA acha os jogos e as capas.</p>
-      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Client ID ${esc(t.fim)} · funcionando`}</p>` : ''}
-      ${soDono(mostrar ? `<div class="passos-box"><b>Como configurar</b><ol class="passos">
+  return card('igdb', 'gamepad', 'Jogos (IGDB)', html`<p class="lead">Com um app grátis da Twitch, o OdisseIA acha os jogos e as capas.</p>
+      ${t.chave ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Client ID ${emTexto(t.fim)} · funcionando`}</p>` : ''}
+      ${soDono(mostrar ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">
           <li>Ligue a verificação em duas etapas na conta da Twitch.</li>
           <li>No ${site('https://dev.twitch.tv/console/apps/create', 'Twitch Developers')}, crie um app com o endereço <code>http://localhost</code> e a categoria Application Integration.</li>
           <li>Cole aqui o Client ID e um Client Secret novo.</li></ol></div>
         <div class="campo">${lbl('key', 'Client ID', 'f-igdb-id')}<input class="inp" id="f-igdb-id" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole aqui"></div>
         <div class="campo">${lbl('key', 'Client Secret', 'f-igdb-segredo')}<input class="inp" id="f-igdb-segredo" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
-        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="igdb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="igdb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : `<div class="acoes dois"><button class="btn perigo" data-a="igdb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="igdb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="igdb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="igdb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : html`<div class="acoes dois"><button class="btn perigo" data-a="igdb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="igdb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // A chave grátis do Movie of the Night, que diz o dia em que cada título sai do streaming
 export function cardSaidas() {
   const t = S.e.saidas, mostrar = !t.chave || S.trocarSaidas, n = S.e.titulos.filter(vaiSair).length;
-  return card('saidas', 'hourglass', 'O que vai sair do streaming', `<p class="lead">O que a casa quer ver ganha um aviso, como «Netflix: sai em 5 dias». A chave do ${site('https://developers.movieofthenight.com', 'Movie of the Night')} é grátis.</p>
-      ${t.chave ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · ${!temStream() ? 'funcionando' : !t.lida ? 'vendo o que sai…' : n ? plural(n, 'título da lista vai sair', 'títulos da lista vão sair') : 'nada da lista vai sair neste mês'}`}</p>${temStream() ? '' : '<p class="nota">Marque os streamings da casa em Opções.</p>'}` : ''}
-      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave de API', 'f-saidas')}<input class="inp" id="f-saidas" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
-        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="saidas-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="saidas-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : `<div class="acoes dois"><button class="btn perigo" data-a="saidas-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="saidas-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+  return card('saidas', 'hourglass', 'O que vai sair do streaming', html`<p class="lead">O que a casa quer ver ganha um aviso, como «Netflix: sai em 5 dias». A chave do ${site('https://developers.movieofthenight.com', 'Movie of the Night')} é grátis.</p>
+      ${t.chave ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Chave ${emTexto(t.fim)} · ${!temStream() ? 'funcionando' : !t.lida ? 'vendo o que sai…' : n ? plural(n, 'título da lista vai sair', 'títulos da lista vão sair') : 'nada da lista vai sair neste mês'}`}</p>${temStream() ? '' : html`<p class="nota">Marque os streamings da casa em Opções.</p>`}` : ''}
+      ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-saidas')}<input class="inp" id="f-saidas" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="saidas-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="saidas-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : html`<div class="acoes dois"><button class="btn perigo" data-a="saidas-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="saidas-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Os livros vêm do Google Books (a chave é opcional: sem ela, a cota grátis dividida com todo mundo) e da BrasilAPI
 export function cardGB() {
@@ -55,14 +56,14 @@ export function cardGB() {
     const rest = Math.max(0, Number(t.cota.restam != null ? t.cota.restam : lim - u) || 0);
     const pct = Math.min(100, Math.round((u * 100) / lim));
     const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
-    cotaHtml = `<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado hoje</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} buscas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+    cotaHtml = html`<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado hoje</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} buscas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
   }
-  return card('gb', 'book-open', 'Livros (Google Books)', `<p class="lead">O app acha os livros pelo nome e pelo código de barras. A chave do ${site('https://console.cloud.google.com/apis/library/books.googleapis.com', 'Google Cloud')} é grátis e opcional. Sem a chave, o limite grátis é dividido com todo mundo e acaba cedo.</p>
-      ${t.chave || t.erro ? `<p class="status${t.erro ? ' erro' : ''}">${t.erro ? esc(t.erro) : `Chave ${esc(t.fim)} · funcionando`}</p>` : ''}
+  return card('gb', 'book-open', 'Livros (Google Books)', html`<p class="lead">O app acha os livros pelo nome e pelo código de barras. A chave do ${site('https://console.cloud.google.com/apis/library/books.googleapis.com', 'Google Cloud')} é grátis e opcional. Sem a chave, o limite grátis é dividido com todo mundo e acaba cedo.</p>
+      ${t.chave || t.erro ? html`<p class="status${t.erro ? ' erro' : ''}">${t.erro ? t.erro : `Chave ${emTexto(t.fim)} · funcionando`}</p>` : ''}
       ${cotaHtml}
-      ${soDono(mostrar ? `<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
-        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? `<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
-      : `<div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
+      ${soDono(mostrar ? html`<div class="campo">${lbl('key', 'Chave de API', 'f-gb')}<input class="inp" id="f-gb" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
+        <div class="acoes${t.chave ? ' dois' : ''}">${t.chave ? html`<button class="btn out" data-a="gb-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="gb-salvar">${ic('check', 'ic-s')}Salvar e testar</button></div>`
+      : html`<div class="acoes dois"><button class="btn perigo" data-a="gb-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="gb-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}`);
 }
 // Cada pessoa entra com a conta dela, e vê só a dela
 function carregarKindle(forcar) {
@@ -85,23 +86,23 @@ function kindleTxt(k) {
 export function cardKindle() {
   carregarKindle();
   const k = S.kindle, pais = S.kiPais || (k && k.pais) || 'br';
-  const bt = (v, nome) => `<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
+  const bt = (v, nome) => html`<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
   const corpo = !k ? (FALTA.has('kindle') ? faltaHtml('kindle') : '')
-    : !k.pessoa ? '<p class="status">O app não sabe quem é você. Abra pelo seu usuário.</p>'
-      : k.conectada ? `<p class="lead">Conectado como <b>${esc(k.conta)}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${esc(kindleTxt(k))}</p>
-          <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler"${k.lendo ? ' disabled' : ''}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
-        : `${k.erro ? `<p class="status erro" role="status">${esc(k.erro)}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>
+    : !k.pessoa ? html`<p class="status">O app não sabe quem é você. Abra pelo seu usuário.</p>`
+      : k.conectada ? html`<p class="lead">Conectado como <b>${k.conta}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${kindleTxt(k)}</p>
+          <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler" ?disabled=${k.lendo}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
+        : html`${k.erro ? html`<p class="status erro" role="status">${k.erro}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>
           <p class="lead">Toque em <b>Entrar na Amazon</b> e entre com a sua conta, no site da Amazon. No fim, copie o endereço da página, que tem <code>openid.oa2.authorization_code</code>, e cole aqui. O endereço vale poucos minutos.</p>
           <div class="acoes"><button class="btn out" data-a="ki-entrar">${ic('external-link', 'ic-s')}Entrar na Amazon</button></div>
           <div class="campo">${lbl('globe', 'Endereço copiado', 'f-kindle')}<input class="inp" id="f-kindle" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://www.amazon.com/ap/maplanding…"></div>
           <div class="acoes"><button class="btn pri" data-a="ki-conectar">${ic('check', 'ic-s')}Conectar</button></div>`;
-  return card('kindle', 'book-open', 'Kindle', `<p class="lead">A página dos seus livros em Lendo acompanha o seu Kindle. Cada pessoa entra com a conta dela.</p>${corpo}`);
+  return card('kindle', 'book-open', 'Kindle', html`<p class="lead">A página dos seus livros em Lendo acompanha o seu Kindle. Cada pessoa entra com a conta dela.</p>${corpo}`);
 }
 export function cardCorrerIA() {
   const c = S.e.correria, u = c.ultimo;
-  return card('correria', 'chat', 'CorrerIA', `<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
+  return card('correria', 'chat', 'CorrerIA', html`<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
       <button class="sw${c.ligado ? ' on' : ''}" data-a="aj" data-k="correria" role="switch" aria-checked="${c.ligado}" aria-label="Usar com o CorrerIA"></button></div>
-      ${/* ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? `<p class="lead correria-uso">${u ? `Último uso: ${esc(u.app)}, ${esc(dia(u.em.slice(0, 10)))} às ${esc(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
+      ${/* ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? html`<p class="lead correria-uso">${u ? `Último uso: ${emTexto(u.app)}, ${emTexto(dia(u.em.slice(0, 10)))} às ${emTexto(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
 }
 // O cartão dos outros apps
 export function cardSensores() {
@@ -116,7 +117,7 @@ export function cardSensores() {
     preOn() && ['binary_sensor.odisseia_promocao', 'ligado com um jogo da lista em promoção'],
   ].filter(Boolean);
   if (!daCasa().ha) return '';
-  return card('sensores', 'activity', 'Sensores no Home Assistant', `<div class="linha-sw"><div><b>${ic('activity', 'ic-s')}Criar sensores</b><span>O que a casa quer ver e já viu aparece no Home Assistant, para usar em painéis e automações.</span></div>
+  return card('sensores', 'activity', 'Sensores no Home Assistant', html`<div class="linha-sw"><div><b>${ic('activity', 'ic-s')}Criar sensores</b><span>O que a casa quer ver e já viu aparece no Home Assistant, para usar em painéis e automações.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="aj" data-k="sensores" role="switch" aria-checked="${on}" aria-label="Criar sensores"></button></div>
-      ${on ? `<div class="sub-box sensor-list">${lista.map(([id, o]) => `<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`).join('')}</div>` : ''}`);
+      ${on ? html`<div class="sub-box sensor-list">${lista.map(([id, o]) => html`<div class="sensor-row"><code>${id}</code><span>${o}</span></div>`)}</div>` : ''}`);
 }

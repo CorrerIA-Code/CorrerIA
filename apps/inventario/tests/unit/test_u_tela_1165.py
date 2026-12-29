@@ -7,6 +7,8 @@ import unittest
 import zlib
 from unittest.mock import patch
 
+from _boot import helpers
+
 APP = os.path.join(os.path.dirname(__file__), "..", "..", "app")
 WEB = os.path.join(APP, "web")
 if APP not in sys.path:
@@ -22,7 +24,7 @@ def ler(nome):
 class Tela1165(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_etiqueta_expande_na_largura(self):
         bloco = self.css[self.css.index(".tag {"):self.css.index(".tag::before")]
@@ -30,7 +32,8 @@ class Tela1165(unittest.TestCase):
         self.assertIn("width: 100%", bloco)
 
     def test_relatorio_chaves_padrao_e_consumiveis(self):
-        rep = self.js[self.js.index("function viewReport()"):self.js.index("/* O Mais, o Sobre e as Novidades da versão. */")]
+        rep = self.js[self.js.index("function viewReport()"):]
+        rep = rep[:rep.index("\n/* ")]
         self.assertIn('class="btn rep-sw', rep)
         self.assertIn('<span class="switch"><input type="checkbox" role="switch"', rep)
         self.assertIn("Mostrar consumíveis", rep)

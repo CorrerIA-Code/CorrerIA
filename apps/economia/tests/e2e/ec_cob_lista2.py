@@ -72,8 +72,8 @@ async def main():
             # -- o histórico de preços e contra a média
             r = await pg.evaluate("""(d) => { const T = ECO_T, k = T.norm('Arroz de Exemplo'), x = {it: {produto: 'Arroz de Exemplo'}}, r = [];
               r.push(T.contraMedia(10, 0), T.contraMedia(12, 10), T.contraMedia(8, 10));
-              T.PRECOS_DIA[k] = [[d[0], 10], [d[0], 10]]; r.push(T.blocoHistorico(x));
-              T.PRECOS_DIA[k] = d.map((y, i) => [y, 10 + (i % 3), i % 2 ? 'Mercado Azul' : '']); T.DET_ABERTO[k + '|hist'] = true; r.push(T.blocoHistorico(x));
+              T.PRECOS_DIA[k] = [[d[0], 10], [d[0], 10]]; r.push(renderDetached(T.blocoHistorico(x)).innerHTML);
+              T.PRECOS_DIA[k] = d.map((y, i) => [y, 10 + (i % 3), i % 2 ? 'Mercado Azul' : '']); T.DET_ABERTO[k + '|hist'] = true; r.push(renderDetached(T.blocoHistorico(x)).innerHTML);
               delete T.PRECOS_DIA[k]; delete T.DET_ABERTO[k + '|hist']; return r; }""", [D(-7), D(-6), D(-5), D(-4), D(-3), D(-2), D(-1), D(0)])
             check(r[:3] == ["na média", "20% acima da média", "20% abaixo da média"], f"contra a média ({r[:3]})")
             check("hist-graf" in r[3] and "em 2 dias" in r[3] and "na média" in r[3], "o mesmo dia e o mesmo preço")

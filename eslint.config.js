@@ -1,4 +1,4 @@
-// O JavaScript da CorrerIA (tools/check.py). As telas dos cinco apps em JavaScript puro são módulos que o tools/join_web.py junta num arquivo só.
+// O JavaScript da CorrerIA (tools/check.py). As telas dos cinco apps em Python são módulos, que o tools/build.py junta num arquivo só.
 import globals from "globals";
 
 const armadilhas = {
@@ -19,5 +19,5 @@ export default [
   // as partes comuns das telas: o que vem de cada app está no /* global */ do alto
   { files: ["shared/web/parts/**/*.js"], rules: { "no-unused-vars": [2, { args: "none", caughtErrors: "all", ignoreRestSiblings: true }] } },
   // as telas montadas
-  { ignores: ["apps/{correria,gerencia,odisseia}/app/www/app.js", "apps/inventario/app/web/app.js"] },
+  { ignores: ["apps/{correria,gerencia,odisseia}/app/www/app.js", "apps/inventario/app/web/app.js", "apps/economia/page/app.js"] },
 ];

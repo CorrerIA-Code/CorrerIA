@@ -7,8 +7,9 @@ import { toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { sheet } from "../core/router.js";
 import { S, dataCurta, diaLocal, isCons } from "../core/state.js";
-import { $, LS, cursorNo, esc, ic, int } from "../helpers/format.js";
+import { $, LS, cursorNo, ic, int } from "../helpers/format.js";
 import { alturaDentro } from "../shared/frame-size.js";
+import { desenhar, emTexto, html, live, nothing, pedacos, travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { loadAnotacoes } from "./item-notes.js";
 import { consertosHtml } from "./item-repairs.js";
@@ -21,12 +22,12 @@ const prazoCurto = (d) => { const x = diaLocal(d); if (!x) return ""; const h = 
   const n = Math.round((x - h) / 864e5); return n === 0 ? "hoje" : n === 1 ? "amanhã" : n < 0 ? `atrasada desde ${dataCurta(d).slice(0, 5)}` : `até ${dataCurta(d).slice(0, 5)}`; };
 export function tarefasHtml(it) {
   const st = TAREFAS.id === it.id ? TAREFAS.st : null;
-  if (!st) return `<p class="muted">Carregando…</p>`;
-  if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="tarefas"');
-  if (!st.lista.length) return `<p class="muted">Nenhuma tarefa aberta.</p>`;
+  if (!st) return html`<p class="muted">Carregando…</p>`;
+  if (st.erro) return naoVeio(st.erro, { 'data-act': 'de-novo', 'data-de': 'tarefas' });
+  if (!st.lista.length) return html`<p class="muted">Nenhuma tarefa aberta.</p>`;
   // O ✓ à esquerda conclui; o toque no nome abre a janela da tarefa no próprio ResolvIA: uma manutenção ou rotina do CronologIA (o cal e o
   // ev) abre o Editar de lá, também sem a tela do ResolvIA
-  return `<ul class="tlist">${st.lista.map((t, k) => { const abre = podeAbrir(t); return `<li class="trow"><button type="button" class="tchk" data-act="tarefa-concluir" data-id="${esc(it.id)}" data-k="${k}" aria-label="Concluir: ${esc(t.tarefa)}" title="Concluir">${ic("check")}</button><${abre ? `button type="button" class="tabre" data-act="tarefa-abrir" data-id="${esc(it.id)}" data-k="${k}"` : `div class="tabre"`}><span class="ttx"><b>${esc(t.tarefa)}</b><span>${esc(t.nome_lista)}${t.prazo ? ` · ${esc(prazoCurto(t.prazo))}` : ""}${t.iguais > 1 ? ` · ${int(t.iguais)} iguais na lista` : ""}</span></span>${abre ? `${ic("chev")}</button>` : "</div>"}</li>`; }).join("")}</ul>`;
+  return html`<ul class="tlist">${st.lista.map((t, k) => { const abre = podeAbrir(t); const dentro = html`<span class="ttx"><b>${t.tarefa}</b><span>${t.nome_lista}${t.prazo ? ` · ${emTexto(prazoCurto(t.prazo))}` : ""}${t.iguais > 1 ? ` · ${int(t.iguais)} iguais na lista` : ""}</span></span>`; return html`<li class="trow"><button type="button" class="tchk" data-act="tarefa-concluir" data-id="${it.id}" data-k="${k}" aria-label="Concluir: ${t.tarefa}" title="Concluir">${ic("check")}</button>${abre ? html`<button type="button" class="tabre" data-act="tarefa-abrir" data-id="${it.id}" data-k="${k}">${dentro}${ic("chev")}</button>` : html`<div class="tabre">${dentro}</div>`}</li>`; })}</ul>`;
 }
 const daCronologia = (t) => !!(t && t.cal && t.ev && S.cronologiaTela);
 export const podeAbrir = (t) => !!S.resolviaTela || daCronologia(t);
@@ -46,9 +47,9 @@ export async function concluirTarefa(it, k) {
 export const consertoOn = (it) => !isCons(it.room) && it.cat !== "imoveis"; // Um consumível não se conserta, e um imóvel não se troca
 function paintTarefas(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="tarefas-lista"]', sheet.dlg) : null;
-  if (el) el.innerHTML = tarefasHtml(it);
+  if (el) desenhar(tarefasHtml(it), el);
   const con = sheet && sheet.itemId === it.id ? $('[data-slot="item-consertos"]', sheet.dlg) : null;
-  if (con) con.innerHTML = consertosHtml(it);
+  if (con) desenhar(consertosHtml(it), con);
 }
 export function loadTarefas(it, again = false) {
   if (TAREFAS.id === it.id && TAREFAS.st && !again) { paintTarefas(it); return; }
@@ -121,7 +122,7 @@ function janelaDoApp({ url, app, rotulo, fim: aoFim, semResposta }) {
   };
   entry = openDialog({
     cls: "modal rv-quadro", label: rotulo,
-    html: `<div class="rv-espera" aria-hidden="true">${ic("hourglass")}<span>Abrindo o ${app}…</span></div><iframe title="${rotulo}" src="${esc(url)}"></iframe>`,
+    html: html`<div class="rv-espera" aria-hidden="true">${ic("hourglass")}<span>Abrindo o ${app}…</span></div><iframe title="${rotulo}" src="${url}"></iframe>`,
     // fechar por aqui é pedir à janela do outro app (ela fecha e avisa); antes do pronto, fecha direto
     guard: () => { if (!est.pronto || est.fim) return true; quadro.contentWindow.postMessage({ novo: "fechar" }, location.origin); return false; },
     onClose: () => { est.fim = true; window.removeEventListener("message", ouvir); clearTimeout(tempo); clearInterval(mede); },
@@ -150,14 +151,14 @@ function janelaDoApp({ url, app, rotulo, fim: aoFim, semResposta }) {
 export function openTarefaNova(it) {
   const entry = openDialog({
     cls: "modal narrow", label: "Nova tarefa no ResolvIA",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("checks", `Nova tarefa`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("checks", `Nova tarefa`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-tn><div class="form">
-          <p class="muted" style="margin:0">${esc(it.name)}</p>
+          <p class="muted" style="margin:0">${it.name}</p>
           <div class="field"><label for="tn-nome">${oti("edit")}Tarefa</label><textarea id="tn-nome" class="input grow" rows="1" name="tarefa" aria-required="true" maxlength="255" placeholder="Ex.: Trocar o filtro" autocomplete="off"></textarea></div>
           <div class="field dobravel"><span class="lbl" id="tn-l-lista">${oti("checks")}Lista</span>
             <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-lista" data-slot="tn-listas"><p class="muted">Carregando…</p></div></div>
           <div class="field dobravel" data-tn-prazo hidden><span class="lbl" id="tn-l-prazo">${oti("calendar")}Prazo</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-prazo">${PRAZOS.map(([v, t], k) => `<label class="chip"${v === "outra" ? " data-outra" : ""}><input type="radio" name="prazo" value="${v}"${k === 0 ? " checked" : ""}>${v === "outra" ? `${ic("calendar", "sm")}<span data-outra-l>${t}</span>` : `${ic(PRAZO_IC[v] || "calendar", "sm")}<span>${t}</span>`}</label>`).join("")}</div>
+            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-prazo">${PRAZOS.map(([v, t], k) => html`<label class="chip" ?data-outra=${v === "outra"}><input type="radio" name="prazo" value="${v}" .checked=${live(k === 0)}>${v === "outra" ? html`${ic("calendar", "sm")}<span data-outra-l>${t}</span>` : html`${ic(PRAZO_IC[v] || "calendar", "sm")}<span>${t}</span>`}</label>`)}</div>
             <div data-tn-cal hidden></div>
 </div>
           <div class="formerr" data-err hidden></div>
@@ -174,11 +175,11 @@ export function openTarefaNova(it) {
   const prazoOk = () => { const l = listas.find((x) => x.id === escolhida()); $("[data-tn-prazo]", entry.dlg).hidden = !(l && l.prazo); };  // sem o «Guardado no ResolvIA»
   API.get("api/resolvia/listas").then((r) => {
     listas = r.listas || [];
-    if (!listas.length) { err.hidden = false; err.textContent = "Nenhuma lista do ResolvIA aceita tarefa nova."; slot.replaceChildren(); return; }
+    if (!listas.length) { err.hidden = false; err.textContent = "Nenhuma lista do ResolvIA aceita tarefa nova."; desenhar(nothing, slot); return; }
     const last = listas.some((l) => l.id === LS.get("resolviaLista", "")) ? LS.get("resolviaLista", "") : listas[0].id;
-    slot.innerHTML = listas.map((l) => `<label class="chip lchip"${l.cor ? ` style="--c:${esc(l.cor)}"` : ""}><input type="radio" name="lista" value="${esc(l.id)}"${l.id === last ? " checked" : ""}><span class="dot"></span><span>${esc(l.nome)}</span></label>`).join("");
+    desenhar(pedacos(listas.map((l) => html`<label class="chip lchip" style=${l.cor ? `--c:${emTexto(l.cor)}` : nothing}><input type="radio" name="lista" value="${l.id}" .checked=${live(l.id === last)}><span class="dot"></span><span>${l.nome}</span></label>`)), slot);
     ok.disabled = false; outroBt.disabled = false; prazoOk();
-  }).catch((e) => { err.hidden = false; err.textContent = e.message; slot.replaceChildren(); });
+  }).catch((e) => { err.hidden = false; err.textContent = e.message; desenhar(nothing, slot); });
   slot.addEventListener("change", prazoOk);
   // Outra data: o mês abre embaixo; escolhido o dia, ele fica no botão e o mês fecha (tocar de novo reabre)
   const cal = calendario($("[data-tn-cal]", entry.dlg), { aoEscolher: (d) => { $("[data-outra-l]", entry.dlg).textContent = dataCurta(d); err.hidden = true; } });
@@ -195,7 +196,7 @@ export function openTarefaNova(it) {
     const lista = escolhida(), l = listas.find((x) => x.id === lista);
     const comPrazo = pv !== "" && l && l.prazo;
     if (comPrazo && pv === "outra" && !cal.valor) { err.hidden = false; err.textContent = "Escolha a data."; cal.abrir(); return; }
-    ok.disabled = true; outroBt.disabled = true;
+    travar(ok); travar(outroBt);
     try {
       const r = await API.post("api/resolvia/tarefa", { item: it.id, lista, tarefa, prazo: comPrazo ? (pv === "outra" ? cal.valor : diaMais(+pv)) : "" });
       LS.set("resolviaLista", lista);

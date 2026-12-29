@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Junta as partes da tela dos cinco apps em JavaScript puro no arquivo que o app serve.
+"""Junta as partes da tela dos apps em JavaScript puro, e as folhas de estilo dos cinco em Python, no arquivo que o app serve. A tela que já é em Lit
+sai do tools/build_web.mjs (o LIT do tools/build.py): aqui, dela, só o CSS.
 
   python3 tools/join_web.py [app …]     junta (o tools/build.py chama sozinho)
 
@@ -36,7 +37,8 @@ def order(app):
 
 def outputs():
     """Os arquivos gerados, a partir da raiz: a conferência dos padrões lê as partes, não estes."""
-    return {f"apps/{app}/{out}" for app in sorted(os.listdir(os.path.join(ROOT, "apps"))) for out in order(app)}
+    import build  # aqui dentro: o build.py importa este
+    return {f"apps/{app}/{out}" for app in sorted(os.listdir(os.path.join(ROOT, "apps"))) for out in order(app)} | {f"apps/{a}/{out}" for a, out in build.LIT.items()}
 
 def read(app, part):
     with open(os.path.join(folder(app), part), encoding="utf-8", newline="") as f:

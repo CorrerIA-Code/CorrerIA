@@ -4,11 +4,13 @@ import { CCATS, durNum, durText } from "../core/constants.js";
 import { refreshAll, renderView } from "../core/render.js";
 import { base } from "../core/router.js";
 import { D, bensGroup, consComodoOn, eBusca, garOn, isArea, isBens, isCons, tagOf, usadoIds, zonesOf, zonesOn } from "../core/state.js";
-import { $, $$, chipRoom, corCat, esc, ic, int, money, plural, pontoCat, src } from "../helpers/format.js";
+import { chipRoom, corCat, pontoCat } from "../helpers/colors.js";
+import { $, $$, ic, int, money, plural, src } from "../helpers/format.js";
 import { GARANTIAS } from "../screens/item-shopping.js";
 import { zonesHtml } from "../screens/room.js";
 import { SEL, SEL_ROOM, SEL_TELA, catsCasa, resultsHtml, setSEL, setSEL_ROOM, setSEL_TELA } from "../screens/search.js";
 import { selEditVenda } from "../screens/sold.js";
+import { clearBusy, desenhar, emTexto, html, markBusy, pedacos, renderInto } from "../shared/lit.js";
 import { calendario, emMeses } from "./calendar.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { garBr, stack } from "./fields.js";
@@ -18,10 +20,10 @@ import { fail, toast } from "./toast.js";
 import { finalizeThen } from "./viewer.js";
 
 export function selRender() {
-  if (base.name === "room") { const z = $("#zones"); if (z) z.innerHTML = zonesHtml(base.id); return; }
+  if (base.name === "room") { const z = $("#zones"); if (z) desenhar(zonesHtml(base.id), z); return; }
   if (base.name === "cons" || base.name === "bens" || base.name === "vendas") { renderView(false); return; } // O Selecionar dos Consumíveis; E dos Bens; E de Vendas
   const el = $("#results");
-  if (el && eBusca(base.name)) el.innerHTML = resultsHtml(base.q, base.name === "itens");
+  if (el && eBusca(base.name)) desenhar(resultsHtml(base.q, base.name === "itens"), el);
 }
 export function selStart(first = null) {
   setSEL(new Set(first ? [first] : []));
@@ -52,9 +54,9 @@ export function juntaveis() {
 }
 // a barra do Selecionar, a mesma nas cinco telas: o botão da tela (Pôr à venda, Arquivar), o Juntar, só quando dá, e o Alterar
 export function selBarra(n, nome, act = "", icone = "", txt = "") {
-  const bts = [act ? `<button type="button" class="btn" data-act="${act}"${n ? "" : " disabled"}>${ic(icone)}${txt}</button>` : "",
-    juntaveis().length ? `<button type="button" class="btn" data-act="sel-juntar">${ic("merge")}Juntar</button>` : ""].filter(Boolean);
-  return `<div class="selbar${["", " dois", " tres"][bts.length]}">${bts.join("")}<button type="button" class="btn primary" data-act="sel-change"${n ? "" : " disabled"}>${ic("edit")}${n ? `Alterar ${nome}` : "Alterar"}</button></div>`;
+  const bts = [act ? html`<button type="button" class="btn" data-act="${act}" ?disabled=${!n}>${ic(icone)}${txt}</button>` : "",
+    juntaveis().length ? html`<button type="button" class="btn" data-act="sel-juntar">${ic("merge")}Juntar</button>` : ""].filter(Boolean);
+  return html`<div class="selbar${["", " dois", " tres"][bts.length]}">${bts}<button type="button" class="btn primary" data-act="sel-change" ?disabled=${!n}>${ic("edit")}${n ? `Alterar ${nome}` : "Alterar"}</button></div>`;
 }
 export function selEnd() {
   if (history.state && history.state.invSel) { history.back(); return; } // o popstate abaixo sai
@@ -70,10 +72,10 @@ export function selDaTela(tela, lista, sala = null) {
 }
 // a linha da contagem: quantos há e o Selecionar; no Selecionar, quantos marcados e o Todos (todos: já estão todos)
 export const linhaConta = (sel, todos, conta, pode = true) => (sel
-  ? `<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
+  ? html`<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
         <span class="sel-n">${sel.size ? plural(sel.size, "selecionado", "selecionados") : "Selecionar"}</span>
         <button type="button" class="btn ghost sm" data-act="sel-all">${ic("checks", "sm")}${sel.size && todos ? "Nenhum" : "Todos"}</button></div>`
-  : `<div class="ssum">${conta}${pode ? `<button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button>` : ""}</div>`);
+  : html`<div class="ssum">${conta}${pode ? html`<button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button>` : ""}</div>`);
 // Alterar N itens: cada campo começa em Manter (nada muda até escolher outra coisa), como no ResolvIA; dá para mudar o
 // cômodo, a categoria e a zona juntos. Em outro cômodo, o item ganha um código novo e fica sem zona (ou na zona escolhida).
 export function selEdit() {
@@ -86,16 +88,16 @@ export function selEdit() {
   const n = plural(its.length, "item", "itens"), zOn = zonesOn();
   const zoneChips = (rid) => {
     const zl = (rid ? zonesOf(rid) : [...new Set(its.flatMap((i) => zonesOf(i.room)))]).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    return chipManter("bk-zone") + chipLote("bk-zone", "", "Sem zona", false, "close") + zl.map((z) => chipLote("bk-zone", z, esc(z), false, "pin")).join("") + chipLote("bk-zone", OTHER, "Outra", false, "edit");
+    return pedacos([chipManter("bk-zone"), chipLote("bk-zone", "", "Sem zona", false, "close"), zl.map((z) => chipLote("bk-zone", z, z, false, "pin")), chipLote("bk-zone", OTHER, "Outra", false, "edit")]);
   };
-  const lote = janelaLote(n, `
+  const lote = janelaLote(n, html`
           <div class="field" data-f="room"><span class="lbl" id="bk-l-room">Cômodo</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-room">${chipManter("bk-room")}${D.rooms.map((r) => chipRoom(chipLote, "bk-room", r)).join("")}</div>
+            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-room">${chipManter("bk-room")}${D.rooms.map((r) => chipRoom(chipLote, "bk-room", r))}</div>
             <p class="help" id="bk-help" hidden>Em outro cômodo, o item ganha um código novo${zOn ? " e fica sem zona, se não escolher uma" : ""}.</p></div>
           <div class="field" data-f="cat"><span class="lbl" id="bk-l-cat">Categoria</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${chipManter("bk-cat")}${catsCasa(...its.map((i) => i.cat)).map(([k, v]) => chipLote("bk-cat", k, pontoCat(k) + esc(v)).replace('<label class="chip">', `<label class="chip pk-acc" data-accent="${esc(corCat(k))}">`)).join("")}</div></div>
-          ${zOn ? `<div class="field" data-f="zone"><span class="lbl" id="bk-l-zone">Zona</span>
-            <div class="chips colunas" id="bk-zones" role="radiogroup" aria-labelledby="bk-l-zone">${zoneChips("")}</div>
+            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${chipManter("bk-cat")}${catsCasa(...its.map((i) => i.cat)).map(([k, v]) => chipLote("bk-cat", k, pedacos([pontoCat(k), v]), false, "", { cor: corCat(k) }))}</div></div>
+          ${zOn ? html`<div class="field" data-f="zone"><span class="lbl" id="bk-l-zone">Zona</span>
+            <div class="chips colunas" id="bk-zones" role="radiogroup" aria-labelledby="bk-l-zone" ${renderInto(zoneChips(""))}></div>
             <input id="bk-zone-new" class="input" placeholder="Nome da zona" maxlength="120" autocomplete="off" aria-label="Nome da zona" hidden></div>` : ""}
           <div class="field" data-f="venda"><span class="lbl" id="bk-l-venda">À venda</span>
             <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-venda">${chipManter("bk-venda")}${chipLote("bk-venda", "sim", "Sim", false, "tag")}${chipLote("bk-venda", "nao", "Não", false, "close")}</div></div>`), { dlg, ok, val } = lote;
@@ -107,7 +109,7 @@ export function selEdit() {
     ok.disabled = (room === KEEP && val("bk-cat") === KEEP && z === KEEP && val("bk-venda") === KEEP) || (z === OTHER && !zoneOf());
   };
   dlg.addEventListener("change", (e) => {
-    if (zOn && e.target.name === "bk-room") $("#bk-zones", dlg).innerHTML = zoneChips(e.target.value === KEEP ? "" : e.target.value); // as zonas do cômodo novo
+    if (zOn && e.target.name === "bk-room") desenhar(zoneChips(e.target.value === KEEP ? "" : e.target.value), $("#bk-zones", dlg)); // as zonas do cômodo novo
     if (e.target.value === OTHER) setTimeout(() => $("#bk-zone-new", dlg).focus(), 0);
     sync();
   });
@@ -132,25 +134,24 @@ export function selEdit() {
 export async function openJuntar(its, bt) {
   const cons = isCons(its[0].room), dois = its.length === 2;
   const titulo = `Juntar ${plural(its.length, ...(cons ? ["consumível", "consumíveis"] : isBens(its[0].room) ? ["bem", "bens"] : ["item", "itens"]))}`;
-  const era = bt.innerHTML;
-  bt.disabled = true; bt.innerHTML = `<span class="spin"></span>Juntar`;
+  markBusy(bt, html`<span class="spin"></span>Juntar`);
   let p;
   try { p = await API.get(`api/items/juntar?ids=${its.map((i) => encodeURIComponent(i.id)).join(",")}`); }
   catch (e) { fail(e); return; }
-  finally { bt.disabled = false; bt.innerHTML = era; }
+  finally { clearBusy(bt); }
   if (!SEL || its.some((i) => !SEL.has(i.id))) return; // saiu do Selecionar enquanto a conta vinha
   let fica = p.fica, soma = true;
   const nf = (i) => (i.photos || []).length;
   const resumo = (i) => [tagOf(i), isArea(i.room) ? "" : (D.roomById.get(i.room) || {}).name, cons ? durText(i.dur) : "", nf(i) ? plural(nf(i), "foto", "fotos") : ""].filter(Boolean).join(" · ");
   const entry = openDialog({
     cls: "modal narrow curta", label: titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("merge", titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("merge", titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><div class="form">
           <div class="field" data-f="jt"><span class="lbl" id="jt-l">${oti("check")}Qual fica?</span>
-            <div class="pick-grid jt" role="radiogroup" aria-labelledby="jt-l">${its.map((i) => `<button type="button" class="pk" role="radio" data-jt="${esc(i.id)}">
-              ${nf(i) ? `<img class="thumb" src="${esc(src(i.photos[0]))}" alt="" decoding="async" width="48" height="48">` : `<span class="thumb">${ic("tag")}</span>`}
-              <span class="jt-t"><b>${esc(i.name)}</b><span>${esc(resumo(i))}</span></span></button>`).join("")}</div></div>
-          ${cons ? "" : `<div class="field" data-f="jq"><span class="lbl" id="jq-l">${oti("layers")}Quantidade</span>
+            <div class="pick-grid jt" role="radiogroup" aria-labelledby="jt-l">${its.map((i) => html`<button type="button" class="pk" role="radio" data-jt="${i.id}">
+              ${nf(i) ? html`<img class="thumb" src="${src(i.photos[0])}" alt="" decoding="async" width="48" height="48">` : html`<span class="thumb">${ic("tag")}</span>`}
+              <span class="jt-t"><b>${i.name}</b><span>${resumo(i)}</span></span></button>`)}</div></div>
+          ${cons ? "" : html`<div class="field" data-f="jq"><span class="lbl" id="jq-l">${oti("layers")}Quantidade</span>
             <div class="pick-grid jq" role="radiogroup" aria-labelledby="jq-l"><button type="button" class="pk" role="radio" data-jq="soma">${ic("plus", "sm")}Somar</button>
               <button type="button" class="pk" role="radio" data-jq="mesmo">${ic("tag", "sm")}É o mesmo item</button></div></div>`}
           <div class="jt-r" data-slot="jt" aria-live="polite"></div>
@@ -163,15 +164,15 @@ export async function openJuntar(its, bt) {
     $$("[data-jt]", dlg).forEach((b) => marca(b, b.dataset.jt === fica));
     $$("[data-jq]", dlg).forEach((b) => marca(b, (b.dataset.jq === "soma") === soma));
     $('[data-f="jt"]', dlg).dataset.valFixo = its.find((i) => i.id === fica).name;
-    const o = p.opcoes[fica], conta = soma ? o : o.mesmo, linha = (t, v) => (v ? `<li><span class="vp-n">${t}</span><span class="vp-v">${esc(v)}</span></li>` : "");
-    const linhas = linha(dois ? "Vem do outro" : "Vem dos outros", o.vem) + linha("Quantidade", conta.qtd) + linha("Valor total", conta.valor ? money(conta.valor) : "");
-    $('[data-slot="jt"]', dlg).innerHTML = `${linhas ? `<ul class="vp-lista">${linhas}</ul>` : ""}
-        <p class="help">${o.fora ? `${esc(o.fora)} ` : ""}${dois ? "O outro vai" : "Os outros vão"} para Configurações › Dados › Apagados, por 30 dias.</p>`;
+    const o = p.opcoes[fica], conta = soma ? o : o.mesmo, linha = (t, v) => (v ? html`<li><span class="vp-n">${t}</span><span class="vp-v">${v}</span></li>` : "");
+    const linhas = pedacos([linha(dois ? "Vem do outro" : "Vem dos outros", o.vem), linha("Quantidade", conta.qtd), linha("Valor total", conta.valor ? money(conta.valor) : "")]);
+    desenhar(html`${linhas ? html`<ul class="vp-lista">${linhas}</ul>` : ""}
+        <p class="help">${o.fora ? `${emTexto(o.fora)} ` : ""}${dois ? "O outro vai" : "Os outros vão"} para Configurações › Dados › Apagados, por 30 dias.</p>`, $('[data-slot="jt"]', dlg));
   };
   pinta();
   const go = async () => {
     if (ok.disabled) return;
-    ok.disabled = true; ok.innerHTML = `<span class="spin"></span>Juntando`;
+    markBusy(ok, html`<span class="spin"></span>Juntando`);
     try {
       const r = await API.post("api/items/juntar", { fica, ids: its.map((i) => i.id), mesmo: !soma });
       if (SEL) setSEL(new Set()); // feita a mudança, os itens ficam desmarcados (como no Alterar)
@@ -182,7 +183,7 @@ export async function openJuntar(its, bt) {
           try { await API.post("api/items/juntar/desfazer", { codigo: r.codigo }); await loadData(); refreshAll(); } catch (er) { fail(er); }
         } });
       });
-    } catch (e) { fail(e); ok.disabled = false; ok.innerHTML = `${ic("merge")}Juntar`; }
+    } catch (e) { fail(e); clearBusy(ok); }
   };
   dlg.addEventListener("click", (e) => {
     const b = e.target.closest("[data-jt]"), q = e.target.closest("[data-jq]");
@@ -199,11 +200,11 @@ export async function openJuntar(its, bt) {
 function selEditBens(its) {
   const n = plural(its.length, "bem", "bens"), gar = garOn();
   const TIPOS = [["imoveis", "Imóvel", "home"], ["veiculos", "Veículo", "car"], ["outro", "Outro", "gem"]];
-  const lote = janelaLote(n, `
+  const lote = janelaLote(n, html`
           <div class="field" data-f="tipo"><span class="lbl" id="bk-l-tipo">Tipo</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-tipo">${chipManter("bk-tipo")}${TIPOS.map(([k, t, i]) => chipLote("bk-tipo", k, `${ic(i, "sm")}<span>${t}</span>`)).join("")}</div></div>
-          ${gar ? `<div class="field" data-f="gar"><span class="lbl" id="bk-l-gar">Garantia até</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-gar">${chipManter("bk-gar")}${GARANTIAS.map(([v, t, i]) => chipLote("bk-gar", v, `${ic(i, "sm")}<span${v === "outra" ? " data-gar-l" : ""}>${t}</span>`)).join("")}</div>
+            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-tipo">${chipManter("bk-tipo")}${TIPOS.map(([k, t, i]) => chipLote("bk-tipo", k, html`${ic(i, "sm")}<span>${t}</span>`))}</div></div>
+          ${gar ? html`<div class="field" data-f="gar"><span class="lbl" id="bk-l-gar">Garantia até</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-gar">${chipManter("bk-gar")}${GARANTIAS.map(([v, t, i]) => chipLote("bk-gar", v, html`${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span>`))}</div>
             <div data-gar-cal hidden></div></div>` : ""}`), { dlg, ok, val } = lote;
   let outra = ""; // a Outra data escolhida no mês (AAAA-MM-DD)
   const garVal = () => { const g = val("bk-gar"); return g === KEEP ? KEEP : g === "outra" ? outra : g ? emMeses(+g) : ""; };
@@ -238,14 +239,14 @@ const diasRotulo = (n) => `${Math.abs(n)} dias`; // O sinal é o ícone
 function selEditCons(its) {
   const n = plural(its.length, "consumível", "consumíveis"), porComodo = consComodoOn();
   const semDur = its.filter((i) => !durNum(i.dur)).length;
-  const lote = janelaLote(n, `
+  const lote = janelaLote(n, html`
           <div class="field" data-f="cat"><span class="lbl" id="bk-l-cat">Categoria</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${chipManter("bk-cat")}${CCATS.map(([k, v]) => chipLote("bk-cat", k, pontoCat(k) + esc(v)).replace('<label class="chip">', `<label class="chip pk-acc" data-accent="${esc(corCat(k))}">`)).join("")}</div></div>
-          ${porComodo ? `<div class="field" data-f="usado"><span class="lbl" id="bk-l-usado">Cômodo onde é usado</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-usado">${chipManter("bk-usado")}${chipLote("bk-usado", "", "Nenhum", false, "close")}${D.rooms.map((r) => chipRoom(chipLote, "bk-usado", r)).join("")}</div></div>` : ""}
-          ${semDur < its.length ? `<div class="field" data-f="dur"><span class="lbl" id="bk-l-dur">Duração estimada</span>
+            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${chipManter("bk-cat")}${CCATS.map(([k, v]) => chipLote("bk-cat", k, pedacos([pontoCat(k), v]), false, "", { cor: corCat(k) }))}</div></div>
+          ${porComodo ? html`<div class="field" data-f="usado"><span class="lbl" id="bk-l-usado">Cômodo onde é usado</span>
+            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-usado">${chipManter("bk-usado")}${chipLote("bk-usado", "", "Nenhum", false, "close")}${D.rooms.map((r) => chipRoom(chipLote, "bk-usado", r))}</div></div>` : ""}
+          ${semDur < its.length ? html`<div class="field" data-f="dur"><span class="lbl" id="bk-l-dur">Duração estimada</span>
             <p class="help">Soma ou tira dias da duração de cada um. A data em que acaba muda junto.${semDur ? ` ${semDur === 1 ? "Um sem duração fica como está." : `${int(semDur)} sem duração ficam como estão.`}` : ""}</p>
-            <div class="chips passos" role="radiogroup" aria-labelledby="bk-l-dur">${chipManter("bk-dur")}${DIAS_LOTE.map((d) => chipLote("bk-dur", d, diasRotulo(d), false, d > 0 ? "plus" : "minus").replace("<input ", `<input aria-label="${diasRotulo(d)} a ${d > 0 ? "mais" : "menos"}" `)).join("")}</div>
+            <div class="chips passos" role="radiogroup" aria-labelledby="bk-l-dur">${chipManter("bk-dur")}${DIAS_LOTE.map((d) => chipLote("bk-dur", d, diasRotulo(d), false, d > 0 ? "plus" : "minus", { fala: `${diasRotulo(d)} a ${d > 0 ? "mais" : "menos"}` }))}</div>
             <div class="vp-outro"><input id="bk-dur-n" class="input" name="dur" inputmode="text" placeholder="Outro: -10 ou 10" autocomplete="off" aria-label="Outro número de dias"><span aria-hidden="true">dias</span></div></div>` : ""}`), { dlg, ok, val } = lote;
   const outro = $("#bk-dur-n", dlg);
   const sync = () => {

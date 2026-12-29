@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paraCa, paraLa } from "../app/lib/outlook.js";
-import { vezes } from "../app/lib/repete.js";
-import { parede } from "../app/lib/agenda.js";
-import { abrirFora } from "./_fora.mjs";
+import { vezes } from "../app/lib/recurrence.js";
+import { parede } from "../app/lib/calendar.js";
+import { abrirFora } from "./_external.mjs";
 import { ligarOutlook } from "./_outlook.mjs";
 
 const CAL = "calendar.outlook_trabalho", LA = "AAMkCal/1=", SP = "E. South America Standard Time";

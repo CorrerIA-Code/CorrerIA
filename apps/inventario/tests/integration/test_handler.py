@@ -128,7 +128,7 @@ class Tela(HandlerCase):
         self.assertEqual(self.app.get("fonts/barlow-400.woff")[1]["Content-Type"], "font/woff")
 
     def test_icones_usados_na_tela_existem_na_pagina(self):
-        js, html = self.app.get("app.js")[2].decode(), self.app.get("/")[2].decode()
+        js, html = helpers.screen_source(), self.app.get("/")[2].decode()
         nomes = set(re.findall(r'\b(?:ic|lbl|secIc)\(\s*"([a-z0-9-]+)"', js))
         nomes |= {n for par in re.findall(r'\bic\([^()"]*\?\s*"([a-z0-9-]+)"\s*:\s*"([a-z0-9-]+)"', js) for n in par}
         nomes |= set(re.findall(r'\["[a-z]+", "[^"]+", "([a-z0-9-]+)"\]', js))  # abas de Mais e temas: [chave, texto, ícone]

@@ -2,9 +2,10 @@
 import { erroMsg, lida, toast } from "../api/server.js";
 import { COD, abreCod } from "../components/barcode.js";
 import { setVozRec, vozRec } from "../components/voice.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { desenhar, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { HIST_ABERTO, pintaHist, setHIST_ABERTO } from "./history.js";
 import { casaDe } from "./settings-extras.js";
 import { VOZ_CASA, pararFala, pintaGrav } from "./speak.js";
@@ -14,7 +15,7 @@ import { VOZ_CASA, pararFala, pintaGrav } from "./speak.js";
 // Escolher fotos junta quantas fotos quiser (até 8); a IA só lê ao tocar em Digitalizar com IA
 export var fotosSel = [], leituraT = null, MAX_FOTOS = 8;
 export function setLeituraT(v) { return (leituraT = v); }
-export var ICO_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+export var ICO_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado
@@ -30,21 +31,20 @@ export function abreFoto(modo){
   $('textoBtn').setAttribute('aria-expanded', String(modo === 'texto'));
   if (modo) fechaPaineis('foto');
   if (modo !== 'voz') pararFala();
-  $('fotoItens').replaceChildren(); $('fotoAddRow').hidden = true; $('fotoMsg').textContent = ''; $('fotoLer').disabled = false;
+  desenhar(nothing, $('fotoItens')); $('fotoAddRow').hidden = true; $('fotoMsg').textContent = ''; $('fotoLer').disabled = false;
   $('vozBox').hidden = modo !== 'voz'; $('vozOuvido').hidden = true;
-  if (!modo){ fotosSel = []; $('fotoPrev').replaceChildren(); $('fotoTxt').value = ''; $('fotoBox').hidden = true; return; }
+  if (!modo){ fotosSel = []; desenhar(nothing, $('fotoPrev')); $('fotoTxt').value = ''; $('fotoBox').hidden = true; return; }
   var texto = modo === 'texto';
   if (texto || modo === 'voz') fotosSel = [];
   $('fotoBox').hidden = false; $('fotoTxt').hidden = !texto; $('fotoLer').hidden = modo === 'voz';
-  if (modo === 'voz'){ $('fotoPrev').replaceChildren(); $('fotoPrev').hidden = true; setVozRec('off'); pintaGrav(); return; }
+  if (modo === 'voz'){ desenhar(nothing, $('fotoPrev')); $('fotoPrev').hidden = true; setVozRec('off'); pintaGrav(); return; }
   pintaFotos();
   if (texto) $('fotoTxt').focus();
 }
 function pintaFotos(){
   var n = fotosSel.length, el = $('fotoPrev');
   el.hidden = !n;
-  el.innerHTML = fotosSel.map(function(u, i){ return '<div class="foto-th"><img src="' + u + '" alt="Foto ' + (i + 1) + '" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="' + i + '" aria-label="Tirar a foto ' + (i + 1) + '">×</button></div>'; }).join('')
-    + (n && n < MAX_FOTOS ? '<label class="foto-add" for="fotoArq">' + ICO_MAIS + 'Mais fotos</label>' : '');
+  desenhar(pedacos([fotosSel.map(function(u, i){ return html`<div class="foto-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), n && n < MAX_FOTOS ? html`<label class="foto-add" for="fotoArq">${ICO_MAIS}Mais fotos</label>` : '']), el);
   if (!$('fotoTxt').hidden) return;
   $('fotoLer').disabled = !n;
   var msg = $('fotoMsg'); msg.className = 'hint';
@@ -54,7 +54,7 @@ $('fotoPrev').addEventListener('click', function(e){
   var b = e.target.closest('.foto-rm'); if (!b) return;
   fotosSel.splice(Number(b.dataset.i), 1);
   if (!fotosSel.length){ abreFoto(false); return; }  // Sem o Fechar, a caixa sai com a última foto
-  $('fotoItens').replaceChildren(); $('fotoAddRow').hidden = true;
+  desenhar(nothing, $('fotoItens')); $('fotoAddRow').hidden = true;
   pintaFotos();
 });
 $('textoBtn').addEventListener('click', function(){ abreFoto(painelAberto() === 'texto' ? false : 'texto'); });
@@ -102,13 +102,13 @@ function qtdLida(t){
   return {n:1, medida:/\d|^mei[oa]\b/i.test(t) ? t : ''};
 }
 function qtdLinha(n, nome){
-  return '<span class="qtd" role="group" aria-label="Quantidade de ' + esc(nome) + '"><button type="button" class="ghost qtd-b" data-fq="-1" aria-label="Menos"' + (n <= 1 ? ' disabled' : '') + '>−</button>'
-    + '<b class="num" aria-live="polite">' + n + '</b><button type="button" class="ghost qtd-b" data-fq="1" aria-label="Mais"' + (n >= 99 ? ' disabled' : '') + '>+</button></span>';
+  return html`<span class="qtd" role="group" aria-label="Quantidade de ${nome}"><button type="button" class="ghost qtd-b" data-fq="-1" aria-label="Menos" ?disabled=${live(n <= 1)}>−</button><b
+    class="num" aria-live="polite" .textContent=${live(String(n))}></b><button type="button" class="ghost qtd-b" data-fq="1" aria-label="Mais" ?disabled=${live(n >= 99)}>+</button></span>`;
 }
 $('fotoItens').addEventListener('click', function(e){
   var b = e.target.closest('[data-fq]'); if (!b) return;
   var g = b.parentNode, n = Math.max(1, Math.min(99, Number(g.querySelector('b').textContent) + Number(b.dataset.fq)));
-  g.querySelector('b').textContent = n; g.firstChild.disabled = n <= 1; g.lastChild.disabled = n >= 99;
+  g.querySelector('b').textContent = n; g.firstElementChild.disabled = n <= 1; g.lastElementChild.disabled = n >= 99;
 });
 export function mostraLidos(itens){
   var msg = $('fotoMsg');
@@ -118,17 +118,17 @@ export function mostraLidos(itens){
     return {produto:n, qtd:q.n, ja:ja, casa:!ja && (i.em_casa || casaDe(n)) || null, escola:!ja && i.escola === true, alergia:!ja && i.alergia || null};
   })
     .filter(function(i){ return i.produto; });
-  if (!itens.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens de compra. Tente outra foto ou cole a mensagem.'; $('fotoItens').replaceChildren(); $('fotoAddRow').hidden = true; return; }
+  if (!itens.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens de compra. Tente outra foto ou cole a mensagem.'; desenhar(nothing, $('fotoItens')); $('fotoAddRow').hidden = true; return; }
   msg.className = 'hint ok'; msg.textContent = (itens.length > 1 ? 'Achei ' + itens.length + ' itens.' : 'Achei 1 item.') + ' Confira, ajuste o nome se precisar e adicione.'
     + (itens.some(function(i){ return i.escola; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
-  $('fotoItens').innerHTML = itens.map(function(i){
-    return '<li><input type="checkbox"' + (i.ja ? ' disabled' : i.casa ? '' : ' checked') + ' aria-label="Adicionar ' + esc(i.produto) + '">'
-      + '<textarea class="field grow" rows="1"' + (i.ja ? ' disabled' : '') + ' aria-label="Nome do item">' + esc(i.produto) + '</textarea>'
-      + (i.ja ? '<span class="chip">Já na lista</span>' : qtdLinha(i.qtd, i.produto))
-      + (i.casa ? '<p class="foto-nota">' + esc(i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')) + '.</p>' : '')
-      + (i.escola ? '<p class="foto-nota av">A escola não pode pedir.</p>' : '')
-      + (i.alergia ? '<p class="foto-nota' + (i.alergia.tipo === 'tem' ? ' av' : '') + '">' + esc(i.alergia.txt) + '</p>' : '') + '</li>';
-  }).join('');
+  desenhar(pedacos(itens.map(function(i){
+    return html`<li><input type="checkbox" ?disabled=${i.ja} .checked=${live(!!(i.ja ? false : !i.casa))} aria-label="Adicionar ${i.produto}"><textarea
+      class="field grow" rows="1" ?disabled=${i.ja} aria-label="Nome do item" .value=${valorVivo(i.produto)}></textarea>${
+      i.ja ? html`<span class="chip">Já na lista</span>` : qtdLinha(i.qtd, i.produto)}${
+      i.casa ? html`<p class="foto-nota">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
+      i.escola ? html`<p class="foto-nota av">A escola não pode pedir.</p>` : ''}${
+      i.alergia ? html`<p class="foto-nota${i.alergia.tipo === 'tem' ? ' av' : ''}">${i.alergia.txt}</p>` : ''}</li>`;
+  })), $('fotoItens'));
   $('fotoAddRow').hidden = !itens.some(function(i){ return !i.ja; });
 }
 export function esperaLeitura(id, n){
@@ -146,7 +146,7 @@ $('fotoLer').addEventListener('click', function(){ lerAgora(); });
 function lerAgora(){
   var txt = $('fotoTxt').hidden ? '' : $('fotoTxt').value.trim(), msg = $('fotoMsg'), b = $('fotoLer');
   if (!fotosSel.length && !txt){ msg.className = 'hint err'; msg.textContent = 'Cole o texto da mensagem.'; return; }
-  msg.className = 'hint'; msg.textContent = fotosSel.length ? 'A IA está lendo ' + (fotosSel.length > 1 ? 'as fotos…' : 'a foto…') : 'A IA está lendo…'; b.disabled = true;
+  msg.className = 'hint'; msg.textContent = fotosSel.length ? 'A IA está lendo ' + (fotosSel.length > 1 ? 'as fotos…' : 'a foto…') : 'A IA está lendo…'; travar(b);
   if (MODO !== 'addon'){
     leituraT = setTimeout(function(){ b.disabled = false; mostraLidos(exemploLeitura(txt)); if ($('fotoItens').children.length) msg.textContent += ' No Home Assistant, a IA do seu HA lê a foto de verdade.'; }, 900);
     return;

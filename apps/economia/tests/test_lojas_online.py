@@ -4,10 +4,9 @@ de ofertas, a Shopee pela Open API, o site das lojas pelo Brave e pela IA, o Tes
 testa_marketplace, sonda_loja, sonda_lojas) e a ordem de busca_scripts."""
 import gzip
 import hashlib
-import os
 import types
 
-from apoio import FECHA, Cenario, categoria, prod
+from apoio import FECHA, Cenario, categoria, prod, read_screen
 
 LD = """<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Product","name":"{n}","brand":{{"name":"{m}"}},
 "offers":{{"@type":"Offer","price":"{p}","availability":"https://schema.org/{d}"}}}}</script>"""
@@ -679,8 +678,7 @@ class NenhumaMarcada(Base):
         S = self.S
         self.cfg()
         self.assertEqual(S.SEM_LOJA_ONLINE, "Nenhuma loja online está marcada. Marque as que quiser em Mais › Lojas › Online.")
-        with open(os.path.join(os.path.dirname(os.path.abspath(S.__file__)), "www", "index.html"), encoding="utf-8") as f:
-            self.assertIn(f"var SEM_ONLINE = '{S.SEM_LOJA_ONLINE}';", f.read(), "a página tira o erro pelo texto quando a pessoa marca uma loja")
+        self.assertIn(f"var SEM_ONLINE = '{S.SEM_LOJA_ONLINE}';", read_screen(), "a página tira o erro pelo texto quando a pessoa marca uma loja")
         S.pedir_busca("tudo")
         self.espera(lambda: S.BUSCA.get("erro"), 20)
         self.assertEqual(S.BUSCA["erro"], S.SEM_LOJA_ONLINE)

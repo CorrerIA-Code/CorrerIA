@@ -6,16 +6,18 @@ import { ICO_AVISO, abreMarcas } from "../components/nav.js";
 import { mudaLista } from "../components/selection.js";
 import { T_IC } from "../components/title-icons.js";
 import { JN } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { ofDe } from "../core/navigation.js";
 import { depoisDeGravar, salvar } from "../core/save.js";
 import { D, MODO, estado } from "../core/state.js";
 import { dataAno, hojeSP, norm } from "../helpers/format.js";
+import { desenhar, emTexto, html, juntar, pedacos, travar } from "../shared/lit.js";
 import { reduz } from "./list-photo.js";
 import { pintaLista } from "./list.js";
-import { iconeItem, juntaE } from "./lists.js";
+import { juntaE } from "./lists.js";
 import { REP_FOTO_FALHOU } from "./restock.js";
 import { COMPRA, pintaRoteiro } from "./route.js";
+import { renderPurchaseRows } from "./shopping.js";
 
 // Opções › Lista de compras › Receitas do MemorIA: os ingredientes de uma folha de lá vêm para a lista
 $('opReceitas').addEventListener('change', function(){
@@ -48,7 +50,7 @@ export function pintaLimiteOp(){
     : bom ? l.nome + ': ' + brl.format(l.gasto) + ' de ' + brl.format(l.limite) + ' neste mês.' : '';
   $('opLimiteSt').className = 'ia-st' + (bom ? ' ok' : on && l.aviso ? ' erro' : '');
   $('opLimiteG').hidden = !on || !cs.length;
-  $('opLimiteCat').innerHTML = cs.map(function(c){ return '<button type="button" class="pick" data-v="' + esc(c) + '" aria-pressed="' + (c === l.nome) + '">' + icPick(T_IC.tag) + '<span>' + esc(c) + '</span></button>'; }).join('');
+  desenhar(pedacos(cs.map(function(c){ return html`<button type="button" class="pick" data-v="${c}" aria-pressed="${c === l.nome}">${icPick(T_IC.tag)}<span>${c}</span></button>`; })), $('opLimiteCat'));
 }
 $('opLimite').addEventListener('change', function(){
   estado.repor.limite = this.checked; LIM = null;
@@ -90,7 +92,7 @@ export function pedeCasa(ja){
 }
 export function linhaCasa(x, aberta){
   var c = casaDe(x.it.produto);
-  return !c ? '' : '<p class="i-esc-nota i-casa">' + esc(c.txt + (c.quais ? ' (' + c.quais + ')' : '')) + '. <button type="button" class="link" data-rm="' + x.i + '">' + (aberta ? 'Tirar desta lista' : 'Tirar da lista') + '</button></p>';
+  return !c ? '' : html`<p class="i-esc-nota i-casa">${c.txt + (c.quais ? ' (' + c.quais + ')' : '')}. <button type="button" class="link" data-rm="${x.i}">${aberta ? 'Tirar desta lista' : 'Tirar da lista'}</button></p>`;
 }
 export function pintaCasaOp(){
   var on = estado.repor.casa, c = MODO !== 'addon' ? {tem:true, aviso:'', total:128} : CASA, st = $('opCasaSt');
@@ -108,7 +110,7 @@ $('opCasa').addEventListener('change', function(){
    pessoa põe (fica em /data/fotos-item e ganha da outra) ===== */
 export var FOTOS = null, FOTOS_T = 0, FOTOS_PEDINDO = false, FOTOS_K = '', FOTOS_ESPERA = false, FOTO_PARA = null, NOVA_FOTO = '', FOTO_VAI = null;
 export function setNOVA_FOTO(v) { return (NOVA_FOTO = v); }
-var IC_CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+var IC_CAMERA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 // {id, src, tit, sub} do item, ou null
 export function fotoDe(it){
   if (!it || !estado.repor.fotos) return null;
@@ -117,7 +119,7 @@ export function fotoDe(it){
   return {id:minha ? 'i:' + it.foto : f.foto, src:minha ? 'api/foto-item?id=' + it.foto : 'api/reposicao/foto?id=' + encodeURIComponent(f.foto), tit:minha ? it.produto : f.nome || it.produto,
     sub:f.preco ? 'Última compra: ' + [brl.format(f.preco), f.loja, dataAno(f.dia)].filter(Boolean).join(' · ') : ''};
 }
-export function verFoto(f){ return ' data-ver-foto="' + esc(f.src) + '" data-ver-tit="' + esc(f.tit) + '" data-ver-sub="' + esc(f.sub) + '" aria-label="Ver foto de ' + esc(f.tit) + '" title="Ver foto maior"'; }
+export function verFoto(f){ return {'data-ver-foto':f.src, 'data-ver-tit':f.tit, 'data-ver-sub':f.sub || '', 'aria-label':'Ver foto de ' + f.tit, title:'Ver foto maior'}; }
 export function pedeFotos(ja){
   if (MODO !== 'addon' || !estado.repor.fotos || FOTOS_PEDINDO) return;
   var nomes = estado.lista.map(function(i){ return i.produto; }), k = JSON.stringify(nomes);
@@ -147,13 +149,12 @@ $('opFotos').addEventListener('change', function(){
 document.addEventListener('error', function(e){  // a foto do Comprar agora que não abre: fica o desenho do item
   var im = e.target, b = im && im.closest && im.closest('.cp-foto'); if (!b || !COMPRA) return;
   REP_FOTO_FALHOU[im.dataset.foto] = true;
-  var s = document.createElement('span'), x = COMPRA.itens.filter(function(i){ return i.k === b.parentNode.querySelector('.cp-l').dataset.cp; })[0];
-  s.className = 'cp-foto vazia'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = x ? iconeItem(x.n) : ''; b.replaceWith(s);
+  delete COMPRA.fotos[b.parentNode.querySelector('.cp-l').dataset.cp]; renderPurchaseRows();
 }, true);
 // o botão que põe também tira
 export function botaoFoto(x){
-  return !estado.repor.fotos ? '' : x.it.foto ? '<button type="button" class="ghost big ic-btn" data-tira-foto="' + x.i + '">' + IC_CAMERA + 'Tirar a foto</button>'
-    : '<button type="button" class="ghost big ic-btn" data-por-foto="' + esc(x.it.produto) + '">' + IC_CAMERA + 'Pôr foto</button>';
+  return !estado.repor.fotos ? '' : x.it.foto ? html`<button type="button" class="ghost big ic-btn" data-tira-foto="${x.i}">${IC_CAMERA}Tirar a foto</button>`
+    : html`<button type="button" class="ghost big ic-btn" data-por-foto="${x.it.produto}">${IC_CAMERA}Pôr foto</button>`;
 }
 function mandaFoto(f){  // a página manda pequena: 900 px no lado maior
   return reduz(f, 900, 0.78).catch(function(){ throw Error('Não consegui abrir essa foto. Tente outra.'); }).then(function(d){
@@ -172,7 +173,7 @@ document.addEventListener('click', function(e){
 $('itemFotoArq').addEventListener('change', function(){
   var f = this.files && this.files[0], para = FOTO_PARA; if (!f || para == null) return;
   if (!para){  // a janela Novo item
-    $('novaFotoBt').disabled = true;
+    travar($('novaFotoBt'));
     FOTO_VAI = mandaFoto(f).then(function(id){ NOVA_FOTO = id; }, function(er){ toast(er.message); }).then(function(){ FOTO_VAI = null; $('novaFotoBt').disabled = false; pintaNovaFoto(); });
     return;
   }
@@ -184,7 +185,7 @@ $('itemFotoArq').addEventListener('change', function(){
 export function pintaNovaFoto(){
   var v = $('novaFotoVe');
   v.hidden = !NOVA_FOTO;
-  v.innerHTML = NOVA_FOTO ? '<div class="foto-th"><img src="api/foto-item?id=' + NOVA_FOTO + '" alt="A foto do item"><button type="button" class="foto-rm" aria-label="Tirar a foto">×</button></div>' : '';
+  desenhar(NOVA_FOTO ? html`<div class="foto-th"><img src="api/foto-item?id=${NOVA_FOTO}" alt="A foto do item"><button type="button" class="foto-rm" aria-label="Tirar a foto">×</button></div>` : '', v);
   $('novaFotoBt').querySelector('span').textContent = NOVA_FOTO ? 'Trocar a foto' : 'Escolher foto';
   $('addFoto').querySelector('.fl-val').textContent = NOVA_FOTO ? '· 1 foto' : '· Nenhuma';
 }
@@ -219,11 +220,11 @@ export function pedeAlergia(ja){
 }
 export function linhaAlergia(x){
   var a = alergiaDe(x.it.produto);
-  return a ? '<p class="i-esc-nota i-alergia' + (a.tipo === 'tem' ? ' tem' : '') + '">' + ICO_AVISO + '<span>' + esc(a.txt) + '</span></p>' : '';
+  return a ? html`<p class="i-esc-nota i-alergia${a.tipo === 'tem' ? ' tem' : ''}">${ICO_AVISO}<span>${a.txt}</span></p>` : '';
 }
 export function chipAlergia(nome){
   var a = alergiaDe(nome);
-  return a ? ' <span class="chip alerg' + (a.tipo === 'tem' ? ' tem' : '') + '">' + esc(a.curto) + '</span>' : '';
+  return a ? html` <span class="chip alerg${a.tipo === 'tem' ? ' tem' : ''}">${a.curto}</span>` : '';
 }
 export function pintaAlergiaOp(){
   var on = estado.repor.alergia, c = MODO !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALERG, st = $('opAlergiaSt');
@@ -270,11 +271,11 @@ export function acimaCls(x, rede){
 export function linhaGenerico(x){
   var g = genericoDe(x.it.produto), h = '';
   if (!g) return '';
-  if (g.genericos) h += '<p class="i-esc-nota i-gen num">Há ' + (g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos') + ' com a mesma substância e dose.'
-    + (g.mais_barato ? ' O mais barato, <b>' + brl.format(g.mais_barato.preco) + '</b> (' + esc(g.mais_barato.loja) + ').' : '')
-    + ' <button type="button" class="link" data-generico="' + x.i + '" aria-label="Procurar genéricos de ' + esc(x.it.produto) + '">Procurar genéricos</button>' + (g.receita ? '<br>' + GEN_RECEITA : '') + '</p>';
-  if (g.maximo) h += '<p class="i-esc-nota i-max num">Preço máximo por lei: <b>' + brl.format(g.maximo) + '</b>' + (g.quantos ? ' (' + esc(g.quantos) + ')' : '') + '.'
-    + (g.acima_nomes.length ? ' <span class="i-acima">Acima dele: ' + esc(juntaE(g.acima_nomes)) + '.</span>' + (g.conferir ? ' Confira se é o mesmo laboratório.' : '') : '') + '</p>';
+  h = juntar(h, g.genericos ? html`<p class="i-esc-nota i-gen num">Há ${g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos'} com a mesma substância e dose.${
+    g.mais_barato ? html` O mais barato, <b>${brl.format(g.mais_barato.preco)}</b> (${g.mais_barato.loja}).` : ''} <button
+    type="button" class="link" data-generico="${x.i}" aria-label="Procurar genéricos de ${x.it.produto}">Procurar genéricos</button>${g.receita ? html`<br>${GEN_RECEITA}` : ''}</p>` : '');
+  h = juntar(h, g.maximo ? html`<p class="i-esc-nota i-max num">Preço máximo por lei: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + emTexto(g.quantos) + ')' : ''}.${
+    g.acima_nomes.length ? html` <span class="i-acima">Acima dele: ${juntaE(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
   return h;
 }
 export function pintaGenericoOp(){
@@ -297,7 +298,7 @@ document.addEventListener('click', function(e){
   if (!g) return;
   if (MODO !== 'addon'){ buscaPreco(it.produto); return; }
   if (!estado.cep){ toast('Salve o CEP em Configurações › Casa antes de buscar.'); return; }
-  b.disabled = true;
+  travar(b);
   fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:g.busca, genericos_de:it.produto})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })
     .then(function(j){ b.disabled = false; abreMarcas(g.busca, j, {produto:it.produto, receita:g.receita}); })

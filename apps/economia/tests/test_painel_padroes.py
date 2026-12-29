@@ -7,16 +7,11 @@ sair do Mais no computador (este teste avisa).
 
 O Filtros e o Agrupar por (aqui só há o Agrupar por, no Agora) num cartão só, o .alto-lista, com o fundo, a borda, os cantos e o respiro de dentro
 dos cartões do app (o .panel)."""
-import os
 import re
 import unittest
 
-PAINEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html")
+from apoio import read_screen
 
-
-def _ler():
-    with open(PAINEL, encoding="utf-8") as f:
-        return f.read()
 
 
 def _regra(texto, seletor, depois=0):
@@ -39,7 +34,7 @@ def _px(v):
 
 class MaisNoComputador(unittest.TestCase):
     def test_o_mais_nao_repete_as_telas_da_barra_lateral(self):
-        t = _ler()
+        t = read_screen()
         menu = re.search(r'<nav id="maisMenu".*?</nav>', t, re.S).group(0)
         linhas = re.findall(r'class="menu-row"[^>]*data-mais="([a-z]+)"[^>]*>.*?<b>([^<]+)</b>', menu)
         chaves, nomes = [k for k, _ in linhas], [n for _, n in linhas]
@@ -67,7 +62,7 @@ class MaisNoComputador(unittest.TestCase):
 
 class AltoDaLista(unittest.TestCase):
     def test_o_agrupar_por_num_cartao_com_a_cara_dos_cartoes(self):
-        t = _ler()
+        t = read_screen()
         self.assertIn('<div class="alto-lista" id="listaAlto" hidden><div class="agrupar" id="listaAgrupar" hidden></div><div class="agrupar" id="visLista" hidden></div></div>', t,
                       "o Agrupar por e o Ver como do Agora dentro do cartão do alto da lista")
         # O Ordenar por das Ofertas, embaixo do Filtros, já está num cartão, o das Ofertas (o .of-alto)
@@ -95,7 +90,7 @@ class AltoDaLista(unittest.TestCase):
         self.assertNotIn("gap", cartao, "sem vão entre o Filtros e o Agrupar por")
 
     def test_o_cartao_some_com_o_agrupar_por(self):
-        t = _ler()
+        t = read_screen()
         corpo = _funcao(t, "pintaAgrupar")
         self.assertIn("$('listaAlto').hidden = !ok", corpo, "sem o Agrupar por (selecionando, lista vazia), sem o cartão")
         lista = _funcao(t, "pintaLista")
@@ -107,7 +102,7 @@ class TestResumoComIcones196(unittest.TestCase):
     """O Melhor cupom agora e o Destaque para você com o ícone num quadrado de 30 px e o nome em cima, o número embaixo."""
 
     def test_cada_quadro_do_resumo_com_o_icone(self):
-        t = _ler()
+        t = read_screen()
         resumo = re.search(r'<section class="panel of-resumo" id="resumo"[^>]*>.*?<div class="summary">(.*?)\n      </div>', t, re.S).group(1)
         quadros = re.findall(r'<(?:div|button)[^>]*class="fact[^"]*"[^>]*>(<span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">.*?</svg></span>)?<span class="k">([^<]+)', resumo)
         self.assertEqual([(bool(ic), nome) for ic, nome in quadros], [(True, "Melhor cupom agora"), (True, "Destaque para você")])
@@ -123,12 +118,12 @@ class TestJanelasLargas196(unittest.TestCase):
     """O Novo item, a reposição e o Desconto fixo até 1280 px no computador; os Backups e as Versões com os 560 px."""
 
     def test_so_as_de_adicionar_e_editar_ficam_largas(self):
-        t = _ler()
+        t = read_screen()
         abre = _funcao(t, "abreJanela")
-        self.assertIn("function abreJanela(tit, icDe, html, aoClicar, larga){", abre)
+        self.assertIn("function abreJanela(tit, icDe, content, aoClicar, larga){", abre)
         self.assertIn("document.querySelector('#janela .janela').classList.toggle('larga', !!larga);", abre)
-        self.assertIn("abreJanela('Novo item', 'h-lista', '', null, true);", t)
-        self.assertIn("abreJanela(r ? 'Editar reposição' : 'Nova reposição', 'menu-reposicao', '', null, true);", t)
+        self.assertIn("abreJanela('Novo item', 'h-lista', $('addArea'), null, true);", t)
+        self.assertIn("abreJanela(r ? 'Editar reposição' : 'Nova reposição', 'menu-reposicao', REP_FORM, null, true);", t)
         desc = t[t.index("abreJanela('Desconto fixo'"):]
         self.assertIn("}, true);", desc[:desc.index("JN.foto = fotoJn();")])
         for tit in ("Backups", "Versões anteriores"):
@@ -136,7 +131,7 @@ class TestJanelasLargas196(unittest.TestCase):
                 self.assertNotIn(", true)", m.group(0), tit + " fica estreita")
 
     def test_a_regra_so_no_computador(self):
-        t = _ler()
+        t = read_screen()
         i = t.index(".janela.larga{")
         self.assertEqual(t.rindex("@media", 0, i), t.rindex("@media (min-width:1000px){", 0, i))
         self.assertEqual(_regra(t, ".janela.larga")["width"], "min(1280px,calc(100vw - var(--side-w) - 48px))")
@@ -162,7 +157,7 @@ class TestCorDoApp1144(unittest.TestCase):
     tom escuro com a letra branca, outra cor ao lado dos outros."""
 
     def setUp(self):
-        self.t = _ler()
+        self.t = read_screen()
         self.css = self.t[self.t.index("<style"):self.t.rindex("</style>")]
 
     def test_as_12_cores_sao_as_dos_outros_apps(self):

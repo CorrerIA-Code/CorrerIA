@@ -1,4 +1,4 @@
-// A casa demo: com o nome demo e a senha 1234, a pessoa abre outros 8 apps, só com dados inventados: páginas prontas (demo/montar.py), sem
+// A casa demo: com o nome demo e a senha 1234, a pessoa abre outros 8 apps, só com dados inventados: páginas prontas (demo/build.py), sem
 // servidor atrás delas e sem ligação com o Home Assistant nem com os apps da casa. A senha é conhecida de todos: o que protege a casa de
 // verdade é a separação, nunca a senha.
 import crypto from "node:crypto";

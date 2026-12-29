@@ -1,17 +1,18 @@
 /* As Pesquisas da IA. */
 import { DOBRAR_CARTOES, card, lbl, topo } from "../components/header.js";
-import { esc, ic } from "../components/icons.js";
+import { ic } from "../components/icons.js";
 import { bq, campoBusca } from "../components/search.js";
 import { linhaTit } from "../components/title-row.js";
 import { render } from "../core/render.js";
+import { site } from "../core/shared-html.js";
 import { S, api } from "../core/state.js";
 import { plural, semAcento, temTudo } from "../helpers/format.js";
-import { site } from "../shared/ai-usage.js";
+import { attrs, html, live, pedacos } from "../shared/lit.js";
 import { deNovo } from "./home.js";
 import { NOV_GRANDES, NOV_TIPO, novData, novDe, novNovas, novOn, novTotal, porNov, quandoNov } from "./more.js";
 import { confirma } from "./settings-data.js";
 
-export const SKEL = '<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>';
+export const SKEL = html`<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>`;
 export function carregarNov(forcar) {
   // deu erro: fica o erro (sem pedir de novo a cada desenho); abrir as Pesquisas da IA de novo tenta outra vez
   if (!novOn() || S.novPedindo || ((S.nov || S.novErro) && !forcar)) return S.novPedindo;
@@ -57,9 +58,9 @@ export function olharNov(f, corpo) {
 }
 function listaNov(r) {
   const l = r.novidades || [];
-  return (l.length ? `<ul class="nov-lista">${l.map(x => `<li><div class="nov-meta">${x.nova ? '<span class="tag novo">Novo</span>' : ''}<span class="tag${NOV_GRANDES.includes(x.tipo) ? ' grande' : ''}">${esc(NOV_TIPO[x.tipo] || 'Novidade')}</span>${x.data ? `<span class="nov-data">${esc(novData(x.data))}</span>` : ''}</div>
-        <b>${esc(x.titulo)}</b>${x.resumo ? `<p>${esc(x.resumo)}</p>` : ''}${site(esc(x.fonte_url), `${ic('globe', 'ic-s')}${esc(x.site)}`)}</li>`).join('')}</ul>`
-    : '<p class="vazio">Nada novo nos últimos 6 meses.</p>') + `<p class="credito">Buscado ${esc(quandoNov(r.at))}, pela IA na internet.</p>`;
+  return html`${l.length ? html`<ul class="nov-lista">${l.map(x => html`<li><div class="nov-meta">${x.nova ? html`<span class="tag novo">Novo</span>` : ''}<span class="tag${NOV_GRANDES.includes(x.tipo) ? ' grande' : ''}">${NOV_TIPO[x.tipo] || 'Novidade'}</span>${x.data ? html`<span class="nov-data">${novData(x.data)}</span>` : ''}</div>
+        <b>${x.titulo}</b>${x.resumo ? html`<p>${x.resumo}</p>` : ''}${site(x.fonte_url, html`${ic('globe', 'ic-s')}${x.site}`)}</li>`)}</ul>`
+    : html`<p class="vazio">Nada novo nos últimos 6 meses.</p>`}<p class="credito">Buscado ${quandoNov(r.at)}, pela IA na internet.</p>`;
 }
 // na ficha do jogo: o que já foi achado aparece direto; Buscar novidades (ou Buscar de novo) procura ali mesmo, e o
 // Acompanhar ou o Deixar de fora diz se a conferência de todos olha para ele
@@ -67,20 +68,20 @@ export function campoNovidades(t) {
   if (t.tipo !== 'jogo' || !novOn()) return '';
   carregarNov();
   const j = novDe(t.id), r = j && j.res, busy = S.novBusca === t.id;
-  const corpo = busy ? `<p class="vazio">Procurando novidades na internet…</p>${SKEL}` : !S.nov ? (S.novErro ? deNovo(S.novErro, 'nov-de-novo') : SKEL)
-    : r ? listaNov(r) : `<p class="vazio">${j && j.acompanhado ? 'Ainda não conferido.' : 'Fora das novidades. Marque Acompanhando para conferir este jogo.'}</p>`;
-  const apagarBt = !S.nov ? '' : `<button class="btn perigo" data-a="nov-apagar" data-id="${t.id}"${busy || !r ? ' disabled' : ''}>${ic('trash', 'ic-s')}Apagar</button>`;
+  const corpo = busy ? html`<p class="vazio">Procurando novidades na internet…</p>${SKEL}` : !S.nov ? (S.novErro ? deNovo(S.novErro, 'nov-de-novo') : SKEL)
+    : r ? listaNov(r) : html`<p class="vazio">${j && j.acompanhado ? 'Ainda não conferido.' : 'Fora das novidades. Marque Acompanhando para conferir este jogo.'}</p>`;
+  const apagarBt = !S.nov ? '' : html`<button class="btn perigo" data-a="nov-apagar" data-id="${t.id}" ?disabled=${busy || !r}>${ic('trash', 'ic-s')}Apagar</button>`;
   const nv = novNovas(r), tt = novTotal(r);
-  return `<div class="campo nov-campo" data-resumo="${!r ? '' : nv ? plural(nv, 'nova', 'novas') : tt ? plural(tt, 'novidade', 'novidades') : 'nada novo'}">${lbl('sparkles', 'Novidades')}${corpo}
-      <div class="acoes dois"><button class="btn out" data-a="nov-buscar" data-id="${t.id}"${busy || !S.nov ? ' disabled' : ''}>${ic('refresh', 'ic-s')}${r ? 'Buscar de novo' : 'Buscar novidades'}</button>${apagarBt}</div></div>`;
+  return html`<div class="campo nov-campo" data-resumo="${!r ? '' : nv ? plural(nv, 'nova', 'novas') : tt ? plural(tt, 'novidade', 'novidades') : 'nada novo'}">${lbl('sparkles', 'Novidades')}${corpo}
+      <div class="acoes dois"><button class="btn out" data-a="nov-buscar" data-id="${t.id}" ?disabled=${busy || !S.nov}>${ic('refresh', 'ic-s')}${r ? 'Buscar de novo' : 'Buscar novidades'}</button>${apagarBt}</div></div>`;
 }
 // Mais › Pesquisas da IA: a aba Novidades (a única por enquanto: sem a barra das abas, como no InventarIA com uma só). Como no InventarIA, o
 // Procurar no alto com o Abrir tudo e o Fechar tudo à direita; no Conferir novidades, o Todos e o Os que faltam, os dois de contorno; e o cartão
 // Limpar. Procurando, só as listas (sem o Conferir e o Limpar)
 export function telaPesquisas() {
   carregarNov();
-  const h = topo('Pesquisas da IA', 'Mais') + campoBusca('pesq', 'Procurar nas pesquisas', DOBRAR_CARTOES), N = S.nov;
-  if (!N) return h + card('nov-jogos', 'gamepad', 'Novidades dos jogos', S.novErro ? deNovo(S.novErro, 'nov-de-novo') : SKEL);
+  const h = pedacos([topo('Pesquisas da IA', 'Mais'), campoBusca('pesq', 'Procurar nas pesquisas', DOBRAR_CARTOES)]), N = S.nov;
+  if (!N) return pedacos([h, card('nov-jogos', 'gamepad', 'Novidades dos jogos', S.novErro ? deNovo(S.novErro, 'nov-de-novo') : SKEL)]);
   const porId = new Map(S.e.titulos.map(t => [t.id, t]));
   const rank = j => (novNovas(j.res) ? 0 : novTotal(j.res) ? 1 : !j.res ? 2 : 3);
   const ordem = (a, b) => rank(a) - rank(b) || novNovas(b.res) - novNovas(a.res) || porId.get(a.id).nome.localeCompare(porId.get(b.id).nome, 'pt-BR');
@@ -88,22 +89,19 @@ export function telaPesquisas() {
   const fora = N.jogos.filter(j => !j.acompanhado && j.escolha === false && porId.has(j.id)).sort(ordem);
   const sub = j => {
     const r = j.res, k = novNovas(r), n = novTotal(r);
-    return esc(`${!r ? 'Ainda não conferido' : k ? `${plural(k, 'nova', 'novas')} de ${n}` : n ? plural(n, 'novidade', 'novidades') : 'Nada novo'}${r ? ` · ${quandoNov(r.at)}` : ''}`);
+    return `${!r ? 'Ainda não conferido' : k ? `${plural(k, 'nova', 'novas')} de ${n}` : n ? plural(n, 'novidade', 'novidades') : 'Nada novo'}${r ? ` · ${quandoNov(r.at)}` : ''}`;
   };
   const linha = j => linhaTit(porId.get(j.id), { sub: sub(j), dest: novNovas(j.res) > 0 });
-  const lista = (seg.length ? `<ul class="titulos">${seg.map(linha).join('')}</ul>` : '<p class="vazio">Nenhum jogo acompanhado. Os jogos em Quero jogar entram sozinhos. Para outro, marque Acompanhando na ficha do jogo.</p>')
-    + (fora.length ? `<details class="nov-fora"${S.novForaAberto ? ' open' : ''}><summary>${ic('chev', 'ic-s')}${ic('archive', 'ic-s')}Deixados de fora (${fora.length})</summary><ul class="titulos">${fora.map(linha).join('')}</ul></details>` : '');
+  const lista = pedacos([seg.length ? html`<ul class="titulos">${seg.map(linha)}</ul>` : html`<p class="vazio">Nenhum jogo acompanhado. Os jogos em Quero jogar entram sozinhos. Para outro, marque Acompanhando na ficha do jogo.</p>`, fora.length ? html`<details class="nov-fora" ?open=${live(!!S.novForaAberto)}><summary>${ic('chev', 'ic-s')}${ic('archive', 'ic-s')}Deixados de fora (${fora.length})</summary><ul class="titulos">${fora.map(linha)}</ul></details>` : '']);
   const job = N.job, u = N.ultima;
-  const status = job.ativo ? `<p class="status manual" role="status">Conferindo… ${job.feitos} de ${job.total || '…'}</p>`
-    : job.erro ? `<p class="status erro" role="status">${esc(job.erro)}</p>`
-    : u ? `<p class="status" role="status">${esc(`Última conferência ${quandoNov(u.at)}: ${plural(u.jogos, 'jogo', 'jogos')}, ${u.com ? plural(u.com, 'com novidade nova', 'com novidade nova') : 'nada novo'}.`)}</p>` : '';
-  const dis = job.ativo || !seg.length ? ' disabled' : '', achou = N.jogos.some(j => j.res);
-  const limpar = S.conf === 'nov-limpar' ? confirma('Apagar as novidades achadas de todos os jogos?', 'nov-limpar', 'trash', 'Limpar novidades', '', 'perigo')
-    : `<div class="acoes"><button class="btn perigo" data-a="conf" data-v="nov-limpar"${job.ativo || !achou ? ' disabled' : ''}>${ic('trash', 'ic-s')}Limpar novidades</button></div>`;
-  return h + card('nov-jogos', 'gamepad', `Novidades dos jogos <span class="cont">${seg.length}</span>`, lista, 'Novidades dos jogos')
-    + card('nov-conferir', 'sparkles', 'Conferir novidades', `<p class="lead">A IA acha as atualizações, temporadas, expansões, eventos e o fim dos servidores dos jogos acompanhados, até ${N.limite} por vez.</p>${status}
-        <div class="acoes dois"><button class="btn out" data-a="nov-conferir" data-todos="1"${dis}>${ic('list-checks', 'ic-s')}Todos</button><button class="btn out" data-a="nov-conferir"${dis}>${ic('sparkles', 'ic-s')}Os que faltam</button></div>`)
-    + card('nov-limpar', 'trash', 'Limpar', `<p class="lead">Apaga as novidades achadas. Os jogos acompanhados continuam na lista.</p>${limpar}`);
+  const status = job.ativo ? html`<p class="status manual" role="status">Conferindo… ${job.feitos} de ${job.total || '…'}</p>`
+    : job.erro ? html`<p class="status erro" role="status">${job.erro}</p>`
+    : u ? html`<p class="status" role="status">${`Última conferência ${quandoNov(u.at)}: ${plural(u.jogos, 'jogo', 'jogos')}, ${u.com ? plural(u.com, 'com novidade nova', 'com novidade nova') : 'nada novo'}.`}</p>` : '';
+  const dis = job.ativo || !seg.length ? { disabled: true } : null, achou = N.jogos.some(j => j.res);
+  const limpar = S.conf === 'nov-limpar' ? confirma('Apagar as novidades achadas de todos os jogos?', 'nov-limpar', 'trash', 'Limpar novidades', null, 'perigo')
+    : html`<div class="acoes"><button class="btn perigo" data-a="conf" data-v="nov-limpar" ?disabled=${job.ativo || !achou}>${ic('trash', 'ic-s')}Limpar novidades</button></div>`;
+  return pedacos([h, card('nov-jogos', 'gamepad', html`Novidades dos jogos <span class="cont">${seg.length}</span>`, lista, 'Novidades dos jogos'), card('nov-conferir', 'sparkles', 'Conferir novidades', html`<p class="lead">A IA acha as atualizações, temporadas, expansões, eventos e o fim dos servidores dos jogos acompanhados, até ${N.limite} por vez.</p>${status}
+        <div class="acoes dois"><button class="btn out" data-a="nov-conferir" data-todos="1" ${attrs(dis)}>${ic('list-checks', 'ic-s')}Todos</button><button class="btn out" data-a="nov-conferir" ${attrs(dis)}>${ic('sparkles', 'ic-s')}Os que faltam</button></div>`), card('nov-limpar', 'trash', 'Limpar', html`<p class="lead">Apaga as novidades achadas. Os jogos acompanhados continuam na lista.</p>${limpar}`)]);
 }
 // Procurando, as linhas dos jogos que casam (o nome ou o «N novidades»); o Deixados de fora sem nenhum sai, e o Conferir novidades e o Limpar saem
 export function buscaPesquisas() {

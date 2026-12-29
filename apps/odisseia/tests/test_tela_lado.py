@@ -44,7 +44,7 @@ class Lado(unittest.TestCase):
         return ids
 
     def marcadas(self, pg):
-        return pg.evaluate("() => [...document.querySelectorAll('#lado [aria-current=page]')].map(b => (b.querySelector('.sl-name') || b.childNodes[1]).textContent)")
+        return pg.evaluate("() => [...document.querySelectorAll('#lado [aria-current=page]')].map(b => (b.querySelector('.sl-name') || b.querySelector('span')).textContent)")
 
     def test_a_barra_recolhe(self):
         """O botão ao lado do nome recolhe a barra para só os ícones das telas, a tela ganha a largura e o aparelho lembra."""

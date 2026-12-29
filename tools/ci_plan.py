@@ -34,7 +34,7 @@ VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventar
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
 # mudou um destes, mudou o jeito de testar: todos os apps
-EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
+EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/build_web.mjs", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
 SILENT = re.compile(r"^apps/([^/]+/(AGENTS|CLAUDE)\.md|\.gitignore)$|^apps/[^/]+/\.claude/")  # não muda o app nem os testes
 
 

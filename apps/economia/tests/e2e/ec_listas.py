@@ -200,7 +200,7 @@ async def main():
             # O Mover itens numa janela da família: o título com o ícone, o Mover para e os Itens que fecham pelo título, e só o Mover verde na
             # largura (sem o Cancelar)
             med = await pg.evaluate("""() => [document.getElementById('jnTitTxt').textContent, document.querySelectorAll('#jnIc svg').length,
-                [...document.querySelectorAll('#jnCorpo .jn-campo.dobravel > .jn-tit')].map((t) => t.childNodes[1].textContent.trim()),
+                [...document.querySelectorAll('#jnCorpo .jn-campo.dobravel > .jn-tit')].map((t) => [...t.childNodes].find((x) => x.nodeType === 3).data.trim()),
                 [...document.querySelectorAll('#jnCorpo .lm-fim > *')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.height)]; }),
                 document.querySelectorAll('#jnCorpo [data-lx]').length]""")
             check(med == ["Mover itens", 1, ["Mover para", "Itens"], [["Mover 1 item", 50]], 0], f"a janela Mover itens, com os campos e só o Mover ({med})")

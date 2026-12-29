@@ -9,6 +9,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "web")
 
 
@@ -18,7 +20,7 @@ def ler(nome):
 
 
 CSS = ler("style.css")
-APP = ler("app.js")
+APP = helpers.screen_source()
 
 
 def regra(sel, ultima=False):

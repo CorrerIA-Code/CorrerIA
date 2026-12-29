@@ -12,7 +12,8 @@ import { renderView } from "../core/render.js";
 import { base, hashOf, parseHash, rendered, sheet } from "../core/router.js";
 import { D, aiOn, bensOn, consOn, eBusca, itensOn, newsOn, pesqNome, pesqOn, pesqTabs, zonesOn } from "../core/state.js";
 import { ALL_TABS, moreTab } from "../core/theme.js";
-import { $, COARSE, MULTI_PICK, esc, ic } from "../helpers/format.js";
+import { $, COARSE, MULTI_PICK, ic } from "../helpers/format.js";
+import { desenhar, emTexto, html, pedacos, travar, trechos, valorVivo } from "../shared/lit.js";
 import { Gravador, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
 import { faltasDe, filtrosDe, searchItems, tipoDaBusca, tipos } from "./search.js";
 import { setCFG_TODAS } from "./settings-data.js";
@@ -34,8 +35,8 @@ const mapaTelas = (nomes = []) => ({
   raiz: () => $("#view"), fora: '[aria-label="Seções de Configurações"]', cor: "var(--accent)" });
 window.abreCaminho.mapa = mapaTelas; // o teste abre cada caminho do manual
 export const abrirCaminho = (v) => { const nomes = v.split("/").map(decodeURIComponent).filter(Boolean).slice(0, 8); return window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
-const telasDaResposta = (m) => (m.caminhos || []).filter((c) => window.abreCaminho.sabe(c, mapaTelas())).map((c) => `<div class="msg-tela">${secIc("pin")}
-    <span class="msg-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(" › "))}</small></span><button type="button" class="btn" data-abrir="${esc(c.map(encodeURIComponent).join("/"))}">${ic("chev")}Abrir</button></div>`).join("");
+const telasDaResposta = (m) => pedacos((m.caminhos || []).filter((c) => window.abreCaminho.sabe(c, mapaTelas())).map((c) => html`<div class="msg-tela">${secIc("pin")}
+    <span class="msg-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(" › ")}</small></span><button type="button" class="btn" data-abrir="${c.map(encodeURIComponent).join("/")}">${ic("chev")}Abrir</button></div>`));
 const CHAT = { msgs: [], busy: false };
 function chatScreen() {
   const sc = { view: base.name };
@@ -95,9 +96,16 @@ function chatModels(sc) {
   const at = chatIdeas(sc);
   return chatPool().filter((t) => !at.includes(t)).slice(0, 20);
 }
-export function chatHtml(t) { // texto simples da IA: negrito, listas, links e quebras de linha
-  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(https?:\/\/[^\s<]+[^\s<.,;:)!?])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
-    .split(/\n/).map((l) => (/^\s*[-*•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-*•]\s+/, "")}</span>` : l)).join("<br>").replace(/<br>(<span class="li">)/g, "$1").replace(/(<\/span>)<br>/g, "$1");
+const withLinks = (t) => trechos(t, /https?:\/\/[^\s<>"]+[^\s<>".,;:)!?]/g, (m) => html`<a href="${m[0]}" target="_blank" rel="noopener noreferrer">${m[0]}</a>`);
+const lineTemplate = (l) => [trechos(l, /\*\*(.+?)\*\*/g, (m) => html`<b>${withLinks(m[1])}</b>`)].flat().map((x) => (typeof x === "string" ? withLinks(x) : x));
+export function chatHtml(t) { // texto simples da IA: negrito, listas, links e quebras de linha (numa lista, cada linha já é um bloco)
+  const item = /^\s*[-*•]\s+/, out = [];
+  emTexto(t).split("\n").forEach((l, i, todas) => {
+    const li = item.test(l);
+    if (i && !li && !item.test(todas[i - 1])) out.push(html`<br>`);
+    out.push(li ? html`<span class="li">${lineTemplate(l.replace(item, ""))}</span>` : lineTemplate(l));
+  });
+  return pedacos(out);
 }
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho em inv.perguntas); na conversa vazia ficam à vista, e o
 // ✨ ao lado da caixa abre as mesmas a qualquer momento
@@ -123,7 +131,7 @@ function edToggle(k) {
   if (s.has(k)) s.delete(k); else s.add(k);
   try { localStorage.setItem(PERG_SHUT, JSON.stringify([...s])); } catch { /* modo privado */ }
 }
-const edHead = (k, icon, title, shut, cls = "") => `<button type="button" class="chat-ed-h chat-ed-dobra${cls}" data-ed-fold="${k}" aria-expanded="${!shut}">${ic(icon, "sm")}<span>${title}</span><span class="chat-ed-seta" aria-hidden="true">${ic("chev", "sm")}</span></button>`;
+const edHead = (k, icon, title, shut, cls = "") => html`<button type="button" class="chat-ed-h chat-ed-dobra${cls}" data-ed-fold="${k}" aria-expanded="${!shut}">${ic(icon, "sm")}<span>${title}</span><span class="chat-ed-seta" aria-hidden="true">${ic("chev", "sm")}</span></button>`;
 // Até 6 fotos e PDFs juntos; o Adicionar mais abre o mesmo de antes; com arquivo, o Falar ao lado do Enviar
 const CHAT_MAX_ARQ = 6;
 export function openChat() {
@@ -134,12 +142,12 @@ export function openChat() {
   const U = { menu: false, quick: false, ed: null, files: [], fonte: "" };
   const entry = openDialog({
     cls: "modal chat", label: "Conversa",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("chat", "Conversa")}</h2>
-          <button type="button" class="btn ghost sm" data-new aria-label="Nova conversa"${CHAT.msgs.length ? "" : " hidden"}>${ic("plus", "sm")}<span>Nova conversa</span></button>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("chat", "Conversa")}</h2>
+          <button type="button" class="btn ghost sm" data-new aria-label="Nova conversa" ?hidden=${!CHAT.msgs.length}>${ic("plus", "sm")}<span>Nova conversa</span></button>
           <button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b chat-b" data-slot="msgs" aria-live="polite"></div>
         <form class="chat-f" data-chat>
-          ${chatAbout(sc) ? `<p class="chat-ctx">Sobre ${esc(chatAbout(sc))}</p>` : ""}
+          ${chatAbout(sc) ? html`<p class="chat-ctx">Sobre ${chatAbout(sc)}</p>` : ""}
           <div class="chat-extra" data-slot="extra"></div>
           <div class="chat-in"><button type="button" class="btn icon chat-clip" data-clip aria-label="Anexar" title="Anexar" aria-expanded="false">${ic("clip")}<span class="cb-n">Anexar</span></button>
             <button type="button" class="btn icon chat-cancel" data-mic-x aria-label="Cancelar: não enviar o que falei" title="Cancelar" hidden>${ic("close")}<span class="cb-n">Cancelar</span></button>
@@ -170,25 +178,25 @@ export function openChat() {
   const quickBlock = () => {
     const ed = U.ed;
     const shut = edShut();
-    if (ed) return `<div class="chat-ed">${edHead("prontas", "edit", `Perguntas prontas (${ed.list.length})`, shut.has("prontas"))}
-          ${shut.has("prontas") ? "" : `${ed.list.map((q, i) => `<div class="chat-ed-row"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${esc(q)}”">${esc(q)}</textarea><button type="button" class="btn ghost icon" data-ed-rm="${i}" aria-label="Tirar “${esc(q)}”" title="Tirar">${ic("close", "sm")}</button></div>`).join("")}
-          <div class="chat-ed-new"><input class="input" data-ed-in maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" value="${esc(ed.draft || "")}">
+    if (ed) return html`<div class="chat-ed">${edHead("prontas", "edit", `Perguntas prontas (${ed.list.length})`, shut.has("prontas"))}
+          ${shut.has("prontas") ? "" : html`${ed.list.map((q, i) => html`<div class="chat-ed-row"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button type="button" class="btn ghost icon" data-ed-rm="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic("close", "sm")}</button></div>`)}
+          <div class="chat-ed-new"><input class="input" data-ed-in maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.draft)}>
             <button type="button" class="btn nova" data-ed-add>${ic("plus")}Adicionar</button></div>`}
-          ${((more) => (more.length ? `${edHead("mais", "spark", `Mais perguntas (${more.length})`, shut.has("mais"), " chat-ed-mais")}
-            ${shut.has("mais") ? "" : more.map((q) => `<button type="button" class="chat-ed-row chat-ed-modelo" data-ed-put="${esc(q)}" aria-label="Pôr “${esc(q)}”"><span>${esc(q)}</span><span class="chat-ed-mais-ic">${ic("plus", "sm")}</span></button>`).join("")}` : ""))(
+          ${((more) => (more.length ? html`${edHead("mais", "spark", `Mais perguntas (${more.length})`, shut.has("mais"), " chat-ed-mais")}
+            ${shut.has("mais") ? "" : more.map((q) => html`<button type="button" class="chat-ed-row chat-ed-modelo" data-ed-put="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="chat-ed-mais-ic">${ic("plus", "sm")}</span></button>`)}` : ""))(
           chatModels(sc).filter((q) => !ed.list.includes(q)))}
           <div class="chat-ed-acts"><button type="button" class="btn" data-ed-def>${ic("refresh")}Padrão</button><button type="button" class="btn primary" data-ed-ok>${ic("check")}Pronto</button></div></div>`;
     const qs = chatQuestions(sc);
-    return `${qs.length ? `<div class="chat-ideas">${qs.map((t) => `<button type="button" class="chip" data-idea>${ic("spark", "sm")}${esc(t)}</button>`).join("")}</div>` : ""}
+    return html`${qs.length ? html`<div class="chat-ideas">${qs.map((t) => html`<button type="button" class="chip" data-idea>${ic("spark", "sm")}${t}</button>`)}</div>` : ""}
         <button type="button" class="btn ghost sm chat-ed-open" data-ed-open>${ic("edit", "sm")}Editar perguntas</button>`;
   };
   // o botão redondo da direita: com a caixa vazia, o microfone (ouvindo, o visto); com texto ou arquivo, o Enviar
   const priHtml = () => (voiceReady() && (rec || (!ta.value.trim() && !U.files.length))
-    ? `<button type="button" class="btn icon${rec ? " on" : ""}" data-mic aria-label="${rec ? "Pronto: enviar o que falei" : "Falar a pergunta"}">${ic(rec ? "check" : "mic")}<span class="cb-n">${rec ? "Pronto" : "Falar"}</span></button>`
-    : `${voiceReady() && U.files.length && !ta.value.trim() ? `<button type="button" class="btn icon chat-falar2" data-mic aria-label="Falar: junto com os arquivos" title="Falar">${ic("mic")}<span class="cb-n">Falar</span></button>` : ""}<button type="submit" class="btn primary icon" aria-label="Enviar">${ic("send")}<span class="cb-n">Enviar</span></button>`);
+    ? html`<button type="button" class="btn icon${rec ? " on" : ""}" data-mic aria-label="${rec ? "Pronto: enviar o que falei" : "Falar a pergunta"}">${ic(rec ? "check" : "mic")}<span class="cb-n">${rec ? "Pronto" : "Falar"}</span></button>`
+    : html`${voiceReady() && U.files.length && !ta.value.trim() ? html`<button type="button" class="btn icon chat-falar2" data-mic aria-label="Falar: junto com os arquivos" title="Falar">${ic("mic")}<span class="cb-n">Falar</span></button>` : ""}<button type="submit" class="btn primary icon" aria-label="Enviar">${ic("send")}<span class="cb-n">Enviar</span></button>`);
   // Ouvindo, o clipe dá lugar ao Cancelar (para o microfone sem mandar nada) e a caixa diz Ouvindo…
   const pri = () => {
-    const slot = $('[data-slot="pri"]', dlg), html = priHtml(); if (slot.innerHTML.trim() !== html) slot.innerHTML = html;
+    desenhar(priHtml(), $('[data-slot="pri"]', dlg));
     $("[data-mic-x]", dlg).hidden = !rec; $("[data-clip]", dlg).hidden = !!rec;
     $("[data-quick]", dlg).hidden = !CHAT.msgs.length || !!rec || !!U.files.length;
     ta.disabled = !!rec; ta.placeholder = rec ? "Ouvindo…" : "Pergunte o que quiser";
@@ -196,21 +204,18 @@ export function openChat() {
   };
   const drawExtra = () => {
     const open = CHAT.msgs.length && !U.files.length && (U.quick || U.ed);
-    extra.innerHTML = (open ? `<div class="chat-quick">${quickBlock()}</div>` : "")
-      + (U.menu ? `<div class="chat-menu" role="menu">
+    desenhar(pedacos([open ? html`<div class="chat-quick">${quickBlock()}</div>` : "", U.menu ? html`<div class="chat-menu" role="menu">
             <button type="button" class="chat-op" role="menuitem" data-op="camera">${ic("camera")}Tirar foto</button>
             <button type="button" class="chat-op" role="menuitem" data-op="fotos">${ic("image")}Escolher fotos</button>
-            <button type="button" class="chat-op" role="menuitem" data-op="arquivo">${ic("file")}Escolher arquivo</button></div>` : "")
-      + (U.files.length ? `<div class="chat-prevs">${U.files.map((f, i) => `<div class="chat-prev">${f.pdf ? `<span class="chat-pdf">${ic("file")}</span>` : `<img src="${f.b64}" alt="" width="40" height="40" decoding="async">`}<span>${esc(f.nome)}</span><button type="button" class="btn ghost icon" data-file-rm="${i}" aria-label="Tirar ${esc(f.nome)}" tabindex="-1">${ic("close", "sm")}</button></div>`).join("")}${U.files.length < CHAT_MAX_ARQ && !rec ? `<button type="button" class="chat-mais" data-mais>${ic("plus", "sm")}<span>Adicionar mais</span></button>` : ""}</div>` : "");
+            <button type="button" class="chat-op" role="menuitem" data-op="arquivo">${ic("file")}Escolher arquivo</button></div>` : "", U.files.length ? html`<div class="chat-prevs">${U.files.map((f, i) => html`<div class="chat-prev">${f.pdf ? html`<span class="chat-pdf">${ic("file")}</span>` : html`<img src="${f.b64}" alt="" width="40" height="40" decoding="async">`}<span>${f.nome}</span><button type="button" class="btn ghost icon" data-file-rm="${i}" aria-label="Tirar ${f.nome}" tabindex="-1">${ic("close", "sm")}</button></div>`)}${U.files.length < CHAT_MAX_ARQ && !rec ? html`<button type="button" class="chat-mais" data-mais>${ic("plus", "sm")}<span>Adicionar mais</span></button>` : ""}</div>` : ""]), extra);
     const q = $("[data-quick]", dlg), clip = $("[data-clip]", dlg);
     q.hidden = !CHAT.msgs.length || !!U.files.length; q.classList.toggle("on", !!open); q.setAttribute("aria-expanded", open ? "true" : "false");
     clip.classList.toggle("on", U.menu); clip.setAttribute("aria-expanded", U.menu ? "true" : "false");
     pri();
   };
   const render = () => {
-    box.innerHTML = CHAT.msgs.length ? CHAT.msgs.map((m) => `<div class="msg ${m.role === "user" ? "me" : m.error ? "ai err" : "ai"}">${(m.anexos || []).map((n) => `<span class="msg-arq">${ic("file", "sm")}${esc(n)}</span>`).join("")}${m.role === "user" ? esc(m.text) : chatHtml(m.text)}${m.error ? `<button type="button" class="btn sm" data-retry>${ic("refresh", "sm")}Tentar de novo</button>` : ""}</div>${telasDaResposta(m)}`).join("")
-        + (CHAT.busy ? `<div class="msg ai typing" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div>` : "")
-      : `<div class="chat-empty">${quickBlock()}</div>`;
+    desenhar(CHAT.msgs.length ? pedacos([CHAT.msgs.map((m) => html`<div class="msg ${m.role === "user" ? "me" : m.error ? "ai err" : "ai"}">${(m.anexos || []).map((n) => html`<span class="msg-arq">${ic("file", "sm")}${n}</span>`)}${m.role === "user" ? m.text : chatHtml(m.text)}${m.error ? html`<button type="button" class="btn sm" data-retry>${ic("refresh", "sm")}Tentar de novo</button>` : ""}</div>${telasDaResposta(m)}`), CHAT.busy ? html`<div class="msg ai typing" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div>` : ""])
+      : html`<div class="chat-empty">${quickBlock()}</div>`, box);
     $("[data-new]", dlg).hidden = !CHAT.msgs.length;
     drawExtra();
     box.scrollTop = box.scrollHeight;
@@ -282,7 +287,7 @@ export function openChat() {
       const pcm = r.stop();
       pri();
       if (pcm.length < VOZ_TAXA * 0.4) { toast("Não ouvi nada. Toque no microfone e fale."); return; }
-      const mic = $("[data-mic]", dlg); if (mic) mic.disabled = true;
+      const mic = $("[data-mic]", dlg); if (mic) travar(mic);
       try { const res = await API.raw("POST", "api/voice", pcm); send(res.text || ""); }
       catch (e) { fail(e); }
       finally { const m = $("[data-mic]", dlg); if (m) m.disabled = false; }

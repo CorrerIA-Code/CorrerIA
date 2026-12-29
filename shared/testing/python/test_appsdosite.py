@@ -1,6 +1,6 @@
 """A lista de apps no site do CorrerIA (appsdosite.js e abanova.js, iguais em todos os apps; este arquivo é igual nos apps em Python): só aparece
 com a página do site em volta (window.correriaSite). A barra lateral mostra os apps que a pessoa abre, o nome do app no alto da tela abre a lista e
-o botão do meio abre a tela em /correria/<app>/…. A página em volta de verdade está no CorrerIA (site/app/www/casca.js)."""
+o botão do meio abre a tela em /correria/<app>/…. A página em volta de verdade está no CorrerIA (site/app/www/shell.js)."""
 import glob
 import os
 import re
@@ -33,7 +33,8 @@ def ler(nome):
 
 class NoApp(unittest.TestCase):
     def test_a_tela_usa_a_lista(self):
-        tela = "".join(ler(n) for n in ("app.js", "index.html", "painel.html") if os.path.exists(os.path.join(TELA, n)))
+        nomes = ("painel.html",) if os.path.exists(os.path.join(TELA, "painel.html")) else ("app.js", "index.html")  # no EconomIA, a página já traz o script
+        tela = "".join(ler(n) for n in nomes)
         self.assertRegex(tela, r'<script[^>]*src="appsdosite\.js')
         self.assertEqual(len(re.findall(r"<apps-do-site></apps-do-site>\s*<(?:p|div) class=\"side-foot\"", tela)), 1, "no pé da barra lateral")
         self.assertIn("window.appsDoSite.ligar(document)", tela)

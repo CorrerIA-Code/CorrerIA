@@ -1,6 +1,6 @@
 /* A Conversa. */
 import { guarda } from "../components/fields.js";
-import { esc, guardar, ic } from "../components/icons.js";
+import { guardar, ic } from "../components/icons.js";
 import { falarConversa } from "../components/voice.js";
 import { pintarJanela } from "../components/window.js";
 import { conferirRev } from "../core/changes.js";
@@ -8,6 +8,7 @@ import { abrirFolha, ir } from "../core/navigation.js";
 import { render } from "../core/render.js";
 import { ABAS, FORA_DO_AR, S, api, lerJSON } from "../core/state.js";
 import { ligados } from "../helpers/format.js";
+import { html, pedacos, trechos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { MAIS, novOn } from "./more.js";
@@ -30,16 +31,16 @@ export function carregarIA(novo) {
 }
 // a Conversa: o texto da IA com *negrito* e as listas com "- "
 function md(t) {
-  const linhas = String(t || '').split('\n');
-  let h = '', lista = false;
-  const neg = s => esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
-  for (const l of linhas) {
+  const blocos = [];  // o parágrafo ou os itens de uma lista
+  let lista = null;
+  const neg = s => trechos(s, /\*([^*\n]+)\*/g, (m) => html`<b>${m[1]}</b>`);
+  for (const l of String(t || '').split('\n')) {
     const m = /^\s*[-•]\s+(.*)$/.exec(l);
-    if (m) { if (!lista) { h += '<ul>'; lista = true; } h += `<li>${neg(m[1])}</li>`; continue; }
-    if (lista) { h += '</ul>'; lista = false; }
-    if (l.trim()) h += `<p>${neg(l)}</p>`;
+    if (m) { if (!lista) blocos.push(lista = []); lista.push(html`<li>${neg(m[1])}</li>`); continue; }
+    lista = null;
+    if (l.trim()) blocos.push(html`<p>${neg(l)}</p>`);
   }
-  return h + (lista ? '</ul>' : '');
+  return blocos.map(b => Array.isArray(b) ? html`<ul>${b}</ul>` : b);
 }
 /* as perguntas prontas: 6 à vista e, em Editar perguntas, as Mais perguntas (20 modelos; um toque põe), guardadas no aparelho
    (odisseia-perguntas). Todas gerais, que valem em qualquer casa: nada de títulos, pessoas ou categorias inventadas (o pedido com o
@@ -62,20 +63,20 @@ export function perguntas() {
   return { lista: Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()) : pad, pad, modelos };
 }
 // em Editar perguntas, as Perguntas prontas e as Mais perguntas fecham num toque no título (o aparelho lembra)
-const edCab = (k, icone, titulo, fechada) => `<button type="button" class="perg-h" data-a="perg-dobra" data-v="${k}" aria-expanded="${!fechada}">${ic(icone, 'ic-s')}<span>${esc(titulo)}</span>${ic('chev', 'ic-s seta')}</button>`;
+const edCab = (k, icone, titulo, fechada) => html`<button type="button" class="perg-h" data-a="perg-dobra" data-v="${k}" aria-expanded="${!fechada}">${ic(icone, 'ic-s')}<span>${titulo}</span>${ic('chev', 'ic-s seta')}</button>`;
 function blocoPerguntas() {
   const ed = S.ch.editando, F = lerJSON('odisseia-perguntas-fechadas', {});
   if (ed) {
     const mais = perguntas().modelos.filter(q => !ed.lista.includes(q));
-    return `<div class="perg-ed">${edCab('prontas', 'nota', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
-        ${F.prontas ? '' : `${ed.lista.map((q, i) => `<div class="perg-lin"><textarea class="perg-txt" data-ed-i="${i}" rows="1" maxlength="120" data-size="off" aria-label="Mudar “${esc(q)}”">${esc(q)}</textarea><button class="perg-x" data-a="perg-tirar" data-v="${i}" aria-label="Tirar “${esc(q)}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`).join('')}
-        <div class="perg-nova"><textarea id="perg-nova" class="inp umalinha" rows="1" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta">${esc(ed.rascunho || '')}</textarea><button class="btn nova" data-a="perg-add">${ic('plus', 'ic-s')}Adicionar</button></div>`}
-        ${mais.length ? `${edCab('mais', 'sparkles', `Mais perguntas (${mais.length})`, F.mais)}
-          ${F.mais ? '' : mais.map(q => `<button class="perg-lin perg-modelo" data-a="perg-por" data-v="${esc(q)}" aria-label="Pôr “${esc(q)}”"><span>${esc(q)}</span>${ic('plus', 'ic-s')}</button>`).join('')}` : ''}
+    return html`<div class="perg-ed">${edCab('prontas', 'nota', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
+        ${F.prontas ? '' : html`${ed.lista.map((q, i) => html`<div class="perg-lin"><textarea class="perg-txt" data-ed-i="${i}" rows="1" maxlength="120" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="perg-x" data-a="perg-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`)}
+        <div class="perg-nova"><textarea id="perg-nova" class="inp umalinha" rows="1" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" .value=${valorVivo(ed.rascunho || '')}></textarea><button class="btn nova" data-a="perg-add">${ic('plus', 'ic-s')}Adicionar</button></div>`}
+        ${mais.length ? html`${edCab('mais', 'sparkles', `Mais perguntas (${mais.length})`, F.mais)}
+          ${F.mais ? '' : mais.map(q => html`<button class="perg-lin perg-modelo" data-a="perg-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span>${ic('plus', 'ic-s')}</button>`)}` : ''}
         <div class="acoes dois"><button class="btn out" data-a="perg-padrao">${ic('refresh', 'ic-s')}Padrão</button><button class="btn pri" data-a="perg-pronto">${ic('check', 'ic-s')}Pronto</button></div></div>`;
   }
   const { lista } = perguntas();
-  return `${lista.length ? `<div class="conv-ideias">${lista.map(t => `<button class="btn" data-a="conv-ideia" data-v="${esc(t)}">${ic('sparkles', 'ic-s')}${esc(t)}</button>`).join('')}</div>` : ''}
+  return html`${lista.length ? html`<div class="conv-ideias">${lista.map(t => html`<button class="btn" data-a="conv-ideia" data-v="${t}">${ic('sparkles', 'ic-s')}${t}</button>`)}</div>` : ''}
       <button class="perg-abrir" data-a="perg-editar">${ic('nota', 'ic-s')}Editar perguntas</button>`;
 }
 // as perguntas prontas por cima da caixa (o ✨) e o Editar perguntas ocupam uma entrada no histórico: o Voltar fecha
@@ -103,39 +104,39 @@ export const mapaTelas = () => ({
   },
   raiz: () => document, fora: '#lado, #nav, #janela, #toast, .abas-wrap', cor: 'var(--accent)' });
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
-const telasDaResposta = m => (m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => `<div class="msg-tela"><span class="rot-ic">${ic('map-pin')}</span>
-      <span class="msg-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(' › '))}</small></span><button class="btn out" data-a="abre-caminho" data-v="${esc(c.map(encodeURIComponent).join('/'))}">${ic('chev', 'ic-s')}Abrir</button></div>`).join('');
+const telasDaResposta = m => pedacos((m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => html`<div class="msg-tela"><span class="rot-ic">${ic('map-pin')}</span>
+      <span class="msg-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button class="btn out" data-a="abre-caminho" data-v="${c.map(encodeURIComponent).join('/')}">${ic('chev', 'ic-s')}Abrir</button></div>`));
 export function folhaConversa() {
   const c = S.conv || { mensagens: [], pendente: null }, ch = S.ch, msgs = c.mensagens;
   const bolha = (m, i) => {
     const ult = i === msgs.length - 1;
-    if (m.papel === 'eu') return `<div class="msg eu">${m.minis && m.minis.length > 1 ? `<div class="msg-minis">${m.minis.map(x => `<img class="msg-mini" src="${esc(x)}" alt="Foto" width="72" height="72" loading="lazy" decoding="async">`).join('')}</div>`
-      : m.mini ? `<img class="msg-mini" src="${esc(m.mini)}" alt="Foto" width="96" height="96" loading="lazy" decoding="async">` : m.foto ? `<span class="msg-foto">${ic('image', 'ic-s')}${m.fotos > 1 ? `${m.fotos} fotos` : 'Foto'}</span>` : ''}${m.texto ? `<div class="msg-t">${esc(m.texto).replace(/\n/g, '<br>')}</div>` : ''}</div>`;
-    return `<div class="msg ia${m.erro ? ' erro' : ''}"><div class="msg-t">${md(m.texto)}</div>${m.sim && ult && c.pendente ? `<div class="acoes dois msg-sim">
+    if (m.papel === 'eu') return html`<div class="msg eu">${m.minis && m.minis.length > 1 ? html`<div class="msg-minis">${m.minis.map(x => html`<img class="msg-mini" src="${x}" alt="Foto" width="72" height="72" loading="lazy" decoding="async">`)}</div>`
+      : m.mini ? html`<img class="msg-mini" src="${m.mini}" alt="Foto" width="96" height="96" loading="lazy" decoding="async">` : m.foto ? html`<span class="msg-foto">${ic('image', 'ic-s')}${m.fotos > 1 ? `${m.fotos} fotos` : 'Foto'}</span>` : ''}${m.texto ? html`<div class="msg-t">${trechos(m.texto, /\n/g, () => html`<br>`)}</div>` : ''}</div>`;
+    return html`<div class="msg ia${m.erro ? ' erro' : ''}"><div class="msg-t">${md(m.texto)}</div>${m.sim && ult && c.pendente ? html`<div class="acoes dois msg-sim">
           <button class="btn out" data-a="conv-sim" data-v="0">${ic('x', 'ic-s')}Não</button><button class="btn pri" data-a="conv-sim" data-v="1">${ic('check', 'ic-s')}Sim</button></div>`
-      : m.decidido ? `<p class="msg-dec">${m.decidido === 'sim' ? 'Você confirmou.' : 'Você disse não.'}</p>` : ''}${telasDaResposta(m)}</div>`;
+      : m.decidido ? html`<p class="msg-dec">${m.decidido === 'sim' ? 'Você confirmou.' : 'Você disse não.'}</p>` : ''}${telasDaResposta(m)}</div>`;
   };
   const corpo = !S.conv && FALTA.has('conversa') ? faltaHtml('conversa') : !msgs.length && !ch.enviando
-    ? `<div class="conv-vazia"><p class="lead">Pergunte sobre a lista da casa, peça para pôr ou marcar um título, ou mande a foto de um pôster.</p>
+    ? html`<div class="conv-vazia"><p class="lead">Pergunte sobre a lista da casa, peça para pôr ou marcar um título, ou mande a foto de um pôster.</p>
           ${blocoPerguntas()}</div>`
-    : `<div class="conv-topo"><button class="btn fino" data-a="conv-nova"${ch.enviando ? ' disabled' : ''}>${ic('refresh', 'ic-s')}Nova conversa</button></div>
-        <div class="msgs" aria-live="polite">${msgs.map(bolha).join('')}${ch.enviando ? `<div class="msg ia pensando"><span class="pontos"><i></i><i></i><i></i></span>Pensando…</div>` : ''}</div>`;
+    : html`<div class="conv-topo"><button class="btn fino" data-a="conv-nova" ?disabled=${ch.enviando}>${ic('refresh', 'ic-s')}Nova conversa</button></div>
+        <div class="msgs" aria-live="polite">${msgs.map(bolha)}${ch.enviando ? html`<div class="msg ia pensando"><span class="pontos"><i></i><i></i><i></i></span>Pensando…</div>` : ''}</div>`;
   const f = ch.fala, ouvindo = f === 'ouvindo' || f === 'abrindo';
   const vazio = !ch.texto.trim() && !ch.anexos.length;
   // Com foto e a caixa vazia, o Falar ao lado do Enviar; o que se fala vai junto com as fotos
   const junto = ch.anexos.length && !ch.texto.trim() && falaOn() && !ouvindo && f !== 'entendendo'
-    ? `<button class="conv-bt conv-falar2" data-a="conv-falar" aria-label="Falar: junto com as fotos"${ch.enviando ? ' disabled' : ''}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
-  const pri = f === 'entendendo' ? `<button class="conv-bt pri" disabled aria-label="Entendendo">${ic('hourglass')}<span class="cb-n">Entendendo</span></button>`
-    : ouvindo ? `<button class="conv-bt pri gravando" id="conv-pri" data-a="conv-falar" aria-label="Pronto: enviar o que falei"${f === 'abrindo' ? ' disabled' : ''}>${ic('check')}<span class="cb-n">Pronto</span></button>`
-    : vazio && falaOn() ? `<button class="conv-bt" id="conv-pri" data-a="conv-falar" aria-label="Falar"${ch.enviando ? ' disabled' : ''}>${ic('mic')}<span class="cb-n">Falar</span></button>`
-    : `<button class="conv-bt pri" id="conv-pri" data-a="conv-enviar" aria-label="Enviar"${ch.enviando || vazio ? ' disabled' : ''}>${ic('send')}<span class="cb-n">Enviar</span></button>`;
+    ? html`<button class="conv-bt conv-falar2" data-a="conv-falar" aria-label="Falar: junto com as fotos" ?disabled=${ch.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
+  const pri = f === 'entendendo' ? html`<button class="conv-bt pri" disabled aria-label="Entendendo">${ic('hourglass')}<span class="cb-n">Entendendo</span></button>`
+    : ouvindo ? html`<button class="conv-bt pri gravando" id="conv-pri" data-a="conv-falar" aria-label="Pronto: enviar o que falei" ?disabled=${f === 'abrindo'}>${ic('check')}<span class="cb-n">Pronto</span></button>`
+    : vazio && falaOn() ? html`<button class="conv-bt" id="conv-pri" data-a="conv-falar" aria-label="Falar" ?disabled=${ch.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>`
+    : html`<button class="conv-bt pri" id="conv-pri" data-a="conv-enviar" aria-label="Enviar" ?disabled=${ch.enviando || vazio}>${ic('send')}<span class="cb-n">Enviar</span></button>`;
   const rap = msgs.length && !ch.anexos.length && (ch.rapidas || ch.editando);
   // Até 6 fotos; o Adicionar mais escolhe outras
-  const anexos = ch.anexos.length ? `<div class="conv-anexos">${ch.anexos.map((a, i) => `<div class="conv-anexo"><img src="${esc(a.mini)}" alt="" width="36" height="36" decoding="async"><span>${esc(a.nome || 'Foto')}</span><button class="conv-bt" data-a="conv-tirar-foto" data-v="${i}" aria-label="Tirar ${esc(a.nome || 'a foto')}" tabindex="-1">${ic('x')}</button></div>`).join('')}${ch.anexos.length < MAX_FOTOS && !ouvindo && !ch.enviando ? `<button class="conv-mais" data-a="conv-foto">${ic('plus', 'ic-s')}Adicionar mais</button>` : ''}</div>` : '';
-  const pe = `<div class="conv-pe">${rap ? `<div class="conv-rapidas">${blocoPerguntas()}</div>` : ''}${anexos}
-      <div class="conv-linha">${ouvindo ? `<button class="conv-bt" data-a="conv-falar-x" aria-label="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>`
-      : `<button class="conv-bt" data-a="conv-foto" aria-label="Escolher fotos"${ch.enviando ? ' disabled' : ''}>${ic('clip')}<span class="cb-n">Escolher fotos</span></button>`}
-        <textarea id="conv-texto" class="inp" rows="1" data-size="off" maxlength="2000" enterkeyhint="${noCelular() ? 'enter' : 'send'}" placeholder="${ouvindo ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem"${ouvindo || f ? ' disabled' : ''}>${esc(ch.texto)}</textarea>${msgs.length && !ouvindo && !ch.anexos.length ? `<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${junto}${pri}</div></div>`;
+  const anexos = ch.anexos.length ? html`<div class="conv-anexos">${ch.anexos.map((a, i) => html`<div class="conv-anexo"><img src="${a.mini}" alt="" width="36" height="36" decoding="async"><span>${a.nome || 'Foto'}</span><button class="conv-bt" data-a="conv-tirar-foto" data-v="${i}" aria-label="Tirar ${a.nome || 'a foto'}" tabindex="-1">${ic('x')}</button></div>`)}${ch.anexos.length < MAX_FOTOS && !ouvindo && !ch.enviando ? html`<button class="conv-mais" data-a="conv-foto">${ic('plus', 'ic-s')}Adicionar mais</button>` : ''}</div>` : '';
+  const pe = html`<div class="conv-pe">${rap ? html`<div class="conv-rapidas">${blocoPerguntas()}</div>` : ''}${anexos}
+      <div class="conv-linha">${ouvindo ? html`<button class="conv-bt" data-a="conv-falar-x" aria-label="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>`
+      : html`<button class="conv-bt" data-a="conv-foto" aria-label="Escolher fotos" ?disabled=${ch.enviando}>${ic('clip')}<span class="cb-n">Escolher fotos</span></button>`}
+        <textarea id="conv-texto" class="inp" rows="1" data-size="off" maxlength="2000" enterkeyhint="${noCelular() ? 'enter' : 'send'}" placeholder="${ouvindo ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem" ?disabled=${ouvindo || f} .value=${valorVivo(ch.texto)}></textarea>${msgs.length && !ouvindo && !ch.anexos.length ? html`<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${junto}${pri}</div></div>`;
   return { titulo: 'Conversa', icone: 'chat', alta: true, corpo, pe, conversa: true };
 }
 export function abrirConversa(falar) {

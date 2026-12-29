@@ -1,10 +1,11 @@
 /* As sugestões embaixo de um campo. */
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { HIST_ABERTO, ordemHist } from "../screens/history.js";
 import { ICO_MAIS, MAX_FOTOS } from "../screens/list-photo.js";
 import { listaAtual, naListaAtual } from "../screens/lists.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 
 // ===== Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo
 // com data-sug="<nome>" mostra logo abaixo até 6 sugestões de SUG_FONTES[nome]() que combinam com o que foi digitado
@@ -36,7 +37,7 @@ function sugMostrar(inp){
     lab.parentNode.insertBefore(box, lab.nextSibling);  // embaixo do campo (ou do rótulo dele, ou da linha com os botões)
     SUG = {inp:inp, box:box};
   }
-  SUG.box.innerHTML = ops.map(function(v){ return '<button type="button" class="sug-op" role="option" data-sugv="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+  desenhar(pedacos(ops.map(function(v){ return html`<button type="button" class="sug-op" role="option" data-sugv="${v}">${v}</button>`; })), SUG.box);
   // a lista aparece inteira, acima da barra de baixo e do teclado: rola só o que falta, sem tirar o campo da tela
   var r = SUG.box.getBoundingClientRect(), bar = document.querySelector('.tabbar'), fim = bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight;  // a barra é fixa (sem offsetParent)
   var jc = inp.closest('.jn-corpo');  // Na janela (o Novo item), rola o corpo dela
@@ -68,8 +69,7 @@ export function setEncT(v) { return (encT = v); }
 export function setEncSel(v) { return (encSel = v); }
 export function pintaEnc(){
   $('encBox').hidden = !encSel.length;
-  $('encPrev').innerHTML = encSel.map(function(u, i){ return '<div class="foto-th"><img src="' + u + '" alt="Foto ' + (i + 1) + '" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="' + i + '" aria-label="Tirar a foto ' + (i + 1) + '">×</button></div>'; }).join('')
-    + (encSel.length && encSel.length < MAX_FOTOS ? '<label class="foto-add" for="encArq">' + ICO_MAIS + 'Mais fotos</label>' : '');
+  desenhar(pedacos([encSel.map(function(u, i){ return html`<div class="foto-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), encSel.length && encSel.length < MAX_FOTOS ? html`<label class="foto-add" for="encArq">${ICO_MAIS}Mais fotos</label>` : '']), $('encPrev'));
 }
 // as sugestões do nome do item, a partir de 2 letras: primeiro o que já esteve na lista (do que mais compra para o que
 // menos compra), depois os nomes genéricos dos produtos vistos nas lojas (sem marca e sem tamanho: "arroz" → Arroz

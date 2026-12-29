@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -16,7 +18,7 @@ def ler(nome):
 class CabecalhoAjusta(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_os_botoes_numa_caixa(self):
         self.assertEqual(self.js.count('<div class="top-acts">'), 1)

@@ -51,16 +51,16 @@ async def body(r, p):
     # -- o Quem recebe e o Testar
     r.eq(await js("""const res = [];
         T.newsPeople = null; T.S.settings.news_para = ['todos']; res.push(T.newsPara().length, T.newsTestWhy());
-        res.push(T.quemRecebe().includes('Procurando'));
-        T.newsPeople = []; res.push(T.quemRecebe().includes('Nenhuma pessoa'), T.newsTestWhy());
+        res.push(toMarkup(T.quemRecebe()).includes('Procurando'));
+        T.newsPeople = []; res.push(toMarkup(T.quemRecebe()).includes('Nenhuma pessoa'), T.newsTestWhy());
         T.newsPeople = [{ id: 'person.ana', name: 'Ana', phone: true, eu: true }, { id: 'person.beto', name: 'Beto', phone: false }];
         res.push(T.newsPara().join(), T.newsTestWhy());
-        T.S.settings.news_para = ['person.beto']; res.push(T.quemRecebe().includes('Sem celular para Beto'));
-        T.S.settings.news_para = []; res.push(!T.quemRecebe().includes('Escolha quem recebe'));
+        T.S.settings.news_para = ['person.beto']; res.push(toMarkup(T.quemRecebe()).includes('Sem celular para Beto'));
+        T.S.settings.news_para = []; res.push(!toMarkup(T.quemRecebe()).includes('Escolha quem recebe'));
         T.newsPeople = [{ id: 'person.beto', name: 'Beto', phone: false, eu: true }]; res.push(T.newsTestWhy());
         T.S.settings.news_every = 7; T.S.settings.news_hora = '10:15'; T.S.settings.news_aviso = true;
-        res.push(T.moreNewsOptions().includes('10:15'));
-        const ai = T.S.settings.ai; T.S.settings.ai = false; res.push(T.moreNewsOptions()); T.S.settings.ai = ai;
+        res.push(toMarkup(T.moreNewsOptions()).includes('10:15'));
+        const ai = T.S.settings.ai; T.S.settings.ai = false; res.push(toMarkup(T.moreNewsOptions())); T.S.settings.ai = ai;
         Flimpa(); F('PUT', '^api/settings$', { __erro: 'Não salvou' }); res.push(await T.saveNews({ news_para: [] }, 'x'), ultimo());
         Flimpa(); F('PUT', '^api/settings$', { news_para: ['person.beto'] }); T.toggleNewsPessoa('person.nao-ha'); await dorme(100); res.push(ultimo());
         T.newsPeople = null; T.S.settings.news_every = 0; T.S.settings.news_aviso = false; T.S.settings.news_para = [];
@@ -72,7 +72,7 @@ async def body(r, p):
 
     # -- 1.245.1: no site, quem não recebe os avisos liga em A sua conta, e a câmera se libera no navegador; no Home Assistant, o de sempre
     frases = """const res = [], md = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
-        const nota = () => { const d = document.createElement('div'); d.innerHTML = T.quemRecebe(); return [...d.querySelectorAll('.help')].map((x) => x.textContent); };
+        const nota = () => { const d = document.createElement('div'); T.desenhar(T.quemRecebe(), d); return [...d.querySelectorAll('.help')].map((x) => x.textContent); };
         T.S.settings.news_para = ['person.beto'];
         T.newsPeople = [{ id: 'person.beto', name: 'Beto', phone: false, eu: true }]; res.push(...nota());
         T.newsPeople = []; res.push(...nota());
@@ -100,7 +100,7 @@ async def body(r, p):
         app(4, { conferir: false, manual: true }), app(5, { res: { at: '2026-11-01' } }), app(6, { ia: true, conferir: null, manual: true }),
         app(7, { conferir: true }), app(8, { conferir: true })];
       window.monta = () => { document.querySelectorAll('#view [data-slot="apps-det"]').forEach((x) => x.remove());
-        document.querySelector('#view').insertAdjacentHTML('beforeend', '<div data-slot="apps-det">' + T.appsDetHtml() + '</div>'); };
+        document.querySelector('#view').insertAdjacentHTML('beforeend', '<div data-slot="apps-det">' + toMarkup(T.appsDetHtml()) + '</div>'); };
       return true""")
     r.eq(await js("""const res = [], sl = () => document.querySelector('#view [data-slot="apps-det"]').textContent;
         T.newsOv = null; monta(); res.push(sl().includes('Procurando'));

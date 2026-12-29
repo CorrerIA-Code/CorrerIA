@@ -1,16 +1,20 @@
 /* As mudanças: mandar, desfazer e receber as dos outros aparelhos. */
 import { abrirNovo } from "../api/lists.js";
+import { tentarCapas } from "../components/header.js";
+import { $ } from "../components/icons.js";
 import { soCategoria } from "../components/nav.js";
 import { abrirAdicionar } from "../components/voice.js";
 import { ligados, temFonte } from "../helpers/format.js";
 import { carregarGr, telaGr } from "../screens/charts.js";
 import { carregarIA } from "../screens/chat.js";
 import { abrirJuntos, porJuntos } from "../screens/draw-title.js";
-import { FALTA, pedirDeNovo } from "../screens/home.js";
+import { FALTA, deNovo, pedirDeNovo } from "../screens/home.js";
 import { porNovas } from "../screens/more.js";
 import { carregarBib } from "../screens/prices.js";
 import { carregarNov } from "../screens/research.js";
 import { salvarNotas } from "../screens/title-sheet.js";
+import { desenhar, html } from "../shared/lit.js";
+import { opening } from "../shared/opening.js";
 import { toast } from "../shared/toast.js";
 import { abrirFolha, fecharFolha } from "./navigation.js";
 import { render } from "./render.js";
@@ -78,10 +82,21 @@ export async function carregar() {
   const e = await api.get('estado');
   const primeira = !S.e;
   S.e = e;
+  tentarCapas();
   if (porNovas(e.novas) && S.nov) S.novSujo = true;
   aplicarCor();
   render();
   if (primeira) { carregarIA(); abrirDeInicio(); salvarNotas(); }
+}
+// Sem conexão na abertura, a frase e o Tentar de novo (era uma tela vazia, com o erro em inglês). Sem conexão ou com o app reiniciando,
+// tenta de novo sozinho a cada 5 segundos
+export function abrir() {
+  clearTimeout(abrir.t);
+  return carregar().catch(err => {
+    if (S.e) return;
+    desenhar(html`<div class="boot">${deNovo(err.semRede ? err.message : 'Não consegui abrir o OdisseIA. ' + err.message, 'abrir-de-novo')}</div>`, $('#app'));
+    if (err.semRede) abrir.t = setTimeout(abrir, 5000);
+  }).finally(() => opening(false));
 }
 // A conexão voltou: as notas que esperavam vão, e o que não tinha vindo vem sozinho
 export function religar() {

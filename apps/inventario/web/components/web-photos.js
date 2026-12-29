@@ -2,7 +2,8 @@
 import { API } from "../api/server.js";
 import { CAT, CCAT } from "../core/constants.js";
 import { D, aiOn, isCons } from "../core/state.js";
-import { $, $$, esc, ic, money } from "../helpers/format.js";
+import { $, $$, ic, money } from "../helpers/format.js";
+import { clearBusy, desenhar, html, markBusy, travar, valorVivo } from "../shared/lit.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 import { nav } from "./nav.js";
@@ -77,9 +78,9 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
     let job = null, timer = null, chosen = null, results = [], got = null, gen = 0, product = null;
     const entry = openDialog({
       cls: "modal", label: "Buscar foto na internet",
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("search", `Buscar foto na internet`)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("search", `Buscar foto na internet`)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
           <div class="dlg-b"><form class="wq" data-wq><label class="wq-campo">${ic("search", "sm")}
-            <input id="wq" class="input" type="search" name="q" value="${esc(name)}" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="Procurar foto na internet"></label>
+            <input id="wq" class="input" type="search" name="q" .value=${valorVivo(name)} maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="Procurar foto na internet"></label>
             <button type="submit" class="btn" data-go>${ic("search")}<span class="lbl">Buscar</span></button></form>
             <div data-slot="web" aria-live="polite"></div></div>
           <div class="dlg-f">
@@ -87,40 +88,40 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
       onClose: () => { gen++; clearTimeout(timer); if (job) API.del(`api/web-photos/${job}`).catch(() => {}); resolve(got); },
     });
     const dlg = entry.dlg, form = $("[data-wq]", dlg), slot = $('[data-slot="web"]', dlg), ok = $("[data-ok]", dlg);
-    const show = (html) => { slot.innerHTML = html; };
-    const busy = (msg) => show(`<div class="wbusy"><span class="spin lg"></span><p><b>${esc(msg)}</b><span>Pode levar até um minuto.</span></p></div>`);
+    const show = (marca) => { desenhar(marca, slot); };
+    const busy = (msg) => show(html`<div class="wbusy"><span class="spin lg"></span><p><b>${msg}</b><span>Pode levar até um minuto.</span></p></div>`);
     async function start() {
       const q = form.q.value.trim();
       if (!q) { form.q.focus(); return; }
       const my = ++gen;
       clearTimeout(timer);
       if (job) { API.del(`api/web-photos/${job}`).catch(() => {}); job = null; }
-      chosen = null; results = []; product = null; ok.disabled = true;
+      chosen = null; results = []; product = null; travar(ok);
       busy("Procurando o produto na internet…");
       try {
         const r = await API.post("api/web-photos", { name: q, details: q === name ? details : "", qty, ...(cons ? { consumivel: true } : {}) });
         if (my !== gen) return;
         job = r.id;
         poll(my);
-      } catch (e) { if (my === gen) show(`<p class="formerr">${esc(e.message)}</p>`); }
+      } catch (e) { if (my === gen) show(html`<p class="formerr">${e.message}</p>`); }
     }
     async function poll(my) {
       let st;
       try { st = await API.get(`api/web-photos/${job}`); }
-      catch (e) { if (my === gen) show(`<p class="formerr">${esc(e.message)}</p>`); return; }
+      catch (e) { if (my === gen) show(html`<p class="formerr">${e.message}</p>`); return; }
       if (my !== gen) return;
       if (st.stage === "busy") { busy(st.msg); timer = setTimeout(() => poll(my), 1200); return; }
       product = st.product || null;
       if (st.stage === "error") {
         // sem fotos, os dados que a IA achou ainda servem
-        show(`<p class="formerr">${esc(st.msg)}</p>${prodCard(false)}`);
+        show(html`<p class="formerr">${st.msg}</p>${prodCard(false)}`);
         return;
       }
       results = await semRepetidas(st.results || [], (x) => webImg(job, x.n));
       if (my !== gen) return;
-      show(`${prodCard(true)}<p class="wsum">${results.length === 1 ? "1 foto encontrada" : `${results.length} fotos encontradas`}.</p>
-          <div class="wgrid" role="radiogroup" aria-label="Fotos encontradas">${results.map((x) => `<button type="button" class="wimg" role="radio" aria-checked="false" data-n="${x.n}">
-            <img src="${esc(webImg(job, x.n))}" alt="Foto de ${esc(x.site)}" loading="lazy" decoding="async"><span>${esc(x.site)}</span></button>`).join("")}</div>
+      show(html`${prodCard(true)}<p class="wsum">${results.length === 1 ? "1 foto encontrada" : `${results.length} fotos encontradas`}.</p>
+          <div class="wgrid" role="radiogroup" aria-label="Fotos encontradas">${results.map((x) => html`<button type="button" class="wimg" role="radio" aria-checked="false" data-n="${x.n}">
+            <img src="${webImg(job, x.n)}" alt="Foto de ${x.site}" loading="lazy" decoding="async"><span>${x.site}</span></button>`)}</div>
           <p class="muted wtip">${st.example ? "Exemplo simulado da prévia, com fotos do próprio inventário. " : ""}A foto fica marcada como ilustrativa, com o site de origem.</p>`);
     }
     // o que a IA achou do produto, com o que vai para o item; com foto, dá para desmarcar
@@ -130,24 +131,24 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
       if (!keys.length) return "";
       const what = keys.map((k) => WEB_FIELDS[k].toLowerCase());
       const list = what.length > 1 ? `${what.slice(0, -1).join(", ")} e ${what[what.length - 1]}` : what[0];
-      return `<div class="wprod">
-            ${withPhotos ? `<label class="check sw-linha"><span>Preencher também ${esc(list)}</span><span class="switch"><input type="checkbox" role="switch" switch data-fill checked><span class="track" aria-hidden="true"></span></span></label>` : `<p class="wprod-h">A IA achou estes dados do produto</p>`}
-            <dl>${keys.map((k) => `<div><dt>${WEB_FIELDS[k]}</dt><dd>${esc(k === "cat" ? (CCAT[f[k]] || CAT[f[k]]) : k === "value" ? money(f[k]) : f[k])}</dd></div>`).join("")}</dl>
+      return html`<div class="wprod">
+            ${withPhotos ? html`<label class="check sw-linha"><span>Preencher também ${list}</span><span class="switch"><input type="checkbox" role="switch" switch data-fill checked><span class="track" aria-hidden="true"></span></span></label>` : html`<p class="wprod-h">A IA achou estes dados do produto</p>`}
+            <dl>${keys.map((k) => html`<div><dt>${WEB_FIELDS[k]}</dt><dd>${k === "cat" ? (CCAT[f[k]] || CAT[f[k]]) : k === "value" ? money(f[k]) : f[k]}</dd></div>`)}</dl>
             <button type="button" class="btn sm" data-only>${ic("check", "sm")}${withPhotos ? "Usar só os dados, sem foto" : "Usar estes dados"}</button></div>`;
     }
     const wantsFill = () => { const c = $("[data-fill]", dlg); return !!product && (!c || c.checked); };
     async function use() {
       const r = results.find((x) => x.n === chosen);
       if (!r || !job) return;
-      ok.disabled = true; ok.innerHTML = `<span class="spin"></span>Salvando`;
+      markBusy(ok, html`<span class="spin"></span>Salvando`);
       try {
         const res = await fetch(webImg(job, r.n), { cache: "no-store", credentials: "same-origin" });
         if (!res.ok) throw new Error("Esta busca terminou. Busque de novo.");
         const blob = await res.blob();
-        const file = await uploadPhoto(new File([blob], `internet.${(blob.type.split("/")[1] || "jpg")}`, { type: blob.type || "image/jpeg" }));
+        const file = await uploadPhoto(new File([blob], `internet.${blob.type.split("/")[1] || "jpg"}`, { type: blob.type || "image/jpeg" }));
         got = { file, src: r.page || r.image, product: wantsFill() ? product : null };
         requestClose(entry, { force: true });
-      } catch (e) { fail(e); ok.disabled = false; ok.innerHTML = `${ic("check")}<span>Usar foto</span>`; }
+      } catch (e) { fail(e); clearBusy(ok); }
     }
     form.addEventListener("submit", (e) => { e.preventDefault(); start(); });
     dlg.addEventListener("click", (e) => {

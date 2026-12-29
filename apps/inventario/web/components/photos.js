@@ -1,8 +1,9 @@
 /* Escolher, encolher e mandar fotos. */
 import { API } from "../api/server.js";
 import { D } from "../core/state.js";
-import { $, $$, ANDROID_APP, MULTI_PICK, esc, ic, src } from "../helpers/format.js";
+import { $, $$, ANDROID_APP, MULTI_PICK, ic, src } from "../helpers/format.js";
 import { daCasa } from "../shared/house.js";
+import { desenhar, emTexto, html, pedacos, travar } from "../shared/lit.js";
 import { openDialog, requestClose, topEntry } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 
@@ -80,14 +81,14 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
     const stop = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
     const entry = openDialog({
       cls: "camera", label: title,
-      html: `<div class="cam">
+      html: html`<div class="cam">
           <video playsinline muted autoplay></video>
           <div class="cam-top"><button type="button" class="cam-btn" data-cam="close" aria-label="Fechar">${ic("close")}</button>
-            <span class="cam-title">${esc(title)}</span><button type="button" class="cam-btn" data-cam="torch" aria-label="Lanterna" aria-pressed="false" hidden>${ic("flash")}</button></div>
+            <span class="cam-title">${title}</span><button type="button" class="cam-btn" data-cam="torch" aria-label="Lanterna" aria-pressed="false" hidden>${ic("flash")}</button></div>
           <div class="cam-mid"><p class="cam-hint" data-cam-hint>Abrindo a câmera…</p></div>
           <div class="cam-bottom"><div class="cam-shots" data-cam-shots></div>
             <button type="button" class="cam-shutter" data-cam="shoot" aria-label="Fotografar" disabled><span></span></button>
-            ${max > 1 ? `<button type="button" class="cam-done" data-cam="done" disabled>${ic("check", "sm")}Pronto</button>` : `<span></span>`}</div>
+            ${max > 1 ? html`<button type="button" class="cam-done" data-cam="done" disabled>${ic("check", "sm")}Pronto</button>` : html`<span></span>`}</div>
         </div>`,
       onClose: () => { stop(); shots.forEach((u) => URL.revokeObjectURL(u)); resolve(out); },
     });
@@ -95,8 +96,8 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
     const finish = (r) => { out = r; requestClose(entry, { force: true }); };
     const fail = (msg) => {
       stop();
-      $(".cam-mid", dlg).innerHTML = `<div class="cam-msg">${ic("camera", "lg")}<p>${esc(msg)}</p><button type="button" class="btn primary" data-cam="pick">${ic("image")}Escolher fotos</button></div>`;
-      shoot.disabled = true;
+      desenhar(html`<div class="cam-msg">${ic("camera", "lg")}<p>${msg}</p><button type="button" class="btn primary" data-cam="pick">${ic("image")}Escolher fotos</button></div>`, $(".cam-mid", dlg));
+      travar(shoot);
     };
     const md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) {
@@ -119,7 +120,7 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
     }
     async function snap() {
       if (!video.videoWidth || shoot.disabled) return;
-      shoot.disabled = true;
+      travar(shoot);
       const scale = Math.min(1, 2000 / Math.max(video.videoWidth, video.videoHeight));
       const c = document.createElement("canvas");
       c.width = Math.round(video.videoWidth * scale); c.height = Math.round(video.videoHeight * scale);
@@ -133,8 +134,8 @@ function takePhotos({ max = 1, title = "Tirar foto" } = {}) {
       const url = URL.createObjectURL(blob); shots.push(url);
       const flash = document.createElement("div"); flash.className = "cam-flash"; $(".cam", dlg).append(flash); setTimeout(() => flash.remove(), 400);
       const n = out.length;
-      $("[data-cam-shots]", dlg).innerHTML = shots.slice(-3).map((u) => `<img src="${u}" alt="" loading="lazy" decoding="async">`).join("") + (n > 3 ? `<span>+${n - 3}</span>` : "");
-      done.disabled = false; done.innerHTML = `${ic("check", "sm")}Pronto (${n})`; // O ícone de certo fica depois da primeira foto
+      desenhar(pedacos([shots.slice(-3).map((u) => html`<img src="${u}" alt="" loading="lazy" decoding="async">`), n > 3 ? html`<span>+${n - 3}</span>` : ""]), $("[data-cam-shots]", dlg));
+      done.disabled = false; desenhar(html`${ic("check", "sm")}Pronto (${n})`, done); // O ícone de certo fica depois da primeira foto
       shoot.disabled = n >= max;
       hint.textContent = n >= max ? "Limite de fotos deste item." : "";
     }
@@ -182,9 +183,9 @@ export function roomPhotoPicker(roomId, already = []) {
     let chosen = [];
     const entry = openDialog({
       cls: "modal wide", label: "Fotos do cômodo",
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("images", `Fotos de ${esc(r?.name || "cômodo")}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-          <div class="dlg-b">${photos.length ? `<div class="pick">${photos.map((p, k) => `<label><span class="nfce-ck"><input type="checkbox" class="nfce-chk" value="${esc(p.file)}" aria-label="${esc(p.label || `Foto ${k + 1}`)}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span><img src="${esc(src(p.file))}" alt="" width="72" height="72" loading="lazy" decoding="async">${p.label ? `<span>${esc(p.label)}</span>` : ""}</label>`).join("")}</div>`
-          : `<p class="muted" style="margin:0">Este cômodo ainda não tem outras fotos.</p>`}</div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("images", `Fotos de ${emTexto(r?.name || "cômodo")}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+          <div class="dlg-b">${photos.length ? html`<div class="pick">${photos.map((p, k) => html`<label><span class="nfce-ck"><input type="checkbox" class="nfce-chk" value="${p.file}" aria-label="${p.label || `Foto ${k + 1}`}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span><img src="${src(p.file)}" alt="" width="72" height="72" loading="lazy" decoding="async">${p.label ? html`<span>${p.label}</span>` : ""}</label>`)}</div>`
+          : html`<p class="muted" style="margin:0">Este cômodo ainda não tem outras fotos.</p>`}</div>
           <div class="dlg-f"><button class="btn primary" data-ok disabled>${ic("check")}<span>Usar fotos</span></button></div></div>`,
       onClose: () => resolve(chosen),
     });

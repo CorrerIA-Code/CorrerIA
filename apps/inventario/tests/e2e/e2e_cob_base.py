@@ -60,7 +60,7 @@ async def body(r, p):
         Storage.prototype.getItem = () => { throw new Error('x'); }; Storage.prototype.setItem = () => { throw new Error('x'); };
         const v = T.LS.get('nada', 7); T.LS.set('nada', 1);
         Storage.prototype.getItem = g; Storage.prototype.setItem = s; return v"""), 7, "LS sem armazenamento: o padrão")
-    r.eq(await js("return [T.hl(null, ['a']), T.hl('Mesa', []), T.hl('Mesa azul', ['mesa'])]"), ["", "Mesa", "<mark>Mesa</mark> azul"], "hl")
+    r.eq(await js("return [toMarkup(T.hl(null, ['a'])), toMarkup(T.hl('Mesa', [])), toMarkup(T.hl('Mesa azul', ['mesa']))]"), ["", "Mesa", "<mark>Mesa</mark> azul"], "hl")
 
     # o Valor de hoje e o resto do estado
     r.eq(await js("""

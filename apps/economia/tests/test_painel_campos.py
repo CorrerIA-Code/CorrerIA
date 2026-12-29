@@ -13,15 +13,9 @@ import shutil
 import subprocess
 import unittest
 
-PAINEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html")
+from apoio import RAIZ, read_screen
 
-
-def _ler():
-    with open(PAINEL, encoding="utf-8") as f:
-        return f.read()
-
-
-TEXTO = _ler()
+TEXTO = read_screen()
 
 
 class Busca(unittest.TestCase):
@@ -103,12 +97,12 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
 class Tab(unittest.TestCase):
     def test_fora_do_tab(self):
         for b in ('id="jnX" tabindex="-1" aria-label="Fechar"', 'id="chatFechar" tabindex="-1" aria-label="Fechar a conversa"',
-                  'class="ghost mem-del" data-mem="\' + esc(x.id) + \'" tabindex="-1"', 'data-hist-rm="\' + i + \'" tabindex="-1"'):
+                  'class="ghost mem-del" data-mem="${x.id}" tabindex="-1"', 'data-hist-rm="${i}" tabindex="-1"'):
             self.assertIn(b, TEXTO)
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
     def test_o_abrir_tudo_e_o_fechar_tudo(self):
-        dobrar = os.path.join(os.path.dirname(PAINEL), "dobrartudo.js")
+        dobrar = os.path.join(RAIZ, "page", "dobrartudo.js")
         js = "const vm = require('vm'); const ctx = { window: { requestAnimationFrame: (f) => f() } };\n"
         js += "vm.runInNewContext(require('fs').readFileSync(%s, 'utf8'), ctx);\n" % json.dumps(dobrar)
         js += """const attrs = {};

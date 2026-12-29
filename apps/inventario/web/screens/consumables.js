@@ -4,7 +4,9 @@ import { campoBusca } from "../components/search-box.js";
 import { linhaConta, selBarra, selDaTela } from "../components/selection.js";
 import { CCAT, CCATS, VENCE, consFiltro, consFiltrosHtml, fimData, pelaValidade, venceGrupo, venceNo } from "../core/constants.js";
 import { D, consComodoOn, consId, usadoEm } from "../core/state.js";
-import { LS, corCat, corRoom, esc, ic, int, plural } from "../helpers/format.js";
+import { corCat, corRoom } from "../helpers/colors.js";
+import { LS, ic, int, plural } from "../helpers/format.js";
+import { html, live } from "../shared/lit.js";
 import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
 import { CONS_FRASE, emptyMark } from "./home.js";
 
@@ -13,14 +15,14 @@ import { CONS_FRASE, emptyMark } from "./home.js";
 function arquivadosHtml() {
   if (!D.arqItems.length) return "";
   const its = D.arqItems.toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  return `<details class="news-out arquivados"${document.querySelector(".arquivados[open]") ? " open" : ""}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(its.length)})</summary>
-      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "room" })).join("")}</ul></details>`;
+  return html`<details class="news-out arquivados" ?open=${live(!!(document.querySelector(".arquivados[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(its.length)})</summary>
+      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "room" }))}</ul></details>`;
 }
 export function viewCons() {
   if (!D.consItems.length) {
-    return `<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum consumível ainda</h2>
+    return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum consumível ainda</h2>
         <p>${CONS_FRASE}</p>
-        <div class="acts"><button type="button" class="btn nova" data-act="item-new" data-room="${esc(consId())}">${ic("plus")}Adicionar consumível</button></div></div>${arquivadosHtml()}</div>`;
+        <div class="acts"><button type="button" class="btn nova" data-act="item-new" data-room="${consId()}">${ic("plus")}Adicionar consumível</button></div></div>${arquivadosHtml()}</div>`;
   }
   // Agrupar por Categoria ou, com Consumíveis por cômodo, por Cômodo (o de vários cômodos aparece em cada um; os sem cômodo, no fim); cada grupo
   // fecha pelo título e o aparelho lembra.
@@ -43,13 +45,13 @@ export function viewCons() {
   // O Selecionar do Buscar também aqui, na linha da contagem; marcados, o Alterar muda a categoria e, com Consumíveis por cômodo, onde são usados
   const sel = selDaTela("cons", lista);
   const n = sel ? sel.size : 0;
-  const topo = linhaConta(sel, sel && sel.size === lista.length, `<span class="ssum-n">${plural(lista.length, "consumível", "consumíveis")}</span>`);
-  return `<div class="mscreen cons">
+  const topo = linhaConta(sel, sel && sel.size === lista.length, html`<span class="ssum-n">${plural(lista.length, "consumível", "consumíveis")}</span>`);
+  return html`<div class="mscreen cons">
       ${campoBusca("cons", "Procurar consumível", dobrarGrupos(".mscreen.cons"))}
       <div class="alto-lista">${consFiltrosHtml(filtro)}${agruparHtml("cons-agrupar", opcoes, como, "cons-agrupar", true)}</div>
-      ${lista.length ? topo : `<p class="empty-line" data-slot="cons-nada">${filtro === "amei" ? "Nenhum consumível amado em uso. Os arquivados ficam em Mais › Gostos." : filtro === "odiei" ? "Nenhum consumível odiado em uso." : "Nenhum consumível vence nesse período."}</p>`}
+      ${lista.length ? topo : html`<p class="empty-line" data-slot="cons-nada">${filtro === "amei" ? "Nenhum consumível amado em uso. Os arquivados ficam em Mais › Gostos." : filtro === "odiei" ? "Nenhum consumível odiado em uso." : "Nenhum consumível vence nesse período."}</p>`}
       ${groups.map(([key, name, icone, its]) => grupoHtml("cons-fechados", key, name, icone, plural(its.length, "consumível", "consumíveis"),
-      `<ul class="ilist">${its.sort(como === "vence" ? porData : porNome).map((it) => itemRow(it, { mode: como === "comodo" ? "cons" : "room", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) })).join("")}</ul>`, key === "v:acabou" ? "acabou" : "", como === "cat" ? corCat(key.slice(2)) : como === "comodo" ? corRoom(key.slice(2)) : "")).join("")}
+      html`<ul class="ilist">${its.sort(como === "vence" ? porData : porNome).map((it) => itemRow(it, { mode: como === "comodo" ? "cons" : "room", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`, key === "v:acabou" ? "acabou" : "", como === "cat" ? corCat(key.slice(2)) : como === "comodo" ? corRoom(key.slice(2)) : ""))}
       ${sel ? selBarra(n, plural(n, "consumível", "consumíveis"), "sel-arquivar", "archive", "Arquivar") : arquivadosHtml()}
     </div>`;
 }

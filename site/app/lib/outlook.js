@@ -1,12 +1,12 @@
-// A agenda do Outlook (Microsoft Graph), com as regras da agenda.js: ler e gravar lá. Quem guarda a cópia é a fora.js.
+// A agenda do Outlook (Microsoft Graph), com as regras da calendar.js: ler e gravar lá. Quem guarda a cópia é a external.js.
 //   https://learn.microsoft.com/graph/api/resources/event e …/graph/api/calendar-list-calendarview (as vezes já contadas, até 1000 por página)
 //   https://learn.microsoft.com/graph/outlook-schedule-recurring-events (as repetições que o Outlook aceita)
 // Só a agenda principal tem o «o que mudou desde a última vez» (event-delta): aqui, de 5 em 5 minutos vão só as marcas dos dias perto de hoje,
 // e a leitura inteira quando uma delas mudou ou passou uma hora. As horas vêm em UTC, que é como o Graph responde sem pedir outra coisa.
 import crypto from "node:crypto";
-import { Agenda, INVALIDO, NAO_ACHEI, chaveDe, ehDia, escrever, limpo, parede, recusa } from "./agenda.js";
+import { Agenda, INVALIDO, NAO_ACHEI, chaveDe, ehDia, escrever, limpo, parede, recusa } from "./calendar.js";
 import { SEM_NOME, diferenca, fuso, instante, nada, vezDe } from "./google.js";
-import { lerRegra, vezes } from "./repete.js";
+import { lerRegra, vezes } from "./recurrence.js";
 
 const DIA = 86400000, HORA = 3600000, ANTES = 730 * DIA, DEPOIS = 800 * DIA;
 const SO_LA = "Este compromisso repete de um jeito que só o Outlook muda: mude a hora e a repetição lá.";
@@ -184,7 +184,7 @@ export const agendaOutlook = {
     return { eventos, marca, inteira: c.agora, tudo: true };
   },
 
-  /** A série como a agenda.js guarda: a regra, o que foi tirado e o que mudou. so: quando a regra, aqui, daria outros dias, valem os que vieram. */
+  /** A série como a calendar.js guarda: a regra, o que foi tirado e o que mudou. so: quando a regra, aqui, daria outros dias, valem os que vieram. */
   _serie(m, l, de, ate) {
     const e = guardado(m), dia = ehDia(e.inicio), vieram = new Set(), porRegra = new Set();
     Object.assign(e, { rrule: paraCa(m.recurrence, e.inicio), fora: [], mudadas: {} });

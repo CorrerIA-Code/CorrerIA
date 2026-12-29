@@ -23,7 +23,7 @@ import javax.crypto.spec.SecretKeySpec
 /** O que abre os avisos deste celular: a chave pública e o segredo vão ao site, a privada não sai daqui. */
 class Chaves(val publica: ByteArray, val privada: ByteArray, val segredo: ByteArray)
 
-/** Os avisos chegam cifrados só para este celular (RFC 8291, o par do cifrar() do site/app/lib/avisos.js): o Google entrega sem ler. */
+/** Os avisos chegam cifrados só para este celular (RFC 8291, o par do cifrar() do site/app/lib/notices.js): o Google entrega sem ler. */
 object Cifra {
     private val curva: ECParameterSpec by lazy {
         AlgorithmParameters.getInstance("EC").apply { init(ECGenParameterSpec("secp256r1")) }.getParameterSpec(ECParameterSpec::class.java)

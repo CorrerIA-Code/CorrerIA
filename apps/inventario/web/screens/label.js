@@ -4,7 +4,8 @@ import { openDialog, requestClose } from "../components/dialog.js";
 import { valoresCampos } from "../components/fields.js";
 import { dlgT, oti } from "../components/item-row.js";
 import { D, zonesOf, zonesOn } from "../core/state.js";
-import { $, COARSE, LS, esc, ic, icTxt, int, plural } from "../helpers/format.js";
+import { $, COARSE, LS, ic, icTxt, int, plural } from "../helpers/format.js";
+import { attrs, desenhar, html, live, pedacos } from "../shared/lit.js";
 
 // ------------------------------------------------------------------ Imprimir etiqueta o nome grande, o código e o QR Code que abre a lista do
 // cômodo ou da zona no Home Assistant (o endereço do Atalho no celular), em folhas A4 (o etiqueta.py). Com as zonas ligadas, uma etiqueta de cada
@@ -16,16 +17,16 @@ export function openEtiqueta(id, zona = "") {
   if (!r) return;
   const zonas = zonesOn() || zona ? zonesOf(id) : [], guardado = LS.get("etiqueta", {});
   const F = { de: new Set([zona]), tam: ETQ.some(([k]) => k === guardado.tam) ? guardado.tam : "media", n: "1", ends: null, base: "", erro: null };
-  const chip = (name, v, rot, on, icone) => `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}"${on ? " checked" : ""}>${icTxt(icone, rot)}</label>`;
+  const chip = (name, v, rot, on, icone) => html`<label class="chip"><input type="radio" name="${name}" value="${v}" .checked=${live(!!on)}>${icTxt(icone, rot)}</label>`;
   const entry = openDialog({
     cls: "modal narrow", label: "Imprimir etiqueta",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("printer", "Imprimir etiqueta")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("printer", "Imprimir etiqueta")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-etq><div class="form">
-          ${zonas.length ? `<div class="field"><span class="lbl" id="etq-l-de">${oti("tag")}Etiqueta de</span><div class="pick-grid" role="group" aria-labelledby="etq-l-de" data-etq-de></div></div>` : ""}
+          ${zonas.length ? html`<div class="field"><span class="lbl" id="etq-l-de">${oti("tag")}Etiqueta de</span><div class="pick-grid" role="group" aria-labelledby="etq-l-de" data-etq-de></div></div>` : ""}
           <div class="field"><span class="lbl" id="etq-l-tam">${oti("image")}Tamanho</span>
-            <div class="chips grid durs" role="radiogroup" aria-labelledby="etq-l-tam">${ETQ.map(([k, t, m]) => `<label class="chip etq-tam"><input type="radio" name="etq-tam" value="${k}"${k === F.tam ? " checked" : ""}>${icTxt("tag", `${t}<small>${m}</small>`)}</label>`).join("")}</div></div>
+            <div class="chips grid durs" role="radiogroup" aria-labelledby="etq-l-tam">${ETQ.map(([k, t, m]) => html`<label class="chip etq-tam"><input type="radio" name="etq-tam" value="${k}" .checked=${live(k === F.tam)}>${icTxt("tag", html`${t}<small>${m}</small>`)}</label>`)}</div></div>
           <div class="field"><span class="lbl" id="etq-l-n">${oti("layers")}Quantas</span>
-            <div class="chips grid etq-n" role="radiogroup" aria-labelledby="etq-l-n">${["1", "2", "4"].map((n) => chip("etq-n", n, n, n === F.n, "tag")).join("")}${chip("etq-n", "outra", "Outro", false, "edit")}</div>
+            <div class="chips grid etq-n" role="radiogroup" aria-labelledby="etq-l-n">${["1", "2", "4"].map((n) => chip("etq-n", n, n, n === F.n, "tag"))}${chip("etq-n", "outra", "Outro", false, "edit")}</div>
             <div class="vp-outro" data-etq-outro hidden><input id="etq-n-n" class="input" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 6" aria-label="Quantas etiquetas"></div>
             <p class="help" data-etq-conta></p></div>
           <div class="field dobravel" data-etq-campo><span class="lbl" id="etq-l-end">${oti("external")}Endereço no QR Code</span><div class="etq-f" data-etq-end></div></div>
@@ -35,10 +36,9 @@ export function openEtiqueta(id, zona = "") {
   const dlg = entry.dlg, outroN = $("#etq-n-n", dlg), de = $("[data-etq-de]", dlg);
   const pintaDe = () => {
     if (!de) return;
-    const bt = (v, nome, on, p) => `<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-etq-z="${esc(v)}" aria-pressed="${on}"${p.attr}>${p.ico}<span>${esc(nome)}</span></button>`;
-    const de1 = (icone) => ({ cls: "", attr: "", ico: ic(icone, "sm") });
-    de.innerHTML = bt("", "O cômodo todo", F.de.has(""), de1("rooms")) + zonas.map((z) => bt(z, z, F.de.has(z), de1("pin"))).join("")
-      + (zonas.length > 1 ? bt("*", "Todas", F.de.size === zonas.length + 1, de1("checks")) : "");
+    const bt = (v, nome, on, p) => html`<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-etq-z="${v}" aria-pressed="${on}" ${attrs(p.attr)}>${p.ico}<span>${nome}</span></button>`;
+    const de1 = (icone) => ({ cls: "", attr: null, ico: ic(icone, "sm") });
+    desenhar(pedacos([bt("", "O cômodo todo", F.de.has(""), de1("rooms")), zonas.map((z) => bt(z, z, F.de.has(z), de1("pin"))), zonas.length > 1 ? bt("*", "Todas", F.de.size === zonas.length + 1, de1("checks")) : ""]), de);
   };
   const cada = () => (F.n === "outra" ? (/^\d{1,3}$/.test(outroN.value.trim()) ? +outroN.value : 0) : +F.n);
   const total = () => cada() * F.de.size;
@@ -49,32 +49,32 @@ export function openEtiqueta(id, zona = "") {
     return `api/etiqueta.pdf?${q}`;
   };
   const endHtml = () => {
-    if (F.erro) return naoVeio(F.erro, "data-etq-de-novo");
-    if (!F.ends) return `<p class="help" role="status">Procurando o endereço do Home Assistant…</p>`;
-    if (!F.ends.length) return `<p>Falta o endereço do Home Assistant, que o QR Code abre.</p>
+    if (F.erro) return naoVeio(F.erro, { 'data-etq-de-novo': '' });
+    if (!F.ends) return html`<p class="help" role="status">Procurando o endereço do Home Assistant…</p>`;
+    if (!F.ends.length) return html`<p>Falta o endereço do Home Assistant, que o QR Code abre.</p>
         <p class="help" style="margin:0">No Home Assistant, preencha a URL em <b>Configurações › Sistema › Rede</b> e abra esta janela de novo.</p>`;
     const um = F.ends.find((e) => e.url === F.base), dica = um.casa ? "O QR Code só abre no Wi-Fi de casa." : "O QR Code abre em casa e fora.";
-    return F.ends.length === 1 ? `<p class="etq-end">${esc(semProtocolo(um.url))}</p><p class="help">${dica}</p>`
-      : `<div class="chips grid etq-ends" role="radiogroup" aria-labelledby="etq-l-end">${F.ends.map((e) => chip("etq-end", e.url, semProtocolo(e.url), e.url === F.base, e.casa ? "home" : "external")).join("")}</div><p class="help">${dica}</p>`;
+    return F.ends.length === 1 ? html`<p class="etq-end">${semProtocolo(um.url)}</p><p class="help">${dica}</p>`
+      : html`<div class="chips grid etq-ends" role="radiogroup" aria-labelledby="etq-l-end">${F.ends.map((e) => chip("etq-end", e.url, semProtocolo(e.url), e.url === F.base, e.casa ? "home" : "external"))}</div><p class="help">${dica}</p>`;
   };
   // sem o endereço não há QR Code: no lugar das escolhas, só o que fazer
   const semEnd = () => !!F.ends && !F.ends.length;
   const pintaEnd = () => {
-    if (semEnd()) { $(".form", dlg).innerHTML = endHtml(); return; }
+    if (semEnd()) { desenhar(endHtml(), $(".form", dlg)); return; }
     const campo = $("[data-etq-campo]", dlg);
-    $("[data-etq-end]", dlg).innerHTML = endHtml();
+    desenhar(endHtml(), $("[data-etq-end]", dlg));
     campo.dataset.valFixo = F.base ? semProtocolo(F.base) : "";
     if (F.erro) { campo.classList.remove("shut"); $(".lbl", campo).setAttribute("aria-expanded", "true"); } // fechado, o erro e o Tentar de novo não apareceriam
   };
   const pinta = () => {
-    if (semEnd()) { $("[data-etq-f]", dlg).innerHTML = `<button type="button" class="btn primary" data-x>${ic("check")}Entendi</button>`; return; }
+    if (semEnd()) { desenhar(html`<button type="button" class="btn primary" data-x>${ic("check")}Entendi</button>`, $("[data-etq-f]", dlg)); return; }
     const n = total(), porFolha = ETQ.find(([k]) => k === F.tam)[3], ok = n >= 1 && n <= ETQ_MAX, livre = F.n === "outra";
     $("[data-etq-outro]", dlg).hidden = !livre;
     if (livre && outroN.value.trim() && !ok && F.de.size) outroN.setAttribute("aria-invalid", "true"); else outroN.removeAttribute("aria-invalid");
     $("[data-etq-conta]", dlg).textContent = ok ? `${plural(n, "etiqueta", "etiquetas")} em ${plural(Math.ceil(n / porFolha), "folha A4", "folhas A4")}.${F.de.size > 1 && cada() > 1 ? ` São ${int(cada())} de cada.` : ""}`
       : !F.de.size ? "Marque de onde é a etiqueta." : n > ETQ_MAX ? `No máximo ${ETQ_MAX} etiquetas por vez.` : "Quantas etiquetas?";
-    $("[data-etq-f]", dlg).innerHTML = ok && F.base ? `<a class="btn primary" data-act="rep-pdf" data-etq-ok href="${esc(href())}" download="etiqueta.pdf">${ic("download")}Baixar PDF</a>`
-      : `<button type="button" class="btn primary" disabled>${ic("download")}Baixar PDF</button>`;
+    desenhar(ok && F.base ? html`<a class="btn primary" data-act="rep-pdf" data-etq-ok href="${href()}" download="etiqueta.pdf">${ic("download")}Baixar PDF</a>`
+      : html`<button type="button" class="btn primary" disabled>${ic("download")}Baixar PDF</button>`, $("[data-etq-f]", dlg));
     valoresCampos(dlg);
   };
   const busca = async () => {

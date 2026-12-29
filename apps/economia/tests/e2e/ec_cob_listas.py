@@ -148,7 +148,7 @@ async def main():
             # -- os similares
             si = await pg.evaluate("""() => { const T = ECO_T, it = {produto: 'Arroz de Exemplo', similares: true}, x = {it: it, i: 0}, p = T.precosDe('Arroz de Exemplo');
               const info = T.itemCru('Arroz de Exemplo'), s0 = info.similares, d0 = T.estado.opcoes.lojas_diretas, b0 = T.BUSCA_IT, sv0 = T.SIM_SALVOS;
-              const txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+              const txt = (h) => renderDetached(h).textContent;
               const r = [T.blocoSimilares({it: {produto: 'Arroz de Exemplo'}, i: 0}, p)];
               info.similares = []; T.estado.opcoes.lojas_diretas = false; r.push(txt(T.blocoSimilares(x, p)));
               T.estado.opcoes.lojas_diretas = true; T.BUSCA_IT = {[T.norm('Arroz de Exemplo')]: {nome: 'Arroz de Exemplo', estado: 'buscando', msg: ''}}; r.push(txt(T.blocoSimilares(x, p))); T.BUSCA_IT = {};

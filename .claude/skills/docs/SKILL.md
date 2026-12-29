@@ -35,7 +35,7 @@ Não era o caso? Diga por quê no texto do commit, uma linha por item, com o mot
 
 Toda tela explicada tem a imagem dela, logo depois do título, numa linha que começa com `<p `.
 
-1. `python3 tools/build.py && python3 site/demo/montar.py <pasta>` monta a demonstração, com as pessoas inventadas.
+1. `python3 tools/build.py && python3 site/demo/build.py <pasta>` monta a demonstração, com as pessoas inventadas.
 2. `python3 tools/manual_shots.py <pasta> <app>/<nome>` refaz uma imagem; sem o nome, todas as do app. Tela nova: os passos entram na tabela do programa.
 3. Abra a imagem e olhe: a tela certa, inteira, sem erro nem espera, e só com dados inventados.
 4. `python3 tools/manual_shots.py --check`: toda imagem citada existe, e nenhuma sobra.

@@ -58,9 +58,9 @@ def montar(fonte_txt):
         if s.count(tag) != 1 or "</script" in js:
             raise SystemExit("A fonte precisa carregar o %s uma vez, antes do script da página." % nome)
         s = s.replace(tag, "<script>\n" + js.rstrip("\n") + "\n</script>")
-    if s.count("'__VERSAO__'") != 1:
-        raise SystemExit("A fonte precisa ter a versão uma vez, como '__VERSAO__'.")
-    s = s.replace("'__VERSAO__'", "'" + versao() + "'")
+    if s.count('"__VERSAO__"') != 1:  # as aspas são as do esbuild
+        raise SystemExit('A fonte precisa ter a versão uma vez, como "__VERSAO__".')
+    s = s.replace('"__VERSAO__"', '"' + versao() + '"')
     return CABECALHO + "\n" + s.rstrip("\n") + "\n\n</html>\n"
 
 

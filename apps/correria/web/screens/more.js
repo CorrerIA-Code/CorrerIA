@@ -5,7 +5,7 @@ import { novasB } from "../components/news-badge.js";
 import { render } from "../core/render.js";
 import { S, lateral } from "../core/state.js";
 import { cab, dobrarTudoBt, tituloLinha } from "../core/theme.js";
-import { GITHUB, SOBRE_PORQUE, sobreApps, versoesHtml } from "../shared/about.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 import { daCasa } from "../shared/house.js";
 import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
 import { botaoCheia } from "./chat.js";
@@ -91,5 +91,6 @@ export function sobre() {
         <p class="sb-txt">${SOBRE_PORQUE}</p></section>
       <section class="card">${cab('layers', 'Os apps')}
         ${sobreApps()}</section>
+      ${linkFora(problemUrl(), `${ic('external-link', 'ic-s')}Relatar problema`, 'btn larga sb-report')}
       ${linkFora(GITHUB, `${ic('external-link', 'ic-s')}Meu GitHub`, 'btn pri larga sb-github')}`;
 }

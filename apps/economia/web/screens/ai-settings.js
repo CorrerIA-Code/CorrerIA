@@ -2,25 +2,26 @@
 import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { IAS, IA_ST, carregaIAs, centralSaiu, nomeIA, pintaUso } from "../components/ai-usage.js";
 import { pintaVoz, setVOZ_ST } from "../components/voice.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { salvar } from "../core/save.js";
 import { MODO, estado } from "../core/state.js";
 import { abreLink } from "../helpers/price-math.js";
 import { IA_CENTRAL } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
+import { desenhar, html, intercalar } from "../shared/lit.js";
 import { mudaMemoria } from "./ai-memory.js";
 import { PB, PB_PEDE, pintaPrecoBom } from "./integrations.js";
 import { carregaVoz } from "./speak.js";
 
 export function blocoPrecoBom(id){
-  if (PB_PEDE[id]) return '<p class="hint pb" aria-live="polite">Procurando o preço no Brasil…</p>';
+  if (PB_PEDE[id]) return html`<p class="hint pb" aria-live="polite">Procurando o preço no Brasil…</p>`;
   var r = PB[id];
   if (!r) return '';
-  if (!r.ok) return '<p class="hint pb" aria-live="polite">' + esc(r.msg || 'Não consegui saber agora. Tente de novo.') + '</p>';
+  if (!r.ok) return html`<p class="hint pb" aria-live="polite">${r.msg || 'Não consegui saber agora. Tente de novo.'}</p>`;
   var cls = r.veredito === 'bom' ? 'chip selo' : r.veredito === 'caro' ? 'chip warn' : 'chip';
-  var fontes = arr(r.fontes).slice(0, 3).map(function(f){ return abreLink({url:f.url}, 'site', esc(f.titulo)); }).join(' · ');
-  return '<div class="pb" aria-live="polite"><p class="pb-t"><span class="' + cls + '">' + esc({bom:'Bom', normal:'Normal', caro:'Caro'}[r.veredito] || '') + '</span> ' + esc(r.texto) + '</p>'
-    + (fontes ? '<p class="hint">Fontes: ' + fontes + '</p>' : '') + '</div>';
+  var fontes = intercalar(arr(r.fontes).slice(0, 3).map(function(f){ return abreLink({url:f.url}, 'site', f.titulo); }), ' · ');
+  return html`<div class="pb" aria-live="polite"><p class="pb-t"><span class="${cls}">${{bom:'Bom', normal:'Normal', caro:'Caro'}[r.veredito] || ''}</span> ${r.texto}</p>${
+    fontes ? html`<p class="hint">Fontes: ${fontes}</p>` : ''}</div>`;
 }
 // ----- Comparar pelo sentido (o Gemini pelo CorrerIA; A chave da família; O Para reconhecer o mesmo produto do cartão da IA). Sem a central do
 // CorrerIA, a caixa fica no Nenhuma, sem toque, e a frase diz o que fazer -----
@@ -55,15 +56,15 @@ export function pintaIA(){
   var c = ((IAS && arr(IAS.centrais)) || []).map(function(x){ return {id:x.id, nome:IA_CENTRAL[x.id] || x.nome, pesquisar:x.pesquisar === true}; });
   // O CorrerIA que pesquisa põe o Claude e o Gemini de lá também na de pesquisar, como no InventarIA
   var cp = c.filter(function(x){ return x.pesquisar; }), convPesq = cp.some(function(x){ return x.id === ia.conversa; });
-  var opt = function(x, pre){ return '<option value="' + esc(x.id) + '">' + esc(pre + x.nome) + '</option>'; };
+  var opt = function(x, pre){ return html`<option value="${x.id}">${pre + x.nome}</option>`; };
   // A escolhida que saiu fica na caixa só com o nome (o «(não encontrada)» cortava a 390 px); o porquê, no alto do cartão
-  var extra = function(v, lista){ return v && !lista.some(function(x){ return x.id === v; }) ? '<option value="' + esc(v) + '">' + esc(nomeIA(v)) + '</option>' : ''; };
+  var extra = function(v, lista){ return v && !lista.some(function(x){ return x.id === v; }) ? html`<option value="${v}">${nomeIA(v)}</option>` : ''; };
   // A IA de cada uso, como nos outros apps; a de fotos e a de pesquisar vazias são a de conversar. Com o CorrerIA ligado, o Claude e o
   // Gemini de lá em conversar e em ler fotos e PDFs; em pesquisar, só pelo CorrerIA que pesquisa: sem ele, com a de conversar pelo
   // CorrerIA, a de pesquisar vazia é a padrão do Home Assistant
-  $('iaConversa').innerHTML = '<option value="">' + (daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma') + '</option>' + t.concat(c).map(function(x){ return opt(x, ''); }).join('') + extra(ia.conversa, t.concat(c));
-  $('iaBusca').innerHTML = '<option value="">' + (IA_CENTRAL[ia.conversa] && !convPesq && daCasa().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar') + '</option>' + t.map(function(x){ return opt(x, 'Tarefa de IA: '); }).join('') + a.map(function(x){ return opt(x, 'Assistente: '); }).join('') + cp.map(function(x){ return opt(x, ''); }).join('') + extra(ia.busca, t.concat(a, cp));
-  $('iaFotos').innerHTML = '<option value="">Igual à de conversar</option>' + t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); }).join('') + c.map(function(x){ return opt(x, ''); }).join('') + extra(ia.fotos, t.concat(c));
+  desenhar(html`<option value="">${daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma'}</option>${t.concat(c).map(function(x){ return opt(x, ''); })}${extra(ia.conversa, t.concat(c))}`, $('iaConversa'));
+  desenhar(html`<option value="">${IA_CENTRAL[ia.conversa] && !convPesq && daCasa().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar'}</option>${t.map(function(x){ return opt(x, 'Tarefa de IA: '); })}${a.map(function(x){ return opt(x, 'Assistente: '); })}${cp.map(function(x){ return opt(x, ''); })}${extra(ia.busca, t.concat(a, cp))}`, $('iaBusca'));
+  desenhar(html`<option value="">Igual à de conversar</option>${t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); })}${c.map(function(x){ return opt(x, ''); })}${extra(ia.fotos, t.concat(c))}`, $('iaFotos'));
   $('iaConversa').value = ia.conversa || ''; $('iaBusca').value = ia.busca; $('iaFotos').value = ia.fotos;
   var sumiu = IAS && !IAS.falhou ? [[ia.conversa, c], [ia.fotos, c], [ia.busca, cp]].filter(function(v){ return IA_CENTRAL[v[0]] && !v[1].some(function(x){ return x.id === v[0]; }); }).map(function(v){ return v[0]; })[0] : '';
   $('iaComo').hidden = daCasa().ha || !IAS || !!IAS.falhou || !!(t.length || c.length);  // sem o Home Assistant e sem o CorrerIA: os passos

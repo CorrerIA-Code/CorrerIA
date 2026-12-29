@@ -209,8 +209,7 @@ class TestIADeVerdade(Base):
         self.assertEqual(caminho, "/services/ai_task/generate_data?return_response")
         self.assertEqual((p1["task_name"], p1["entity_id"]), ("OdisseIA: Conversa por chat", "ai_task.conversa"))
         # O nome de cada tipo é o do Uso da IA
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "www", "app.js"), encoding="utf-8") as f:
-            tela = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"const USO_TIPO = \{([^}]*)\}", f.read()).group(1)))
+        tela = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"const USO_TIPO = \{([^}]*)\}", apoio.fonte_da_tela()).group(1)))
         self.assertEqual(tela, S.TAREFAS_IA)
         self.assertTrue(all(len(n) <= 40 for n in S.TAREFAS_IA.values()), "o CorrerIA corta depois de 40 letras")
         # A guarda na frente de tudo e logo depois a Memória da IA

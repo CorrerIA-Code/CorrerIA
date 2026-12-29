@@ -41,8 +41,8 @@ class Versao(unittest.TestCase):
             with self.subTest(largura=largura):
                 pg = self.abrir("[data-a=sobre]", largura=largura, tema=tema)
                 pg.wait_for_selector("#versao")
-                self.assertEqual(pg.evaluate("[...document.querySelectorAll('#app > *')].map(e => e.id || e.classList[0]).slice(-5)"),
-                                 ["sobre-topo", "versao", "porque", "apps", "btn"], "logo embaixo da marca")
+                self.assertEqual(pg.evaluate("[...document.querySelectorAll('#app > *')].map(e => e.id || e.classList[0]).slice(-6)"),
+                                 ["sobre-topo", "versao", "porque", "apps", "btn", "btn"], "logo embaixo da marca")
                 self.assertEqual(pg.inner_text("#versao > .rot").strip(), "Novidades da versão")
                 self.assertEqual(pg.locator("#versao .nov-v").all_inner_texts(), [f"Versão {S.VERSAO}"], "só a que está rodando")
                 self.assertEqual(pg.locator("#versao .nov-l > li").count(), len(esta["itens"]))

@@ -1,10 +1,11 @@
 /* As listas do Home Assistant. */
 import { GRAVANDO, toastSozinho } from "../api/server.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { juntaCom, pintaDados, salvar, setSEM_BANCO } from "../core/save.js";
 import { MODO, estado } from "../core/state.js";
 import { quando } from "../helpers/format.js";
+import { desenhar, html, juntar } from "../shared/lit.js";
 import { pintaCorreria, setCORRERIA_ST } from "./settings-options.js";
 
 // lista do Home Assistant
@@ -29,9 +30,9 @@ function pintaSyncInfo(){
 export function pintaSyncUI(){
   var sel = $('syncEnt'), s = estado.sync, listas = LISTAS_HA || [];
   $('syncDesc').hidden = !s.ativo;  // "o que entrar lá aparece aqui" só sincronizando
-  var opts = '<option value="">Não sincronizar</option>' + listas.map(function(l){ return '<option value="' + esc(l.id) + '">' + esc(l.nome) + '</option>'; }).join('');
-  if (s.entidade && !listas.some(function(l){ return l.id === s.entidade; })) opts += '<option value="' + esc(s.entidade) + '">' + esc(s.entidade) + '</option>';
-  sel.innerHTML = opts;
+  var opts = juntar(html`<option value="">Não sincronizar</option>`, listas.map(function(l){ return html`<option value="${l.id}">${l.nome}</option>`; }));
+  opts = juntar(opts, (s.entidade && !listas.some(function(l){ return l.id === s.entidade; })) ? html`<option value="${s.entidade}">${s.entidade}</option>` : '');
+  desenhar(opts, sel);
   sel.value = s.ativo ? s.entidade : '';
   $('syncNovos').checked = s.enviar_novos; $('syncAcabando').checked = s.enviar_acabando;
   $('syncNovos').disabled = $('syncAcabando').disabled = !s.ativo;

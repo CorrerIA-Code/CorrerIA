@@ -35,27 +35,27 @@ jobs:
           node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include='app/**' --test-coverage-exclude='app/www/**'
           --test-coverage-lines=95 --test-coverage-branches=94 --test-coverage-functions=94 tests/*.test.mjs
       - name: Test the screens
-        run: mkdir -p fotos && SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_tela.py"
+        run: mkdir -p fotos && SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_screen.py"
       - name: Start the 8 modules for real
         env:
           DONO: ${{ github.repository_owner }}
         run: |
-          python tests/backup_de_mentira.py backup/casa.tar
+          python tests/fake_backup.py backup/casa.tar
           cat > .env <<FIM
           SITE_ENDERECO=http://127.0.0.1:8080
           SITE_SEM_HTTPS=1
           SITE_CHAVE=chave-de-teste-com-mais-de-24
           COMPOSE_PROFILES=
           FIM
-          echo "COMPOSE_FILE=compose.yml:tests/compose.teste.yml" >> "$GITHUB_ENV"
-          export COMPOSE_FILE=compose.yml:tests/compose.teste.yml
+          echo "COMPOSE_FILE=compose.yml:tests/compose.test.yml" >> "$GITHUB_ENV"
+          export COMPOSE_FILE=compose.yml:tests/compose.test.yml
           docker compose build site
           docker compose run --rm trazer
           docker compose up -d --quiet-pull --wait --wait-timeout 300 site
           docker compose up -d --quiet-pull
           sleep 25
       - name: Open each one
-        run: SITE_INSTALADO=http://127.0.0.1:8080 SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_instalado.py"
+        run: SITE_INSTALADO=http://127.0.0.1:8080 SITE_FOTOS="$PWD/fotos" python -m unittest discover -s tests -p "test_installed.py"
       - name: Caddy and the tunnel, with the compose.yml limits
         run: |
           SITE_ENDERECO=https://localhost docker compose --profile servidor run -d --no-deps --quiet-pull -p 8443:443 caddy  # a 443 da máquina do GitHub tem dono

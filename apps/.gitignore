@@ -282,6 +282,7 @@
 /economia/web/shared/go-to-panel.js
 /economia/web/shared/home-assistant.js
 /economia/web/shared/house.js
+/economia/web/shared/lit.js
 /economia/web/shared/opening.html
 /economia/web/shared/opening.js
 /economia/web/shared/palette.js
@@ -291,6 +292,7 @@
 /economia/web/shared/teclado.js
 /economia/web/shared/voice-demo.js
 /economia/web/shared/voice-recorder.js
+/economia/web/vendor/lit-all.min.js
 /gerencia/app/shared/__init__.py
 /gerencia/app/shared/acesso.py
 /gerencia/app/shared/administra.py
@@ -435,6 +437,7 @@
 /inventario/web/shared/go-to-panel.js
 /inventario/web/shared/home-assistant.js
 /inventario/web/shared/house.js
+/inventario/web/shared/lit.js
 /inventario/web/shared/opening.html
 /inventario/web/shared/opening.js
 /inventario/web/shared/palette.js
@@ -446,6 +449,7 @@
 /inventario/web/shared/teclado.js
 /inventario/web/shared/voice-recorder.js
 /inventario/web/shared/window-mode.js
+/inventario/web/vendor/lit-all.min.js
 /memoria/frontend/fonts/OFL-Barlow.txt
 /memoria/frontend/fonts/OFL-BarlowCondensed.txt
 /memoria/frontend/fonts/OFL-Caveat.txt
@@ -647,6 +651,7 @@
 /odisseia/web/shared/house.js
 /odisseia/web/shared/keep-focus.js
 /odisseia/web/shared/keep-scroll.js
+/odisseia/web/shared/lit.js
 /odisseia/web/shared/opening.html
 /odisseia/web/shared/opening.js
 /odisseia/web/shared/palette.js
@@ -657,6 +662,7 @@
 /odisseia/web/shared/theme-paint.js
 /odisseia/web/shared/toast.js
 /odisseia/web/shared/voice-recorder.js
+/odisseia/web/vendor/lit-all.min.js
 /resolvia/frontend/fonts/OFL-Barlow.txt
 /resolvia/frontend/fonts/OFL-BarlowCondensed.txt
 /resolvia/frontend/fonts/barlow-400.woff2

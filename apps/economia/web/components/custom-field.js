@@ -3,6 +3,7 @@ import { $ } from "../core/boot.js";
 import { cap } from "../core/state.js";
 import { escolhasHtml } from "../screens/compare.js";
 import { picks } from "../screens/settings-look.js";
+import { desenhar, html } from "../shared/lit.js";
 import { IC_PICK } from "./icons.js";
 import { T_IC } from "./title-icons.js";
 
@@ -21,8 +22,8 @@ export function prontosDias(l){ return l.map(function(n){ return {id:String(n), 
 export function ligaPrazo(id, c){
   var o = $(id + 'Outro'), um = c.un.length < 2, km = c.un[0] === 'km';
   PRAZOS[id] = c; c.unOutro = c.un[0];
-  o.innerHTML = '<div class="rep-cada' + (um ? ' uma' : '') + '"><input class="field num" id="' + id + 'N" type="text" inputmode="' + (km ? 'decimal" maxlength="4' : 'numeric" maxlength="3') + '" autocomplete="off" enterkeyhint="done" placeholder="Ex.: ' + (c.ex || 10) + '" aria-label="' + c.rot + '" aria-describedby="' + id + 'Faixa">'
-    + (um ? '<span>' + UN_PRAZO[c.un[0]][1] + '</span>' : '<div class="seg escolhas" role="group" aria-label="Dias, semanas ou meses">' + escolhasHtml(c.un.map(function(k){ return [k, cap(REP_UN[k][1]), IC_PICK.cal]; }), c.unOutro) + '</div>') + '</div><p class="hint err" id="' + id + 'Faixa" aria-live="polite"></p>';
+  desenhar(html`<div class="rep-cada${um ? ' uma' : ''}"><input class="field num" id="${id}N" type="text" inputmode="${km ? 'decimal' : 'numeric'}" maxlength="${km ? 4 : 3}" autocomplete="off" enterkeyhint="done" placeholder="Ex.: ${c.ex || 10}" aria-label="${c.rot}" aria-describedby="${id}Faixa">${
+    um ? html`<span>${UN_PRAZO[c.un[0]][1]}</span>` : html`<div class="seg escolhas" role="group" aria-label="Dias, semanas ou meses">${escolhasHtml(c.un.map(function(k){ return [k, cap(REP_UN[k][1]), IC_PICK.cal]; }), c.unOutro)}</div>`}</div><p class="hint err" id="${id}Faixa" aria-live="polite"></p>`, o);
   c.escolhe = function(n, un){
     var v = c.valor(), tinha = document.activeElement === $(id + 'N');
     c.aberto = false;
@@ -57,7 +58,7 @@ function marcaPrazo(g, v){ Array.prototype.forEach.call(g ? g.children : [], fun
 export function pintaPrazo(id){
   var c = PRAZOS[id], v = c.valor(), p = c.prontos.filter(function(x){ return x.n === v.n && (!x.n || x.un === v.un); })[0], N = $(id + 'N');
   var ab = !!c.aberto || (!p && v.n > 0);
-  if (!$(id).firstChild) picks(id, c.prontos.map(function(x){ return {id:x.id, nome:x.n ? prazoTxt(x.n, x.un) : 'Nunca', ic:!x.n ? IC_PICK.nunca : x.un === 'km' ? T_IC.pin : IC_PICK.cal}; }).concat({id:'outro', nome:'Outro', ic:T_IC.edit}), []);
+  if (!$(id).children.length) picks(id, c.prontos.map(function(x){ return {id:x.id, nome:x.n ? prazoTxt(x.n, x.un) : 'Nunca', ic:!x.n ? IC_PICK.nunca : x.un === 'km' ? T_IC.pin : IC_PICK.cal}; }).concat({id:'outro', nome:'Outro', ic:T_IC.edit}), []);
   marcaPrazo($(id), ab ? 'outro' : p ? p.id : '');
   $(id + 'Outro').hidden = !ab;
   if (c.ok) $(c.ok).hidden = !ab;

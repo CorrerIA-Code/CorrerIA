@@ -4,9 +4,11 @@ import re
 import unittest
 from pathlib import Path
 
+from _boot import helpers
+
 RAIZ = Path(__file__).resolve().parents[2]
 CSS = (RAIZ / "app/web/style.css").read_text(encoding="utf-8")
-JS = (RAIZ / "app/web/app.js").read_text(encoding="utf-8")
+JS = helpers.screen_source()
 HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 

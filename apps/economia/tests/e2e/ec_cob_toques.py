@@ -55,7 +55,7 @@ async def main():
 
             # -- a pergunta de salvar: o toque fora dela, o fundo da janela com mudança e o Esc com ela aberta; o Tirar do desconto
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
-              T.abreJanela('Exemplo', 'mp-dados', '<input id="xCampo" value="a">'); T.JN.foto = T.fotoJn(); document.getElementById('xCampo').value = 'b';
+              T.abreJanela('Exemplo', 'mp-dados', Object.assign(document.createElement('input'), {id: 'xCampo', value: 'a'})); T.JN.foto = T.fotoJn(); document.getElementById('xCampo').value = 'b';
               const jn = document.getElementById('janela'); jn.dispatchEvent(new MouseEvent('click', {bubbles: true})); const s = document.getElementById('sairJn'); r.push(s.hidden);
               s.dispatchEvent(new MouseEvent('click', {bubbles: true})); r.push(s.hidden);
               jn.dispatchEvent(new MouseEvent('click', {bubbles: true})); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); r.push(s.hidden, !!T.JN);

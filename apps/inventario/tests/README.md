@@ -134,6 +134,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 | `e2e_economia` | Compras no EconomIA na ficha do consumível (um EconomIA de mentira): as linhas, Pôr na lista e Repor |
 | `e2e_memoria_anotacoes` | Anotações no MemorIA na ficha do item (um MemorIA de mentira): o cartão em Integrações desligado de início, os blocos ligados, a folha no papel do bloco e o item sem bloco |
 | `e2e_acessibilidade` | nomes dos botões de ícone, aria-current, janelas com nome, imagens com alt, abas e chaves |
+| `e2e_render` | a tela em Lit, em que a pintura só muda o que mudou: o campo de cada busca é o mesmo enquanto se escreve, o que se ligou à mão não passa para outra linha, o botão «Criando…» volta ao que dizia, e um nome com cara de HTML é só texto nas telas, na ficha, nas janelas e nas perguntas |
 | `e2e_erros` | servidor fora do ar ao abrir, erro ao gravar sem perder o digitado, resposta lenta |
 | `e2e_boasvindas` | primeiro uso: criar o primeiro cômodo e importar backup (e o que veio nele, ligado) |
 | `e2e_tablet` | todas as telas no tablet, retrato e paisagem |

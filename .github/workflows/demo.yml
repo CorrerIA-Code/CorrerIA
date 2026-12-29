@@ -30,12 +30,12 @@ jobs:
         with:
           browser: true
       - name: Build
-        run: python site/demo/montar.py pagina
+        run: python site/demo/build.py pagina
       - name: Check
         run: |
           mkdir -p fotos
           for a in correria cronologia resolvia memoria gerencia inventario economia odisseia; do
-            python site/demo/conferir.py pagina --app "$a" --fotos fotos & P="$P $!"
+            python site/demo/check.py pagina --app "$a" --fotos fotos & P="$P $!"
           done
           for p in $P; do wait "$p"; done
       - run: tar -czf demo.tar.gz -C pagina .

@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -16,7 +18,7 @@ def ler(nome):
 class Tela11572(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_o_relatorio_com_um_h1_so(self):
         self.assertIn('<h2 class="rtit">Relatório</h2>', self.js)

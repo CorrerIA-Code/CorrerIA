@@ -75,7 +75,7 @@ services:
     <<: *limites
     build: *montar
     image: correria-site
-    command: ["node", "app/pastas.js"]
+    command: ["node", "app/folders.js"]
     network_mode: none
     volumes: ["./dados:/dados"]
 
@@ -83,7 +83,7 @@ services:
   trazer:
     <<: *pastas
     profiles: [trazer]
-    entrypoint: ["node", "app/trazer.js"]
+    entrypoint: ["node", "app/import-backup.js"]
     command: []
     volumes: ["./dados:/dados", "./backup:/backup:ro"]
 

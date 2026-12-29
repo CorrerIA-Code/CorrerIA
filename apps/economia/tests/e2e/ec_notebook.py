@@ -22,7 +22,7 @@ CHAVES = """() => [...document.querySelectorAll('.set-row')].filter((l) => l.get
   return [l.querySelector('label').textContent, s.left >= t.right - 1 && s.top < t.bottom && s.bottom > t.top, Math.round(t.width)]; })"""
 NOMES = """(raiz) => { const ruins = []; document.querySelectorAll(raiz).forEach((b) => { if (!b.getClientRects().length) return; const t = b.querySelector('span'), r = b.getBoundingClientRect();
     const g = document.createRange(); g.selectNodeContents(b); const c = g.getBoundingClientRect(); if (c.left - r.left < 5 || r.right - c.right < 5) ruins.push('colado: ' + t.textContent);
-    const re = /[\\p{L}\\p{N}]{3,}/gu, n = t.firstChild; let m; while ((m = re.exec(n.data))) { const p = document.createRange(); p.setStart(n, m.index); p.setEnd(n, m.index + m[0].length);
+    const re = /[\\p{L}\\p{N}]{3,}/gu, n = [...t.childNodes].find((x) => x.nodeType === 3); let m; while ((m = re.exec(n.data))) { const p = document.createRange(); p.setStart(n, m.index); p.setEnd(n, m.index + m[0].length);
       const l = p.getClientRects(); if (l.length > 1 && l[l.length - 1].top - l[0].top > 4) ruins.push('partido: ' + t.textContent); } }); return ruins; }"""
 
 

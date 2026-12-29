@@ -53,7 +53,7 @@ class Site(ctx: Context) {
         /** Neste endereço há um site do CorrerIA? Sem resposta, levanta IOException. */
         @Throws(IOException::class)
         fun existe(origem: String): Boolean {
-            val l = URL("$origem/correria/-/receber.js").openConnection() as HttpURLConnection
+            val l = URL("$origem/correria/-/receive-notices.js").openConnection() as HttpURLConnection
             l.connectTimeout = 10_000
             l.readTimeout = 10_000
             l.instanceFollowRedirects = false

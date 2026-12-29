@@ -1,11 +1,14 @@
 /* A barra lateral e a de baixo. */
 import { amadosVer } from "../core/constants.js";
 import { base, hashOf, inAppNavs, setInAppNavs } from "../core/router.js";
+import { dobraLado } from "../core/shared-html.js";
 import { D, S, TIPO, aiOn, bensOn, consOn, itensOn, mainTab, pesqNome } from "../core/state.js";
 import { IN_MORE } from "../core/theme.js";
-import { $, $$, APP_ICON, BRAND, PREVIEW, esc, ic, int, numTxt, pontoRoom } from "../helpers/format.js";
+import { pontoRoom } from "../helpers/colors.js";
+import { $, $$, APP_ICON, BRAND, PREVIEW, ic, int, numTxt } from "../helpers/format.js";
 import { zonaAqui, zonaDe } from "../screens/room.js";
-import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { attrs, desenhar, emTexto, html, nothing, pedacos, valorVivo } from "../shared/lit.js";
+import { CURTO, dicaLado, vestirLado } from "../shared/side-menu.js";
 import { BUSCA_NADA, dobra, temTudo } from "./search-box.js";
 import { voiceReady } from "./voice.js";
 
@@ -30,28 +33,28 @@ vestirLado();
 export function renderSide() {
   const el = $("#side");
   const cur = base;
-  const cr = (name) => (cur.name === name ? ' aria-current="page"' : "");
+  const cr = (name) => (cur.name === name ? { 'aria-current': 'page' } : null);
   // Cada link leva o data-caminho do abanova.js (a rota sem o #), que abre a tela no painel do Home Assistant numa aba nova
-  el.innerHTML = `
-      <div class="side-alto"><a class="brand" href="#/" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${BRAND}${CURTO ? "" : `<span class="brand-name">Inventar<span>IA</span></span>`}</a>${dobraLado()}</div>
+  desenhar(html`
+      <div class="side-alto"><a class="brand" href="#/" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${BRAND}${CURTO ? "" : html`<span class="brand-name">Inventar<span>IA</span></span>`}</a>${dobraLado()}</div>
       <nav class="nav" aria-label="Seções">
-        <a href="#/"${cr("home")}${dicaLado("Agora")}>${ic("clock")}<span>Agora</span></a>
-        <a href="#/buscar"${cr("search")}${dicaLado("Buscar")}>${ic("search")}<span>Buscar</span><kbd>/</kbd></a>
-        ${Object.keys(TIPO).filter((k) => ({ itens: itensOn(), bens: bensOn(), cons: consOn() })[k]).map((k) => `<a href="${TIPO[k][0]}"${cr(k)}${dicaLado(TIPO[k][2])}>${ic(TIPO[k][1])}<span>${TIPO[k][2]}</span></a>`).join("")}
-        <a href="#/graficos"${cr("charts")}${dicaLado("Gráficos")}>${ic("bars")}<span>Gráficos</span></a>
-        <a href="#/relatorio"${cr("report")}${dicaLado("Relatório")}>${ic("relatorio")}<span>Relatório</span></a>
-        <a href="#/mais"${inMore(cur.name) && cur.name !== "report" && cur.name !== "charts" && !(cur.name in TIPO) ? ' aria-current="page"' : ""}${dicaLado("Mais")}>${ic("menu")}<span>Mais</span></a>
+        <a href="#/" ${attrs(cr("home"))} ${attrs(dicaLado("Agora"))}>${ic("clock")}<span>Agora</span></a>
+        <a href="#/buscar" ${attrs(cr("search"))} ${attrs(dicaLado("Buscar"))}>${ic("search")}<span>Buscar</span><kbd>/</kbd></a>
+        ${Object.keys(TIPO).filter((k) => ({ itens: itensOn(), bens: bensOn(), cons: consOn() })[k]).map((k) => html`<a href="${TIPO[k][0]}" ${attrs(cr(k))} ${attrs(dicaLado(TIPO[k][2]))}>${ic(TIPO[k][1])}<span>${TIPO[k][2]}</span></a>`)}
+        <a href="#/graficos" ${attrs(cr("charts"))} ${attrs(dicaLado("Gráficos"))}>${ic("bars")}<span>Gráficos</span></a>
+        <a href="#/relatorio" ${attrs(cr("report"))} ${attrs(dicaLado("Relatório"))}>${ic("relatorio")}<span>Relatório</span></a>
+        <a href="#/mais" aria-current=${inMore(cur.name) && cur.name !== "report" && cur.name !== "charts" && !(cur.name in TIPO) ? 'page' : nothing} ${attrs(dicaLado("Mais"))}>${ic("menu")}<span>Mais</span></a>
       </nav>
-      ${itensOn() ? `<div class="side-h"><h2>Cômodos</h2><span>${int(D.rooms.length)}</span></div>` : ""}
-      ${itensOn() ? `<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo" autocomplete="off" enterkeyhint="search" value="${esc(SIDE_Q)}"></label>` : ""}
-      <div class="side-rooms" data-resultados${itensOn() ? "" : " hidden"}>
+      ${itensOn() ? html`<div class="side-h"><h2>Cômodos</h2><span>${int(D.rooms.length)}</span></div>` : ""}
+      ${itensOn() ? html`<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}></label>` : ""}
+      <div class="side-rooms" data-resultados ?hidden=${!itensOn()}>
         <p class="side-vazio" hidden>${BUSCA_NADA}</p>
-        ${D.rooms.map((r) => `<a class="side-room" data-resultado href="#/c/${encodeURIComponent(r.id)}" data-busca="${esc(dobra(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`))}"${cur.name === "room" && cur.id === r.id ? ' aria-current="page"' : ""}>
-          <span class="mt soft">${esc(r.code)}</span><span class="rn">${pontoRoom(r.id)}${esc(r.name)}</span><span class="rv">${numTxt(Math.round(D.roomTotals.get(r.id) || 0))}</span></a>`).join("")}
+        ${D.rooms.map((r) => html`<a class="side-room" data-resultado href="#/c/${encodeURIComponent(r.id)}" data-busca="${dobra(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`)}" aria-current=${cur.name === "room" && cur.id === r.id ? 'page' : nothing}>
+          <span class="mt soft">${r.code}</span><span class="rn">${pontoRoom(r.id)}${r.name}</span><span class="rv">${numTxt(Math.round(D.roomTotals.get(r.id) || 0))}</span></a>`)}
         <button type="button" class="side-room" data-act="room-new">${ic("plus", "sm")}<span class="rn">Novo cômodo</span></button>
       </div>
       <apps-do-site></apps-do-site>
-      <div class="side-foot">${PREVIEW ? "Prévia do app" : `Versão ${esc(S.version)}`}</div>`;
+      <div class="side-foot">${PREVIEW ? "Prévia do app" : `Versão ${emTexto(S.version)}`}</div>`, el);
   el.querySelectorAll('a[href^="#/"]').forEach((a) => a.setAttribute("data-caminho", a.getAttribute("href").slice(1)));
   filtraSide();
 }
@@ -69,29 +72,29 @@ export function renderTop() {
   const el = $("#topbar");
   const r = base;
   const first = (S.user || "").trim().split(/\s+/)[0];
-  const up = r.name === "room" ? (r.conferir ? [hashOf({ ...r, conferir: false }), esc(D.roomById.get(r.id)?.name || "Cômodo")] : zonaAqui() ? [`#/c/${encodeURIComponent(r.id)}`, esc(D.roomById.get(r.id).name)] : ["#/comodos", "Cômodos"]) : inMore(r.name) && r.name !== "menu" ? ["#/mais", "Mais"] : null;
+  const up = r.name === "room" ? (r.conferir ? [hashOf({ ...r, conferir: false }), D.roomById.get(r.id)?.name || "Cômodo"] : zonaAqui() ? [`#/c/${encodeURIComponent(r.id)}`, D.roomById.get(r.id).name] : ["#/comodos", "Cômodos"]) : inMore(r.name) && r.name !== "menu" ? ["#/mais", "Mais"] : null;
   // O Relatório com o título; e o ‹ Mais das telas que a barra lateral do computador abre (os tipos e o Relatório) só no celular (.na-lateral)
   const title = r.name === "room" && !r.conferir ? "" : viewTitle(r), icone = r.conferir ? "conferir" : r.name === "news" && !aiOn() ? "wallet" : PAGE_IC[r.name];
   const naLateral = up && (r.name === "report" || r.name === "charts" || r.name in TIPO);
   const aq = addAqui(r);
   // Sem a linha embaixo do título
-  el.innerHTML = `
+  desenhar(html`
       <div class="mh-row">
-        <p class="eyebrow"><a class="brand-word" href="#/" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${APP_ICON}Inventar<span>IA</span></a>${first ? `<span class="hello"><span class="sep"> · </span>Olá, ${esc(first)}</span>` : ""}</p>
+        <p class="eyebrow"><a class="brand-word" href="#/" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${APP_ICON}Inventar<span>IA</span></a>${first ? html`<span class="hello"><span class="sep"> · </span>Olá, ${first}</span>` : ""}</p>
         <div class="top-acts">
-        ${aiOn() ? `<button type="button" class="chat-top" data-act="chat" aria-label="Conversar com a IA" title="Conversar">${ic("chat")}<span class="top-lbl">Conversar</span></button>` : ""}
-        ${voiceReady() && itensOn() ? `<button type="button" class="mic-top" data-act="voice" aria-label="Falar: adicionar itens falando" title="Falar">${ic("mic")}<span class="top-lbl">Falar</span></button>` : ""}
+        ${aiOn() ? html`<button type="button" class="chat-top" data-act="chat" aria-label="Conversar com a IA" title="Conversar">${ic("chat")}<span class="top-lbl">Conversar</span></button>` : ""}
+        ${voiceReady() && itensOn() ? html`<button type="button" class="mic-top" data-act="voice" aria-label="Falar: adicionar itens falando" title="Falar">${ic("mic")}<span class="top-lbl">Falar</span></button>` : ""}
         ${/* O Adicionar do alto abre o menu Adicionar (que já traz Adicionar item, Catalogar itens com IA e Falar os itens), como o + da barra */ ""}
         <div class="top-actions">
-          <button type="button" class="btn nova wide" data-act="${aq.act}"${aq.kind ? ` data-kind="${aq.kind}"` : ""}${aq.act === "add-menu" && r.name === "room" ? ` data-room="${esc(r.id)}"` : ""} ${addRotulo(aq)}>${ic("plus")}Adicionar</button></div>
+          <button type="button" class="btn nova wide" data-act="${aq.act}" data-kind=${aq.kind || nothing} data-room=${aq.act === "add-menu" && r.name === "room" ? r.id : nothing} ${attrs(addRotulo(aq))}>${ic("plus")}Adicionar</button></div>
         </div>
       </div>
-      ${up ? `<a class="uplink${naLateral ? " na-lateral" : ""}" href="${up[0]}">${ic("back", "sm")}${up[1]}</a>` : ""}
-      ${title ? `<h1 class="page-title">${icone ? `<span class="sec-ic" aria-hidden="true">${ic(icone)}</span>` : ""}${esc(title)}</h1>` : ""}
-`;
+      ${up ? html`<a class="uplink${naLateral ? " na-lateral" : ""}" href="${up[0]}">${ic("back", "sm")}${up[1]}</a>` : ""}
+      ${title ? html`<h1 class="page-title">${icone ? html`<span class="sec-ic" aria-hidden="true">${ic(icone)}</span>` : ""}${title}</h1>` : ""}
+`, el);
   // a 3ª aba é a tela do tipo principal: Cômodos; sem os itens da casa, Bens (ou Consumíveis)
   const mt = mainTab(), tab3 = $('.tabbar [data-tab="rooms"]');
-  if (tab3 && tab3.dataset.tipo !== mt) { tab3.dataset.tipo = mt; tab3.href = TIPO[mt][0]; tab3.innerHTML = `${ic(TIPO[mt][1])}${TIPO[mt][2]}`; }
+  if (tab3 && tab3.dataset.tipo !== mt) { tab3.dataset.tipo = mt; tab3.href = TIPO[mt][0]; desenhar(pedacos([ic(TIPO[mt][1]), TIPO[mt][2]]), tab3); }
   const cur = r.name === mt ? "rooms" : r.name === "rooms" || (r.name === "room" && mt !== "rooms") ? "data" : TAB_OF[r.name]; // Cômodos fora da aba fica no Mais
   $$(".tabbar [data-tab]").forEach((a) => {
     if (a.dataset.tab === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -113,4 +116,4 @@ function addAqui(r = base) {
   if (r.name === "cons") return so("add-menu", "Novo consumível");
   return { act: "add-menu", coisa: "", leitor: "", kind: "" };
 }
-const addRotulo = (aq) => (aq.coisa ? `aria-label="Adicionar: ${esc(aq.leitor)}" title="${esc(aq.coisa)}"` : `aria-label="Adicionar" title="Adicionar"`);
+const addRotulo = (aq) => (aq.coisa ? { 'aria-label': `Adicionar: ${emTexto(aq.leitor)}`, title: aq.coisa } : { 'aria-label': 'Adicionar', title: 'Adicionar' });

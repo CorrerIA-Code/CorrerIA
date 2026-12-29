@@ -6,16 +6,21 @@
 export const GITHUB = 'https://github.com/CorrerIA-Code';
 // a página de cada um, no repositório que tem todos
 const enderecoDoApp = app => `${GITHUB}/CorrerIA${app === 'correria' ? '' : `/tree/main/apps/${app}`}`;
-export const PRODUTOS = [ // [nome, repositório, ícone, a linha sobre ele], nesta ordem
-  ['CronologIA', 'cronologia', 'calendar-days', 'Agenda, remédios, rotinas e recompensas.'],
-  ['ResolvIA', 'resolvia', 'list-checks', 'Listas de tarefas com prazos, pontos e repetição.'],
-  ['GerencIA', 'gerencia', 'wallet', 'Finanças: caixa, cartões e investimentos.'],
-  ['InventarIA', 'inventario', 'package', 'Inventário: cômodos, itens e valores.'],
-  ['EconomIA', 'economia', 'receipt', 'Lista de compras com o melhor preço perto de você.'],
-  ['MemorIA', 'memoria', 'book-open', 'Cadernos de anotação que abrem na hora certa.'],
-  ['OdisseIA', 'odisseia', 'clapperboard', 'Filmes, séries, jogos e livros, e onde assistir.'],
-  ['CorrerIA', 'correria', 'chat', 'Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.'],
+export const PRODUTOS = [ // [nome, repositório, ícone, a linha sobre ele, o emoji dele no formulário de problema], nesta ordem
+  ['CronologIA', 'cronologia', 'calendar-days', 'Agenda, remédios, rotinas e recompensas.', '📅'],
+  ['ResolvIA', 'resolvia', 'list-checks', 'Listas de tarefas com prazos, pontos e repetição.', '✅'],
+  ['GerencIA', 'gerencia', 'wallet', 'Finanças: caixa, cartões e investimentos.', '💰'],
+  ['InventarIA', 'inventario', 'package', 'Inventário: cômodos, itens e valores.', '🏷️'],
+  ['EconomIA', 'economia', 'receipt', 'Lista de compras com o melhor preço perto de você.', '🧾'],
+  ['MemorIA', 'memoria', 'book-open', 'Cadernos de anotação que abrem na hora certa.', '📓'],
+  ['OdisseIA', 'odisseia', 'clapperboard', 'Filmes, séries, jogos e livros, e onde assistir.', '▶️'],
+  ['CorrerIA', 'correria', 'chat', 'Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.', '⚡'],
 ];
+// o formulário do GitHub já aberto com o módulo e a versão: ninguém digita uma versão que não existe
+export function problemUrl() {
+  const [name, , , , emoji] = PRODUTOS.find(([, repo]) => repo === SOBRE.este);
+  return `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: 'bug_report.yml', module: `${emoji} ${name}`, version: SOBRE.versao() })}`;
+}
 export const SOBRE_PORQUE = 'Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.';
 export const SOBRE_CL = { marca: 'sb-wm', lista: 'sb-apps', app: 'sb-app', este: 'aqui', aqui: 'sb-aqui' };
 // o nome com o "IA" na cor de destaque, numa peça só (não quebra)

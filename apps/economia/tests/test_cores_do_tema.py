@@ -1,10 +1,12 @@
 """O verde, o amarelo e o vermelho dos avisos se leem nos dois temas: 4,5 de contraste no cartão, em cima da faixa da própria cor (o limite de uma
 integração) e do fundo suave de cada um, pela conta das cores do painel.html. O verde do limite era um só nos dois temas (3,4 no escuro e 4,2 no
 claro)."""
-import os, re, unittest
-from pathlib import Path
+import re
+import unittest
 
-CSS = Path(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html")).read_text(encoding="utf-8")
+from apoio import read_screen
+
+CSS = read_screen()
 
 
 def rgb(c):

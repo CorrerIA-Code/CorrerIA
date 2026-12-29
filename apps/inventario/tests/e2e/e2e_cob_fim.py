@@ -35,9 +35,9 @@ async def body(r, p):
     r.eq(await js("""const res = [];
         const h = document.documentElement; h.style.setProperty('--a', 'red'); h.style.setProperty('--a-text', 'blue');
         res.push(T.reportPdfHref(true, false)); h.style.removeProperty('--a'); h.style.removeProperty('--a-text');
-        res.push(T.galleryHtml({ id: 'sem-fotos' }).length > 0);
+        res.push(toMarkup(T.galleryHtml({ id: 'sem-fotos' })).length > 0);
         res.push(T.matches({ name: 'Abajur Exemplo', details: '', room: 'nao-ha', cat: 'nao-ha' }, ['abajur']));
-        res.push(T.filtrosVal({ cat: 'nao-ha', room: 'sala' }, T.tipos(), 'casa', T.filtrosDe('casa')));
+        res.push(toMarkup(T.filtrosVal({ cat: 'nao-ha', room: 'sala' }, T.tipos(), 'casa', T.filtrosDe('casa'))));
         return res"""), ["api/relatorio.pdf?fotos=1&itens=0", True, True, '<span class="filtros-val"> · Sala de estar</span>'], "o PDF com a cor que não é hexadecimal, a galeria sem fotos, a busca e o filtro do que sumiu")
 
     # -- o Mover sem mudar nada (sem zonas), fecha com o aviso

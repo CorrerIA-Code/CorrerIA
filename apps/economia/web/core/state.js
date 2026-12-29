@@ -6,9 +6,10 @@ import { ESTOQUE_ID, outroEstoque } from "../helpers/price-math.js";
 import { soCartoes } from "../screens/charts.js";
 import { qtdDe } from "../screens/compare.js";
 import { chaveLoja } from "../screens/stores.js";
-import { arr, esc } from "./boot.js";
+import { html } from "../shared/lit.js";
+import { arr } from "./boot.js";
 
-export function fonteLink(u){ return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">fonte</a>' : ''; }
+export function fonteLink(u){ return /^https?:\/\//.test(u || '') ? html`<a href="${u}" target="_blank" rel="noopener">fonte</a>` : ''; }
 
 // ---------- vocabulário do perfil ----------
 export var ROTULO_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alcoólicas', geriatrico:'fraldas geriátricas', maquiagem:'maquiagem', medicamento:'medicamentos',

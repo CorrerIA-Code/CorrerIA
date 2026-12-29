@@ -1,8 +1,9 @@
 <!-- Compilado por tools/build_docs.py; origem: docs/topics -->
 
-# InventarIA
-
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="96" alt=""></p>
+
+<h1 align="center">InventarIA</h1>
+
 <p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/inventario"><b>Ver a demonstração do InventarIA</b></a></p>
 
 O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valores, bens, consumíveis, garantias, notas fiscais e um relatório para o seguro.
@@ -1004,6 +1005,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o app: a **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## Segurança

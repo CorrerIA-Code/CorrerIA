@@ -8,7 +8,7 @@ import stat
 import time
 import unittest.mock
 
-from apoio import Cenario, categoria, estraga
+from apoio import Cenario, categoria, estraga, read_screen
 from test_api_fluxos import Servidor
 
 HOJE = "2026-11-02"
@@ -476,8 +476,7 @@ class Ferramentas(Cenario):
         self.usa("nunca_mostrar", palavra=longa)
         self.assertEqual(S.ler_config()["perfil"]["nunca_produtos"], [longa[:40].strip()])
         self.assertEqual(self.usa("nunca_mostrar", palavra=longa, tirar=True), f"Volta a aparecer: {longa[:40].strip()}.")
-        with open(os.path.join(os.path.dirname(S.__file__), "..", "page", "painel.html"), encoding="utf-8") as f:
-            pagina = f.read()
+        pagina = read_screen()
         self.assertIn(f"nunca_produtos:arr(p.nunca_produtos).map(function(t){{ return corta(String(t).trim(), {S.NUNCA_MAX}); }})", pagina)
         self.assertIn(f'id="nuncaProdIn" placeholder="Ex.: energético" maxlength="{S.NUNCA_MAX}"', pagina)
         # clube e a loja escolhida

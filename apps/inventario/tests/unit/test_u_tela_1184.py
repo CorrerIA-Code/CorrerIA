@@ -5,6 +5,8 @@ tela faz de verdade está no e2e_central."""
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 def ler(nome):
@@ -17,7 +19,7 @@ def corpo(js, cabeca, n=6000):
 
 class Tela1184(unittest.TestCase):
     def setUp(self):
-        self.js = ler("app.js")
+        self.js = helpers.screen_source()
 
     def test_as_caixas(self):
         f = corpo(self.js, "function renderAiPanel(slot, st)")
@@ -27,7 +29,7 @@ class Tela1184(unittest.TestCase):
         self.assertIn("${saiu(st.chat)}", f)
         self.assertIn("${saiu(st.selected)}", f)
         self.assertFalse("não encontrada" in self.js, "a escolhida que saiu: só o nome (o sufixo cortava em 390 px)")
-        self.assertIn('`<option value="${esc(sel)}" selected>${esc(IA_CENTRAL[sel])}</option>`', f)
+        self.assertIn('html`<option value="${sel}" .selected=${live(true)}>${IA_CENTRAL[sel]}</option>`', f)
 
     def test_o_porque_no_alto_do_cartao(self):
         f = corpo(self.js, "function aiReasonText(st)", 1500)
@@ -36,7 +38,7 @@ class Tela1184(unittest.TestCase):
         n = corpo(self.js, "async function needAi()", 1400)
         self.assertIn('const fora = st.reason === "error" || st.reason === "gone";', n)
         self.assertIn('if (fora && !JANELA) { toast(aiReasonText(st), { error: true }); return false; }', n, "sem a janela de configurar o Home Assistant")
-        self.assertIn('${fora ? "" : `<p>${daCasa().ha ? "Configure no Home Assistant:" : "Como configurar:"}</p>', n, "1.226.2: na janela do CorrerIA, só o porquê")
+        self.assertIn('${fora ? "" : html`<p>${daCasa().ha ? "Configure no Home Assistant:" : "Como configurar:"}</p>', n, "1.226.2: na janela do CorrerIA, só o porquê")
 
     def test_o_uso_da_ia(self):
         self.assertIn("if (IA_CENTRAL[id]) return IA_CENTRAL[id];", corpo(self.js, "function aiName(id)", 300))

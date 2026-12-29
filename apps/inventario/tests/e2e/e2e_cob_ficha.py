@@ -171,7 +171,7 @@ async def body(r, p):
     # -- as novidades: a data, a lista de cada jeito
     r.eq(await js("""const res = [], it0 = { name: 'Rádio Exemplo' };
         res.push(T.newsDate(''), T.newsDate('2026'), T.newsDate('2026-03'), T.newsDate('2026-03-05'));
-        const h = (r) => { const d = document.createElement('div'); d.innerHTML = T.newsListHtml(r, it0); return d.textContent.replace(/\\s+/g, ' ').trim(); };
+        const h = (r) => { const d = document.createElement('div'); T.desenhar(T.newsListHtml(r, it0), d); return d.textContent.replace(/\\s+/g, ' ').trim(); };
         res.push(h({ at: '' }), h({ news: { apagadas: 1 }, example: true }));
         res.push(h({ news: { produto: 'rádio exemplo', novidades: [{ nova: true, tipo: 'recall', boato: true, data: '2026-03', titulo: 'Recall Exemplo', resumo: 'Resumo', fonte: 'https://www.exemplo.com/a' },
           { tipo: 'xx', titulo: 'Outra', fonte: 'https://b.exemplo/x', site: 'Site B' }] } }));
@@ -340,7 +340,7 @@ async def body(r, p):
           "Parecer da IACaiuBuscar de novo", "Parecer da IAA IA não achouBuscar de novo", True],
          "o Parecer da ficha de um consumível de cada jeito")
     r.eq(await js("""const res = [], c = it('cons'), d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-        const H = () => { const e = document.createElement('div'); e.innerHTML = T.comprasHtml(c); return e.textContent.replace(/\\s+/g, ' ').trim(); };
+        const H = () => { const e = document.createElement('div'); T.desenhar(T.comprasHtml(c), e); return e.textContent.replace(/\\s+/g, ' ').trim(); };
         T.COMPRAS.id = c.id;
         T.COMPRAS.st = { c: { na_lista: true, item: 'Detergente Exemplo Grande', vezes: 2, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias', na_hora: true } } }; res.push(H());
         T.COMPRAS.st = { c: { na_lista: false, item: 'detergente exemplo', vezes: 0, ultima: 'xx', reposicao: { texto: 'A cada 30 dias', proxima: '2026-12-10' } } }; res.push(H());
@@ -364,8 +364,8 @@ async def body(r, p):
         F('GET', '^api/economia/compras', async () => { await dorme(100); throw new Error('x'); }); T.loadCompras(c); T.COMPRAS.id = 'outro'; await dorme(200);
         res.push(T.prazoCurto(''), T.prazoCurto(d(0)), T.prazoCurto(d(1)), T.prazoCurto(d(-3)).startsWith('atrasada desde'), T.prazoCurto(d(5)).startsWith('até'));
         await ficha('casa'); const t = it('casa'); T.TAREFAS.id = t.id; T.TAREFAS.st = { lista: [{ tarefa: 'Trocar Exemplo', nome_lista: 'Casa', prazo: d(0), iguais: 2 }, { tarefa: 'Sem prazo', nome_lista: 'Casa' }] };
-        let e = document.createElement('div'); e.innerHTML = T.tarefasHtml(t); res.push(e.textContent.replace(/\\s+/g, ' ').trim());
-        T.TAREFAS.st = { erro: new Error('ResolvIA fora do ar') }; e.innerHTML = T.tarefasHtml(t); res.push(e.textContent);
+        let e = document.createElement('div'); T.desenhar(T.tarefasHtml(t), e); res.push(e.textContent.replace(/\\s+/g, ' ').trim());
+        T.TAREFAS.st = { erro: new Error('ResolvIA fora do ar') }; T.desenhar(T.tarefasHtml(t), e); res.push(e.textContent);
         T.loadTarefas(t); res.push(fs('tarefas-lista'));
         F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); return { tarefas: [] }; }); T.loadTarefas(t, true); T.TAREFAS.id = 'outro'; await dorme(200);
         F('GET', '^api/resolvia/tarefas', async () => { await dorme(100); throw new Error('x'); }); T.loadTarefas(t, true); T.TAREFAS.id = 'outro'; await dorme(200);

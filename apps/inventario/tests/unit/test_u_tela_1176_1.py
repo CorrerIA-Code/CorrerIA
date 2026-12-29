@@ -2,6 +2,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -13,7 +15,7 @@ def ler(nome):
 class DataSublinhada(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.css, cls.js = ler("style.css"), ler("app.js")
+        cls.css, cls.js = ler("style.css"), helpers.screen_source()
 
     def test_a_data_tem_a_linha_embaixo(self):
         regra = self.css[self.css.index(".dur-li > .iv-btn .val { text-decoration"):]

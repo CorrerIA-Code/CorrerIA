@@ -4,16 +4,17 @@ import { estiloCor, tagCat, tagCatToque } from "../core/theme.js";
 import { corPessoa, duracao, ep, faltam, hojeISO, inicial, ligados, parou, pessoa, plural, podeProximo, tempoJogo, tempoTxt } from "../helpers/format.js";
 import { quieto } from "../screens/home.js";
 import { espera, sitToque } from "../screens/title-sheet.js";
+import { attrs, emTexto, html, nothing, pedacos } from "../shared/lit.js";
 import { guarda } from "./fields.js";
-import { capa, capaUrl, selo } from "./header.js";
-import { esc, guardada, ic } from "./icons.js";
+import { capa, capaAbre, capaUrl, selo } from "./header.js";
+import { guardada, ic } from "./icons.js";
 
 // Com mais gente que o lugar (max), as duas primeiras e «+N» (os nomes no title)
 export const nomeDe = i => (pessoa(i) || {}).nome || i;
 const avs = (ids, max = 4) => {
   if (!ids || !ids.length || !S.e.ajustes.quem) return '';
   const v = ids.length > max ? ids.slice(0, 2) : ids, r = ids.slice(v.length);
-  return `<span class="pessoas-mini">${v.map(i => `<span class="av" style="${estiloCor(corPessoa(i))}" title="${esc(nomeDe(i))}">${esc(inicial(i))}</span>`).join('')}${r.length ? `<span class="av mais" title="${esc(r.map(nomeDe).join(', '))}">+${r.length}</span>` : ''}</span>`;
+  return html`<span class="pessoas-mini">${v.map(i => html`<span class="av" style="${estiloCor(corPessoa(i))}" title="${nomeDe(i)}">${inicial(i)}</span>`)}${r.length ? html`<span class="av mais" title="${r.map(nomeDe).join(', ')}">+${r.length}</span>` : ''}</span>`;
 };
 
 export const emAndamento = t => t.tipo === 'serie' && t.situacao === 'quero' && !!parou(t).temp;
@@ -67,22 +68,22 @@ function atalhoSit(t) {
 }
 /* O que vai sair do streaming da casa, com o nome dele: «sai» sozinho, aqui, é a estreia */
 export const vaiSair = t => { const s = t.situacao === 'quero' && (S.e.saem || {})[t.id], n = s ? Math.round((Date.parse(s.dia) - Date.parse(hojeISO())) / 864e5) : -1; return n < 0 ? null : { n, onde: s.onde, dia: s.dia }; };
-export const saiTxt = (t, comDia) => { const s = vaiSair(t); return !s ? '' : `<span class="t-sai">${ic('hourglass', 'ic-s')}<span>${esc(s.onde)}: sai ${s.n < 1 ? 'hoje' : s.n === 1 ? 'amanhã' : `em ${s.n} dias`}${comDia && s.n ? `, ${dataBR(s.dia)}` : ''}</span></span>`; };
+export const saiTxt = (t, comDia) => { const s = vaiSair(t); return !s ? '' : html`<span class="t-sai">${ic('hourglass', 'ic-s')}<span>${s.onde}: sai ${s.n < 1 ? 'hoje' : s.n === 1 ? 'amanhã' : `em ${s.n} dias`}${comDia && s.n ? `, ${dataBR(s.dia)}` : ''}</span></span>`; };
 export function linhaTit(t, opts = {}) {
   const sel = opts.sel, marcado = sel && sel.has(t.id), fora = sel && opts.lado && t.tipo !== opts.lado, c = catDe(t);
   const tag = opts.catToque && !sel ? tagCatToque(c, t.id) : c ? tagCat(c) : '';
   const s = !sel && opts.mais1 && podeProximo(t), st = !sel && !s && opts.sits ? sitToque(t) : '', at = !sel && opts.mais1 && !s && !opts.sits && atalhoSit(t);
-  const marca = sel ? `<span class="marca${marcado ? ' on' : ''}">${ic('check', 'ic-s')}</span>` : '';
-  const acao = `data-a="${sel ? 'sel-marcar' : 'abrir'}" data-id="${t.id}"${fora ? ' disabled' : ''}${sel ? ` aria-pressed="${!!marcado}"` : ''}`;
-  const mais = s ? `<button class="mais1" data-a="proximo" data-id="${t.id}" data-t="${s[0]}" data-e="${s[1]}"${espera(t.id)} aria-label="Vi o ${ep(s[0], s[1])}">${ic('check', 'ic-s')}${ep(s[0], s[1])}</button>`
-    : st || !at ? st : `<button class="mais1" data-a="sit" data-id="${t.id}" data-v="${at[0]}" aria-label="${at[2]}: ${esc(t.nome)}">${ic(at[1], 'ic-s')}${at[2]}</button>`;
+  const marca = sel ? html`<span class="marca${marcado ? ' on' : ''}">${ic('check', 'ic-s')}</span>` : '';
+  const acao = { 'data-a': sel ? 'sel-marcar' : 'abrir', 'data-id': t.id, disabled: !!fora, 'aria-pressed': sel ? !!marcado : null };
+  const mais = s ? html`<button class="mais1" data-a="proximo" data-id="${t.id}" data-t="${s[0]}" data-e="${s[1]}" ${attrs(espera(t.id))} aria-label="Vi o ${ep(s[0], s[1])}">${ic('check', 'ic-s')}${ep(s[0], s[1])}</button>`
+    : st || !at ? st : html`<button class="mais1" data-a="sit" data-id="${t.id}" data-v="${at[0]}" aria-label="${at[2]}: ${t.nome}">${ic(at[1], 'ic-s')}${at[2]}</button>`;
   const feito = opts.comSit && t.situacao === 'visto' ? sitN(t.tipo, 'visto') : '';
   if (opts.curta) {
-    return `<li class="linha-tit curta${fora ? ' fora' : ''}"><button class="tit" ${acao}>${marca}<span class="t-txt"><span class="t-l1">${c && !opts.porCat ? `<span class="cat-dot" style="${estiloCor(c.cor)}" title="${esc(c.nome)}"></span><span class="sr-only">${esc(c.nome)}</span>` : ''}<b>${esc(t.nome)}</b>${feito ? `<span class="t-visto" title="${feito}">${ic('visto', 'ic-s')}<span class="sr-only">${feito}</span></span>` : ''}${t.ano ? `<small class="ano">${t.ano}</small>` : ''}${avs(t.quem, 2)}</span></span></button>${mais}</li>`;
+    return html`<li class="linha-tit curta${fora ? ' fora' : ''}"><button class="tit" ${attrs(acao)}>${marca}<span class="t-txt"><span class="t-l1">${c && !opts.porCat ? html`<span class="cat-dot" style="${estiloCor(c.cor)}" title="${c.nome}"></span><span class="sr-only">${c.nome}</span>` : ''}<b>${t.nome}</b>${feito ? html`<span class="t-visto" title="${feito}">${ic('visto', 'ic-s')}<span class="sr-only">${feito}</span></span>` : ''}${t.ano ? html`<small class="ano">${t.ano}</small>` : ''}${avs(t.quem, 2)}</span></span></button>${mais}</li>`;
   }
   const baixo = opts.sub != null ? opts.sub
-    : saiTxt(t) + (feito ? `<span class="t-visto">${ic('visto', 'ic-s')}${feito}</span>` : '') + esc([meta(t, opts.semTipo), opts.comData ? vistoEm(t) : ''].filter(Boolean).join(' · '));
-  return `<li class="linha-tit${fora ? ' fora' : ''}"><button class="tit" ${acao}>${marca}${capa(t)}<span class="t-txt"><span class="t-g"><b>${esc(t.nome)}</b>${avs(t.quem)}
+    : pedacos([saiTxt(t), feito ? html`<span class="t-visto">${ic('visto', 'ic-s')}${feito}</span>` : '', [meta(t, opts.semTipo), opts.comData ? vistoEm(t) : ''].filter(Boolean).join(' · ')]);
+  return html`<li class="linha-tit${fora ? ' fora' : ''}"><button class="tit" ${attrs(acao)}>${marca}${capa(t)}<span class="t-txt"><span class="t-g"><b>${t.nome}</b>${avs(t.quem)}
       <span class="t-b"><small class="${opts.dest ? 'dest' : ''}">${baixo}</small>${opts.sub != null ? '' : tag}</span></span></span></button>${mais}</li>`;
 }
 // Em cima da lista, Capas ou Lista (o aparelho lembra) e o Selecionar, como no InventarIA (marcar vários e Alterar, com o Desfazer). Uma seleção é
@@ -102,11 +103,11 @@ export function grupos(ts, ag) {
    da capa */
 export function cartazTit(t, o) {
   const sel = o.sel, marcado = sel && sel.has(t.id), fora = sel && o.lado && t.tipo !== o.lado, s = !sel && o.mais1 && podeProximo(t);
-  const bt = s ? `<button class="cz-bt cz-ep" data-a="proximo" data-id="${t.id}" data-t="${s[0]}" data-e="${s[1]}"${espera(t.id)} aria-label="Vi o ${ep(s[0], s[1])} de ${esc(t.nome)}">${ic('check', 'ic-s')}${ep(s[0], s[1])}</button>` : !sel && o.sits ? sitToque(t, true) : '';
-  return `<li class="cz${fora ? ' fora' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="${sel ? 'sel-marcar' : 'abrir'}" data-id="${t.id}"${fora ? ' disabled' : ''}${sel ? ` aria-pressed="${!!marcado}"` : ''} aria-label="${esc(t.nome)}">${t.capa
-    ? `<img src="${capaUrl(t)}" data-ic="${TIPO[t.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : `<span class="cz-sem">${ic(TIPO[t.tipo][1])}</span>`}
-        ${sel ? `<span class="marca${marcado ? ' on' : ''}">${ic('check', 'ic-s')}</span>` : o.comSit && t.situacao === 'visto' ? `<span class="cz-sit">${ic('visto', 'ic-s')}${sitN(t.tipo, 'visto')}</span>` : ''}${selo(t)}</button>${bt ? `<span class="cz-acoes">${bt}</span>` : ''}</div>
-      <b class="cz-nome">${esc(t.nome)}</b>${saiTxt(t)}<small>${esc([meta(t, o.semTipo), o.comData ? vistoEm(t) : ''].filter(Boolean).join(' · '))}</small>${avs(t.quem)}${sel ? '' : tagCatToque(catDe(t), t.id)}</li>`;
+  const bt = s ? html`<button class="cz-bt cz-ep" data-a="proximo" data-id="${t.id}" data-t="${s[0]}" data-e="${s[1]}" ${attrs(espera(t.id))} aria-label="Vi o ${ep(s[0], s[1])} de ${t.nome}">${ic('check', 'ic-s')}${ep(s[0], s[1])}</button>` : !sel && o.sits ? sitToque(t, true) : '';
+  return html`<li class="cz${fora ? ' fora' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="${sel ? 'sel-marcar' : 'abrir'}" data-id="${t.id}" ?disabled=${fora} aria-pressed=${sel ? !!marcado : nothing} aria-label="${t.nome}">${capaAbre(capaUrl(t))
+    ? html`<img src="${capaUrl(t)}" data-ic="${TIPO[t.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : html`<span class="cz-sem">${ic(TIPO[t.tipo][1])}</span>`}
+        ${sel ? html`<span class="marca${marcado ? ' on' : ''}">${ic('check', 'ic-s')}</span>` : o.comSit && t.situacao === 'visto' ? html`<span class="cz-sit">${ic('visto', 'ic-s')}${sitN(t.tipo, 'visto')}</span>` : ''}${selo(t)}</button>${bt ? html`<span class="cz-acoes">${bt}</span>` : ''}</div>
+      <b class="cz-nome">${t.nome}</b>${saiTxt(t)}<small>${[meta(t, o.semTipo), o.comData ? vistoEm(t) : ''].filter(Boolean).join(' · ')}</small>${avs(t.quem)}${sel ? '' : tagCatToque(catDe(t), t.id)}</li>`;
 }
 /* O Ordenar por, embaixo do Agrupar por, em Mídias e nos Concluídos (lá, o primeiro é a data em que viu). O toque no escolhido inverte a ordem (a
    seta diz qual). A Duração só com filmes na lista; o que não tem o dado fica no fim, nas duas ordens */
@@ -142,15 +143,16 @@ export function cartaz(r, i, o) {
   // o que ainda não saiu (um filme da coleção, uma estreia futura) não tem o Já vi
   const col = r.tipo === 'colecao' || r.tipo === 'colecao_jogos', sit = r.situacao && [sitN(r.tipo, r.situacao), SIT[r.situacao][1]], saiu = r.saiu !== false && !(r.data && r.data > hojeISO());
   const jg = ehJogo(r), lv = r.tipo === 'livro', quer = lv ? 'Quero ler' : jg ? 'Quero jogar' : 'Quero ver', vi = lv ? 'Já li' : jg ? 'Já joguei' : 'Já vi';
-  const img = r.capa ? `<img src="api/img/${lv ? `ol_M/${esc(r.capa)}.jpg` : jg ? `t_cover_big/${esc(r.capa)}.jpg` : 'w185' + esc(r.capa)}" data-ic="${TIPO[r.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : `<span class="cz-sem">${ic(TIPO[r.tipo][1])}</span>`;
+  const src = r.capa ? `api/img/${lv ? `ol_M/${r.capa}.jpg` : jg ? `t_cover_big/${r.capa}.jpg` : 'w185' + r.capa}` : '';
+  const img = capaAbre(src) ? html`<img src="${src}" data-ic="${TIPO[r.tipo][1]}" alt="" width="120" height="180" loading="lazy" decoding="async">` : html`<span class="cz-sem">${ic(TIPO[r.tipo][1])}</span>`;
   const meta = [r.ano, col ? 'Coleção' : lv && (r.autores || []).length ? r.autores[0] : TIPO[r.tipo][0], saiu ? '' : (r.data ? 'sai em ' + new Date(r.data + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem data')].filter(Boolean).join(' · ');
-  return `<li class="cz${r.situacao === 'visto' ? ' feito' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="cz-abrir" data-o="${o}" data-i="${i}" aria-label="${esc(r.nome)}">${img}
-        ${sit ? `<span class="cz-sit">${ic(sit[1], 'ic-s')}${sit[0]}</span>` : col ? `<span class="cz-sit">${ic('layers', 'ic-s')}Coleção</span>` : ''}</button>
-      ${col ? `<span class="cz-acoes">${r.situacao ? '' : `<button class="cz-bt" data-a="cz-col-todos" data-v="quero" data-o="${o}" data-i="${i}" aria-label="${quer} todos de ${esc(r.nome)}">${ic('bookmark', 'ic-s')}</button>`}
-        ${r.situacao === 'visto' || !guarda() ? '' : `<button class="cz-bt vi" data-a="cz-col-todos" data-v="visto" data-o="${o}" data-i="${i}" aria-label="${vi} todos de ${esc(r.nome)}">${ic('check', 'ic-s')}</button>`}</span>`
-    : `<span class="cz-acoes">${r.ja && r.situacao !== 'quero' ? '' : `<button class="cz-bt" data-a="cz-quero" data-o="${o}" data-i="${i}" aria-pressed="${!!r.ja}" aria-label="${r.ja ? `Tirar do ${quer}: ${esc(r.nome)}` : `${quer} ${esc(r.nome)}`}">${ic('bookmark', 'ic-s')}</button>`}
-        ${r.situacao === 'visto' || !saiu || !guarda() ? '' : `<button class="cz-bt vi" data-a="cz-visto" data-o="${o}" data-i="${i}" aria-label="${vi} ${esc(r.nome)}">${ic('check', 'ic-s')}</button>`}</span>`}</div>
-      <b class="cz-nome">${esc(r.nome)}</b><small>${esc(meta)}</small>
-      ${(r.tipo === 'filme' || r.tipo === 'jogo') && r.colecao && o !== 'col' ? `<button class="cz-col" data-a="cz-colecao" data-id="${r.colecao.id}"${jg ? ' data-j="1"' : ''}>${ic('layers', 'ic-s')}Coleção</button>` : ''}
+  return html`<li class="cz${r.situacao === 'visto' ? ' feito' : ''}"><div class="cz-quadro"><button class="cz-capa" data-a="cz-abrir" data-o="${o}" data-i="${i}" aria-label="${r.nome}">${img}
+        ${sit ? html`<span class="cz-sit">${ic(sit[1], 'ic-s')}${sit[0]}</span>` : col ? html`<span class="cz-sit">${ic('layers', 'ic-s')}Coleção</span>` : ''}</button>
+      ${col ? html`<span class="cz-acoes">${r.situacao ? '' : html`<button class="cz-bt" data-a="cz-col-todos" data-v="quero" data-o="${o}" data-i="${i}" aria-label="${quer} todos de ${r.nome}">${ic('bookmark', 'ic-s')}</button>`}
+        ${r.situacao === 'visto' || !guarda() ? '' : html`<button class="cz-bt vi" data-a="cz-col-todos" data-v="visto" data-o="${o}" data-i="${i}" aria-label="${vi} todos de ${r.nome}">${ic('check', 'ic-s')}</button>`}</span>`
+    : html`<span class="cz-acoes">${r.ja && r.situacao !== 'quero' ? '' : html`<button class="cz-bt" data-a="cz-quero" data-o="${o}" data-i="${i}" aria-pressed="${!!r.ja}" aria-label="${r.ja ? `Tirar do ${quer}: ${emTexto(r.nome)}` : `${quer} ${emTexto(r.nome)}`}">${ic('bookmark', 'ic-s')}</button>`}
+        ${r.situacao === 'visto' || !saiu || !guarda() ? '' : html`<button class="cz-bt vi" data-a="cz-visto" data-o="${o}" data-i="${i}" aria-label="${vi} ${r.nome}">${ic('check', 'ic-s')}</button>`}</span>`}</div>
+      <b class="cz-nome">${r.nome}</b><small>${meta}</small>
+      ${(r.tipo === 'filme' || r.tipo === 'jogo') && r.colecao && o !== 'col' ? html`<button class="cz-col" data-a="cz-colecao" data-id="${r.colecao.id}" data-j=${jg ? '1' : nothing}>${ic('layers', 'ic-s')}Coleção</button>` : ''}
       ${o === 'col' && r.ja && S.e.titulos.some(t => t.id === r.ja) ? tagCatToque(catDe(S.e.titulos.find(t => t.id === r.ja)), r.ja) : ''}</li>`;
 }

@@ -2,9 +2,10 @@
 import { API } from "../api/server.js";
 import { refreshAll } from "../core/render.js";
 import { D, S, aiOn, dataCurta, derive, isBens, isCons, setRev, upsertItem } from "../core/state.js";
-import { $, $$, CAMERA, MULTI_PICK, esc, ic, int, nf1, plural } from "../helpers/format.js";
+import { $, $$, CAMERA, MULTI_PICK, ic, int, nf1, plural } from "../helpers/format.js";
 import { sugLista, sugUsar } from "../screens/invoice-email.js";
 import { temNota } from "../screens/search.js";
+import { buildElement, desenhar, emTexto, html, nothing, renderInto } from "../shared/lit.js";
 import { confirmBox, openDialog, requestClose } from "./dialog.js";
 import { notaOn } from "./fields.js";
 import { dlgT } from "./item-row.js";
@@ -30,12 +31,12 @@ function anxStatus(a) {
   return { txt: "Na fila para o Gemini Notebook" };
 }
 function anexoLinha(it, a, vendido) {
-  const st = anxStatus(a), fid = esc(it.id), ff = esc(a.file);
-  return `<li class="anx" data-file="${ff}"><div class="anx-t">${ic(a.tipo === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${esc(a.nome)}</b>
-        <span>${anxTipo(a.tipo)} · ${anxTam(a.tam)}${a.em ? ` · ${esc(dataCurta(a.em))}` : ""}</span>${st ? `<span class="anx-nb${st.erro ? " fim" : ""}">${esc(st.txt)}</span>` : ""}</span></div>
-      <div class="anx-b" data-sc-grade><a class="btn sm" data-act="anexo-baixar" href="${esc(anxUrl(it.id, a))}" download="${esc(a.nome)}">${ic("download", "sm")}Baixar</a>
-        ${aiOn() && !vendido ? `<button type="button" class="btn sm tema" data-act="anexo-ler" data-id="${fid}" data-file="${ff}">${ic("spark", "sm")}Ler com a IA</button>` : ""}
-        ${(S.notebook || {}).conectado ? `<button type="button" class="btn sm" data-act="anexo-nb" data-id="${fid}" data-file="${ff}">${ic("send", "sm")}Mandar ao Gemini Notebook</button>` : ""}
+  const st = anxStatus(a), fid = it.id, ff = a.file;
+  return html`<li class="anx" data-file="${ff}"><div class="anx-t">${ic(a.tipo === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${a.nome}</b>
+        <span>${anxTipo(a.tipo)} · ${anxTam(a.tam)}${a.em ? ` · ${emTexto(dataCurta(a.em))}` : ""}</span>${st ? html`<span class="anx-nb${st.erro ? " fim" : ""}">${st.txt}</span>` : ""}</span></div>
+      <div class="anx-b" data-sc-grade><a class="btn sm" data-act="anexo-baixar" href="${anxUrl(it.id, a)}" download="${a.nome}">${ic("download", "sm")}Baixar</a>
+        ${aiOn() && !vendido ? html`<button type="button" class="btn sm tema" data-act="anexo-ler" data-id="${fid}" data-file="${ff}">${ic("spark", "sm")}Ler com a IA</button>` : ""}
+        ${(S.notebook || {}).conectado ? html`<button type="button" class="btn sm" data-act="anexo-nb" data-id="${fid}" data-file="${ff}">${ic("send", "sm")}Mandar ao Gemini Notebook</button>` : ""}
         <button type="button" class="btn sm danger" data-act="anexo-apagar" data-id="${fid}" data-file="${ff}">${ic("trash", "sm")}Apagar</button></div></li>`;
 }
 // A linha do anexo segue a largura da lista (container query no style.css): com 720 px ou mais, uma linha; de 480 a 719, os botões em duas colunas
@@ -56,27 +57,27 @@ if (anxRO && window.MutationObserver) new MutationObserver(() => {
 }).observe(document.documentElement, { childList: true, subtree: true });
 // o miolo da seção (a ficha, o Editar e os vendidos usam o mesmo; o data-anexos é redesenhado a cada mudança)
 export function anexosMiolo(it, { vendido = false } = {}) {
-  const ls = it.anexos || [], fid = esc(it.id);
+  const ls = it.anexos || [], fid = it.id;
   const dica = vendido ? "O recibo da venda, em PDF ou foto." : isBens(it.room) ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."
     : "A nota fiscal, a garantia, o manual: em PDF ou foto.";
   const mail = !vendido && notaOn() && !isCons(it.room) && !temNota(it);
-  return `${ls.length ? `<ul class="anx-l">${ls.map((a) => anexoLinha(it, a, vendido)).join("")}</ul>` : `<p class="muted anx-vazio">${dica}</p>`}
-      ${ls.length < ANX_MAX ? `<div class="anx-add${mail && CAMERA ? " tres" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
-        ${CAMERA ? `<button type="button" class="btn" data-act="anexo-cam" data-id="${fid}">${ic("camera")}Tirar foto</button>` : ""}
-        ${mail ? `<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
-      : `<p class="muted anx-vazio">Já são ${ANX_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
+  return html`${ls.length ? html`<ul class="anx-l">${ls.map((a) => anexoLinha(it, a, vendido))}</ul>` : html`<p class="muted anx-vazio">${dica}</p>`}
+      ${ls.length < ANX_MAX ? html`<div class="anx-add${mail && CAMERA ? " tres" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
+        ${CAMERA ? html`<button type="button" class="btn" data-act="anexo-cam" data-id="${fid}">${ic("camera")}Tirar foto</button>` : ""}
+        ${mail ? html`<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
+      : html`<p class="muted anx-vazio">Já são ${ANX_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
 }
+const attachmentsTitle = (it) => html`${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
 export function anexosHtml(it, opts = {}) {
-  const n = (it.anexos || []).length;
-  return `<h3 class="inews-h">${ic("clip")}Anexos${n ? ` (${int(n)})` : ""}</h3><div data-anexos="${esc(it.id)}"${opts.vendido ? " data-vendido" : ""}>${anexosMiolo(it, opts)}</div>`;
+  return html`<h3 class="inews-h" ${renderInto(attachmentsTitle(it))}></h3><div data-anexos="${it.id}" ?data-vendido=${opts.vendido} ${renderInto(anexosMiolo(it, opts))}></div>`;
 }
 function anxRedesenhar(id) {
   const it = anxDono(id);
   for (const el of $$(`[data-anexos="${CSS.escape(id)}"]`)) {
-    if (!it) { el.innerHTML = ""; continue; }
-    el.innerHTML = anexosMiolo(it, { vendido: el.hasAttribute("data-vendido") });
+    if (!it) { desenhar(nothing, el); continue; }
+    desenhar(anexosMiolo(it, { vendido: el.hasAttribute("data-vendido") }), el);
     const h = el.previousElementSibling;
-    if (h && h.matches(".inews-h")) h.innerHTML = `${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
+    if (h && h.matches(".inews-h")) desenhar(attachmentsTitle(it), h);
   }
 }
 export function anxGuardar(it, rev) {
@@ -119,7 +120,7 @@ export async function anexoEnviar(id, files) {
 export async function anexoApagar(id, file) {
   const a = anxDe(id, file);
   if (!a) return;
-  const ok = await confirmBox({ title: "Apagar o anexo?", body: `<b>${esc(a.nome)}</b> sai do item e o arquivo é apagado de vez.`, ok: "Apagar", danger: true });
+  const ok = await confirmBox({ title: "Apagar o anexo?", body: html`<b>${a.nome}</b> sai do item e o arquivo é apagado de vez.`, ok: "Apagar", danger: true });
   if (!ok) return;
   try { const res = await API.del(anxUrl(id, a)); anxGuardar(res.item, res.rev); toast("Anexo apagado"); }
   catch (e) { fail(e); }
@@ -128,7 +129,7 @@ export async function anexoNotebook(id, file) {
   const a = anxDe(id, file);
   if (!a) return;
   const ok = await confirmBox({ title: "Mandar ao Gemini Notebook?", ok: "Mandar",
-    body: `<b>${esc(a.nome)}</b> vai pelo CorrerIA para o Gemini Notebook. Se o arquivo tiver o número de série, o número vai junto.` });
+    body: html`<b>${a.nome}</b> vai pelo CorrerIA para o Gemini Notebook. Se o arquivo tiver o número de série, o número vai junto.` });
   if (!ok) return;
   try {
     const res = await API.post(`${anxUrl(id, a)}/notebook`);
@@ -149,8 +150,8 @@ export function anexoLer(id, file) {
   let sug = null;
   const entry = openDialog({
     cls: "modal", label: "Ler com a IA",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Ler com a IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><p class="muted anx-lendo" data-slot="anx-ler" aria-live="polite"><span class="spin"></span>Lendo ${esc(a.nome)}…</p></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Ler com a IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b"><p class="muted anx-lendo" data-slot="anx-ler" aria-live="polite"><span class="spin"></span>Lendo ${a.nome}…</p></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("check")}Usar os marcados</button></div></div>`,
   });
   const slot = $('[data-slot="anx-ler"]', entry.dlg), okB = $("[data-ok]", entry.dlg);
@@ -158,11 +159,10 @@ export function anexoLer(id, file) {
     if (!document.contains(slot)) return;
     sug = r.sugestoes || {};
     const lista = sugLista(it0, sug);
-    slot.classList.remove("muted");
-    slot.outerHTML = lista ? `<div data-slot="anx-ler"><p class="help">Marque o que a IA acertou e toque em Usar os marcados.</p>${lista}</div>`
-      : `<p class="muted" data-slot="anx-ler">A IA não achou a data da compra, o valor, a loja nem a garantia neste arquivo.</p>`;
+    slot.replaceWith(buildElement(lista ? html`<div data-slot="anx-ler"><p class="help">Marque o que a IA acertou e toque em Usar os marcados.</p>${lista}</div>`
+      : html`<p class="muted" data-slot="anx-ler">A IA não achou a data da compra, o valor, a loja nem a garantia neste arquivo.</p>`));
     okB.disabled = !lista;
-  }).catch((e) => { if (document.contains(slot)) { slot.className = "formerr"; slot.textContent = e.message; } });
+  }).catch((e) => { if (document.contains(slot)) slot.replaceWith(buildElement(html`<p class="formerr" data-slot="anx-ler" aria-live="polite">${e.message}</p>`)); });
   entry.dlg.addEventListener("click", (e) => {
     if (e.target.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
     if (e.target.closest("[data-ok]") && sug) sugUsar(entry, okB, id, it0, sug);

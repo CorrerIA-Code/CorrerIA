@@ -4,14 +4,15 @@ import { marcarAbas } from "../components/header.js";
 import { $ } from "../components/icons.js";
 import { pintarNav } from "../components/nav.js";
 import { aplicarBuscas } from "../components/search.js";
-import { pintarJanela, selecaoDe, voltarSelecao } from "../components/window.js";
+import { pintarJanela, selecaoDe, voltarAoCampo } from "../components/window.js";
 import { telaBiblioteca, telaCategorias } from "../screens/categories.js";
-import { mosaicoG, telaGraficos, telaRelatorio } from "../screens/charts.js";
+import { marcarLendo, mosaicoG, telaGr, telaGraficos, telaRelatorio } from "../screens/charts.js";
 import { telaAgora } from "../screens/home.js";
 import { novOn, telaConfig, telaMais, telaSobre } from "../screens/more.js";
 import { bibOn } from "../screens/prices.js";
 import { carregarNov, telaPesquisas } from "../screens/research.js";
 import { telaBuscar, telaVistos } from "../screens/search.js";
+import { desenhar, keyed } from "../shared/lit.js";
 import { ovSync } from "./navigation.js";
 import { JANELA, S, avisar } from "./state.js";
 
@@ -26,10 +27,11 @@ export function render() {
   const app = $('#app');
   const foco = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : '';
   const sel = foco && selecaoDe(document.activeElement);
-  app.innerHTML = h;
+  desenhar(keyed(S.tela, h), app);  // outra tela nasce de novo; na mesma, só o que mudou
+  if (telaGr()) marcarLendo();
   mosaicoG();
   const volta = foco && document.getElementById(foco);  // Pelo id inteiro (o de uma pessoa tem ponto)
-  if (volta) { volta.focus({ preventScroll: true }); voltarSelecao(volta, sel); }
+  if (volta) voltarAoCampo(volta, sel);
   pintarNav();
   pintarJanela();
   marcarAbas(true);

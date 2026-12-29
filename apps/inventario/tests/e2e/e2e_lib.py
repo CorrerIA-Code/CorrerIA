@@ -325,7 +325,8 @@ INV_T = """window.INV_T = new Proxy({}, {
   get: (_, k) => { if (typeof k !== 'string' || !/^[A-Za-z_$][\\w$]*$/.test(k) || k === 'then') return undefined;
     try { return eval(k); } catch (e) { return undefined; } },
   set: (_, k, v) => { if (/^[A-Za-z_$][\\w$]*$/.test(k)) eval(k + ' = v'); return true; },
-}), true"""
+}), window.toMarkup = (template) => { // o que uma função da tela devolve (a marcação do Lit), em texto, sem os comentários dele
+  const box = document.createElement('div'); INV_T.desenhar(template, box); return box.innerHTML.replace(/<!--[^>]*-->/g, ''); }, window.fromMarkup = (text) => INV_T.html(Object.assign([text], { raw: [text] })), true"""
 ALTO_ABERTO = """try { for (const k of ['cons-filtros', 'busca-filtros', 'cons-agrupar', 'busca-agrupar', 'busca-ordem', 'comodo-agrupar', 'bens-agrupar', 'vendas-agrupar'])
   if (localStorage.getItem(`inv:${k}-fechado`) === null) localStorage.setItem(`inv:${k}-fechado`, 'false'); } catch (e) {}"""
 # nada mais largo que a tela: no celular, o Chrome encolhe a página inteira quando algo passa da largura (innerWidth cresce)

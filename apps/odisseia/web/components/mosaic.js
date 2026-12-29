@@ -62,13 +62,12 @@ export function mosaicoGrade(g, inteiro) {
 // Também o que sobra sozinho na última linha (ou antes do Uso da IA, que já usa a largura toda): o .cfg-so
 export function mosaico() {
   document.querySelectorAll('#app .cfg-grade').forEach(g => {
-    const v = [...g.children].filter(c => !c.hidden);
+    const v = [...g.children].filter(c => { c.classList.remove('cfg-so'); return !c.hidden; });
     g.classList.toggle('mos-um', v.length < 2);
     let meia = null;  // o cartão à espera do par
     const so = c => c && c.classList.add('cfg-so');
     const toda = c => c.id === 'uso-ia' || c.id === 'streamings' || (c.id === 'novidades' && !!c.querySelector('.escolhas.cada'));  // Ligadas, as sete escolhas não cabem em meia tela
     v.forEach(c => {
-      c.classList.remove('cfg-so');
       if (toda(c)) { so(meia); so(c); meia = null; } else meia = meia ? null : c;
     });
     so(meia);

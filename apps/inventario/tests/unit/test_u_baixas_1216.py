@@ -6,6 +6,8 @@ import unittest
 
 from _boot import UnitBase, facade, server as S
 
+from _boot import helpers
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -17,19 +19,18 @@ def le(*partes):
 class TestFrases(UnitBase):
     def test_nao_consegui(self):
         """Nenhum texto do app diz «Não deu para»: na família é «Não consegui»."""
-        for arq, fonte in (("o servidor", facade.source(os.path.join(ROOT, "app"))), ("app.js", le("app", "web", "app.js")), ("index.html", le("app", "web", "index.html"))):
+        for arq, fonte in (("o servidor", facade.source(os.path.join(ROOT, "app"))), ("app.js", helpers.screen_source()), ("index.html", le("app", "web", "index.html"))):
             achou = [l.strip()[:120] for l in fonte.splitlines() if re.search(r"[\"'`>«(]N[ãa]o deu para", l)]
             self.assertEqual(achou, [], arq)
 
     def test_o_app(self):
         """Todo app da família é «o»: o CronologIA, o MemorIA, o EconomIA… (a CorrerIA Code, a marca, é «a»)"""
         errado = re.compile(r"\b(?:[Aa]|[Dd]a|[Nn]a|[Pp]ela|[Àà]) (?:CronologIA|MemorIA|EconomIA|OdisseIA|GerencIA|ResolvIA|InventarIA|CorrerIA)\b(?! Code)")
-        for partes in (("app", "web", "app.js"), ("app", "ai", "requests_inventario.py"), ("DOCS.md",), ("README.md",)):
-            achou = [m.group(0) for m in errado.finditer(le(*partes))]
-            self.assertEqual(achou, [], partes[-1])
+        for nome, texto in (("a tela", helpers.screen_source()), ("requests_inventario.py", le("app", "ai", "requests_inventario.py")), ("DOCS.md", le("DOCS.md")), ("README.md", le("README.md"))):
+            self.assertEqual([m.group(0) for m in errado.finditer(texto)], [], nome)
 
     def test_sem_conexao_e_busca(self):
-        js = le("app", "web", "app.js")
+        js = helpers.screen_source()
         for frase in ('"Home Assistant"}.`, "Tente de novo."]', 'app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."]',
                       "Nada com esse nome. Tente outra palavra.", "Não consegui abrir o microfone. Tente de novo.", "As chaves das Integrações não vão junto."):
             self.assertIn(frase, js)

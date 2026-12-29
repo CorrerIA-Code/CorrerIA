@@ -13,7 +13,7 @@ import { avisoDados, conferirLista, conferirLuz, conferirPilhas, pintaConta, vie
 import { showItemSheet } from "../screens/item-sheet.js";
 import { viewAmados } from "../screens/loved-and-hated.js";
 import { loadNovidadesVersao, viewAbout, viewMenu } from "../screens/more.js";
-import { viewReport } from "../screens/report.js";
+import { failedReceipts, viewReport } from "../screens/report.js";
 import { loadPesq, viewPesq } from "../screens/research.js";
 import { viewRoom, viewRooms, zonaAqui } from "../screens/room.js";
 import { viewVendas } from "../screens/sales.js";
@@ -21,43 +21,48 @@ import { SEL_ROOM, SEL_TELA, setSEL, viewSearch } from "../screens/search.js";
 import { viewData } from "../screens/settings-data.js";
 import { setCadaOutro } from "../screens/settings-news.js";
 import { loadDataPanels, loadExtApis } from "../screens/settings.js";
+import { desenhar, html, keyed } from "../shared/lit.js";
 import { marcarAbas } from "../shared/tab-edges.js";
 import { setSlideFrom, slideFrom } from "./events-input.js";
 import { base, hashOf, parseHash, scrollMemo, setRendered, sheet } from "./router.js";
 import { D, S, eBusca, firstHome, focusSearch, setFirstHome, setFocusSearch } from "./state.js";
 
-export function renderView(navigated) {
-  const view = $("#view");
-  const key = hashOf(base);
-  const focus = navigated ? null : captureFocus();
-  const y = window.scrollY;
-  let html;
-  if (navigated) { for (const k of Object.keys(BUSCA)) delete BUSCA[k]; setCadaOutro(""); confSai(); } // a busca (e o Outro sem número) é da tela de onde se saiu
+function screenTemplate() {
   try {
     if (base.name !== SEL_TELA || (base.name === "room" && (base.id !== SEL_ROOM || base.conferir))) setSEL(null); // A seleção é da tela onde começou (o Buscar ou os Consumíveis)
     switch (S.naoAbriu && !/^(menu|data|about)$/.test(base.name) ? "sem-dados" : base.name) {
-      case "sem-dados": html = avisoDados(); break;
-      case "room": html = base.conferir ? viewConferir(base.id) : viewRoom(base.id, zonaAqui()); break;
-      case "search": case "itens": html = viewSearch(base.q, base.name === "itens"); break;
-      case "report": html = viewReport(); break;
-      case "rooms": html = viewRooms(); break;
-      case "menu": html = viewMenu(); break;
-      case "news": html = viewPesq(); break;
-      case "cats": html = `<div class="mscreen cats">${viewCats()}</div>`; break;
-      case "charts": html = viewCharts(); break;
-      case "bens": html = viewBens(); break;
-      case "cons": html = viewCons(); break;
-      case "vendas": html = viewVendas(); break;
-      case "amados": html = viewAmados(); break;
-      case "data": html = viewData(); break;
-      case "about": html = viewAbout(); break;
-      default: html = viewHome();
+      case "sem-dados": return avisoDados();
+      case "room": return base.conferir ? viewConferir(base.id) : viewRoom(base.id, zonaAqui());
+      case "search": case "itens": return viewSearch(base.q, base.name === "itens");
+      case "report": return viewReport();
+      case "rooms": return viewRooms();
+      case "menu": return viewMenu();
+      case "news": return viewPesq();
+      case "cats": return html`<div class="mscreen cats">${viewCats()}</div>`;
+      case "charts": return viewCharts();
+      case "bens": return viewBens();
+      case "cons": return viewCons();
+      case "vendas": return viewVendas();
+      case "amados": return viewAmados();
+      case "data": return viewData();
+      case "about": return viewAbout();
+      default: return viewHome();
     }
   } catch (e) {
     console.error(e);
-    html = `<div class="empty"><h2>Algo deu errado nesta tela</h2><p>Recarregue a página para tentar de novo.</p><div class="acts"><a class="btn" href="#/">${ic("home")}Voltar ao início</a></div></div>`;
+    return html`<div class="empty"><h2>Algo deu errado nesta tela</h2><p>Recarregue a página para tentar de novo.</p><div class="acts"><a class="btn" href="#/">${ic("home")}Voltar ao início</a></div></div>`;
   }
-  view.innerHTML = html;
+}
+/* Cada ida a uma tela nasce de novo (o número dela); a mesma tela, desenhada de novo, só muda o que mudou. */
+let viewId = 0;
+export const paintScreen = () => desenhar(keyed(viewId, screenTemplate()), $("#view"));
+export function renderView(navigated) {
+  const key = hashOf(base);
+  const focus = navigated ? null : captureFocus();
+  const y = window.scrollY;
+  if (navigated) { for (const k of Object.keys(BUSCA)) delete BUSCA[k]; setCadaOutro(""); confSai(); failedReceipts.clear(); } // a busca (e o Outro sem número) é da tela de onde se saiu
+  if (navigated) viewId++;
+  paintScreen();
   setRendered(key);
   renderSide();
   renderTop();

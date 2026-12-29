@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -16,7 +18,7 @@ def ler(nome):
 class Tela1172_2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
         cls.css = ler("style.css")
         i = cls.css.rindex("@media (min-width: 1000px) {\n  .pick-grid { grid-template-columns")
         cls.pc = cls.css[i:cls.css.index("\n}\n", i)]
@@ -46,7 +48,7 @@ class Tela1172_2(unittest.TestCase):
 
     def test_cor_da_data(self):
         self.assertIn('<span class="val ate${durTom(it) ? ` ${durTom(it)}` : ""}">', self.js)
-        self.assertIn('<dd data-slot="dura-ate"${durTom(it) ? ` class="${durTom(it)}"` : ""}>', self.js)
+        self.assertIn('<dd data-slot="dura-ate" class=${durTom(it) || nothing}>', self.js)
         f = self.js[self.js.index("const tomDaData = "):]  # A mesma conta para o Dura até e para a validade
         f = f[:f.index("\n};\n")]
         self.assertIn('if (g === "acabou") return "fim";', f)
@@ -59,7 +61,7 @@ class Tela1172_2(unittest.TestCase):
 
     def test_anotacoes_tambem_nos_bens(self):
         self.assertIn("if (memoriaOn() && !isCons(it.room)) loadAnotacoes(it);", self.js)
-        self.assertIn('${memoriaOn() && room.kind !== "consumiveis" ? `<div class="inews itasks imemo" data-slot="item-anotacoes">', self.js)
+        self.assertIn('${memoriaOn() && room.kind !== "consumiveis" ? html`<div class="inews itasks imemo" data-slot="item-anotacoes">', self.js)
 
     def test_sem_a_frase_do_http(self):
         self.assertNotIn("imp-help", self.js + self.css)

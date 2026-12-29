@@ -69,7 +69,7 @@ async def main():
               const sel = document.getElementById('novoSetor'); sel.value = 'petshops';  // 1.109.0: os botões do Onde comprar
               T.pintaSetorAdd(); r.push([...document.querySelectorAll('#novoSetorEsc [data-v]')].map((o) => o.dataset.v).indexOf('petshops') >= 0, sel.value);
               T.poeSetorAdd('');
-              r.push(T.seletorQtd({i: 0, it: {produto: 'Arroz', qtd: 99}}).indexOf('aria-label="Mais" disabled') >= 0);
+              r.push(renderDetached(T.seletorQtd({i: 0, it: {produto: 'Arroz', qtd: 99}})).querySelector('[aria-label="Mais"]').disabled);
               T.HIST_ABERTO = true; T.pintaHist(); document.getElementById('histLista').dispatchEvent(new MouseEvent('click', {bubbles: true})); T.HIST_ABERTO = false; T.pintaHist();
               return r; }""")
             check(r[0] == 1 and r[1] == 2 and r[2] is None, f"o Comparar sai sem a entrada no histórico ({r[:3]})")

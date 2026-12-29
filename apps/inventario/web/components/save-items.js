@@ -2,8 +2,9 @@
 import { API } from "../api/server.js";
 import { refreshAll } from "../core/render.js";
 import { D, derive, setRev, upsertItem } from "../core/state.js";
-import { $, $$, esc, ic, icTxt } from "../helpers/format.js";
+import { $, $$, ic, icTxt } from "../helpers/format.js";
 import { SEL, setSEL } from "../screens/search.js";
+import { attrs, html, live, nothing } from "../shared/lit.js";
 import { guardaCampos, openDialog, requestClose } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 import { fail, toast } from "./toast.js";
@@ -33,13 +34,14 @@ export async function mudaItem(it, muda, volta, aviso) {
    como no ResolvIA; com o Desfazer e o «Salvar as mudanças?». n: o que se altera, por extenso; campos: o HTML; marca: o data- do
    formulário */
 export const KEEP = "__manter__", OTHER = "__outra__";
-export const chipLote = (name, value, label, on = false, icone = "") => `<label class="chip"><input type="radio" name="${name}" value="${esc(value)}"${on ? " checked" : ""}>${icone ? icTxt(icone, label) : label}</label>`;
+/** a escolha de um campo; mais: { cor (a da categoria ou do cômodo), fala (o que o leitor de tela diz) } */
+export const chipLote = (name, value, label, on = false, icone = "", { cor = "", fala = "" } = {}) => html`<label class="chip${cor ? " pk-acc" : ""}" data-accent=${cor || nothing}><input aria-label=${fala || nothing} type="radio" name="${name}" value="${value}" .checked=${live(!!on)}>${icone ? icTxt(icone, label) : label}</label>`;
 export const chipManter = (name) => chipLote(name, KEEP, "Manter", true, "check");
 export function janelaLote(n, campos, marca = "bk") {
   const entry = openDialog({
     cls: "modal narrow", label: `Alterar ${n}`,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", `Alterar ${n}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <form class="dlg-b" data-${marca}><div class="form">${campos}</div></form>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", `Alterar ${n}`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <form class="dlg-b" ${attrs({ [`data-${marca}`]: '' })}><div class="form">${campos}</div></form>
         <div class="dlg-f"><button class="btn primary" data-ok disabled>${ic("check")}Aplicar</button></div></div>`,
   });
   const dlg = entry.dlg;

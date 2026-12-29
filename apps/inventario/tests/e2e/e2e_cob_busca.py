@@ -50,10 +50,10 @@ async def body(r, p):
         T.LS.set('busca-agrupar', ''); return res"""), [True, True, True, True, True, True, True, True, True, True, True, True],
          "gruposDaBusca: por cômodo (o consumível usado num cômodo e o sem cômodo), por categoria (com Outros) e por tipo")
     r.eq(await js("""const res = [], TIPOS = T.tipos();
-        res.push(T.filtrosVal({ room: 'nao-ha', cat: 'nao-ha' }, TIPOS, 'xx', T.filtrosDe('')).includes(TIPOS[0][1]));
-        res.push(T.filtrosVal({ room: B.sala }, TIPOS, '', T.filtrosDe('')).includes(T.D.roomById.get(B.sala).name));
-        res.push(T.filtrosVal({ cat: 'c-outros' }, TIPOS, 'consumiveis', T.filtrosDe('consumiveis')).includes('Outros'));
-        res.push(T.filtrosVal({}, [], '', { room: false, cats: [] }).includes('Todos os itens'));
+        res.push(toMarkup(T.filtrosVal({ room: 'nao-ha', cat: 'nao-ha' }, TIPOS, 'xx', T.filtrosDe(''))).includes(TIPOS[0][1]));
+        res.push(toMarkup(T.filtrosVal({ room: B.sala }, TIPOS, '', T.filtrosDe(''))).includes(T.D.roomById.get(B.sala).name));
+        res.push(toMarkup(T.filtrosVal({ cat: 'c-outros' }, TIPOS, 'consumiveis', T.filtrosDe('consumiveis'))).includes('Outros'));
+        res.push(toMarkup(T.filtrosVal({}, [], '', { room: false, cats: [] })).includes('Todos os itens'));
         return res"""), [True, True, True, True], "filtrosVal: o tipo que não há, o cômodo, a categoria e nada")
     r.eq(await js("""const res = [];
         res.push(T.searchItems({ tipo: 'consumiveis', cat: 'c-outros' }).list.length > 0, T.searchItems({ tipo: 'casa', cat: 'outros' }).list.length > 0);
@@ -61,7 +61,7 @@ async def body(r, p):
         return res"""), [True, True, True, True, True, True, True, True, True], "searchItems: a categoria dos consumíveis e da casa, as ordens")
     r.eq(await js("""const res = [];
         T.LS.set('busca-agrupar', 'tipo'); T.base.q = { tipo: 'consumiveis' }; T.LS.set('busca-agrupar', 'comodo');
-        res.push(T.resultsHtml({ tipo: 'consumiveis' }).includes('consumíveis'));
+        res.push(toMarkup(T.resultsHtml({ tipo: 'consumiveis' })).includes('consumíveis'));
         T.LS.set('busca-agrupar', ''); return res"""), [True], "resultsHtml: um grupo só de consumíveis diz consumíveis")
 
     # -- segurar o dedo numa linha, sair do Selecionar

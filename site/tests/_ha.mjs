@@ -81,4 +81,4 @@ export async function ligarHA(porta = 0, onde = "127.0.0.1") {
   return ha;
 }
 
-if (process.argv[1].endsWith("_ha.mjs") && process.argv[2]) await ligarHA(Number(process.argv[2]), "0.0.0.0"); // node tests/_ha.mjs 8123: sozinho, para o compose.teste.yml
+if (process.argv[1].endsWith("_ha.mjs") && process.argv[2]) await ligarHA(Number(process.argv[2]), "0.0.0.0"); // node tests/_ha.mjs 8123: sozinho, para o compose.test.yml

@@ -26,15 +26,15 @@ import { VENDO, salvarNota } from "../screens/title-sheet.js";
 import { mudarAcesso } from "../shared/access.js";
 import { teclado } from "../shared/keep-focus.js";
 import { semPular } from "../shared/keep-scroll.js";
+import { desenhar, travar } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { recusar } from "../shared/refuse-field.js";
 import { dobrarLado } from "../shared/side-menu.js";
 import { toast } from "../shared/toast.js";
-import { carregar, conferirRev, desfazer, mudar, novaRev, saiuConcluido, tirarDaLista, trocar } from "./changes.js";
+import { abrir, carregar, conferirRev, desfazer, mudar, novaRev, saiuConcluido, tirarDaLista, trocar } from "./changes.js";
 import { escolherArquivo } from "./events.js";
 import { abrirFolha, fecharFolha, fotoGuarda, guardaFechar, ir, maoDe } from "./navigation.js";
 import { render, salvoNaJanela } from "./render.js";
-import { abrir } from "./start.js";
 import { JANELA, S, api, lerJSON, ref, sitN } from "./state.js";
 import { aplicarCor, aplicarTema, corLivre } from "./theme.js";
 
@@ -72,8 +72,9 @@ export const ACOES = {
   'conv-tirar-foto': el => { S.ch.anexos.splice(+el.dataset.v || 0, 1); render(); },
   'conv-nova': async () => { try { S.conv = await api.post('conversa/nova', {}); S.ch.texto = ''; S.ch.anexos = []; render(); } catch (err) { toast(err.message); } },
   'conv-sim': async el => {
-    try { S.conv = await convMandar('conversa/sim', { sim: el.dataset.v === '1' }, [el.dataset.v, S.conv && S.conv.mensagens.length]); S.ch.rolar = true; render(); } catch (err) { toast(err.message); return; }
-    if (el.dataset.v === '1') { try { await conferirRev(); } catch { /* depois */ } }
+    const v = el.dataset.v;  // lido antes: depois da pintura, o botão tocado pode já ser outro
+    try { S.conv = await convMandar('conversa/sim', { sim: v === '1' }, [v, S.conv && S.conv.mensagens.length]); S.ch.rolar = true; render(); } catch (err) { toast(err.message); return; }
+    if (v === '1') { try { await conferirRev(); } catch { /* depois */ } }
   },
   'ia-verificar': () => { S.ia = null; render(); carregarIA(true); },
   'mem-add': async () => {
@@ -95,7 +96,7 @@ export const ACOES = {
     }
     abrirAdicionar(); },
   fechar: () => guardaFechar(),
-  'bq-limpar': el => { S.bq = Object.assign({}, S.bq, { [el.dataset.v]: '' }); render(); const i = $('#bq-' + el.dataset.v); if (i) i.focus(); },
+  'bq-limpar': el => { const v = el.dataset.v; S.bq = Object.assign({}, S.bq, { [v]: '' }); render(); const i = $('#bq-' + v); if (i) i.focus(); },
   'sair-ficar': () => { S.sair = false; render(); },
   'sair-nada': () => {},
   'sair-descartar': () => { S.sair = false; fecharFolha(); },
@@ -130,7 +131,7 @@ export const ACOES = {
     const r = itemDe(el);
     if (r.tipo === 'colecao' || r.tipo === 'colecao_jogos') { S.col = null; S.colCat = null; abrirFolha({ tipo: 'colecao', id: ref(r), jogo: r.tipo === 'colecao_jogos' }, true); return; }
     if (r.ja) { abrirFolha({ tipo: 'titulo', id: r.ja }, true); return; }
-    el.disabled = true;
+    travar(el);
     try {
       const x = await adicionarUm(r, 'quero');
       abrirFolha({ tipo: 'titulo', id: x.titulo.id }, true);
@@ -139,7 +140,7 @@ export const ACOES = {
   },
   'cz-quero': async el => {
     const r = itemDe(el);
-    el.disabled = true;
+    travar(el);
     // No Quero ver, o marcador fica marcado e o mesmo toque tira da lista, com o Desfazer
     if (r.ja && r.situacao === 'quero') {
       const id = r.ja;
@@ -160,7 +161,7 @@ export const ACOES = {
   // uma série inteira (até o último episódio que saiu) ou um filme, já como Visto, sem sair da janela
   'cz-visto': async el => {
     const r = itemDe(el);
-    el.disabled = true;
+    travar(el);
     try {
       let t;
       if (r.ja) {
@@ -177,7 +178,7 @@ export const ACOES = {
   // a coleção inteira de uma vez, sem abrir: Já vi todos (os que já saíram) ou Quero ver todos
   'cz-col-todos': async el => {
     const r = itemDe(el), sit = el.dataset.v;
-    el.disabled = true;
+    travar(el);
     try {
       const x = await api.post('titulo', { acao: 'adicionar_colecao', colecao: ref(r), tipo: r.tipo === 'colecao_jogos' ? 'jogo' : 'filme', situacao: sit });
       r.situacao = sit;
@@ -187,11 +188,12 @@ export const ACOES = {
     } catch (err) { el.disabled = false; toast(err.message); }
   },
   'col-todos': async el => {
-    el.disabled = true;
+    const v = el.dataset.v;
+    travar(el);
     try {
-      const r = await api.post('titulo', Object.assign({ acao: 'adicionar_colecao', colecao: S.col.id, tipo: S.col.jogo ? 'jogo' : 'filme', situacao: el.dataset.v },
+      const r = await api.post('titulo', Object.assign({ acao: 'adicionar_colecao', colecao: S.col.id, tipo: S.col.jogo ? 'jogo' : 'filme', situacao: v },
         S.colCat && S.colCat !== MANTER ? { categoria: S.colCat } : {}));
-      toast(textoColecao(r, el.dataset.v));
+      toast(textoColecao(r, v));
       S.col = null;
       await carregar();
       salvoNaJanela(r.nome);
@@ -203,7 +205,7 @@ export const ACOES = {
     const aviso = x => `${x.nome}: ${nome}` + (v === 'visto' && x.temp ? `, até ${ep(x.temp, x.ep)}.` : '.');
     const campos = t.tipo === 'jogo' && v !== 'visto' ? { situacao: 'quero', jogando: v === 'jogando', acompanhando: v === 'acompanhando' }
       : t.tipo !== 'livro' || v === 'visto' ? { situacao: v } : { situacao: 'quero', pagina: v === 'lendo' ? Math.max(1, t.pagina || 0) : 0 };  // O Lendo põe a página
-    if (el.dataset.id) el.disabled = true;
+    if (el.dataset.id) travar(el);
     if (!await mudar(id, campos, aviso)) el.disabled = false;
     else if (S.folha && S.folha.tipo === 'sit-titulo') fecharFolha();
   },
@@ -229,7 +231,7 @@ export const ACOES = {
   'mao-salvar': async el => {
     const f = S.folha, m = S.mao;
     if (!m.nome.trim()) { toast('Escreva o nome.'); recusar($('#mao-nome')); return; }
-    el.disabled = true;
+    travar(el);
     try {
       const r = await api.post('titulo', Object.assign({ acao: 'escrever' }, m, f.id ? { id: f.id } : {}));
       if (r.novo) S.e.titulos.unshift(r.titulo); else trocar(r.titulo);
@@ -278,7 +280,7 @@ export const ACOES = {
     setTimeout(() => { VENDO.delete(id); document.querySelectorAll(`[data-a="proximo"][data-id="${CSS.escape(id)}"]`).forEach(b => b.removeAttribute('aria-disabled')); }, 800);
   },
   atualizar: async el => {
-    el.disabled = true;
+    travar(el);
     try { const r = await api.post('titulo', { acao: 'atualizar', id: el.dataset.id }); trocar(r.titulo); toast(r.titulo.tipo === 'livro' ? 'Atualizado pela Open Library.' : `Atualizado pelo ${r.titulo.tipo === 'jogo' ? 'IGDB' : 'TMDB'}.`); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   // A pergunta que abre embaixo da tela rola até aparecer inteira
@@ -450,7 +452,7 @@ export const ACOES = {
   'saga-quero': async el => {
     const x = sagaDe(el);
     if (!x) return;
-    el.disabled = true;
+    travar(el);
     const r = { tipo: x.tipo, [x.tipo === 'jogo' ? 'igdb' : 'tmdb']: x.id, nome: x.nome };
     try {
       const v = await adicionarUm(r, 'quero');
@@ -465,7 +467,7 @@ export const ACOES = {
     try { S.e.ajustes = (await api.post('ajustes', { servicos: { [n]: !streamOn(n) } })).ajustes; render(); } catch (err) { toast(err.message); }
   },
   'nov-testar': async el => {
-    el.disabled = true;
+    travar(el);
     const q = el.dataset.p || 'nov';
     try { await (q === 'sai' || q === 'ser' ? api.post('avisos', { acao: 'testar', qual: q }) : q === 'nov' ? api.post('novidades', { acao: 'testar' }) : api.post('precos', { acao: 'testar', qual: q })); toast('Aviso enviado para o seu celular.'); } catch (err) { toast(err.message); }
     el.disabled = false;
@@ -477,7 +479,7 @@ export const ACOES = {
   'loja-conectar': async el => {
     const loja = el.dataset.v, campos = {};
     document.querySelectorAll(`input[data-loja="${loja}"]`).forEach(x => { campos[x.id.slice(3 + loja.length)] = x.value.trim(); });
-    el.disabled = true;
+    travar(el);
     try { S.e.lojas = await api.post('lojas', { acao: 'conectar', loja, campos }); S.bib = null; S.pre = null; toast(S.lojaColar === loja ? 'Lista salva.' : `${NOME_LOJA[loja]} conectada.`); S.lojaColar = ''; render(); vigiarLojas(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'loja-entrar': async el => {  // A página da loja numa aba nova (a senha fica no site da loja)
@@ -486,7 +488,7 @@ export const ACOES = {
   },
   'loja-colar': el => { S.lojaColar = el.dataset.v; render(); },  // A Battle.net
   'loja-sair': async el => {
-    try { S.e.lojas = await api.post('lojas', { acao: 'desconectar', loja: el.dataset.v }); S.bib = null; S.pre = null; toast(`${NOME_LOJA[el.dataset.v]} desconectada.`); render(); } catch (err) { toast(err.message); }
+    const loja = el.dataset.v; try { S.e.lojas = await api.post('lojas', { acao: 'desconectar', loja }); S.bib = null; S.pre = null; toast(`${NOME_LOJA[loja]} desconectada.`); render(); } catch (err) { toast(err.message); }
   },
   'loja-atualizar': async el => {
     try { S.e.lojas = await api.post('lojas', { acao: 'atualizar', loja: el.dataset.v }); render(); vigiarLojas(); } catch (err) { toast(err.message); }
@@ -500,7 +502,7 @@ export const ACOES = {
   'ki-conectar': async el => {
     const endereco = $('#f-kindle').value.trim();
     if (!endereco) { toast('Cole o endereço da Amazon.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.kindle = await api.post('kindle', { acao: 'conectar', endereco }); toast('Kindle conectado.'); render(); vigiarKindle(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'ki-sair': async () => {
@@ -512,7 +514,7 @@ export const ACOES = {
   'itad-salvar': async el => {
     const chave = $('#f-itad').value.trim();
     if (!chave) { toast('Cole a chave do IsThereAnyDeal.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.e.lojas.itad = (await api.post('lojas', { acao: 'itad', chave })).itad; S.trocarITAD = false; S.pre = null; toast('Chave do IsThereAnyDeal guardada.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'itad-trocar': () => { S.trocarITAD = true; render(); },
@@ -522,9 +524,10 @@ export const ACOES = {
   'bib-loja': el => { S.bibLoja = el.dataset.v; render(); },
   'bib-abrir': el => abrirFolha({ tipo: 'bib', id: el.dataset.v }),
   'bib-mover': async el => {
+    const { k, v } = el.dataset;
     S.bibMovendo = true;
     render();
-    try { await api.post('biblioteca', { acao: 'mover', k: el.dataset.k, para: el.dataset.v }); S.bib = await api.get('biblioteca'); S.pre = null; await carregar(); toast(`Em ${BIB_SIT[el.dataset.v]}.`); } catch (err) { toast(err.message); }
+    try { await api.post('biblioteca', { acao: 'mover', k, para: v }); S.bib = await api.get('biblioteca'); S.pre = null; await carregar(); toast(`Em ${BIB_SIT[v]}.`); } catch (err) { toast(err.message); }
     S.bibMovendo = false;
     render();
   },
@@ -539,7 +542,7 @@ export const ACOES = {
   'sel-apagar': async el => {
     const ids = [...S.sel];
     if (!ids.length) return;
-    el.disabled = true;
+    travar(el);
     try {
       const r = await api.post('titulo', { acao: 'apagar_varios', ids });
       S.e.titulos = S.e.titulos.filter(t => !ids.includes(t.id));
@@ -571,7 +574,7 @@ export const ACOES = {
       if (Object.keys(c).length) { itens.push({ id: t.id, campos: c }); antes.push({ id: t.id, campos: b }); }
     }
     if (!itens.length) { fecharFolha(); toast('Nada mudou.'); return; }
-    el.disabled = true;
+    travar(el);
     try {
       const r = await api.post('titulo', { acao: 'lote', itens });
       r.titulos.forEach(trocar);
@@ -631,7 +634,7 @@ export const ACOES = {
   'cat-salvar': async (el, outro = false) => {
     const f = S.folha, nome = (S.catf.nome || '').trim();
     if (!nome) { toast('Escreva o nome da categoria.'); recusar($('#cat-nome')); return; }
-    el.disabled = true;
+    travar(el);
     if (await categorias(f.id ? { acao: 'editar', id: f.id, nome, cor: S.catf.cor } : { acao: 'nova', tipo: S.catf.k || f.k, nome, cor: S.catf.cor })) {
       if (outro && !f.id) {
         const k = S.catf.k || f.k;
@@ -646,13 +649,13 @@ export const ACOES = {
   'chave-salvar': async el => {
     const v = ($('#f-chave') || {}).value || '';
     if (!v.trim()) { toast('Cole a chave do TMDB.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.e.tmdb = (await api.post('tmdb', { chave: v })).tmdb; S.trocarChave = false; toast('Chave do TMDB funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'igdb-salvar': async el => {
     const cid = (($('#f-igdb-id') || {}).value || '').trim(), seg = (($('#f-igdb-segredo') || {}).value || '').trim();
     if (!cid || !seg) { toast('Cole o Client ID e o Client Secret.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.e.igdb = (await api.post('igdb', { cliente: cid, segredo: seg })).igdb; S.trocarIGDB = false; S.add.listas = {}; toast('Conta do IGDB funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'igdb-trocar': () => { S.trocarIGDB = true; render(); },
@@ -663,7 +666,7 @@ export const ACOES = {
   'saidas-salvar': async el => {
     const v = $('#f-saidas').value;
     if (!v.trim()) { toast('Cole a chave do Movie of the Night.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.e.saidas = (await api.post('saidas', { chave: v })).saidas; S.trocarSaidas = false; toast('Chave do Movie of the Night funcionando.'); render(); [1500, 5000, 12000].forEach(ms => setTimeout(() => conferirRev().catch(() => {}), ms)); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'saidas-trocar': () => { S.trocarSaidas = true; render(); },
@@ -672,18 +675,18 @@ export const ACOES = {
   'gb-salvar': async el => {
     const v = $('#f-gb').value;  // o Salvar e testar só aparece com o campo
     if (!v.trim()) { toast('Cole a chave do Google Books.'); return; }
-    el.disabled = true;
+    travar(el);
     try { S.e.gb = (await api.post('googlebooks', { chave: v })).gb; S.trocarGB = false; toast('Chave do Google Books funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'gb-trocar': () => { S.trocarGB = true; render(); },
   'gb-cancelar': () => { S.trocarGB = false; render(); },
   'gb-apagar': async () => { try { S.e.gb = (await api.post('googlebooks', { chave: '' })).gb; render(); } catch (err) { toast(err.message); } },
   'chave-apagar': async () => { try { S.e.tmdb = (await api.post('tmdb', { chave: '' })).tmdb; render(); } catch (err) { toast(err.message); } },
-  backup: async el => { el.disabled = true; try { const r = await api.post('dados/backup'); S.dados.backups = r.backups; toast('Backup criado'); render(); } catch (err) { el.disabled = false; toast(err.message); } },
+  backup: async el => { travar(el); try { const r = await api.post('dados/backup'); S.dados.backups = r.backups; toast('Backup criado'); render(); } catch (err) { el.disabled = false; toast(err.message); } },
   'ver-zips': el => { S.dados = null; abrirFolha({ tipo: el.dataset.v }); },
   // O aviso de que o app voltou sozinho a uma versão anterior sai, para a casa toda
   entendi: async () => { try { await api.post('dados/entendi'); S.e.voltou = ''; render(); } catch (err) { toast(err.message); } },
-  'abrir-de-novo': () => { $('#app').innerHTML = ''; opening(true); abrir(); },
+  'abrir-de-novo': () => { desenhar('', $('#app')); opening(true); abrir(); },
   restaurar: async el => {
     try {
       const v = el.dataset.origem === 'versao';

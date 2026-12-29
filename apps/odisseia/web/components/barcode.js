@@ -3,6 +3,7 @@ import { buscarTMDB } from "../api/lists.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { decodificaEAN, eanValido } from "../shared/ean-reader.js";
+import { desenhar, html } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { ic } from "./icons.js";
 
@@ -34,7 +35,7 @@ export async function lerCodigo() {  // só com a câmera ao vivo (o camPode): s
   }
   const el = document.createElement('div');
   el.className = 'cod-cam';
-  el.innerHTML = `<video playsinline muted></video><div class="cod-guia"></div><p>Aponte para o código de barras do livro</p><button class="btn out" data-a="cod-fechar">${ic('x', 'ic-s')}Fechar</button>`;
+  desenhar(html`<video playsinline muted></video><div class="cod-guia"></div><p>Aponte para o código de barras do livro</p><button class="btn out" data-a="cod-fechar">${ic('x', 'ic-s')}Fechar</button>`, el);
   document.body.appendChild(el);
   Object.assign(COD, { aberto: true, el });
   history.pushState(Object.assign({}, history.state, { cod: 1 }), '');

@@ -48,8 +48,9 @@
   align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--tag-soft); color: var(--tag-text);
   font: 600 13px/1.1 var(--font); font-style: normal; letter-spacing: 0; white-space: nowrap;
 }
-.ab-github { display: flex; width: 100%; height: 48px; margin-top: 30px; font-size: 16px; }
-.ab-github .ic { width: 19px; height: 19px; }
+.ab-report, .ab-github { display: flex; width: 100%; height: 48px; margin-top: 30px; font-size: 16px; }
+.ab-report + .ab-github { margin-top: 10px; }
+.ab-report .ic, .ab-github .ic { width: 19px; height: 19px; }
 .panel > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; }
 .panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); max-width: 64ch; }
 /* dentro de uma seção, as linhas de opções não têm linha entre elas (o ícone de cada uma marca onde começa); as listas de dados

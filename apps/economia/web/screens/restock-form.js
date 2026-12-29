@@ -5,12 +5,13 @@ import { IC_PICK } from "../components/icons.js";
 import { SUG_FONTES, sugFechar } from "../components/suggestions.js";
 import { bIc } from "../components/title-icons.js";
 import { JN, abreJanela, fechaJanela, fotoJn } from "../components/window.js";
-import { $, esc } from "../core/boot.js";
+import { $ } from "../core/boot.js";
 import { aoGravar } from "../core/new-from-correria.js";
 import { salvar } from "../core/save.js";
 import { cap, estado, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { corta, hojeSP, norm } from "../helpers/format.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { gratisDe, htmlGratis } from "./benefits.js";
 import { escolhasHtml } from "./compare.js";
@@ -23,11 +24,11 @@ export function repEditar(r){
   REP_VARIOS = []; pintaVarios();
   $('repNome').value = r ? r.nome : ''; $('repCada').value = r ? r.cada : 30; poeRepUn(r ? r.unidade : 'dia');
   // A Nova reposição com o Adicionar; a que já existe, com o Salvar
-  $('repSalvar').innerHTML = bIc(r ? 'check' : 'plus') + (r ? 'Salvar' : 'Adicionar');
+  desenhar(pedacos([bIc(r ? 'check' : 'plus'), r ? 'Salvar' : 'Adicionar']), $('repSalvar'));
   $('repApagar').hidden = !r;
   $('repOutro').hidden = !!r;  // Só na nova
   var g = r && gratisDe(r.nome);
-  $('repGratis').hidden = !g; $('repGratis').innerHTML = g ? htmlGratis(g, 'ghost big') : '';
+  $('repGratis').hidden = !g; desenhar(g ? htmlGratis(g, 'ghost big') : '', $('repGratis'));
   pintaReposicao(); pintaCada();
 }
 // A Nova reposição e o toque num item abrem o formulário na janela da família; o formulário é sempre o mesmo, que volta para o lugar dele (fechado)
@@ -35,8 +36,7 @@ export function repEditar(r){
 var REP_FORM = $('repForm');
 export function abreRep(r){
   repEditar(r);
-  abreJanela(r ? 'Editar reposição' : 'Nova reposição', 'menu-reposicao', '', null, true);
-  $('jnCorpo').appendChild(REP_FORM);
+  abreJanela(r ? 'Editar reposição' : 'Nova reposição', 'menu-reposicao', REP_FORM, null, true);
   JN.aoFechar = function(){ sugFechar(); $('repFormCasa').appendChild(REP_FORM); repEditar(null); };
   JN.foto = fotoJn(); JN.salvar = function(){ REP_FORM.requestSubmit ? REP_FORM.requestSubmit() : $('repSalvar').click(); };
   if (!r) $('repNome').focus({preventScroll:true});
@@ -44,7 +44,7 @@ export function abreRep(r){
 // Dias, semanas ou meses; o escolhido fica no campo escondido
 function poeRepUn(u){
   $('repUn').value = u;
-  $('repUnEsc').innerHTML = escolhasHtml(Object.keys(REP_UN).map(function(k){ return [k, cap(REP_UN[k][1]), IC_PICK.cal]; }), $('repUn').value);
+  desenhar(escolhasHtml(Object.keys(REP_UN).map(function(k){ return [k, cap(REP_UN[k][1]), IC_PICK.cal]; }), $('repUn').value), $('repUnEsc'));
 }
 // o A cada fecha pelo título (o aparelho lembra); fechado, «· 30 dias» ao lado
 export var CAMPOS_KEY = 'economia.campos';
@@ -98,10 +98,10 @@ function pintaVarios(){
   var box = $('repVarios');
   box.hidden = !REP_VARIOS.length;
   box.dataset.sujo = REP_VARIOS.map(function(x){ return x.nome; }).join('|');
-  box.innerHTML = REP_VARIOS.map(function(x, i){
-    return '<div class="field rep-vario"><span class="rep-vario-n">' + esc(x.nome) + '</span><button type="button" class="hist-mais hist-tirar" data-rep-tira="' + i
-      + '" aria-label="Tirar ' + esc(x.nome) + '" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
-  }).join('');
+  desenhar(pedacos(REP_VARIOS.map(function(x, i){
+    return html`<div class="field rep-vario"><span class="rep-vario-n">${x.nome}</span><button type="button" class="hist-mais hist-tirar" data-rep-tira="${i}"
+      aria-label="Tirar ${x.nome}" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
+  })), box);
   $('repNome').placeholder = REP_VARIOS.length ? 'Mais um item (opcional)' : 'Ex.: Filtro de água, Ração 15 kg';
 }
 $('repVarios').addEventListener('click', function(e){

@@ -1,5 +1,5 @@
 /* Selecionar vários e mudar de uma vez. */
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { histTela, poeEntrada } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { SETORES, estado } from "../core/state.js";
@@ -12,6 +12,7 @@ import { IC_L, icLista, listaAtual, listaObj, listasOn, nomeLista } from "../scr
 import { pintaOfertasTela } from "../screens/offers.js";
 import { maisPago, pagoDoItem } from "../screens/paid-price.js";
 import { pintaReposicao } from "../screens/restock.js";
+import { desenhar, html, svg } from "../shared/lit.js";
 import { IC_PICK, icPick } from "./icons.js";
 import { pintaLado } from "./nav.js";
 import { T_IC } from "./title-icons.js";
@@ -35,37 +36,38 @@ export function pintaSel(){
   if (!SELL) return;
   var n = selMarcados().length, todos = n > 0 && arr(SELL.vis).every(function(k){ return SELL.sel[k]; });
   $('selN').textContent = n ? (n === 1 ? '1 selecionado' : n + ' selecionados') : 'Selecionar';
-  $('selTodos').innerHTML = IC_SEL.todos + (todos ? 'Nenhum' : 'Todos');
+  desenhar([IC_SEL.todos, todos ? 'Nenhum' : 'Todos'], $('selTodos'));
   if (SELL.rep){  // Na Reposição, só o Apagar
-    $('selAcoes').innerHTML = '<button type="button" class="ghost big perigo" id="selApagarRep"' + (n ? '' : ' disabled') + '>' + IC_SEL.apagar + 'Apagar</button>';
+    desenhar(html`<button type="button" class="ghost big perigo" id="selApagarRep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('selAcoes'));
     return;
   }
-  $('selAcoes').innerHTML = '<button type="button" class="ghost big" id="selComprei"' + (n ? '' : ' disabled') + '>' + IC_SEL.comprei + 'Comprei hoje</button><button type="button" class="btn" id="selAlterar"' + (n ? '' : ' disabled') + '>' + IC_SEL.alterar + (n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar') + '</button>';
+  desenhar(html`<button type="button" class="ghost big" id="selComprei" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="btn" id="selAlterar" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('selAcoes'));
 }
 /* O Alterar abre uma janela, como no OdisseIA e no InventarIA. Cada campo começa em Manter; as escolhas são botões com a borda, do mesmo tamanho,
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
    Mudou algo e fechou: «Salvar as mudanças?». */
-var IC_IGUAL = '<path d="M5 9h14M5 15h14"/>';
-var IC_ONDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>';
+var IC_IGUAL = svg`<path d="M5 9h14M5 15h14"/>`;
+var IC_ONDE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>`;
 function corpoAlt(){
   var alt = SELL.alt, outras = estado.listas.filter(function(l){ return l.id !== listaAtual(); });
   var rot = listaAtual() ? 'Mover para a lista' : 'Pôr na lista';
-  var bt = function(campo, v, nome, ic){ return '<button type="button" data-selcampo="' + campo + '" data-v="' + esc(v) + '" aria-pressed="' + (alt[campo] === v) + '">' + icPick(ic) + '<span>' + esc(nome) + '</span></button>'; };
-  return '<div class="jn-form sel-alt">'
-    + '<div class="jn-campo"><div class="jn-tit">' + IC_ONDE + 'Onde comprar</div><div class="seg escolhas" data-sc-grade role="group" aria-label="Onde comprar">'  // Até 3 por linha
-      + bt('setor', '', 'Manter', IC_IGUAL) + bt('setor', 'auto', 'Automático', T_IC.zap)
-      + Object.keys(SETORES).map(function(s){ return bt('setor', s, SETORES[s], IC_PICK[s]); }).join('') + '</div></div>'
-    + (listasOn() && outras.length ? '<div class="jn-campo"><div class="jn-tit">' + IC_L.lista + rot + '</div><div class="seg escolhas" data-sc-grade role="group" aria-label="' + rot + '">'
-      + bt('lista', '', 'Manter', IC_IGUAL) + outras.map(function(l){ return bt('lista', l.id, l.nome, icLista(l.id)); }).join('') + '</div></div>' : '')
-    + '<div class="row-form jn-acoes"><button type="button" class="ghost big perigo" id="selRemover">' + IC_SEL.apagar + (listaAtual() ? 'Tirar desta lista' : 'Tirar da lista')
-    + '</button><button type="button" class="btn" id="selSalvar" disabled>' + IC_SEL.salvar + 'Salvar</button></div></div>';
+  var bt = function(campo, v, nome, ic){ return html`<button type="button" data-selcampo="${campo}" data-v="${v}" aria-pressed="${alt[campo] === v}">${icPick(ic)}<span>${nome}</span></button>`; };
+  return html`<div class="jn-form sel-alt"><div
+    class="jn-campo"><div class="jn-tit">${IC_ONDE}Onde comprar</div><div class="seg escolhas" data-sc-grade role="group" aria-label="Onde comprar">${
+      // Até 3 por linha
+      bt('setor', '', 'Manter', IC_IGUAL)}${bt('setor', 'auto', 'Automático', T_IC.zap)}${
+      Object.keys(SETORES).map(function(s){ return bt('setor', s, SETORES[s], IC_PICK[s]); })}</div></div>${
+    listasOn() && outras.length ? html`<div class="jn-campo"><div class="jn-tit">${IC_L.lista}${rot}</div><div class="seg escolhas" data-sc-grade role="group" aria-label="${rot}">${
+      bt('lista', '', 'Manter', IC_IGUAL)}${outras.map(function(l){ return bt('lista', l.id, l.nome, icLista(l.id)); })}</div></div>` : ''}<div
+    class="row-form jn-acoes"><button type="button" class="ghost big perigo" id="selRemover">${IC_SEL.apagar}${listaAtual() ? 'Tirar desta lista' : 'Tirar da lista'}</button
+    ><button type="button" class="btn" id="selSalvar" disabled>${IC_SEL.salvar}Salvar</button></div></div>`;
 }
 function abreAlt(){
   var n = selMarcados().length;
   if (!SELL || SELL.rep || !n) return;
   SELL.alt = {setor:'', lista:''};
   abreJanela('Alterar ' + (n === 1 ? '1 item' : n + ' itens'), '', corpoAlt(), function(e){ var b = e.target.closest('button'); if (b) cliqueSel(b); });
-  $('jnIc').innerHTML = IC_SEL.alterar;
+  desenhar(IC_SEL.alterar, $('jnIc'));
   JN.sel = true;
   JN.aoFechar = function(){ if (SELL) SELL.alt = null; };
   JN.fotoDe = function(){ return JSON.stringify(SELL && SELL.alt); };

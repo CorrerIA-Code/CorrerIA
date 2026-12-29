@@ -3,9 +3,10 @@
 import { API, naoCarregou } from "../api/server.js";
 import { sheet } from "../core/router.js";
 import { D, aiOn } from "../core/state.js";
-import { $, $$, esc, ic, plural } from "../helpers/format.js";
+import { $, $$, ic, plural } from "../helpers/format.js";
 import { buscaDe } from "../screens/research-news.js";
 import { loteAndando } from "../screens/research.js";
+import { desenhar, html, nothing, pedacos } from "../shared/lit.js";
 import { confirmBox, openDialog, pePesq, requestClose } from "./dialog.js";
 import { dlgT } from "./item-row.js";
 import { nav } from "./nav.js";
@@ -14,7 +15,7 @@ import { finalizeThen } from "./viewer.js";
 
 export const IA_DESLIGADA = "A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.";
 export const deItem = (it) => `item=${encodeURIComponent(it.id)}`;
-const procurandoHtml = (txt, giro = "") => `<div class="wbusy"><span class="spin${giro}"></span><p><b>${txt}</b><span>Pode levar até um minuto.</span></p></div>`;
+const procurandoHtml = (txt, giro = "") => html`<div class="wbusy"><span class="spin${giro}"></span><p><b>${txt}</b><span>Pode levar até um minuto.</span></p></div>`;
 // a busca anda no servidor e segue lá se a tela fechar: pergunta até acabar. vale(): ainda interessa; relogio(t): para poder parar
 async function acompanhaBusca(rota, id, { vale, relogio, erro, pronto }) {
   if (!vale()) return;
@@ -36,18 +37,18 @@ export function pesqFicha(o) {
 }
 export function pesqFichaHtml(P, it) {
   const st = P.id === it.id ? P.st : null;
-  const btn = (icon, label) => `<button type="button" class="btn" data-act="${P.ato}" data-id="${esc(it.id)}">${ic(icon)}${label}</button>`;
-  const head = `<h3 class="inews-h">${ic(P.icone)}${P.titulo}</h3>`, deNovo = btn("refresh", "Buscar de novo");
-  if (!st) return `${head}<p class="muted">${P.vazio()}</p>${btn(...P.botao())}`;
-  if (st.busy) return head + procurandoHtml(P.procurando);
-  if (st.error) return `${head}<p class="formerr">${esc(st.error)}</p>${deNovo}`;
-  const corpo = head + P.corpo(st.r || {}, it);
-  return P.apagavel(st.r) ? `${corpo}<div class="inews-acts">${deNovo}<button type="button" class="btn danger" data-act="${P.ato}-del" data-id="${esc(it.id)}">${ic("trash")}Apagar</button></div>` : corpo + deNovo;
+  const btn = (icon, label) => html`<button type="button" class="btn" data-act="${P.ato}" data-id="${it.id}">${ic(icon)}${label}</button>`;
+  const head = html`<h3 class="inews-h">${ic(P.icone)}${P.titulo}</h3>`, deNovo = btn("refresh", "Buscar de novo");
+  if (!st) return html`${head}<p class="muted">${P.vazio()}</p>${btn(...P.botao())}`;
+  if (st.busy) return pedacos([head, procurandoHtml(P.procurando)]);
+  if (st.error) return html`${head}<p class="formerr">${st.error}</p>${deNovo}`;
+  const corpo = pedacos([head, P.corpo(st.r || {}, it)]);
+  return P.apagavel(st.r) ? html`${corpo}<div class="inews-acts">${deNovo}<button type="button" class="btn danger" data-act="${P.ato}-del" data-id="${it.id}">${ic("trash")}Apagar</button></div>` : pedacos([corpo, deNovo]);
 }
 export function pintaPesq(P) {
   const slot = sheet && sheet.itemId === P.id && $(`[data-slot="${P.ato}"]`, sheet.dlg), it = P.id && D.itemById.get(P.id);
   if (!slot || !it) return null;
-  slot.innerHTML = pesqFichaHtml(P, it);
+  desenhar(pesqFichaHtml(P, it), slot);
   return { slot, it };
 }
 export function paraPesq(P) { P.gen++; clearTimeout(P.timer); }
@@ -95,17 +96,17 @@ export function janelaPesq(o) {
   const solta = () => { clearTimeout(timer); if (job) API.del(`${o.rota}/${job}`).catch(() => {}); job = null; };
   const entry = openDialog({
     cls: "modal", label: o.titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(o.icone, o.titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><p class="news-of">${esc(o.nome)}</p><div${o.classe ? ` class="${o.classe}"` : ""} data-slot="${o.slot}" aria-live="polite"></div></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(o.icone, o.titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b"><p class="news-of">${o.nome}</p><div class=${o.classe || nothing} data-slot="${o.slot}" aria-live="polite"></div></div>
         ${pePesq(o.pe)}</div>`,
     onClose: () => { gen++; solta(); },
   });
   const dlg = entry.dlg, slot = $(`[data-slot="${o.slot}"]`, dlg), again = $("[data-again]", dlg), apagar = $("[data-apagar]", dlg);
   const j = {
     entry, dlg, slot, atual: null,
-    mostra(html, pronto, tem = false) { slot.innerHTML = html; again.hidden = !pronto; apagar.hidden = !(pronto && tem); if (o.aoMostrar) o.aoMostrar(pronto, dlg); },
-    erro: (m) => j.mostra(`<p class="formerr">${esc(m)}</p>`, true),
-    pinta(r) { j.atual = r; const [html, tem] = o.corpo(r); j.mostra(html, true, tem); },
+    mostra(marca, pronto, tem = false) { desenhar(marca, slot); again.hidden = !pronto; apagar.hidden = !(pronto && tem); if (o.aoMostrar) o.aoMostrar(pronto, dlg); },
+    erro: (m) => j.mostra(html`<p class="formerr">${m}</p>`, true),
+    pinta(r) { j.atual = r; const [marca, tem] = o.corpo(r); j.mostra(marca, true, tem); },
     async busca() {
       const my = ++gen, vale = () => my === gen;
       solta();
@@ -128,7 +129,7 @@ export function janelaPesq(o) {
     if (em("[data-again]")) j.busca();
     if (em("[data-apagar]")) {
       const r = await o.apagar();
-      if (r && o.apagado) { j.atual = null; j.mostra(`<p class="muted">${o.apagado}</p>`, true); }
+      if (r && o.apagado) { j.atual = null; j.mostra(html`<p class="muted">${o.apagado}</p>`, true); }
       else if (r && document.contains(dlg)) j.pinta(r);
     }
     if (o.clique) o.clique(e, j);
@@ -139,7 +140,7 @@ export function janelaPesq(o) {
 
 /* O lote de uma aba: Todos ou Os que faltam, com a barra e o Parar. L: { rota, ato (o começo dos data-act e dos data-slot), andando,
    liga(), listas (os lugares das listas), pinta(), fez(resumo) → a frase, parou, ov (o que o servidor tem), job, timer, feitos } */
-export const pesqLote = (o) => ({ ov: null, job: null, timer: null, feitos: -1, ...o });
+export function pesqLote(o) { return { ov: null, job: null, timer: null, feitos: -1, ...o }; }  // função: há arquivo que a chama já ao carregar
 export async function leLote(L) {
   if (!L.liga()) return;
   try { L.ov = await API.get(`${L.rota}/todos`); }
@@ -151,7 +152,7 @@ export async function leLote(L) {
 export function pintaLote(L, st) {
   const andando = !!(st && st.stage === "busy");
   for (const b of $$(`#view [data-act="${L.ato}-faltam"], #view [data-act="${L.ato}-todos"]`)) b.disabled = andando;
-  for (const s of $$(`#view [data-slot="${L.ato}-job"]`)) s.innerHTML = andando ? loteAndando(st, L.andando, `${L.ato}-cancel`) : st && st.stage === "error" ? `<p class="formerr njob">${esc(st.msg)}</p>` : "";
+  for (const s of $$(`#view [data-slot="${L.ato}-job"]`)) desenhar(andando ? loteAndando(st, L.andando, `${L.ato}-cancel`) : st && st.stage === "error" ? html`<p class="formerr njob">${st.msg}</p>` : "", s);
 }
 export function largaLote(L) { L.job = null; clearTimeout(L.timer); }
 export async function comecaLote(L, itens) {
@@ -207,7 +208,7 @@ export function gruposPesq(lista, ov) {
 export const daPesq = (ov) => gruposPesq(D.pat.filter((x) => x.id in ((ov && ov.itens) || {})), ov);
 export const porNome = (a, b) => a.it.name.localeCompare(b.it.name, "pt-BR"), feitosAntes = (a, b) => Number(!a.r) - Number(!b.r) || porNome(a, b);
 const ondeFicam = (items) => { const rooms = [...new Set(items.map((x) => x.room))]; return rooms.length > 1 ? plural(rooms.length, "cômodo", "cômodos") : (D.roomById.get(rooms[0])?.name || ""); };
-export const linhaPesq = ({ ato, id, nome, sub, busca, pill = "", nova = false }) => `<li data-busca="${busca}"><button type="button" class="nrow${nova ? " tem-nova" : ""}" data-act="${ato}" data-id="${esc(id)}">
-        <span class="nb"><b>${esc(nome)}</b><span class="nm">${esc(sub)}</span></span>${pill}${ic("chev", "sm")}</button></li>`;
+export const linhaPesq = ({ ato, id, nome, sub, busca, pill = "", nova = false }) => html`<li data-busca="${busca}"><button type="button" class="nrow${nova ? " tem-nova" : ""}" data-act="${ato}" data-id="${id}">
+        <span class="nb"><b>${nome}</b><span class="nm">${sub}</span></span>${pill}${ic("chev", "sm")}</button></li>`;
 export const linhaItem = (ato, g, st, pill, nova) => linhaPesq({ ato, id: g.open.id, nome: g.it.name, sub: `${ondeFicam(g.items)} · ${st}`, busca: buscaDe(g.items), pill, nova });
-export const listaPesq = (linhas, vazia) => (linhas.length ? `<ul class="nlist" data-resultados>${linhas.join("")}</ul>` : `<p class="muted">${vazia}</p>`);
+export const listaPesq = (linhas, vazia) => (linhas.length ? html`<ul class="nlist" data-resultados>${linhas}</ul>` : html`<p class="muted">${vazia}</p>`);

@@ -1,15 +1,16 @@
 /* O estado da tela e o que se guarda no aparelho. */
 import { API } from "../api/server.js";
 import { garDias } from "../components/fields.js";
-import { LS, esc, int, money, moneyR, norm, plural } from "../helpers/format.js";
+import { LS, int, money, moneyR, norm, plural } from "../helpers/format.js";
 import { joinE } from "../screens/settings-news.js";
+import { html, live, pedacos } from "../shared/lit.js";
 import { CAT, CCAT, applyCats } from "./constants.js";
 
-export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+export function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; } // função: há arquivo que a chama já ao carregar
 export const tokens = (q) => norm(q).split(/\s+/).filter(Boolean);
 export function hl(text, toks) {
   text = String(text ?? "");
-  if (!toks || !toks.length) return esc(text);
+  if (!toks || !toks.length) return text;
   let ns = "";
   const map = [];
   for (let i = 0; i < text.length; i++) for (const ch of norm(text[i])) { ns += ch; map.push(i); }
@@ -18,12 +19,14 @@ export function hl(text, toks) {
     let p = 0;
     while ((p = ns.indexOf(t, p)) !== -1) { for (let k = p; k < p + t.length; k++) marks[map[k]] = 1; p += t.length; }
   }
-  let out = "", open = false;
-  for (let i = 0; i < text.length; i++) {
-    if (marks[i] && !open) { out += "<mark>"; open = true; } else if (!marks[i] && open) { out += "</mark>"; open = false; }
-    out += esc(text[i]);
+  const out = [];
+  for (let i = 1, de = 0; i <= text.length; i++) {
+    if (i < text.length && marks[i] === marks[de]) continue;
+    const t = text.slice(de, i);
+    out.push(marks[de] ? html`<mark>${t}</mark>` : t);
+    de = i;
   }
-  return open ? out + "</mark>" : out;
+  return pedacos(out);
 }
 export const snippet = (s, n = 90) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
 
@@ -178,8 +181,8 @@ export const isCons = (rid) => rid === CONS_NEW || (!!D.cons && rid === D.cons.i
 export const isArea = (rid) => isBens(rid) || isCons(rid); // fora dos cômodos: sem zona, sem a seleção da busca
 export const bensId = () => D.bens?.id || BENS_NEW, consId = () => D.cons?.id || CONS_NEW;
 // as opções de cômodo de um item: os cômodos e, no fim, Bens e Consumíveis
-export const roomOptions = (sel) => [...D.rooms, ...(bensOn() ? [D.bens || { id: BENS_NEW, name: "Bens" }] : []), ...(consOn() ? [D.cons || { id: CONS_NEW, name: "Consumíveis" }] : [])]
-  .map((r) => `<option value="${esc(r.id)}"${r.id === sel ? " selected" : ""}>${esc(r.name)}</option>`).join("");
+export const roomOptions = (sel) => pedacos([...D.rooms, ...(bensOn() ? [D.bens || { id: BENS_NEW, name: "Bens" }] : []), ...(consOn() ? [D.cons || { id: CONS_NEW, name: "Consumíveis" }] : [])]
+  .map((r) => html`<option value="${r.id}" .selected=${live(r.id === sel)}>${r.name}</option>`));
 export async function realRoom(rid) { // "@bens" ou "@consumiveis": cria a área (uma vez) e devolve o id dela
   if (rid !== BENS_NEW && rid !== CONS_NEW) return rid;
   const res = await API.post("api/rooms", { kind: rid.slice(1) });

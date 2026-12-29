@@ -10,7 +10,8 @@ import { DURS, durNum, durPartes, gostoDe } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
 import { D, aiOn, derive, removeItem, setRev, upsertItem } from "../core/state.js";
-import { $, ANDROID_APP, MULTI_PICK, cursorNo, esc, ic, icTxt } from "../helpers/format.js";
+import { $, ANDROID_APP, MULTI_PICK, cursorNo, ic, icTxt } from "../helpers/format.js";
+import { desenhar, emTexto, html, pedacos, travar } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { comoEsta } from "./consumable-duration.js";
 
@@ -47,22 +48,22 @@ export function openSubstituir(it) {
   const entry = openDialog({
     // O nome do consumível no título, como no openLinhaDur; embaixo, só o que acontece com ele
     cls: "modal narrow", label: `Substituir ${it.name}`,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("swap", esc(it.name))}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("swap", it.name)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-sb><div class="form">
-          ${/* Trocar um amado (ou um odiado) mostra o porquê antes */ gostoDe(it) ? `<p class="sb-gosto ${gostoDe(it).v}">${ic(gostoDe(it).v === "amei" ? "heart" : "thumbs-down", "sm")}<span><b>${gostoDe(it).v === "amei" ? "Vocês amam este" : "Vocês odeiam este"}</b>${gostoDe(it).por ? `: ${esc(gostoDe(it).por)}` : "."}</span></p>` : ""}
-          ${arq.length ? `<div class="field"><span class="lbl" id="sb-qual-l">O que entra no lugar</span>
-            <div class="chips grid sb-qual" role="radiogroup" aria-labelledby="sb-qual-l"><label class="chip"><input type="radio" name="sb-qual" value="" checked>${icTxt("plus", "Um novo")}</label>${arq.map((a) => `<label class="chip"><input type="radio" name="sb-qual" value="${esc(a.id)}">${(gostoDe(a) || {}).v === "amei" ? `${ic("heart", "sm amei-ic")}<span class="sr">Amado: </span><span>${esc(a.name)}</span>` : icTxt("archive", esc(a.name))}</label>`).join("")}</div></div>` : ""}
+          ${/* Trocar um amado (ou um odiado) mostra o porquê antes */ gostoDe(it) ? html`<p class="sb-gosto ${gostoDe(it).v}">${ic(gostoDe(it).v === "amei" ? "heart" : "thumbs-down", "sm")}<span><b>${gostoDe(it).v === "amei" ? "Vocês amam este" : "Vocês odeiam este"}</b>${gostoDe(it).por ? `: ${emTexto(gostoDe(it).por)}` : "."}</span></p>` : ""}
+          ${arq.length ? html`<div class="field"><span class="lbl" id="sb-qual-l">O que entra no lugar</span>
+            <div class="chips grid sb-qual" role="radiogroup" aria-labelledby="sb-qual-l"><label class="chip"><input type="radio" name="sb-qual" value="" checked>${icTxt("plus", "Um novo")}</label>${arq.map((a) => html`<label class="chip"><input type="radio" name="sb-qual" value="${a.id}">${(gostoDe(a) || {}).v === "amei" ? html`${ic("heart", "sm amei-ic")}<span class="sr">Amado: </span><span>${a.name}</span>` : icTxt("archive", a.name)}</label>`)}</div></div>` : ""}
           <div class="field" data-sb-novo><label for="sb-nome">Nome do novo</label><input id="sb-nome" class="input" name="nome" maxlength="200" autocomplete="off" aria-required="true"></div>
-          ${aiOn() ? `<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>
+          ${aiOn() ? html`<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>
             <div class="imp-tiles">
               <button type="button" class="imp-tile" data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span></button>
               <button type="button" class="imp-tile" data-sb-imp="arquivos">${ic("images")}<span>Escolher fotos ou PDF</span></button>
-              <button type="button" class="imp-tile${camOk ? "" : " no-cam"}" data-sb-imp="camera"${camOk ? "" : " disabled"}>${ic("scan")}<span>Digitalizar com\u00a0IA</span>${camOk ? "" : "<small>Precisa de endereço seguro</small>"}</button>
+              <button type="button" class="imp-tile${camOk ? "" : " no-cam"}" data-sb-imp="camera" ?disabled=${!camOk}>${ic("scan")}<span>Digitalizar com\u00a0IA</span>${camOk ? "" : html`<small>Precisa de endereço seguro</small>`}</button>
             </div>
             <p class="sb-lendo" data-sb-lendo hidden><span class="spin"></span>Lendo com IA…</p></div>` : ""}
           <div class="field" data-sb-fotos hidden><span class="lbl">Fotos do novo</span><div class="sb-fotos" data-slot="sb-fotos"></div></div>
           <div class="field"><span class="lbl" id="sb-dur-l">Duração estimada</span>
-            <div class="chips grid durs sb-dur" data-sc-grade role="radiogroup" aria-labelledby="sb-dur-l"><label class="chip"><input type="radio" name="sb-dur" value="" checked>${icTxt("check", "A mesma")}</label>${DURS.map(([d, t]) => `<label class="chip"><input type="radio" name="sb-dur" value="${d}">${icTxt("calendar", t)}</label>`).join("")}<label class="chip sb-dur-outra-c"><input type="radio" name="sb-dur" value="outra">${icTxt("edit", "Outra")}</label></div>
+            <div class="chips grid durs sb-dur" data-sc-grade role="radiogroup" aria-labelledby="sb-dur-l"><label class="chip"><input type="radio" name="sb-dur" value="" checked>${icTxt("check", "A mesma")}</label>${DURS.map(([d, t]) => html`<label class="chip"><input type="radio" name="sb-dur" value="${d}">${icTxt("calendar", t)}</label>`)}<label class="chip sb-dur-outra-c"><input type="radio" name="sb-dur" value="outra">${icTxt("edit", "Outra")}</label></div>
             <div class="sub-box dur-outra" data-sb-dur-outra hidden><div class="row2">
               <div class="field"><label for="sb-dur-n">Quanto</label><input id="sb-dur-n" class="input" name="sbDurN" inputmode="numeric" maxlength="4" placeholder="Ex.: 45"></div>
               <div class="field"><label for="sb-dur-u">Unidade</label><select id="sb-dur-u" class="select" name="sbDurU"><option value="1">dias</option><option value="7">semanas</option><option value="30" selected>meses</option><option value="365">anos</option></select></div>
@@ -76,7 +77,7 @@ export function openSubstituir(it) {
   const alvo = () => { const r = $('input[name="sb-qual"]:checked', entry.dlg); return r ? r.value : ""; };
   const pintaFotos = () => {
     fotosF.hidden = !L.fotos.length || !!alvo();
-    $('[data-slot="sb-fotos"]', entry.dlg).innerHTML = L.fotos.map((f, i) => `<div class="sb-foto"><img src="${f.url}" alt="Foto ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-sb-rm="${i}" tabindex="-1" aria-label="Tirar a foto ${i + 1}">${ic("close", "sm")}</button></div>`).join("");
+    desenhar(pedacos(L.fotos.map((f, i) => html`<div class="sb-foto"><img src="${f.url}" alt="Foto ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-sb-rm="${i}" tabindex="-1" aria-label="Tirar a foto ${i + 1}">${ic("close", "sm")}</button></div>`)), $('[data-slot="sb-fotos"]', entry.dlg));
   };
   const mostra = () => { const outro = !!alvo(); novo.hidden = outro; if (ler) ler.hidden = outro; pintaFotos(); };
   if (!novo.hidden) cursorNo(form.nome);
@@ -144,7 +145,7 @@ export function openSubstituir(it) {
   function colarMensagem() {
     const sub = openDialog({
       cls: "modal narrow", label: "Colar mensagem",
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("paste", "Colar mensagem")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("paste", "Colar mensagem")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
           <form class="dlg-b" data-sb-msg><div class="form">
             <div class="field"><label for="sb-msg">Mensagem</label><textarea id="sb-msg" class="input grow" rows="4" maxlength="4000" aria-required="true"></textarea></div></div></form>
           <div class="dlg-f"><button class="btn primary" data-ok>${ic("spark")}Ler com IA</button></div></div>`,
@@ -181,7 +182,7 @@ export function openSubstituir(it) {
       const extra = {};
       if (!id && L.lido) { extra.details = L.lido.details; if (L.lido.cat) extra.cat = L.lido.cat; extra.source = "ia"; }
       if (!id && L.fotos.length) {
-        ok.disabled = true;
+        travar(ok);
         try { extra.photos = []; for (const f of L.fotos) extra.photos.push(await uploadPhoto(new File([f.blob], "foto.jpg", { type: "image/jpeg" }))); }
         finally { ok.disabled = false; }
       }

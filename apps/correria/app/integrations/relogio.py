@@ -1,7 +1,7 @@
 """O aplicativo do relógio (android/watch): o dia da pessoa, a lista de compras e a pergunta falada, no tamanho de um relógio.
 
 Os dados e o Feito são os das ferramentas dos apps, como nas telas do Claude (telas_ia.py); a pergunta é a Conversa, com o Sim da mudança
-que está em cima dele. O relógio pede pelo site (site/app/lib/relogio.js), que diz quem é a pessoa: aqui vale o que ela abre.
+que está em cima dele. O relógio pede pelo site (site/app/lib/watch.js), que diz quem é a pessoa: aqui vale o que ela abre.
 
 O toque diz como o item fica (feito ou não), nunca «troque»: o mesmo pedido duas vezes dá no mesmo. E só vale para o que está no dia ou
 na lista daquela pessoa agora: um id de outra pessoa ou de ontem não passa. Dinheiro não aparece no pulso."""

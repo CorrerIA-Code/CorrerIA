@@ -1,0 +1,16 @@
+# Por cima do compose.yml, na prova da instalação (test_installed.py): um Home Assistant de mentira no lugar do da casa.
+services:
+  site:
+    depends_on:
+      ha: {condition: service_healthy}
+  ha:
+    image: correria-site
+    build: .
+    command: ["node", "tests/_ha.mjs", "8123"]
+    networks: [fora]
+    volumes: ["./tests:/site/tests:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ 2>&1 | grep -q 401"]
+      interval: 5s
+      start_period: 30s
+      start_interval: 1s

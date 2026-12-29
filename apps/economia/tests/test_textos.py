@@ -9,7 +9,7 @@ import unittest.mock
 import urllib.error
 
 import facade
-from apoio import Cenario, limpa, servidor
+from apoio import Cenario, limpa, read_screen, servidor
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(RAIZ, "app")
@@ -20,7 +20,7 @@ def le(*partes):
         return f.read()
 
 
-PAGINA, SERVIDOR = le("page", "painel.html"), facade.source(os.path.join(RAIZ, "app"))
+PAGINA, SERVIDOR = read_screen(), facade.source(os.path.join(RAIZ, "app"))
 
 
 def modulos():

@@ -2,17 +2,18 @@
 import { toast } from "../api/server.js";
 import { PRAZOS, REP_UN, ligaPrazo, pintaPrazo } from "../components/custom-field.js";
 import { aplicaDobras } from "../components/folds.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, cloneIcon } from "../components/icons.js";
 import { pintaConta, pintaLado } from "../components/nav.js";
 import { entraSel, mudaLista, pintaSel, tiraDaLista } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { JN, abreFotoLb, abreJanela, corpoJanela, depoisDaJanela, fechaJanela } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl, paintLater } from "../core/boot.js";
 import { acompanha, salvar } from "../core/save.js";
 import { D, G, MODO, NENHUMA, SETORES, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
 import { dataBR, diasAte, hojeSP, norm, utc } from "../helpers/format.js";
 import { setorDe } from "../helpers/price-math.js";
 import { irNoHA } from "../shared/go-to-panel.js";
+import { attrs, desenhar, emTexto, html, juntar, keyedRow, keyedRows, nothing, pedacos, svg } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { chipGratis, gratisDe, linhaGratis } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
@@ -78,11 +79,11 @@ function repAgoraTxt(r){
   return n < 0 ? 'Venceu em ' + dataBR(prox) : n === 0 ? 'Hora de repor' : n === 1 ? 'Repor amanhã' : 'Repor em ' + dataBR(prox);
 }
 /* A mesma frase, sem o negrito: para os avisos. */
-export function repQuandoTxt(r){ return repQuando(r).split(/<[^>]+>/).join(''); }
-export function repQuando(r){
+export function repQuandoTxt(r){
   var n = diasAte(repProxima(r));
-  return n <= 0 ? '<b>Hora de repor</b>' : n === 1 ? 'amanhã' : n <= 60 ? 'em ' + n + ' dias' : 'em ' + dataBR(repProxima(r));
+  return n <= 0 ? 'Hora de repor' : n === 1 ? 'amanhã' : n <= 60 ? 'em ' + n + ' dias' : 'em ' + dataBR(repProxima(r));
 }
+export function repQuando(r){ return diasAte(repProxima(r)) <= 0 ? html`<b>${repQuandoTxt(r)}</b>` : repQuandoTxt(r); }
 export function repFontes(){  // os itens de cada app com a chave ligada (no exemplo, uma casa inventada)
   var f = MODO === 'addon' ? REP_F || {} : {cronologia:{tem:true, itens:REP_EX.cronologia, aviso:''}, inventario:{tem:true, itens:REP_EX.inventario, aviso:''}};
   var out = {};
@@ -141,14 +142,14 @@ export function abreDepois(){
     .sort(function(a, b){ return peso(b) - peso(a) || (peso(a) ? b.d - a.d : 0) || b.v - a.v; });
   var pe = function(){
     var fica = cent(l.soma - fora.reduce(function(s, i){ return s + its[i].v; }, 0)), falta = cent(fica - l.sobra);
-    $('cpTot').innerHTML = '<b>' + brl.format(fica) + '</b><span>' + (falta < 0.005 ? 'Cabe no limite' : l.sobra > 0 ? 'Passa ' + brl.format(falta) : 'O limite já ' + (l.sobra < 0 ? 'passou' : 'acabou')) + '</span>';
+    desenhar(html`<b>${brl.format(fica)}</b><span>${falta < 0.005 ? 'Cabe no limite' : l.sobra > 0 ? 'Passa ' + brl.format(falta) : 'O limite já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span>`, $('cpTot'));
     $('depFim').disabled = !fora.length;
   };
-  abreJanela('Deixar para depois', '', '<div class="cp-lista" id="cpLista" role="group" aria-label="Itens da lista">' + its.map(function(x, i){
-    return '<button type="button" class="cp-l" role="checkbox" aria-checked="false" data-dep="' + i + '"><span class="sel-marca" aria-hidden="true">' + CHECK + '</span><span class="cp-t"><b>' + esc(x.it.produto) + '</b>'
-      + (x.q > 1 ? '<small class="num">' + x.q + ' unidades</small>' : '') + (x.d == null ? '' : '<small class="r-dica">' + (x.d > 0 ? 'Dura mais ' + x.d + (x.d === 1 ? ' dia' : ' dias') : 'Já acabou') + '</small>')
-      + '</span><span class="cp-v num">' + brl.format(x.v) + '</span></button>'; }).join('') + '</div>'
-    + '<div class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="depFim">' + bIc('check') + 'Tirar da lista</button></div>', function(e){
+  abreJanela('Deixar para depois', '', html`<div class="cp-lista" id="cpLista" role="group" aria-label="Itens da lista">${its.map(function(x, i){
+    return html`<button type="button" class="cp-l" role="checkbox" aria-checked="false" data-dep="${i}"><span class="sel-marca" aria-hidden="true">${CHECK}</span><span class="cp-t"><b>${x.it.produto}</b>${
+      x.q > 1 ? html`<small class="num">${x.q} unidades</small>` : ''}${x.d == null ? '' : html`<small class="r-dica">${x.d > 0 ? 'Dura mais ' + x.d + (x.d === 1 ? ' dia' : ' dias') : 'Já acabou'}</small>`}</span
+      ><span class="cp-v num">${brl.format(x.v)}</span></button>`; })}</div><div
+    class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="depFim">${bIc('check')}Tirar da lista</button></div>`, function(e){
     var b = e.target.closest('[data-dep]');
     if (b){
       var i = Number(b.dataset.dep), j = fora.indexOf(i);
@@ -160,7 +161,7 @@ export function abreDepois(){
     fechaJanela(); depoisDaJanela(function(){ mudaLista(function(){ tiraDaLista(saem, lista === NENHUMA ? '' : lista); return (saem.length === 1 ? '1 item saiu' : saem.length + ' itens saíram') + ' da lista'; }); pintaRoteiro(); });
   });
   document.querySelector('#janela .janela').classList.add('compra');
-  $('jnIc').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_PICK.relogio + '</svg>';
+  desenhar(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('jnIc'));
   pe();
 }
 [['opRepCron', 'cronologia'], ['opRepInv', 'inventario']].forEach(function(x){
@@ -173,39 +174,38 @@ export function abreDepois(){
 });
 export function pintaReposicao(){
   if (!estado || !$('repLista')) return;
-  var todos = estado.reposicao.toSorted(function(a, b){ return utc(repProxima(a)) - utc(repProxima(b)) || a.nome.localeCompare(b.nome, 'pt-BR'); });
-  pintaRepLista(todos);
+  pintaRepLista();
   // escolher de outro app: só com alguma chave ligada e algo para escolher
   var f = repFontes(), tem = {}, grupos = '';
   estado.reposicao.forEach(function(r){ if (!REP_EDIT || r.id !== REP_EDIT) tem[norm(r.nome)] = true; });
   ['cronologia', 'inventario'].forEach(function(app){
     var ops = f[app].itens.filter(function(i){ return i && i.nome && !tem[norm(i.nome)]; });
-    if (ops.length) grupos += '<optgroup label="' + REP_GRUPO[app] + '">' + ops.map(function(i){
+    grupos = juntar(grupos, ops.length ? html`<optgroup label="${REP_GRUPO[app]}">${ops.map(function(i){
       // A foto do consumível na opção
-      var ft = app === 'inventario' && i.foto && !REP_FOTO_FALHOU[i.foto] ? ' data-foto="api/reposicao/foto?id=' + encodeURIComponent(String(i.foto)) + '"' : '';
-      return '<option value="' + app + '|' + esc(i.nome) + '"' + ft + '>' + esc(i.nome) + (i.detalhe ? ' · ' + esc(i.detalhe) : '') + '</option>'; }).join('') + '</optgroup>';
+      var ft = app === 'inventario' && i.foto && !REP_FOTO_FALHOU[i.foto] ? 'api/reposicao/foto?id=' + encodeURIComponent(String(i.foto)) : nothing;
+      return html`<option value="${app}|${i.nome}" data-foto=${ft}>${i.nome}${i.detalhe ? ' · ' + emTexto(i.detalhe) : ''}</option>`; })}</optgroup>` : '');
   });
   $('repFonte').hidden = !grupos || !!REP_EDIT;  // Só na nova
-  $('repFonte').innerHTML = '<option value="">Escolher de outro app</option>' + grupos;
+  desenhar(html`<option value="">Escolher de outro app</option>${grupos}`, $('repFonte'));
   // Minha lista: o cartão Hora de repor. «na lista» é na lista aberta (com as listas prontas, a selecionada), e o Pôr na lista do que já está nela
   // vira Tirar da lista
   var vez = repNoAgoraLista(), fotos = repFotos();
   $('repAgora').hidden = !vez.length;
   $('repAgoraN').textContent = vez.length + (vez.length > 1 ? ' itens' : ' item');
   // A linha diz quando (Venceu em, Hora de repor, Repor amanhã, Repor em) e, do InventarIA, tem a foto
-  $('repAgoraLista').innerHTML = vez.map(function(r){
-    return '<li class="rep-vez">' + repAgoraLinha('', repFotoDe(r, fotos), r.nome, repAgoraTxt(r)) + linhaGratis(r.nome)
-      + '<div class="row-form">' + botaoPorSel('data-rep-por="' + r.id + '"', naListaSel(r.nome))
-      + '<button type="button" class="ghost big" data-rep-tenho="' + r.id + '"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Já tenho</button></div></li>';
-  }).join('');
+  desenhar(pedacos(vez.map(function(r){
+    return html`<li class="rep-vez">${repAgoraLinha('', repFotoDe(r, fotos), r.nome, repAgoraTxt(r))}${linhaGratis(r.nome)}<div
+      class="row-form">${botaoPorSel({'data-rep-por':r.id}, naListaSel(r.nome))}<button
+      type="button" class="ghost big" data-rep-tenho="${r.id}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Já tenho</button></div></li>`;
+  })), $('repAgoraLista'));
   $('repAgoraTodos').hidden = vez.filter(function(r){ return !naListaSel(r.nome); }).length < 2;
   pintaInvAgora(vez); pintaConta();
 }
 // ----- O Pôr na lista dos dois cartões do Agora vai para a lista aberta na tela -----
-var IC_POR = '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', IC_TIRA = '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+var IC_POR = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`, IC_TIRA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`;
 // De contorno também no Pôr na lista, como o Já tenho; o verde é do botão principal de um cartão, e aqui cada linha tem o seu
 function botaoPorSel(attr, na){
-  return '<button type="button" class="ghost big" ' + attr + ' aria-pressed="' + na + '">' + (na ? IC_TIRA + 'Tirar da lista' : IC_POR + 'Pôr na lista') + '</button>';
+  return html`<button type="button" class="ghost big" ${attrs(attr)} aria-pressed="${na}">${na ? html`${IC_TIRA}Tirar da lista` : html`${IC_POR}Pôr na lista`}</button>`;
 }
 // está na lista aberta (com as listas prontas, na selecionada, e o comprado nesta rodada não conta)
 function naListaSel(nome){
@@ -280,18 +280,18 @@ function pintaInvAgora(vez){
   // A foto do consumível, como na Reposição, e o toque na linha (fora do botão) abre a ficha dele no InventarIA, pelo painel do Home
   // Assistant (<painel>/i/<id>, o InventarIA); fora do Home Assistant (no exemplo), sem o toque
   var painel = MODO === 'addon' && REP_F && REP_F.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(REP_F.inventario.painel || '')) ? REP_F.inventario.painel : '';
-  $('invAgoraLista').innerHTML = cs.map(function(c){
+  desenhar(pedacos(cs.map(function(c){
     var ab = painel && c.id ? painel + '/i/' + encodeURIComponent(c.id) : '';
-    return '<li class="rep-vez">' + repAgoraLinha(ab, c.foto && !REP_FOTO_FALHOU[c.foto] ? String(c.foto) : '', c.nome, invAcabaTxt(c.dura_ate))
-      + '<div class="row-form">' + botaoPorSel('data-inv-por="' + esc(c.nome) + '"', naListaSel(c.nome)) + '</div></li>';
-  }).join('');
+    return html`<li class="rep-vez">${repAgoraLinha(ab, c.foto && !REP_FOTO_FALHOU[c.foto] ? String(c.foto) : '', c.nome, invAcabaTxt(c.dura_ate))}<div
+      class="row-form">${botaoPorSel({'data-inv-por':c.nome}, naListaSel(c.nome))}</div></li>`;
+  })), $('invAgoraLista'));
   $('invAgoraTodos').hidden = cs.filter(function(c){ return !naListaSel(c.nome); }).length < 2;
 }
 // a parte da linha com a foto, o nome e o quando; com `ab`, um link que abre a ficha no outro app (irNoHA)
 function repAgoraLinha(ab, ft, nome, txt){
-  var dentro = (ft ? '<img class="rep-foto" src="api/reposicao/foto?id=' + encodeURIComponent(ft) + '" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="' + esc(ft) + '">' : '')
-    + '<span class="rep-txt"><b>' + esc(nome) + '</b><small>' + txt + '</small></span>';
-  return ab ? '<a class="rep-ln" href="' + esc(ab) + '" target="_top" title="Abrir no InventarIA">' + dentro + '</a>' : '<div class="rep-ln">' + dentro + '</div>';
+  var dentro = html`${ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
+    class="rep-txt"><b>${nome}</b><small>${txt}</small></span>`;
+  return ab ? html`<a class="rep-ln" href="${ab}" target="_top" title="Abrir no InventarIA">${dentro}</a>` : html`<div class="rep-ln">${dentro}</div>`;
 }
 export function repDe(id){ return estado.reposicao.filter(function(r){ return r.id === id; })[0]; }
 // Mais › Reposição com o Procurar e o Abrir tudo no alto, o Agrupar por (Categoria, Quando repor, De onde veio, Nenhum por último; ui.repAgrupar) e
@@ -307,33 +307,33 @@ function repGrupo(r, como){
   return d <= 0 ? ['hora', 'Hora de repor'] : d <= 7 ? ['semana', 'Nesta semana'] : d <= 31 ? ['mes', 'Neste mês'] : ['depois', 'Mais tarde'];
 }
 // O ícone de cada grupo (eram todos o da tela)
-var REP_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', cronologia:IC_PICK.farmacias, inventario:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'};
+var REP_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:svg`<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>`, cronologia:IC_PICK.farmacias, inventario:svg`<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>`};
 var REP_ORDEM = {mercados:1, farmacias:2, petshops:3, outros:9, hora:1, semana:2, mes:3, depois:4, voce:1, cronologia:2, inventario:3};
 function pintaRepAgrupar(){
   var el = $('repAgrupar'), cur = repAgrupar(), shut = altoFechado('repAgruparFechado'), nome = REP_AGRUPAR.filter(function(o){ return o[0] === cur; })[0][1];
   el.className = 'agrupar' + (shut ? ' fechado' : '');
-  el.innerHTML = '<button type="button" class="agrupar-l" id="repAgruparL" tabindex="-1" data-rep-agrupar-dobra aria-expanded="' + !shut + '">' + icAg('layers') + '<span>Agrupar por</span>' + (shut ? '<span class="agrupar-val">· ' + esc(nome) + '</span>' : '') + '</button>'
-    + (shut ? '' : '<div class="seg agrupar-seg" role="group" aria-labelledby="repAgruparL" data-n="' + REP_AGRUPAR.length + '" style="--n:' + REP_AGRUPAR.length + '">' + REP_AGRUPAR.map(function(o){
-      return '<button type="button" data-rep-agrupar="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + icAg(o[2]) + '<span>' + esc(o[1]) + '</span></button>';
-    }).join('') + '</div>');
+  desenhar(html`<button type="button" class="agrupar-l" id="repAgruparL" tabindex="-1" data-rep-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${nome}</span>` : ''}</button>${
+    shut ? '' : html`<div class="seg agrupar-seg" role="group" aria-labelledby="repAgruparL" data-n="${REP_AGRUPAR.length}" style="--n:${REP_AGRUPAR.length}">${REP_AGRUPAR.map(function(o){
+      return html`<button type="button" data-rep-agrupar="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
+    })}</div>`}`, el);
 }
 // Na linha, fora do toque que abre o Editar, um dia a menos e um a mais no A cada (o item passa a contar em dias; nunca menos de 1 nem mais de 365);
 // a linha muda na hora e o app grava uma vez, 900 ms depois do último toque, com o Desfazer. Com menos de 380 px, os dois viram o ⋯, que abre a
 // janela com o − e o + grandes
-var IC_DIA = {menos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>', mais:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  tres:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
+var IC_DIA = {menos:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`, mais:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  tres:html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>`};
 function repDiasCal(r){ return Math.round((utc(repProxima(r)) - utc(repDesde(r))) / 86400000); }  // o A cada em dias (os meses pelo calendário, como o repor_dias do servidor)
 function repBotoes(r, grande){
-  var d = repDiasCal(r), nm = esc(r.nome);
+  var d = repDiasCal(r), nm = r.nome;
   var b = function(n, ic, txt, off){
-    return '<button type="button" class="' + (grande ? 'ghost big rep-dg' : 'rep-d') + '" data-rep-dias="' + n + '" data-id="' + esc(r.id) + '" aria-label="' + txt + (grande ? '' : ': ' + nm) + '" title="' + txt + '"' + (off ? ' disabled' : '') + '>' + ic + (grande ? txt : '') + '</button>';
+    return html`<button type="button" class="${grande ? 'ghost big rep-dg' : 'rep-d'}" data-rep-dias="${n}" data-id="${r.id}" aria-label="${txt}${grande ? '' : ': ' + nm}" title="${txt}" ?disabled=${off}>${ic}${grande ? txt : ''}</button>`;
   };
-  if (grande) return '<div class="rep-dias-grandes">' + b(-1, IC_DIA.menos, 'Um dia a menos', d <= 1) + b(1, IC_DIA.mais, 'Um dia a mais', d >= 365) + '</div>';
-  return '<div class="rep-dias" role="group" aria-label="Dias de ' + nm + '">' + b(-1, IC_DIA.menos, 'Um dia a menos', d <= 1) + b(1, IC_DIA.mais, 'Um dia a mais', d >= 365)
-    + '<button type="button" class="rep-d rep-dapaga" data-rep-apaga="' + esc(r.id) + '" aria-label="Apagar: ' + nm + '" title="Apagar">' + IC_L.lixo + '</button>'
-    + '<button type="button" class="rep-d rep-dmenu" data-rep-dmenu="' + esc(r.id) + '" aria-label="Mudar os dias: ' + nm + '" title="Mudar os dias">' + IC_DIA.tres + '</button></div>';
+  if (grande) return html`<div class="rep-dias-grandes">${b(-1, IC_DIA.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DIA.mais, 'Um dia a mais', d >= 365)}</div>`;
+  return html`<div class="rep-dias" role="group" aria-label="Dias de ${nm}">${b(-1, IC_DIA.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DIA.mais, 'Um dia a mais', d >= 365)}<button
+    type="button" class="rep-d rep-dapaga" data-rep-apaga="${r.id}" aria-label="Apagar: ${nm}" title="Apagar">${IC_L.lixo}</button><button
+    type="button" class="rep-d rep-dmenu" data-rep-dmenu="${r.id}" aria-label="Mudar os dias: ${nm}" title="Mudar os dias">${IC_DIA.tres}</button></div>`;
 }
-function repDiasCorpo(r){ return '<div class="jn-form rep-dias-jn"><p class="rep-dias-val"><b>' + repCadaTxt(r) + '</b><small>' + repQuando(r) + '</small></p>' + repBotoes(r, true) + '</div>'; }
+function repDiasCorpo(r){ return html`<div class="jn-form rep-dias-jn"><p class="rep-dias-val"><b>${repCadaTxt(r)}</b><small>${repQuando(r)}</small></p>${repBotoes(r, true)}</div>`; }
 function abreRepDias(id){
   var r = repDe(id); if (!r) return;
   abreJanela(r.nome, 'menu-reposicao', repDiasCorpo(r), function(e){ var b = e.target.closest('[data-rep-dias]'); if (b && !b.disabled) repPasso(repDe(b.dataset.id), Number(b.dataset.repDias)); });
@@ -347,10 +347,7 @@ function repPasso(r, n){
   var t = REP_TOQUES[r.id] || (REP_TOQUES[r.id] = {cada:r.cada, unidade:r.unidade, timer:0});
   r.cada = novo; r.unidade = 'dia';
   clearTimeout(t.timer);
-  // a linha muda no lugar (a ordem é pela próxima vez: repintar tudo tiraria a linha de baixo do dedo); a lista se arruma ao gravar
-  var ln = $('repLista').querySelector('[data-rep="' + r.id + '"]');
-  if (ln){ ln.querySelector('small').innerHTML = repCadaTxt(r) + ' · ' + repQuando(r); ln.parentNode.querySelector('.rep-dias').outerHTML = repBotoes(r); }
-  else pintaReposicao();
+  pintaRepLista();
   if (JN && JN.repDias === r.id) corpoJanela(repDiasCorpo(r));
   t.timer = setTimeout(function(){ repGravaDias(r.id, t); }, 900);
 }
@@ -379,8 +376,11 @@ function repFotoDe(r, fotos){
   if (r.origem !== 'inventario') return '';
   return r.foto && !REP_FOTO_FALHOU[r.foto] ? String(r.foto) : fotos[norm(r.nome)] || '';
 }
-function pintaRepLista(todos){
-  var q = dobraTxt(REP_Q), como = repAgrupar(), ic = $('menu-reposicao').querySelector('.h-ic').innerHTML;
+// a ordem é pela próxima vez; o que está nos toques do − e do +, pela de antes deles: a linha não sai de baixo do dedo, e a lista se arruma ao gravar
+function ignoreTaps(r){ var t = REP_TOQUES[r.id]; return t ? Object.assign({}, r, {cada:t.cada, unidade:t.unidade}) : r; }
+function pintaRepLista(){
+  var todos = estado.reposicao.toSorted(function(a, b){ return utc(repProxima(ignoreTaps(a))) - utc(repProxima(ignoreTaps(b))) || a.nome.localeCompare(b.nome, 'pt-BR'); });
+  var q = dobraTxt(REP_Q), como = repAgrupar(), ic = $('menu-reposicao').querySelector('.h-ic');
   var vis = todos.filter(function(r){ return !q || temTudo(dobraTxt(r.nome + ' ' + (r.origem ? REP_APP[r.origem] : '')), q); });
   var fotos = repFotos(), sel = !!(SELL && SELL.rep);
   if (sel){  // Só o que está à vista fica marcado
@@ -389,34 +389,34 @@ function pintaRepLista(todos){
   }
   var linhaSelRep = function(r){
     var on = !!SELL.sel[r.id], ft = repFotoDe(r, fotos);
-    return '<li class="hist-row rep-sel' + (on ? ' on' : '') + '"><button type="button" class="rep-selb" data-selrep="' + r.id + '" aria-pressed="' + on + '">'
-      + '<span class="sel-marca" aria-hidden="true">' + CHECK + '</span>'
-      + (ft ? '<img class="rep-foto" src="api/reposicao/foto?id=' + encodeURIComponent(ft) + '" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="' + esc(ft) + '">' : '')
-      + '<span class="hist-add"><b>' + esc(r.nome) + (r.origem ? '<span class="rep-de">' + REP_APP[r.origem] + '</span>' : '') + chipGratis(gratisDe(r.nome)) + '</b><small>' + repCadaTxt(r) + ' · ' + repQuando(r) + '</small></span></button></li>';
+    return keyedRow(r.id, html`<li class="hist-row rep-sel${on ? ' on' : ''}"><button type="button" class="rep-selb" data-selrep="${r.id}" aria-pressed="${on}"><span
+      class="sel-marca" aria-hidden="true">${CHECK}</span>${
+      ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
+      class="hist-add"><b>${r.nome}${r.origem ? html`<span class="rep-de">${REP_APP[r.origem]}</span>` : ''}${chipGratis(gratisDe(r.nome))}</b><small>${repCadaTxt(r)} · ${repQuando(r)}</small></span></button></li>`);
   };
   var linha = function(r){
     if (sel) return linhaSelRep(r);
     var ft = repFotoDe(r, fotos);  // A foto do consumível, quando há
-    return '<li class="hist-row">' + (ft ? '<img class="rep-foto" src="api/reposicao/foto?id=' + encodeURIComponent(ft) + '" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="api/reposicao/foto?id=' + encodeURIComponent(ft) + '" data-ver-tit="' + esc(r.nome) + '" data-foto="' + esc(ft) + '">' : '')
-      + '<button type="button" class="hist-add" data-rep="' + r.id + '" aria-label="Editar ' + esc(r.nome) + '"><b>' + esc(r.nome) + (r.origem ? '<span class="rep-de">' + REP_APP[r.origem] + '</span>' : '') + chipGratis(gratisDe(r.nome)) + '</b>'
-      + '<small>' + repCadaTxt(r) + ' · ' + repQuando(r) + '</small></button>' + repBotoes(r) + '</li>';
+    return keyedRow(r.id, html`<li class="hist-row">${ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="api/reposicao/foto?id=${encodeURIComponent(ft)}" data-ver-tit="${r.nome}" data-foto="${ft}">` : ''}<button
+      type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}"><b>${r.nome}${r.origem ? html`<span class="rep-de">${REP_APP[r.origem]}</span>` : ''}${chipGratis(gratisDe(r.nome))}</b><small
+      >${repCadaTxt(r)} · ${repQuando(r)}</small></button>${repBotoes(r)}</li>`);
   };
   var cartao = function(id, nome, n, corpo, k){
-    return '<section class="panel rep-grp" aria-labelledby="' + id + '"><div class="sec-head"><h2 id="' + id + '"><span class="h-ic" aria-hidden="true">' + (REP_IC[k] ? icAg(REP_IC[k]) : ic) + '</span>' + esc(nome)
-      + (n != null ? '<span class="sec-n">' + n + '</span>' : '') + '</h2></div>' + corpo + '</section>';
+    return html`<section class="panel rep-grp" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${REP_IC[k] ? icAg(REP_IC[k]) : cloneIcon(ic)}</span>${nome}${
+      n != null ? html`<span class="sec-n">${n}</span>` : ''}</h2></div>${corpo}</section>`;
   };
   var h;
   // O + do meio (e o Adicionar do alto no computador) cria a reposição. Nem com a lista vazia há a Nova reposição no fim; o cartão fica só com a
   // frase
-  if (!todos.length) h = cartao('h-rep', 'Itens da reposição', null, '<p class="sec-meta">O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.</p>');
-  else if (como === 'nenhum') h = vis.length ? cartao('h-rep', 'Itens da reposição', vis.length, '<ul class="rep-lista">' + vis.map(linha).join('') + '</ul>') : '';
+  if (!todos.length) h = cartao('h-rep', 'Itens da reposição', null, html`<p class="sec-meta">O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.</p>`);
+  else if (como === 'nenhum') h = vis.length ? cartao('h-rep', 'Itens da reposição', vis.length, html`<ul class="rep-lista">${keyedRows(vis.map(linha))}</ul>`) : '';
   else {
     var gs = {}, ordem = [];
-    vis.forEach(function(r){ var g = repGrupo(r, como); if (!gs[g[0]]){ gs[g[0]] = {nome:g[1], itens:[]}; ordem.push(g[0]); } gs[g[0]].itens.push(r); });
+    vis.forEach(function(r){ var g = repGrupo(ignoreTaps(r), como); if (!gs[g[0]]){ gs[g[0]] = {nome:g[1], itens:[]}; ordem.push(g[0]); } gs[g[0]].itens.push(r); });
     ordem.sort(function(a, b){ return REP_ORDEM[a] - REP_ORDEM[b]; });
-    h = ordem.map(function(k){ return cartao('h-repg-' + como + '-' + k, gs[k].nome, gs[k].itens.length, '<ul class="rep-lista">' + gs[k].itens.map(linha).join('') + '</ul>', k); }).join('');
+    h = pedacos(ordem.map(function(k){ return cartao('h-repg-' + como + '-' + k, gs[k].nome, gs[k].itens.length, html`<ul class="rep-lista">${keyedRows(gs[k].itens.map(linha))}</ul>`, k); }));
   }
-  $('repLista').innerHTML = h;
+  desenhar(h, $('repLista'));
   $('repLinha').hidden = !todos.length; $('repAlto').hidden = !todos.length;
   $('repNada').hidden = !todos.length || vis.length > 0;
   $('repBarra').hidden = !todos.length || sel;
@@ -536,8 +536,8 @@ export function pintaRepComprou(){
 }
 function repComprouTxt(){
   var c = REP_COMP;
-  $('repComprouTxt').innerHTML = 'Você comprou <b>' + esc(c.produto) + '</b>. Volta no Agora até 7 dias antes desse tempo'
-    + (c.aviso ? '. ' + esc(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.');
+  desenhar(html`Você comprou <b>${c.produto}</b>. Volta no Agora até 7 dias antes desse tempo${
+    c.aviso ? '. ' + emTexto(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.'}`, $('repComprouTxt'));
 }
 function repEscolheDur(n, un){
   var c = REP_COMP, dias = un === 'mes' && n % 12 === 0 ? n / 12 * 365 : repDias({cada:n, unidade:un}); if (!c) return;
@@ -558,7 +558,7 @@ ligaPrazo('repComprouOp', {prontos:REP_DUR, un:['dia', 'semana', 'mes'], rot:'Du
 $('repComprouNao').addEventListener('click', function(){ REP_COMP = null; pintaRepComprou(); });
 $('repLista').addEventListener('error', function(e){
   var im = e.target;
-  if (im && im.classList && im.classList.contains('rep-foto')){ REP_FOTO_FALHOU[im.dataset.foto] = true; im.remove(); }
+  if (im && im.classList && im.classList.contains('rep-foto')){ REP_FOTO_FALHOU[im.dataset.foto] = true; paintLater(pintaReposicao); }
 }, true);
 $('repLista').addEventListener('click', function(e){
   var sr = e.target.closest('[data-selrep]');
@@ -607,7 +607,7 @@ $('invAgoraTodos').addEventListener('click', function(){
 ['repAgoraLista', 'invAgoraLista'].forEach(function(id){  // a foto que não veio sai, como na Reposição
   $(id).addEventListener('error', function(e){
     var im = e.target;
-    if (im && im.classList && im.classList.contains('rep-foto')){ REP_FOTO_FALHOU[im.dataset.foto] = true; im.remove(); }
+    if (im && im.classList && im.classList.contains('rep-foto')){ REP_FOTO_FALHOU[im.dataset.foto] = true; paintLater(pintaReposicao); }
   }, true);
 });
 

@@ -4,37 +4,38 @@ import { oti, secIc } from "../components/item-row.js";
 import { fail, toast } from "../components/toast.js";
 import { renderView } from "../core/render.js";
 import { S, bensOn, consOn, garOn, itensOn, pecasOn, tiposOn, zonesOn } from "../core/state.js";
-import { $, PREVIEW, esc, ic, norm } from "../helpers/format.js";
+import { $, PREVIEW, ic, norm } from "../helpers/format.js";
 import { administra } from "../shared/home-assistant.js";
+import { desenhar, html, nothing, renderInto, valorVivo } from "../shared/lit.js";
 import { buscaOn } from "./item-research.js";
 import { switchHtml } from "./settings-integrations.js";
 import { horaHtml, moreNewsOptions, quemRecebe } from "./settings-news.js";
 
 export function moreOptions() {
-  return `${moreNewsOptions()}
+  return html`${moreNewsOptions()}
     <section class="panel" id="p-tipos">
       <h2>${secIc("package")}Inventário</h2>
       <ul class="opts">${[["itens-on", "itens-h", "package", "Usar itens da casa", "Os cômodos e o que há em cada um.", itensOn()],
       ["bens-on", "bens-h", "home", "Usar bens", "Casa, terreno, carro: o que fica fora de casa.", bensOn()],
       ["cons-on", "cons-h", "drop", "Usar consumíveis", "Sabão, café, pilhas: o que se gasta.", consOn()]]
       // o único ligado fica preso: pelo menos um tipo
-      .map(([k, h, i, t, d, on]) => { const so = on && tiposOn() === 1; return `<li><div class="ot"><b id="${h}">${oti(i)}${t}</b><span>${so ? "Pelo menos um fica ligado." : d}</span></div>
-        <div class="oa">${so ? switchHtml(k, on, h).replace("<input ", "<input disabled ") : switchHtml(k, on, h)}</div></li>${k === "cons-on" && on && itensOn() ? `<li class="sub"><div class="sub-box"><ul class="opts"><li>
+      .map(([k, h, i, t, d, on]) => { const so = on && tiposOn() === 1; return html`<li><div class="ot"><b id="${h}">${oti(i)}${t}</b><span>${so ? "Pelo menos um fica ligado." : d}</span></div>
+        <div class="oa">${switchHtml(k, on, h, so)}</div></li>${k === "cons-on" && on && itensOn() ? html`<li class="sub"><div class="sub-box"><ul class="opts"><li>
           <div class="ot"><b id="consc-h">${oti("rooms")}Consumíveis por cômodo</b><span>Cada consumível diz em que cômodo é usado.</span></div>
-          <div class="oa">${switchHtml("consc-on", S.settings.cons_comodo === true, "consc-h")}</div></li></ul></div></li>` : ""}`; }).join("")}</ul>
+          <div class="oa">${switchHtml("consc-on", S.settings.cons_comodo === true, "consc-h")}</div></li></ul></div></li>` : ""}`; })}</ul>
     </section>
-    ${itensOn() ? `<section class="panel" id="p-zones">
+    ${itensOn() ? html`<section class="panel" id="p-zones">
       <h2>${secIc("pin")}Zonas</h2>
       <ul class="opts"><li><div class="ot"><b id="zones-h">${oti("pin")}Usar zonas</b><span>Divide cada cômodo em partes, como Estante ou Rack da TV.</span></div>
         <div class="oa">${switchHtml("zones-on", zonesOn(), "zones-h")}</div></li></ul>
     </section>` : ""}
-    ${itensOn() || bensOn() ? `${garantiaPanel()}
+    ${itensOn() || bensOn() ? html`${garantiaPanel()}
     <section class="panel" id="p-anexos">
       <h2>${secIc("clip")}Anexos</h2>
       <ul class="opts"><li><div class="ot"><b id="anx-h">${oti("clip")}Usar anexos</b><span>Cada item ou bem guarda a nota fiscal, a garantia, o manual ou os documentos, em PDF ou foto.</span></div>
         <div class="oa">${switchHtml("anx-on", S.settings.anexos === true, "anx-h")}</div></li></ul>
     </section>` : ""}
-    ${itensOn() ? `<section class="panel" id="p-pecas">
+    ${itensOn() ? html`<section class="panel" id="p-pecas">
       <h2>${secIc("swap")}O que ele usa</h2>
       <ul class="opts"><li><div class="ot"><b id="pecas-h">${oti("swap")}Guardar as peças de cada item</b><span>O filtro, o refil ou o saco de cada aparelho, com o código e de quanto em quanto tempo se troca.${pecasOn() && !buscaOn() ? " Para procurar na internet, ligue o Manual e recall em Integrações." : ""}</span></div>
         <div class="oa">${switchHtml("pecas-on", pecasOn(), "pecas-h")}</div></li></ul>
@@ -48,16 +49,16 @@ export function moreOptions() {
 export const garAvisoOn = (qual = "garantia_aviso") => (itensOn() || bensOn()) && garOn() && S.settings[qual] === true;
 function garantiaPanel() {
   const on = garOn(), aviso = garAvisoOn(), dev = garAvisoOn("devolver_aviso"), hora = S.settings.garantia_hora || "10:00";
-  return `<section class="panel" id="p-garantia">
+  return html`<section class="panel" id="p-garantia">
       <h2>${secIc("calendar")}Garantia</h2>
       <ul class="opts"><li><div class="ot"><b id="gar-h">${oti("calendar")}Controlar garantia</b><span>Cada item ou bem guarda até quando vale a garantia e, se veio pela internet, até quando dá para devolver.</span></div>
         <div class="oa">${switchHtml("gar-on", on, "gar-h")}</div></li>
-      ${on ? `<li><div class="ot"><b id="gar-aviso-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, 30 dias antes.</span></div>
+      ${on ? html`<li><div class="ot"><b id="gar-aviso-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, 30 dias antes.</span></div>
         <div class="oa">${switchHtml("gar-aviso", aviso, "gar-aviso-h")}</div></li>
-      <li${aviso || dev ? ' class="tem-sub"' : ""}><div class="ot"><b id="dev-aviso-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, 2 dias antes.</span></div>
+      <li class=${aviso || dev ? 'tem-sub' : nothing}><div class="ot"><b id="dev-aviso-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, 2 dias antes.</span></div>
         <div class="oa">${switchHtml("dev-aviso", dev, "dev-aviso-h")}</div></li>` : ""}
-      ${aviso || dev ? `<li class="sub"><div class="sub-box aviso-quando">${horaHtml("gar-hora", hora)}
-          <div class="aviso-quem" data-slot="gar-quem">${quemRecebe("garantia")}</div></div></li>` : ""}</ul>
+      ${aviso || dev ? html`<li class="sub"><div class="sub-box aviso-quando">${horaHtml("gar-hora", hora)}
+          <div class="aviso-quem" data-slot="gar-quem" ${renderInto(quemRecebe("garantia"))}></div></div></li>` : ""}</ul>
     </section>`;
 }
 // A lista do Nunca controlar; ao ler a nota, o que casa vem desmarcado (o servidor confere: nfce.ignorado)
@@ -66,13 +67,13 @@ export const ehNcm = (r) => /^\d{2,8}$/.test(r), ehEan = (r) => /^\d{12,14}$/.te
 export const ncmTxt = (r) => String(r).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1.$2.$3");
 function nfceIgnorarPanel() {
   const l = S.settings.nfce_ignorar || [];
-  return `<section class="panel" id="p-nfce">
+  return html`<section class="panel" id="p-nfce">
       <h2>${secIc("receipt")}Nota fiscal</h2>
       <p class="lead">O que você nunca vai controlar, como alface ou pão, vem desmarcado ao ler a nota. Escreva um pedaço do nome, o NCM ou o código de barras do produto.</p>
-      <div class="nfce-ign-add"><input id="nfce-ign-in" class="input" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Nome, NCM ou código de barras" aria-label="Nome, NCM ou código de barras para nunca controlar">
+      <div class="nfce-ign-add"><input id="nfce-ign-in" class="input" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Nome, NCM ou código de barras" aria-label="Nome, NCM ou código de barras para nunca controlar" .value=${valorVivo("")}>
         <button type="button" class="btn" data-act="nfce-ign-add">${ic("plus", "sm")}Adicionar</button></div>
-      ${l.length ? `<ul class="nfce-ign-l" aria-label="Nunca controlar">${l.map((r, i) => `<li><span class="nfce-ign-t">${ic(ehNcm(r) || ehEan(r) ? "receipt" : "tag", "sm")}<span>${esc(ncmTxt(r))}${ehNcm(r) ? ' <small class="muted">NCM</small>' : ehEan(r) ? ' <small class="muted">código de barras</small>' : ""}</span></span>
-        <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${esc(`Tirar ${ncmTxt(r)}`)}" title="Tirar">${ic("close", "sm")}</button></li>`).join("")}</ul>` : '<p class="muted nfce-ign-vazio">Nada na lista.</p>'}
+      ${l.length ? html`<ul class="nfce-ign-l" aria-label="Nunca controlar">${l.map((r, i) => html`<li><span class="nfce-ign-t">${ic(ehNcm(r) || ehEan(r) ? "receipt" : "tag", "sm")}<span>${ncmTxt(r)}${ehNcm(r) ? html` <small class="muted">NCM</small>` : ehEan(r) ? html` <small class="muted">código de barras</small>` : ""}</span></span>
+        <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${`Tirar ${ncmTxt(r)}`}" title="Tirar">${ic("close", "sm")}</button></li>`)}</ul>` : html`<p class="muted nfce-ign-vazio">Nada na lista.</p>`}
     </section>`;
 }
 export async function nfceIgnorar(lista, msg) {
@@ -95,22 +96,22 @@ export function nfceIgnorarAdd() {
 // Os logins do Home Assistant que abrem o InventarIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
 // acesso.py).
 export let ACESSO = null;
-const acessoPanel = () => (administra() && !PREVIEW && !(ACESSO && !ACESSO.administra) ? `<section class="panel" id="p-acesso">
+const acessoPanel = () => (administra() && !PREVIEW && !(ACESSO && !ACESSO.administra) ? html`<section class="panel" id="p-acesso">
       <h2>${secIc("lock")}Quem abre este app</h2>
-      <div data-slot="acesso">${acessoMiolo()}</div>
+      <div data-slot="acesso" ${renderInto(acessoMiolo())}></div>
     </section>` : "");
 function acessoMiolo() {
   const A = ACESSO;
-  if (!A) return '<p class="help">Procurando os logins da casa…</p>';
-  return `<div class="seg agrupar-seg" role="group" aria-label="Quem abre este app" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => `<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`).join("")}</div>
-      ${A.todos ? "" : `<div class="sub-box acesso-quem"><div class="field"><span class="lbl" id="acesso-l">${oti("users")}Quem pode abrir</span>
-        <div class="quem" role="group" aria-labelledby="acesso-l">${A.logins.map((u) => `<button type="button" class="quem-p${u.pode ? " on" : ""}" data-act="acesso-quem" data-id="${esc(u.id)}" aria-pressed="${u.pode}"${u.admin ? " disabled" : ""}>${ic(u.admin ? "lock" : "user", "sm")}<b>${esc(u.nome)}</b></button>`).join("")}</div>
+  if (!A) return html`<p class="help">Procurando os logins da casa…</p>`;
+  return html`<div class="seg agrupar-seg" role="group" aria-label="Quem abre este app" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => html`<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
+      ${A.todos ? "" : html`<div class="sub-box acesso-quem"><div class="field"><span class="lbl" id="acesso-l">${oti("users")}Quem pode abrir</span>
+        <div class="quem" role="group" aria-labelledby="acesso-l">${A.logins.map((u) => html`<button type="button" class="quem-p${u.pode ? " on" : ""}" data-act="acesso-quem" data-id="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? "lock" : "user", "sm")}<b>${u.nome}</b></button>`)}</div>
         <p class="help">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div>`}`;
 }
 function pintaAcesso() {
   const el = $('#view [data-slot="acesso"]');
   if (el && ACESSO && !ACESSO.administra) el.closest(".panel").remove();
-  else if (el) el.innerHTML = acessoMiolo();
+  else if (el) desenhar(acessoMiolo(), el);
 }
 export function loadAcesso() {
   if (!ACESSO && $('#view [data-slot="acesso"]')) API.get("api/acesso").then((r) => { ACESSO = r; pintaAcesso(); }, (e) => naoCarregou(e, "acesso"));
@@ -124,11 +125,11 @@ export function mudaAcesso(corpo, msg) {
 // que abre o app direto (Atalho fixado do app do Home Assistant no Android). Fora do Home Assistant, não aparece.
 function moreShortcut() {
   if (!S.atalho) return "";
-  return `<section class="panel" id="p-atalho">
+  return html`<section class="panel" id="p-atalho">
       <h2>${secIc("phone")}Atalho no celular</h2>
       <p class="lead">Um ícone na tela inicial do celular que abre o InventarIA direto.</p>
       <ol class="steps"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-      <div class="field atalho-f"><label for="atalho-c">${oti("external")}Caminho</label><div class="copy-row"><input id="atalho-c" class="input" readonly value="${esc(S.atalho)}">
+      <div class="field atalho-f"><label for="atalho-c">${oti("external")}Caminho</label><div class="copy-row"><input id="atalho-c" class="input" readonly value="${S.atalho}">
         <button type="button" class="btn" data-act="copy-field" data-target="atalho-c">${ic("copy")}Copiar</button></div></div>
     </section>`;
 }

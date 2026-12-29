@@ -75,13 +75,13 @@ async def body(r, p):
             "renderNews: o grupo em dois cômodos, o recall, o ainda não conferido, o nada novo e os deixados de fora")
     r.check(await js("return !document.querySelector('#view [data-busca-de]')"), "renderNews: 1.154.0, sem a busca dentro da lista")
     r.eq(await js("""const pp = document.querySelector('#view #pp'); pp.classList.add('pesq-tudo');
-        for (const s of pp.querySelectorAll('[data-slot]')) if (/Carregando/.test(s.textContent)) s.innerHTML = '';
+        for (const s of pp.querySelectorAll('[data-slot]')) if (/Carregando/.test(s.textContent)) T.desenhar('', s);
         T.BUSCA.pesq = NI.fNome.split(' ').reverse().join(' '); T.aplicarBuscas();
         const out = document.querySelector('#view .news-out').open;
         T.BUSCA.pesq = 'zzzz nada'; T.aplicarBuscas();
         const nada = document.querySelector('#view [data-busca-nada="pesq"]'), lista = document.querySelector('#p-news-list');
         const r1 = [out, !nada.hidden, lista.hidden];
-        const par = document.querySelector('#view [data-slot="par-list"]'); par.innerHTML = '<p class="muted">Carregando…</p>'; T.aplicarBuscas();
+        const par = document.querySelector('#view [data-slot="par-list"]'); T.desenhar('Carregando…', par); T.aplicarBuscas();
         r1.push(!par.closest('section').hidden, nada.hidden);
         T.BUSCA.pesq = ''; T.aplicarBuscas(); pp.classList.remove('pesq-tudo');
         return r1.concat([nada.hidden, lista.hidden])"""), [True, True, True, True, True, True, False],
@@ -92,7 +92,7 @@ async def body(r, p):
         T.newsOv = { cats: [] }; T.renderNews(); res.push(slot('news-list').includes('Nenhum item'));
         T.newsOv = null; T.renderNews(); res.push(true);
         return res"""), [True, True, True, True], "renderNews: pendentes, sem nada, sem itens nem triagem, sem a lista")
-    r.eq(await js("return [T.newsSt(null), T.newsPill(null), T.newsRank(null), T.semNova(null), JSON.stringify(T.semNova({ at: 1 })),"
+    r.eq(await js("return [T.newsSt(null), toMarkup(T.newsPill(null)), T.newsRank(null), T.semNova(null), JSON.stringify(T.semNova({ at: 1 })),"
                   " JSON.stringify(T.semNova({ news: {} }))]"),
          ["Ainda não conferido", "", 3, None, '{"at":1}', '{"news":{"novidades":[]}}'], "newsSt, newsPill, newsRank e semNova sem nada")
 

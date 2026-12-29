@@ -1,6 +1,7 @@
-# CorrerIA
-
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="96" alt=""></p>
+
+<h1 align="center">CorrerIA</h1>
+
 <p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria"><b>Ver a demonstração do CorrerIA</b></a></p>
 
 Os módulos num lugar só, para perguntar e pedir:

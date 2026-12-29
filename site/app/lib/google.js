@@ -1,9 +1,9 @@
-// O Google Agenda e o Google Tasks, com as regras da agenda.js e da lista.js: ler o que mudou e gravar lá. Quem guarda a cópia é a fora.js.
+// O Google Agenda e o Google Tasks, com as regras da calendar.js e da todo-list.js: ler o que mudou e gravar lá. Quem guarda a cópia é a external.js.
 //   Agenda: https://developers.google.com/workspace/calendar/api/v3/reference e …/calendar/api/guides/sync, …/guides/recurringevents
 //   Tasks:  https://developers.google.com/workspace/tasks/reference/rest (o prazo é só o dia: «the time portion of the timestamp is discarded»)
 import crypto from "node:crypto";
-import { Agenda, INVALIDO, NAO_ACHEI, chaveDe, comFuso, ehDia, escrever, limpo, parede, partes, recusa } from "./agenda.js";
-import { lerRegra } from "./repete.js";
+import { Agenda, INVALIDO, NAO_ACHEI, chaveDe, comFuso, ehDia, escrever, limpo, parede, partes, recusa } from "./calendar.js";
+import { lerRegra } from "./recurrence.js";
 
 const DIA = 86400000;
 export const SEM_NOME = "Sem título";
@@ -79,7 +79,7 @@ const naoMostra = (e) => e.eventType === "workingLocation" || recusado(e); // on
 const chaves = (linha) => linha.slice(linha.indexOf(":") + 1).split(",").filter(Boolean)
   .map((d) => (d.endsWith("Z") ? chaveDe(escrever(parede(d.replace(/^(....)(..)(..)T(..)(..)(..)Z$/, "$1-$2-$3T$4:$5:$6Z")))) : d));
 
-/** Um evento do Google → como a agenda.js guarda. */
+/** Um evento do Google → como a calendar.js guarda. */
 function guardado(e) {
   const o = { inicio: ponto(e.start), fim: ponto(e.end), summary: e.summary || SEM_NOME, description: semHTML(e.description || ""), location: e.location || "" };
   if (!e.recurrence) return o;
@@ -88,7 +88,7 @@ function guardado(e) {
   o.fora = e.recurrence.filter((l) => /^EXDATE/i.test(l)).flatMap(chaves);
   o.mudadas = {};
   if (rdate.length) o.rdate = rdate;
-  // o que a repete.js não segue: o Google conta as vezes, e valem as que ele disser
+  // o que a recurrence.js não segue: o Google conta as vezes, e valem as que ele disser
   if (regras.length !== 1 || /BY(WEEKNO|YEARDAY|HOUR|MINUTE|SECOND)=/.test(o.rrule) || !lerRegra(o.rrule) || rdate.length || (e.start.dateTime && !mesmoFuso(e.start.timeZone))) o.so = [];
   return o;
 }

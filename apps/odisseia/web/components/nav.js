@@ -2,17 +2,19 @@
 import { salvarBusca } from "../api/lists.js";
 import { ir } from "../core/navigation.js";
 import { render } from "../core/render.js";
+import { dobraLado } from "../core/shared-html.js";
 import { NOMES, S } from "../core/state.js";
 import { estiloCor } from "../core/theme.js";
 import { ligados, semAcento, temTudo } from "../helpers/format.js";
 import { ICONE_APP } from "../screens/home.js";
 import { numeroAgora } from "../screens/more.js";
 import { catDaBusca, soAgora, unicas } from "../screens/search.js";
-import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { attrs, desenhar, html, nothing, repeat, valorVivo } from "../shared/lit.js";
+import { CURTO, dicaLado, vestirLado } from "../shared/side-menu.js";
 import { guarda, navItens } from "./fields.js";
 import { addRotulo } from "./header.js";
-import { $, esc, ic } from "./icons.js";
-import { selecaoDe, voltarSelecao } from "./window.js";
+import { $, comLado, ic } from "./icons.js";
+import { LADO } from "./side-state.js";
 
 export function soFiltro(f) {
   Object.assign(S.busca, { texto: '', tipo: '', situacao: '', quem: '', categoria: '', agora: '', ate: '' }, f);
@@ -39,10 +41,10 @@ function ladoCategorias() {
   const gs = catsLado(), acesa = soCat(), conta = new Map(), chave = (k, id) => (unicas() ? '' : k) + id;
   if (!gs.length) return '';
   S.e.titulos.forEach(t => { const k = chave(t.tipo, t.categoria); conta.set(k, (conta.get(k) || 0) + 1); });
-  const linhas = gs.map(([k, cs]) => [k, cs.map(c => `<button type="button" class="side-list" data-resultado data-a="lado-cat" data-v="${esc(c.id)}" data-caminho="/categoria/${esc(c.id)}" style="${estiloCor(c.cor)}"${acesa === c.id ? ' aria-current="page"' : ''}><span class="dot"></span><span class="sl-name">${esc(c.nome)}</span><span class="side-num">${conta.get(chave(k, c.id)) || 0}</span></button>`).join('')]);
-  return `<div class="side-h">Categorias<small>${gs.reduce((n, [, cs]) => n + cs.length, 0)}</small></div>
-      <label class="side-busca">${ic('search')}<input id="lado-q" type="search" placeholder="Procurar" aria-label="Procurar categoria" enterkeyhint="search" autocomplete="off"></label>
-      <div class="side-lists" data-resultados>${linhas.map(([k, h]) => `<div class="side-grupo">${gs.length > 1 ? `<p class="side-sub">${NOMES[k]}</p>` : ''}${h}</div>`).join('')}<p class="side-vazio" hidden>Nada com esse nome. Tente outra palavra.</p></div>`;
+  const linhas = gs.map(([k, cs]) => [k, repeat(cs, c => c.id, c => html`<button type="button" class="side-list" data-resultado data-a="lado-cat" data-v="${c.id}" data-caminho="/categoria/${c.id}" style="${estiloCor(c.cor)}" aria-current=${acesa === c.id ? 'page' : nothing}><span class="dot"></span><span class="sl-name">${c.nome}</span><span class="side-num">${conta.get(chave(k, c.id)) || 0}</span></button>`)]);
+  return html`<div class="side-h">Categorias<small>${gs.reduce((n, [, cs]) => n + cs.length, 0)}</small></div>
+      <label class="side-busca">${ic('search')}<input id="lado-q" type="search" placeholder="Procurar" aria-label="Procurar categoria" enterkeyhint="search" autocomplete="off" .value=${valorVivo(LADO_Q)}></label>
+      <div class="side-lists" data-resultados>${linhas.map(([k, h]) => html`<div class="side-grupo">${gs.length > 1 ? html`<p class="side-sub">${NOMES[k]}</p>` : ''}${h}</div>`)}<p class="side-vazio" hidden>Nada com esse nome. Tente outra palavra.</p></div>`;
 }
 // o Procurar da barra: esconde as linhas que não casam (sem acento nem maiúscula) e o nome do tipo que ficou sem nenhuma
 export let LADO_Q = '';
@@ -77,33 +79,29 @@ const aba = () => (S.tela === 'graficos' && !guarda() ? 'graficos' : ['config', 
 // Na barra lateral também os Gráficos e o Relatório, antes do Mais
 const LADO_MAIS = [['graficos', 'Gráficos', 'chart'], ['relatorio', 'Relatório', 'relatorio']];
 const ladoMais = () => LADO_MAIS.filter(([k]) => !navItens().some(x => x[0] === k));
-// a barra lateral à vista: o mesmo @media do styles.css (#lado); as telas que ela lista (as situações abrem o Buscar)
-export const LADO_MQ = '(min-width: 1000px)';
-export const comLado = () => { try { return matchMedia(LADO_MQ).matches; } catch { return false; } };
+// as telas que a barra lateral lista (as situações abrem o Buscar)
 export const telasDoLado = () => new Set([...navItens().map(([k]) => k).filter(k => k !== '+'), ...LADO_MAIS.map(([k]) => k)]);
+LADO.pinta = () => { vestirLado(); pintarNav(); };
 vestirLado();
 export function pintarNav() {
   // O número vermelho ao lado do Agora: quantas linhas do Agora pedem uma ação (o .side-badge do ResolvIA)
-  const N = numeroAgora(), selo = N ? `<span class="side-badge" aria-hidden="true">${N > 99 ? '99+' : N}</span>` : '';
-  const dito = k => (N && k === 'agora' ? ` aria-label="Agora: ${N === 1 ? '1 item precisa' : `${N} itens precisam`} de atenção"` : '');
-  $('#nav').innerHTML = `<div class="in n${navItens().length}">${navItens().map(([k, n, i]) => k === '+' ? `<button class="add" data-a="adicionar" ${addRotulo()}><span class="pill">${ic(i)}</span></button>`
-    : `<button class="${aba() === k ? 'on' : ''}" data-a="ir" data-v="${k}"${aba() === k ? ' aria-current="page"' : ''}${dito(k)}>${ic(i)}<span>${n}</span>${k === 'agora' ? selo : ''}</button>`).join('')}</div>`;
-  pintarLado(`<div class="side-alto"><button type="button" class="side-brand ir-inicio" data-a="ir" data-v="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}${CURTO ? '' : 'Odisse<span>IA</span>'}</button>${dobraLado()}</div><nav class="side-nav">${navItens().flatMap(x => x[0] === 'mais' ? [...ladoMais(), x] : [x]).map(([k, nome, i]) => k === '+' ? ''
-    : `<button class="side-link" data-a="ir" data-v="${k}" data-caminho="/${k === 'agora' ? '' : k}"${(LADO_MAIS.some(l => l[0] === S.tela) ? S.tela : aba()) === k && !(k === 'buscar' && soCat()) ? ' aria-current="page"' : ''}${dito(k)}${dicaLado(nome)}>${ic(i)}<span>${nome}</span>${k === 'agora' ? selo : ''}</button>`).join('')}</nav>
+  const N = numeroAgora(), selo = N ? html`<span class="side-badge" aria-hidden="true">${N > 99 ? '99+' : N}</span>` : '';
+  const dito = k => (N && k === 'agora' ? { 'aria-label': `Agora: ${N === 1 ? '1 item precisa' : `${N} itens precisam`} de atenção` } : null);
+  desenhar(html`<div class="in n${navItens().length}">${navItens().map(([k, n, i]) => k === '+' ? html`<button class="add" data-a="adicionar" ${attrs(addRotulo())}><span class="pill">${ic(i)}</span></button>`
+    : html`<button class="${aba() === k ? 'on' : ''}" data-a="ir" data-v="${k}" aria-current=${aba() === k ? 'page' : nothing} ${attrs(dito(k))}>${ic(i)}<span>${n}</span>${k === 'agora' ? selo : ''}</button>`)}</div>`, $('#nav'));
+  pintarLado(html`<div class="side-alto"><button type="button" class="side-brand ir-inicio" data-a="ir" data-v="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}${CURTO ? '' : html`Odisse<span>IA</span>`}</button>${dobraLado()}</div><nav class="side-nav">${navItens().flatMap(x => x[0] === 'mais' ? [...ladoMais(), x] : [x]).map(([k, nome, i]) => k === '+' ? ''
+    : html`<button class="side-link" data-a="ir" data-v="${k}" data-caminho="/${k === 'agora' ? '' : k}" aria-current=${(LADO_MAIS.some(l => l[0] === S.tela) ? S.tela : aba()) === k && !(k === 'buscar' && soCat()) ? 'page' : nothing} ${attrs(dito(k))} ${attrs(dicaLado(nome))}>${ic(i)}<span>${nome}</span>${k === 'agora' ? selo : ''}</button>`)}</nav>
       ${comLado() ? ladoCategorias() : ''}
       <apps-do-site></apps-do-site>
-      <div class="side-foot">OdisseIA v${esc(S.e.versao)}</div>`);
+      <div class="side-foot">OdisseIA v${S.e.versao}</div>`);
 }
-// A barra do lado só se redesenha quando muda, e o foco (o Procurar com o cursor, a linha das setas) fica onde estava
-let LADO_HTML = '';
-function pintarLado(html) {
-  const lado = $('#lado'), a = lado.contains(document.activeElement) ? document.activeElement : null, sel = a && selecaoDe(a);
-  if (html === LADO_HTML) return;
-  lado.innerHTML = LADO_HTML = html;
-  const q = $('#lado-q'), caminho = a && a.dataset.caminho;
-  if (q) q.value = LADO_Q;
-  letraLado();
+// A letra da lista só se mede de novo quando os nomes mudam. O botão de recolher vem em texto, de shared/, e nasce de novo quando muda: o foco volta
+let LADO_NOMES = '';
+function pintarLado(marca) {
+  const lado = $('#lado'), naDobra = lado.contains(document.activeElement) && document.activeElement.classList.contains('side-dobra');
+  desenhar(marca, lado);
+  const nomes = [...lado.querySelectorAll('.side-list')].map(b => b.textContent).join('\n');
+  if (nomes !== LADO_NOMES) { LADO_NOMES = nomes; letraLado(); }
   filtrarLado();
-  const volta = !a ? null : a.id === 'lado-q' ? q : a.classList.contains('side-dobra') ? lado.querySelector('.side-dobra') : caminho != null ? lado.querySelector(`[data-caminho="${CSS.escape(caminho)}"]`) : null;
-  if (volta) { volta.focus({ preventScroll: true }); voltarSelecao(volta, sel); }
+  if (naDobra) lado.querySelector('.side-dobra').focus({ preventScroll: true });
 }

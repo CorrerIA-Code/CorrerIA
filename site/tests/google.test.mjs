@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { semHTML } from "../app/lib/google.js";
-import { abrirFora, ate } from "./_fora.mjs";
+import { abrirFora, ate } from "./_external.mjs";
 import { ligarGoogle } from "./_google.mjs";
 
 const SP = "America/Sao_Paulo", CAL = "calendar.google_familia", LISTA = "todo.google_mercado", LA = "familia@group.calendar.google.com";
@@ -293,7 +293,7 @@ test("o Google não responde: vale a última cópia, e a mudança é recusada na
   await c.cria(CAL, { summary: "uma vez", dtstart: "2026-12-30", dtend: "2026-12-31" });
   assert.equal(g.vivos(LA).filter((e) => e.summary === "uma vez").length, 1);
   // desligado e ligado de novo: a cópia está no disco
-  const { Fora } = await import("../app/lib/fora.js");
+  const { Fora } = await import("../app/lib/external.js");
   const f = new Fora(c.pasta);
   t.after(() => f.fechar());
   assert.equal(f.lista.length, 2);

@@ -10,6 +10,7 @@ import { salvar } from "../core/save.js";
 import { D, G, MODO, SETORES, estado } from "../core/state.js";
 import { dataBR, diasAte, norm } from "../helpers/format.js";
 import { ehEscolha, ehSim, igualQ, itemDe, noSetor, nomeDoItem, setorDe, trocaPorSimilar } from "../helpers/price-math.js";
+import { travar } from "../shared/lit.js";
 import { trocaNome } from "./add-item.js";
 import { SIM_NOME, SIM_SALVOS } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
@@ -62,9 +63,9 @@ $('wish').addEventListener('click', function(e){
   }
   // O similar vai para a lista só como o item, sem a marca, o tamanho e a embalagem (a busca ainda compara as lojas)
   if (b.dataset.simpor != null){  // O similar entra na lista (na lista aberta) como um item novo
-    var orig = estado.lista[Number(b.dataset.simpor)];
-    nomeDoItem(b.dataset.simNome).then(function(np){
-      SIM_NOME[norm(b.dataset.simNome)] = np;
+    var orig = estado.lista[Number(b.dataset.simpor)], similarName = b.dataset.simNome;  // lido já: depois da espera, o botão pode ser o de outro
+    nomeDoItem(similarName).then(function(np){
+      SIM_NOME[norm(similarName)] = np;
       var ja = itemDaLista(np);
       // O similar que entrou como outro item sai pelo mesmo botão, com o Desfazer; o que é o próprio item (o nome sem a marca é o dele) continua com
       // o aviso
@@ -160,7 +161,7 @@ $('limparNao').addEventListener('click', function(){ $('limparConf').hidden = tr
 $('limparSim').addEventListener('click', function(){
   // A lista só sai depois da cópia: com o servidor ocupado, a mudança chegava antes, e a cópia guardava a lista já vazia
   var sim = this; if (sim.disabled) return;
-  sim.disabled = true;
+  travar(sim);
   guardarVersao('limpar').catch(function(){}).then(function(){
     sim.disabled = false;
     $('limparConf').hidden = true;

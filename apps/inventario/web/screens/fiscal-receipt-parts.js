@@ -4,7 +4,8 @@ import { circulo } from "../components/fields.js";
 import { oti } from "../components/item-row.js";
 import { DURS, durNum, durText } from "../core/constants.js";
 import { S, consOn, isCons } from "../core/state.js";
-import { esc, ic, money, norm, parseMoney, plural } from "../helpers/format.js";
+import { ic, money, norm, parseMoney, plural } from "../helpers/format.js";
+import { attrs, html, live } from "../shared/lit.js";
 import { conferirLista, setListaDe } from "./home.js";
 import { ehNcm, ncmTxt } from "./settings-options.js";
 
@@ -119,22 +120,22 @@ export function gastoDaNota(st, pintar) {
     return l.sort((x, y) => y.cents - x.cents);
   };
   const sepNome = (id) => (catsGasto().find((c) => c.id === id) || {}).nome || "Sem categoria";
-  const sepCor = (id) => { const c = String((catsGasto().find((x) => x.id === id) || {}).cor || ""); return /^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(c) ? ` style="--c:${c}"` : ""; };
+  const sepCor = (id) => { const c = String((catsGasto().find((x) => x.id === id) || {}).cor || ""); return /^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(c) ? { style: `--c:${c}` } : null; };
   const sepQtd = (x) => plural(x.itens.length, "produto", "produtos") + (x.dif ? `, ${x.dif < 0 ? "desconto de" : "mais"} ${money(Math.abs(x.dif) / 100)}` : "");
   // pk: o botão de escolha do passo do gasto (o mesmo da Conta e das Parcelas)
   const separadoH = (pk) => {
-    if (!st.sepOk) return `<p class="nfce-busy"><span class="spin"></span>Separando por categoria…</p>`;
-    const grade = (atual, rot) => `<div class="pick-grid" role="group" aria-label="${esc(rot)}">${catsGasto().map((c) => pk("sep-cat", c.id, c.id === atual, "tag", c.nome, c.cor)).join("")}</div>`;
-    const grupos = gruposSep(), ocup = st.ocupado ? " disabled" : "";
-    const prod = (k) => { const i = st.itens[k], ab = st.sepTroca === k; return `<li><button type="button" class="nrow" data-nfce="sep-item" data-v="${k}" aria-expanded="${ab}"${ocup}>
-          <span class="nb"><b>${esc(i.nome || i.nome_original)}</b></span><span class="nfce-sep-v">${esc(money(i.valor || 0))}</span>${ic("chev", "sm seta")}</button>
+    if (!st.sepOk) return html`<p class="nfce-busy"><span class="spin"></span>Separando por categoria…</p>`;
+    const grade = (atual, rot) => html`<div class="pick-grid" role="group" aria-label="${rot}">${catsGasto().map((c) => pk("sep-cat", c.id, c.id === atual, "tag", c.nome, c.cor))}</div>`;
+    const grupos = gruposSep(), ocup = st.ocupado ? { disabled: true } : null;
+    const prod = (k) => { const i = st.itens[k], ab = st.sepTroca === k; return html`<li><button type="button" class="nrow" data-nfce="sep-item" data-v="${k}" aria-expanded="${ab}" ${attrs(ocup)}>
+          <span class="nb"><b>${i.nome || i.nome_original}</b></span><span class="nfce-sep-v">${money(i.valor || 0)}</span>${ic("chev", "sm seta")}</button>
           ${ab ? grade(i.sep, `Categoria de ${i.nome || i.nome_original}`) : ""}</li>`; };
-    return `<div class="field dobravel" data-val-fixo="${esc(grupos.map((x) => sepNome(x.cat)).join(", "))}"><span class="lbl" id="nfce-sep-l">Categorias</span>
-        <ul class="nlist nfce-sep" aria-labelledby="nfce-sep-l">${grupos.map((x) => { const ab = st.sepAberto === x.cat, nome = sepNome(x.cat), todos = st.sepTroca === "todos"; return `<li>
-          <button type="button" class="nrow" data-nfce="sep-grupo" data-v="${esc(x.cat)}" aria-expanded="${ab}"${ocup}><span class="nfce-sep-dot" aria-hidden="true"${sepCor(x.cat)}></span>
-            <span class="nb"><b>${esc(nome)}</b><span class="nm">${esc(sepQtd(x))}</span></span><span class="val">${esc(money(x.cents / 100))}</span>${ic("chev", "sm seta")}</button>
-          ${ab ? `<div class="sub-box nfce-sep-b">${x.itens.length > 1 ? `<button type="button" class="btn" data-nfce="sep-todos" aria-expanded="${todos}"${ocup}>${ic("tag", "sm")}Trocar todos</button>
-            ${todos ? grade(x.cat, `Categoria de todos os de ${nome}`) : ""}` : ""}<ul class="nlist nfce-sep-l">${x.itens.map(prod).join("")}</ul></div>` : ""}</li>`; }).join("")}</ul></div>`;
+    return html`<div class="field dobravel" data-val-fixo="${grupos.map((x) => sepNome(x.cat)).join(", ")}"><span class="lbl" id="nfce-sep-l">Categorias</span>
+        <ul class="nlist nfce-sep" aria-labelledby="nfce-sep-l">${grupos.map((x) => { const ab = st.sepAberto === x.cat, nome = sepNome(x.cat), todos = st.sepTroca === "todos"; return html`<li>
+          <button type="button" class="nrow" data-nfce="sep-grupo" data-v="${x.cat}" aria-expanded="${ab}" ${attrs(ocup)}><span class="nfce-sep-dot" aria-hidden="true" ${attrs(sepCor(x.cat))}></span>
+            <span class="nb"><b>${nome}</b><span class="nm" .textContent=${live(sepQtd(x))}></span></span><span class="val" .textContent=${live(money(x.cents / 100))}></span>${ic("chev", "sm seta")}</button>
+          ${ab ? html`<div class="sub-box nfce-sep-b">${x.itens.length > 1 ? html`<button type="button" class="btn" data-nfce="sep-todos" aria-expanded="${todos}" ${attrs(ocup)}>${ic("tag", "sm")}Trocar todos</button>
+            ${todos ? grade(x.cat, `Categoria de todos os de ${nome}`) : ""}` : ""}<ul class="nlist nfce-sep-l">${x.itens.map(prod)}</ul></div>` : ""}</li>`; })}</ul></div>`;
   };
   const gastoCorpo = (valor) => ({
     ativo: true,
@@ -194,23 +195,23 @@ export function listaDaNota(st, corpo, pintar) {
   const listaH = () => {
     const L = st.lista;
     if (!L) return "";
-    if (L.fase === "vendo") return `<p class="nfce-busy"><span class="spin"></span>Vendo a lista de compras…</p>`;
-    if (L.fase === "falhou") return `<div class="nfce-alert erro">${ic("alert", "sm")}<span>Não consegui ver a lista de compras. ${esc(L.erro)}</span></div>
+    if (L.fase === "vendo") return html`<p class="nfce-busy"><span class="spin"></span>Vendo a lista de compras…</p>`;
+    if (L.fase === "falhou") return html`<div class="nfce-alert erro">${ic("alert", "sm")}<span>Não consegui ver a lista de compras. ${L.erro}</span></div>
         <button type="button" class="btn nfce-lista-bt" data-nfce="lista-ver">${ic("refresh", "sm")}Tentar de novo</button>`;
-    const erro = L.erro ? `<div class="nfce-alert erro">${ic("alert", "sm")}<span>${esc(L.erro)}</span></div>` : "";
-    if (L.fase === "feito") return `${erro}<div class="nfce-alert ok">${ic("cart", "sm")}<span>Comprado na lista do EconomIA: <b>${plural(L.n, "item", "itens")}</b>.</span></div>
+    const erro = L.erro ? html`<div class="nfce-alert erro">${ic("alert", "sm")}<span>${L.erro}</span></div>` : "";
+    if (L.fase === "feito") return html`${erro}<div class="nfce-alert ok">${ic("cart", "sm")}<span>Comprado na lista do EconomIA: <b>${plural(L.n, "item", "itens")}</b>.</span></div>
         <button type="button" class="btn nfce-lista-bt" data-nfce="lista-desfazer">${ic("history", "sm")}Desfazer</button>`;
     const nc = L.certos.length, nd = L.duvidas.length, sel = new Set(listaMarcados().map(([p]) => p)).size, off = L.fase === "pondo";
     if (!nc && !nd) return "";
-    const linha = (l) => { const i = st.itens[l]; return [i.nome, `${String(i.qtd).replace(".", ",")} ${i.un}`, i.valor ? money(i.valor) : ""].filter(Boolean).map(esc).join(" · "); };
-    return `${erro}
-        ${nc ? `<div class="field"><span class="lbl">${oti("cart")}${nc === 1 ? "1 item da lista está na nota" : `${nc} itens da lista estão na nota`}</span>
-          <ul class="nlist anx-sug nfce-na-lista">${L.certos.map((x, k) => `<li><label class="nrow">${circulo(`data-nfce-lista="${k}"${x.on ? " checked" : ""}${off ? " disabled" : ""}`)}
-            <span class="anx-sug-t"><span>${esc(x.produto)}</span>${x.linhas.map((l) => `<small>${linha(l)}</small>`).join("")}</span></label></li>`).join("")}</ul></div>` : ""}
-        ${nd ? `<div class="field"><span class="lbl">${oti("checks")}${nd === 1 ? "Qual item da lista é este?" : "Quais itens da lista são estes?"}</span>
-          <ul class="nfce-quais">${L.duvidas.map((x, k) => `<li><span class="nfce-qual">${linha(x.linha)}</span>
-            <div class="pick-grid" role="group" aria-label="${esc(`Item da lista: ${st.itens[x.linha].nome}`)}">${x.opcoes.map((o) => `<button type="button" class="pk${x.sel === o ? " on" : ""}" data-nfce="lista-qual" data-v="${k}" data-d="${esc(o)}" aria-pressed="${x.sel === o}"${off ? " disabled" : ""}>${ic("cart", "sm")}<span>${esc(o)}</span></button>`).join("")}</div></li>`).join("")}</ul></div>` : ""}
-        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-comprei"${!sel || off ? " disabled" : ""}>${ic("cart", "sm")}${sel === 1 ? "Marcar como comprado" : "Marcar como comprados"}</button>`;
+    const linha = (l) => { const i = st.itens[l]; return [i.nome, `${String(i.qtd).replace(".", ",")} ${i.un}`, i.valor ? money(i.valor) : ""].filter(Boolean).join(" · "); };
+    return html`${erro}
+        ${nc ? html`<div class="field"><span class="lbl">${oti("cart")}${nc === 1 ? "1 item da lista está na nota" : `${nc} itens da lista estão na nota`}</span>
+          <ul class="nlist anx-sug nfce-na-lista">${L.certos.map((x, k) => html`<li><label class="nrow">${circulo({ 'data-nfce-lista': k, checked: !!x.on, disabled: !!off })}
+            <span class="anx-sug-t"><span>${x.produto}</span>${x.linhas.map((l) => html`<small>${linha(l)}</small>`)}</span></label></li>`)}</ul></div>` : ""}
+        ${nd ? html`<div class="field"><span class="lbl">${oti("checks")}${nd === 1 ? "Qual item da lista é este?" : "Quais itens da lista são estes?"}</span>
+          <ul class="nfce-quais">${L.duvidas.map((x, k) => html`<li><span class="nfce-qual">${linha(x.linha)}</span>
+            <div class="pick-grid" role="group" aria-label="${`Item da lista: ${st.itens[x.linha].nome}`}">${x.opcoes.map((o) => html`<button type="button" class="pk${x.sel === o ? " on" : ""}" data-nfce="lista-qual" data-v="${k}" data-d="${o}" aria-pressed="${x.sel === o}" ?disabled=${off}>${ic("cart", "sm")}<span>${o}</span></button>`)}</div></li>`)}</ul></div>` : ""}
+        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-comprei" ?disabled=${!sel || off}>${ic("cart", "sm")}${sel === 1 ? "Marcar como comprado" : "Marcar como comprados"}</button>`;
   };
   return { verLista, marcarLista, desfazerLista, listaH };
 }

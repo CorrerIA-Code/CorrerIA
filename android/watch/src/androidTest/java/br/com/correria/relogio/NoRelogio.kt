@@ -20,7 +20,7 @@ import org.junit.rules.TestName
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** O aplicativo do relógio no emulador, contra o site de verdade (casa.mjs, 8123 e 8124) e o CorrerIA de verdade (correria.py, 8126), por adb reverse. */
+/** O aplicativo do relógio no emulador, contra o site de verdade (house.mjs, 8123 e 8124) e o CorrerIA de verdade (correria.py, 8126), por adb reverse. */
 abstract class NoRelogio {
     protected val inst = InstrumentationRegistry.getInstrumentation()
     protected val ctx = inst.targetContext

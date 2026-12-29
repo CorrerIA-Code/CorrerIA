@@ -26,6 +26,19 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(RAIZ, "app")
 sys.path[:0] = [APP, os.path.join(RAIZ, "tests")]
 
+
+
+def fonte_da_tela():
+    """A tela como foi escrita (as partes da web/, sem os import), para o teste que lê o código: o app.js é montado, com outras aspas e outros nomes."""
+    partes = []
+    for pasta, pastas, nomes in os.walk(os.path.join(RAIZ, "web")):
+        pastas[:] = sorted(p for p in pastas if p != "vendor")
+        for n in sorted(n for n in nomes if n.endswith(".js")):
+            with open(os.path.join(pasta, n), encoding="utf-8") as f:
+                partes.append(re.sub(r"^import [^\n]*;\n|^export (?=const |let |function |async function )", "", f.read(), flags=re.M))
+    return "".join(partes)
+
+
 CHAVE = "a" * 32
 TOKEN = "eyJteste.token.leitura"
 CHAVE_RECUSADA = "c" * 32  # passa na porta, mas o /authentication diz que não

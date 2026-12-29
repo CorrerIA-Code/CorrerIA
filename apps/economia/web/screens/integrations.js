@@ -2,12 +2,13 @@
 import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { ligaPrazo, virgula } from "../components/custom-field.js";
 import { CFG_Q, aplicaBuscaCfg } from "../components/search-box.js";
-import { $, esc } from "../core/boot.js";
+import { $ } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { D, MODO, estado } from "../core/state.js";
 import { marcaMkt } from "../helpers/offers.js";
 import { administra } from "../shared/home-assistant.js";
+import { desenhar, html, nothing } from "../shared/lit.js";
 import { pintaSentido } from "./ai-settings.js";
 import { GR, pintaGraficos } from "./charts.js";
 import { semRespostaTxt, tentaAqui } from "./fuel.js";
@@ -259,8 +260,10 @@ $('spMl').addEventListener('change', salvaSerpOpts);
 ligaApagar('spApagar', 'serpapi', 'Chave do SerpApi apagada');
 // ----- Cotas das integrações nos Gráficos (padrão de barras do CorrerIA) e faixa colorida nos cartões -----
 function restaTxt(n){ return (n === 1 ? 'resta ' : 'restam ') + n.toLocaleString('pt-BR'); }
-export function cotasGraficoHtml(){
-  if (!INTEG) return '';
+export function hasQuotas(){ return !!INTEG && ['serpapi', 'brave', 'google'].some(function(k){ return (INTEG[k] || {}).tem_chave; }); }
+// so: sozinho na última linha de dois
+export function cotasGraficoHtml(so){
+  if (!hasQuotas()) return '';
   var rows = [], sp = INTEG.serpapi || {}, br = INTEG.brave || {}, g = INTEG.google || {};
   if (sp.tem_chave){
     var sc = sp.cota;
@@ -283,16 +286,15 @@ export function cotasGraficoHtml(){
     var gu = Number(gc.usadas) || 0;
     rows.push({nome:'Google Maps', val:gu.toLocaleString('pt-BR'), pct:0, sub:'consultas feitas neste mês', alerta:false});
   }
-  if (!rows.length) return '';
   rows.sort(function(a, b){ return b.pct - a.pct; });
   var nAl = rows.filter(function(x){ return x.alerta; }).length;
   var resumo = nAl ? (nAl + ' perto do limite') : (rows.length + (rows.length === 1 ? ' integração configurada' : ' integrações configuradas'));
-  return '<section class="panel g-bloco" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>Cotas das integrações</h2></div>'
-    + '<p class="g-frase s-' + (nAl ? 'ruim' : 'neutro') + '">' + esc(resumo) + ' neste mês.</p>'
-    + '<ul class="vis-bar">' + rows.map(function(x){
-      return '<li' + (x.alerta ? ' class="atrasado"' : '') + '><div class="vis-b-l"><span>' + esc(x.nome) + '</span><b>' + esc(x.val) + '</b></div>'
-        + '<span class="vis-b-t"><i style="width:' + x.pct + '%"></i></span><small>' + esc(x.sub) + '</small></li>';
-    }).join('') + '</ul></section>';
+  return html`<section class="panel g-bloco${so ? ' so' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>Cotas das integrações</h2></div><p
+    class="g-frase s-${nAl ? 'ruim' : 'neutro'}">${resumo} neste mês.</p><ul
+    class="vis-bar">${rows.map(function(x){
+      return html`<li class=${x.alerta ? 'atrasado' : nothing}><div class="vis-b-l"><span>${x.nome}</span><b>${x.val}</b></div><span
+        class="vis-b-t"><i style="width:${x.pct}%"></i></span><small>${x.sub}</small></li>`;
+    })}</ul></section>`;
 }
 function pintaCotasInteg(){
   if (GR && $('grCorpo')) pintaGraficos();
@@ -300,7 +302,7 @@ function pintaCotasInteg(){
 function pintaCota(id, c, un){
   var el = $(id);
   if (!el) return;
-  if (!c || (!c.limite && !c.usadas)){ el.hidden = true; el.innerHTML = ''; return; }
+  if (!c || (!c.limite && !c.usadas)){ el.hidden = true; desenhar(nothing, el); return; }
   el.hidden = false;
   var u = Math.max(0, Number(c.usadas) || 0);
   if (c.limite){
@@ -308,12 +310,12 @@ function pintaCota(id, c, un){
     var r = Math.max(0, Number(c.restam) || 0);
     var pct = Math.min(100, Math.round((u * 100) / lim));
     var cls = pct >= 90 || r === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
-    el.innerHTML = '<div class="api-cota' + cls + '"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">'
-      + u.toLocaleString('pt-BR') + ' de ' + lim.toLocaleString('pt-BR') + ' ' + esc(un) + '</b><span class="api-cota-r">' + restaTxt(r) + '</span></div>'
-      + '<div class="api-cota-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>';
+    desenhar(html`<div class="api-cota${cls}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
+      u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">${restaTxt(r)}</span></div><div
+      class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`, el);
   } else {
-    el.innerHTML = '<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">'
-      + u.toLocaleString('pt-BR') + ' ' + esc(un) + '</b><span class="api-cota-r">pelo app</span></div></div>';
+    desenhar(html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
+      u.toLocaleString('pt-BR')} ${un}</b><span class="api-cota-r">pelo app</span></div></div>`, el);
   }
 }
 function bSt(msg, ok){ fonteSt('bSt', msg, ok); }

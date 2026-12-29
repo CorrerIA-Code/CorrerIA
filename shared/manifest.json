@@ -53,7 +53,10 @@
   "vendor": {
    "resolvia": "frontend/vendor",
    "cronologia": "frontend/vendor",
-   "memoria": "frontend/vendor"
+   "memoria": "frontend/vendor",
+   "odisseia": "web/vendor",
+   "inventario": "web/vendor",
+   "economia": "web/vendor"
   },
   "node": {
    "resolvia": "rootfs/app/shared",
@@ -1058,7 +1061,10 @@
    "lit-all.min.js": [
     "resolvia",
     "cronologia",
-    "memoria"
+    "memoria",
+    "inventario",
+    "odisseia",
+    "economia"
    ]
   },
   "web": {
@@ -1256,6 +1262,11 @@
    "keep-scroll.js": [
     "correria",
     "odisseia"
+   ],
+   "lit.js": [
+    "inventario",
+    "odisseia",
+    "economia"
    ],
    "palette.js": [
     "correria",

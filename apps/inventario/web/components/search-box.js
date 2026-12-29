@@ -1,6 +1,7 @@
 /* O campo de busca e a busca dentro das Configurações. */
 import { renderView } from "../core/render.js";
-import { $, $$, LS, esc, ic } from "../helpers/format.js";
+import { $, $$, LS, ic } from "../helpers/format.js";
+import { attrs, html, live, valorVivo } from "../shared/lit.js";
 import { foldKey } from "./folds.js";
 import { cfgPares } from "./mosaic.js";
 
@@ -13,18 +14,21 @@ export const temBusca = (k) => !!dobra(BUSCA[k]);
 /* Um desenho só para a busca de toda tela e janela (a lupa dentro, só «Procurar» escrito e o X, com algo no campo) e uma frase só quando nada casa,
    com o Limpar embaixo. O X e o Limpar (o busca-x) esvaziam o campo como quem apaga: o input dele refaz a lista */
 export const BUSCA_NADA = "Nada com esse nome. Tente outra palavra.";
-export const procurar = (campo, rot, v = "") => `<div class="busca-rapida">${ic("search", "sm")}<input class="input" type="search" ${campo} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${esc(rot)}" value="${esc(v)}"><kbd aria-hidden="true">/</kbd>
-      <button type="button" class="busca-x" data-act="busca-x" aria-label="Limpar a busca"${v ? "" : " hidden"}>${ic("close", "sm")}</button></div>`;
-export const buscaNada = (campo, attr = "", mais = "") => `<div class="busca-nada" role="status"${attr}><p>${BUSCA_NADA}</p><button type="button" class="btn" data-act="busca-x" data-campo="${campo}">${ic("close")}Limpar</button>${mais}</div>`;
+export const procurar = (campo, rot, v = "") => html`<div class="busca-rapida">${ic("search", "sm")}<input class="input" type="search" ${attrs(campo)} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${rot}" .value=${valorVivo(v)}><kbd aria-hidden="true">/</kbd>
+      <button type="button" class="busca-x" data-act="busca-x" aria-label="Limpar a busca" ?hidden=${live(!v)}>${ic("close", "sm")}</button></div>`;
+export const buscaNada = (campo, attr = null, mais = "") => html`<div class="busca-nada" role="status" ${attrs(attr)}><p>${BUSCA_NADA}</p><button type="button" class="btn" data-act="busca-x" data-campo="${campo}">${ic("close")}Limpar</button>${mais}</div>`;
 /** Lado, o que vai na mesma linha, à direita do campo */
 export function campoBusca(k, ph, lado = "") {
-  const campo = procurar(`id="busca-${k}" data-input="busca-${k}" data-busca="${k}"`, ph, BUSCA[k]);
-  return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
-      ${buscaNada(`busca-${k}`, ` data-busca-nada="${k}" hidden`)}`;
+  const campo = procurar({ id: `busca-${k}`, 'data-input': `busca-${k}`, 'data-busca': k }, ph, BUSCA[k]);
+  return html`${lado ? html`<div class="busca-linha">${campo}${lado}</div>` : campo}
+      ${buscaNada(`busca-${k}`, { 'data-busca-nada': k, hidden: true })}`;
 }
 /** Esconde o que não casa (sem desenhar de novo: o teclado não fecha). Configurações: os cartões; Memória: as frases. */
 export function aplicarBuscas() {
-  for (const inp of $$("#view input[data-busca]")) {
+  const campos = $$("#view input[data-busca]");
+  // a lista ficou curta e o campo saiu: o que ele escondia volta
+  if (!campos.length) $$("#view :is(.ilist, .nlist) > li[hidden], #view .zone.dobra-z[hidden]").forEach((x) => { x.hidden = false; });
+  for (const inp of campos) {
     const k = inp.dataset.busca, q = dobra(BUSCA[k]);
     // Em Categorias, as linhas das duas listas; procurando, a lista fechada abre e a que não tem nenhuma some (o campo vazio volta como estava)
     if (k === "cats") {

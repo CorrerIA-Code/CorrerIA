@@ -1,10 +1,11 @@
 /* Quem pode mexer nas Configurações. */
 import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { bIc } from "../components/title-icons.js";
-import { $, esc } from "../core/boot.js";
+import { $ } from "../core/boot.js";
 import { MODO } from "../core/state.js";
 import { administra } from "../shared/home-assistant.js";
-import { IC_PESSOA, IC_USERS } from "./fuel.js";
+import { attrs, desenhar, html } from "../shared/lit.js";
+import { IC_PESSOA, ICON_USERS_BUTTON } from "./fuel.js";
 import { toastFaz } from "./list.js";
 
 document.addEventListener('click', function(e){
@@ -21,14 +22,14 @@ function pintaAcesso(erro){
   var A = ACESSO, sec = $('opAcesso');
   sec.hidden = MODO !== 'addon' || !administra() || !!(A && !A.administra);
   if (sec.hidden) return;
-  if (!A){ $('opAcessoC').innerHTML = erro ? '<p class="sec-meta">' + esc(erro) + '</p><div class="row-form"><button type="button" class="ghost big" data-acesso-de-novo>' + bIc('refresh') + 'Tentar de novo</button></div>'
-    : '<p class="sec-meta">Procurando os logins da casa…</p>'; return; }
-  var bt = function(a, v, on, ic, nome, travado){ return '<button type="button" class="pick" data-' + a + '="' + esc(v) + '" aria-pressed="' + on + '"' + (travado ? ' disabled' : '') + '>' + ic + '<span>' + esc(nome) + '</span></button>'; };
-  var cad = '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-  $('opAcessoC').innerHTML = '<div class="picks c2" role="group" aria-label="Quem abre este app">' + bt('acesso-todos', '1', A.todos, IC_USERS.replace('<svg ', '<svg class="b-ic" '), 'Todos da casa') + bt('acesso-todos', '', !A.todos, IC_PESSOA, 'Só alguns') + '</div>'
-    + (A.todos ? '' : '<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-opAcesso">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-opAcesso">'
-      + A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PESSOA, u.nome, u.admin); }).join('')
-      + '</div><p class="sec-meta op-porque">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>');
+  if (!A){ desenhar(erro ? html`<p class="sec-meta">${erro}</p><div class="row-form"><button type="button" class="ghost big" data-acesso-de-novo>${bIc('refresh')}Tentar de novo</button></div>`
+    : html`<p class="sec-meta">Procurando os logins da casa…</p>`, $('opAcessoC')); return; }
+  var bt = function(a, v, on, ic, nome, travado){ return html`<button type="button" class="pick" ${attrs({['data-' + a]:v})} aria-pressed="${on}" ?disabled=${travado}>${ic}<span>${nome}</span></button>`; };
+  var cad = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  desenhar(html`<div class="picks c2" role="group" aria-label="Quem abre este app">${bt('acesso-todos', '1', A.todos, ICON_USERS_BUTTON, 'Todos da casa')}${bt('acesso-todos', '', !A.todos, IC_PESSOA, 'Só alguns')}</div>${
+    A.todos ? '' : html`<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-opAcesso">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-opAcesso">${
+      A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PESSOA, u.nome, u.admin); })}</div
+      ><p class="sec-meta op-porque">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>`}`, $('opAcessoC'));
 }
 export function carregaAcesso(){
   pintaAcesso();

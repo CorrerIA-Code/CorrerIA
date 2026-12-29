@@ -5,6 +5,7 @@ import { $, arr } from "../core/boot.js";
 import { pintaCamposAdd } from "../core/new-from-correria.js";
 import { MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { desenhar } from "../shared/lit.js";
 import { escolhasHtml, pintaSetorAdd } from "./compare.js";
 import { pintaHist } from "./history.js";
 import { fechaPaineis } from "./list-photo.js";
@@ -31,11 +32,10 @@ export function abreItemJn(){  // o Adicionar item (os quadrinhos, o Item, o Ond
   var antes = itensPorLista();
   var pad = listaPadrao();
   ADD_LISTA = listaAtual() || (listasOn() && pad ? pad.id : '');
-  abreJanela('Novo item', 'h-lista', '', null, true);
+  abreJanela('Novo item', 'h-lista', $('addArea'), null, true);
   JN.add = true;
   $('addMsg').textContent = ''; $('addMsg').className = 'hint';
   lerGostosPg(); dicaGosto();  // A dica do amado e do odiado
-  $('jnCorpo').appendChild($('addArea'));
   if (ADD_FALA) ADD_FALA = false; else fechaPaineis();  // Tudo fechado, menos o que o Falar trouxe para conferir
   pintaSetorAdd(); pintaListaAdd(); pintaHist(); pintaNovaFoto();
   $('addFoto').hidden = !estado.repor.fotos || MODO !== 'addon';
@@ -55,6 +55,6 @@ export function pintaListaAdd(){
   var ls = listasOn() ? estado.listas : [];
   $('addLista').hidden = ls.length < 2;
   $('novoLista').value = ls.some(function(l){ return l.id === ADD_LISTA; }) ? ADD_LISTA : '';
-  $('novoListaEsc').innerHTML = escolhasHtml(ls.map(function(l){ return [l.id, l.nome, icLista(l.id)]; }), ADD_LISTA);
+  desenhar(escolhasHtml(ls.map(function(l){ return [l.id, l.nome, icLista(l.id)]; }), ADD_LISTA), $('novoListaEsc'));
   pintaCamposAdd();
 }

@@ -2,6 +2,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -13,19 +15,19 @@ def ler(nome):
 class Tela1134(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_categorias_com_o_abrir_tudo_ao_lado_da_busca(self):
-        self.assertIn('html = `<div class="mscreen cats">${viewCats()}</div>`', self.js)
+        self.assertIn('return html`<div class="mscreen cats">${viewCats()}</div>`', self.js)
         self.assertIn('data-cabecas="section.panel > h2" data-escopo=".mscreen.cats" data-min="1" hidden', self.js)
         self.assertIn('campoBusca("cats", "Procurar categoria", dobrar)', self.js)
 
     def test_pesquisas_da_ia_com_o_abrir_tudo(self):
         # Acima das abas, com o data-todas, e o PESQ_TODAS desenha os cartões de todas as abas 1.150.3: ao lado do Procurar do alto, acima das abas
         # (o test_u_tela_1154)
-        self.assertIn('data-escopo="#pp"${T.length > 1 ? " data-todas" : ""} hidden></button>`;', self.js)
-        self.assertIn('return `<div class="mscreen pesq">${busca}${bar}<div class="more-panel" id="pp"', self.js)
-        self.assertIn("const corpo = PESQ_TODAS ? T.map(([k]) => bodies[k]()).join(\"\") : bodies[tab]();", self.js)
+        self.assertIn('data-escopo="#pp" ?data-todas=${T.length > 1} hidden></button>`;', self.js)
+        self.assertIn('return html`<div class="mscreen pesq">${busca}${procura ? "" : bar}${keyed(', self.js)
+        self.assertIn("${PESQ_TODAS ? T.map(([k]) => bodies[k]()) : bodies[tab]()}", self.js)
         self.assertIn('else if (base.name === "news") { setPESQ_TODAS(!!e.detail.liga); renderView(false); }', self.js)
 
     def test_graficos_fecham_todos_os_cartoes(self):
@@ -46,7 +48,7 @@ class Tela1134(unittest.TestCase):
     def test_catalogar_com_os_campos_que_fecham(self):
         """O corpo da janela é desenhado depois de ela abrir; a cada desenho, os campos ganham o ícone e o fecha-e-abre (o dobrartudo.js põe o Abrir
         tudo)."""
-        self.assertRegex(self.js, r'Adicionar 1 item" : "Adicionar"\}</button>`;\s*\}\s*(//[^\n]*\s*)*iconesCampos\(body\);\s*dobrarCampos\(dlg\);\s*ovSync\(\);')
+        self.assertRegex(self.js, r'Adicionar 1 item" : "Adicionar"\}</button>`, foot\);\s*\}\s*(//[^\n]*\s*)*iconesCampos\(body\);\s*dobrarCampos\(dlg\);\s*ovSync\(\);')
 
     def test_vendido_com_a_data_no_padrao(self):
         """Os botões na grade e a Outra data com o mês no visual do app, nunca o campo de texto DD/MM/AAAA."""
@@ -54,7 +56,7 @@ class Tela1134(unittest.TestCase):
         self.assertIn('<div class="chips grid" role="radiogroup" aria-labelledby="vd-dia-l">', self.js)
         self.assertIn('<div data-vd-cal hidden></div>', self.js)
         self.assertIn('calendario($("[data-vd-cal]", dlg), { ate: diaMais(1)', self.js)  # O mês pelo calendario
-        self.assertIn('${ate && d > ate ? " disabled" : ""}', self.js)
+        self.assertIn(' ?disabled=${ate && d > ate}', self.js)
         self.assertIn(".tcal-d[disabled]", self.css)
 
     def test_a_busca_longe_do_titulo(self):

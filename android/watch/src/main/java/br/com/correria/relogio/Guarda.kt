@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** O que o relógio guarda, na área que só este aplicativo abre e fora do backup do Android. A chave só abre as rotas do relógio (site/app/lib/relogio.js). */
+/** O que o relógio guarda, na área que só este aplicativo abre e fora do backup do Android. A chave só abre as rotas do relógio (site/app/lib/watch.js). */
 class Guarda(ctx: Context) {
     private val p: SharedPreferences = ctx.applicationContext.getSharedPreferences("relogio", Context.MODE_PRIVATE)
 

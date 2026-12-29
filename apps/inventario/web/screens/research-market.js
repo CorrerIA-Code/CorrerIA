@@ -4,7 +4,8 @@ import { apagaPesq, daPesq, feitosAntes, janelaPesq, leLote, linhaItem, listaPes
 import { aplicarBuscas } from "../components/search-box.js";
 import { toast } from "../components/toast.js";
 import { D, aiOn, bensOn, itensOn, serpMercOn } from "../core/state.js";
-import { $, esc, money, plural } from "../helpers/format.js";
+import { $, money, plural } from "../helpers/format.js";
+import { desenhar, html } from "../shared/lit.js";
 import { IMERC, mercBody, parseMercValor, usarValor } from "./item-research.js";
 
 // -- Pesquisas da IA › Preços de mercado: preço médio de venda de usados no Brasil (Eletrônicos, Utilidades e Veículos)
@@ -13,8 +14,8 @@ export const LMERC = pesqLote({ rota: "api/mercado", ato: "merc", andando: "Pesq
 function renderMercAll() {
   const sl = $('#view [data-slot="merc-list"]');
   if (!sl || !LMERC.ov) return;
-  sl.innerHTML = listaPesq(daPesq(LMERC.ov).sort(feitosAntes).map((g) => linhaItem("merc-open", g, g.r ? `Usado · ${whenShort(g.r.at)}` : "Ainda não pesquisado",
-    g.r && g.r.preco_medio ? `<span class="pill">${esc(money(g.r.preco_medio))}</span>` : "")), "Nenhum item em Eletrônicos, Utilidades ou Veículos.");
+  desenhar(listaPesq(daPesq(LMERC.ov).sort(feitosAntes).map((g) => linhaItem("merc-open", g, g.r ? `Usado · ${whenShort(g.r.at)}` : "Ainda não pesquisado",
+    g.r && g.r.preco_medio ? html`<span class="pill">${money(g.r.preco_medio)}</span>` : "")), "Nenhum item em Eletrônicos, Utilidades ou Veículos."), sl);
   aplicarBuscas();
 }
 export function openMerc(it) {

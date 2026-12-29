@@ -4,11 +4,12 @@ import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { abreCam, camPode, haAndroid } from "../components/barcode.js";
 import { pintaLado } from "../components/nav.js";
 import { GRAV, vozPronta } from "../components/voice.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { abrirMais, histTela, irPara } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { CONFIG_ABAS, G, MAIS_TELAS, MODO, TITULOS, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
 import { corta, dataAno, norm } from "../helpers/format.js";
+import { desenhar, html, juntar, nothing, pedacos, svg, trechos, valorVivo } from "../shared/lit.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
 import { entraNaLista, pintaHist, vaiProHistorico } from "./history.js";
@@ -22,10 +23,10 @@ import { CHAT, CHAT_MAX, CHAT_TURNOS, CHAT_VOZ_MAX_S, KEY_CHAT } from "./speak.j
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
 export var KEY_PERG = 'ofertas-bairro:perguntas', CHAT_MAX_ARQ = 6;  // Até 6, fotos e PDFs juntos
-var SVG_BRILHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4L2.4 12.5a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/><path d="M20 3v4M22 5h-4"/></svg>';
-var SVG_LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-var SVG_CLIPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg>';
-var SVG_PDF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>';
+var SVG_BRILHO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4L2.4 12.5a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/><path d="M20 3v4M22 5h-4"/></svg>`;
+var SVG_LAPIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+var SVG_CLIPE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg>`;
+var SVG_PDF = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>`;
 // as primeiras de cada tela; as outras vêm de PERG_APP (6 à vista e mais 20 modelos em Editar perguntas)
 var SUG_CHAT = {
   roteiro:['Vale a pena ir em duas lojas?', 'Onde compro tudo de uma vez?'],
@@ -44,17 +45,17 @@ var PERG_APP = ['Onde a compra fica mais barata?', 'O que está acabando?', 'Mon
   'Quanto eu gasto por mês em compras?', 'O que eu esqueço de comprar?', 'Quais lojas eu acompanho?'];
 function modelosPerguntas(){ var at = perguntasPadrao(); return PERG_APP.filter(function(t){ return at.indexOf(t) < 0; }).slice(0, 20); }
 var ACAO_CHAT = {
-  por_na_lista:{ic:'<path d="M12 5v14M5 12h14"/>', faz:'Pôr na lista: ', feito:'Na lista: '},
-  tirar_da_lista:{ic:'<path d="M5 12h14"/>', faz:'Tirar da lista: ', feito:'Saiu da lista: '},
-  comprei:{ic:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/>', faz:'Comprei hoje: ', feito:'Compra registrada: '},
-  buscar:{ic:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', faz:'Buscar o preço: ', feito:'Buscando: '},
-  abrir:{ic:'<path d="M5 12h14M13 6l6 6-6 6"/>', faz:'Abrir ', feito:'Abrir '}
+  por_na_lista:{ic:svg`<path d="M12 5v14M5 12h14"/>`, faz:'Pôr na lista: ', feito:'Na lista: '},
+  tirar_da_lista:{ic:svg`<path d="M5 12h14"/>`, faz:'Tirar da lista: ', feito:'Saiu da lista: '},
+  comprei:{ic:svg`<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/>`, faz:'Comprei hoje: ', feito:'Compra registrada: '},
+  buscar:{ic:svg`<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>`, faz:'Buscar o preço: ', feito:'Buscando: '},
+  abrir:{ic:svg`<path d="M5 12h14M13 6l6 6-6 6"/>`, faz:'Abrir ', feito:'Abrir '}
 };
-var SVG_FEITO = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-var SVG_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var SVG_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-var SVG_DESFAZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-export var SVG_FEITO_BTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var SVG_FEITO = svg`<path d="M5 12.5l4.5 4.5L19 7.5"/>`;
+var SVG_X = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+var SVG_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+var SVG_DESFAZ = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
+export var SVG_FEITO_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 function acaoOk(a){ return !!(a && ACAO_CHAT[a.tipo] && (a.tipo === 'abrir' ? TITULOS[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = lerLocal(KEY_CHAT);
@@ -64,7 +65,7 @@ function acaoOk(a){ return !!(a && ACAO_CHAT[a.tipo] && (a.tipo === 'abrir' ? TI
 })();
 function guardaChat(){ gravarLocal(KEY_CHAT, {msgs:CHAT.msgs.filter(function(m){ return m.de !== 'erro'; }).slice(-CHAT_MAX)}); }
 function textoAcao(a, feito){ return ACAO_CHAT[a.tipo][feito ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITULOS[a.tela] : a.produto); }
-function fmtChat(t){ return esc(String(t || '').replace(/^#+\s*/gm, '')).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+function fmtChat(t){ return trechos(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
 // As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 export function mapaTelas(){
   return {telas:Object.keys(MAIS_TELAS).map(function(k){ return [k, MAIS_TELAS[k]]; }), config:'config',
@@ -75,27 +76,27 @@ export function mapaTelas(){
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
 var telaOk = function(c){ return Array.isArray(c) && c.every(function(x){ return typeof x === 'string'; }) && !!window.abreCaminho.sabe(c, mapaTelas()); };
 function telasChat(m){
-  return arr(m.caminhos).filter(telaOk).map(function(c){
-    return '<div class="cm-tela"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>'
-      + '<span class="cm-tela-t"><b>' + esc(c[c.length - 1]) + '</b><small>' + esc(c.slice(0, -1).join(' › ')) + '</small></span>'
-      + '<button type="button" class="ghost big" data-chat-tela="' + esc(c.map(encodeURIComponent).join('/')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Abrir</button></div>';
-  }).join('');
+  return pedacos(arr(m.caminhos).filter(telaOk).map(function(c){
+    return html`<div class="cm-tela"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span
+      class="cm-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button
+      type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Abrir</button></div>`;
+  }));
 }
 export var caminhoDe = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
 function pintaChat(){
-  var h = !CHAT.msgs.length && !CHAT.esperando ? '<p class="chat-vazio">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>' : '';
+  var h = juntar(!CHAT.msgs.length && !CHAT.esperando ? html`<p class="chat-vazio">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>` : '');
   CHAT.msgs.forEach(function(m, i){
-    if (m.de === 'eu'){ h += '<div class="cm eu">' + arr(m.anexos).map(function(n){ return '<p class="cm-arq">' + SVG_CLIPE + esc(n) + '</p>'; }).join('') + (m.texto ? '<p>' + esc(m.texto) + '</p>' : '') + '</div>'; return; }
-    if (m.de === 'erro'){ h += '<div class="cm erro" role="alert">' + esc(m.texto) + ' <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>'; return; }
+    if (m.de === 'eu'){ h = juntar(h, html`<div class="cm eu">${arr(m.anexos).map(function(n){ return html`<p class="cm-arq">${SVG_CLIPE}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
+    if (m.de === 'erro'){ h = juntar(h, html`<div class="cm erro" role="alert">${m.texto} <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>`); return; }
     var acoes = arr(m.acoes);
-    h += '<div class="cm ia">' + (m.texto ? '<p>' + fmtChat(m.texto) + '</p>' : '') + (acoes.length ? '<div class="cm-acoes">' + acoes.map(function(a, j){
+    h = juntar(h, html`<div class="cm ia">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${acoes.length ? html`<div class="cm-acoes">${acoes.map(function(a, j){
       var feito = !!a.feito && a.tipo !== 'abrir';
-      return '<button type="button" class="cm-acao" data-chat-m="' + i + '" data-chat-a="' + j + '"' + (feito ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">'
-        + (feito ? SVG_FEITO : ACAO_CHAT[a.tipo].ic) + '</svg><span>' + esc(textoAcao(a, feito)) + '</span></button>';
-    }).join('') + '</div>' : '') + telasChat(m) + '</div>';
+      return html`<button type="button" class="cm-acao" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${feito}><svg viewBox="0 0 24 24" aria-hidden="true">${
+        feito ? SVG_FEITO : ACAO_CHAT[a.tipo].ic}</svg><span>${textoAcao(a, feito)}</span></button>`;
+    })}</div>` : ''}${telasChat(m)}</div>`);
   });
-  if (CHAT.esperando) h += '<div class="cm ia pensando" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>';
-  var box = $('chatMsgs'); box.innerHTML = h; box.scrollTop = box.scrollHeight;
+  h = juntar(h, CHAT.esperando ? html`<div class="cm ia pensando" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>` : '');
+  var box = $('chatMsgs'); desenhar(h, box); box.scrollTop = box.scrollHeight;
   pintaSug(); pintaArqs();
   $('chatNova').hidden = !CHAT.msgs.length; $('chatNova').disabled = CHAT.esperando;  // Só com mensagens, como nos outros apps
   pintaEnvio();
@@ -112,11 +113,11 @@ function guardaPerguntas(l){ if (l === null){ try { localStorage.removeItem(KEY_
 // Em Editar perguntas, Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra); de início, as duas
 // abertas. Um toque numa pergunta muda o texto dela.
 var KEY_PERG_FECH = 'ofertas-bairro:perguntas-fechadas';
-var SVG_SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+var SVG_SETA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
 function edFechadas(){ var v = lerLocal(KEY_PERG_FECH); return Array.isArray(v) ? v : []; }
 function edDobra(k){ var f = edFechadas(), i = f.indexOf(k); if (i < 0) f.push(k); else f.splice(i, 1); gravarLocal(KEY_PERG_FECH, f); }
-function edCab(k, svg, titulo, fechada, cls){
-  return '<button type="button" class="chat-ed-h chat-ed-dobra' + (cls || '') + '" data-chat-ed="dobra" data-k="' + k + '" aria-expanded="' + String(!fechada) + '">' + svg + '<span>' + titulo + '</span><span class="chat-ed-seta">' + SVG_SETA + '</span></button>';
+function edCab(k, ic, titulo, fechada, cls){
+  return html`<button type="button" class="chat-ed-h chat-ed-dobra${cls || ''}" data-chat-ed="dobra" data-k="${k}" aria-expanded="${String(!fechada)}">${ic}<span>${titulo}</span><span class="chat-ed-seta">${SVG_SETA}</span></button>`;
 }
 // as perguntas: na conversa vazia, à vista; com a conversa andando, pelo ✨; Editar perguntas vira uma lista para mudar
 function pintaSug(){
@@ -125,23 +126,22 @@ function pintaSug(){
   box.hidden = !mostra; box.classList.toggle('aberta', mostra && andando);
   var q = $('chatQ'), aberto = andando && (CHAT.rapidas || !!CHAT.ed);
   q.hidden = !andando || !!CHAT.arqs.length; q.classList.toggle('on', aberto); q.setAttribute('aria-expanded', String(aberto));
-  if (!mostra){ box.replaceChildren(); return; }
+  if (!mostra){ desenhar(nothing, box); return; }
   var ed = CHAT.ed;
   if (ed){
     var F = edFechadas(), fp = F.indexOf('prontas') >= 0, fm = F.indexOf('mais') >= 0;
-    box.innerHTML = '<div class="chat-ed">' + edCab('prontas', SVG_LAPIS, 'Perguntas prontas (' + ed.lista.length + ')', fp)
-      + (fp ? '' : ed.lista.map(function(t, i){ return '<div class="chat-ed-lin"><textarea class="chat-ed-txt" data-ed-q="' + i + '" rows="' + Math.min(4, Math.max(1, Math.ceil(t.length / 32))) + '" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “' + esc(t) + '”">' + esc(t) + '</textarea><button type="button" data-chat-ed="tirar" data-i="' + i + '" aria-label="Tirar “' + esc(t) + '”" title="Tirar">' + SVG_X + '</button></div>'; }).join('')
-      + '<div class="chat-ed-nova"><input id="chatEdTxt" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" value="' + esc(ed.rascunho || '') + '">'
-      + '<button type="button" class="btn nova big" data-chat-ed="add">' + SVG_MAIS + 'Adicionar</button></div>')
-      + (function(mais){ return mais.length ? edCab('mais', SVG_BRILHO, 'Mais perguntas (' + mais.length + ')', fm, ' chat-ed-mais')
-          + (fm ? '' : mais.map(function(t){ return '<button type="button" class="chat-ed-lin chat-ed-modelo" data-chat-ed="por" data-t="' + esc(t) + '" aria-label="Pôr “' + esc(t) + '”"><span>' + esc(t) + '</span><span class="chat-ed-mais-ic">' + SVG_MAIS + '</span></button>'; }).join('')) : ''; })(
-          modelosPerguntas().filter(function(t){ return ed.lista.indexOf(t) < 0; }))
-      + '<div class="chat-ed-bts"><button type="button" class="ghost big" data-chat-ed="padrao">' + SVG_DESFAZ + 'Padrão</button><button type="button" class="btn" data-chat-ed="pronto">' + SVG_FEITO_BTN + 'Pronto</button></div></div>';
+    desenhar(html`<div class="chat-ed">${edCab('prontas', SVG_LAPIS, 'Perguntas prontas (' + ed.lista.length + ')', fp)}${
+      fp ? '' : html`${ed.lista.map(function(t, i){ return html`<div class="chat-ed-lin"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(t.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${t}”" .value=${valorVivo(t)}></textarea><button type="button" data-chat-ed="tirar" data-i="${i}" aria-label="Tirar “${t}”" title="Tirar">${SVG_X}</button></div>`; })}<div
+      class="chat-ed-nova"><input id="chatEdTxt" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho)}><button
+      type="button" class="btn nova big" data-chat-ed="add">${SVG_MAIS}Adicionar</button></div>`}${
+      (function(mais){ return mais.length ? pedacos([edCab('mais', SVG_BRILHO, 'Mais perguntas (' + mais.length + ')', fm, ' chat-ed-mais'), fm ? '' : mais.map(function(t){ return html`<button type="button" class="chat-ed-lin chat-ed-modelo" data-chat-ed="por" data-t="${t}" aria-label="Pôr “${t}”"><span>${t}</span><span class="chat-ed-mais-ic">${SVG_MAIS}</span></button>`; })]) : ''; })(
+          modelosPerguntas().filter(function(t){ return ed.lista.indexOf(t) < 0; }))}<div
+      class="chat-ed-bts"><button type="button" class="ghost big" data-chat-ed="padrao">${SVG_DESFAZ}Padrão</button><button type="button" class="btn" data-chat-ed="pronto">${SVG_FEITO_BTN}Pronto</button></div></div>`, box);
     return;
   }
   var l = perguntas();
-  box.innerHTML = (l.length ? '<div class="chat-sug-l">' + l.map(function(t){ return '<button type="button" data-chat-sug="' + esc(t) + '">' + SVG_BRILHO + '<span>' + esc(t) + '</span></button>'; }).join('') + '</div>' : '')
-    + '<button type="button" class="chat-ed-abrir" data-chat-ed="abrir">' + SVG_LAPIS + 'Editar perguntas</button>';
+  desenhar(html`${l.length ? html`<div class="chat-sug-l">${l.map(function(t){ return html`<button type="button" data-chat-sug="${t}">${SVG_BRILHO}<span>${t}</span></button>`; })}</div>` : ''}<button
+    type="button" class="chat-ed-abrir" data-chat-ed="abrir">${SVG_LAPIS}Editar perguntas</button>`, box);
 }
 function pintaArqs(){
   ovChat();
@@ -149,12 +149,10 @@ function pintaArqs(){
   $('chatMenu').hidden = !CHAT.menu;
   var c = $('chatClip'); c.classList.toggle('on', CHAT.menu); c.setAttribute('aria-expanded', String(CHAT.menu)); c.disabled = CHAT.esperando;
   box.hidden = !CHAT.arqs.length;
-  box.innerHTML = CHAT.arqs.map(function(a, i){
-    return '<div class="chat-arq">' + (a.pdf ? '<span class="chat-pdf">' + SVG_PDF + '</span>' : '<img src="' + a.b64 + '" alt="" width="36" height="36" decoding="async">') + '<span class="chat-arq-n">' + esc(a.nome) + '</span>'
-      + '<button type="button" data-chat-arq-rm="' + i + '" aria-label="Tirar ' + esc(a.nome) + '" tabindex="-1">' + SVG_X + '</button></div>';
-  }).join('')
-    // O Adicionar mais abre o mesmo de antes
-    + (CHAT.arqs.length < CHAT_MAX_ARQ && CHAT.voz === 'off' ? '<button type="button" class="chat-mais" data-chat-mais>' + SVG_MAIS + '<span>Adicionar mais</span></button>' : '');
+  desenhar(pedacos([CHAT.arqs.map(function(a, i){
+    return html`<div class="chat-arq">${a.pdf ? html`<span class="chat-pdf">${SVG_PDF}</span>` : html`<img src="${a.b64}" alt="" width="36" height="36" decoding="async">`}<span class="chat-arq-n">${a.nome}</span><button
+      type="button" data-chat-arq-rm="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${SVG_X}</button></div>`;
+  }), CHAT.arqs.length < CHAT_MAX_ARQ && CHAT.voz === 'off' ? html`<button type="button" class="chat-mais" data-chat-mais>${SVG_MAIS}<span>Adicionar mais</span></button>` : '']), box);
 }
 // o botão redondo da direita: com a caixa vazia, o microfone (gravando, o Pronto); com texto ou arquivo, o Enviar: com arquivo e a caixa vazia, o
 // Falar ao lado do Enviar; o que se fala vai para a caixa e segue com os arquivos

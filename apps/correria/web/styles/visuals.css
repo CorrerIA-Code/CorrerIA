@@ -28,7 +28,7 @@ body:not(.cheia) .cab::after {
 body:not(.cheia) .cab-sub .cab-tela { margin-bottom: 0; }
 body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 /* No Sobre, o Meu GitHub a 18 px do último cartão (o botão é inline-flex, as margens somavam 32) */
-#app > .card + .sb-github { margin-top: 0; }
+#app > .card + .sb-report { margin-top: 0; }
 
 /* O desenho próprio de cada quadro pronto (estilo proprio). O mesmo na Tela cheia (o painel da CronologIA). */
 .vis-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 12px 14px;

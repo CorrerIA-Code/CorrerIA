@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -15,19 +17,19 @@ def ler(nome):
 
 class Tela1191(unittest.TestCase):
     def setUp(self):
-        self.js = ler("app.js")
+        self.js = helpers.screen_source()
         self.css = ler("style.css")
 
     def test_pesquisas_so_com_todos_e_os_que_faltam(self):
-        self.assertIn('<div class="oa lote-dois"><button type="button" class="btn" ${todos}>${ic("checks")}Todos</button>'
-                      '<button type="button" class="btn" ${faltam}>${ic(ia ? "spark" : "search")}Os que faltam</button></div>', self.js)
+        self.assertIn('<div class="oa lote-dois"><button type="button" class="btn" ${attrs(todos)}>${ic("checks")}Todos</button>'
+                      '<button type="button" class="btn" ${attrs(faltam)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div>', self.js)
         # 1.193.2 («Os que faltam não deve ficar em verde na tela de pesquisas da ia»): os dois de contorno
-        self.assertNotIn('class="btn primary" ${faltam}', self.js)
-        for par in ('loteHtml(\'data-act="news-all" data-so="" data-todos="1"\', \'data-act="news-all" data-so=""\'',
-                    'loteHtml(\'data-act="news-all" data-so="recursos" data-todos="1"\', \'data-act="news-all" data-so="recursos"\'',
-                    "loteHtml('data-act=\"par-todos\"', 'data-act=\"par-faltam\"'",
-                    "loteHtml('data-act=\"merc-todos\"', 'data-act=\"merc-faltam\"'",
-                    "loteHtml('data-act=\"man-todos\"', 'data-act=\"man-faltam\"'"):
+        self.assertNotIn('class="btn primary" ${attrs(faltam)}', self.js)
+        for par in ("loteHtml({ 'data-act': 'news-all', 'data-so': '', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': '' }",
+                    "loteHtml({ 'data-act': 'news-all', 'data-so': 'recursos', 'data-todos': '1' }, { 'data-act': 'news-all', 'data-so': 'recursos' }",
+                    "loteHtml({ 'data-act': 'par-todos' }, { 'data-act': 'par-faltam' }",
+                    "loteHtml({ 'data-act': 'merc-todos' }, { 'data-act': 'merc-faltam' }",
+                    "loteHtml({ 'data-act': 'man-todos' }, { 'data-act': 'man-faltam' }"):
             self.assertIn(par, self.js)
         for velho in ("Escolher quais", "Todas as novidades", "Conferir todos"):
             self.assertIsNone(re.search(r"\}" + velho + r"</button>", self.js), velho)
@@ -55,7 +57,7 @@ class Tela1191(unittest.TestCase):
         self.assertNotIn('"Amados e odiados"', self.js)
 
     def test_adicionar_foto_na_cor_normal(self):
-        self.assertIn('<button type="button" class="btn sm" data-act="item-edit" data-id="${esc(it.id)}">${ic("plus", "sm")}Adicionar foto</button>', self.js)
+        self.assertIn('<button type="button" class="btn sm" data-act="item-edit" data-id="${it.id}">${ic("plus", "sm")}Adicionar foto</button>', self.js)
 
     def test_as_datas_da_depreciacao_sem_encavalar(self):
         # uma data a cada 60 px no mínimo, e a última sempre, sem uma colada nela

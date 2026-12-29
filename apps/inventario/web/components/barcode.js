@@ -1,5 +1,6 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
 import { $, COARSE, cursorNo, ic } from "../helpers/format.js";
+import { html } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { openDialog, requestClose } from "./dialog.js";
 import { dlgT, oti } from "./item-row.js";
@@ -19,7 +20,7 @@ export function lerCodigo() {
     const parar = () => { clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
     const entry = openDialog({
       cls: "modal narrow", label: "Ler código de barras",
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan", "Ler código de barras")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan", "Ler código de barras")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
           <form class="dlg-b nfce-corpo" data-cod novalidate autocomplete="off">
             <div class="cod-alto" data-cod-alto hidden><div class="nfce-qr-box" data-cod-cam hidden><video playsinline muted autoplay></video></div>
               <p class="help" data-cod-msg role="status"></p></div>

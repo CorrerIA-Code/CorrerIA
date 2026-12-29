@@ -2,11 +2,12 @@
 import { erroMsg, lida, semHA } from "../api/server.js";
 import { alternaDobra } from "../components/folds.js";
 import { GRAV, gravNivel, gravT, pintaVoz, setGRAV, setGravNivel, setGravT, setVOZ_ST, setVozRec, vozPronta, vozRec } from "../components/voice.js";
-import { JN, abreAdd, abreJanela, adicionarAgora, depoisDaJanela, fechaJanela, setJN_VOLTA } from "../components/window.js";
+import { JN, abreAdd, abreJanela, adicionarAgora, corpoJanela, depoisDaJanela, fechaJanela, setJN_VOLTA } from "../components/window.js";
 import { $ } from "../core/boot.js";
 import { irPara } from "../core/navigation.js";
 import { abreCampoAdd } from "../core/new-from-correria.js";
 import { MODO, estado } from "../core/state.js";
+import { desenhar, html } from "../shared/lit.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
 import { SVG_FEITO_BTN, abreChat, fechaChat, gravForaHist, gravNoHist, histGrav, setGRAV_VOLTA } from "./chat.js";
@@ -32,9 +33,9 @@ export function pintaGrav(){
   box.querySelector('.vz-mic').toggleAttribute('hidden', on); box.querySelector('.vz-ok').toggleAttribute('hidden', !on);  // svg: sem a propriedade hidden
   $('vozMic').setAttribute('aria-label', on ? 'Pronto: enviar o que falei' : 'Começar a falar');
   $('vozMic').disabled = ocupado;
-  $('vozEstado').innerHTML = on ? '<b>Ouvindo…</b> <span class="voz-tempo" id="vozTempo">0:00</span>'
+  desenhar(on ? html`<b>Ouvindo…</b> <span class="voz-tempo" id="vozTempo">0:00</span>`
     : vozRec === 'starting' ? 'Abrindo o microfone…' : vozRec === 'enviando' ? 'Transcrevendo o que você disse…'
-      : vozRec === 'lendo' ? 'A IA está separando os itens…' : 'Toque no microfone e fale';
+      : vozRec === 'lendo' ? 'A IA está separando os itens…' : 'Toque no microfone e fale', $('vozEstado'));
   $('vozDica').textContent = on ? 'Toque de novo quando terminar.' : ocupado ? '' : 'Por exemplo: “leite integral, 2 pacotes de café 500 g e detergente”. Até 2 minutos de cada vez.';
 }
 // Com o cartão «Itens da lista» fechado, o Falar gravava escondido; o Falar, o Ler com IA e o Adicionar abrem antes o cartão onde vão escrever
@@ -56,8 +57,8 @@ function abreFala(){
   abreFoto('voz');
   var box = $('vozBox');
   VOZ_CASA = {pai:box.parentNode, prox:box.nextSibling}; VOZ_PRONTO = false;
-  $('jnCorpo').appendChild(box); $('fotoBox').hidden = true;  // a caixa do Adicionar item volta só com o que foi dito
-  $('jnCorpo').insertAdjacentHTML('beforeend', '<div class="row-form jn-acoes voz-pe"><button type="button" class="btn" id="vozPronto">' + SVG_FEITO_BTN + 'Pronto</button></div>');
+  corpoJanela(html`${box}<div class="row-form jn-acoes voz-pe"><button type="button" class="btn" id="vozPronto">${SVG_FEITO_BTN}Pronto</button></div>`);
+  $('fotoBox').hidden = true;  // a caixa do Adicionar item volta só com o que foi dito
   JN.aoFechar = function(){
     var b = $('vozBox'), dois = false, manda = VOZ_PRONTO && !!GRAV;
     if (VOZ_CASA){ VOZ_CASA.pai.insertBefore(b, VOZ_CASA.prox); VOZ_CASA = null; }

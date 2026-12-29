@@ -10,7 +10,8 @@ import { finalizeThen } from "../components/viewer.js";
 import { DURS, durAte, durNum, durPartes, durText } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { D, derive, diaLocal, setRev, upsertItem } from "../core/state.js";
-import { $, $$, esc, ic, icTxt } from "../helpers/format.js";
+import { $, $$, ic, icTxt } from "../helpers/format.js";
+import { desenhar, html, live, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 
 // tocar no período (ou no ⋯ no celular estreito) abre a janela de duração flexível com 3 modos: Duração total, Ainda dura… («Ainda dura
@@ -26,11 +27,11 @@ export function openLinhaDur(id) {
   const isoDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const dataFimDe = (dias) => { const d = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() + dias); return isoDe(d); };
   let draft = orig, modo = "total", restante = Math.max(1, orig - decorridos), saving = false;
-  const passo = (go, txt, icone) => `<button type="button" class="ia-b so-ic" data-dur="${go}" aria-label="${txt}" title="${txt}">${ic(icone)}</button>`;
+  const passo = (go, txt, icone) => html`<button type="button" class="ia-b so-ic" data-dur="${go}" aria-label="${txt}" title="${txt}">${ic(icone)}</button>`;
   const [q0, u0] = durPartes(orig);
   const entry = openDialog({
     cls: "modal narrow", label: it0.name,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("drop", esc(it0.name))}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("drop", it0.name)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><div class="form linha-dur">
           <div class="field" data-dur-campo><span class="lbl">${oti("sliders")}Como ajustar</span>
             <div class="seg dur-modo" role="group" aria-label="Como ajustar a duração">
@@ -57,12 +58,12 @@ export function openLinhaDur(id) {
           </div>
           <div class="field dobravel" data-dur-nums><span class="lbl">${oti("edit")}Outra duração</span>
             <form class="row2 dur-livre" data-dur-form>
-              <div class="field"><label for="ld-qtd">Quanto</label><input id="ld-qtd" type="text" class="input" name="qtd" inputmode="numeric" maxlength="4" value="${esc(String(q0 || ""))}" placeholder="Ex.: 45"></div>
+              <div class="field"><label for="ld-qtd">Quanto</label><input id="ld-qtd" type="text" class="input" name="qtd" inputmode="numeric" maxlength="4" .value=${valorVivo(String(q0 || ""))} placeholder="Ex.: 45"></div>
               <div class="field"><label for="ld-un">Unidade</label><select id="ld-un" class="select" name="un">
-                <option value="1"${u0 === 1 ? " selected" : ""}>dias</option>
-                <option value="7"${u0 === 7 ? " selected" : ""}>semanas</option>
-                <option value="30"${u0 === 30 ? " selected" : ""}>meses</option>
-                <option value="365"${u0 === 365 ? " selected" : ""}>anos</option>
+                <option value="1" .selected=${live(u0 === 1)}>dias</option>
+                <option value="7" .selected=${live(u0 === 7)}>semanas</option>
+                <option value="30" .selected=${live(u0 === 30)}>meses</option>
+                <option value="365" .selected=${live(u0 === 365)}>anos</option>
               </select></div>
             </form>
           </div>
@@ -108,9 +109,9 @@ export function openLinhaDur(id) {
     else if (cal.aberto) cal.fechar();
     if (box) {
       const meio = modo === "falta"
-        ? `<span class="iv cons"><span class="val ate">até ${esc(ateCurto(preview))}</span><span class="qty">ainda ${esc(durText(restante))}</span></span>`
+        ? html`<span class="iv cons"><span class="val ate">até ${ateCurto(preview)}</span><span class="qty">ainda ${durText(restante)}</span></span>`
         : durIv(preview);
-      box.innerHTML = `${passo("-1", "Um dia a menos", "minus")}${meio}${passo("1", "Um dia a mais", "plus")}`;
+      desenhar(pedacos([passo("-1", "Um dia a menos", "minus"), meio, passo("1", "Um dia a mais", "plus")]), box);
     }
     // Fechado, o Como ajustar diz o modo e até quando («Total · até 11/12»)
     const campoModo = $("[data-dur-campo]", entry.dlg);
@@ -122,7 +123,7 @@ export function openLinhaDur(id) {
         : `Nova duração estimada: ${durText(tot)}`;
       else if (modo === "data") hojeSub.textContent = `Acaba em ${durAte(preview)} · duração estimada: ${durText(tot)}`;
     }
-    if (pr) pr.innerHTML = DURS.map(([d, t]) => `<button type="button" class="chip${ativo === d ? " on" : ""}" data-dur-set="${d}" aria-pressed="${ativo === d}">${icTxt("calendar", t)}</button>`).join("");
+    if (pr) desenhar(pedacos(DURS.map(([d, t]) => html`<button type="button" class="chip${ativo === d ? " on" : ""}" data-dur-set="${d}" aria-pressed="${ativo === d}">${icTxt("calendar", t)}</button>`)), pr);
     if (syncInputs && form) {
       const [q, u] = durPartes(ativo);
       form.qtd.value = String(q || "");
@@ -146,7 +147,7 @@ export function openLinhaDur(id) {
     const delta = tot - durNum(it.dur);
     if (!delta) { requestClose(entry, { force: true }); return; }
     const antes = { id: it.id, dur: durNum(it.dur), durAt: it.durAt || "" };
-    saving = true; okBtn.disabled = true;
+    saving = true; travar(okBtn);
     try {
       const [x] = await poeItens([{ id: it.id, durMais: delta }]);
       refreshAll();

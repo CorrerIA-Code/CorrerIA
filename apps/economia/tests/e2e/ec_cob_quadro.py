@@ -27,9 +27,9 @@ async def main():
             r = await pg.evaluate("""() => { const T = ECO_T; let fechou = 0;
               T.abreJanela('Primeira', 'mp-dados', '<p>um</p>'); T.JN.aoFechar = () => { fechou++; };
               T.abreJanela('Segunda', 'nao-existe', '<p>dois</p>');
-              const r = [fechou, document.getElementById('jnIc').innerHTML, document.getElementById('jnTitTxt').textContent, history.state && history.state.janela];
+              const r = [fechou, document.getElementById('jnIc').children.length, document.getElementById('jnTitTxt').textContent, history.state && history.state.janela];
               T.fechaJanela(); return r; }""")
-            check(r == [1, "", "Segunda", True], f"a janela por cima de outra ({r})")
+            check(r == [1, 0, "Segunda", True], f"a janela por cima de outra ({r})")
 
             # -- a página no iframe do painel
             await pg.evaluate("""(u) => new Promise((ok) => { const f = document.createElement('iframe'); f.id = 'painelHA'; f.style.cssText = 'width:390px;height:700px';

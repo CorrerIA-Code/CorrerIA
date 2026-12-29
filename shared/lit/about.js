@@ -7,17 +7,21 @@ export const GITHUB = "https://github.com/CorrerIA-Code";
 /** The page of each app, in the repository that has them all. */
 export const pageOf = (app) => `${GITHUB}/CorrerIA${app === "correria" ? "" : `/tree/main/apps/${app}`}`;
 
-/** The apps of the family, in order: [name, repository, icon, the line about it]. */
+/** The apps of the family, in order: [name, repository, icon, the line about it, o emoji dele no formulário de problema]. */
 export const PRODUCTS = [
-  ["CronologIA", "cronologia", "calendar-days", "Agenda, remédios, rotinas e recompensas."],
-  ["ResolvIA", "resolvia", "list-checks", "Listas de tarefas com prazos, pontos e repetição."],
-  ["GerencIA", "gerencia", "wallet", "Finanças: caixa, cartões e investimentos."],
-  ["InventarIA", "inventario", "package", "Inventário: cômodos, itens e valores."],
-  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de você."],
-  ["MemorIA", "memoria", "book-open", "Cadernos de anotação que abrem na hora certa."],
-  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros, e onde assistir."],
-  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp."],
+  ["CronologIA", "cronologia", "calendar-days", "Agenda, remédios, rotinas e recompensas.", "📅"],
+  ["ResolvIA", "resolvia", "list-checks", "Listas de tarefas com prazos, pontos e repetição.", "✅"],
+  ["GerencIA", "gerencia", "wallet", "Finanças: caixa, cartões e investimentos.", "💰"],
+  ["InventarIA", "inventario", "package", "Inventário: cômodos, itens e valores.", "🏷️"],
+  ["EconomIA", "economia", "receipt", "Lista de compras com o melhor preço perto de você.", "🧾"],
+  ["MemorIA", "memoria", "book-open", "Cadernos de anotação que abrem na hora certa.", "📓"],
+  ["OdisseIA", "odisseia", "clapperboard", "Filmes, séries, jogos e livros, e onde assistir.", "▶️"],
+  ["CorrerIA", "correria", "message-circle", "Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.", "⚡"],
 ];
+
+/** O formulário do GitHub já aberto com o módulo e a versão: ninguém digita uma versão que não existe. */
+export const problemUrl = (app, version) =>
+  `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: "bug_report.yml", module: `${PRODUCTS.find(([name]) => name === app)[4]} ${app}`, version })}`;
 
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.info)}</svg>`;
@@ -92,6 +96,7 @@ export function aboutPage({ app, version, novidades }) {
       </ul>
     </div>
 
+    ${link(problemUrl(app, version), html`${icon("external-link")}Relatar problema`, "btn outline ab-report")}
     ${link(GITHUB, html`${icon("external-link")}Meu GitHub`, "btn primary ab-github")}
   </div>`;
 }
@@ -288,12 +293,14 @@ export const aboutStyles = css`
     border-radius: 999px;
     padding: 2px 8px;
   }
+  .ab-report,
   .ab-github {
     display: flex;
     width: 100%;
     margin: 4px 0 8px;
     text-decoration: none;
   }
+  .ab-report .i,
   .ab-github .i {
     width: 19px;
     height: 19px;

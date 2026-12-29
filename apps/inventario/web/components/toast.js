@@ -1,5 +1,6 @@
 /* O aviso que aparece e some (toast). */
-import { $, esc, ic } from "../helpers/format.js";
+import { $, ic } from "../helpers/format.js";
+import { desenhar, html } from "../shared/lit.js";
 import { stack } from "./fields.js";
 
 // ------------------------------------------------------------------ avisos
@@ -17,7 +18,7 @@ export function toast(msg, opts = {}) {
   const box = toastBox();
   const el = document.createElement("div");
   el.className = "toast" + (opts.error ? " err" : "");
-  el.innerHTML = `<span class="tmsg">${esc(msg)}</span>${opts.action ? `<button type="button">${ic(opts.icon || "back", "sm")}${esc(opts.action)}</button>` : ""}`;
+  desenhar(html`<span class="tmsg">${msg}</span>${opts.action ? html`<button type="button">${ic(opts.icon || "back", "sm")}${opts.action}</button>` : ""}`, el);
   let done = false;
   const close = () => { if (!done) { done = true; el.remove(); } };
   if (opts.action) el.querySelector("button").addEventListener("click", () => { close(); opts.onAction && opts.onAction(); });

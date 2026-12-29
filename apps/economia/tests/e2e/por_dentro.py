@@ -16,11 +16,12 @@ ECO_T = """window.ECO_T = new Proxy({}, {
 
 # pequenas ajudas na página: dorme(ms), quieto, clica(sel, ms) e txt(sel). O quieto espera a página acabar de gravar: o aviso de um salvar vem com a
 # resposta do servidor, que numa máquina lenta chegava na medida da ação seguinte. Quem limpa e lê o #toast chama antes de limpar e outra vez antes
-# de ler
+# de ler. O renderDetached(m) desenha o que uma função da tela devolve (o html`…` do Lit) num elemento solto, sem as marcas do Lit
 AJUDAS = """() => {
   window.dorme = (ms) => new Promise((r) => setTimeout(r, ms));
   window.quieto = async () => { for (let i = 0; i < 500 && window.ECO_T && (ECO_T.GRAVANDO || (ECO_T.FILA || []).length); i++) await dorme(20); };
   window.clica = async (sel, ms = 150) => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!e) return false; e.click(); await dorme(ms); return true; };
+  window.renderDetached = (m, el = 'div') => { const d = document.createElement(el), l = []; ECO_T.desenhar(m, d); const w = document.createTreeWalker(d, NodeFilter.SHOW_COMMENT); while (w.nextNode()) l.push(w.currentNode); l.forEach((c) => c.remove()); return d; };
   window.txt = (sel) => { const e = document.querySelector(sel); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; };
   return true;
 }"""

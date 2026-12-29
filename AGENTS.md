@@ -12,9 +12,9 @@ no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo
 | CronologIA | `apps/cronologia` | agenda, rotinas, remédios, recompensas | Node e Lit |
 | MemorIA | `apps/memoria` | blocos de anotação | Node e Lit |
 | GerencIA | `apps/gerencia` | finanças | Python e JavaScript puro |
-| InventarIA | `apps/inventario` | inventário | Python e JavaScript puro |
-| EconomIA | `apps/economia` | lista de compras e preços | Python e JavaScript puro, numa página só |
-| OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros | Python e JavaScript puro |
+| InventarIA | `apps/inventario` | inventário | Python e Lit |
+| EconomIA | `apps/economia` | lista de compras e preços | Python e Lit, numa página só |
+| OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros | Python e Lit |
 
 ## Onde fica cada coisa
 
@@ -28,6 +28,7 @@ android/             os aplicativos do celular (phone) e do relógio (watch)
 tools/               build.py, test.py, check.py, code_map.py
 docs/                o manual por assunto (topics), como criar um app novo (new-module.md)
   technical/structure.md  o que é cada pasta de um app
+  technical/screens-lit.md  a tela em Lit nos apps em Python
 .claude/             as skills, as regras e o agente (o Antigravity acha as skills pelo .agents/skills.json)
 ```
 

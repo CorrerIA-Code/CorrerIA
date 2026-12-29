@@ -8,4 +8,4 @@ COPY package.json ./
 COPY app ./app
 # a casa demo (páginas prontas, com dados inventados), que a ação Demonstração publica; sem ela, o site liga do mesmo jeito, sem o demo
 RUN mkdir demonstracao && (wget -qO /tmp/d.tgz https://github.com/CorrerIA-Code/CorrerIA/releases/download/demo/demo.tar.gz && tar -xzf /tmp/d.tgz -C demonstracao || echo "Sem a casa demo."); rm -f /tmp/d.tgz
-CMD ["node", "app/servidor.js"]
+CMD ["node", "app/server.js"]

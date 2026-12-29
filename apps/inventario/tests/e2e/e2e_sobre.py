@@ -144,7 +144,7 @@ async def body(r, p):
 
         # os links abrem fora do app
         links = await pg.evaluate("[...document.querySelectorAll('.about a')].map(a => [a.getAttribute('target'), a.getAttribute('rel')])")
-        r.check(len(links) == 9 and all(x == ["_blank", "noopener"] for x in links), f"{tag} os 9 links abrem fora (target=_blank, rel=noopener) ({len(links)})")
+        r.check(len(links) == 10 and all(x == ["_blank", "noopener"] for x in links), f"{tag} os 10 links abrem fora (target=_blank, rel=noopener) ({len(links)})")
         gh = pg.locator(".about a.ab-github")
         r.eq([await gh.get_attribute("href"), (await gh.text_content()).strip()], [GH, "Meu GitHub"], f"{tag} o botão Meu GitHub")
         # A lista fica num cartão; o Meu GitHub, embaixo, da largura do cartão (como no CorrerIA)

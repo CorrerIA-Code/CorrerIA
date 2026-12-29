@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fotografa as telas da demonstração para o manual de cada app: apps/<app>/docs/<nome>.webp, no celular e no tema escuro.
 
-    python tools/build.py && python site/demo/montar.py <pasta>        a demonstração (os dados inventados)
+    python tools/build.py && python site/demo/build.py <pasta>        a demonstração (os dados inventados)
     python tools/manual_shots.py <pasta> [app …] [app/nome …]          fotografa tudo, um app ou só algumas
     python tools/manual_shots.py <pasta> --look <app> ["os passos"]    mostra o que há na tela, para escrever os passos
     python tools/manual_shots.py --check                               toda imagem citada existe, e toda imagem existe por ser citada
@@ -391,11 +391,11 @@ class Demo(http.server.SimpleHTTPRequestHandler):
     """A pasta da demonstração, com os nomes dos exemplos trocados (SWAP)."""
 
     def do_GET(self):
-        app = re.match(r"/apps/([a-z]+)/$", self.path.split("?")[0])
-        if not app or app[1] not in SWAP:
+        app = next((name for name in SWAP if self.path.split("?")[0] == f"/apps/{name}/"), None)
+        if not app:
             return super().do_GET()
-        text = (Path(self.directory) / "apps" / app[1] / "index.html").read_text(encoding="utf-8")
-        for old, new in SWAP[app[1]].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
+        text = (Path(self.directory) / "apps" / app / "index.html").read_text(encoding="utf-8")
+        for old, new in SWAP[app].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
             text = text.replace(old, new).replace("".join(c if ord(c) < 128 else f"\\x{ord(c):02X}" for c in old), new)
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")

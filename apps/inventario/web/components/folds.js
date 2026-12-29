@@ -1,6 +1,7 @@
 /* O que abre e fecha, e as abas que rolam. */
 import { $$, LS, ic } from "../helpers/format.js";
 import { nfceIgnorarAdd } from "../screens/settings-options.js";
+import { acrescentar, html } from "../shared/lit.js";
 import { mosaicoDepois } from "./mosaic.js";
 
 // ------------------------------------------------------------------ renderização das telas. Toda seção (cartão) contrai e expande num
@@ -9,12 +10,13 @@ export const foldKey = (sec) => sec.id || ((sec.querySelector(":scope > h2") || 
 // Um cartão com data-recolhida (o «Onde está o valor» dos Gráficos) começa fechado; aberto, o aparelho lembra (na mesma lista, pela chave com
 // «:aberta»)
 const fechadaDe = (sec, shut) => (sec.hasAttribute("data-recolhida") ? !shut.has(`${foldKey(sec)}:aberta`) : shut.has(foldKey(sec)));
+const seta = () => html`<span class="fold-ic" aria-hidden="true">${ic("chev", "sm")}</span>`;
 export function foldPanels() {
   const shut = new Set(LS.get("fechadas", []));
   $$("#view .more-panel > section.panel, #view .mscreen > section.panel, #view .mscreen .chart-pair > section.panel").forEach((sec) => {
     const h = sec.querySelector(":scope > h2");
     if (!h) return;
-    if (!h.querySelector(".fold-ic")) h.insertAdjacentHTML("beforeend", `<span class="fold-ic" aria-hidden="true">${ic("chev", "sm")}</span>`);
+    acrescentar(seta(), h);
     const closed = fechadaDe(sec, shut);
     sec.classList.add("dobra");
     sec.classList.toggle("fechada", closed);
@@ -30,7 +32,7 @@ export function foldSecs() {
   $$("#view section.sec[id]").forEach((sec) => {
     const hd = sec.querySelector(":scope > .sec-h");
     if (!hd) return;
-    if (!hd.querySelector(".fold-ic")) hd.insertAdjacentHTML("beforeend", `<span class="fold-ic" aria-hidden="true">${ic("chev", "sm")}</span>`);
+    acrescentar(seta(), hd);
     const closed = shut.has(sec.id);
     sec.classList.add("dobra");
     sec.classList.toggle("fechada", closed);

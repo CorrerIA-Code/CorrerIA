@@ -3,11 +3,12 @@ import { copia, toast } from "../api/server.js";
 import { mudaLista } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { JN, abreFotoLb, abreJanela, fechaJanela } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { G, estado, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { hojeSP, norm } from "../helpers/format.js";
 import { noSetor, setorDe, vistoEm } from "../helpers/price-math.js";
+import { attrs, desenhar, html, live, pedacos, repeat } from "../shared/lit.js";
 import { chipGratis, gratisDe } from "./benefits.js";
 import { noCelular } from "./chat.js";
 import { qtdDe } from "./compare.js";
@@ -20,10 +21,10 @@ import { fotoDe, verFoto } from "./settings-extras.js";
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function comprasSoltas(ids){
   var g = comprasComecadas(), l = listaDaCompra();
-  return Object.keys(g).filter(function(k){ return g[k].lista === l && ids.indexOf(g[k].loja) < 0; }).map(function(k){
+  return pedacos(Object.keys(g).filter(function(k){ return g[k].lista === l && ids.indexOf(g[k].loja) < 0; }).map(function(k){
     var c = g[k], n = c.ok.length;
-    return '<div class="parada"><div class="parada-h"><b>' + esc(c.nome) + '</b><span class="sub num">' + n + (n === 1 ? ' item marcado' : ' itens marcados') + '</span></div><div class="row-form carrinho-row">' + botaoCompra(c.loja) + '</div></div>';
-  }).join('');
+    return html`<div class="parada"><div class="parada-h"><b>${c.nome}</b><span class="sub num">${n}${n === 1 ? ' item marcado' : ' itens marcados'}</span></div><div class="row-form carrinho-row">${botaoCompra(c.loja)}</div></div>`;
+  }));
 }
 export function abreCompra(id){
   var l = listaDaCompra(), chave = id + '|' + l, g = comprasComecadas()[chave] || {itens:[], ok:[], nome:''}, faltam = {}, ja = {}, agora = {}, itens = [];
@@ -37,19 +38,20 @@ export function abreCompra(id){
   if (!itens.length){ setCOMPRA(null); if (ui.compras) delete ui.compras[chave]; salvarUI(); pintaRoteiro(); toast('Os itens desta compra não estão mais na lista.'); return; }
   c.fotos = {};
   itens.forEach(function(x){ var f = fotoDe(faltam[x.k]); if (f) c.fotos[x.k] = f; });
-  abreJanela('Compra em ' + c.nome, '', '<div class="cp-lista' + (Object.keys(c.fotos).length ? ' com-foto' : '') + '" id="cpLista" role="group" aria-label="Itens da compra">' + itens.map(linhaCompra).join('') + '<p class="cp-sub" id="cpSub" hidden>Sem preço nesta loja</p></div>'
-    + '<div class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="cpFim">' + bIc('check') + 'Terminar</button></div>', cliqueCompra);
+  c.hasPhotos = Object.keys(c.fotos).length > 0;
+  abreJanela('Compra em ' + c.nome, '', html`<div class="cp-lista${c.hasPhotos ? ' com-foto' : ''}" id="cpLista" role="group" aria-label="Itens da compra"></div><div
+    class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="cpFim">${bIc('check')}Terminar</button></div>`, cliqueCompra);
   document.querySelector('#janela .janela').classList.add('compra');
-  $('jnIc').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_CESTA + '</svg>';
+  desenhar(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_CESTA}</svg>`, $('jnIc'));
   JN.aoFechar = function(){ clearTimeout(compraT); setCOMPRA(null); telaAcesa(false); pintaRoteiro(); };
-  arrumaCompra(true); pintaPeCompra(); telaAcesa(true);
+  renderPurchaseRows(); pintaPeCompra(); telaAcesa(true);
 }
 function linhaCompra(x){
-  var f = COMPRA.fotos[x.k], com = Object.keys(COMPRA.fotos).length;
-  return '<div class="cp-linha"><button type="button" class="cp-l" role="checkbox" aria-checked="' + (COMPRA.ok.indexOf(x.k) >= 0) + '" data-cp="' + esc(x.k) + '"><span class="sel-marca" aria-hidden="true">' + CHECK + '</span>'
-    + '<span class="cp-t"><b>' + esc(x.n) + chipGratis(gratisDe(x.n)) + '</b>' + (x.q > 1 ? '<small class="num">' + x.q + (x.v ? ' × ' + brl.format(x.v) : ' unidades') + '</small>' : '') + (x.d ? '<small class="r-dica">' + esc(x.d) + '</small>' : '') + (x.s ? '<small class="i-visto">' + esc(x.s) + '</small>' : '') + '</span>'
-    + '<span class="cp-v num' + (x.v ? '' : ' sem') + '">' + (x.v ? brl.format(x.v * x.q) : 'sem preço') + '</span></button>'
-    + (f ? '<button type="button" class="cp-foto"' + verFoto(f) + '><img src="' + esc(f.src) + '" alt="" width="48" height="48" decoding="async" data-foto="' + esc(f.id) + '"></button>' : com ? '<span class="cp-foto vazia" aria-hidden="true">' + iconeItem(x.n) + '</span>' : '') + '</div>';
+  var f = COMPRA.fotos[x.k];
+  return html`<div class="cp-linha"><button type="button" class="cp-l" role="checkbox" aria-checked="${live(String(COMPRA.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-marca" aria-hidden="true">${CHECK}</span><span
+    class="cp-t"><b>${x.n}${chipGratis(gratisDe(x.n))}</b>${x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.d ? html`<small class="r-dica">${x.d}</small>` : ''}${x.s ? html`<small class="i-visto">${x.s}</small>` : ''}</span><span
+    class="cp-v num${x.v ? '' : ' sem'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
+    f ? html`<button type="button" class="cp-foto" ${attrs(verFoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : COMPRA.hasPhotos ? html`<span class="cp-foto vazia" aria-hidden="true">${iconeItem(x.n)}</span>` : ''}</div>`;
 }
 function cliqueCompra(e){
   if (!COMPRA) return;
@@ -68,24 +70,26 @@ function somaCompra(){
 }
 function pintaPeCompra(){
   var n = COMPRA.itens.length - COMPRA.ok.length;
-  $('cpTot').innerHTML = '<b>' + brl.format(somaCompra()) + '</b><span>no carrinho · ' + (n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada') + '</span>';
+  desenhar(html`<b>${brl.format(somaCompra())}</b><span>no carrinho · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('cpTot'));
   $('cpFim').disabled = !COMPRA.ok.length;
 }
-// a ordem: os que faltam, os que faltam sem preço nesta loja e, no fim, os marcados. As linhas mudam de lugar à vista
-function arrumaCompra(semAnimar){
+// a ordem: os que faltam, os que faltam sem preço nesta loja (embaixo do título deles) e, no fim, os marcados
+export function renderPurchaseRows(){
+  if (!COMPRA || !$('cpLista')) return;
+  var findItem = function(k){ return COMPRA.itens.filter(function(x){ return x.k === k; })[0]; }, missing = COMPRA.itens.filter(function(x){ return COMPRA.ok.indexOf(x.k) < 0; });
+  var unpriced = missing.filter(function(x){ return !x.v; }), checked = COMPRA.ok.map(findItem), heading = {k:''};
+  var rows = missing.filter(function(x){ return x.v; }).concat(unpriced.length ? [heading].concat(unpriced, checked) : checked.concat(heading));
+  desenhar(repeat(rows, function(x){ return x.k; }, function(x){ return x === heading ? html`<p class="cp-sub" id="cpSub" ?hidden=${!unpriced.length}>Sem preço nesta loja</p>` : linhaCompra(x); }), $('cpLista'));
+}
+// as linhas mudam de lugar à vista
+function arrumaCompra(){
   var ul = $('cpLista'); if (!COMPRA || !ul) return;
-  var falta = COMPRA.itens.filter(function(x){ return COMPRA.ok.indexOf(x.k) < 0; }), sem = falta.filter(function(x){ return !x.v; }), linhas = {}, antes = {}, foco = document.activeElement;
+  var linhas = {}, antes = {}, foco = document.activeElement;
   [].forEach.call(ul.querySelectorAll('[data-cp]'), function(b){ linhas[b.dataset.cp] = b.parentNode; antes[b.dataset.cp] = b.getBoundingClientRect().top; });
-  var ordem = falta.filter(function(x){ return x.v; }).concat(sem).map(function(x){ return x.k; }).concat(COMPRA.ok);
-  $('cpSub').hidden = !sem.length;
-  ordem.forEach(function(k){
-    if (sem.length && k === sem[0].k) ul.appendChild($('cpSub'));
-    ul.appendChild(linhas[k]);
-  });
-  if (!sem.length) ul.appendChild($('cpSub'));
+  renderPurchaseRows();
   if (foco && foco.dataset && foco.dataset.cp && foco !== document.activeElement) foco.focus({preventScroll:true});
-  if (semAnimar === true || !ul.animate || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ordem.forEach(function(k){
+  if (!ul.animate || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  Object.keys(linhas).forEach(function(k){
     var d = antes[k] - linhas[k].getBoundingClientRect().top;
     if (Math.abs(d) > 1) linhas[k].animate([{transform:'translateY(' + d + 'px)'}, {transform:'none'}], {duration:220, easing:'ease'});
   });

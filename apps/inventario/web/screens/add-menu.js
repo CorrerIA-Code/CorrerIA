@@ -7,6 +7,7 @@ import { amadosVer } from "../core/constants.js";
 import { base } from "../core/router.js";
 import { D, aiOn, bensId, bensOn, consId, consOn, eBusca, itensOn } from "../core/state.js";
 import { ic } from "../helpers/format.js";
+import { html } from "../shared/lit.js";
 import { openCatalog } from "./catalog.js";
 import { openCatName } from "./categories.js";
 import { openCupomFiscal } from "./fiscal-receipt.js";
@@ -57,9 +58,9 @@ export async function openAddMenu() {
   if (opts.length === 1) { openEditor({ room: { item: rid, bem: bensId(), cons: consId() }[opts[0][0]], zone, cat: opts[0][0] === "item" ? cat : "" }); return; } // uma opção só: direto nela, sem um menu de uma linha
   const entry = openDialog({
     cls: "modal narrow", label: "Adicionar",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("plus", `Adicionar`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("plus", `Adicionar`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b dlg-opcoes"><ul class="opts" style="border-top:0">
-          ${opts.map(([go, icon, title, sub], i) => `<li style="padding:0;border:0"><button class="rrow nocode rrow-op${i === opts.length - 1 ? " fim" : ""}" data-go="${go}">${ic(icon, "lg")}<span class="rn">${title}<small>${sub}</small></span></button></li>`).join("")}
+          ${opts.map(([go, icon, title, sub], i) => html`<li style="padding:0;border:0"><button class="rrow nocode rrow-op${i === opts.length - 1 ? " fim" : ""}" data-go="${go}">${ic(icon, "lg")}<span class="rn">${title}<small>${sub}</small></span></button></li>`)}
         </ul></div></div>`,
   });
   entry.dlg.addEventListener("click", (e) => {

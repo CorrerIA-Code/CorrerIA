@@ -4,6 +4,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -19,7 +21,7 @@ def corpo(js, cabeca, n=6000):
 
 class Tela1179(unittest.TestCase):
     def setUp(self):
-        self.js = ler("app.js")
+        self.js = helpers.screen_source()
         self.css = ler("style.css")
 
     def test_o_outro_nas_janelas_de_criar(self):
@@ -31,7 +33,7 @@ class Tela1179(unittest.TestCase):
             self.assertIn('toast("Adicionado. Pode adicionar o próximo.");', f, cabeca)
         self.assertIn('if (e.target.closest("[data-outro]")) go(true);', corpo(self.js, "function ligaForm"))
         # a categoria: só na nova; o pé com os dois botões do mesmo tamanho (a regra de todo pé de janela)
-        self.assertIn('${id ? "" : `<button type="button" class="btn outro" data-outro>', corpo(self.js, "function openCatName"))
+        self.assertIn('${id ? "" : html`<button type="button" class="btn outro" data-outro>', corpo(self.js, "function openCatName"))
         self.assertIn("  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px;", self.css[self.css.index("\n.dlg-f {"):][:200])
         for velha in ("so-salvar", "dois-pe", "pe-apagar", "sair-bts", "app-news-f"):
             self.assertNotIn(velha, self.js + self.css, velha)

@@ -4,12 +4,13 @@ import { erroMsg, toast } from "../api/server.js";
 import { quandoCurto } from "../components/ai-usage.js";
 import { GOSTO_DESFAZ, ICO_AMAR, ICO_ODIAR, MARCAS_JN, setGOSTO_DESFAZ } from "../components/nav.js";
 import { JN, abreFotoLb, corpoJanela, fechaJanela } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl, paintLater } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { estado, setToastT, toastT } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { doHistorico, marcaDesde, medidaTxt } from "../helpers/price-math.js";
+import { desenhar, emTexto, html, juntar, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { ICO_AMADO } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
@@ -43,12 +44,14 @@ function pintaMarcas(){  // o foco fica onde estava: o botão (o Amar e o Odiar 
   if (inp){ inp.focus({preventScroll:true}); inp.setSelectionRange(cursor, cursor); }
   if (b) b.focus({preventScroll:true});
 }
+var brokenPhotos = {};  // as fotos que não abriram: fica o quadro vazio
+export function markBrokenPhoto(im){ brokenPhotos[im.getAttribute('src')] = true; paintLater(pintaMarcas); }
 function puMarca(l){ return l.por_unidade ? brl.format(l.por_unidade) + '/' + (l.unidade === 'un' ? 'un.' : l.unidade) : ''; }
 export function botaoGosto(l, g){
   var on = g === 'amei' ? !!l.amado : !!l.odiado;
   var lbl = g === 'amei' ? (on ? 'Tirar dos amados' : 'Amar') : (on ? 'Tirar dos odiados' : 'Odiar');
-  return '<button type="button" class="gosto-btn ' + (g === 'amei' ? 'amar' : 'odiar') + '" data-gosto="' + g + '" data-chave="' + esc(l.chave) + '" aria-pressed="' + on
-    + '" aria-label="' + esc(lbl + ': ' + l.nome) + '" title="' + lbl + '">' + (g === 'amei' ? ICO_AMAR : ICO_ODIAR) + '</button>';
+  return html`<button type="button" class="gosto-btn ${g === 'amei' ? 'amar' : 'odiar'}" data-gosto="${g}" data-chave="${l.chave}" aria-pressed="${on}"
+    aria-label="${lbl + ': ' + l.nome}" title="${lbl}">${g === 'amei' ? ICO_AMAR : ICO_ODIAR}</button>`;
 }
 function linhaMarca(l, gostos){
   var am = !!l.amado, od = !l.amado && !!l.odiado;
@@ -56,13 +59,13 @@ function linhaMarca(l, gostos){
   var sub = [l.quantidade ? medidaTxt(l.quantidade, {unidade:l.unidade}) : '', l.marca && norm(l.nome).indexOf(norm(l.marca)) < 0 ? l.marca : '', l.loja + (l.lojas > 1 ? ' e mais ' + (l.lojas - 1) : '')].filter(Boolean).join(' · ');
   var unN = l.unidade === 'L' ? 'litro' : l.unidade === 'kg' ? 'quilo' : 'unidade';
   var contra = l.contra == null ? '' : l.contra === 0 ? 'o menor por ' + unN : '+' + l.contra + '% por ' + unN;
-  var foto = l.foto ? '<img class="marca-foto" src="api/marcas/foto?id=' + esc(l.foto) + '" data-ver-foto="api/marcas/foto?id=' + esc(l.foto) + '&grande=1" data-ver-tit="' + esc(l.nome) + '" alt="" loading="lazy" title="Ver foto maior">' : '<span class="marca-foto vazia" aria-hidden="true"></span>';
-  var tag = am ? '<span class="marca-tag">' + ICO_AMADO + 'Vocês amam</span>' : od ? '<span class="marca-tag odiada">Vocês não gostam</span>' : '';
-  return '<li class="marca-l' + (am ? ' amada' : od ? ' odiada' : '') + '" data-marca-q="' + esc(dobraTxt([l.nome, l.marca, l.loja, sub].filter(Boolean).join(' '))) + '"><button type="button" class="marca-esc" data-marca-esc="' + esc(l.chave) + '" aria-label="'
-    + esc('Escolher ' + l.nome + ', ' + brl.format(l.preco) + ' no ' + l.loja + (am ? '. Vocês amam' : od ? '. Vocês não gostam' : '')) + '">' + foto
-    + '<span class="marca-txt"><b>' + esc(l.nome) + '</b><small>' + esc(sub) + '</small>' + tag + '</span>'
-    + '<span class="marca-preco num"><b>' + brl.format(l.preco) + '</b>' + (puMarca(l) ? '<small>' + puMarca(l) + '</small>' : '') + (contra ? '<small class="marca-contra">' + contra + '</small>' : '') + '</span></button>'
-    + (gostos ? '<span class="marca-gostos">' + botaoGosto(l, 'amei') + botaoGosto(l, 'odiei') + '</span>' : '') + '</li>';
+  var foto = l.foto && !brokenPhotos['api/marcas/foto?id=' + l.foto] ? html`<img class="marca-foto" src="api/marcas/foto?id=${l.foto}" data-ver-foto="api/marcas/foto?id=${l.foto}&amp;grande=1" data-ver-tit="${l.nome}" alt="" loading="lazy" title="Ver foto maior">` : html`<span class="marca-foto vazia" aria-hidden="true"></span>`;
+  var tag = am ? html`<span class="marca-tag">${ICO_AMADO}Vocês amam</span>` : od ? html`<span class="marca-tag odiada">Vocês não gostam</span>` : '';
+  return html`<li class="marca-l${am ? ' amada' : od ? ' odiada' : ''}" data-marca-q="${dobraTxt([l.nome, l.marca, l.loja, sub].filter(Boolean).join(' '))}"><button type="button" class="marca-esc" data-marca-esc="${l.chave}" aria-label="${
+    'Escolher ' + l.nome + ', ' + brl.format(l.preco) + ' no ' + l.loja + (am ? '. Vocês amam' : od ? '. Vocês não gostam' : '')}">${foto}<span
+    class="marca-txt"><b>${l.nome}</b><small>${sub}</small>${tag}</span><span
+    class="marca-preco num"><b>${brl.format(l.preco)}</b>${puMarca(l) ? html`<small>${puMarca(l)}</small>` : ''}${contra ? html`<small class="marca-contra">${contra}</small>` : ''}</span></button>${
+    gostos ? html`<span class="marca-gostos">${botaoGosto(l, 'amei')}${botaoGosto(l, 'odiei')}</span>` : ''}</li>`;
 }
 export function filtraMarcas(){
   var q = dobraTxt((MARCAS_JN && MARCAS_JN.q) || ''), x = $('marcaBuscaX'), ul = $('marcaList'), nada = $('marcaNada');
@@ -77,25 +80,25 @@ export function filtraMarcas(){
   if (nada) nada.hidden = !q || vis > 0;
 }
 export function htmlMarcas(m){
-  var j = m.dado || {}, nome = m.item, ls = arr(j.linhas), anda = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '<div class="marca-corpo">';
+  var j = m.dado || {}, nome = m.item, ls = arr(j.linhas), anda = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '';
   if (ls.length){
-    h += '<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-      + '<input type="search" id="marcaBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" value="' + esc(q) + '">'
-      + '<button type="button" class="busca-x" id="marcaBuscaX" data-marca-bx aria-label="Limpar a busca"' + (q ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    h = juntar(h, html`<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input
+      type="search" id="marcaBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
+      type="button" class="busca-x" id="marcaBuscaX" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`);
   }
-  if (anda) h += '<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>'
-    + (j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + esc(nome) + ' começa quando a de agora terminar.' : 'Buscando ' + esc(nome.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.') + '</span></p>';
-  else if (j.estado === 'erro') h += '<p class="hint err" role="alert">' + esc(j.msg || 'A busca falhou. Tente de novo.') + '</p>';
-  if (j.aviso_gostos) h += '<p class="hint">' + esc(j.aviso_gostos) + '</p>';  // Os amados e os odiados não vêm: diz por quê
+  if (anda) h = juntar(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>${
+    j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + emTexto(nome) + ' começa quando a de agora terminar.' : 'Buscando ' + emTexto(nome.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.'}</span></p>`);
+  else h = juntar(h, (j.estado === 'erro') ? html`<p class="hint err" role="alert">${j.msg || 'A busca falhou. Tente de novo.'}</p>` : '');
+  h = juntar(h, j.aviso_gostos ? html`<p class="hint">${j.aviso_gostos}</p>` : '');  // Os amados e os odiados não vêm: diz por quê
   if (ls.length){
-    h += '<p class="hint">Toque no produto para ele entrar na lista no lugar de «' + esc(m.troca ? m.troca.produto : nome) + '».' + (m.troca && m.troca.receita ? ' ' + GEN_RECEITA : '') + '</p>';
-    h += '<ul class="marca-list" id="marcaList" data-resultados>' + ls.map(function(l){ return linhaMarca(l, j.gostos); }).join('') + '</ul>';
-    h += '<div class="busca-nada" id="marcaNada" role="status" hidden>' + nadaAchado('marcaBuscaIn') + '</div>';
+    h = juntar(h, html`<p class="hint">Toque no produto para ele entrar na lista no lugar de «${m.troca ? m.troca.produto : nome}».${m.troca && m.troca.receita ? ' ' + GEN_RECEITA : ''}</p>`);
+    h = juntar(h, html`<ul class="marca-list" id="marcaList" data-resultados>${keyedRows(ls.map(function(l){ return keyedRow(l.chave, linhaMarca(l, j.gostos)); }))}</ul>`);
+    h = juntar(h, html`<div class="busca-nada" id="marcaNada" role="status" hidden>${nadaAchado('marcaBuscaIn')}</div>`);
   } else if (j.em && !anda && j.estado !== 'erro'){
-    h += '<p class="hint">Não achei ' + (m.troca ? 'um genérico igual' : esc(nome)) + ' nas lojas com busca no site' + (arr(j.lojas).length ? ' (' + esc(j.lojas.join(', ')) + ')' : '') + '.' + (m.troca ? '' : ' Tente com outro nome.') + '</p>';
+    h = juntar(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : nome} nas lojas com busca no site${arr(j.lojas).length ? ' (' + emTexto(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'}</p>`);
   }
-  if (j.em && (ls.length || !anda)) h += '<p class="hint marca-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>' + (arr(j.lojas).length ? 'Em ' + esc(j.lojas.join(', ')) + ' · ' : '') + 'busca de ' + esc(quandoCurto(j.em)) + '.</span></p>';
-  return h + '<div class="row-form jn-acoes"><button type="button" class="ghost big" data-marcas="de-novo"' + (anda ? ' disabled' : '') + '>Buscar de novo</button></div></div>';
+  h = juntar(h, (j.em && (ls.length || !anda)) ? html`<p class="hint marca-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>${arr(j.lojas).length ? 'Em ' + emTexto(j.lojas.join(', ')) + ' · ' : ''}busca de ${quandoCurto(j.em)}.</span></p>` : '');
+  return html`<div class="marca-corpo">${h}<div class="row-form jn-acoes"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${anda}>Buscar de novo</button></div></div>`;
 }
 function linhaDe(m, chave){ return arr(m.dado.linhas).filter(function(l){ return l.chave === chave; })[0]; }
 export function cliqueMarcas(e){
@@ -107,7 +110,7 @@ export function cliqueMarcas(e){
   if ((b = e.target.closest('[data-gosto]'))){ marcaGosto(linhaDe(m, b.dataset.chave), b.dataset.gosto, b); return; }
   if ((b = e.target.closest('[data-marca-esc]'))){ escolheMarca(m, linhaDe(m, b.dataset.marcaEsc), b); return; }
   if (!(b = e.target.closest('[data-marcas]')) || b.disabled) return;
-  b.disabled = true;
+  travar(b);
   fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })
     .then(function(j){ if (MARCAS_JN === m){ m.dado = j; pintaMarcas(); segueMarcas(); } })
@@ -119,7 +122,7 @@ function escolheMarca(m, l, b){
   var sai = m.troca ? m.troca.produto : m.item;
   if (itemDaLista(sai) < 0){ toast('"' + sai + '" não está mais na lista.'); return; }
   if (norm(l.nome) !== norm(sai) && itemDaLista(l.nome) >= 0){ toast('"' + l.nome + '" já está na lista'); return; }
-  b.disabled = true;
+  travar(b);
   fetch('api/marcas/escolher', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, chave:l.chave})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui guardar a escolha. Tente de novo.'); return j; }); })
     .then(function(j){
@@ -149,7 +152,7 @@ export function marcaGosto(l, g, b){
   var on = b.getAttribute('aria-pressed') === 'true', atual = g === 'amei' ? l.amado : l.odiado;
   var corpo = on ? {nome:atual.nome, tipo:atual.tipo || 'produto', gosto:''} : {nome:l.nome, tipo:'produto', gosto:g};
   var onde = g === 'amei' ? 'amados' : 'odiados';
-  b.disabled = true;
+  travar(b);
   postGosto(corpo).then(function(j){
     var antes = Object.assign({nome:corpo.nome, tipo:corpo.tipo}, j.antes || {gosto:''});
     toastGosto('"' + corpo.nome + '" ' + (on ? 'saiu dos ' : 'entrou nos ') + onde, function(){ postGosto(antes).then(function(){ toast('Desfeito'); }).catch(function(e){ toast(erroMsg(e)); }); });
@@ -157,7 +160,7 @@ export function marcaGosto(l, g, b){
 }
 function toastGosto(msg, desfazer){
   var t = $('toast');
-  t.innerHTML = esc(msg) + ' <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>';
+  desenhar(keyed({}, html`${msg} <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>`), t);
   t.hidden = false; t.classList.add('com-acao'); setGOSTO_DESFAZ(desfazer);
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
 }

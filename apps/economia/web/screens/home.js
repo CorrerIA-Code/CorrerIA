@@ -2,7 +2,7 @@
 import { aplicaDobras } from "../components/folds.js";
 import { PROCURADOS } from "../components/nav.js";
 import { abreAdd } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { abrirMais, irPara, porQue } from "../core/navigation.js";
 import { DADOS, acompanha } from "../core/save.js";
 import { D, G, ROTULO_TAG, estado, exemplo, setFiltro, ui } from "../core/state.js";
@@ -10,6 +10,7 @@ import { salvarUI } from "../core/theme.js";
 import { dataBR, diasAte, hojeSP, norm } from "../helpers/format.js";
 import { escondida } from "../helpers/offers.js";
 import { itemDe, precosDe, ritmo } from "../helpers/price-math.js";
+import { desenhar, html, nothing, svg } from "../shared/lit.js";
 import { melhorTamanho, nomeCurto, qtdDe } from "./compare.js";
 import { meusCupons } from "./coupons.js";
 import { paraComprar } from "./lists.js";
@@ -41,20 +42,20 @@ function oportunidades(){
   });
   return o;
 }
-var SVG = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+var SVG = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
 var ICONE = {
-  rota:SVG('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>'),
-  caixa:SVG('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
-  relogio:SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  etiqueta:SVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
-  cupom:SVG('<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2.2"/>')
+  rota:SVG(svg`<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>`),
+  caixa:SVG(svg`<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>`),
+  relogio:SVG(svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
+  etiqueta:SVG(svg`<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>`),
+  cupom:SVG(svg`<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2.2"/>`)
 };
 function linhaOpp(tipo, ir, cat, icone, titulo, sub, valor, rotulo){
-  return '<button type="button" class="opp' + (tipo ? ' ' + tipo : '') + '" data-ir="' + ir + '"' + (cat ? ' data-cat="' + esc(cat) + '"' : '') + '>'
-    + '<span class="opp-ic">' + icone + '</span>'
-    + '<span class="opp-txt"><b>' + esc(titulo) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'
-    + '<span class="opp-val num"><strong>' + esc(valor) + '</strong><small>' + esc(rotulo) + '</small></span>'
-    + '<svg class="opp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  return html`<button type="button" class="opp${tipo ? ' ' + tipo : ''}" data-ir="${ir}" data-cat=${cat || nothing}><span
+    class="opp-ic">${icone}</span><span
+    class="opp-txt"><b>${titulo}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
+    class="opp-val num"><strong>${valor}</strong><small>${rotulo}</small></span><svg
+    class="opp-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
 }
 // nada em nenhuma lista, no Histórico nem na Reposição, nada marcado nas listas e o perfil como veio (1 adulto, nada mais)
 function novoDeVerdade(){
@@ -89,7 +90,7 @@ export function pintaHero(){
   cepB.className = temCep ? 'ghost big' : 'btn'; itemB.className = temCep ? 'btn nova' : 'ghost big';
   cepB.parentNode.insertBefore(temCep ? itemB : cepB, cepB.parentNode.firstChild);
   $('heroItens').hidden = true;
-  $('heroItens').innerHTML = '';
+  desenhar(nothing, $('heroItens'));
   if (o.total > 0){
     $('heroK').textContent = 'Economia possível';
     $('heroValor').textContent = brl.format(o.total);
@@ -110,7 +111,7 @@ export function pintaHero(){
   if (o.paraVoce) chips.push(linhaOpp('neutro', 'ofertas', '', ICONE.etiqueta, 'Ofertas para você', estado.perfil.interesses.length ? 'Combinam com ' + nomes(estado.perfil.interesses.map(function(t){ return ROTULO_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(linhaOpp('deal', 'ofertas', o.cupom.cat, ICONE.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
-  $('heroChips').innerHTML = chips.length ? '<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Oportunidades</h2></div>' + chips.join('') : '';
+  desenhar(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
   $('heroChips').hidden = !chips.length;
   aplicaDobras();  // As Oportunidades fecham pelo título, como os outros cartões
 }

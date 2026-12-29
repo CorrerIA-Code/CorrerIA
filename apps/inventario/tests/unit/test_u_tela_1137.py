@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -31,7 +33,7 @@ def node(js):
 class Tela1137(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_so_procurar_dentro_de_toda_busca(self):
         buscas = re.findall(r'<input[^>]*type="search"[^>]*>', self.js)
@@ -39,7 +41,7 @@ class Tela1137(unittest.TestCase):
         for b in buscas:  # Também a busca de foto na internet (#wq)
             with self.subTest(busca=b[:90]):
                 self.assertIn('placeholder="Procurar"', b)
-                self.assertRegex(b, r'aria-label="(Procurar[^"]*|\$\{esc\(rot\)\})"')
+                self.assertRegex(b, r'aria-label="(Procurar[^"]*|\$\{rot\})"')
         self.assertNotRegex(self.js, r'placeholder="(Buscar|Filtrar|Nome, marca)')
         self.assertIn('`Procurar entre ${plural(n, "item", "itens")}`)', self.js)
         self.assertIn('"Procurar neste cômodo", roomFilter[id])', self.js)
@@ -90,7 +92,7 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
                 continue
             with self.subTest(b=b):
                 self.assertIn('tabindex="-1"', b)
-        for linha in ('data-act="app-del" data-id="${esc(a.pacote)}" tabindex="-1"', 'data-act="mem-del" data-mid="${esc(x.id)}" tabindex="-1"',
+        for linha in ('data-act="app-del" data-id="${a.pacote}" tabindex="-1"', 'data-act="mem-del" data-mid="${x.id}" tabindex="-1"',
                       'data-re="rm" data-i="${i}" tabindex="-1"', 'class="btn ghost icon sm grip" data-arrasta="${grupo}" tabindex="-1"'):
             self.assertIn(linha, self.js)
 

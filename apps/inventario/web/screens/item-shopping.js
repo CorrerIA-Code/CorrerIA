@@ -6,7 +6,8 @@ import { fail, toast } from "../components/toast.js";
 import { durNum, durText } from "../core/constants.js";
 import { sheet } from "../core/router.js";
 import { D, S } from "../core/state.js";
-import { $, $$, esc, ic, icTxt, int } from "../helpers/format.js";
+import { $, $$, ic, icTxt, int } from "../helpers/format.js";
+import { classes, desenhar, html, live, pedacos, renderInto, travar } from "../shared/lit.js";
 import { pintaAgora } from "./home.js";
 
 // -- Compras no EconomIA (com Consumíveis do InventarIA ligado lá): na ficha de um consumível, se ele está na lista de compras, as últimas compras e
@@ -14,6 +15,11 @@ import { pintaAgora } from "./home.js";
 export const COMPRAS = { id: null, st: null }; // st: {c} | {erro} | null (carregando)
 // O carrinho da linha liga e desliga; a tela lembra os que estão na lista (o que o EconomIA disse por último) e pinta o botão de cada um
 export const NA_LISTA = new Set(), LISTA_EM = new Map(); // LISTA_EM: quando a tela soube de cada um por último
+/** o carrinho de uma linha (um consumível, uma pilha, uma peça): põe na lista de compras e tira dela */
+export const cartButton = (id) => {
+  const on = NA_LISTA.has(id), txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";
+  return html`<button type="button" class="ia-b ia-compra so-ic" ${classes({ "na-lista": on })} data-act="linha-compra" data-id="${id}" aria-pressed=${live(String(on))} aria-label=${live(txt)} title=${live(txt)}>${ic("cart")}<span class="ia-t" .textContent=${live(txt)}></span></button>`;
+};
 export function marcaCompra(id, on, pinta = true) {
   const mudou = NA_LISTA.has(id) !== on;
   LISTA_EM.set(id, Date.now());
@@ -34,8 +40,8 @@ const diaBr = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? `${d.slice(8)}/${d.s
 // ficha), duas por linha
 export function comprasHtml(it) {
   const st = COMPRAS.id === it.id ? COMPRAS.st : null;
-  if (!st) return `<p class="muted">Carregando…</p>`;
-  if (st.erro) return naoVeio(st.erro, 'data-act="de-novo" data-de="compras"');
+  if (!st) return html`<p class="muted">Carregando…</p>`;
+  if (st.erro) return naoVeio(st.erro, { 'data-act': 'de-novo', 'data-de': 'compras' });
   const c = st.c, rep = c.reposicao;
   // O item de lá que casou pelo nome parecido aparece com o nome dele ("Creme de mãos Lume 50 g")
   const outro = c.item && c.item.trim().toLowerCase() !== it.name.trim().toLowerCase() ? ` · ${c.item}` : "";
@@ -44,19 +50,19 @@ export function comprasHtml(it) {
     ["Última compra", c.ultima ? `${diaBr(c.ultima)}${c.vezes > 1 ? ` · ${int(c.vezes)} compras` : ""}` : "Nenhuma"],
     ["Reposição", rep ? `${rep.texto}${rep.na_hora ? " · na hora de repor" : rep.proxima ? ` · volta em ${diaBr(rep.proxima)}` : ""}` : "Não"],
   ];
-  return `<ul class="tlist clist">${linhas.map(([t, v]) => `<li><b>${esc(t)}</b><span>${esc(v)}</span></li>`).join("")}</ul>
+  return html`<ul class="tlist clist">${linhas.map(([t, v]) => html`<li><b>${t}</b><span>${v}</span></li>`)}</ul>
       <div class="cbtns">${c.na_lista
-      ? `<button type="button" class="btn" data-act="compra-fazer" data-acao="tirar_lista" data-id="${esc(it.id)}">${ic("close")}Tirar da lista</button>`
-      : `<button type="button" class="btn" data-act="compra-fazer" data-acao="lista" data-id="${esc(it.id)}">${ic("plus")}Pôr na lista</button>`}
+      ? html`<button type="button" class="btn" data-act="compra-fazer" data-acao="tirar_lista" data-id="${it.id}">${ic("close")}Tirar da lista</button>`
+      : html`<button type="button" class="btn" data-act="compra-fazer" data-acao="lista" data-id="${it.id}">${ic("plus")}Pôr na lista</button>`}
         ${rep
-        ? `<button type="button" class="btn" data-act="compra-fazer" data-acao="tirar_repor" data-id="${esc(it.id)}">${ic("close")}Tirar reposição</button>`
-        : durNum(it.dur) ? `<button type="button" class="btn" data-act="compra-fazer" data-acao="repor" data-id="${esc(it.id)}">${ic("clock")}Repor a cada ${esc(durText(it.dur))}</button>` : ""}</div>
-      ${st.escolher && c.na_lista && (c.listas || []).length > 1 ? `<div class="sub-box clistas"><div class="field"><span class="lbl" id="clistas-t">${oti("checks")}Em qual lista?</span>
-        <div class="clistas-b" role="group" aria-labelledby="clistas-t">${c.listas.map((n) => { const on = !!(st.nas && st.nas.has(n)); return `<button type="button" class="btn${on ? " on" : ""}" aria-pressed="${on}" data-act="compra-fazer" data-acao="lista" data-lista="${esc(n)}" data-id="${esc(it.id)}">${ic(on ? "check" : "cart")}${esc(n)}</button>`; }).join("")}</div></div></div>` : ""}`;
+        ? html`<button type="button" class="btn" data-act="compra-fazer" data-acao="tirar_repor" data-id="${it.id}">${ic("close")}Tirar reposição</button>`
+        : durNum(it.dur) ? html`<button type="button" class="btn" data-act="compra-fazer" data-acao="repor" data-id="${it.id}">${ic("clock")}Repor a cada ${durText(it.dur)}</button>` : ""}</div>
+      ${st.escolher && c.na_lista && (c.listas || []).length > 1 ? html`<div class="sub-box clistas"><div class="field"><span class="lbl" id="clistas-t">${oti("checks")}Em qual lista?</span>
+        <div class="clistas-b" role="group" aria-labelledby="clistas-t">${c.listas.map((n) => { const on = !!(st.nas && st.nas.has(n)); return html`<button type="button" class="btn${on ? " on" : ""}" aria-pressed="${on}" data-act="compra-fazer" data-acao="lista" data-lista="${n}" data-id="${it.id}">${ic(on ? "check" : "cart")}${n}</button>`; })}</div></div></div>` : ""}`;
 }
 function paintCompras(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="compras-lista"]', sheet.dlg) : null;
-  if (el) el.innerHTML = comprasHtml(it);
+  if (el) desenhar(comprasHtml(it), el);
 }
 export function loadCompras(it) {
   if (COMPRAS.id === it.id && COMPRAS.st && COMPRAS.nome === it.name) { paintCompras(it); return; }
@@ -67,23 +73,23 @@ export function loadCompras(it) {
     .catch((e) => { if (COMPRAS.id === it.id) { COMPRAS.st = { erro: e }; paintCompras(it); } });
 }
 export async function compraFazer(b) {
-  const it = D.itemById.get(b.dataset.id);
+  const it = D.itemById.get(b.dataset.id), { acao, lista: qual } = b.dataset; // antes da pintura, que pode fazer deste botão outro
   if (!it || b.disabled) return;
   const st = COMPRAS.id === it.id ? COMPRAS.st : null;
   // Com várias listas prontas no EconomIA, o Pôr na lista pergunta em qual (os nomes vêm de lá). Já põe na lista padrão do EconomIA e abre o Em qual
   // lista com ela marcada; outra lista põe lá também
   const varias = !!(st && st.c && (st.c.listas || []).length > 1);
-  if (varias && st.nas && b.dataset.lista && st.nas.has(b.dataset.lista)) return;  // já está nessa
-  const lista = b.dataset.lista || (b.dataset.acao === "lista" && varias ? st.c.lista_padrao || "" : "");
-  b.disabled = true;
+  if (varias && st.nas && qual && st.nas.has(qual)) return;  // já está nessa
+  const lista = qual || (acao === "lista" && varias ? st.c.lista_padrao || "" : "");
+  travar(b);
   try {
-    const r = await API.post("api/economia/compras", { item: it.id, acao: b.dataset.acao, ...(lista ? { lista } : {}) });
-    const nas = b.dataset.acao === "lista" && varias ? new Set([...(b.dataset.lista && st.nas ? st.nas : []), ...(lista ? [lista] : [])]) : null;
+    const r = await API.post("api/economia/compras", { item: it.id, acao, ...(lista ? { lista } : {}) });
+    const nas = acao === "lista" && varias ? new Set([...(qual && st.nas ? st.nas : []), ...(lista ? [lista] : [])]) : null;
     Object.assign(COMPRAS, { id: it.id, nome: it.name, st: { c: r.compras, ...(nas && r.compras.na_lista ? { escolher: true, nas } : {}) } });
     paintCompras(it);
     marcaCompra(it.id, !!r.compras.na_lista);
-    const texto = r.compras.texto || ({ lista: "Na lista de compras do EconomIA.", repor: "Na Reposição do EconomIA.", tirar_lista: "Tirado da lista de compras.", tirar_repor: "Tirado da Reposição." }[b.dataset.acao] || "Atualizado no EconomIA.");
-    toast(texto, b.dataset.acao !== "tirar_lista" ? {} : { action: "Desfazer", onAction: async () => { // Como no carrinho da linha
+    const texto = r.compras.texto || ({ lista: "Na lista de compras do EconomIA.", repor: "Na Reposição do EconomIA.", tirar_lista: "Tirado da lista de compras.", tirar_repor: "Tirado da Reposição." }[acao] || "Atualizado no EconomIA.");
+    toast(texto, acao !== "tirar_lista" ? {} : { action: "Desfazer", onAction: async () => { // Como no carrinho da linha
       try {
         const v = await API.post("api/economia/compras", { item: it.id, acao: "lista", desfazer: true });
         Object.assign(COMPRAS, { id: it.id, nome: it.name, st: { c: v.compras } });
@@ -100,7 +106,7 @@ export async function linhaCompra(it, b) {
   // O botão desligado perde o foco do teclado; a resposta o devolve antes de pintar (no Agora, a linha sai e o foco passa para a seguinte)
   const noFoco = b && document.activeElement === b;
   const solta = () => { if (b && b.disabled && document.contains(b)) { b.disabled = false; if (noFoco && document.activeElement === document.body) b.focus({ preventScroll: true }); } };
-  if (b) b.disabled = true;
+  if (b) travar(b);
   // Com a janela das listas aberta, sem o aviso (a lista marcada já diz); com uma lista só, o aviso com o Desfazer, como antes
   const ficou = (c) => { Object.assign(COMPRAS, { id: it.id, nome: it.name, st: { c } }); paintCompras(it); solta(); marcaCompra(it.id, !!c.na_lista); return c; };
   const fazer = async (mais) => ficou((await API.post("api/economia/compras", { item: it.id, ...mais })).compras);
@@ -134,12 +140,12 @@ export async function linhaCompra(it, b) {
       const padrao = c.listas.includes(c.lista_padrao) ? c.lista_padrao : "";
       await por(padrao, false);
       const nas = new Set(padrao ? [padrao] : []);
-      const chip = (n) => `<button type="button" class="chip${nas.has(n) ? " on" : ""}" aria-pressed="${nas.has(n)}" data-lc-lista="${esc(n)}">${icTxt(nas.has(n) ? "check" : "cart", esc(n))}</button>`;
+      const chip = (n) => html`<button type="button" class="chip${nas.has(n) ? " on" : ""}" aria-pressed="${nas.has(n)}" data-lc-lista="${n}">${icTxt(nas.has(n) ? "check" : "cart", n)}</button>`;
       const entry = openDialog({
         cls: "modal narrow", label: "Pôr na lista de compras",
-        html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("cart", "Pôr na lista de compras")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-            <div class="dlg-b"><p class="muted dlg-intro">${esc(it.name)} — em qual lista?</p>
-              <div class="chips grid" data-lc-chips>${c.listas.map(chip).join("")}</div></div></div>`,
+        html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("cart", "Pôr na lista de compras")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+            <div class="dlg-b"><p class="muted dlg-intro">${it.name} — em qual lista?</p>
+              <div class="chips grid" data-lc-chips ${renderInto(c.listas.map(chip))}></div></div></div>`,
       });
       let indo = false;
       entry.dlg.addEventListener("click", async (e) => {
@@ -150,7 +156,7 @@ export async function linhaCompra(it, b) {
         try {
           await por(ch.dataset.lcLista, false);
           nas.add(ch.dataset.lcLista);
-          $("[data-lc-chips]", entry.dlg).innerHTML = c.listas.map(chip).join("");
+          desenhar(pedacos(c.listas.map(chip)), $("[data-lc-chips]", entry.dlg));
         } catch (err) { fail(err); }
         indo = false;
       });

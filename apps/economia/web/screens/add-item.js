@@ -3,12 +3,13 @@ import { toast } from "../api/server.js";
 import { sugFechar } from "../components/suggestions.js";
 import { GRAV } from "../components/voice.js";
 import { JN, fechaJanela, fotoJn } from "../components/window.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { aoGravar, pintaCamposAdd } from "../core/new-from-correria.js";
 import { salvar } from "../core/save.js";
 import { MODO, estado, setToastT, toastT } from "../core/state.js";
 import { corta, norm } from "../helpers/format.js";
 import { marcaDesde } from "../helpers/price-math.js";
+import { desenhar, html, keyed } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { GRAV_VOLTA, histGrav, paraVozChat, setGRAV_VOLTA } from "./chat.js";
 import { poeSetorAdd } from "./compare.js";
@@ -87,15 +88,15 @@ function perguntaCorrecao(nome){
   if (MODO !== 'addon') return;
   fetch('api/corrigir?texto=' + encodeURIComponent(nome), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (!j || !j.texto || norm(j.texto) === norm(nome) || !estado.lista.some(function(i){ return i.produto === nome; })) return;
-    var bt = '<button type="button" class="link corr-btn" data-de="' + esc(nome) + '" data-para="' + esc(j.texto) + '">' + esc(j.texto) + '</button>';
+    var bt = html`<button type="button" class="link toast-a corr-btn" data-de="${nome}" data-para="${j.texto}">${j.texto}</button>`;
     if (!(JN && JN.add)){
-      var tt = $('toast'); tt.innerHTML = '<span>"' + esc(nome) + '" entrou na lista. Quis dizer ' + bt.replace('link corr-btn', 'link toast-a corr-btn') + '?</span>';  // Numa linha só, com o aviso em flex
+      var tt = $('toast'); desenhar(keyed({}, html`<span>"${nome}" entrou na lista. Quis dizer ${bt}?</span>`), tt);  // Numa linha só, com o aviso em flex
       tt.hidden = false; tt.classList.add('com-acao'); clearTimeout(toastT); setToastT(setTimeout(function(){ tt.hidden = true; tt.classList.remove('com-acao'); }, 9000));
       return;
     }
     var msg = $('addMsg');
     msg.className = 'hint';
-    msg.innerHTML = '"' + esc(nome) + '" entrou na lista. Quis dizer <button type="button" class="link corr-btn" data-de="' + esc(nome) + '" data-para="' + esc(j.texto) + '">' + esc(j.texto) + '</button>?';
+    desenhar(html`"${nome}" entrou na lista. Quis dizer <button type="button" class="link corr-btn" data-de="${nome}" data-para="${j.texto}">${j.texto}</button>?`, msg);
   }).catch(function(){});
 }
 export function trocaNome(de, para){

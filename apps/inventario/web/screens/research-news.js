@@ -7,8 +7,9 @@ import { gruposPesq, linhaItem, linhaPesq, listaPesq } from "../components/resea
 import { aplicarBuscas } from "../components/search-box.js";
 import { fail, toast } from "../components/toast.js";
 import { D, newsOn, tagOf } from "../core/state.js";
-import { $, $$, esc, ic, int, plural } from "../helpers/format.js";
+import { $, $$, ic, int, plural } from "../helpers/format.js";
 import { daCasa } from "../shared/house.js";
+import { desenhar, html, live, pedacos } from "../shared/lit.js";
 import { novaLida, pintaAgora, usaPend } from "./home.js";
 import { paintAppsDet } from "./phone-apps.js";
 import { loadRecAll } from "./research-recalls.js";
@@ -51,7 +52,7 @@ export const newsSt = (r) => {
 };
 const newsPill = (r) => {
   const n = newsCount(r), k = newsNew(r);
-  return newsRecall(r) ? `<span class="pill warn">Recall</span>` : k ? `<span class="pill nova" title="${plural(k, "nova", "novas")}">${int(k)}</span>` : n ? `<span class="pill">${int(n)}</span>` : "";
+  return newsRecall(r) ? html`<span class="pill warn">Recall</span>` : k ? html`<span class="pill nova" title="${plural(k, "nova", "novas")}">${int(k)}</span>` : n ? html`<span class="pill">${int(n)}</span>` : "";
 };
 // a ordem: recall, com novidades novas, com novidades (já vistas), ainda não conferido, nada novo
 const newsRank = (r) => (newsRecall(r) ? 0 : newsNew(r) ? 1 : newsCount(r) ? 2 : !r ? 3 : 4);
@@ -59,7 +60,7 @@ const newsRank = (r) => (newsRecall(r) ? 0 : newsNew(r) ? 1 : newsCount(r) ? 2 :
 // Eletrônicos (com mais de 6), como nos Apps do celular: pelo nome, pelo código ou pelo cômodo, sem acento; um deixado de fora que bate
 // abre a lista dele: a busca de cada lista (com mais de 6) saiu; o campoBusca("pesq") do alto filtra as listas de todas as abas, pelo
 // data-busca de cada linha (o aplicarBuscas)
-export const buscaDe = (items) => esc(items.map((x) => `${x.name} ${tagOf(x)} ${D.roomById.get(x.room)?.name || ""}`).join(" "));
+export const buscaDe = (items) => items.map((x) => `${x.name} ${tagOf(x)} ${D.roomById.get(x.room)?.name || ""}`).join(" ");
 const newsRow = (g) => linhaItem("news-open", g, newsSt(g.r), newsPill(g.r), newsNew(g.r));
 export function renderNews() {
   const ov = newsOv;
@@ -83,8 +84,8 @@ export function renderNews() {
   // os deixados de fora no fim, recolhidos (o padrão dos apps para o que fica de fora): abertos, ficam abertos
   // enquanto a tela está aberta (conferir um por um não fecha a lista); ao voltar à tela, recolhidos de novo
   const wasOpen = !!$(".news-out[open]", ls);
-  ls.innerHTML = `${listaPesq(chosen.map(newsRow), ov.pendentes ? "Toque em Os que faltam: a IA escolhe os equipamentos." : "Nenhum item em Eletrônicos.")}
-      ${out.length ? `<details class="news-out"${wasOpen ? " open" : ""}><summary>${ic("chev", "sm")}${oti("archive")}Deixados de fora pela IA (${int(out.length)})</summary><ul class="nlist" data-resultados>${out.map(newsRow).join("")}</ul></details>` : ""}`;
+  desenhar(html`${listaPesq(chosen.map(newsRow), ov.pendentes ? "Toque em Os que faltam: a IA escolhe os equipamentos." : "Nenhum item em Eletrônicos.")}
+      ${out.length ? html`<details class="news-out" ?open=${live(!!wasOpen)}><summary>${ic("chev", "sm")}${oti("archive")}Deixados de fora pela IA (${int(out.length)})</summary><ul class="nlist" data-resultados>${out.map(newsRow)}</ul></details>` : ""}`, ls);
   aplicarBuscas();
   if (!newsJob) renderNewsJob(null);
 }
@@ -92,7 +93,7 @@ export function renderNews() {
 // recolhidos, os deixados de fora (pela IA ou pela pessoa)
 export const APPS_SEM_SENSOR = () => !daCasa().ha ? "No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os apps usam e ligue Aplicativos usados." : "Ligue o sensor Último app usado no app Home Assistant de cada celular: Configurações › Aplicativo complementar › Gerenciar sensores.";
 export const APPS_NENHUM = "Nenhum app ainda: abra no celular os apps que quer acompanhar.";
-const appRow = (a) => linhaPesq({ ato: "app-open", id: a.pacote, nome: a.nome, sub: [joinE(a.pessoas || []), newsSt(a.res)].filter(Boolean).join(" · "), busca: esc(`${a.nome} ${a.pacote}`), pill: newsPill(a.res), nova: newsNew(a.res) });
+const appRow = (a) => linhaPesq({ ato: "app-open", id: a.pacote, nome: a.nome, sub: [joinE(a.pessoas || []), newsSt(a.res)].filter(Boolean).join(" · "), busca: `${a.nome} ${a.pacote}`, pill: newsPill(a.res), nova: newsNew(a.res) });
 const appsEmOrdem = (x, y) => newsRank(x.res) - newsRank(y.res) || newsNew(y.res) - newsNew(x.res) || newsCount(y.res) - newsCount(x.res) || x.nome.localeCompare(y.nome, "pt-BR");
 function renderNewsApps() {
   const sl = $('#view [data-slot="news-apps"]'), A = newsOv && newsOv.apps;
@@ -101,12 +102,12 @@ function renderNewsApps() {
   const chosen = L.filter((a) => a.conferir === true || a.res).sort(appsEmOrdem);
   const novos = L.filter((a) => a.conferir == null && !a.res).length;
   if (!L.length) {
-    sl.innerHTML = `<p class="muted">${A.sensores ? APPS_NENHUM : APPS_SEM_SENSOR()}</p>${pcBotoes(true)}`;
+    desenhar(html`<p class="muted">${A.sensores ? APPS_NENHUM : APPS_SEM_SENSOR()}</p>${pcBotoes(true)}`, sl);
     return;
   }
-  sl.innerHTML = `${chosen.length ? `<ul class="nlist" data-resultados>${chosen.map(appRow).join("")}</ul>` : ""}
-      ${novos ? `<p class="muted">${chosen.length ? `${plural(novos, "app novo entra", "apps novos entram")} na próxima conferência.` : "Toque em Os que faltam: a IA escolhe os apps."}</p>` : ""}
-      ${!chosen.length && !novos ? `<p class="muted">Nenhum app acompanhado. Ligue os apps em Configurações › Opções › Apps detectados.</p>` : ""}${pcBotoes(true)}`;
+  desenhar(html`${chosen.length ? html`<ul class="nlist" data-resultados>${chosen.map(appRow)}</ul>` : ""}
+      ${novos ? html`<p class="muted">${chosen.length ? `${plural(novos, "app novo entra", "apps novos entram")} na próxima conferência.` : "Toque em Os que faltam: a IA escolhe os apps."}</p>` : ""}
+      ${!chosen.length && !novos ? html`<p class="muted">Nenhum app acompanhado. Ligue os apps em Configurações › Opções › Apps detectados.</p>` : ""}${pcBotoes(true)}`, sl);
   aplicarBuscas();
 }
 // O cartão Apps do computador, ao lado do dos apps do celular: a lista (todos são conferidos pelo Todos e pelo Os que faltam das Novidades), o Novo
@@ -114,13 +115,13 @@ function renderNewsApps() {
 export const PC_NENHUM = "Nenhum app do computador ainda.";
 const pcLista = () => (newsOv && newsOv.pc && newsOv.pc.lista) || [];
 // Só o Novo app e o Encontrar com IA, nos dois cartões
-export const pcBotoes = (cel = false) => `<div class="sec-acao dois pc-acoes"><button type="button" class="btn" data-act="${cel ? "apps-novo" : "pc-novo"}">${ic("plus")}Novo app</button>
+export const pcBotoes = (cel = false) => html`<div class="sec-acao dois pc-acoes"><button type="button" class="btn" data-act="${cel ? "apps-novo" : "pc-novo"}">${ic("plus")}Novo app</button>
       <button type="button" class="btn" data-act="${cel ? "apps-ia" : "pc-ia"}">${ic("spark")}Encontrar com IA</button></div>`;
 function renderNewsPc() {
   const sl = $('#view [data-slot="news-pc"]');
   if (!sl || !newsOv || !newsOv.pc) return;
   const L = pcLista().toSorted(appsEmOrdem);
-  sl.innerHTML = listaPesq(L.map(appRow), PC_NENHUM) + pcBotoes();
+  desenhar(pedacos([listaPesq(L.map(appRow), PC_NENHUM), pcBotoes()]), sl);
   aplicarBuscas();
 }
 // o app de uma das duas listas, pelo pacote (no computador, pc.<nome>)
@@ -130,14 +131,14 @@ export function renderNewsJob(st) {
   if (!js) return;
   for (const btn of $$('#view [data-act="news-all"]')) btn.disabled = !!(st && st.stage === "busy");
   if (st && st.stage === "busy") {
-    js.innerHTML = loteAndando(st, "Conferindo…", "news-cancel");
+    desenhar(loteAndando(st, "Conferindo…", "news-cancel"), js);
     return;
   }
-  if (st && st.stage === "error") { js.innerHTML = `<p class="formerr njob">${esc(st.msg)}</p>`; return; }
+  if (st && st.stage === "error") { desenhar(html`<p class="formerr njob">${st.msg}</p>`, js); return; }
   // os números de agora: os equipamentos que estão na lista e já foram conferidos; um item apagado (ou que saiu de Eletrônicos) depois de conferir
   // não conta mais
   const u = $("#view #p-news") && newsOv && newsOv.ultima, c = newsNums; // o Conferido é das Novidades (não da aba Recursos)
-  js.innerHTML = u ? `<p class="muted njob">Conferido ${esc(whenShort(u.at))}: ${c && c.conferidos ? `${int(c.com)} de ${int(c.conferidos)} com novidades novas` : "nada para conferir agora"}.</p>` : "";
+  desenhar(u ? html`<p class="muted njob">Conferido ${whenShort(u.at)}: ${c && c.conferidos ? `${int(c.com)} de ${int(c.conferidos)} com novidades novas` : "nada para conferir agora"}.</p>` : "", js);
 }
 export let newsSo = "";
 export function setNewsSo(v) { return (newsSo = v); }

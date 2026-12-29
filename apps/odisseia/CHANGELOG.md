@@ -1,5 +1,11 @@
 # Mudanças
 
+## 0.108.1
+
+- **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.
+- **O que você está escrevendo fica no lugar**: quando a tela se atualiza, o cursor continua no campo e a lista continua onde estava.
+- **Segurança**: a tela é montada de um jeito mais protegido.
+
 ## 0.108.0
 
 - **Endereço novo**: o OdisseIA agora vem do repositório **CorrerIA**, junto com os outros módulos. As próximas versões saem por ele.

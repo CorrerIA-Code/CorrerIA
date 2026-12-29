@@ -2,9 +2,10 @@
 import { semHA, toast } from "../api/server.js";
 import { virgula } from "../components/custom-field.js";
 import { aplicaDobras } from "../components/folds.js";
-import { bIc } from "../components/title-icons.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { T_IC, bIc } from "../components/title-icons.js";
+import { $, arr, brl } from "../core/boot.js";
 import { COMB_TIPOS, MODO, estado, ui } from "../core/state.js";
+import { renderAfter, desenhar, emTexto, html, juntar, nothing, svg } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { pintaOpLojas } from "./settings-options.js";
 
@@ -50,16 +51,11 @@ export function respostaJson(r){
   return r.json().catch(function(){ return {}; }).then(function(j){ throw r.status === 500 ? new Error('Não consegui abrir agora.') : r.status === 503 && j.erro ? new Error(j.erro) : new TypeError('sem o app'); });
 }
 export function semRespostaTxt(e){ return e instanceof TypeError || e instanceof SyntaxError ? semHA(true) : e.message; }
-export function semResposta(txt, qual){ return '<div class="panel"><p class="hint" role="status">' + esc(txt) + '</p><div class="row-form"><button type="button" class="ghost big" data-tenta="' + qual + '">' + bIc('refresh') + 'Tentar de novo</button></div></div>'; }
+export function semResposta(txt, qual){ return html`<div class="panel"><p class="hint" role="status">${txt}</p><div class="row-form"><button type="button" class="ghost big" data-tenta="${qual}">${bIc('refresh')}Tentar de novo</button></div></div>`; }
 // o cartão que se lê sozinho ganha o botão embaixo do aviso; quando a resposta vem, o botão sai
 export function tentaAqui(el, qual){
-  var onde = el.closest('.set-row') || el, b = onde.nextElementSibling, tem = !!b && b.matches('[data-tenta-em]');
-  if (tem && !qual) b.remove();
-  if (!tem && qual) onde.insertAdjacentHTML('afterend', '<div class="row-form" data-tenta-em><button type="button" class="ghost big" data-tenta="' + qual + '">' + bIc('refresh') + 'Tentar de novo</button></div>');
+  renderAfter(qual ? html`<div class="row-form" data-tenta-em><button type="button" class="ghost big" data-tenta="${qual}">${bIc('refresh')}Tentar de novo</button></div>` : nothing, el.closest('.set-row') || el);
 }
-// O app tenta de novo sozinho a cada 5 s. Com a mesma resposta, o aviso e o botão ficam os que já estão na tela: trocados por outros iguais, o toque
-// e o cursor do teclado se perdiam
-export function poe(el, h){ if (el._posto === h && el.querySelector('[data-tenta]')) return; el._posto = h; el.innerHTML = h; }
 // Mais › Combustíveis, um cartão por combustível escolhido em Opções (combSel), com os postos mais baratos; o Procurar acha um posto ou um bairro
 var COMB_Q = '';
 export function combSel(){
@@ -70,45 +66,46 @@ export function combSel(){
 // O Mapa de um posto, pelo nome e o endereço da ANP (a cidade da casa quando o posto é dela), no Google Maps
 function mapaPosto(x, c){
   var q = [x.posto, x.rua, x.bairro, x.cidade || c.cidade, c.uf].filter(Boolean).join(', ');
-  return '<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(encodeURIComponent(q)) + '" target="_blank" rel="noopener" aria-label="Abrir ' + esc(x.posto) + ' no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</a>';
+  return html`<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="Abrir ${x.posto} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</a>`;
 }
 export function pintaComb(){
   var el = $('combCorpo'); if (!el) return;
-  if (!COMB){ $('combLinha').hidden = $('combNada').hidden = true; poe(el, COMB_ERRO ? semResposta(COMB_ERRO, 'comb') : '<p class="hint g-esperando">Carregando…</p>'); return; }
+  if (!COMB){ $('combLinha').hidden = $('combNada').hidden = true; desenhar(COMB_ERRO ? semResposta(COMB_ERRO, 'comb') : html`<p class="hint g-esperando">Carregando…</p>`, el); return; }
   var c = COMB, dm = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }, h = '', sel = combSel(), q = dobraTxt(COMB_Q), achou = false;
-  var anpLink = '<a class="site" href="https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis" target="_blank" rel="noopener noreferrer">ANP</a>';
-  var fuel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>';
+  var anpLink = html`<a class="site" href="https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis" target="_blank" rel="noopener noreferrer">ANP</a>`;
+  var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>`;
   var ps = arr(c.produtos).filter(function(p){ return sel.indexOf(p.produto) >= 0; });
   ps.forEach(function(p){
     var postos = arr(p.postos).filter(function(x){ return !q || temTudo(dobraTxt([p.nome, x.posto, x.bairro, x.rua].join(' ')), q); });
     if (!postos.length) return;
     achou = true;
     var id = 'h-comb-' + p.produto.replace(/\W+/g, '-');
-    h += '<section class="panel comb-card" data-produto="' + esc(p.produto) + '" aria-labelledby="' + id + '"><div class="sec-head"><h2 id="' + id + '"><span class="h-ic" aria-hidden="true">' + fuel + '</span>' + esc(p.nome) + '</h2></div>'
-      + '<p class="sec-meta">Média de ' + brl.format(p.media) + ' em ' + p.n + ' posto' + (p.n === 1 ? '' : 's') + ', coleta de ' + dm(p.data) + '.</p>'
-      + '<ul class="comb-postos">' + postos.map(function(x){
+    h = juntar(h, html`<section class="panel comb-card" data-produto="${p.produto}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${fuel}</span>${p.nome}</h2></div><p
+      class="sec-meta">Média de ${brl.format(p.media)} em ${p.n} posto${p.n === 1 ? '' : 's'}, coleta de ${dm(p.data)}.</p><ul
+      class="comb-postos">${postos.map(function(x){
         var km = x.km != null ? String(x.km).replace('.', ',') + ' km' : '';
-        return '<li><span class="comb-p"><b>' + esc(x.posto) + '</b><span>' + esc([km, x.bairro, x.rua, x.cidade].filter(Boolean).join(' · ')) + '</span>' + mapaPosto(x, c) + '</span><b class="comb-v">' + brl.format(x.preco) + '</b></li>';
-      }).join('') + '</ul></section>';
+        return html`<li><span class="comb-p"><b>${x.posto}</b><span>${[km, x.bairro, x.rua, x.cidade].filter(Boolean).join(' · ')}</span>${mapaPosto(x, c)}</span><b class="comb-v">${brl.format(x.preco)}</b></li>`;
+      })}</ul></section>`);
   });
   var tem = ps.length > 0;
-  h += '<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true">' + bIc('refresh').replace(' class="b-ic"', '') + '</span>Pesquisa da ANP</h2></div>'
-    + '<p class="sec-meta" id="combHint">' + (c.buscando ? 'Buscando os preços…' : tem ? (c.raio_km ? 'Postos a até ' + virgula(c.raio_km) + ' km de casa' : 'Postos de ' + esc(c.cidade)) + ' na pesquisa semanal da ' + anpLink + '. Nem todo posto entra toda semana.' + (c.aviso ? ' ' + esc(c.aviso) : '')
-      : esc(c.erro || '') || 'Os preços dos postos da cidade, pela pesquisa semanal da ' + anpLink + '.') + '</p>'
-    + '<div class="row-form"><button type="button" class="ghost big" id="combBuscar"' + (c.buscando ? ' disabled' : '') + '>' + bIc('refresh') + (c.buscando ? 'Buscando…' : tem ? 'Atualizar' : 'Ver preços dos postos') + '</button></div></section>';
-  el.innerHTML = h;
+  h = juntar(h, html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.refresh}</svg></span>Pesquisa da ANP</h2></div><p
+    class="sec-meta" id="combHint">${c.buscando ? 'Buscando os preços…' : tem ? html`${c.raio_km ? 'Postos a até ' + virgula(c.raio_km) + ' km de casa' : 'Postos de ' + emTexto(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + emTexto(c.aviso) : ''}`
+      : c.erro || '' || html`Os preços dos postos da cidade, pela pesquisa semanal da ${anpLink}.`}</p><div
+    class="row-form"><button type="button" class="ghost big" id="combBuscar" @click=${searchFuel} ?disabled=${c.buscando}>${bIc('refresh')}${c.buscando ? 'Buscando…' : tem ? 'Atualizar' : 'Ver preços dos postos'}</button></div></section>`);
+  desenhar(h, el);
   $('combNada').hidden = !q || achou;
   $('combLinha').hidden = !tem;
   aplicaDobras();
-  $('combBuscar').addEventListener('click', function(){ if (COMB) COMB.buscando = MODO === 'addon'; pintaComb(); carregaComb(true); });
 }
+function searchFuel(){ if (COMB) COMB.buscando = MODO === 'addon'; pintaComb(); carregaComb(true); }
 $('combBusca').addEventListener('input', function(){ COMB_Q = this.value; pintaComb(); });
 // Opções › Lojas, o Encontrar lojas a cada e o Procurar os benefícios a cada (o servidor faz sozinho), cada um com o Avisar no celular e, ligado, o
 // Quem recebe (as pessoas da casa, pelo api/avisos/pessoas) e o Testar no meu celular
 export var AV_PESSOAS, AV_PEDIDO = null;
-export var IC_USERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>';
-export var IC_PESSOA = '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
-export var IC_MANDAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
+var USERS_PATHS = svg`<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>`;
+export var IC_USERS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`, ICON_USERS_BUTTON = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`;
+export var IC_PESSOA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
+export var IC_MANDAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>`;
 export function pessoasAviso(){
   if (AV_PEDIDO || AV_PESSOAS !== undefined) return;
   if (MODO !== 'addon'){ AV_PESSOAS = {pessoas:[{id:'person.ana', nome:'Ana', celular:true, eu:true}, {id:'person.beto', nome:'Beto', celular:false, eu:false}]}; return; }

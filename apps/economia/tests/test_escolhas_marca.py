@@ -5,13 +5,12 @@
 - «O alto das telas»: o ícone e o
   nome do app, no alto e na barra lateral, são o botão que leva ao Agora.
 """
-import os
 import re
 import unittest
 
-PAINEL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "page", "painel.html")
-with open(PAINEL, encoding="utf-8") as f:
-    P = f.read()
+from apoio import read_screen
+
+P = read_screen()
 
 
 def regra(sel):
@@ -57,7 +56,7 @@ class Marca(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_agora(self):
         attrs = 'tabindex="-1" aria-label="Ir para o Agora" title="Agora"'
         self.assertEqual(P.count('<button type="button" class="brand marca" data-acao="agora" ' + attrs + '>'), 2, "no alto da página e no nome desenhado de novo (o #hello)")
-        self.assertIn("'<div class=\"side-alto\"><button type=\"button\" class=\"side-brand marca\" data-lado=\"lista\" " + attrs + ">'", P)
+        self.assertIn('<div class="side-alto"><button type="button" class="side-brand marca" data-lado="lista" ' + attrs + ">", P)
         self.assertIn("else if (a === 'agora'){ irPara('lista');", P)
         self.assertNotIn('<span class="brand">', P)
         self.assertNotIn('<div class="side-brand">', P)

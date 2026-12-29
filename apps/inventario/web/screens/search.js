@@ -5,7 +5,9 @@ import { selBarra, selRender } from "../components/selection.js";
 import { CAT, CATS, CCAT, CCATS, gostoDe } from "../core/constants.js";
 import { base, hashOf, scrollMemo, setRendered } from "../core/router.js";
 import { D, bensGroup, consComodoOn, isArea, isBens, isCons, itensOn, nomesDeAntes, pecasDe, tagOf, tokens, usadoEm, vl, zonesOn } from "../core/state.js";
-import { $, $$, LS, ORDERS, altoFechado, corCat, corRoom, esc, ic, moneyR, norm, parseDate, plural, pontoCat, pontoRoom } from "../helpers/format.js";
+import { corCat, corRoom, pontoCat, pontoRoom } from "../helpers/colors.js";
+import { $, $$, LS, ORDERS, altoFechado, ic, moneyR, norm, parseDate, plural } from "../helpers/format.js";
+import { classes, desenhar, html, live, nothing, pedacos, renderInto } from "../shared/lit.js";
 import { agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
 import { emptyMark, nadaAinda } from "./home.js";
 
@@ -57,8 +59,8 @@ export const FALTA_NO = { foto: (it) => !(it.photos || []).length, valor: (it) =
 export const faltasDe = (q) => { const v = String(q.falta || "").split(","); return FALTA.filter(([k]) => v.includes(k)); };
 function faltaGrupo(q) { // de marcar mais de um: sem a caixa do sfGrupo, que guarda uma escolha só
   const on = faltasDe(q).map(([k]) => k);
-  return `<div class="field sf-grupo"><span class="lbl sf-t" id="sf-falta-l">${oti("alert")}Falta</span>
-      <div class="pick-grid sf-pick" role="group" aria-labelledby="sf-falta-l">${FALTA.map(([k, v, icone]) => `<button type="button" class="pk${on.includes(k) ? " on" : ""}" data-act="search-falta" data-v="${k}" aria-pressed="${on.includes(k)}">${ic(icone, "sm")}<span>${v}</span></button>`).join("")}</div></div>`;
+  return html`<div class="field sf-grupo"><span class="lbl sf-t" id="sf-falta-l">${oti("alert")}Falta</span>
+      <div class="pick-grid sf-pick" role="group" aria-labelledby="sf-falta-l">${FALTA.map(([k, v, icone]) => html`<button type="button" class="pk" ${classes({ on: on.includes(k) })} data-act="search-falta" data-v="${k}" aria-pressed=${live(String(on.includes(k)))}>${ic(icone, "sm")}<span>${v}</span></button>`)}</div></div>`;
 }
 const noComodo = (it, rid) => it.room === rid || (isCons(it.room) && usadoEm(it).some((r) => r.id === rid));
 // Buscar › Agrupar por (o padrão dos Consumíveis, fora dos Filtros): Nenhum, Cômodo (os itens da casa pelo cômodo, os consumíveis pelos cômodos onde
@@ -95,15 +97,15 @@ export function viewSearch(q, itens = false) { // itens: a tela Itens, sem o fil
   const filtrosShut = altoFechado("busca-filtros");
   const TIPOS = itens ? [] : tipos(), tipo = tipoDaBusca(q), F = filtrosDe(tipo);
   const n = (TIPOS.length ? 1 : 0) + (F.room ? 1 : 0) + (F.cats.length ? 1 : 0) + (F.falta ? 1 : 0) + (F.emp ? 1 : 0);  // Sem a Ordem (o Ordenar por)
-  return `
+  return html`
     <section class="sbar">
       <div class="busca-linha">
-      <form data-form="search" role="search">${procurar(`name="q" data-input="search-q"`, zonesOn() ? "Procurar por nome, marca, detalhe ou zona" : "Procurar por nome, marca ou detalhe", q.q)}</form>
+      <form data-form="search" role="search">${procurar({ name: 'q', 'data-input': 'search-q' }, zonesOn() ? "Procurar por nome, marca, detalhe ou zona" : "Procurar por nome, marca ou detalhe", q.q)}</form>
       ${dobrarGrupos("#results")}
       </div>
       <div class="alto-lista">
-      ${n ? `<button type="button" class="filtros-h" id="filtros-h" tabindex="-1" data-act="search-filtros" aria-expanded="${!filtrosShut}">${ic("sliders", "sm")}<span>Filtros${filtrosShut ? filtrosVal(q, TIPOS, tipo, F) : ""}</span>${ic("chev", "sm seta")}</button>
-      <div class="sfilters n${n}" role="group" aria-labelledby="filtros-h"${filtrosShut ? " hidden" : ""}>
+      ${n ? html`<button type="button" class="filtros-h" id="filtros-h" tabindex="-1" data-act="search-filtros" aria-expanded=${live(String(!filtrosShut))}>${ic("sliders", "sm")}<span ${renderInto(html`Filtros${filtrosShut ? filtrosVal(q, TIPOS, tipo, F) : ""}`)}></span>${ic("chev", "sm seta")}</button>
+      <div class="sfilters n${n}" role="group" aria-labelledby="filtros-h" ?hidden=${live(filtrosShut)}>
         ${TIPOS.length ? sfGrupo("search-tipo", "Tipo", TIPOS, tipo) : ""}
         ${F.room ? sfGrupo("search-room", "Cômodo", [["", "Todos os cômodos"], ...D.rooms.map((r) => [r.id, r.name])], q.room || "", "", "room") : ""}
         ${F.cats.length ? sfGrupo("search-cat", "Categoria", [["", "Todas as categorias"], ...F.cats], q.cat || "", "", true) : ""}
@@ -114,7 +116,7 @@ export function viewSearch(q, itens = false) { // itens: a tela Itens, sem o fil
       ${ordenarHtml(ord)}
       </div>
     </section>
-    <div id="results" data-resultados>${resultsHtml(q, itens)}</div>`;
+    <div id="results" data-resultados ${renderInto(resultsHtml(q, itens))}></div>`;
 }
 /* Cada filtro é um grupo de botões (o pick-grid do Cômodo), não uma caixa de seleção. A caixa fica fora da vista e guarda o valor: o botão muda ela
    e avisa (o change de sempre), como no campo Cômodo. */
@@ -133,20 +135,20 @@ const ORD_IC = { rel: "star", val: "down", valasc: "up", az: "sort", new: "clock
 const ordNome = (ord) => (ORDERS.find(([k]) => k === ord) || ORDERS[1])[1];
 function ordenarHtml(ord) {
   const key = "busca-ordem", shut = altoFechado(key);
-  return `<div class="agrupar ordenar${shut ? " fechado" : ""}">
-      <button type="button" class="agrupar-l" id="${key}-l" tabindex="-1" data-act="agrupar-dobra" data-k="${key}" aria-expanded="${!shut}">${ic("sort", "sm")}<span>Ordenar por</span>${shut ? `<span class="agrupar-val">· ${esc(ordNome(ord))}</span>` : ""}${ic("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg" role="group" aria-labelledby="${key}-l" style="--n:3"${shut ? " hidden" : ""}>${ORDERS.map(([k, v]) => `<button type="button" data-act="busca-ordem" data-v="${k}" aria-pressed="${ord === k}">${ic(ORD_IC[k], "sm")}<span>${v}</span></button>`).join("")}</div></div>`;
+  return html`<div class="agrupar ordenar${shut ? " fechado" : ""}">
+      <button type="button" class="agrupar-l" id="${key}-l" tabindex="-1" data-act="agrupar-dobra" data-k="${key}" aria-expanded="${!shut}">${ic("sort", "sm")}<span>Ordenar por</span>${shut ? html`<span class="agrupar-val" .textContent=${live(`· ${ordNome(ord)}`)}></span>` : ""}${ic("chev", "sm seta")}</button>
+      <div class="seg agrupar-seg" role="group" aria-labelledby="${key}-l" style="--n:3" ?hidden=${shut}>${ORDERS.map(([k, v]) => html`<button type="button" data-act="busca-ordem" data-v="${k}" aria-pressed=${live(String(ord === k))}>${ic(ORD_IC[k], "sm")}<span>${v}</span></button>`)}</div></div>`;
 }
 const sfIcone = (input, k) => (SF_OP_IC[input] || {})[k] || (input === "search-room" ? "rooms" : "tag");
 function sfGrupo(input, rot, ops, sel, cls = "", cores = false) { // cores: true (a cor da categoria) ou "room" (a do cômodo)
   const id = `sf-${input}`;
   const bt = (k, v) => {
     const cor = !cores || !k ? "" : cores === "room" ? corRoom(k) : corCat(k);
-    return `<button type="button" class="pk${k === sel ? " on" : ""}${cor ? " pk-acc" : ""}" data-sf="${esc(k)}" aria-pressed="${k === sel}"${cor ? ` data-accent="${esc(cor)}"` : ""}>${cor ? (cores === "room" ? pontoRoom(k) : pontoCat(k)) : ic(sfIcone(input, k), "sm")}<span>${esc(v)}</span></button>`;
+    return html`<button type="button" class="pk${cor ? " pk-acc" : ""}" ${classes({ on: k === sel })} data-sf="${k}" aria-pressed=${live(String(k === sel))} data-accent=${cor || nothing}>${cor ? (cores === "room" ? pontoRoom(k) : pontoCat(k)) : ic(sfIcone(input, k), "sm")}<span>${v}</span></button>`;
   };
-  return `<div class="field sf-grupo"><span class="lbl sf-t" id="${id}-l">${oti(SS_IC[input] || "sliders")}${rot}</span>
-      <select class="select fora${cls ? ` ${cls}` : ""}" data-input="${input}" tabindex="-1" aria-hidden="true" aria-label="${rot}">${ops.map(([k, v]) => `<option value="${esc(k)}"${k === sel ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
-      <div class="pick-grid sf-pick" role="group" aria-labelledby="${id}-l">${ops.map(([k, v]) => bt(k, v)).join("")}</div></div>`;
+  return html`<div class="field sf-grupo"><span class="lbl sf-t" id="${id}-l">${oti(SS_IC[input] || "sliders")}${rot}</span>
+      <select class="select fora${cls ? ` ${cls}` : ""}" data-input="${input}" tabindex="-1" aria-hidden="true" aria-label="${rot}">${ops.map(([k, v]) => html`<option value="${k}" .selected=${live(k === sel)}>${v}</option>`)}</select>
+      <div class="pick-grid sf-pick" role="group" aria-labelledby="${id}-l">${ops.map(([k, v]) => bt(k, v))}</div></div>`;
 }
 function sfMarcar(grupo, v) {
   $$("[data-sf]", grupo).forEach((x) => { const on = x.dataset.sf === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
@@ -170,7 +172,7 @@ export function filtrosVal(q, TIPOS, tipo, F) {
   if (F.falta) v.push(...faltasDe(q).map(([, nome]) => nome));
   if (F.emp && q.emp) v.push("Emprestados");
   const t = v.filter(Boolean);
-  return `<span class="filtros-val"> · ${esc(t.length ? t.join(", ") : "Todos os itens")}</span>`;
+  return html`<span class="filtros-val"> · ${t.length ? t.join(", ") : "Todos os itens"}</span>`;
 }
 export function searchItems(q) {
   const toks = tokens(q.q || "");
@@ -211,20 +213,20 @@ export function searchItems(q) {
 const TUDO = 300, PRIMEIRAS = 60, LEVA = 40, PERTO = 2400; // PERTO: os px que faltam para o fim da lista, para pôr mais
 let RESTO = [], folga = 0, restoT = 0;
 function linhasHtml(its, row, fechado = false) {
-  const n = fechado && folga < Infinity ? 0 : Math.min(its.length, folga);
+  const n = fechado && folga < Infinity ? 0 : Math.min(its.length, folga), linhas = its.slice(0, n).map(row), resto = n < its.length;
   folga -= n;
-  if (n < its.length) RESTO.push({ its, row, de: n, k: RESTO.length });
-  return `<ul class="ilist"${n < its.length ? ` data-resto="${RESTO.length - 1}"` : ""}>${its.slice(0, n).map(row).join("")}</ul>`;
+  if (resto) RESTO.push({ its, row, linhas, k: RESTO.length });
+  return html`<ul class="ilist" data-resto=${live(resto ? RESTO.length - 1 : nothing)} ${renderInto(linhas)}></ul>`;
 }
 export function maisLinhas() {
   restoT = 0;
   for (const r of RESTO) {
     const ul = $(`#results [data-resto="${r.k}"]`);
-    while (ul && ul.offsetParent && r.de < r.its.length && ul.getBoundingClientRect().bottom < window.innerHeight + PERTO) {
-      ul.insertAdjacentHTML("beforeend", r.its.slice(r.de, r.de + LEVA).map(r.row).join(""));
-      r.de += LEVA;
+    while (ul && ul.offsetParent && r.linhas.length < r.its.length && ul.getBoundingClientRect().bottom < window.innerHeight + PERTO) {
+      r.linhas.push(...r.its.slice(r.linhas.length, r.linhas.length + LEVA).map(r.row));
+      desenhar(r.linhas, ul);
     }
-    if (ul && r.de >= r.its.length) ul.removeAttribute("data-resto");
+    if (ul && r.linhas.length >= r.its.length) ul.removeAttribute("data-resto");
   }
   RESTO = RESTO.filter((r) => $(`#results [data-resto="${r.k}"]`));
 }
@@ -236,8 +238,8 @@ export function resultsHtml(q, itens = false) {
   const { list, toks } = searchItems(q);
   const sum = list.reduce((s, i) => s + vl(i), 0);
   if (!list.length) {
-    const semFiltros = q.room || q.cat || (itens ? faltasDe(q).length || q.emp : q.tipo) ? `<button type="button" class="btn" data-act="search-reset">${ic("sliders")}Limpar filtros</button>` : "";
-    return q.q ? buscaNada("search-q", "", semFiltros) : `<div class="empty">${emptyMark()}<h2>Nenhum item com esses filtros</h2>${semFiltros ? `<div class="acts">${semFiltros}</div>` : ""}</div>`;
+    const semFiltros = q.room || q.cat || (itens ? faltasDe(q).length || q.emp : q.tipo) ? html`<button type="button" class="btn" data-act="search-reset">${ic("sliders")}Limpar filtros</button>` : "";
+    return q.q ? buscaNada("search-q", null, semFiltros) : html`<div class="empty">${emptyMark()}<h2>Nenhum item com esses filtros</h2>${semFiltros ? html`<div class="acts">${semFiltros}</div>` : ""}</div>`;
   }
   const shown = list; // Tudo, sem botão
   RESTO = [];
@@ -255,21 +257,21 @@ export function resultsHtml(q, itens = false) {
     const gs = buscaComo(q) ? gruposDaBusca(q, shown) : null, fechados = new Set(LS.get("busca-fechados", []));
     // Com o Agrupar por Nenhum, um grupo só, que fecha, com o Abrir tudo (sem o Agrupar por, a lista solta)
     if (!gs) return buscaOpcoes(q).length > 1 ? grupoHtml("busca-fechados", "-", itens ? "Itens" : "Resultados", itens ? "package" : "search",
-      shown.every((i) => isCons(i.room)) ? plural(shown.length, "consumível", "consumíveis") : `${plural(shown.length, "item", "itens")}<b>${moneyR(shown.reduce((t, i) => t + vl(i), 0))}</b>`, linhasHtml(shown, row, fechados.has("-")), "busca-g") : linhasHtml(shown, row);
-    return gs.map((g) => grupoHtml("busca-fechados", g.k, g.nome, g.icone,
-      g.its.every((i) => isCons(i.room)) ? plural(g.its.length, "consumível", "consumíveis") : `${plural(g.its.length, "item", "itens")}<b>${moneyR(g.its.reduce((t, i) => t + vl(i), 0))}</b>`,
-      linhasHtml(g.its, row, fechados.has(g.k)), "busca-g", g.cor)).join("");
+      shown.every((i) => isCons(i.room)) ? plural(shown.length, "consumível", "consumíveis") : html`${plural(shown.length, "item", "itens")}<b>${moneyR(shown.reduce((t, i) => t + vl(i), 0))}</b>`, linhasHtml(shown, row, fechados.has("-")), "busca-g") : linhasHtml(shown, row);
+    return pedacos(gs.map((g) => grupoHtml("busca-fechados", g.k, g.nome, g.icone,
+      g.its.every((i) => isCons(i.room)) ? plural(g.its.length, "consumível", "consumíveis") : html`${plural(g.its.length, "item", "itens")}<b>${moneyR(g.its.reduce((t, i) => t + vl(i), 0))}</b>`,
+      linhasHtml(g.its, row, fechados.has(g.k)), "busca-g", g.cor)));
   };
   if (!SEL) {
     // A contagem e a soma à esquerda, o Selecionar à direita, como nos outros apps: o Abrir tudo e o Fechar tudo dos grupos ficam ao lado do
     // Procurar, no alto (saíram da linha da contagem)
-    return `<div class="ssum"><span class="ssum-n">${plural(list.length, "item", "itens")}${soCons ? "" : ` · <b>${moneyR(sum)}</b>`}</span>${pickable.length ? `<button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button>` : ""}</div>
+    return html`<div class="ssum"><span class="ssum-n">${plural(list.length, "item", "itens")}${soCons ? "" : html` · <b>${moneyR(sum)}</b>`}</span>${pickable.length ? html`<button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button>` : ""}</div>
       ${lista((it) => itemRow(it, { toks, acoes: itens, editar: true }))}`;
   }
   const n = SEL.size, all = n > 0 && n === podem.filter((i) => isCons(i.room) === lado).length, marca = new Set(pickable);
   const selSum = pickable.reduce((s, i) => s + (SEL.has(i.id) ? vl(i) : 0), 0);
-  return `<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
-        <span class="sel-n">${n ? plural(n, "selecionado", "selecionados") : "Selecionar"}</span>${n && !lado ? `<b>${moneyR(selSum)}</b>` : ""}
+  return html`<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
+        <span class="sel-n">${n ? plural(n, "selecionado", "selecionados") : "Selecionar"}</span>${n && !lado ? html`<b>${moneyR(selSum)}</b>` : ""}
         <button type="button" class="btn ghost sm" data-act="sel-all">${ic("checks", "sm")}${all ? "Nenhum" : "Todos"}</button></div>
       ${lista((it) => itemRow(it, { toks, pick: marca.has(it) ? !!SEL && SEL.has(it.id) : "off" }))}
       ${lado ? selBarra(n, plural(n, "consumível", "consumíveis")) : selBarra(n, plural(n, "item", "itens"), "sel-venda", "tag", "Pôr à venda")}`;

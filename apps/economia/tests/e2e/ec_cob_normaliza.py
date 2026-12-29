@@ -110,7 +110,7 @@ async def main():
             # -- decisaoOnline: na loja ou pedir online
             dec = await pg.evaluate("""(() => { const T = ECO_T, G = T.G; G['onl-exemplo'] = {nome: 'Loja Online Exemplo', cat: 'online'}; G['merc-exemplo'] = {nome: 'Mercado Exemplo', cat: 'mercados'};
               const loja = (v) => ({id: 'merc-exemplo', v, online: false}), net = (v, x) => Object.assign({id: 'onl-exemplo', v, online: true, frete: 0}, x || {});
-              const D = (r, p, dc) => { const d = document.createElement('div'); d.innerHTML = T.decisaoOnline(r, p, dc); return d.textContent.replace(/\\u00a0/g, ' '); };
+              const D = (r, p, dc) => renderDetached(T.decisaoOnline(r, p, dc)).textContent.replace(/\\u00a0/g, ' ');
               return [
                 D({}, [loja(10)]),
                 D({}, [net(9, {prazo: 0, obs: 'Pacote econômico'})]),
@@ -138,14 +138,14 @@ async def main():
 
             # -- linhaOferta: o que a linha de uma oferta diz (o frete, o prazo, o vendedor, o importado, o menu de esconder)
             of = await pg.evaluate("""(() => { const T = ECO_T, G = T.G; G['onl-exemplo'] = {nome: 'Loja Online Exemplo', cat: 'online'};
-              const txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\\u00a0/g, ' '); };
+              const txt = (h) => renderDetached(h).textContent.replace(/\\u00a0/g, ' ');
               const o = (x) => Object.assign({rede: 'onl-exemplo', produto: 'Café de Exemplo 500 g', preco_oferta: 15, fonte: 'https://loja.exemplo/cafe'}, x);
               const r = [txt(T.linhaOferta(o({frete: 5, prazo_dias: 0, vendedor: 'Exemplo Ltda', importado: true}), null)),
                 txt(T.linhaOferta(o({frete: 0, prazo_dias: 1, vendedor: 'Exemplo Ltda', oficial: true}), null)),
                 txt(T.linhaOferta(o({frete_carrinho: true, prazo_dias: 4, preco_normal: 20, tipo: 'promo'}), null))];
               const a = o({produto: 'Biscoito de Exemplo', tags: ['bebe']}), id = T.idOf(a), m0 = T.menuAberto, t0 = T.termoAberto;
               T.menuAberto = id; T.termoAberto = null; r.push(txt(T.linhaOferta(a, null)));
-              T.termoAberto = id; r.push(T.linhaOferta(a, null).includes('termo-form'));
+              T.termoAberto = id; r.push(!!renderDetached(T.linhaOferta(a, null)).querySelector('.termo-form'));
               T.menuAberto = m0; T.termoAberto = t0;
               r.push(T.idOf({rede: 'x', produto: 'y'}), T.idOf({id: 'z'}), T.precoDaOferta({preco_oferta: '10', frete: 2}), T.precoDaOferta({preco_oferta: 10}));
               return r; })()""")
@@ -158,7 +158,7 @@ async def main():
 
             # -- blocoComparar: o Comparar preço de uma oferta
             cmp = await pg.evaluate("""(() => { const T = ECO_T, C = T.COMP, o = {rede: 'onl-exemplo', produto: 'Café de Exemplo', preco_oferta: 15};
-              const txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return [d.textContent.replace(/\\u00a0/g, ' '), d.querySelectorAll('li.barato').length, d.querySelectorAll('a.i-chip').length, d.querySelectorAll('[title]').length]; };
+              const txt = (h) => { const d = renderDetached(h); return [d.textContent.replace(/\\u00a0/g, ' '), d.querySelectorAll('li.barato').length, d.querySelectorAll('a.i-chip').length, d.querySelectorAll('[title]').length]; };
               C.c1 = {em: '2026-01-05T12:00:00-03:00', precos: [{loja: 'Mercado A', preco: 12, equivale: 12, quantidade: 0.5, unidade: 'kg', fonte: 'https://a.exemplo/cafe', obs: 'Pacote'}, {loja: 'Mercado B', preco: 14, equivale: 14, carrinho: true}]};
               C.c2 = {precos: [{loja: 'Mercado A', preco: 12, equivale: 12}]};
               C.c3 = {em: new Date().toISOString(), precos: [{loja: 'Mercado C', preco: 18, equivale: 18}]};

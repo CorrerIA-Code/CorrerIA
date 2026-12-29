@@ -23,7 +23,7 @@ async def body(r, p):
       window.vai = async (h) => { location.hash = h; await dorme(120); }; window.fim = (ms = 3000) => ate(() => !topo(), ms); return true""", ids)
 
     # -- as janelas
-    r.eq(await js("""const res = []; const abre = async (x = {}) => { T.openDialog({ label: 'Teste', html: '<div class="dlg"><div class="dlg-b"><input name="a"></div></div>', ...x }); await dorme(60); return topo(); }; const ev = (el, t) => el.dispatchEvent(new (t === 'click' ? MouseEvent : PointerEvent)(t, { bubbles: true, cancelable: true }));
+    r.eq(await js("""const res = []; const abre = async (x = {}) => { T.openDialog({ label: 'Teste', html: fromMarkup('<div class="dlg"><div class="dlg-b"><input name="a"></div></div>'), ...x }); await dorme(60); return topo(); }; const ev = (el, t) => el.dispatchEvent(new (t === 'click' ? MouseEvent : PointerEvent)(t, { bubbles: true, cancelable: true }));
         // o toque fora fecha; o que começou dentro e soltou fora, não; o cancelar de um campo de dentro também não
         let d = await abre(); ev(d.querySelector('input'), 'pointerdown'); ev(d, 'click'); await dorme(60); res.push(!!topo()); d.querySelector('input').dispatchEvent(new Event('cancel', { bubbles: true })); await dorme(60); res.push(!!topo()); ev(d, 'pointerdown'); ev(d, 'click'); res.push(await fim());
         // o navegador não devolveu o Voltar: fecha mesmo assim
@@ -56,9 +56,9 @@ async def body(r, p):
          "o Agora e os Bens: os empates, o prazo de 1 dia e os cartões que entram no lugar")
 
     # -- as peças da tela
-    r.eq(await js("""const res = []; const sala = T.D.roomById.get('sala'), c0 = sala.cor; const chip = (n, v, t, on, i) => '<label class="chip">' + (i || '') + t + '</label>'; sala.cor = 'verde'; res.push(T.roomPk('sala').cls, T.chipRoom(chip, 'x', sala).includes('pk-acc')); sala.cor = 'cor-que-saiu'; res.push(T.roomPk('sala').cls, T.chipRoom(chip, 'x', sala).includes('rooms')); sala.cor = c0;
-        res.push(T.agruparHtml('x', [['a', 'A', 'tag']], 'a', 'x'), /· Bê/.test((T.LS.set('alto-fechados', ['x']), T.agruparHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x'))) || /Bê/.test(T.agruparHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x')));
-        res.push(/anel ruim longo/.test(T.anel(100, 200, 'ruim')), /kpi bom/.test(T.kpiCard('tag', 'Nome', '1', '', 'bom'))); T.LS.set('cons-filtro', 'nao-ha'); res.push(T.consFiltro()); T.LS.set('cons-filtro', '');
+    r.eq(await js("""const res = []; const sala = T.D.roomById.get('sala'), c0 = sala.cor; sala.cor = 'verde'; res.push(T.roomPk('sala').cls, toMarkup(T.chipRoom(T.chipLote, 'x', sala)).includes('pk-acc')); sala.cor = 'cor-que-saiu'; res.push(T.roomPk('sala').cls, toMarkup(T.chipRoom(T.chipLote, 'x', sala)).includes('rooms')); sala.cor = c0;
+        res.push(toMarkup(T.agruparHtml('x', [['a', 'A', 'tag']], 'a', 'x')), /· Bê/.test((T.LS.set('alto-fechados', ['x']), toMarkup(T.agruparHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x')))) || /Bê/.test(toMarkup(T.agruparHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x'))));
+        res.push(/anel ruim longo/.test(toMarkup(T.anel(100, 200, 'ruim'))), /kpi bom/.test(toMarkup(T.kpiCard('tag', 'Nome', '1', '', 'bom')))); T.LS.set('cons-filtro', 'nao-ha'); res.push(T.consFiltro()); T.LS.set('cons-filtro', '');
         T.LS.set('conferir-fechados', ['sala:tv', 'cozinha:pia']); T.confNova('sala'); res.push(T.LS.get('conferir-fechados', [])); T.confSai();
         const ul = document.createElement('ul'); ul.style.cssText = 'width:600px;display:block'; ul.innerHTML = '<li class="anx-b" style="display:block;width:100px"><button class="btn" style="width:60px;overflow:hidden;white-space:nowrap">Um nome de botão bem comprido</button></li>'; document.querySelector('#view').append(ul); T.anxAperta(ul); res.push(ul.className); ul.style.width = '300px'; T.anxAperta(ul); res.push(ul.className); ul.remove(); T.anxAperta(ul); return res"""),
          [" pk-acc", True, "", True, "", True, True, True, "", ["cozinha:pia"], "anx-aperta", ""],

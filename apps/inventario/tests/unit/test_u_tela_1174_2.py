@@ -2,6 +2,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -13,11 +15,11 @@ def ler(nome):
 class Tela1174_2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
         cls.css = ler("style.css")
 
     def test_a_data_fora_dos_botoes(self):
-        self.assertIn('return `<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${passos}${bt("linha-comprei"', self.js)
+        self.assertIn('return html`<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${passos}${bt("linha-comprei"', self.js)
         self.assertNotIn('<div class="iacts durs">${ivBtn}', self.js)
 
     def test_a_grade_com_subgrid(self):
@@ -43,7 +45,7 @@ class Tela1174_2(unittest.TestCase):
         j = self.js[self.js.index("function openSubstituir(it) {"):]
         j = j[:3000]
         self.assertIn('label: `Substituir ${it.name}`', j)
-        self.assertIn('<h2>${dlgT("swap", esc(it.name))}</h2>', j)
+        self.assertIn('<h2>${dlgT("swap", it.name)}</h2>', j)
         # Embaixo do título, nada; o «Vai para os arquivados…» saiu
         self.assertNotIn("sb-antigo", self.js)
         self.assertNotIn("Vai para os arquivados", self.js)

@@ -10,7 +10,8 @@ import { finalizeThen } from "../components/viewer.js";
 import { refreshAll } from "../core/render.js";
 import { base } from "../core/router.js";
 import { S, setRev } from "../core/state.js";
-import { $, $$, ago, esc, ic, parseDate, plural, shortDateTime } from "../helpers/format.js";
+import { $, $$, ago, ic, parseDate, plural, shortDateTime } from "../helpers/format.js";
+import { attrs, clearBusy, desenhar, emTexto, html, markBusy, nothing, renderInto, travar } from "../shared/lit.js";
 import { fmtSize, loadDataPanels } from "./settings.js";
 
 // ------------------------------------------------------------------ exportar, backup, histórico, importar
@@ -25,22 +26,22 @@ export function download(kind) {
   toast(kind === "zip" ? "Preparando o ZIP com as fotos. O download começa em instantes." : "Download iniciado");
 }
 export async function createBackup(btn) {
-  btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Criando`;
+  markBusy(btn, html`<span class="spin"></span>Criando`);
   try { const res = await API.post("api/backups"); toast(`Backup salvo: ${res.backup.name}`); loadDataPanels(); }
-  catch (e) { fail(e); btn.disabled = false; btn.innerHTML = `${ic("archive")}Criar backup`; }
+  catch (e) { fail(e); clearBusy(btn); }
 }
 // Importar ou restaurar liga a opção do que veio e estava desligado aqui (os consumíveis, a garantia…), e o aviso diz
 const toastLigou = (msg, ligou) => toast(ligou ? `${msg}. ${ligou}` : msg, ligou ? { ms: 9000 } : {});
 async function restoreBackup(name) {
   // na confirmação, só o Apagar é vermelho
-  const ok = await confirmBox({ title: "Restaurar este backup?", body: `O inventário atual vira o de <b>${esc(name)}</b>. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
+  const ok = await confirmBox({ title: "Restaurar este backup?", body: html`O inventário atual vira o de <b>${name}</b>. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
   try { const res = await API.post("api/backups/restore", { name }); await loadData(); refreshAll(); toastLigou("Backup restaurado", res.ligou); return true; }
   catch (e) { fail(e); return false; }
 }
 const VERSION_WHY = { auto: "automática", restore: "antes de restaurar", import: "antes de importar", erase: "antes de apagar tudo", "ficou-de-fora": "de quando o app estava numa versão antiga" };
 async function restoreHistory(v) {
-  const ok = await confirmBox({ title: "Restaurar esta versão?", body: `O inventário volta a ser o de <b>${esc(shortDateTime(v.date))}</b>${v.items != null ? `, com ${esc(plural(v.items, "item", "itens"))} em ${esc(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
+  const ok = await confirmBox({ title: "Restaurar esta versão?", body: html`O inventário volta a ser o de <b>${shortDateTime(v.date)}</b>${v.items != null ? `, com ${emTexto(plural(v.items, "item", "itens"))} em ${emTexto(plural(v.rooms || 0, "cômodo", "cômodos"))}` : ""}. Antes, o app guarda uma cópia do atual.`, ok: "Restaurar" });
   if (!ok) return false;
   try { const res = await API.post("api/history/restore", { name: v.name }); await loadData(); refreshAll(); toastLigou("Versão restaurada", res.ligou); return true; }
   catch (e) { fail(e); return false; }
@@ -49,22 +50,22 @@ async function restoreHistory(v) {
    o: { titulo, icone, slot, classe, ler() → a lista, vazia(), linha(x) → [em cima, embaixo, a dica], botao(x) → [ícone, nome, rótulo],
    faz(x, botao) → true para fechar } */
 async function janelaLista(o) {
-  const nota = (t) => `<p class="muted" style="margin:0">${t}</p>`;
+  const nota = (t) => html`<p class="muted" style="margin:0">${t}</p>`;
   const entry = openDialog({
     cls: "modal narrow", label: o.titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(o.icone, o.titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b" data-slot="${o.slot}">${nota("Carregando…")}</div></div>`,
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(o.icone, o.titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b" data-slot="${o.slot}" ${renderInto(nota("Carregando…"))}></div></div>`,
   });
   const slot = $(`[data-slot="${o.slot}"]`, entry.dlg);
   let list = [];
   const carregar = async () => { try { // Também pelo Tentar de novo
     list = await o.ler();
-    slot.innerHTML = list.length ? `<ul class="opts bk-lista${o.classe || ""}">${list.map((x, i) => {
+    desenhar(list.length ? html`<ul class="opts bk-lista${o.classe || ""}">${list.map((x, i) => {
       const [cima, baixo, dica] = o.linha(x), [icone, nome, rotulo] = o.botao(x);
-      return `<li><div class="ot"><b>${cima}</b><span${dica ? ` title="${esc(dica)}"` : ""}>${esc(baixo)}</span></div>
-          <div class="oa"><button type="button" class="btn sm" data-${o.marca}="${i}"${rotulo ? ` aria-label="${esc(rotulo)}"` : ""}>${ic(icone, "sm")}${nome}</button></div></li>`;
-    }).join("")}</ul>` : nota(esc(o.vazia()));
-  } catch (e) { slot.innerHTML = naoVeio(e, "data-de-novo"); } };
+      return html`<li><div class="ot"><b>${cima}</b><span title=${dica || nothing}>${baixo}</span></div>
+          <div class="oa"><button type="button" class="btn sm" aria-label=${rotulo || nothing} ${attrs({ [`data-${o.marca}`]: i })}>${ic(icone, "sm")}${nome}</button></div></li>`;
+    })}</ul>` : nota(o.vazia()), slot);
+  } catch (e) { desenhar(naoVeio(e, { 'data-de-novo': '' }), slot); } };
   entry.dlg.addEventListener("click", async (e) => {
     if (e.target.closest("[data-x]")) { requestClose(entry, { force: true }); return; }
     const dn = e.target.closest("[data-de-novo]");
@@ -81,14 +82,14 @@ export function openBackups() {
   return janelaLista({ titulo: "Backups", icone: "archive", slot: "bks", marca: "bk", botao: RESTAURAR,
     async ler() { const b = await API.get("api/backups"); fora = b.available === false; return fora ? [] : (b.backups || []).slice(0, 10); },
     vazia: () => (fora ? SEM_SHARE() : `Nenhum backup. ${S.naoAbriu ? "Importe um arquivo em Mais › Configurações › Dados." : "Toque em Criar backup."}`),
-    linha: (x) => [esc(shortDateTime(x.date)), `${fmtSize(x.size)} · ${x.name}`, x.name], faz: (x) => restoreBackup(x.name) });
+    linha: (x) => [shortDateTime(x.date), `${fmtSize(x.size)} · ${x.name}`, x.name], faz: (x) => restoreBackup(x.name) });
 }
 // Versões anteriores, como no ResolvIA: o botão abre a lista, e cada versão tem o Restaurar
 export function openVersions() {
   return janelaLista({ titulo: "Versões anteriores", icone: "archive-restore", slot: "versions", classe: " versions", marca: "ver", botao: RESTAURAR,
     ler: async () => (await API.get("api/history")).history || [],
     vazia: () => "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.",
-    linha: (v) => [esc(shortDateTime(v.date)), [Date.now() - parseDate(v.date) < 7 * 864e5 && ago(v.date), v.items != null && plural(v.items, "item", "itens"), VERSION_WHY[v.reason] || "automática"].filter(Boolean).join(" · ")],
+    linha: (v) => [shortDateTime(v.date), [Date.now() - parseDate(v.date) < 7 * 864e5 && ago(v.date), v.items != null && plural(v.items, "item", "itens"), VERSION_WHY[v.reason] || "automática"].filter(Boolean).join(" · ")],
     faz: (v) => restoreHistory(v) });
 }
 // Ver apagados, como no ResolvIA e no MemorIA: o que saiu nos últimos 30 dias, cada um com o Trazer de volta (o servidor devolve como era, com as
@@ -97,11 +98,11 @@ const APAGADO_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis:
 export function openApagados() {
   return janelaLista({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " apagados", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
     ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado nos últimos 30 dias.",
-    linha: (x) => [`${oti(APAGADO_IC[x.tipo] || APAGADO_IC[x.area] || "package")}<span>${esc(x.nome)}</span>`,
+    linha: (x) => [html`${oti(APAGADO_IC[x.tipo] || APAGADO_IC[x.area] || "package")}<span>${x.nome}</span>`,
       [{ comodo: "Cômodo", vendido: "Vendidos" }[x.tipo] || x.comodo, `${x.junto ? "juntado" : "apagado"} em ${semAno(garBr(x.em))}`].filter(Boolean).join(" · ")],
     async faz(x, b, slot, carregar) {
-      $$("[data-volta]", slot).forEach((o) => { o.disabled = true; });
-      b.innerHTML = `<span class="spin"></span>Trazendo`;
+      $$("[data-volta]", slot).forEach((o) => { travar(o); });
+      markBusy(b, html`<span class="spin"></span>Trazendo`);
       try {
         const r = await API.post("api/apagados/volta", { id: x.id });
         await loadData(); refreshAll();
@@ -132,8 +133,8 @@ async function importFiles(files) {
   const stop = () => Object.assign(new Error("cancelado"), { cancelled: true });
   const entry = openDialog({
     cls: "modal narrow", label: "Importando inventário",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("upload", `Importando inventário`)}</h2></div>
-        <div class="dlg-b"><p class="env-nome"><b data-name>${esc(many ? plural(files.length, "arquivo", "arquivos") : files[0].name)}</b></p>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("upload", `Importando inventário`)}</h2></div>
+        <div class="dlg-b"><p class="env-nome"><b data-name>${many ? plural(files.length, "arquivo", "arquivos") : files[0].name}</b></p>
           <div class="prog" role="progressbar" aria-label="Progresso do envio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <p class="muted env-st" data-st>Preparando o envio…</p>
           <p class="muted env-dica">Deixe esta tela aberta até terminar.</p></div>
@@ -183,14 +184,14 @@ async function importFiles(files) {
       if (info.hasData && !confirmed) {
         const ok = await confirmBox({
           title: "Trocar o inventário atual?",
-          body: `O inventário de agora (${plural(S.items.length, "item", "itens")}) vira o de <b>${esc(file.name)}</b> (${plural(info.items, "item", "itens")} em ${plural(info.rooms, "cômodo", "cômodos")}). Antes, o app guarda uma cópia do atual.`,
+          body: html`O inventário de agora (${plural(S.items.length, "item", "itens")}) vira o de <b>${file.name}</b> (${plural(info.items, "item", "itens")} em ${plural(info.rooms, "cômodo", "cômodos")}). Antes, o app guarda uma cópia do atual.`,
           ok: "Trocar inventário", cancel: "Cancelar", danger: true,
         });
         if (!ok) { cancelled = true; throw stop(); }
         confirmed = true;
       }
       st.textContent = `${label}${info.hasData ? "restaurando itens e fotos…" : "guardando as fotos…"}`;
-      xbtn.disabled = true;
+      travar(xbtn);
       const res = await API.post(`api/upload/${uid}/restore`);
       uid = null;
       xbtn.disabled = false;

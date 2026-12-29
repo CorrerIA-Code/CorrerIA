@@ -124,7 +124,7 @@ async def body(r, p):
         await r.open(pg, "#/config/opcoes", "#p-nfce")
         m = await pg.evaluate("""() => { const c = document.querySelector('#p-nfce'), i = c.querySelector('#nfce-ign-in'), a = i.getBoundingClientRect(), b = c.querySelector('[data-act="nfce-ign-add"]').getBoundingClientRect(), l = c.querySelector('.nfce-ign-add').getBoundingClientRect();
           const t = document.createElement('canvas').getContext('2d'), k = getComputedStyle(i); t.font = `${k.fontWeight} ${k.fontSize} ${k.fontFamily}`;
-          const e = c.querySelector('.nfce-ign-t > span'), s = e.querySelector('small').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e.firstChild); const n = g.getBoundingClientRect();
+          const e = c.querySelector('.nfce-ign-t > span'), s = e.querySelector('small').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents([...e.childNodes].find((x) => x.nodeType === 3 && x.data.trim())); const n = g.getBoundingClientRect();
           return { embaixo: b.top >= a.bottom, campo: Math.round(l.width - a.width), botao: Math.round(l.width - b.width), cabe: t.measureText(i.placeholder).width <= a.width - 2 * parseFloat(k.borderLeftWidth) - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight),
             marca: s.top >= n.bottom - 2 ? Math.round(s.left - n.left) : Math.round(s.left - n.right) }; }""")
         r.eq((m["embaixo"], m["cabe"]), (embaixo, True), f"[{larg}] o Adicionar {'embaixo do campo' if embaixo else 'ao lado do campo'}, e o exemplo inteiro ({m})")

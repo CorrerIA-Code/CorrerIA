@@ -1,7 +1,7 @@
 """As agendas do Google e do Outlook e as listas do Google Tasks no site próprio, sem o Home Assistant (que já tem as dele).
 
 Aqui ficam o login (google_conta.py e microsoft_conta.py) e as escolhas: que agendas e que listas aparecem. Quem lê e grava nelas é a
-ponte do site (site/app/lib/fora.js): a cada minuto o CorrerIA leva até lá as escolhidas e o acesso de uma hora (POST
+ponte do site (site/app/lib/external.js): a cada minuto o CorrerIA leva até lá as escolhidas e o acesso de uma hora (POST
 /core/api/correria/agendas) e ouve como cada uma está. O acesso duradouro nunca sai daqui. No Home Assistant de verdade, ou com o site
 dizendo base «ha», as chaves nem aparecem.
 

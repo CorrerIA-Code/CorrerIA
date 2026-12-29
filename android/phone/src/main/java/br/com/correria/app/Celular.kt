@@ -25,7 +25,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.UUID
 
-/** O que os apps podem usar deste celular. Tudo nasce desligado, e só vai ao site o que a pessoa liga (Contar.kt). O id é o do site/app/lib/aparelho.js. */
+/** O que os apps podem usar deste celular. Tudo nasce desligado, e só vai ao site o que a pessoa liga (Contar.kt). O id é o do site/app/lib/device.js. */
 enum class Item(val id: String, val nome: String, val frase: String, val icone: Int) {
     POSICAO("posicao", "Localização", "A casa sabe quando você sai e quando chega.", R.drawable.ic_lugar),
     BATERIA("bateria", "Bateria", "O CorrerIA mostra a bateria deste celular e avisa à noite quando ela está acabando.", R.drawable.ic_bateria),

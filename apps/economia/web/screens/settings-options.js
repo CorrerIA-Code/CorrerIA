@@ -5,10 +5,11 @@ import { carregaIAs, carregaUso, pintaUso, quandoCurto } from "../components/ai-
 import { PRAZOS, ligaPrazo, pintaPrazo, prazoTxt, prontosDias, virgula } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
 import { pintaLado } from "../components/nav.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { salvar } from "../core/save.js";
 import { COMB_TIPOS, MODO, estado } from "../core/state.js";
 import { daCasa, noSite } from "../shared/house.js";
+import { desenhar, html, juntar, nothing, pedacos, travar } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { MEM, pintaMemoria, setMEM } from "./ai-memory.js";
 import { pintaBackups } from "./backups.js";
@@ -25,25 +26,25 @@ import { pintaLojas } from "./stores.js";
 
 function quemRecebe(k, tipo){
   var P = AV_PESSOAS, para = arr(estado[k + '_para']), eu = P && P.pessoas ? P.pessoas.filter(function(p){ return p.eu; })[0] : null;
-  var h = '<div class="sub-lbl">' + IC_USERS + 'Quem recebe</div>';
-  if (P === undefined) h += '<p class="sec-meta">Procurando as pessoas da casa…</p>';
-  else if (!P || !P.pessoas) h += '<p class="sec-meta">' + esc((P && P.erro) || 'Não consegui ver as pessoas da casa.') + '</p>';
-  else if (!P.pessoas.length) h += '<p class="sec-meta">' + (daCasa().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.') + '</p>';
+  var h = juntar(html`<div class="sub-lbl">${IC_USERS}Quem recebe</div>`);
+  if (P === undefined) h = juntar(h, html`<p class="sec-meta">Procurando as pessoas da casa…</p>`);
+  else if (!P || !P.pessoas) h = juntar(h, html`<p class="sec-meta">${(P && P.erro) || 'Não consegui ver as pessoas da casa.'}</p>`);
+  else if (!P.pessoas.length) h = juntar(h, html`<p class="sec-meta">${daCasa().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`);
   else {
     // A pessoa com a cor da CronologIA (p.cor, achada pelo nome no servidor) tem o pontinho no lugar do ícone e, marcada, o fundo clarinho e a borda
     // na cor (.pick.pcor); sem cor, como antes
-    h += '<div class="picks quem" role="group" aria-label="Quem recebe" data-quem="' + k + '">' + P.pessoas.map(function(p){
+    h = juntar(h, html`<div class="picks quem" role="group" aria-label="Quem recebe" data-quem="${k}">${P.pessoas.map(function(p){
       var c = PALETA.filter(function(x){ return x.id === p.cor; })[0];
-      return '<button type="button" class="pick' + (c ? ' pcor" style="--c:' + c.fill : '') + '" data-v="' + esc(p.id) + '" aria-pressed="' + (para.indexOf(p.id) >= 0) + '">' + (c ? '<span class="pdot" aria-hidden="true"></span>' : IC_PESSOA) + '<span>' + esc(p.nome) + '</span>' + (p.celular ? '' : '<small>sem celular</small>') + '</button>';
-    }).join('') + '</div>';
+      return html`<button type="button" class="pick${c ? ' pcor' : ''}" style=${c ? '--c:' + c.fill : nothing} data-v="${p.id}" aria-pressed="${para.indexOf(p.id) >= 0}">${c ? html`<span class="pdot" aria-hidden="true"></span>` : IC_PESSOA}<span>${p.nome}</span>${p.celular ? '' : html`<small>sem celular</small>`}</button>`;
+    })}</div>`);
     var sem = P.pessoas.filter(function(p){ return para.indexOf(p.id) >= 0 && !p.celular; }).map(function(p){ return p.nome; });
-    if (sem.length) h += '<p class="sec-meta">Sem celular para ' + esc(sem.join(' e ')) + ': ' + daCasa().comoLigar + '</p>';
+    h = juntar(h, sem.length ? html`<p class="sec-meta">Sem celular para ${sem.join(' e ')}: ${daCasa().comoLigar}</p>` : '');
   }
   // O porquê do Testar desligado numa dica embaixo (no celular o title não aparece), com os textos do CorrerIA no site, o login já é a pessoa: falta
   // só ligar os avisos em A sua conta
   var pq = !P || !P.pessoas ? '' : !eu && daCasa().ha ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : eu && eu.celular ? '' : daCasa().semCelular;
-  return h + '<div class="row-form larga"><button type="button" class="ghost big" data-testar="' + tipo + '"' + (eu && eu.celular ? '' : ' disabled') + '>' + IC_MANDAR + 'Testar no meu celular</button></div>'
-    + (pq ? '<p class="sec-meta op-porque">' + esc(pq) + '</p>' : '');
+  return juntar(h, html`<div class="row-form larga"><button type="button" class="ghost big" data-testar="${tipo}" ?disabled=${!(eu && eu.celular)}>${IC_MANDAR}Testar no meu celular</button></div>`,
+    pq ? html`<p class="sec-meta op-porque">${pq}</p>` : '');
 }
 export function pintaOpLojas(){
   if (!$('opLojasCada') || !estado) return;
@@ -53,7 +54,7 @@ export function pintaOpLojas(){
     $(x[1] + 'AvisoOp').hidden = !cada;
     $(x[1] + 'Aviso').checked = av;
     q.hidden = !(cada && av);
-    if (cada && av){ pessoasAviso(); q.innerHTML = quemRecebe(x[0], x[2]); }
+    if (cada && av){ pessoasAviso(); desenhar(quemRecebe(x[0], x[2]), q); }
   });
 }
 // as buscas sozinhas: lojas_cada, ben_cada e, comb_cada: os dias, que o servidor confere
@@ -77,7 +78,7 @@ $('opLojasSec').addEventListener('click', function(e){
   var t = e.target.closest('[data-testar]');
   if (!t) return;
   if (MODO !== 'addon'){ toast('No Home Assistant, o aviso chega no seu celular.'); return; }
-  t.disabled = true;
+  travar(t);
   fetch('api/avisos/testar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tipo:t.dataset.testar})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O aviso não foi.'); return j; }); })
     .then(function(){ toast('Aviso enviado para o seu celular.'); }, function(err){ toast(erroMsg(err)); })
@@ -147,7 +148,7 @@ export function carregaDiretas(){
     el.textContent = !DIRETAS.length ? 'Nenhuma loja com busca direta.' : ok.length === DIRETAS.length ? (ok.length === 1 ? '1 loja com preço direto.' : 'Todas as ' + ok.length + ' lojas com preço direto.') : ok.length + ' de ' + DIRETAS.length + (DIRETAS.length === 1 ? ' loja' : ' lojas') + ' com preço direto.';
     det.hidden = !DIRETAS.length;
     det.querySelector('summary').textContent = 'Lojas (' + DIRETAS.length + ')';
-    det.querySelector('ul').innerHTML = DIRETAS.map(function(l){ return '<li><b>' + esc(l.nome) + '</b>: ' + esc(l.paginas ? 'pelas páginas de produto' : l.atende ? (l.loja ? 'loja ' + l.loja : 'atende o seu CEP') : l.atende === false ? 'não atende o seu CEP' : 'sem resposta agora') + '</li>'; }).join('');
+    desenhar(pedacos(DIRETAS.map(function(l){ return html`<li><b>${l.nome}</b>: ${l.paginas ? 'pelas páginas de produto' : l.atende ? (l.loja ? 'loja ' + l.loja : 'atende o seu CEP') : l.atende === false ? 'não atende o seu CEP' : 'sem resposta agora'}</li>`; })), det.querySelector('ul'));
   }).catch(function(e){ el.className = 'ia-st'; el.textContent = semRespostaTxt(e); tentaAqui(el, 'diretas'); });
 }
 $('usarIA').addEventListener('change', function(){
@@ -202,7 +203,7 @@ export function kmEntrega(){ var ks = kmsEntrega(), k = estado.online.entrega_km
 export function kmProntos(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function pintaEntregaKm(){
   var c = PRAZOS.entregaKm, ks = kmsEntrega();
-  if (c.prontos.length !== ks.length){ c.prontos = kmProntos(ks); $('entregaKm').replaceChildren(); }  // a da casa mudou
+  if (c.prontos.length !== ks.length){ c.prontos = kmProntos(ks); desenhar(nothing, $('entregaKm')); }  // a da casa mudou
   pintaPrazo('entregaKm');
   $('entregaKmG').hidden = !estado.online.mercados_entrega || !ks.length;
 }

@@ -273,6 +273,19 @@ def _linhas_de_codigo(fonte):
     return out
 
 
+def _da_biblioteca(fonte):
+    """[(começo, fim)] do que o esbuild trouxe de uma biblioteca (o Lit, na web/vendor): não é código do app, e não conta. Ele escreve o nome de cada
+    arquivo numa linha de comentário."""
+    out, pos, ini = [], 0, None
+    for linha in fonte.split("\n"):
+        if re.match(r"\s*// \S+\.js$", linha):
+            if ini is not None:
+                out.append((ini, pos))
+            ini = pos if "/vendor/" in linha else None
+        pos += len(linha.encode("utf-16-le", "surrogatepass")) // 2 + 1
+    return out + ([(ini, pos)] if ini is not None else [])
+
+
 def juntar(pasta, alvos):
     """alvos: [(nome, padrão do endereço do script (re), caminho do arquivo no disco ou None)].
     Devolve {nome: {linhas: [total, cobertas], caminhos: [...], funcoes: [...], faltam_linhas: [n...],
@@ -321,7 +334,9 @@ def juntar(pasta, alvos):
             r["versoes"] += 1
             with open(os.path.join(pasta, "fontes", h + ".js"), encoding="utf-8", newline="", errors="surrogatepass") as f:
                 fonte = f.read()
-            linhas = _linhas_de_codigo(fonte)
+            fora = _da_biblioteca(fonte)
+            nosso = lambda a, fora=fora: not any(x <= a < y for x, y in fora)  # noqa: E731
+            linhas = [x for x in _linhas_de_codigo(fonte) if nosso(x[1])]
             inicios = [a for _, a, _ in linhas]
             cob = _unir(p["cobertos"])
             ini_cob = [a for a, _ in cob]
@@ -344,14 +359,16 @@ def juntar(pasta, alvos):
                     r["faltam_linhas"].add(linha0 + i + 1)
             tam = len(fonte.encode("utf-16-le", "surrogatepass")) // 2
             for a, b in p["blocos"]:
-                if a == 0 and b >= tam - 1:
-                    continue  # o script todo
+                if (a == 0 and b >= tam - 1) or not nosso(a):
+                    continue  # o script todo, ou a biblioteca
                 r["caminhos"][0] += 1
                 if coberto(a, a + 1):
                     r["caminhos"][1] += 1
                 else:
                     r["faltam_caminhos"].append(linha_de(a))
             for (a, b), (fn, chamada) in sorted(p["funcoes"].items()):
+                if not nosso(a):
+                    continue
                 r["funcoes"][0] += 1
                 r["funcoes"][1] += chamada
                 if not chamada:

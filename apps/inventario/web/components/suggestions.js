@@ -1,5 +1,6 @@
 /* As sugestões embaixo de um campo. */
-import { esc, norm } from "../helpers/format.js";
+import { norm } from "../helpers/format.js";
+import { desenhar, html, keyed } from "../shared/lit.js";
 
 // ------------------------------------------------------------------ sugestões no visual do app
 // No lugar da lista do celular (<datalist>, que no Android abre fora do padrão), como no GerencIA: o campo com
@@ -26,7 +27,7 @@ function sugShow(inp, entering = false) {
     SUG = { inp, box, at: -1, press: false };
   }
   SUG.at = -1;
-  SUG.box.innerHTML = ops.map((v) => `<button type="button" class="sug-op" role="option" tabindex="-1" data-sugv="${esc(v)}">${esc(v)}</button>`).join("");
+  desenhar(keyed({}, ops.map((v) => html`<button type="button" class="sug-op" role="option" tabindex="-1" data-sugv="${v}">${v}</button>`)), SUG.box); // de novo: a marcada pelas setas não passa para a lista nova
   if (fresh) requestAnimationFrame(() => { if (SUG && SUG.box.isConnected) SUG.box.scrollIntoView({ block: "nearest" }); });
 }
 export function sugPick(b) {

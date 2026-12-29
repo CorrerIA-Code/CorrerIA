@@ -82,6 +82,7 @@ class OManual(unittest.TestCase):
         self.assertTrue(all(len(t["texto"]) <= 1100 for t in comprido))
         self.assertEqual(manual.separar(""), [])
         self.assertEqual(manual.separar("### Só isto\n\nTexto.")[0]["titulo"], "Só isto")
+        self.assertEqual(manual.separar('<h1 align="center">GerencIA</h1>\n\nTexto.')[0]["titulo"], "GerencIA", "o título centralizado")
 
     def test_acha_pelas_palavras(self):
         m = self.m

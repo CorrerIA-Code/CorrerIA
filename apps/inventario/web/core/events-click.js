@@ -58,6 +58,7 @@ import { ACESSO, mudaAcesso, ncmTxt, nfceIgnorar, nfceIgnorarAdd } from "../scre
 import { aiStatus, loadDataPanels, memoriaAcao, paintVoiceLead, setMoreTab } from "../screens/settings.js";
 import { apagarVendido, arquivarLote, desfazerVenda, openPararResto, openVendido, receberVenda, tirarDaVenda, tirarDaVendaLote } from "../screens/sold.js";
 import { copiarCampo } from "../shared/copy-field.js";
+import { desenhar, html, keyed, travar } from "../shared/lit.js";
 import { dobrarLado } from "../shared/side-menu.js";
 import { consPeriodo, gostoDe, setAmadosVer } from "./constants.js";
 import { setTheme } from "./look.js";
@@ -143,7 +144,7 @@ document.addEventListener("click", async (e) => {
     }
     case "viewer-room": { const r = D.roomById.get(b.dataset.room); if (r) openViewer({ photos: r.photos, index: +b.dataset.i, roomId: r.id }); break; }
     case "viewer-item": if (item) openViewer({ photos: item.photos.map((f) => ({ file: f, label: item.name })), index: +b.dataset.i }); break;
-    case "gal": if (item) { const g = $('[data-slot="gallery"]', sheet ? sheet.dlg : document); if (g) g.innerHTML = galleryHtml(item, +b.dataset.i); } break;
+    case "gal": if (item) { const g = $('[data-slot="gallery"]', sheet ? sheet.dlg : document); if (g) desenhar(galleryHtml(item, +b.dataset.i), g); } break;
     case "item-edit": if (item) openEditor({ item }); break;
     case "item-identificar": if (item) openIdentificar(item); break;
     case "web-photo": if (item) addWebPhoto(item); break;
@@ -226,14 +227,14 @@ document.addEventListener("click", async (e) => {
       const f = $("#view .sfilters"); if (f) f.hidden = shut;
       // Fechado, o que está escolhido ao lado do nome
       const q = (base && base.q) || {}, TIPOS = base.name === "itens" ? [] : tipos(), tipo = tipoDaBusca(q), sp = $("span", b);
-      if (sp) sp.innerHTML = `Filtros${shut ? filtrosVal(q, TIPOS, tipo, filtrosDe(tipo)) : ""}`;
+      if (sp) desenhar(html`Filtros${shut ? filtrosVal(q, TIPOS, tipo, filtrosDe(tipo)) : ""}`, sp);
       break;
     }
     case "cons-agrupar": LS.set("cons-agrupar", b.dataset.v); renderView(false); break;
     case "cons-filtro": LS.set("cons-filtro", b.dataset.v); renderView(false); break;
     case "cons-per": { // O De ou o Até do Outro período: o mês abre embaixo; o dia escolhido filtra na hora
       const slot = $('#view [data-slot="cons-cal"]'), qual = b.dataset.v, aberto = b.getAttribute("aria-expanded") === "true";
-      slot.innerHTML = aberto ? "" : "<div></div>";
+      desenhar(aberto ? "" : keyed({}, html`<div></div>`), slot);
       $$('#view [data-act="cons-per"]').forEach((x) => x.setAttribute("aria-expanded", String(x === b && !aberto)));
       if (aberto) break;
       const cal = calendario(slot.firstElementChild, { aoEscolher: (dia) => {
@@ -340,7 +341,7 @@ document.addEventListener("click", async (e) => {
     case "news-pessoa": toggleNewsPessoa(b.dataset.id); break;
     case "garantia-pessoa": toggleNewsPessoa(b.dataset.id, "garantia"); break;
     case "news-notify-test": case "recall-notify-test": case "garantia-notify-test":
-      b.disabled = true;
+      travar(b);
       API.post(`api/${{ "recall-notify-test": "recall", "garantia-notify-test": "garantias" }[act] || "news"}/notify-test`, { who: "eu" }).then(() => toast("Aviso enviado para o seu celular."), fail).finally(() => { b.disabled = !!newsTestWhy(); });
       break;
     case "nova-ver": abrirNova(b.dataset.id); break; // Novidades para ler, no Agora
@@ -371,12 +372,12 @@ document.addEventListener("click", async (e) => {
     case "app-rename": { const a = appDe(b.dataset.id); if (a) openAppName(a); break; }
     case "app-open": { const a = appDe(b.dataset.id); if (a) openAppNews(a); break; }
     case "import-file": { $$("#view .bk-dica").forEach((x) => { x.hidden = false; }); const inp = $("#pick-import"); inp.multiple = MULTI_PICK; inp.click(); break; }
-    case "ai-refresh": { const slot = $('#view [data-slot="ai-panel"]'); if (slot) { slot.innerHTML = `<p class="muted">Verificando…</p>`; renderAiPanel(slot, await aiStatus(true)); paintVoiceLead(); } break; }
+    case "ai-refresh": { const slot = $('#view [data-slot="ai-panel"]'); if (slot) { desenhar(html`<p class="muted">Verificando…</p>`, slot); renderAiPanel(slot, await aiStatus(true)); paintVoiceLead(); } break; }
     case "theme": setTheme(b.dataset.theme); break;
     case "more-tab": setMoreTab(b.dataset.tab); break;
     case "voice": openCatalog({ room: base.name === "room" ? base.id : null, zone: zonaAqui(), voice: true }); break;
     case "chat": openChat(); break;
-    case "voice-refresh": { const slot = $('#view [data-slot="voice-panel"]'); if (slot) slot.innerHTML = `<p class="muted">Verificando…</p>`; await loadVoice(true); if (slot && document.contains(slot)) renderVoicePanel(slot); break; }
+    case "voice-refresh": { const slot = $('#view [data-slot="voice-panel"]'); if (slot) desenhar(html`<p class="muted">Verificando…</p>`, slot); await loadVoice(true); if (slot && document.contains(slot)) renderVoicePanel(slot); break; }
     case "etiqueta": openEtiqueta(b.dataset.room, b.dataset.zona || ""); break; // IN-R05
     case "rep-pdf":
       if (window.INV_PRINT) { e.preventDefault(); toast(window.INV_PRINT); }

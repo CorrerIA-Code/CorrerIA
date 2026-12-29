@@ -3,6 +3,8 @@ lista, o bloco da ficha, a janela, os Arquivados (N), o tipo do Buscar e os Pare
 import os
 import unittest
 
+from _boot import helpers
+
 RAIZ = os.path.join(os.path.dirname(__file__), "..", "..")
 WEB = os.path.join(RAIZ, "app", "web")
 
@@ -15,7 +17,7 @@ def ler(*partes):
 class Tela1157(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler(WEB, "app.js")
+        cls.js = helpers.screen_source()
         cls.css = ler(WEB, "style.css")
         cls.html = ler(WEB, "index.html")
         cls.prev = ler(RAIZ, "preview", "preview.js")
@@ -75,7 +77,7 @@ class PapelDaFolha(unittest.TestCase):
                          "sem o papel (um MemorIA de antes) ou fora da lista, o pautado; a letra, à mão")
 
     def test_a_folha_com_a_classe_do_papel(self):
-        js = ler(WEB, "app.js")
+        js = helpers.screen_source()
         self.assertIn('const PAPEIS = ["pautado", "quadriculado", "pontilhado", "liso"];', js)
         self.assertIn('const papel = PAPEIS.includes(a.papel) ? a.papel : "pautado";', js)
         self.assertIn('<div class="folha papel-${papel}${a.letra === "normal" ? " normal" : ""}', js)

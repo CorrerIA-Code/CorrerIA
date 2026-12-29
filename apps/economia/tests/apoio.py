@@ -44,6 +44,19 @@ APP = os.path.join(RAIZ, "app")
 CEP = "01001000"
 
 
+def read_screen():
+    """A página como foi escrita: o painel.html (a tela e o estilo) com as partes da web/, sem os import, no lugar do script montado. É para o teste que
+    lê o código: no montado, o esbuild troca as aspas e os nomes."""
+    def read(*path):
+        with open(os.path.join(RAIZ, *path), encoding="utf-8") as f:
+            return f.read()
+    # menos o shared-html.js, que só embrulha as partes comuns, com o nome delas
+    parts = [p for p in re.findall(r'^import "\./([^"]+)";$', read("web", "main.js"), re.M) if p != "core/shared-html.js"]
+    script = "".join(re.sub(r"^import [^\n]*;\n|^export (?=const |let |var |function |async function )", "", read("web", *p.split("/")), flags=re.M) for p in parts)
+    before, after = read("page", "painel.html").split("/* Feito por tools/build_web.mjs", 1)
+    return before + script + "</script>" + after.split("</script>", 1)[1]
+
+
 def norm(t):
     return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()).strip()
 

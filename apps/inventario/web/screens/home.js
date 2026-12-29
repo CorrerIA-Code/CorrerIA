@@ -6,12 +6,13 @@ import { itemRow, roomRow, secIc } from "../components/item-row.js";
 import { procurar } from "../components/search-box.js";
 import { fail, toast } from "../components/toast.js";
 import { faltam, fimData } from "../core/constants.js";
-import { captureFocus, refreshAll, renderView, restoreFocus } from "../core/render.js";
+import { captureFocus, paintScreen, refreshAll, renderView, restoreFocus } from "../core/render.js";
 import { base, sheet } from "../core/router.js";
 import { D, S, TIPO, aiOn, apOn, appsOn, bensId, bensOn, comprasPeca, consId, consOn, deprecOn, garOn, itensOn, luzOn, newsOn, pcOn, pilTxt, tiposOn, vl } from "../core/state.js";
-import { $, MULTI_PICK, PREVIEW, ago, esc, ic, int, money, moneyR, numTxt, parseDate, pct, pctFmt, plural, shortDateTime } from "../helpers/format.js";
+import { $, MULTI_PICK, PREVIEW, ago, ic, int, money, moneyR, numTxt, parseDate, pct, pctFmt, plural, shortDateTime } from "../helpers/format.js";
 import { cartoesGraf, ordemGraficos } from "../shared/card-order.js";
 import { administra } from "../shared/home-assistant.js";
+import { buildElement, emTexto, html, live, nothing, pedacos, repeat } from "../shared/lit.js";
 import { JANELA } from "../shared/window-mode.js";
 import { AGORA_CARTOES, AGORA_IDS, AGORA_VISTOS, graficosAMostrar, setAGORA_VISTOS } from "./charts.js";
 import { durToques } from "./consumable-duration.js";
@@ -25,11 +26,11 @@ export const naoAbriu = () => `Não consegui abrir os dados guardados. Nada foi 
 export function avisoDados() {
   if (!S.naoAbriu && !S.voltou) return "";
   const dono = administra();
-  return `<section class="sec" id="home-dados">
+  return html`<section class="sec" id="home-dados">
       <div class="sec-h"><h2>${secIc("alert")}Os dados não abriram</h2></div>
-      <p class="lead">${S.naoAbriu ? naoAbriu() : `O arquivo dos dados estragou. Voltei à versão de ${esc(shortDateTime(S.voltou).replace(" às", ","))}. O que mudou depois dela se perdeu.`}</p>
-      ${S.naoAbriu ? (dono ? `<div class="sec-acao"><button type="button" class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button></div>` : "")
-      : `<div class="sec-acao${dono ? " dois" : ""}">${dono ? `<button type="button" class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button>` : ""}
+      <p class="lead">${S.naoAbriu ? naoAbriu() : `O arquivo dos dados estragou. Voltei à versão de ${emTexto(shortDateTime(S.voltou).replace(" às", ","))}. O que mudou depois dela se perdeu.`}</p>
+      ${S.naoAbriu ? (dono ? html`<div class="sec-acao"><button type="button" class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button></div>` : "")
+      : html`<div class="sec-acao${dono ? " dois" : ""}">${dono ? html`<button type="button" class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button>` : ""}
         <button type="button" class="btn" data-act="dados-entendi">${ic("check")}Entendi</button></div>`}
     </section>`;
 }
@@ -38,11 +39,11 @@ export async function dadosEntendi() {
   catch (e) { fail(e); }
 }
 // o fio da etiqueta: vai do alto até o furo (a metade da altura dela), seja qual for a altura
-const FIO = `<svg class="string" viewBox="0 0 120 132" preserveAspectRatio="none" aria-hidden="true"><path d="M36 132 C 35 104, 28 50, 25 0"/></svg>`;
+const FIO = html`<svg class="string" viewBox="0 0 120 132" preserveAspectRatio="none" aria-hidden="true"><path d="M36 132 C 35 104, 28 50, 25 0"/></svg>`;
 export function viewHome() {
   if (itensOn() && !D.rooms.length) {
     const dono = administra(); // Importar um backup é de quem administra
-    return `${avisoDados()}<section class="hero welcome">
+    return html`${avisoDados()}<section class="hero welcome">
         <div class="tagwrap">
           <div class="tagswing">
             ${FIO}
@@ -54,9 +55,9 @@ export function viewHome() {
         <section class="panel comeco welcome-text" id="comeco">
           <h2>${secIc("flag")}Vamos começar</h2>
           <p>Crie o primeiro cômodo.${dono ? " Se você já tem um backup, importe." : ""}</p>
-          <div class="comeco-acts" data-sc-grade><button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>${dono ? `
+          <div class="comeco-acts" data-sc-grade><button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>${dono ? html`
             <button type="button" class="btn" data-act="import-file">${ic("upload")}Importar backup</button>` : ""}</div>
-          ${"" /* A frase das partes aparece com o toque no Importar (quem começa não tem um backup) */}<p class="muted bk-dica" hidden>${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
+          ${"" /* A frase das partes aparece com o toque no Importar (quem começa não tem um backup) */}<p class="muted bk-dica" ?hidden=${live(true)}>${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
         </section>
       </section>`;
   }
@@ -70,20 +71,20 @@ export function viewHome() {
   const conta = [itensOn() && `${plural(D.houseCount, "item", "itens")} em ${plural(D.rooms.length, "cômodo", "cômodos")}`,
     D.bensItems.length && plural(D.bensItems.length, "bem", "bens")].filter(Boolean).join(" e ") || "Nada com valor ainda";
   // Com mais de um tipo ligado, um quadro para cada (itens da casa, bens, consumíveis), lado a lado: a contagem, o total e um toque para abrir
-  const tile = (k, n1, n2, sub) => `<a class="tipo" href="${TIPO[k][0]}" data-tipo="${k}"><span class="sec-ic" aria-hidden="true">${ic(TIPO[k][1])}</span>
-      <b>${k === "itens" ? "Itens da casa" : TIPO[k][2]}</b><span class="tn">${n1}</span><span class="ts">${n2}</span>${sub ? `<span class="tv">${sub}</span>` : ""}</a>`;
+  const tile = (k, n1, n2, sub) => html`<a class="tipo" href="${TIPO[k][0]}" data-tipo="${k}"><span class="sec-ic" aria-hidden="true">${ic(TIPO[k][1])}</span>
+      <b>${k === "itens" ? "Itens da casa" : TIPO[k][2]}</b><span class="tn">${n1}</span><span class="ts">${n2}</span>${sub ? html`<span class="tv">${sub}</span>` : ""}</a>`;
   // (só com os consumíveis ligados ou com mais de um tipo em uso: quem só tem os itens da casa fica como antes)
   const emUso = [itensOn() && D.houseCount, D.bensItems.length, D.consItems.length].filter(Boolean).length;
-  const tiles = tiposOn() > 1 && (consOn() || emUso > 1) ? `<nav class="tipos n${tiposOn()}" aria-label="O que o inventário guarda">
+  const tiles = tiposOn() > 1 && (consOn() || emUso > 1) ? html`<nav class="tipos n${tiposOn()}" aria-label="O que o inventário guarda">
       ${itensOn() ? tile("itens", int(D.houseCount), D.houseCount === 1 ? "item" : "itens", moneyR(D.houseTotal)) : ""}
       ${bensOn() ? tile("bens", int(D.bensItems.length), D.bensItems.length === 1 ? "bem" : "bens", moneyR(D.bensTotal)) : ""}
       ${consOn() ? tile("cons", int(D.consItems.length), D.consItems.length === 1 ? "consumível" : "consumíveis", "") : ""}</nav>` : "";
-  return `${avisoDados()}
+  return html`${avisoDados()}
     <section class="hero">
       <div class="tagwrap">
         <div class="tagswing">
           ${FIO}
-          <div class="tag" role="img" aria-label="Patrimônio: ${esc(money(D.total))} em ${esc(plural(D.pat.length, "item", "itens"))}">
+          <div class="tag" role="img" aria-label="Patrimônio: ${money(D.total)} em ${plural(D.pat.length, "item", "itens")}">
             <div class="tag-body">
               <p class="tag-label">${deprecOn() ? "Patrimônio hoje" : "Patrimônio"}</p>
               <p class="tag-value" style="--n:${numTxt(Math.round(D.total)).length}"><span class="cur">R$</span>${numTxt(Math.round(D.total))}</p>
@@ -96,34 +97,34 @@ export function viewHome() {
    fecha pelo título. No computador, a busca numa linha inteira em cima; embaixo, a etiqueta e o Resumo lado a lado, com a mesma altura (no celular,
    a etiqueta, a busca e o Resumo, como antes) */ ""}
       <div class="busca-linha home-busca">
-      <form data-form="homesearch" role="search">${procurar(`name="q" data-input="home-q"`, `Procurar entre ${plural(n, "item", "itens")}`)}</form>
+      <form data-form="homesearch" role="search">${procurar({ name: 'q', 'data-input': 'home-q' }, `Procurar entre ${plural(n, "item", "itens")}`)}</form>
       <button type="button" class="dobrar-tudo" data-cabecas="section.sec[id] > .sec-h h2" data-escopo="#view" data-min="1" hidden></button>
       </div>
-      ${n ? "" : (() => { const c = primeiroItem(); return `<section class="sec home-primeiro"><div class="sec-h"><h2>${secIc(c.icone)}Cadastre o primeiro ${c.nome}</h2></div>
+      ${n ? "" : (() => { const c = primeiroItem(); return html`<section class="sec home-primeiro"><div class="sec-h"><h2>${secIc(c.icone)}Cadastre o primeiro ${c.nome}</h2></div>
         <p class="muted">${c.frase}</p><div class="acts">${c.acts}</div></section>`; })()}
-      ${n ? `<section class="sec home-resumo" id="home-resumo">
+      ${n ? html`<section class="sec home-resumo" id="home-resumo">
       <div class="sec-h"><h2>${secIc("pie")}Resumo</h2></div>
       <dl class="facts">
-        ${top && vl(top) > 0 ? `<div><dt>${secIc("gem")}Mais valioso</dt><dd><a href="#/i/${encodeURIComponent(top.id)}">${esc(top.name)}</a></dd><dd class="fv">${money(vl(top))}</dd></div>` : ""}
-        ${bigRoom && maxRoom > 0 ? `<div><dt>${secIc("pie")}Maior cômodo</dt><dd><a href="#/c/${encodeURIComponent(bigRoom.id)}">${esc(bigRoom.name)}</a></dd><dd class="fv">${pctFmt(pct(maxRoom, D.houseTotal))}</dd></div>` : ""}
-        ${last ? `<div><dt>${secIc("clock")}Último cadastro</dt><dd><a href="#/i/${encodeURIComponent(last.id)}">${esc(last.name)}</a></dd><dd class="fv muted">${esc(ago(last.createdAt))}</dd></div>` : ""}
+        ${top && vl(top) > 0 ? html`<div><dt>${secIc("gem")}Mais valioso</dt><dd><a href="#/i/${encodeURIComponent(top.id)}">${top.name}</a></dd><dd class="fv">${money(vl(top))}</dd></div>` : ""}
+        ${bigRoom && maxRoom > 0 ? html`<div><dt>${secIc("pie")}Maior cômodo</dt><dd><a href="#/c/${encodeURIComponent(bigRoom.id)}">${bigRoom.name}</a></dd><dd class="fv">${pctFmt(pct(maxRoom, D.houseTotal))}</dd></div>` : ""}
+        ${last ? html`<div><dt>${secIc("clock")}Último cadastro</dt><dd><a href="#/i/${encodeURIComponent(last.id)}">${last.name}</a></dd><dd class="fv muted">${ago(last.createdAt)}</dd></div>` : ""}
         <div><dt>${secIc("images")}Fotos</dt><dd>${plural(D.photoCount, "foto guardada", "fotos guardadas")}</dd><dd class="fv"></dd></div>
       </dl>
       ${tiles}
       </section>` : ""}
     </section>
-    ${cartoesAgora({ cons: acabandoCard(), pilhas: pilhasCard(), notas: notasCard(), novas: novasCard(), bilhetes: bilhetesCard(), devolver: devolverCard(), garantias: garantiasCard(), comodos: itensOn() ? `<section class="sec" id="home-comodos">
+    ${cartoesAgora({ cons: acabandoCard(), pilhas: pilhasCard(), notas: notasCard(), novas: novasCard(), bilhetes: bilhetesCard(), devolver: devolverCard(), garantias: garantiasCard(), comodos: itensOn() ? html`<section class="sec" id="home-comodos">
       <div class="sec-h"><h2>${secIc("rooms")}Cômodos</h2></div>
-      <ul class="rows">${D.rooms.map((r) => roomRow(r, maxRoom)).join("")}</ul>
-      ${D.rooms.length ? "" : `<div class="nova-fim"><button type="button" class="btn nova room-nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div>`}
+      <ul class="rows">${D.rooms.map((r) => roomRow(r, maxRoom))}</ul>
+      ${D.rooms.length ? "" : html`<div class="nova-fim"><button type="button" class="btn nova room-nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div>`}
     </section>` : "",
-  bens: D.bensItems.length ? `<section class="sec" id="home-bens">
+  bens: D.bensItems.length ? html`<section class="sec" id="home-bens">
       <div class="sec-h"><h2>${secIc("home")}Bens</h2><a class="aside" href="#/bens">Ver todos</a></div>
-      <ul class="ilist">${D.bensItems.toSorted((a, b) => vl(b) - vl(a)).slice(0, 5).map((it) => itemRow(it, { mode: "bens" })).join("")}</ul>
+      <ul class="ilist">${D.bensItems.toSorted((a, b) => vl(b) - vl(a)).slice(0, 5).map((it) => itemRow(it, { mode: "bens" }))}</ul>
     </section>` : "",
-  recentes: recent.length ? `<section class="sec" id="home-recentes">
+  recentes: recent.length ? html`<section class="sec" id="home-recentes">
       <div class="sec-h"><h2>${secIc("clock")}Últimos cadastros</h2><a class="aside" href="#/buscar?ord=new">Ver todos</a></div>
-      <ul class="ilist">${recent.map((it) => itemRow(it)).join("")}</ul>
+      <ul class="ilist">${recent.map((it) => itemRow(it))}</ul>
     </section>` : "" })}`;
 }
 /* O que pede ação no Agora, em três cartões antes dos Cômodos, e o número vermelho ao lado do nome. Cada linha conta 1: o número é a
@@ -142,41 +143,41 @@ export const notasLancar = () => (itensOn() || consOn() ? S.notas || [] : []);
 /* Pilhas fracas: os itens associados a um aparelho com 20% de bateria ou menos, com a pilha que cada um usa; como nos consumíveis, a
    pilha que já está na lista de compras sai */
 const pilhasFracas = () => (apOn() ? (S.pilhas || []).filter((p) => D.itemById.has(p.id) && !(S.economia && NA_LISTA.has(p.compra.id))) : []);
-const AGORA_ACAO = { cons: acabando, pilhas: pilhasFracas, notas: notasLancar, novas: novasLer, bilhetes: bilhetesFaltam }; // as linhas de cada cartão do que pede ação
+const AGORA_ACAO = { cons: acabando, pilhas: pilhasFracas, notas: notasLancar, novas: novasLer, bilhetes: () => bilhetesFaltam() }; // as linhas de cada cartão do que pede ação
 function acaoCard(id, n, lista, ver = "") {
   const [, icone, nome] = AGORA_CARTOES.find((x) => x[0] === id);
-  return n ? `<section class="sec" id="home-${id}">
+  return n ? html`<section class="sec" id="home-${id}">
       <div class="sec-h"><h2>${secIc(icone)}<span>${nome}&nbsp;<span class="cnt">${int(n)}</span></span></h2>${ver}</div>
       ${lista}
     </section>` : "";
 }
 function acabandoCard() {
   const its = acabando();
-  return acaoCard("cons", its.length, `<ul class="ilist">${its.map((it) => itemRow(it, { mode: "cons", acoes: true })).join("")}</ul>`,
-    `<a class="aside" href="#/consumiveis">Ver todos</a>`);
+  return acaoCard("cons", its.length, html`<ul class="ilist">${its.map((it) => itemRow(it, { mode: "cons", acoes: true }))}</ul>`,
+    html`<a class="aside" href="#/consumiveis">Ver todos</a>`);
 }
 function pilhasCard() {
   const ps = pilhasFracas();
-  return acaoCard("pilhas", ps.length, `<ul class="ilist">${ps.map((p) => itemRow(D.itemById.get(p.id), { pilha: p })).join("")}</ul>`);
+  return acaoCard("pilhas", ps.length, html`<ul class="ilist">${ps.map((p) => itemRow(D.itemById.get(p.id), { pilha: p }))}</ul>`);
 }
 export const notaQtd = (p) => plural(p.qtd_itens, "item", "itens");
 export const notaGasto = (p) => (p.gasto_duvida ? "Confira o gasto no GerencIA" : "Falta o gasto no GerencIA"); // O gasto pode ter entrado lá
 function notasCard() {
   const ns = notasLancar();
-  return acaoCard("notas", ns.length, `<ul class="nlist">${ns.map((p) => `<li><button type="button" class="nrow" data-act="nota-ver" data-id="${esc(p.chave)}"><span class="nb"><b>${esc(p.emitente)}</b>
-        <span class="nm">${[p.data, notaQtd(p)].filter(Boolean).map(esc).join(" · ")}</span>${p.falta_gasto ? `<span class="nm nt ruim">${notaGasto(p)}</span>` : ""}</span><span class="val">${esc(money(p.total))}</span></button>
-        <button type="button" class="btn ghost icon nfce-pend-x" data-act="nota-dispensar" data-id="${esc(p.chave)}" tabindex="-1" aria-label="Dispensar ${esc(p.emitente)}" title="Dispensar">${ic("close", "sm")}</button></li>`).join("")}</ul>`);
+  return acaoCard("notas", ns.length, html`<ul class="nlist">${ns.map((p) => html`<li><button type="button" class="nrow" data-act="nota-ver" data-id="${p.chave}"><span class="nb"><b>${p.emitente}</b>
+        <span class="nm">${[p.data, notaQtd(p)].filter(Boolean).join(" · ")}</span>${p.falta_gasto ? html`<span class="nm nt ruim">${notaGasto(p)}</span>` : ""}</span><span class="val">${money(p.total)}</span></button>
+        <button type="button" class="btn ghost icon nfce-pend-x" data-act="nota-dispensar" data-id="${p.chave}" tabindex="-1" aria-label="Dispensar ${p.emitente}" title="Dispensar">${ic("close", "sm")}</button></li>`)}</ul>`);
 }
 function novasCard() {
   const ns = novasLer();
-  return acaoCard("novas", ns.length, `<ul class="nlist">${ns.map((n) => `<li><button type="button" class="nrow" data-act="nova-ver" data-id="${esc(n.id)}"><span class="nb"><b>${esc(n.nome)}</b>
-        <span class="nm">${esc(n.onde)}</span><span class="nm nt${n.recall ? " ruim" : ""}">${esc(n.titulo)}</span></span>${ic("chev", "sm")}</button></li>`).join("")}</ul>`,
-    `<a class="aside" href="#/pesquisas/novidades">Ver todas</a>`);
+  return acaoCard("novas", ns.length, html`<ul class="nlist">${ns.map((n) => html`<li><button type="button" class="nrow" data-act="nova-ver" data-id="${n.id}"><span class="nb"><b>${n.nome}</b>
+        <span class="nm">${n.onde}</span><span class="nm nt${n.recall ? " ruim" : ""}">${n.titulo}</span></span>${ic("chev", "sm")}</button></li>`)}</ul>`,
+    html`<a class="aside" href="#/pesquisas/novidades">Ver todas</a>`);
 }
 // o que foi comprado num cartão com garantia a mais e falta emitir o bilhete, enquanto a do fabricante vale
 function bilhetesCard() {
   const its = bilhetesFaltam();
-  return acaoCard("bilhetes", its.length, `<ul class="ilist">${its.map((it) => itemRow(it, { mode: "bilhete" })).join("")}</ul>`);
+  return acaoCard("bilhetes", its.length, html`<ul class="ilist">${its.map((it) => itemRow(it, { mode: "bilhete" }))}</ul>`);
 }
 /* as garantias que acabam de hoje a GAR_LOGO dias (o do graficos.py), a que acaba primeiro antes; o toque abre a ficha. Só informa: sem
    a contagem no título e fora do número vermelho. */
@@ -184,18 +185,18 @@ const GAR_LOGO = 30;
 function garantiasCard() {
   const its = garOn() ? D.pat.map((it) => [garDias(it), it]).filter(([n]) => n !== null && n >= 0 && n <= GAR_LOGO)
     .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]) : [];
-  return its.length ? `<section class="sec" id="home-garantias">
+  return its.length ? html`<section class="sec" id="home-garantias">
       <div class="sec-h"><h2>${secIc("calendar")}Garantias vencendo</h2></div>
-      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "garantia" })).join("")}</ul>
+      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "garantia" }))}</ul>
     </section>` : "";
 }
 /* o que veio pela internet e dá para devolver, o prazo que acaba primeiro antes. Só informa, como as garantias */
 function devolverCard() {
   const its = D.pat.map((it) => [prazoDe(it), it]).filter(([p]) => p && p.tipo === "devolver")
     .sort((a, b) => a[0].n - b[0].n || a[1].name.localeCompare(b[1].name, "pt-BR")).map((x) => x[1]);
-  return its.length ? `<section class="sec" id="home-devolver">
+  return its.length ? html`<section class="sec" id="home-devolver">
       <div class="sec-h"><h2>${secIc("package")}Dá para devolver</h2></div>
-      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "devolver" })).join("")}</ul>
+      <ul class="ilist">${its.map((it) => itemRow(it, { mode: "devolver" }))}</ul>
     </section>` : "";
 }
 /* o número, na barra lateral e na aba do celular (o .side-badge e o .badge do ResolvIA), com a frase do CronologIA para quem
@@ -211,34 +212,18 @@ export function pintaConta() {
     const a = $(sel);
     if (!a) continue;
     a.querySelector(`.${cls}`)?.remove();
-    if (n) { a.setAttribute("aria-label", txt); a.insertAdjacentHTML("beforeend", `<span class="${cls}" title="${txt}">${n > 99 ? "99+" : n}</span>`); }
+    if (n) { a.setAttribute("aria-label", txt); a.append(buildElement(html`<span class="${cls}" title="${txt}">${n > 99 ? "99+" : n}</span>`)); }
     else a.removeAttribute("aria-label");
   }
 }
-// os três cartões e o número mudam no lugar: a resposta do EconomIA chega depois da tela, e quem já escreve no Procurar não perde nada (na virada do
-// dia, também as Garantias vencendo)
+// os cartões e o número mudam no lugar: a resposta do EconomIA chega depois da tela, e quem já escreve no Procurar não perde nada
 export function pintaAgora() {
   pintaConta();
   if (base.name !== "home" || !$("#view > .hero")) return;
-  const t = document.createElement("template");
-  t.innerHTML = viewHome(); // a tela como ela fica agora (e as linhas da Ordem dos cartões)
-  if ([".ordem-fim", ".ordem-vazio"].some((s) => !!t.content.querySelector(s) !== !!$(`#view > ${s}`))) { renderView(false); return; }
-  const naTela = (el) => $(el.id ? `#${el.id}` : "#view > .ordem-fim");
-  for (const id of [...Object.keys(AGORA_ACAO), "devolver", "garantias"]) {
-    const novo = t.content.querySelector(`#home-${id}`), velho = $(`#home-${id}`);
-    if (novo && velho) {
-      const foco = captureFocus();
-      velho.querySelector(".cnt")?.replaceWith(novo.querySelector(".cnt"));
-      velho.querySelector("ul").replaceWith(novo.querySelector("ul"));
-      if (foco && foco.sec === velho.id) restoreFocus(foco); // o do teclado fica no cartão
-    } else if (velho) velho.remove();
-    else if (novo) {
-      let depois = novo.nextElementSibling;
-      while (!naTela(depois)) depois = depois.nextElementSibling;
-      naTela(depois).before(novo);
-      foldSecs();
-    }
-  }
+  const foco = captureFocus();
+  paintScreen();
+  foldSecs();
+  restoreFocus(foco); // a linha que saiu passa o foco à seguinte
 }
 /* Quem já está na lista de compras: o servidor pergunta ao EconomIA (e lembra por alguns minutos). A tela pede depois de desenhar, quando os
    consumíveis mudam e, aberta, a cada LISTA_VALE. Sem resposta, ninguém some e nada aparece na tela. De todos, e não só dos que acabam: o carrinho
@@ -355,21 +340,20 @@ function cartoesAgora(C) {
   const st = S.settings || {};
   setAGORA_VISTOS(AGORA_CARTOES.filter(([id]) => C[id]));
   setAGORA_VISTOS(ordemGraficos(st.agora_ordem, AGORA_IDS).map((id) => AGORA_VISTOS.find((x) => x[0] === id)).filter(Boolean));
-  const h = graficosAMostrar(st, AGORA_IDS, "agora").map((id) => C[id] || "").join("");
-  return (h || (AGORA_VISTOS.length ? `<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : ""))
-    + (AGORA_VISTOS.length ? `<button type="button" class="ordem-fim" data-act="agora-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>` : "");
+  const ids = graficosAMostrar(st, AGORA_IDS, "agora").filter((id) => C[id]);
+  return pedacos([ids.length ? repeat(ids, (id) => id, (id) => C[id]) : (AGORA_VISTOS.length ? html`<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : ""), AGORA_VISTOS.length ? html`<button type="button" class="ordem-fim" data-act="agora-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>` : ""]);
 }
-export const emptyMark = () => '<svg class="empty-mark" viewBox="0 0 74 50" aria-hidden="true"><path d="M18 2h52a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2H18L2 33V17z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+export const emptyMark = () => html`<svg class="empty-mark" viewBox="0 0 74 50" aria-hidden="true"><path d="M18 2h52a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2H18L2 33V17z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
 
 /* O convite para o primeiro, o mesmo no Agora, nos Itens, no Buscar e nos Gráficos: o que cadastrar, e os botões (os itens moram num cômodo: sem
    nenhum, ele vem antes) */
-export const catalogarBtn = (rid = "") => (aiOn() ? `<button type="button" class="btn" data-act="catalog"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("scan")}Catalogar itens com IA</button>` : "");
-export const novoBtn = (rot, rid = "") => `<button type="button" class="btn nova" data-act="item-new"${rid ? ` data-room="${esc(rid)}"` : ""}>${ic("plus")}Adicionar ${rot}</button>`;
+export const catalogarBtn = (rid = "") => (aiOn() ? html`<button type="button" class="btn" data-act="catalog" data-room=${rid || nothing}>${ic("scan")}Catalogar itens com IA</button>` : "");
+export const novoBtn = (rot, rid = "") => html`<button type="button" class="btn nova" data-act="item-new" data-room=${rid || nothing}>${ic("plus")}Adicionar ${rot}</button>`;
 export const SO_NOME = "Basta o nome: a foto e o valor podem ficar para depois.";
 export function primeiroItem() {
   if (itensOn() && !D.rooms.length) return { nome: "item", icone: "package", frase: "Os itens ficam dentro dos cômodos. Comece por um.",
-    acts: `<button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>` };
-  if (itensOn()) return { nome: "item", icone: "package", frase: `Sofá, geladeira, furadeira: o que fica dentro de casa. ${SO_NOME}`, acts: novoBtn("item") + catalogarBtn() };
+    acts: html`<button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>` };
+  if (itensOn()) return { nome: "item", icone: "package", frase: `Sofá, geladeira, furadeira: o que fica dentro de casa. ${SO_NOME}`, acts: pedacos([novoBtn("item"), catalogarBtn()]) };
   if (bensOn()) return { nome: "bem", icone: "home", frase: BENS_FRASE, acts: novoBtn("bem", bensId()) };
   return { nome: "consumível", icone: "drop", frase: CONS_FRASE, acts: novoBtn("consumível", consId()) };
 }
@@ -377,5 +361,5 @@ export const BENS_FRASE = "Casa, apartamento, terreno, carro, moto: o que tem va
 export const CONS_FRASE = "Sabão, filtro de café, pilhas: o que se gasta e se compra de novo.";
 export function nadaAinda() {
   const c = primeiroItem();
-  return `<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum ${c.nome} ainda</h2><p>${c.frase}</p><div class="acts">${c.acts}</div></div></div>`;
+  return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum ${c.nome} ainda</h2><p>${c.frase}</p><div class="acts">${c.acts}</div></div></div>`;
 }

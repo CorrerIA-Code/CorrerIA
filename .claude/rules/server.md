@@ -21,5 +21,5 @@ O detalhe: as skills `security`, `data` e `self-hosted`.
 5. Chave, senha e sessão: arquivo próprio em `/data` (600), fora do banco, do Exportar e do registro.
 6. Dado da casa: no banco SQLite, pelas funções do app. O que não se conseguiu ler nunca é gravado por cima.
 7. Campo novo: quem lê aceita o registro antigo; o Exportar, o Backup, o Importar, as Versões e o Começar do zero cuidam dele.
-8. Funciona com e sem o Home Assistant: um serviço ou estado novo dele também precisa existir no site (`site/app/lib/pedidos.js`).
+8. Funciona com e sem o Home Assistant: um serviço ou estado novo dele também precisa existir no site (`site/app/lib/requests.js`).
 9. Pasta, programa ou conexão nova entra no `apparmor.txt` na mesma versão.

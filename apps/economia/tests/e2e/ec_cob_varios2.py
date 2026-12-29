@@ -79,10 +79,10 @@ async def main():
 
             # -- o Comparar preço: a linha
             lc = await pg.evaluate("""() => { const T = ECO_T, b = {quantidade: 1, unidade: 'kg'};
-              return [T.cmpAttr('Arroz', 'Arroz', 'Mercado Azul', 0), T.linhaCmp({item: 'Arroz', produto: 'Arroz de Exemplo', preco: 10, q: 2, b: b, loja: 'Mercado Azul'}),
+              return [String(T.cmpAttr('Arroz', 'Arroz', 'Mercado Azul', 0)), T.linhaCmp({item: 'Arroz', produto: 'Arroz de Exemplo', preco: 10, q: 2, b: b, loja: 'Mercado Azul'}),
                 T.linhaCmp({item: 'Feijão', produto: 'Arroz 5 kg', preco: 10, q: 5, b: b, loja: 'Mercado Azul'}),
                 T.linhaCmp({item: 'Arroz', produto: 'Arroz', preco: 10, q: null, b: null, loja: 'Mercado Azul'})].map((x) => x.replace(/\\u00a0/g, ' ')); }""")
-            check(lc[0] == "" and lc[1] == "Arroz de Exemplo, 2 kg: R$ 10,00 (R$ 5,00/kg), em Mercado Azul"
+            check(lc[0] == "null" and lc[1] == "Arroz de Exemplo, 2 kg: R$ 10,00 (R$ 5,00/kg), em Mercado Azul"
                   and lc[2] == 'Arroz 5 kg: R$ 10,00 (R$ 2,00/kg), em Mercado Azul (para "Feijão")' and lc[3] == "Arroz: R$ 10,00, em Mercado Azul", f"a linha do Comparar ({lc})")
 
             # -- o histórico cheio: ficam 300, o mais comprado; o nome da lista

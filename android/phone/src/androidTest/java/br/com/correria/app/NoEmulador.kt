@@ -27,7 +27,7 @@ import java.net.URL
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
-/** O aplicativo no emulador, com o site de verdade e a casa inventada do android/tests/casa.mjs do outro lado (portas 8123 e 8124, por adb reverse). */
+/** O aplicativo no emulador, com o site de verdade e a casa inventada do android/tests/house.mjs do outro lado (portas 8123 e 8124, por adb reverse). */
 abstract class NoEmulador {
     protected val inst = InstrumentationRegistry.getInstrumentation()
     protected val ctx = inst.targetContext
@@ -162,7 +162,7 @@ abstract class NoEmulador {
 
     protected fun entregar(qual: String, com: Intent.() -> Unit) = ctx.sendBroadcast(Intent("org.unifiedpush.android.connector.$qual").setPackage(ctx.packageName).putExtra("token", guarda.registro).apply(com))
 
-    /** Os avisos ligados com o serviço de mentira: o lugar de entrega é o do casa.mjs. */
+    /** Os avisos ligados com o serviço de mentira: o lugar de entrega é o do house.mjs. */
     protected fun ligarAvisos() {
         js("(location.href = '/correria/-/conta', true)")
         ateJs("location.pathname === '/correria/-/conta' && !!document.querySelector('#receber')")

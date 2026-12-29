@@ -3,14 +3,15 @@ import { prazoTxt } from "../components/custom-field.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { itBuscando } from "../components/nav.js";
 import { T_IC, svgT } from "../components/title-icons.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { chipNovo, histTela, poeEntrada } from "../core/navigation.js";
 import { pintaCamposAdd } from "../core/new-from-correria.js";
 import { acompanha } from "../core/save.js";
 import { D, G, SETORES, estado } from "../core/state.js";
 import { dataBR, norm } from "../helpers/format.js";
 import { catAtiva } from "../helpers/offers.js";
-import { SVG_ESC, SVG_SIM, abreLink, botaoEscolher, comDesc, ehEscolha, ehSim, estoqueDe, estoqueDias, freteTxt, igualQ, itemDe, linkCompra, medidaTxt, nomeUn, porUn, quemConsome, simSalvoEm, similaresDe, tempoTxt, vistoHtml } from "../helpers/price-math.js";
+import { ICON_SIMILAR, SVG_ESC, abreLink, botaoEscolher, comDesc, ehEscolha, ehSim, estoqueDe, estoqueDias, freteTxt, igualQ, itemDe, linkCompra, medidaTxt, nomeUn, porUn, quemConsome, simSalvoEm, similaresDe, tempoTxt, vistoHtml } from "../helpers/price-math.js";
+import { attrs, desenhar, html, live, nothing, pedacos } from "../shared/lit.js";
 import { SIM_NOME } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
 import { DET_ABERTO } from "./list-item.js";
@@ -19,7 +20,7 @@ import { iaOn } from "./settings-options.js";
 
 function botaoSim(it, s){
   var on = ehSim(it, s), i = estado.lista.indexOf(it);
-  return '<button type="button" class="esc-btn" data-esc-sim="' + i + '" data-esc-rede="' + esc(s.rede) + '" data-esc-q="' + Number(s.quantidade) + '" data-esc-obs="' + esc(s.nome) + '" aria-pressed="' + on + '" aria-label="' + esc((on ? 'Escolhido: ' : 'Escolher: ') + s.nome + ' no ' + G[s.rede].nome + ' por ' + brl.format(Number(s.preco))) + '" title="' + (on ? 'Sua escolha' : 'Escolher esse') + '">' + SVG_ESC + '</button>';
+  return html`<button type="button" class="esc-btn" data-esc-sim="${i}" data-esc-rede="${s.rede}" data-esc-q="${Number(s.quantidade)}" data-esc-obs="${s.nome}" aria-pressed="${on}" aria-label="${(on ? 'Escolhido: ' : 'Escolher: ') + s.nome + ' no ' + G[s.rede].nome + ' por ' + brl.format(Number(s.preco))}" title="${on ? 'Sua escolha' : 'Escolher esse'}">${SVG_ESC}</button>`;
 }
 // Tudo o que a busca achou na mesma seção da loja, num grupo recolhido como o Comparar tamanhos (Similares (n)): primeiro os da mesma medida do
 // item, do mais barato por quilo/litro; os que saem mais em conta ficam marcados
@@ -28,8 +29,8 @@ export function blocoSimilares(x, p){
   var info = itemDe(x.it.produto), b = info && info.base, best = p[0], k = 'sim|' + norm(x.it.produto);
   var todos = similaresDe(x.it);
   // os similares só vêm da busca direta nas lojas: desligada em Mais › Configurações › Opções, não há busca que os traga
-  if (!todos.length && !estado.opcoes.lojas_diretas) return '<p class="i-sub sim-vazio">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>';
-  if (!todos.length) return '<p class="i-sub sim-vazio">' + (itBuscando(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.') + '</p>';
+  if (!todos.length && !estado.opcoes.lojas_diretas) return html`<p class="i-sub sim-vazio">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>`;
+  if (!todos.length) return html`<p class="i-sub sim-vazio">${itBuscando(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.'}</p>`;
   var ref = best && b ? best.v / Number(b.quantidade) : null;
   var pu = function(s){ return Number(s.preco) / Number(s.quantidade); };
   var mesma = function(s){ return !b || s.unidade === b.unidade; };
@@ -37,23 +38,23 @@ export function blocoSimilares(x, p){
   var ss = todos.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(mesma(c)) - Number(mesma(a))) || pu(a) - pu(c); }).slice(0, 6);
   var nConta = ss.filter(conta).length;
   var un = ss[0].unidade === 'L' ? 'litro' : ss[0].unidade === 'kg' ? 'quilo' : ss[0].unidade === 'm' ? 'metro' : 'unidade';
-  var lis = ss.map(function(s){
+  var lis = pedacos(ss.map(function(s){
     var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [ehSim(x.it, s) ? 'escolhida' : '', conta(s) ? 'conta' : ''].join(' ').trim();
     // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
     // este) diz Tirar da lista
     var npS = SIM_NOME[norm(s.nome)], iS = npS ? itemDaLista(npS) : -1, naL = iS >= 0 && iS !== x.i;
-    return '<li' + (cls ? ' class="' + cls + '"' : '') + cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu) + '>' + abreLink(linkCompra(s.rede, s.nome, s.fonte), 'tam-a', '<b>' + esc(s.nome) + '</b><span>' + esc(G[s.rede].curto) + ' · ' + esc(medidaTxt(q, bu)) + '</span><span>' + brl.format(pr) + '</span><span class="pu">' + esc(porUn(pr, q, bu)) + '</span>' + (s.site_novo ? chipNovo(s.site_novo) : '')) + botaoSim(x.it, s)
-      // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para
-      // a linha dos três caber)
-      + '<div class="i-botoes sim-acoes"><button type="button" class="ghost big sim-b" data-simpor="' + x.i + '" data-sim-nome="' + esc(s.nome) + '" aria-pressed="' + naL + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (naL ? 'M5 12h14' : 'M12 5v14M5 12h14') + '"/></svg>' + (naL ? 'Tirar da lista' : 'Pôr na lista') + '</button>'
-      + '<button type="button" class="ghost big sim-b" data-simtroca="' + x.i + '" data-sim-nome="' + esc(s.nome) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Trocar por este</button>'
-      + (iaOn() ? '<button type="button" class="ghost big sim-b so-ia" data-avaliar="' + esc(s.nome) + '" data-avaliar-atual="' + esc(x.it.produto) + '">' + ICO_ESTRELA + 'Avaliar</button>' : '') + '</div></li>';
-  }).join('');
+    // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
+    // linha dos três caber)
+    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${abreLink(linkCompra(s.rede, s.nome, s.fonte), 'tam-a', html`<b>${s.nome}</b><span>${G[s.rede].curto} · ${medidaTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${porUn(pr, q, bu)}</span>${s.site_novo ? chipNovo(s.site_novo) : ''}`)}${botaoSim(x.it, s)}<div
+      class="i-botoes sim-acoes"><button type="button" class="ghost big sim-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${naL ? 'M5 12h14' : 'M12 5v14M5 12h14'}"/></svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
+      type="button" class="ghost big sim-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Trocar por este</button>${
+      iaOn() ? html`<button type="button" class="ghost big sim-b so-ia" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_ESTRELA}Avaliar</button>` : ''}</div></li>`;
+  }));
   var nota = ref && b && ss[0].unidade === b.unidade ? 'O item pedido sai ' + porUn(best.v, Number(b.quantidade), b) + ' (' + G[best.id].nome + ').' : '';
   var quantos = !ref ? '' : nConta ? (nConta === 1 ? '1 sai' : nConta + ' saem') + ' mais em conta que o item. ' : 'Nenhum sai mais em conta que o item agora. ';
   var salvo = simSalvoEm(x.it);
-  return '<details class="i-det" data-det="' + esc(k) + '"' + (DET_ABERTO[k] ? ' open' : '') + '><summary>' + SVG_SIM.replace('<svg ', '<svg class="det-ic" ') + 'Similares (' + ss.length + ')</summary>'
-    + '<div class="i-tam"><p class="i-sub">' + (salvo ? 'Da busca de ' + dataBR(salvo) + '. ' : '') + quantos + 'Mesma seção da loja, do mais barato por ' + un + ' para o mais caro. ' + esc(nota) + '</p><ul class="tam-list sim-list num">' + lis + '</ul></div></details>';
+  return html`<details class="i-det" data-det="${k}" ?open=${live(!!(DET_ABERTO[k]))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
+    class="i-tam"><p class="i-sub">${salvo ? 'Da busca de ' + dataBR(salvo) + '. ' : ''}${quantos}Mesma seção da loja, do mais barato por ${un} para o mais caro. ${nota}</p><ul class="tam-list sim-list num">${lis}</ul></div></details>`;
 }
 export function opcoesTamanho(info, p, comNovos){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
@@ -85,8 +86,8 @@ export function vezesDe(it, es){ return es && (es.q || es.sim) ? 1 : qtdDe(it); 
 // o − e o + (de 1 a 99), no começo dos botões do cartão
 export function seletorQtd(x){
   var n = qtdDe(x.it);
-  return '<span class="qtd" role="group" aria-label="Quantidade de ' + esc(x.it.produto) + '"><button type="button" class="ghost qtd-b" data-qtd="' + x.i + '" data-d="-1" aria-label="Menos"' + (n <= 1 ? ' disabled' : '') + '>−</button>'
-    + '<b class="num" aria-live="polite">' + n + '</b><button type="button" class="ghost qtd-b" data-qtd="' + x.i + '" data-d="1" aria-label="Mais"' + (n >= 99 ? ' disabled' : '') + '>+</button></span>';
+  return html`<span class="qtd" role="group" aria-label="Quantidade de ${x.it.produto}"><button type="button" class="ghost qtd-b" data-qtd="${x.i}" data-d="-1" aria-label="Menos" ?disabled=${n <= 1}>−</button><b
+    class="num" aria-live="polite">${n}</b><button type="button" class="ghost qtd-b" data-qtd="${x.i}" data-d="1" aria-label="Mais" ?disabled=${n >= 99}>+</button></span>`;
 }
 // O setor do item no pé do cartão (só com mais de um setor ligado): automático, mercado, farmácia ou pet shop
 export function setoresLigados(){ return Object.keys(SETORES).filter(function(c){ return estado.categorias.indexOf(c) >= 0; }); }
@@ -94,7 +95,7 @@ export function setoresLigados(){ return Object.keys(SETORES).filter(function(c)
    cabem, pelo semcorte.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#novoSetor, #novoLista), como o da caixa de
    antes. O Onde comprar tem no máximo 4 (Qualquer e os 3 setores); a Lista, uma por lista. */
 export function escolhasHtml(ops, v){
-  return ops.map(function(o){ return '<button type="button" data-v="' + esc(o[0]) + '" aria-pressed="' + (o[0] === v) + '">' + icPick(o[2]) + '<span>' + esc(o[1]) + '</span></button>'; }).join('');
+  return pedacos(ops.map(function(o){ return html`<button type="button" data-v="${o[0]}" aria-pressed="${o[0] === v}">${icPick(o[2])}<span>${o[1]}</span></button>`; }));
 }
 // Sem escolha, o setor é o das lojas em que o item mais aparece
 function opcoesSetor(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, SETORES[c], IC_PICK[c]]; })); }
@@ -103,7 +104,7 @@ export function pintaSetorAdd(){  // antes do Adicionar: Automático, Mercado, F
   $('addOnde').hidden = cs.length < 2;  // O campo Onde comprar da janela Novo item
   if (v && cs.indexOf(v) < 0) cs.push(v);
   $('novoSetor').value = v;
-  $('novoSetorEsc').innerHTML = escolhasHtml(opcoesSetor(cs), v);
+  desenhar(escolhasHtml(opcoesSetor(cs), v), $('novoSetorEsc'));
   pintaCamposAdd();
 }
 export function poeSetorAdd(v){ $('novoSetor').value = v; pintaSetorAdd(); }
@@ -112,7 +113,7 @@ export function seletorSetor(x){
   if (!s && setoresLigados().length < 2) return '';
   // As mesmas opções do Onde comprar ao adicionar. Os mesmos botões da janela Novo item
   var cs = setoresLigados(); if (s && cs.indexOf(s) < 0) cs.push(s);
-  return '<div class="group i-onde"><h3>' + svgT('store') + 'Onde comprar</h3><div class="seg escolhas" data-setor="' + x.i + '" role="group" aria-label="Onde comprar ' + esc(x.it.produto) + '">' + escolhasHtml(opcoesSetor(cs), s) + '</div></div>';
+  return html`<div class="group i-onde"><h3>${svgT('store')}Onde comprar</h3><div class="seg escolhas" data-setor="${x.i}" role="group" aria-label="Onde comprar ${x.it.produto}">${escolhasHtml(opcoesSetor(cs), s)}</div></div>`;
 }
 // ===== Comparar com IA. Em Comparar, as opções dos cartões (a melhor compra, as lojas, os tamanhos, os similares, de um item ou de vários) ficam
 // marcáveis; Comparar leva as escolhidas à Conversa, e a IA diz se a marca mais barata é boa e confiável, se o preço menor compensa e quanto custa o
@@ -124,10 +125,10 @@ export function setCMP(v) { return (CMP = v); }
 export function baseDe(produto){ var info = itemDe(produto); return info && info.base ? info.base : null; }
 export function q0De(produto){ var b = baseDe(produto); return b ? Number(b.quantidade) : null; }
 export function cmpAttr(item, produto, loja, preco, q, b){
-  if (!(preco > 0)) return '';
+  if (!(preco > 0)) return null;
   var k = [norm(item), norm(produto), norm(loja), Math.round(preco * 100), q || ''].join('|');
   CMP_REG[k] = {item:item, produto:produto, loja:loja, preco:preco, q:q > 0 ? q : null, b:b && b.unidade ? b : null};
-  return ' data-cmp="' + esc(k) + '"' + (CMP && CMP.sel[k] ? ' data-cmp-sel' : '');
+  return {'data-cmp':k, 'data-cmp-sel':CMP && CMP.sel[k] ? '' : null};
 }
 export function linhaCmp(o){
   var med = o.q && o.b ? medidaTxt(o.q, o.b) : '';
@@ -214,12 +215,13 @@ export function melhorTamanho(it, r, p){
   var cabem = ordem.filter(function(o){ return !foraDe(o); }), fora = ordem.filter(foraDe);
   var linhaTam = function(o, i){
     var escolhida = ehEscolha(it, o.id, o.q, o.obs || o.emb);
-    return '<li' + (i === 0 || escolhida ? ' class="' + (i === 0 ? 'top' : '') + (escolhida ? ' escolhida' : '') + '"' : '') + cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b) + '>' + abreLink(linkCompra(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'tam-a', '<b>' + esc(o.emb || medidaTxt(o.q, b)) + '</b><span>' + esc(G[o.id].curto) + '</span><span>' + brl.format(o.total) + (o.online ? freteTxt(o, true) : '') + '</span>' + vistoHtml(it.produto, o.id) + '<span class="pu">' + esc(porUn(o.total, o.q, b)) + '</span>')
-      + botaoAvaliar(o.obs || (o.emb ? it.produto + ' ' + o.emb : igualQ(o.q, q0) ? it.produto : it.produto + ' (' + medidaTxt(o.q, b) + ')'), it.produto)  // O produto desse tamanho
-      + botaoEscolher(it, o.id, o.q, o.obs || o.emb, (o.emb || medidaTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total)) + '</li>';
+    return html`<li class=${i === 0 || escolhida ? (i === 0 ? 'top' : '') + (escolhida ? ' escolhida' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${abreLink(linkCompra(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'tam-a', html`<b>${o.emb || medidaTxt(o.q, b)}</b><span>${G[o.id].curto}</span><span>${brl.format(o.total)}${o.online ? freteTxt(o, true) : ''}</span>${vistoHtml(it.produto, o.id)}<span class="pu">${porUn(o.total, o.q, b)}</span>`)}${
+      botaoAvaliar(o.obs || (o.emb ? it.produto + ' ' + o.emb : igualQ(o.q, q0) ? it.produto : it.produto + ' (' + medidaTxt(o.q, b) + ')'), it.produto)}${
+      // O produto desse tamanho
+      botaoEscolher(it, o.id, o.q, o.obs || o.emb, (o.emb || medidaTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;
   };
-  var det = cabem.slice(0, 8).map(linhaTam).join('');
-  var detFora = fora.slice(0, 8).map(function(o){ return linhaTam(o, -1); }).join('');
+  var det = pedacos(cabem.slice(0, 8).map(linhaTam));
+  var detFora = pedacos(fora.slice(0, 8).map(function(o){ return linhaTam(o, -1); }));
   var chip, linha, nota = [], eco = 0, dica = null, principal = false;
   // O que a dica leva: o tamanho escolhido, onde, quanto sai e por quanto de cada medida
   var dicaDe = function(x, mais){
@@ -234,22 +236,22 @@ export function melhorTamanho(it, r, p){
   var tarde = function(x){ return x.o.online && x.o.prazo != null && r.dias != null && x.o.prazo > r.dias; };  // chega depois de acabar
   if (palpite){
     dicaDe(best, {comum:Math.round(comum * 100) / 100, n:ops.length});
-    chip = '<span class="dchip on">Mais barato por ' + esc(nomeUn(b)) + '</span>';
+    chip = html`<span class="dchip on">Mais barato por ${nomeUn(b)}</span>`;
     if (bestAll !== best && pu(bestAll) < pu(best)) nota.push(comoTxt(bestAll, b) + ' sai mais barato, mas duraria ' + tempoTxt(dura(bestAll.Q)) + (estimado ? ' para ' + quem.txt : '') + ', mais do que você costuma guardar.');
     if (!principal) nota.push('Chega em ' + best.o.prazo + (best.o.prazo > 1 ? ' dias' : ' dia') + ', depois de acabar.');
   } else if (best !== ref && vale(best)){
     dicaDe(best);
     var menor = best.Q < ref.Q;
-    chip = '<span class="dchip on">' + (menor ? 'Compensa o menor' : 'Compensa o maior') + '</span>';
+    chip = html`<span class="dchip on">${menor ? 'Compensa o menor' : 'Compensa o maior'}</span>`;
     if (!principal) nota.push('Chega em ' + best.o.prazo + (best.o.prazo > 1 ? ' dias' : ' dia') + ', depois de acabar: compre o de sempre agora e peça este para a próxima.');
     if (bestAll !== best && vale(bestAll)) nota.push(comoTxt(bestAll, b) + ' sai mais barato, mas duraria ' + tempoTxt(dura(bestAll.Q)) + (estimado ? ' para ' + quem.txt : '') + ', mais do que você costuma guardar.');
   } else if (bestAll !== ref && vale(bestAll)){
-    chip = '<span class="dchip warn">' + (bestAll.Q < ref.Q ? 'Compensa o menor' : 'Compensa, mas dura muito') + '</span>';
+    chip = html`<span class="dchip warn">${bestAll.Q < ref.Q ? 'Compensa o menor' : 'Compensa, mas dura muito'}</span>`;
     linha = comoTxt(bestAll, b) + ' por ' + brl.format(bestAll.total) + ' (' + ondeTxt(bestAll.o) + ') · ' + porUn(bestAll.total, bestAll.Q, b);
     nota.push('Sai ' + porUn(bestAll.total, bestAll.Q, b) + contra(bestAll) + (bestAll.Q < ref.Q ? '.'
       : ', mas ' + duraTxt(bestAll.Q).replace(/^P/, 'p').replace(/^N/, 'n') + ', mais do que você costuma guardar. Fique no de ' + medidaTxt(ref.Q, b) + ' ou mude o espaço para estoque em Configurações › Casa.'));
   } else {
-    chip = '<span class="dchip">Tamanho de sempre</span>';
+    chip = html`<span class="dchip">Tamanho de sempre</span>`;
     linha = medidaTxt(ref.Q, b) + ' sai ' + porUn(ref.total, ref.Q, b) + ' (' + ondeTxt(ref.o) + ')';
     var maior = js[js.length - 1];
     if (maior.Q <= ref.Q) maior = null;
@@ -263,7 +265,7 @@ export function melhorTamanho(it, r, p){
   }
   return {economia:eco, dica:dica, principal:principal, n:cabem.length, lista:det, un:nomeUn(b), fora:detFora, nFora:fora.length,
     foraTxt:'Duram mais que o seu estoque (até ' + prazoTxt(estoqueDe(estado.cotidiano.estoque).n, estoqueDe(estado.cotidiano.estoque).un) + (estimado ? ', para ' + quem.txt : ', no seu ritmo') + ').',
-    html:'<div class="i-tam">' + chip + (principal ? '' : '<p>' + esc(linha) + '</p>') + (nota.length ? '<p class="i-nota">' + esc(nota.join(' ')) + '</p>' : '') + '</div>'};
+    html:html`<div class="i-tam">${chip}${principal ? '' : html`<p>${linha}</p>`}${nota.length ? html`<p class="i-nota">${nota.join(' ')}</p>` : ''}</div>`};
 }
 function mediana(xs){
   var v = xs.filter(function(x){ return x > 0; }).sort(function(a, c){ return a - c; }), n = v.length;
@@ -274,7 +276,7 @@ function temTamanho(nome){ return /\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|kg|g|gr|
 // loja com preço de clube melhor, mas você não marcou que é do clube
 export function dicaClube(p, best){
   var c = p.filter(function(y){ return !y.socio && y.precoClube && y.precoClube < best.v - 0.004; }).sort(function(a, b){ return a.precoClube - b.precoClube; })[0];
-  return c ? '<p class="i-avulso num"><b>' + esc(G[c.id].nome) + '</b> tem preço de clube: <b>' + brl.format(c.precoClube) + '</b>. Se você for do clube, marque em Mais › Lojas.</p>' : '';
+  return c ? html`<p class="i-avulso num"><b>${G[c.id].nome}</b> tem preço de clube: <b>${brl.format(c.precoClube)}</b>. Se você for do clube, marque em Mais › Lojas.</p>` : '';
 }
 export function nomeCurto(prod){ return String(prod).split(' · ')[0]; }  // sem o tamanho (inteiro; antes, cortado com «…»)
 

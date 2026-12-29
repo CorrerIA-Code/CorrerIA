@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, abrir_mais, categoria, check, espera, pagina, resumo
+from base_e2e import CEP, SHOTS, App, abrir_mais, categoria, check, espera, pagina, resumo, salvo
 
 HOJE = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
 D = lambda n: (HOJE + timedelta(days=n)).isoformat()  # noqa: E731
@@ -90,7 +90,7 @@ async def main():
                 await pg.click("#cpLista .cp-l >> nth=0")
                 await pg.click("#depFim")
                 await espera(pg, "() => document.getElementById('janela').hidden && document.querySelector('#rotLimite.rot-cabe')")
-                check(limpo(await pg.text_content("#toast .toast-m")) == "1 item saiu da lista" and len(app.config_salva()["lista"]) == 4, f"{w} px: o café saiu, e agora cabe")
+                check(limpo(await pg.text_content("#toast .toast-m")) == "1 item saiu da lista" and await salvo(app, lambda c: len(c["lista"]) == 4), f"{w} px: o café saiu, e agora cabe")
                 await pg.click("#selDesfazer")
                 await espera(pg, "() => document.getElementById('rotDepois')")
                 await pg.wait_for_timeout(700)

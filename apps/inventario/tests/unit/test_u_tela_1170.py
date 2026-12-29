@@ -3,6 +3,8 @@ app.js lido como texto."""
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -14,13 +16,13 @@ def ler(nome):
 class Tela1170(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
 
     def test_a_tela_itens_com_os_botoes_da_venda(self):
         self.assertIn("function resultsHtml(q, itens = false) {", self.js)
         self.assertIn("${lista((it) => itemRow(it, { toks, acoes: itens, editar: true }))}", self.js, "1.172.0: com o lápis")
-        self.assertIn("${resultsHtml(q, itens)}</div>", self.js, "o viewSearch passa se é a tela Itens")
-        self.assertIn('el.innerHTML = resultsHtml(base.q, base.name === "itens");', self.js, "e o selRender, ao sair da seleção")
+        self.assertIn("${renderInto(resultsHtml(q, itens))}></div>", self.js, "o viewSearch passa se é a tela Itens")
+        self.assertIn('desenhar(resultsHtml(base.q, base.name === "itens"), el);', self.js, "e o selRender, ao sair da seleção")
 
     def test_os_botoes_da_venda_na_linha(self):
         self.assertIn('bt("venda-por", "tag", "Pôr à venda", " ia-venda")', self.js)

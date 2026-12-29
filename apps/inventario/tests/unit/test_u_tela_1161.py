@@ -3,6 +3,8 @@ e2e_substituir_ia)."""
 import os
 import unittest
 
+from _boot import helpers
+
 RAIZ = os.path.join(os.path.dirname(__file__), "..", "..")
 WEB = os.path.join(RAIZ, "app", "web")
 
@@ -15,15 +17,15 @@ def ler(*partes):
 class Tela1161(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler(WEB, "app.js")
+        cls.js = helpers.screen_source()
         cls.css = ler(WEB, "style.css")
         cls.html = ler(WEB, "index.html")
         cls.prev = ler(RAIZ, "preview", "preview.js")
         i = cls.js.index("function openSubstituir(it) {")
-        cls.sb = cls.js[i:cls.js.index("\nfunction openLinhaDur(", i)]
+        cls.sb = cls.js[i:cls.js.index("\n/* ", i)]
 
     def test_os_quadrinhos_da_familia_so_com_a_ia(self):
-        self.assertIn('${aiOn() ? `<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>', self.sb)
+        self.assertIn('${aiOn() ? html`<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>', self.sb)
         for t in ('data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span>', 'data-sb-imp="arquivos">${ic("images")}<span>Escolher fotos ou PDF</span>',
                   'data-sb-imp="camera"', "<small>Precisa de endereço seguro</small>"):  # O texto da família
             self.assertIn(t, self.sb)

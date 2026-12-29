@@ -2,10 +2,11 @@
 import { erroMsg, lida, semHA, toast } from "../api/server.js";
 import { abreCam, camPode } from "../components/barcode.js";
 import { aoAbrir, bIc } from "../components/title-icons.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { acompanha, salvar } from "../core/save.js";
 import { CAT, G, MODO, estado, fonteLink } from "../core/state.js";
 import { corta, dataBR, diasAte, hojeSP, norm, soma, validade } from "../helpers/format.js";
+import { desenhar, emTexto, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { pintaHero } from "./home.js";
 import { ICO_MAIS, MAX_FOTOS, reduz } from "./list-photo.js";
 import { setSELL_DESFAZ, toastDesfazer } from "./list.js";
@@ -24,28 +25,28 @@ export function pintaCupons(){
   var lista = todos.filter(function(c){ return !vencido(c) && c.status !== 'login'; }), venc = todos.filter(vencido);
   // Os cupons que só estão no app da loja num cartão só, com o nome delas e o botão que leva à leitura do print
   var noApp = iaOn() ? todos.filter(function(c){ return c.status === 'login'; }).map(function(c){ return G[c.rede].nome; }).filter(function(n, i, a){ return a.indexOf(n) === i; }) : [];
-  var cartaoApp = noApp.length ? '<article class="ticket login"><div class="t-main"><p class="t-rede">No app da loja</p><p class="t-ben">' + esc(juntaE(noApp)) + '</p></div>'
-    + '<div class="stub" data-resultado><button type="button" class="ghost big ic-btn" data-ir="cupons">' + bIc('image') + 'Mandar print</button></div></article>' : '';
+  var cartaoApp = noApp.length ? html`<article class="ticket login"><div class="t-main"><p class="t-rede">No app da loja</p><p class="t-ben">${juntaE(noApp)}</p></div><div
+    class="stub" data-resultado><button type="button" class="ghost big ic-btn" data-ir="cupons">${bIc('image')}Mandar print</button></div></article>` : '';
   var tiquete = function(c, i){
     var v = validade(c);
     var stub = c.codigo
-      ? '<code class="code" id="code-' + i + '">' + esc(c.codigo) + '</code><button type="button" class="copy" data-code="' + esc(c.codigo) + '" data-target="code-' + i + '"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copiar</button>'
-      : '<span class="lock">' + (c.meu ? 'Já está no app da loja' : 'Sem código próprio') + '</span>';
-    return '<article class="ticket ' + esc(c.status) + '">'
-      + '<div class="t-main"><p class="t-rede">' + esc(G[c.rede].nome) + (c.meu ? ' <span class="chip selo">Seu cupom</span>' : '') + '</p><p class="t-ben num">' + esc(c.beneficio) + '</p><p class="t-cond num">' + esc(c.condicao) + (fonteLink(c.fonte) ? ' · ' + fonteLink(c.fonte) : '') + '</p></div>'
-      + '<div class="stub" data-resultado>' + stub + '<span class="chip ' + v.k + '">' + esc(v.t) + '</span></div></article>';
+      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copiar</button>`
+      : html`<span class="lock">${c.meu ? 'Já está no app da loja' : 'Sem código próprio'}</span>`;
+    return html`<article class="ticket ${c.status}"><div
+      class="t-main"><p class="t-rede">${G[c.rede].nome}${c.meu ? html` <span class="chip selo">Seu cupom</span>` : ''}</p><p class="t-ben num">${c.beneficio}</p><p class="t-cond num">${c.condicao}${fonteLink(c.fonte) ? html` · ${fonteLink(c.fonte)}` : ''}</p></div><div
+      class="stub" data-resultado>${stub}<span class="chip ${v.k}">${v.t}</span></div></article>`;
   };
-  $('ticketsInat').innerHTML = venc.length ? '<details class="inativas" data-inat="cupons"' + (VENCIDOS_ABERTO ? ' open' : '') + '><summary>Vencidos (' + venc.length + ')</summary><div class="tickets">'
-    + venc.map(function(c, i){ return tiquete(c, lista.length + i); }).join('') + '</div></details>' : '';
-  $('tickets').innerHTML = lista.length || cartaoApp ? lista.map(tiquete).join('') + cartaoApp : OF_BUSCA ? '<p class="busca-nada">' + NADA_ACHADO + '</p>' : '<p class="empty">' + (venc.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.') + '</p>';
+  desenhar(venc.length ? html`<details class="inativas" data-inat="cupons" ?open=${live(!!VENCIDOS_ABERTO)}><summary>Vencidos (${venc.length})</summary><div class="tickets">${
+    venc.map(function(c, i){ return tiquete(c, lista.length + i); })}</div></details>` : '', $('ticketsInat'));
+  desenhar(lista.length || cartaoApp ? pedacos([lista.map(tiquete), cartaoApp]) : OF_BUSCA ? html`<p class="busca-nada">${NADA_ACHADO}</p>` : html`<p class="empty">${venc.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.'}</p>`, $('tickets'));
 }
 aoAbrir($('ticketsInat'), function(d, abriu){ if (d.dataset.inat === 'cupons') setVENCIDOS_ABERTO(abriu); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('.copy'); if (!b) return;
-  var ic = b.querySelector('svg'), diz = function(t){ b.textContent = t; if (ic) b.prepend(ic); };  // O ícone fica (sumia depois do primeiro toque)
+  var codeElement = $(b.dataset.target), ic = b.querySelector('svg'), diz = function(t){ b.textContent = t; if (ic) b.prepend(ic); };  // O ícone fica (sumia depois do primeiro toque)
   function volta(){ setTimeout(function(){ diz('Copiar'); }, 1600); }
   function seleciona(){
-    var r = document.createRange(); r.selectNodeContents($(b.dataset.target));
+    var r = document.createRange(); r.selectNodeContents(codeElement);
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
     diz('Selecionado'); volta();
   }
@@ -66,13 +67,12 @@ function aguardaLeitura(id, n, pronto, falha){
 }
 function cupFecha(){
   clearTimeout(cupT); cupFotos = [];
-  $('cupBox').hidden = true; $('cupPrev').replaceChildren(); $('cupItens').replaceChildren(); $('cupAddRow').hidden = true; $('cupMsg').textContent = ''; $('cupLer').disabled = false;
+  $('cupBox').hidden = true; desenhar(nothing, $('cupPrev')); desenhar(nothing, $('cupItens')); $('cupAddRow').hidden = true; $('cupMsg').textContent = ''; $('cupLer').disabled = false;
 }
 export function pintaCupFotos(){
   var n = cupFotos.length;
-  $('cupBox').hidden = false; $('cupItens').replaceChildren(); $('cupAddRow').hidden = true; $('cupLer').disabled = !n;
-  $('cupPrev').innerHTML = cupFotos.map(function(u, i){ return '<div class="foto-th"><img src="' + u + '" alt="Print ' + (i + 1) + '" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="' + i + '" aria-label="Tirar o print ' + (i + 1) + '">×</button></div>'; }).join('')
-    + (n < MAX_FOTOS ? '<label class="foto-add" for="cupArq">' + ICO_MAIS + 'Mais prints</label>' : '');
+  $('cupBox').hidden = false; desenhar(nothing, $('cupItens')); $('cupAddRow').hidden = true; $('cupLer').disabled = !n;
+  desenhar(pedacos([cupFotos.map(function(u, i){ return html`<div class="foto-th"><img src="${u}" alt="Print ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="${i}" aria-label="Tirar o print ${i + 1}">×</button></div>`; }), n < MAX_FOTOS ? html`<label class="foto-add" for="cupArq">${ICO_MAIS}Mais prints</label>` : '']), $('cupPrev'));
   $('cupMsg').className = 'hint';
   $('cupMsg').textContent = n ? (n > 1 ? n + ' prints.' : '1 print.') + ' Junte todos e toque em Digitalizar com IA.' : 'Escolha os prints da carteira de cupons.';
 }
@@ -103,13 +103,13 @@ function mostraCupLidos(cups){
   if (!cups.length){ msg.className = 'hint err'; msg.textContent = 'Não achei cupons nesses prints. Tente um print da tela de cupons do app.'; return; }
   msg.className = 'hint ok'; msg.textContent = (cups.length > 1 ? 'Achei ' + cups.length + ' cupons.' : 'Achei 1 cupom.') + ' Confira a loja de cada um e guarde.';
   var lojas = Object.keys(G).filter(function(id){ return estado.categorias.indexOf(G[id].cat) >= 0; }).sort(function(a, b){ return G[a].nome.localeCompare(G[b].nome); });
-  $('cupItens').innerHTML = cups.map(function(c, i){
+  desenhar(pedacos(cups.map(function(c, i){
     var rede = (c.rede && G[c.rede]) ? c.rede : redeDoNome(c.loja);
-    return '<li data-k="' + i + '"><input type="checkbox"' + (rede ? ' checked' : '') + ' aria-label="Guardar cupom">'
-      + '<textarea class="field grow" rows="1" aria-label="Benefício">' + esc(c.beneficio) + '</textarea>'
-      + '<select class="field" aria-label="Loja"><option value="">Qual loja?' + (c.loja ? ' (' + esc(c.loja) + ')' : '') + '</option>' + lojas.map(function(id){ return '<option value="' + esc(id) + '"' + (id === rede ? ' selected' : '') + '>' + esc(G[id].nome) + '</option>'; }).join('') + '</select>'
-      + (c.codigo ? '<span class="chip">' + esc(c.codigo) + '</span>' : '') + (c.valido_ate ? '<span class="chip warn">Até ' + dataBR(c.valido_ate) + '</span>' : '') + '</li>';
-  }).join('');
+    return html`<li data-k="${i}"><input type="checkbox" .checked=${live(!!rede)} aria-label="Guardar cupom"><textarea
+      class="field grow" rows="1" aria-label="Benefício" .value=${valorVivo(c.beneficio)}></textarea><select
+      class="field" aria-label="Loja"><option value="">Qual loja?${c.loja ? ' (' + emTexto(c.loja) + ')' : ''}</option>${lojas.map(function(id){ return html`<option value="${id}" .selected=${live(id === rede)}>${G[id].nome}</option>`; })}</select>${
+      c.codigo ? html`<span class="chip">${c.codigo}</span>` : ''}${c.valido_ate ? html`<span class="chip warn">Até ${dataBR(c.valido_ate)}</span>` : ''}</li>`;
+  })), $('cupItens'));
   $('cupItens').dataset.lidos = JSON.stringify(cups);
   $('cupAddRow').hidden = false;
 }
@@ -120,7 +120,7 @@ $('cupItens').addEventListener('change', function(e){
 $('cupLer').addEventListener('click', function(){
   var b = this, msg = $('cupMsg');
   if (!cupFotos.length) return;
-  b.disabled = true; msg.className = 'hint'; msg.textContent = 'A IA está lendo ' + (cupFotos.length > 1 ? 'os prints…' : 'o print…');
+  travar(b); msg.className = 'hint'; msg.textContent = 'A IA está lendo ' + (cupFotos.length > 1 ? 'os prints…' : 'o print…');
   if (MODO !== 'addon'){
     cupT = setTimeout(function(){
       b.disabled = false;
@@ -154,14 +154,14 @@ function pintaCupLista(){
   var vencido = function(x){ return !!x.k.valido_ate && diasAte(x.k.valido_ate) < 0; };
   var linha = function(x){
     var k = x.k, v = validade({valido_ate:k.valido_ate, status:'confirmado'});
-    return '<li class="row cup-row"><span class="r-name">' + esc(k.beneficio) + '<small>' + esc(G[k.rede] ? G[k.rede].nome : k.rede) + (k.codigo ? ' · código ' + esc(k.codigo) : ' · já está no app') + '</small></span>'
-      + '<span class="cup-fim"><span class="chip ' + v.k + '">' + esc(v.t) + '</span>'
-      + '<button type="button" class="ghost mem-del" data-cup="' + x.i + '" aria-label="Apagar o cupom ' + esc(k.beneficio) + '" title="Apagar">' + IC_L.lixo + '</button></span></li>';
+    return html`<li class="row cup-row"><span class="r-name">${k.beneficio}<small>${G[k.rede] ? G[k.rede].nome : k.rede}${k.codigo ? ' · código ' + emTexto(k.codigo) : ' · já está no app'}</small></span><span
+      class="cup-fim"><span class="chip ${v.k}">${v.t}</span><button
+      type="button" class="ghost mem-del" data-cup="${x.i}" aria-label="Apagar o cupom ${k.beneficio}" title="Apagar">${IC_L.lixo}</button></span></li>`;
   };
   // Os vencidos no fim, em Vencidos (N), recolhidos, como nas Ofertas
   var venc = l.filter(vencido);
-  $('cupLista').innerHTML = l.filter(function(x){ return !vencido(x); }).map(linha).join('');
-  $('cupVenc').innerHTML = venc.length ? '<details class="inativas" data-inat="cupons"' + (CUPVENC_ABERTO ? ' open' : '') + '><summary>Vencidos (' + venc.length + ')</summary><ul class="rows">' + venc.map(linha).join('') + '</ul></details>' : '';
+  desenhar(pedacos(l.filter(function(x){ return !vencido(x); }).map(linha)), $('cupLista'));
+  desenhar(venc.length ? html`<details class="inativas" data-inat="cupons" ?open=${live(!!CUPVENC_ABERTO)}><summary>Vencidos (${venc.length})</summary><ul class="rows">${venc.map(linha)}</ul></details>` : '', $('cupVenc'));
   // Sem a IA (que lê os prints), os cupons guardados continuam aqui; sem nenhum, o cartão some
   $('cupSec').hidden = !iaOn() && !l.length;
 }

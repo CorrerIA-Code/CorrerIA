@@ -2,12 +2,11 @@
 chamada no uso da IA, preço e data no jeito brasileiro, o @ do Instagram, os blocos de texto de uma página, o tamanho
 das imagens (WebP, PNG, JPEG), os períodos dos folhetos, o robots.txt (o mais específico vale, * e $), o que o teste
 de um site diz quando ele não responde, a distância entre palavras e os tamanhos repetidos."""
-import os
 import struct
 import urllib.error
 from unittest import mock
 
-from apoio import APP, Cenario
+from apoio import APP, Cenario, read_screen
 import facade
 
 
@@ -79,8 +78,7 @@ class FormatoDaIA(Cenario):
     def test_cada_tipo_tem_nome_na_tela(self):
         """O USO_TIPO da página é o TAREFAS_IA do servidor: o Uso da IA daqui e o do CorrerIA dizem o mesmo nome."""
         import re
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "page", "painel.html"), encoding="utf-8") as f:
-            pagina = f.read()
+        pagina = read_screen()
         nomes = dict(re.findall(r"(\w+):'([^']+)'", re.search(r"var USO_TIPO = \{([^}]*)\}", pagina).group(1)))
         self.assertEqual(nomes, self.S.TAREFAS_IA)
 

@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from tests.apoio import fonte_da_tela
+
 WWW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "www")
 
 
@@ -14,7 +16,7 @@ def ler(nome):
 
 
 CSS = ler("styles.css")
-APP = ler("app.js")
+APP = re.sub(r"\s+", " ", fonte_da_tela())
 
 
 class TestCabecalhoAjusta(unittest.TestCase):

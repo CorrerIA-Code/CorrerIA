@@ -3,12 +3,13 @@ import { erroMsg, toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { T_IC, iconesGrupos } from "../components/title-icons.js";
 import { abreJanela } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { salvar } from "../core/save.js";
 import { G, LOJA, MODO, NENHUMA, estado, exemplo, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { dataBR, hojeSP, km, norm } from "../helpers/format.js";
 import { catDe, escolhaDe, pctTxt, precosDe, ritmo, setorDe, vistoHtml } from "../helpers/price-math.js";
+import { desenhar, html, juntar, live, pedacos, svg } from "../shared/lit.js";
 import { melhorTamanho, vezesDe } from "./compare.js";
 import { pintaHero } from "./home.js";
 import { comprado, emLista, icLista, listaAtual, listaObj, listasOn, nomeLista, paraComprar, temNenhuma } from "./lists.js";
@@ -146,19 +147,19 @@ function linkRota(ids){
 export function paradasTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
 function pintaRotCtrl(){
   var ro = estado.roteiro;
-  $('rotParadas').innerHTML = [1, 2, 3, 4].map(function(n){ return '<button type="button" data-v="' + n + '" aria-pressed="' + (ro.paradas === n) + '">' + n + '</button>'; }).join('');
-  $('rotEscopo').innerHTML = [['tudo', 'Lista toda', IC_PICK.lista], ['acabando', 'Acabando', IC_PICK.relogio]].map(function(t){ return '<button type="button" data-v="' + t[0] + '" aria-pressed="' + (ro.escopo === t[0]) + '">' + icPick(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('');
+  desenhar(pedacos([1, 2, 3, 4].map(function(n){ return html`<button type="button" data-v="${n}" aria-pressed="${ro.paradas === n}">${n}</button>`; })), $('rotParadas'));
+  desenhar(pedacos([['tudo', 'Lista toda', IC_PICK.lista], ['acabando', 'Acabando', IC_PICK.relogio]].map(function(t){ return html`<button type="button" data-v="${t[0]}" aria-pressed="${ro.escopo === t[0]}">${icPick(t[2])}<span>${t[1]}</span></button>`; })), $('rotEscopo'));
   var ls = listasOn() ? estado.listas : [];
   $('rotListasG').hidden = !ls.length;
   var sel = listaRoteiro();  // Uma lista ou Nenhuma, sem Todas
-  $('rotListas').innerHTML = !ls.length ? '' : idsRoteiro().map(function(id){ return '<button type="button" data-rl="' + esc(id) + '" aria-pressed="' + (id === sel) + '">' + icPick(icLista(id)) + '<span>' + esc(nomeLista(id)) + '</span></button>'; }).join('');
+  desenhar(!ls.length ? '' : pedacos(idsRoteiro().map(function(id){ return html`<button type="button" data-rl="${id}" aria-pressed="${id === sel}">${icPick(icLista(id))}<span>${nomeLista(id)}</span></button>`; })), $('rotListas'));
 }
 // O carrinho de verdade no site da loja (Giassi, Angeloni e as do mesmo site), pelo CEP: em cada parada dessas lojas, o Simular carrinho põe os
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
 // grátis e as promoções
-var CARRINHO = {};  // id da parada -> [{produto, quantidade}]
-var IC_CARRINHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h10.8L21 8H6.2"/></svg>';
-var IC_MAPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+var CARRINHO = {}, simulating = {};  // id da parada -> [{produto, quantidade}]; e as que esperam a resposta do site
+var IC_CARRINHO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h10.8L21 8H6.2"/></svg>`;
+var IC_MAPA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>`;
 export var LOJAS_CARRINHO = [];
 export function setLOJAS_CARRINHO(v) { return (LOJAS_CARRINHO = v); }  // os nomes que o servidor manda (as lojas com o carrinho no site)
 function carrinhoLoja(id){
@@ -169,11 +170,11 @@ function carrinhoLoja(id){
 function botaoCarrinho(id, its){
   if (!carrinhoLoja(id)) return '';
   CARRINHO[id] = its.map(function(z){ return {produto: z.x.it.produto, quantidade: z.x.n}; });
-  return '<button type="button" class="ghost big" data-carrinho="' + esc(id) + '">' + IC_CARRINHO + '<span>Simular carrinho</span></button>';
+  return html`<button type="button" class="ghost big" data-carrinho="${id}" ?disabled=${!!simulating[id]}>${IC_CARRINHO}<span>${simulating[id] ? 'Simulando…' : 'Simular carrinho'}</span></button>`;
 }
 export function botaoCompra(id){
-  return '<button type="button" class="ghost big" data-comprar="' + esc(id) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC_CESTA + '</svg><span>'
-    + (comprasComecadas()[id + '|' + listaDaCompra()] ? 'Continuar a compra' : 'Comprar agora') + '</span></button>';
+  return html`<button type="button" class="ghost big" data-comprar="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_CESTA}</svg><span>${
+    comprasComecadas()[id + '|' + listaDaCompra()] ? 'Continuar a compra' : 'Comprar agora'}</span></button>`;
 }
 // a dica do tamanho ou do similar, na parada e no Comprar agora
 export function dicaParada(z, id){
@@ -181,36 +182,33 @@ export function dicaParada(z, id){
   return z.x.auto ? z.y.obs + ', o que compensa mais' : e && e.sim && e.rede === id ? 'Similar: ' + e.obs : mt && mt.dica && mt.dica.id === id ? 'Compensa levar ' + mt.dica.txt : '';
 }
 function htmlCarrinho(j){
-  var tot = j.subtotal || 0, h = '<ul class="carrinho-itens">';
-  arr(j.itens).forEach(function(x){
-    h += '<li><span>' + (x.quantidade > 1 ? x.quantidade + ' × ' : '') + esc(x.produto) + (x.de ? ' <small>de ' + brl.format(x.de) + '</small>' : '') + '</span><span class="num">' + brl.format(x.total) + '</span></li>';
-  });
-  h += '</ul><div class="rot-total"><span class="lbl">No site</span><span class="por num">' + brl.format(tot) + '</span></div>';
+  var tot = j.subtotal || 0, h = juntar(html`<ul class="carrinho-itens">${arr(j.itens).map(function(x){
+    return html`<li><span>${x.quantidade > 1 ? x.quantidade + ' × ' : ''}${x.produto}${x.de ? html` <small>de ${brl.format(x.de)}</small>` : ''}</span><span class="num">${brl.format(x.total)}</span></li>`;
+  })}</ul><div class="rot-total"><span class="lbl">No site</span><span class="por num">${brl.format(tot)}</span></div>`);
   var fr = [];
   if (j.retirada) fr.push('Retirar' + (j.retirada.onde ? ' (' + j.retirada.onde + ')' : '') + ': ' + (j.retirada.preco ? brl.format(j.retirada.preco) : 'grátis'));
   if (j.entrega) fr.push('Entregar: ' + (j.entrega.preco ? brl.format(j.entrega.preco) + ', total de ' + brl.format(tot + j.entrega.preco) : 'grátis'));
-  if (fr.length) h += '<p class="hint">' + esc(fr.join(' · ')) + '</p>';
-  if (j.frete_gratis) h += '<p class="hint">' + esc(j.frete_gratis) + '.</p>';
-  if (arr(j.promocoes).length) h += '<p class="hint">Promoções no carrinho: ' + esc(j.promocoes.join('; ')) + '.</p>';
-  if (arr(j.fora).length) h += '<p class="hint">Fora do estoque agora: ' + esc(j.fora.join(', ')) + '.</p>';
-  if (arr(j.sem_produto).length) h += '<p class="hint">Sem o produto achado no site: ' + esc(j.sem_produto.join(', ')) + '.</p>';
+  h = juntar(h, fr.length ? html`<p class="hint">${fr.join(' · ')}</p>` : '');
+  h = juntar(h, j.frete_gratis ? html`<p class="hint">${j.frete_gratis}.</p>` : '');
+  h = juntar(h, arr(j.promocoes).length ? html`<p class="hint">Promoções no carrinho: ${j.promocoes.join('; ')}.</p>` : '');
+  h = juntar(h, arr(j.fora).length ? html`<p class="hint">Fora do estoque agora: ${j.fora.join(', ')}.</p>` : '');
+  h = juntar(h, arr(j.sem_produto).length ? html`<p class="hint">Sem o produto achado no site: ${j.sem_produto.join(', ')}.</p>` : '');
   return h;
 }
-function simulaCarrinho(id, btn){
-  if (btn.disabled || !G[id]) return;
-  var antes = btn.innerHTML;
-  btn.disabled = true; btn.innerHTML = IC_CARRINHO + '<span>Simulando…</span>';
+function simulaCarrinho(id){
+  if (simulating[id] || !G[id]) return;
+  simulating[id] = true; pintaRoteiro();
   fetch('api/carrinho', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({loja: G[id].nome, itens: CARRINHO[id]})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O site da loja não respondeu. Tente de novo.'); return j; }); })
     .then(function(j){ abreJanela('Carrinho no ' + j.loja, 'roteiro', htmlCarrinho(j), null, true); })
     .catch(function(e){ toast(erroMsg(e)); })
-    .then(function(){ btn.disabled = false; btn.innerHTML = antes; });
+    .then(function(){ delete simulating[id]; pintaRoteiro(); });
 }
 export function pintaRoteiro(){
   pintaRotCtrl();
   var el = $('rotRes'), daLista = listaDaCompra();
   ROT = null;
-  var vazio = function(t){ el.innerHTML = comprasSoltas([]) + '<p class="empty">' + t + '</p>'; };  // A compra começada continua à mão
+  var vazio = function(t){ desenhar(html`${comprasSoltas([])}<p class="empty">${t}</p>`, el); };  // A compra começada continua à mão
   if (!estado.lista.length) return vazio('Adicione itens à lista para montar o roteiro.');
   if (!itensDoRoteiro().length && estado.roteiro.escopo !== 'acabando') return vazio(estado.lista.some(function(it){ return !daLista || emLista(it, daLista); }) ? 'Tudo comprado.' : 'Nenhum item nas listas escolhidas.');
   var c = calculaRoteiro();
@@ -220,57 +218,57 @@ export function pintaRoteiro(){
   if (rotVer != null) c.porK.forEach(function(r){ if (r.k === rotVer) ver = r; });
   var pl = ver.pl, n = pl.ids.length, eco = economiaPlano(pl);
   ROT = {pl:pl, sem:c.semPreco, limite:limiteDoRoteiro(pl, c.semPreco)};
-  var h = comprasSoltas(pl.ids) + '<div class="rot-total"><span class="lbl">Total</span><span class="por num">' + brl.format(pl.custo) + '</span><span class="rot-sub">'
-    + (n ? 'em ' + paradasTxt(n) : 'sem sair de casa') + (pl.online.length && n ? ' + pedido online' : '') + (eco > 0 ? ' · economia de ' + brl.format(eco) + ' sobre o preço médio' : '') + '</span></div>' + limiteHtml(ROT.limite);
+  var h = juntar(comprasSoltas(pl.ids), html`<div class="rot-total"><span class="lbl">Total</span><span class="por num">${brl.format(pl.custo)}</span><span class="rot-sub">${
+    n ? 'em ' + paradasTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${eco > 0 ? ' · economia de ' + brl.format(eco) + ' sobre o preço médio' : ''}</span></div>`, limiteHtml(ROT.limite));
   if (ver === c.rec && c.max.ids.length > n && c.max.cobre === pl.cobre){
     var dif = pl.custo - c.max.custo;
-    h += '<p class="i-nota">' + esc('Com ' + paradasTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(dif) + ', por isso recomendo ' + paradasTxt(n) + '. Compare as opções abaixo.') + '</p>';
+    h = juntar(h, html`<p class="i-nota">${'Com ' + paradasTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(dif) + ', por isso recomendo ' + paradasTxt(n) + '. Compare as opções abaixo.'}</p>`);
   }
   var og = ordemGoogle(pl.ids), ids = og ? og.ordem.filter(function(id){ return pl.lojas[id]; }) : pl.ids;
   if (ids.length !== pl.ids.length){ ids = pl.ids; og = null; }  // uma loja sem o lugar no mapa fica fora da rota do Google
   var lis = ids.map(function(id, i){
     var its = pl.lojas[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), l = LOJA[id];
-    return '<li class="parada"><div class="parada-h"><span class="parada-n">' + (i + 1) + '</span><b>' + esc(G[id].nome) + '</b><span class="chip">' + esc(G[id].singular) + '</span><span class="sub num">' + (ROTAS[id] ? carroTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : '') + brl.format(sub) + '</span></div>'
-      + '<ul>' + its.map(function(z){
+    return html`<li class="parada"><div class="parada-h"><span class="parada-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROTAS[id] ? carroTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
+      >${its.map(function(z){
         var dica = dicaParada(z, id);
-        return '<li><span>' + (z.x.n > 1 ? z.x.n + ' × ' : '') + esc(z.x.it.produto) + (dica ? '<small class="r-dica">' + esc(dica) + '</small>' : '') + vistoHtml(z.x.it.produto, id) + '</span><span class="num">' + brl.format(z.y.v * z.x.n) + (z.y.clube ? ' <small>clube</small>' : '') + (z.y.desc ? ' <small>−' + pctTxt(z.y.desc) + '%</small>' : '') + '</span></li>';
-      }).join('') + '</ul><div class="row-form carrinho-row">' + botaoCompra(id) + botaoCarrinho(id, its) + '</div></li>';
+        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${dica ? html`<small class="r-dica">${dica}</small>` : ''}${vistoHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>`;
+      })}</ul><div class="row-form carrinho-row">${botaoCompra(id)}${botaoCarrinho(id, its)}</div></li>`;
   });
   var porNet = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe
   pl.online.forEach(function(z){ (porNet[z.y.id] = porNet[z.y.id] || []).push(z); });
   Object.keys(porNet).forEach(function(id){
     var its = porNet[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), prazo = Math.max.apply(null, its.map(function(z){ return z.y.prazo || 0; }));
-    lis.push('<li class="parada"><div class="parada-h"><span class="chip">Online</span><b>' + esc(G[id].nome) + '</b><span class="sub num">' + (prazo ? 'chega em ' + prazo + (prazo > 1 ? ' dias' : ' dia') + ' · ' : '') + brl.format(sub) + '</span></div>'
-      + '<ul>' + its.map(function(z){ return '<li><span>' + (z.x.n > 1 ? z.x.n + ' × ' : '') + esc(z.x.it.produto) + vistoHtml(z.x.it.produto, id) + '</span><span class="num">' + brl.format(z.y.v * z.x.n) + (z.y.carrinho ? ' + frete' : z.y.frete ? ' c/ frete' : '') + '</span></li>'; }).join('') + '</ul></li>');
+    lis.push(html`<li class="parada"><div class="parada-h"><span class="chip">Online</span><b>${G[id].nome}</b><span class="sub num">${prazo ? 'chega em ' + prazo + (prazo > 1 ? ' dias' : ' dia') + ' · ' : ''}${brl.format(sub)}</span></div><ul
+      >${its.map(function(z){ return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${vistoHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.carrinho ? ' + frete' : z.y.frete ? ' c/ frete' : ''}</span></li>`; })}</ul></li>`);
   });
-  h += '<ol class="paradas">' + lis.join('') + '</ol>';
-  if (n) h += (og ? '<p class="hint">Ordem pelo Google, de carro: ' + km(og.km) + ' e ' + minTxt(og.min) + ', ida e volta.</p>' : '')
-    + (ROTAS_ERRO ? '<p class="hint">' + esc(ROTAS_ERRO) + '</p>' : '')
-    + '<div class="row-form rota-row"><a class="ghost big" href="' + esc(linkRota(ids)) + '" target="_blank" rel="noopener">' + IC_MAPA + '<span>Abrir rota no Maps</span></a></div>';
+  h = juntar(h, html`<ol class="paradas">${lis}</ol>`);
+  h = juntar(h, n ? [og ? html`<p class="hint">Ordem pelo Google, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.</p>` : '',
+    ROTAS_ERRO ? html`<p class="hint">${ROTAS_ERRO}</p>` : '',
+    html`<div class="row-form rota-row"><a class="ghost big" href="${linkRota(ids)}" target="_blank" rel="noopener">${IC_MAPA}<span>Abrir rota no Maps</span></a></div>`] : '');
   function blocoSemPreco(titulo, itens){
     if (!itens.length) return '';
     var qtd = itens.length + (itens.length === 1 ? ' item' : ' itens');
-    return '<details class="rot-aviso"><summary>'
-      + '<svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>'
-      + '<span class="ra-t">' + esc(titulo) + '</span>'
-      + '<span class="ra-n num">' + qtd + '</span>'
-      + '<svg class="ra-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
-      + '</summary><ul class="rot-aviso-lista">'
-      + itens.map(function(x){ return '<li>' + (x.n > 1 ? x.n + ' × ' : '') + esc(x.it.produto) + '</li>'; }).join('')
-      + '</ul></details>';
+    return html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
+      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span
+      class="ra-t">${titulo}</span><span
+      class="ra-n num">${qtd}</span><svg
+      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary
+      ><ul class="rot-aviso-lista">${
+      itens.map(function(x){ return html`<li>${x.n > 1 ? x.n + ' × ' : ''}${x.it.produto}</li>`; })}</ul
+      ></details>`;
   }
-  h += blocoSemPreco('Sem preço nas lojas deste roteiro', pl.fora);
-  h += blocoSemPreco('Sem preço em nenhuma loja', c.semPreco);
+  h = juntar(h, blocoSemPreco('Sem preço nas lojas deste roteiro', pl.fora));
+  h = juntar(h, blocoSemPreco('Sem preço em nenhuma loja', c.semPreco));
   var vistos = {}, ops = [];
   c.porK.forEach(function(r){
     var chaveP = r.pl.ids.toSorted().join('|') + '#' + r.pl.online.length;
     if (vistos[chaveP]) return; vistos[chaveP] = 1;
     var m = r.pl.ids.length, falta = c.comPreco.length - r.pl.cobre;
-    ops.push('<li><button type="button" class="rot-op" data-rotk="' + r.k + '" aria-pressed="' + (r === ver) + '"><span>' + '<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">' + (m ? T_IC.pin : IC_PICK.online) + '</svg>' + (m ? paradasTxt(m) : 'Só online') + (r === c.rec ? ' · recomendado' : '') + '</span><span class="num">' + brl.format(r.pl.custo) + (falta ? ' · sem ' + falta + (falta > 1 ? ' itens' : ' item') : economiaPlano(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlano(r.pl)) : '') + '</span></button></li>');
+    ops.push(html`<li><button type="button" class="rot-op" data-rotk="${r.k}" aria-pressed="${r === ver}"><span><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${m ? T_IC.pin : IC_PICK.online}</svg>${m ? paradasTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.custo)}${falta ? ' · sem ' + falta + (falta > 1 ? ' itens' : ' item') : economiaPlano(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlano(r.pl)) : ''}</span></button></li>`);
   });
-  if (ops.length > 1) h += '<div class="group"><h3>Compare</h3><ul class="rot-ops">' + ops.join('') + '</ul></div>';
-  if (c.ideal.n > n && c.ideal.total < pl.total - 0.004) h += '<p class="hint">Sem limite de paradas: ' + c.ideal.n + ' lojas, ' + brl.format(c.ideal.total) + '.</p>';
-  el.innerHTML = h; iconesGrupos(el);
+  h = juntar(h, (ops.length > 1) ? html`<div class="group"><h3>Compare</h3><ul class="rot-ops">${ops}</ul></div>` : '');
+  h = juntar(h, (c.ideal.n > n && c.ideal.total < pl.total - 0.004) ? html`<p class="hint">Sem limite de paradas: ${c.ideal.n} lojas, ${brl.format(c.ideal.total)}.</p>` : '');
+  desenhar(h, el); iconesGrupos(el);
 }
 $('rotParadas').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; estado.roteiro.paradas = Number(b.dataset.v); rotVer = null; salvar(); pintaRoteiro(); pintaHero(); });
 $('rotEscopo').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; estado.roteiro.escopo = b.dataset.v; rotVer = null; salvar(); pintaRoteiro(); pintaHero(); });
@@ -286,12 +284,12 @@ $('rotListas').addEventListener('click', function(e){
   estado.roteiro.listas = [b.dataset.rl];
   rotVer = null; salvar(); pintaRoteiro();
 });
-$('rotRes').addEventListener('click', function(e){ var c = e.target.closest('[data-carrinho]'); if (c) return simulaCarrinho(c.dataset.carrinho, c); var cp = e.target.closest('[data-comprar]'); if (cp) return abreCompra(cp.dataset.comprar); if (e.target.closest('#rotDepois')) return abreDepois(); var b = e.target.closest('[data-rotk]'); if (!b) return; rotVer = Number(b.dataset.rotk); pintaRoteiro(); });
+$('rotRes').addEventListener('click', function(e){ var c = e.target.closest('[data-carrinho]'); if (c) return simulaCarrinho(c.dataset.carrinho); var cp = e.target.closest('[data-comprar]'); if (cp) return abreCompra(cp.dataset.comprar); if (e.target.closest('#rotDepois')) return abreDepois(); var b = e.target.closest('[data-rotk]'); if (!b) return; rotVer = Number(b.dataset.rotk); pintaRoteiro(); });
 
 /* =====: o Comprar agora de cada parada: a lista daquela loja numa tela só, para marcar com uma mão. O que está marcado fica neste aparelho, por
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
    (que devolve a compra como estava) e o Quanto pagou?. */
-export var IC_CESTA = '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>';
+export var IC_CESTA = svg`<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>`;
 export var ROT = null, COMPRA = null, COMPRA_MS = 12 * 3600000, compraT = null;
 export function setCompraT(v) { return (compraT = v); }
 export function setCOMPRA(v) { return (COMPRA = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
@@ -324,9 +322,9 @@ function limiteDoRoteiro(pl, sem){
 function limiteHtml(l){
   if (!l) return '';
   var ate = ' até ' + dataBR(l.ate) + '. ', da = (l.so ? 'Esta lista dá ' : 'No mercado, esta lista dá ') + brl.format(l.soma), sem = l.sem ? (l.sem === 1 ? ' 1 item sem preço fica' : ' ' + l.sem + ' itens sem preço ficam') + ' fora da conta.' : '';
-  if (l.passa < 0.005) return '<p class="hint rot-cabe" id="rotLimite">' + esc(l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + ate + da + ' e cabe.' + sem) + '</p>';
-  return '<div class="rot-aviso" id="rotLimite"><div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span class="ra-t">'
-    + (l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')) + '</span></div><div class="rot-aviso-acoes"><p class="rot-lim-t">'
-    + esc(l.nome + ': ' + (l.sobra > 0 ? 'sobram ' + brl.format(l.sobra) : l.sobra < 0 ? brl.format(-l.sobra) + ' acima' : 'nada sobra') + ate + da + '.' + sem) + '</p>'
-    + '<div class="row-form"><button type="button" class="ghost big" id="rotDepois">' + icPick(IC_PICK.relogio) + '<span>Deixar para depois</span></button></div></div></div>';
+  if (l.passa < 0.005) return html`<p class="hint rot-cabe" id="rotLimite">${l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + ate + da + ' e cabe.' + sem}</p>`;
+  return html`<div class="rot-aviso" id="rotLimite"><div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span class="ra-t">${
+    l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span></div><div class="rot-aviso-acoes"><p class="rot-lim-t">${
+    l.nome + ': ' + (l.sobra > 0 ? 'sobram ' + brl.format(l.sobra) : l.sobra < 0 ? brl.format(-l.sobra) + ' acima' : 'nada sobra') + ate + da + '.' + sem}</p><div
+    class="row-form"><button type="button" class="ghost big" id="rotDepois">${icPick(IC_PICK.relogio)}<span>Deixar para depois</span></button></div></div></div>`;
 }

@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import sqlite3
@@ -61,6 +62,17 @@ atexit.register(apagar_pasta, RAIZ_TEMP)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from fake_ha import FakeHA, free_port  # noqa: E402,F401
+
+
+def screen_source() -> str:
+    """A tela como foi escrita (as partes da web/, sem os import), para o teste que lê o código: o app.js é montado, com outras aspas e outros nomes."""
+    parts = []
+    for folder, subfolders, files in os.walk(os.path.join(ROOT, "web")):
+        subfolders[:] = sorted(p for p in subfolders if p != "vendor")
+        for name in sorted(n for n in files if n.endswith(".js")):
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                parts.append(re.sub(r"^import [^\n]*;\n|^export (?=const |let |function |async function )", "", f.read(), flags=re.M))
+    return "".join(parts)
 
 
 def fixture_data() -> dict:

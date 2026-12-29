@@ -2,7 +2,8 @@
 import { S } from "../core/state.js";
 import { semAcento, temTudo } from "../helpers/format.js";
 import { buscaPesquisas } from "../screens/research.js";
-import { esc, ic } from "./icons.js";
+import { html, valorVivo } from "../shared/lit.js";
+import { ic } from "./icons.js";
 import { mosaico } from "./mosaic.js";
 
 /* O campo no alto, sempre à vista; filtra enquanto se escreve, sem acento nem maiúscula. Nas Configurações, com algo escrito, os cartões de todas as
@@ -10,10 +11,10 @@ import { mosaico } from "./mosaic.js";
 export const bq = k => (S.bq && S.bq[k]) || '';
 // Lado, o que vai na mesma linha, à direita do campo. Sem achar nada, a mesma frase em toda busca, com o Limpar ao lado
 export const campoBusca = (k, ph, lado = '') => {
-  const campo = `<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('search', 'ic-s')}</span>
-      <input id="bq-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-bq-campo="${k}" placeholder="Procurar" aria-label="${ph}" value="${esc(bq(k))}">${k === 'mem' ? '' : '<kbd aria-hidden="true">/</kbd>'}
-      <button type="button" class="busca-x" data-a="bq-limpar" data-v="${k}" aria-label="Limpar a busca"${bq(k) ? '' : ' hidden'}>${ic('x', 'ic-s')}</button></div>`;
-  return `${lado ? `<div class="busca-linha">${campo}${lado}</div>` : campo}
+  const campo = html`<div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('search', 'ic-s')}</span>
+      <input id="bq-${k}" class="inp" type="search" autocomplete="off" enterkeyhint="search" data-bq-campo="${k}" placeholder="Procurar" aria-label="${ph}" .value=${valorVivo(bq(k))}>${k === 'mem' ? '' : html`<kbd aria-hidden="true">/</kbd>`}
+      <button type="button" class="busca-x" data-a="bq-limpar" data-v="${k}" aria-label="Limpar a busca" ?hidden=${!bq(k)}>${ic('x', 'ic-s')}</button></div>`;
+  return html`${lado ? html`<div class="busca-linha">${campo}${lado}</div>` : campo}
     <div class="bq-vazio" data-bq-vazio="${k}" hidden><p class="lead">Nada com esse nome. Tente outra palavra.</p><button type="button" class="btn out" data-a="bq-limpar" data-v="${k}">${ic('x', 'ic-s')}Limpar</button></div>`;
 };
 export function aplicarBuscas() {
@@ -36,7 +37,7 @@ function buscaCategorias() {
   const q = semAcento(bq('cat'));
   let algum = false;
   document.querySelectorAll('#app > section.card').forEach(c => {
-    const h = c.querySelector(':scope > .rot h2'), todo = !q || temTudo(semAcento(h && h.firstChild ? h.firstChild.textContent : ''), q);
+    const h = c.querySelector(':scope > .rot h2'), todo = !q || temTudo(semAcento(h ? h.dataset.nome || h.textContent : ''), q);
     let n = 0;
     c.querySelectorAll('.cat-linha').forEach(l => { const v = todo || temTudo(semAcento(l.textContent), q); l.hidden = !v; if (v) n++; });
     c.hidden = !todo && !n;

@@ -171,6 +171,8 @@ async def main():
                       and [x.strip() for x in await pg.locator("#os-apps .sb-aqui").all_inner_texts()] == [f"Este app · v{VERSAO}"],
                       f"{tag}: o EconomIA marcado, Este app · v{VERSAO}")
                 links = await pg.evaluate("[...document.querySelectorAll('#mp-sobre a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
+                report = links.pop(8)
+                check(report[0].startswith(f"{GH}/CorrerIA/issues/new?template=bug_report.yml&module=") and "+EconomIA&version=" in report[0] and report[1:] == ["_blank", "noopener"], f"{tag}: Relatar problema abre o formulário preenchido ({report})")
                 check(links == [[page_of(r), "_blank", "noopener"] for _, r, _ in APPS] + [[GH, "_blank", "noopener"]], f"{tag}: os 8 links abrem fora ({links})")
                 gh = pg.locator("#mp-sobre a.sb-github")
                 check((await gh.inner_text()).strip() == "Meu GitHub" and "btn" in await gh.get_attribute("class"), f"{tag}: Meu GitHub")
@@ -248,7 +250,7 @@ async def main():
                 if pc:
                     side = (await pg.locator("#lado .side-foot").inner_text()).strip()
                     check(side.startswith(f"EconomIA {VERSAO}"), f"{tag}: a mesma versão na barra lateral ({side})")
-                check('server_version = "EconomIA/" + settings.VERSAO' in ler("app", "server.py") and "var VERSAO = '__VERSAO__';" in ler("page", "painel.html"),
+                check('server_version = "EconomIA/" + settings.VERSAO' in ler("app", "server.py") and 'var VERSAO = "__VERSAO__";' in ler("page", "painel.html"),
                       f"{tag}: a versão só no config.yaml (o servidor lê; a página recebe no montar_pagina.py)")
                 check(not pg.erros, f"{tag}: sem erros na página {pg.erros}")
                 await b.close()

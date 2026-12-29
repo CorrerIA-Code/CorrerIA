@@ -5,6 +5,7 @@ import { aplicarBuscas } from "../components/search-box.js";
 import { toast } from "../components/toast.js";
 import { D, manPesqOn } from "../core/state.js";
 import { $, plural } from "../helpers/format.js";
+import { desenhar, html } from "../shared/lit.js";
 import { guardarManual, manualCorpo } from "./item-manual.js";
 import { IMAN, buscaOn } from "./item-research.js";
 
@@ -22,12 +23,12 @@ function renderManAll() {
   // volta a faltar
   const pinta = (aba, tem, dito, pill) => {
     const sl = $(`#view [data-slot="${aba}-list"]`), feito = (g) => !!g.r && !(g.r.limpo || []).includes(aba), ordem = (g) => (!feito(g) ? 2 : tem(g) ? 0 : 1);
-    if (sl) sl.innerHTML = listaPesq(gs.toSorted((a, b) => ordem(a) - ordem(b) || porNome(a, b)).map((g) => linhaItem("man-open", g, feito(g) ? `${dito(g)} · ${whenShort(g.r.em)}` : "Ainda não buscado", pill(g, feito(g)))),
-      "Nenhum item com marca e modelo. Escreva os dois no Editar do item.");
+    if (sl) desenhar(listaPesq(gs.toSorted((a, b) => ordem(a) - ordem(b) || porNome(a, b)).map((g) => linhaItem("man-open", g, feito(g) ? `${dito(g)} · ${whenShort(g.r.em)}` : "Ainda não buscado", pill(g, feito(g)))),
+      "Nenhum item com marca e modelo. Escreva os dois no Editar do item."), sl);
   };
   const ha = (g) => (g.r.recall ? g.r.recall.ha : null);
-  pinta("recall", ha, (g) => (ha(g) ? "Recall" : ha(g) === false ? "Sem recall" : "Sem informação"), (g, feito) => (feito && ha(g) ? `<span class="pill warn">Recall</span>` : ""));
-  pinta("manual", (g) => g.r.manual, (g) => (g.r.manual ? "Manual achado" : "Sem manual"), (g) => (g.naFicha ? `<span class="pill">Guardado na ficha</span>` : ""));
+  pinta("recall", ha, (g) => (ha(g) ? "Recall" : ha(g) === false ? "Sem recall" : "Sem informação"), (g, feito) => (feito && ha(g) ? html`<span class="pill warn">Recall</span>` : ""));
+  pinta("manual", (g) => g.r.manual, (g) => (g.r.manual ? "Manual achado" : "Sem manual"), (g) => (g.naFicha ? html`<span class="pill">Guardado na ficha</span>` : ""));
   aplicarBuscas();
 }
 // a janela de um item: a mesma resposta da ficha (manualCorpo), com Buscar de novo, Apagar e Ver item

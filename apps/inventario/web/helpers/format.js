@@ -1,37 +1,6 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
-import { CORES_CAT } from "../core/constants.js";
-import { D } from "../core/state.js";
-import { SWATCH } from "../screens/room.js";
-import { CORES_ID, PALETA } from "../shared/palette.js";
+import { html } from "../shared/lit.js";
 
-export function coresDe(pares, lista) {
-  const cores = CORES_ID, dada = Object.fromEntries(lista.filter((c) => cores.includes(c.cor)).map((c) => [c.id, c.cor]));
-  const livres = cores.slice(0, -1).filter((k) => !Object.values(dada).includes(k));
-  let volta = 0;
-  return Object.fromEntries(pares.map(([k]) => [k, dada[k] || (k === "outros" || k === "c-outros" ? "grafite" : livres.shift() || cores[volta++ % (cores.length - 1)])]));
-}
-export const corCat = (k) => CORES_CAT.casa[k] || CORES_CAT.cons[k] || "grafite";
-// a cor de uma categoria nova: a menos usada (a primeira, no empate), sem o Grafite
-export const corLivre = (cons) => {
-  const usadas = Object.values(cons ? CORES_CAT.cons : CORES_CAT.casa), n = (k) => usadas.filter((u) => u === k).length;
-  return CORES_ID.slice(0, -1).reduce((a, k) => (n(k) < n(a) ? k : a));
-};
-export const pontoCat = (k) => `<span class="cat-dot" data-accent="${esc(corCat(k))}" aria-hidden="true"></span>`;
-// A cor do cômodo (rooms[].cor, a conta do comodos_com_cor do clean.py). As áreas (Bens, Consumíveis) ficam sem: o botão delas continua com o
-// ícone. Como nas categorias, a cor vai só no pontinho e no botão marcado; a tela continua na cor do app
-export const corRoom = (rid) => { const r = D && D.roomById.get(rid); return r && !r.kind && CORES_ID.includes(r.cor) ? r.cor : ""; };
-export const pontoRoom = (rid) => { const c = corRoom(rid); return c ? `<span class="cat-dot" data-accent="${esc(c)}" aria-hidden="true"></span>` : ""; };
-// o botão de um cômodo: com a cor, o pk-acc e o pontinho no lugar do ícone; sem, o ícone
-export const roomPk = (rid, icone = "rooms") => { const c = corRoom(rid); return c ? { cls: " pk-acc", attr: ` data-accent="${esc(c)}"`, ico: pontoRoom(rid) } : { cls: "", attr: "", ico: ic(icone, "sm") }; };
-// a escolha de um cômodo nas janelas de alterar vários (as .chip com o rádio)
-export const chipRoom = (chip, name, r) => (corRoom(r.id) ? chip(name, r.id, pontoRoom(r.id) + esc(r.name)).replace('<label class="chip">', `<label class="chip pk-acc" data-accent="${esc(corRoom(r.id))}">`) : chip(name, r.id, esc(r.name), false, "rooms"));
-// a cor de um cômodo novo: a menos usada (a primeira, no empate), sem o Grafite, como a de uma categoria nova
-export const corLivreRoom = () => {
-  const usadas = D.rooms.map((r) => r.cor), n = (k) => usadas.filter((u) => u === k).length;
-  return CORES_ID.slice(0, -1).reduce((a, k) => (n(k) < n(a) ? k : a));
-};
-// o campo Cor (as 12 da paleta), o mesmo na categoria e no cômodo
-export const campoCor = (id, cor0) => `<div class="field"><span class="lbl" id="${id}-l">Cor</span><div class="swatches cn-cores" role="radiogroup" aria-labelledby="${id}-l">${PALETA.map(({ id: k, nome: v }) => `<label class="sw" data-accent="${k}"><input type="radio" name="cor" value="${k}"${k === cor0 ? " checked" : ""}>${SWATCH}<span>${v}</span></label>`).join("")}</div></div>`;
 export const SOURCES = { foto: "Catalogado por foto", informado: "Valor informado", ia: "Leitura por IA", voz: "Cadastro por voz", manual: "Cadastro manual", correria: "Pelo CorrerIA", aparelhos: "Do Home Assistant" };
 export const ORDERS = [["rel", "Mais relevantes"], ["val", "Maior valor"], ["valasc", "Menor valor"], ["az", "Nome, de A a Z"], ["new", "Mais recentes"], ["code", "Código"]];
 export const PREVIEW = !!window.INV_PREVIEW;
@@ -54,7 +23,7 @@ export const CAMERA = CAMERA_DIRECT || ANDROID_APP;
 export const MULTI_PICK = !ANDROID_APP;
 // O ícone do app (o mesmo desenho do ícone do app no Home Assistant: a etiqueta com R$ e o fio), na cor
 // escolhida em Mais > Configurações > Aparência. O fio fica na cor do texto, para aparecer no tema escuro.
-export const APP_ICON = `<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-12 17 19)"><path d="M10 10h18a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1-2.5 2.5H10l-7-7v-4z" style="fill:var(--tag);stroke:var(--tag-edge)" stroke-width="1"/><path d="M12.6 12.6v12.8" style="stroke:var(--tag-ink)" stroke-opacity=".32" stroke-width="1.1" stroke-dasharray="1.7 1.5"/><circle cx="8" cy="19" r="2.3" style="fill:var(--paper);stroke:var(--tag-ring)" stroke-width="1.3"/><text x="21.8" y="23.3" text-anchor="middle" class="tag-rs" font-size="10.5">R$</text></g><path d="M8.2 20.9C6.6 15 5.7 8.6 7 2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+export const APP_ICON = html`<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-12 17 19)"><path d="M10 10h18a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1-2.5 2.5H10l-7-7v-4z" style="fill:var(--tag);stroke:var(--tag-edge)" stroke-width="1"/><path d="M12.6 12.6v12.8" style="stroke:var(--tag-ink)" stroke-opacity=".32" stroke-width="1.1" stroke-dasharray="1.7 1.5"/><circle cx="8" cy="19" r="2.3" style="fill:var(--paper);stroke:var(--tag-ring)" stroke-width="1.3"/><text x="21.8" y="23.3" text-anchor="middle" class="tag-rs" font-size="10.5">R$</text></g><path d="M8.2 20.9C6.6 15 5.7 8.6 7 2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 export const BRAND = APP_ICON;
 
 // ------------------------------------------------------------------ utilidades
@@ -73,9 +42,11 @@ export const int = (n) => nf0.format(n || 0);
 export const plural = (n, one, many) => `${int(n)} ${n === 1 ? one : many}`;
 export const pct = (v, t) => (t > 0 ? (v / t) * 100 : 0);
 export const pctFmt = (p) => (p === 0 ? "0%" : p < 1 ? "<1%" : `${Math.round(p)}%`);
-export const ic = (n, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+export const ic = (n, cls = "") => html`<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// o mesmo ícone em texto, para as partes comuns que ainda são em texto (shared/)
+export const iconText = (n, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // O ícone pequeno e o nome de uma escolha em botões, como as que já tinham (o Hoje, o Lançar, a Garantia)
-export const icTxt = (n, t) => `${ic(n, "sm")}<span>${t}</span>`;
+export const icTxt = (n, t) => html`${ic(n, "sm")}<span>${t}</span>`;
 export const src = (f, kind = "thumbs") => (window.INV_PHOTO_URL && window.INV_PHOTO_URL(f, kind)) || `${kind}/${encodeURIComponent(f)}`;
 export const parseDate = (s) => { const t = Date.parse(s || ""); return Number.isNaN(t) ? 0 : t; };
 const dfDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });

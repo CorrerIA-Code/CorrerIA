@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from unittest import mock
 
-from apoio import CEP, Cenario, categoria, estraga, guardado, prod, ruins
+from apoio import CEP, Cenario, categoria, estraga, guardado, prod, ruins, read_screen
 
 PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\0" * 32).decode()
 
@@ -224,8 +224,7 @@ class Config(Rotas):
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": "abc", "cep": CEP}), (400, {"erro": "Revisão inválida."}))
         self.assertEqual(self.pede("PUT", "/api/config", {"rev": [1], "cep": CEP})[0], 400)
         # a página: manda o X-Pagina no Salvar e na cor, e no 409 junta o que está gravado com o que mudou e manda de novo
-        with open(os.path.join(os.path.dirname(S.__file__), "..", "page", "painel.html"), encoding="utf-8") as f:
-            pagina = f.read()
+        pagina = read_screen()
         self.assertIn("fetch('api/config', {method:'PUT', headers:{'Content-Type':'application/json', 'X-Pagina':PAGINA}", pagina)
         self.assertIn("fetch('api/cor', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGINA}", pagina)
         self.assertIn("if (r.status === 409 && vez < 6) return r.json().then(function(j){", pagina)

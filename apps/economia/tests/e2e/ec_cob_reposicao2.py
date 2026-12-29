@@ -22,7 +22,7 @@ FONTES = {"cronologia": {"tem": True, "itens": [{"nome": "Vitamina do Beto"}]}, 
     {"nome": "Sabão Coral 2 L", "id": "c1", "foto": "c1", "dias": 45, "dura_ate": dia(30)}, {"nome": "Esponja", "id": "c2", "foto": "c2", "dura_ate": dia(2)}, {"nome": "Amaciante", "dura_ate": dia(2)}, {"nome": "Álcool", "dura_ate": dia(0)}, {"nome": "", "dura_ate": dia(1)}, {"nome": "Esponja", "dura_ate": dia(5)}]}}
 CFG = {"lista": [], "historico": [], "sync": {"ativo": False}, "reposicao": CASA, "repor": {"inventario": True, "cronologia": True}}
 ABRE = "async () => { T.irPara('mais', 'reposicao'); T.pintaReposicao(); await ate(() => T.REP_F); await dorme(60); T.pintaReposicao(); }"
-GRUPOS = "() => [...document.querySelectorAll('#repLista .rep-grp')].map((g) => [g.querySelector('h2').childNodes[1].textContent, g.querySelector('.sec-n').textContent, [...g.querySelectorAll('.hist-add > b')].map((b) => b.childNodes[0].textContent)])"
+GRUPOS = "() => [...document.querySelectorAll('#repLista .rep-grp')].map((g) => [[...g.querySelector('h2').childNodes].find((x) => x.nodeType === 3).data, g.querySelector('.sec-n').textContent, [...g.querySelectorAll('.hist-add > b')].map((b) => [...b.childNodes].find((x) => x.nodeType === 3).data)])"
 
 
 async def com_fotos(pg):
@@ -37,7 +37,7 @@ async def a_lista():
         await pg.evaluate(ABRE)
         # o consumível mudou de nome lá: a foto continua, pelo id guardado no item
         await pg.evaluate("() => ate(() => document.querySelector('#repLista img.rep-foto'))")
-        r = await pg.evaluate("() => [...document.querySelectorAll('#repLista li')].filter((l) => l.querySelector('img.rep-foto')).map((l) => l.querySelector('b').childNodes[0].textContent)")
+        r = await pg.evaluate("() => [...document.querySelectorAll('#repLista li')].filter((l) => l.querySelector('img.rep-foto')).map((l) => [...l.querySelector('b').childNodes].find((x) => x.nodeType === 3).data)")
         check(r == ["Sabão de casa"], f"a foto do consumível pelo id ({r})")
         # os grupos
         casos = [("categoria", [["Farmácia", "1", ["Vitamina do Beto"]], ["Sem categoria", None, None]]), ("origem", [["Você", "4", None], ["CronologIA", "1", None], ["InventarIA", "1", None]]),

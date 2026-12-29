@@ -42,7 +42,7 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 
 ## Peças de apoio
 
-- `apoio.py`: `servidor()` carrega o `server.py` do zero numa pasta de dados temporária, sem internet; `LojasFalsas`
+- `apoio.py`: `read_screen()` é a página como foi escrita, para o teste que lê o código (na montada, o esbuild troca as aspas e os nomes); `servidor()` carrega o `server.py` do zero numa pasta de dados temporária, sem internet; `LojasFalsas`
   responde como a busca da VTEX (regiões, texto, código de barras, seção), o OAuth e o previsor de categorias do
   Mercado Livre, o Open Food Facts, páginas soltas (com cabeçalhos, redirecionamento ou `FECHA`, a conexão fechada sem
   resposta) e rotas com função (`rotas[caminho] = f(pedido)`: Overpass, Google, Brave, Graph API, Shopee, AliExpress); `prod()` monta
@@ -247,6 +247,8 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_casa_escolhas.py`: a Casa e as escolhas em botões, com o ícone de cada uma, e o respiro dos cartões.
 - `e2e/ec_nomes.py`: nomes com emoji ou noutro alfabeto: o corte por letra inteira e dois itens diferentes na lista.
 - `e2e/ec_busca_nada.py`: a busca que não acha nada, com o Limpar, em cada tela; os Combustíveis sem resposta; o Exportar.
+- `e2e/ec_lit.py`: a tela em Lit: o campo em que se escreve continua o mesmo na pintura seguinte, o ícone acompanha o texto do botão, e nada do que uma
+  pessoa ou uma loja escreve vira marcação.
 - `e2e/ec_janelas.py`: as janelas do app em quatro larguras: o título, os 18 px dos quatro lados, as escolhas e o contraste.
 
 `python3 tools/montar_pagina.py --conferir` (também no GitHub) garante que a página do add-on foi montada da fonte.

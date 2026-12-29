@@ -10,10 +10,11 @@ Compara a lista de compras da casa nas farmácias, mercados e pet shops perto do
 
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, as buscas ficam em `app/search/` e `app/stores/`, e o
   resto, nas pastas por assunto.
-- **A tela** (HTML, CSS e JavaScript ES5, sem framework) fica em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `markup`, `styles`), que o
-  `tools/build.py` junta numa página só, em `page/`, na ordem do `web/order.json`. Dela o `tools/montar_pagina.py` (o build roda ele) faz a do
-  `app/www/`, com os componentes de `shared/web` embutidos: nunca edite as duas geradas. A página roda sozinha com os
-  dados de exemplo, sem erros no console.
+- **A tela** é em Lit, no DOM comum, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `markup`, `styles`): leia o
+  `docs/technical/screens-lit.md`, na raiz. O `web/main.js` traz todas as partes de JavaScript, e elas rodam na ordem dele: uma nova entra lá. O
+  `tools/build.py` monta o `page/app.js` e, com o CSS e o HTML, a página (`page/painel.html`); dela o `tools/montar_pagina.py` (o build roda ele)
+  faz a do `app/www/`, com os componentes de `shared/web` embutidos: nunca edite as geradas. A página roda sozinha com os dados de exemplo, sem erros
+  no console.
 - **Os dados** ficam no banco `/data/economia.db`; as chaves, em `/data/segredos.json` (600).
 - **Quem abre**: nasce só para quem administra; é conferido a cada pedido (`liberado()`, do `shared/python/http_app.py`).
 - **Como cada parte funciona por dentro** está no `docs/tecnico.md`: leia a seção do que for mexer (`grep -n "^## "`) e atualize na mesma versão.

@@ -284,6 +284,6 @@ class Versao(Base):
         self.assertEqual(self.S.VERSAO, esperado)
         self.assertEqual(self.S.Painel.server_version, "EconomIA/" + esperado)
         with open(os.path.join(raiz, "app", "www", "index.html"), encoding="utf-8") as f:
-            self.assertIn("var VERSAO = '" + esperado + "';", f.read(), "a página montada tem a mesma versão")
+            self.assertIn(f'var VERSAO = "{esperado}";', f.read(), "a página montada tem a mesma versão")
 
 

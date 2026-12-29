@@ -10,7 +10,8 @@ import { finalizeThen } from "../components/viewer.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
 import { S, dataCurta, derive, removeItem, setRev, upsertItem, vl } from "../core/state.js";
-import { $, cursorNo, esc, ic, int, money, moneyInput, plural } from "../helpers/format.js";
+import { $, cursorNo, ic, int, money, moneyInput, plural } from "../helpers/format.js";
+import { clearBusy, desenhar, html, live, markBusy, pedacos, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { PCTS, comPct, pctDe, pctRotulo } from "./sales.js";
 
@@ -22,10 +23,10 @@ export function selEditVenda(its) {
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const semValor = its.filter((i) => !(base.get(i.id) > 0)).length;
   if (semValor === its.length) { toast(its.length === 1 ? "O item não tem valor para calcular o preço." : "Nenhum tem valor para calcular o preço."); return; }
-  const lote = janelaLote(n, `
+  const lote = janelaLote(n, html`
           <div class="field" data-f="pct"><span class="lbl" id="bv-l-pct">Percentual sobre o valor</span>
             <p class="help">O preço de venda sai do valor de cada um.${semValor ? ` ${semValor === 1 ? "Um sem valor fica com o preço de antes." : `${int(semValor)} sem valor ficam com o preço de antes.`}` : ""}</p>
-            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="bv-l-pct">${chipManter("bv-pct")}${PCTS.map((p) => chipLote("bv-pct", p, pctRotulo(p), false, "tag")).join("")}</div>
+            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="bv-l-pct">${chipManter("bv-pct")}${PCTS.map((p) => chipLote("bv-pct", p, pctRotulo(p), false, "tag"))}</div>
             <div class="vp-outro"><input id="bv-pct-n" class="input" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>
           <div class="field dobravel" data-f="previa"><span class="lbl" id="bv-l-previa">${oti("tag")}Como vão ficar</span><ul class="vp-lista" data-vp-lista aria-labelledby="bv-l-previa"></ul></div>`, "bv"), { dlg, ok } = lote;
   const outro = $("#bv-pct-n", dlg), ul = $("[data-vp-lista]", dlg), previa = $('[data-f="previa"]', dlg);
@@ -33,7 +34,7 @@ export function selEditVenda(its) {
   const sync = () => {
     const p = pct();
     if (p === null) outro.setAttribute("aria-invalid", "true"); else outro.removeAttribute("aria-invalid");
-    ul.innerHTML = its.map((i) => `<li><span class="vp-n">${esc(i.name)}</span><span class="vp-v">${preco(i, p) ? esc(money(preco(i, p))) : "Sem preço"}</span></li>`).join("");
+    desenhar(pedacos(its.map((i) => html`<li><span class="vp-n">${i.name}</span><span class="vp-v">${preco(i, p) ? money(preco(i, p)) : "Sem preço"}</span></li>`)), ul);
     // fechado, ao lado do título: quantos e a soma dos preços pedidos
     previa.dataset.vazio = `${plural(its.length, "item", "itens")} · ${money(its.reduce((t, i) => t + preco(i, p), 0))}`;
     valoresCampos(dlg);
@@ -68,14 +69,12 @@ export const tirarDaVenda = (it) => mudaItem(it, { sale: false }, { sale: it.sal
 function listaFicou(slot, iid, aoMudar) {
   const quer = new Set();
   let r = null, erro = null;
-  const linha = (x) => `<li><button type="button" class="irow selr" data-ficou="${esc(x.id)}" aria-pressed="${quer.has(x.id)}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
-      <span class="ib"><span class="nm">${esc(x.nome)}</span><span class="meta"><span class="z">${esc([x.app, x.diz].filter(Boolean).join(" · "))}</span></span></span></button></li>`;
+  const linha = (x) => html`<li><button type="button" class="irow selr" data-ficou="${x.id}" aria-pressed=${live(String(quer.has(x.id)))}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
+      <span class="ib"><span class="nm">${x.nome}</span><span class="meta"><span class="z">${[x.app, x.diz].filter(Boolean).join(" · ")}</span></span></span></button></li>`;
   const pinta = () => {
     const its = (r && r.itens) || [], mudos = (r && r.mudos) || [];
-    slot.innerHTML = erro ? naoVeio(erro, "data-ficou-denovo") : !r ? `<p class="muted"><span class="spin"></span> Procurando nos outros apps…</p>`
-      : (its.length ? `<ul class="ilist ficou-l">${its.map(linha).join("")}</ul>` : "")
-        + (mudos.length ? naoVeio(new Error(`${mudos.length > 1 ? `${mudos.slice(0, -1).join(", ")} e ${mudos.at(-1)} não responderam` : `O ${mudos[0]} não respondeu`}.`), "data-ficou-denovo") : "")
-        + (its.length || mudos.length ? "" : `<p class="muted">Nada deste item nos outros apps.</p>`);
+    desenhar(erro ? naoVeio(erro, { 'data-ficou-denovo': '' }) : !r ? html`<p class="muted"><span class="spin"></span> Procurando nos outros apps…</p>`
+      : pedacos([its.length ? html`<ul class="ilist ficou-l">${its.map(linha)}</ul>` : "", mudos.length ? naoVeio(new Error(`${mudos.length > 1 ? `${mudos.slice(0, -1).join(", ")} e ${mudos.at(-1)} não responderam` : `O ${mudos[0]} não respondeu`}.`), { 'data-ficou-denovo': '' }) : "", its.length || mudos.length ? "" : html`<p class="muted">Nada deste item nos outros apps.</p>`]), slot);
     aoMudar(quer.size);
   };
   const ler = async () => {
@@ -104,12 +103,13 @@ export function openPararResto(id) {
   if (!v) return;
   const entry = openDialog({
     cls: "modal narrow", label: "Parar o resto",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("ban", "Parar o resto")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="form"><p class="help">O que é de ${esc(v.name)} nos outros apps. O Desfazer da venda traz de volta.</p><div data-slot="ficou"></div><div class="formerr" data-err hidden></div></div></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("ban", "Parar o resto")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b"><div class="form"><p class="help">O que é de ${v.name} nos outros apps. O Desfazer da venda traz de volta.</p><div data-slot="ficou"></div><div class="formerr" data-err hidden></div></div></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("check")}Parar</button></div></div>`,
   });
   const dlg = entry.dlg, ok = $("[data-ok]", dlg), err = $("[data-err]", dlg);
-  const quais = listaFicou($('[data-slot="ficou"]', dlg), id, (n) => { ok.disabled = !n; ok.innerHTML = `${ic("check")}${n ? `Parar ${int(n)}` : "Parar"}`; err.hidden = true; });
+  const paintLabel = (n) => desenhar(pedacos([ic("check"), n ? `Parar ${int(n)}` : "Parar"]), ok);
+  const quais = listaFicou($('[data-slot="ficou"]', dlg), id, (n) => { ok.disabled = !n; paintLabel(n); err.hidden = true; });
   const guarda = (res) => { setRev(res.rev); S.sold = (S.sold || []).map((x) => (x.id === id ? res.sold : x)); refreshAll(); };
   const volta = async (n) => {
     try {
@@ -121,7 +121,7 @@ export function openPararResto(id) {
   dlg.addEventListener("click", async (e) => {
     if (e.target.closest("[data-x]")) return void requestClose(entry);
     if (!e.target.closest("[data-ok]")) return;
-    ok.disabled = true; ok.innerHTML = `<span class="spin"></span>Parando`;
+    markBusy(ok, html`<span class="spin"></span>Parando`);
     try {
       const era = (v.soldParou || []).length, res = await API.post(`api/sold/${encodeURIComponent(id)}/parar`, { ids: quais() });
       finalizeThen(entry, () => {
@@ -130,26 +130,26 @@ export function openPararResto(id) {
         if (res.erro_parar) fail(new Error(`${res.parou ? `${pararam(res.parou)}. ` : ""}Não parou: ${res.erro_parar}`));
         else toast(pararam(res.parou), n > 0 ? { action: "Desfazer", onAction: () => volta(n) } : {});
       });
-    } catch (er) { err.hidden = false; err.textContent = er.message; ok.disabled = false; ok.innerHTML = `${ic("check")}Parar`; }
+    } catch (er) { err.hidden = false; err.textContent = er.message; clearBusy(ok); paintLabel(0); }
   });
 }
 export function openVendido(it) {
-  const chip = (name, value, label, on = false, icone = "") => `<label class="chip"${value === "outra" ? " data-outra" : ""}><input type="radio" name="${name}" value="${esc(value)}"${on ? " checked" : ""}>${icone ? `${ic(icone, "sm")}<span${value === "outra" ? " data-outra-l" : ""}>${label}</span>` : label}</label>`;
+  const chip = (name, value, label, on = false, icone = "") => html`<label class="chip" ?data-outra=${value === "outra"}><input type="radio" name="${name}" value="${value}" .checked=${live(!!on)}>${icone ? html`${ic(icone, "sm")}<span ?data-outra-l=${value === "outra"}>${label}</span>` : label}</label>`;
   const hojeIso = diaMais(0), ontemIso = diaMais(-1);
   const antes = { veiculos: "Comunique a venda no Detran. Sem isso, as multas podem vir para você.", eletronicos: "Saia das contas do aparelho e apague os dados." }[it.cat];
   const entry = openDialog({
     cls: "modal narrow", label: "Vendido",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("check", "Vendido")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("check", "Vendido")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-vd><div class="form">
-          <p class="help">${esc(it.name)} sai do inventário e fica em Vendas › Vendidos.</p>
-          <div class="field"><label for="vd-valor">Valor da venda</label><div class="money"><input id="vd-valor" class="input" name="valor" aria-required="true" inputmode="decimal" value="${esc(moneyInput((it.sale || {}).price))}" autocomplete="off"></div></div>
+          <p class="help">${it.name} sai do inventário e fica em Vendas › Vendidos.</p>
+          <div class="field"><label for="vd-valor">Valor da venda</label><div class="money"><input id="vd-valor" class="input" name="valor" aria-required="true" inputmode="decimal" .value=${valorVivo(moneyInput((it.sale || {}).price))} autocomplete="off"></div></div>
           <div class="field"><span class="lbl" id="vd-dia-l">Quando</span><div class="chips grid" role="radiogroup" aria-labelledby="vd-dia-l">${chip("vd-dia", hojeIso, "Hoje", true, "sun")}${chip("vd-dia", ontemIso, "Ontem", false, "history")}${chip("vd-dia", "outra", "Outra data", false, "calendar")}</div>
             <div data-vd-cal hidden></div></div>
-          ${S.gerenciaRecebe ? `<div class="field" data-f="receber"><span class="lbl" id="vd-rec-l">Lançar o recebimento no GerencIA?</span>
+          ${S.gerenciaRecebe ? html`<div class="field" data-f="receber"><span class="lbl" id="vd-rec-l">Lançar o recebimento no GerencIA?</span>
             <div class="chips grid" role="radiogroup" aria-labelledby="vd-rec-l">${chip("vd-rec", "sim", "Lançar", false, "wallet")}${chip("vd-rec", "nao", "Não lançar", false, "close")}</div></div>`
-          : (S.motivos || {}).receber ? `<p class="help motivo" data-slot="vd-rec-motivo">${esc(S.motivos.receber)}</p>` : ""}
-          ${vendaOn() ? `<div class="field dobravel" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros apps?</span><div data-slot="ficou"></div></div>
-          ${antes ? `<div class="field dobravel" data-f="antes"><span class="lbl">${oti("alert")}Antes de entregar</span><p class="help">${antes}</p></div>` : ""}` : ""}
+          : (S.motivos || {}).receber ? html`<p class="help motivo" data-slot="vd-rec-motivo">${S.motivos.receber}</p>` : ""}
+          ${vendaOn() ? html`<div class="field dobravel" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros apps?</span><div data-slot="ficou"></div></div>
+          ${antes ? html`<div class="field dobravel" data-f="antes"><span class="lbl">${oti("alert")}Antes de entregar</span><p class="help">${antes}</p></div>` : ""}` : ""}
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Vendido</button></div></div>`,
@@ -177,7 +177,7 @@ export function openVendido(it) {
     if (S.gerenciaRecebe && !rec) return erro("Escolha se o recebimento vai para o GerencIA.");
     const parar = quais();
     busy = true;
-    if (parar.length) { ok.disabled = true; ok.innerHTML = `<span class="spin"></span>Parando nos outros apps`; }
+    if (parar.length) { markBusy(ok, html`<span class="spin"></span>Parando nos outros apps`); }
     try {
       const res = await API.post(`api/items/${encodeURIComponent(it.id)}/sell`, { value: form.valor.value.trim(), date: dia, receber: rec === "sim", ...(parar.length ? { parar } : {}) });
       setRev(res.rev); removeItem(it.id); S.sold = (S.sold || []).filter((x) => x.id !== res.sold.id).concat([res.sold]); derive();
@@ -190,7 +190,7 @@ export function openVendido(it) {
           { action: "Desfazer", onAction: () => desfazerVenda(res.sold.id) });
       });
     } catch (e) { erro(e.message); }
-    finally { busy = false; ok.disabled = false; ok.innerHTML = `${ic("check")}Vendido`; }
+    finally { busy = false; clearBusy(ok); }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
   guardaCampos(entry); // «Salvar as mudanças?»
@@ -217,7 +217,7 @@ export async function receberVenda(id) {
 export async function apagarVendido(id) {
   const v = (S.sold || []).find((x) => x.id === id);
   if (!v) return;
-  const ok = await confirmBox({ title: "Apagar dos vendidos?", body: `<b>${esc(v.name)}</b> sai dos vendidos. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });
+  const ok = await confirmBox({ title: "Apagar dos vendidos?", body: html`<b>${v.name}</b> sai dos vendidos. Dá para trazer de volta por 30 dias, em Configurações › Dados.`, ok: "Apagar", danger: true });
   if (!ok) return;
   try {
     const res = await API.del(`api/sold/${encodeURIComponent(id)}`);

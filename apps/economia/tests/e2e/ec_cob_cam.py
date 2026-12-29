@@ -79,7 +79,7 @@ async def main():
             check(r[3] == "Não consegui abrir a câmera. Você pode escolher uma foto." and r[5] == "Não consegui abrir a câmera. Você pode escolher uma foto.", f"a câmera quebrada ({r[3:]})")
             # No site, a câmera se libera no navegador e quem não recebe os avisos liga em A sua conta; no Home Assistant, o de sempre
             frases = """async () => { const T = ECO_T, p0 = T.AV_PESSOAS, r = [];
-              const nota = () => { const d = document.createElement('div'); d.innerHTML = T.quemRecebe('lojas', 'lojas'); return [...d.querySelectorAll('.sec-meta')].map((x) => x.textContent); };
+              const nota = () => { const d = renderDetached(T.quemRecebe('lojas', 'lojas')); return [...d.querySelectorAll('.sec-meta')].map((x) => x.textContent); };
               const para = T.estado.lojas_para; T.estado.lojas_para = ['person.beto'];
               T.AV_PESSOAS = {pessoas: [{id: 'person.beto', nome: 'Beto', celular: false, eu: true}]}; r.push(...nota());
               T.AV_PESSOAS = {pessoas: []}; r.push(...nota());

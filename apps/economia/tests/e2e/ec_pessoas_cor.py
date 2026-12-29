@@ -12,7 +12,8 @@ PESSOAS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu"
                        {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
 ROSA = "rgb(255, 119, 169)"
 ANA, BETO = '#opLojasQuem .pick[data-v="person.ana"]', '#opLojasQuem .pick[data-v="person.beto"]'
-BOTAO = """(sel) => { const e = document.querySelector(sel), d = e.querySelector('.pdot'), s = getComputedStyle(e);
+# o botão é o mesmo antes e depois do toque: a cor muda com a transição do CSS, e a medida espera ela acabar
+BOTAO = """async (sel) => { const e = document.querySelector(sel); await Promise.all(e.getAnimations().map((x) => x.finished.catch(() => {}))); const d = e.querySelector('.pdot'), s = getComputedStyle(e);
   return { ponto: d ? getComputedStyle(d).backgroundColor : '', icone: !!e.querySelector('svg'), fundo: s.backgroundColor, borda: s.borderTopColor }; }"""
 TINTA = """([cor, perto]) => { const t = document.createElement('span'); t.style.cssText = `display:block;border-top:1px solid ${cor};background:color-mix(in srgb, ${cor} 18%, transparent)`;
   document.querySelector(perto).append(t); const s = getComputedStyle(t), o = [s.borderTopColor, s.backgroundColor]; t.remove(); return o; }"""

@@ -1,8 +1,8 @@
 // Onde cada app atende, na rede de dentro, e o endereço da tela dele.
 import crypto from "node:crypto";
-import { APPS, PREFIXO } from "./enderecos.js";
+import { APPS, PREFIXO } from "./addresses.js";
 
-export * from "./enderecos.js";
+export * from "./addresses.js";
 
 export const maquina = (app) => `${PREFIXO}-${app.slug.replaceAll("_", "-")}`;
 

@@ -1,4 +1,4 @@
-"""Dois padrões da família e o Abrir tudo do Agora, lidos no app.js, no styles.css, no teclas.js e no selectsheet.js:
+"""Dois padrões da família e o Abrir tudo do Agora, lidos na web/, no styles.css, no teclas.js e no selectsheet.js:
 
 - «O contorno do foco só com o teclado»: o teclas.js
   marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
@@ -9,6 +9,8 @@
 import re
 import unittest
 from pathlib import Path
+
+from tests.apoio import fonte_da_tela
 
 WWW = Path(__file__).resolve().parent.parent / "app" / "www"
 ler = lambda nome: (WWW / nome).read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -59,9 +61,9 @@ class Escolhas(unittest.TestCase):
 
 class Agora(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
-        app = ler("app.js")
+        app = fonte_da_tela()
         agora = app[app.index("function telaAgora()"):app.index("/* ---------- Buscar */")]
-        self.assertIn("""h += '<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>';""", agora)
+        self.assertIn("""h = juntar(h, html`<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);""", agora)
         self.assertLess(agora.index("agora-dobrar"), agora.index('<div class="g-mosaico">${corpo}'), "antes dos cartões")
 
 

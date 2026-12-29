@@ -43,7 +43,10 @@ async function moveRoomNow(id, passo, para) {
     const row = rowOf();
     if (!row) return;
     if (passo != null && before != null) window.scrollBy(0, row.getBoundingClientRect().top - before);
+    row.classList.remove("moved"); // a linha é a mesma de uma pintura para a outra: sem isto, a segunda vez não acendia
+    void row.offsetWidth;
     row.classList.add("moved");
+    setTimeout(() => row.classList.remove("moved"), 1200);
     if (passo != null) $(".grip", row)?.focus({ preventScroll: true });
   } catch (e) { fail(e); }
 }

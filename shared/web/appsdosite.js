@@ -1,6 +1,6 @@
 /* A lista de apps no site do CorrerIA: o mesmo arquivo em todos os apps da família (tools/iguais.py).
 
-   No site, a página em volta do app diz quais apps a pessoa abre (window.correriaSite, a casca.js do CorrerIA). Aqui:
+   No site, a página em volta do app diz quais apps a pessoa abre (window.correriaSite, a shell.js do CorrerIA). Aqui:
    - no computador, <apps-do-site> no pé da barra lateral mostra os apps, sempre à vista; com a barra recolhida, um botão;
    - no celular, o nome do app no alto da tela abre a lista (a janela é da página em volta).
    Dentro do Home Assistant, que tem o menu dele, nada disto aparece e o toque no nome continua levando ao começo.

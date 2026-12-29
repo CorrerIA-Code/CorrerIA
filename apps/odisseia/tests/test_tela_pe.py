@@ -212,7 +212,7 @@ class OPeDaqui(unittest.TestCase):
 
     def test_o_mesmo_nome_em_todo_pe(self):
         """O texto do código: nenhum botão de fechar a janela no meio dela (o pe do folhaX) nem outro pé escrito à mão."""
-        app = Path(apoio.os.path.join(apoio.RAIZ, "app/www/app.js")).read_text(encoding="utf-8")
+        app = apoio.fonte_da_tela()
         self.assertEqual(len(re.findall(r'class="folha-pe"', app)), 1)
 
 

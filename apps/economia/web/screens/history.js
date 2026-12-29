@@ -1,11 +1,12 @@
 /* O histórico da lista. */
 import { toast } from "../api/server.js";
-import { $, arr, esc } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { arrumaTiles } from "../core/new-from-correria.js";
 import { salvar } from "../core/save.js";
 import { SETORES, estado } from "../core/state.js";
 import { dataBR, hojeSP, norm } from "../helpers/format.js";
 import { marcaDesde } from "../helpers/price-math.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 import { temTudo } from "./ai-memory.js";
 import { listaDoAdd } from "./item-window.js";
 import { fechaPaineis } from "./list-photo.js";
@@ -55,15 +56,15 @@ export function pintaHist(){
   if (!HIST_ABERTO) return;
   var lst = q ? todos.filter(function(x){ return temTudo(norm(x.produto), q); }) : todos;
   $('histMeta').textContent = q ? (lst.length ? 'Com "' + $('novoItem').value.trim() + '":' : 'Nada com "' + $('novoItem').value.trim() + '" no histórico.') : 'Do que você mais compra para o que menos compra. Toque para pôr na lista.';
-  $('histLista').innerHTML = lst.slice(0, 40).map(function(x){
+  desenhar(pedacos(lst.slice(0, 40).map(function(x){
     var n = x.compras.length, ult = n ? x.compras.toSorted().pop() : '';
     var sub = n ? (n === 1 ? 'Comprou 1 vez' : 'Comprou ' + n + ' vezes') + ', a última em ' + dataBR(ult) : 'Saiu da lista em ' + dataBR(x.saiu);
     var i = estado.historico.indexOf(x);
-    return '<li class="hist-row"><button type="button" class="hist-add" data-hist="' + i + '"><b>' + esc(x.produto) + '</b><small>' + esc(sub) + '</small></button>'
-      + '<button type="button" class="hist-mais" data-hist="' + i + '" aria-label="Pôr ' + esc(x.produto) + ' na lista">+</button>'
-      // O tirar do histórico no mesmo padrão do +, com o ícone de tirar
-      + '<button type="button" class="hist-mais hist-tirar" data-hist-rm="' + i + '" tabindex="-1" aria-label="Tirar ' + esc(x.produto) + ' do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>';
-  }).join('');
+    // o tirar do histórico no mesmo padrão do +, com o ícone de tirar
+    return html`<li class="hist-row"><button type="button" class="hist-add" data-hist="${i}"><b>${x.produto}</b><small>${sub}</small></button><button
+      type="button" class="hist-mais" data-hist="${i}" aria-label="Pôr ${x.produto} na lista">+</button><button
+      type="button" class="hist-mais hist-tirar" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>`;
+  })), $('histLista'));
 }
 $('histBtn').addEventListener('click', function(){ if (!HIST_ABERTO) fechaPaineis('hist'); HIST_ABERTO = !HIST_ABERTO; pintaHist(); });
 $('novoItem').addEventListener('input', function(){ if (HIST_ABERTO) pintaHist(); });

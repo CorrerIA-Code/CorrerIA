@@ -3,7 +3,7 @@ a última zona lembrada, a ficha, Mover com zona, o relatório com a coluna Zona
 from e2e_lib import OVERFLOW, adicionar, main
 
 ZONES = """[...document.querySelectorAll('#view .zone')].map(s => [s.querySelector('.zone-h h3').textContent,
-  s.querySelector('.zs').firstChild.textContent, s.querySelector('.zs b').textContent.replace(/\\s/g, ' '), s.querySelectorAll('.irow').length])"""
+  [...s.querySelector('.zs').childNodes].find((x) => x.nodeType === 3 && x.data.trim()).textContent, s.querySelector('.zs b').textContent.replace(/\\s/g, ' '), s.querySelectorAll('.irow').length])"""
 DATALIST = "(id) => [...document.querySelectorAll('#' + id + ' option')].map(o => o.value)"
 
 

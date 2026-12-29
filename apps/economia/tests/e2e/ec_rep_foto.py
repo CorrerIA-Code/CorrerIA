@@ -53,7 +53,7 @@ LINHAS = """() => [...document.querySelectorAll('#repLista .hist-row')].map((l) 
   const im = l.querySelector('img.rep-foto'), b = l.querySelector('.hist-add b'), add = l.querySelector('.hist-add'), lr = l.getBoundingClientRect();
   const bts = [...l.querySelectorAll('.rep-dias > button')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect());
   const ir = im && im.getBoundingClientRect(), br = b.getBoundingClientRect(), ar = add.getBoundingClientRect(), cs = im && getComputedStyle(im);
-  return {nome: b.childNodes[0].textContent, foto:  // o nome, sem o «InventarIA» do .rep-de
+  return {nome: [...b.childNodes].find((x) => x.nodeType === 3).data, foto:  // o nome, sem o «InventarIA» do .rep-de
     im ? [im.getAttribute('src'), Math.round(ir.width), Math.round(ir.height), cs.borderRadius, cs.objectFit,
             im.complete && im.naturalWidth > 0, Math.round(ir.left - lr.left), Math.round(ar.left - ir.right), Math.round(ir.top - lr.top), Math.round(lr.bottom - ir.bottom)] : null,
           esq: Math.round(ar.left - lr.left), linhas: Math.round(br.height / parseFloat(getComputedStyle(b).lineHeight || 20)),

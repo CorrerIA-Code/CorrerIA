@@ -6,12 +6,13 @@ import os
 import re
 import unittest
 
+from apoio import read_screen
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _spec = importlib.util.spec_from_file_location("style", os.path.join(RAIZ, "..", "..", "tools", "style.py"))
 estilo = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(estilo)
-with open(os.path.join(RAIZ, "page", "painel.html"), encoding="utf-8") as f:
-    T = f.read()
+T = read_screen()
 
 
 def _regra(sel):

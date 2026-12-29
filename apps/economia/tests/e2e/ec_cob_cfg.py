@@ -50,11 +50,11 @@ async def main():
 
             # -- os benefícios do clube
             r = await pg.evaluate("""() => { const T = ECO_T, cat = T.D.categorias.find((c) => c.id === 'mercados'), l = cat.lojas[0], k = T.chaveLoja('Mercado Azul'), r = [];
-              r.push(T.beneficiosHtml({id: 'outra'}, l));
+              r.push(renderDetached(T.beneficiosHtml({id: 'outra'}, l)).innerHTML);
               T.CLUBES_BEN[k] = {clube: 'Clube Azul', beneficios: [{titulo: 'Desconto', detalhe: 'de 5%'}, {titulo: 'Brinde'}], custo: 'grátis', como_entrar: 'pelo app', em: '2026-11-01T10:00:00-03:00', fonte: 'https://azul.exemplo/clube'};
-              r.push(T.beneficiosHtml(cat, l));
-              T.CLUBES_BEN[k] = {clube: 'Clube Azul'}; r.push(T.beneficiosHtml(cat, l));
-              T.CLUBES_BEN[k] = {beneficios: [{titulo: 'Desconto'}]}; r.push(T.beneficiosHtml(null, l));
+              r.push(renderDetached(T.beneficiosHtml(cat, l)).innerHTML);
+              T.CLUBES_BEN[k] = {clube: 'Clube Azul'}; r.push(renderDetached(T.beneficiosHtml(cat, l)).innerHTML);
+              T.CLUBES_BEN[k] = {beneficios: [{titulo: 'Desconto'}]}; r.push(renderDetached(T.beneficiosHtml(null, l)).innerHTML);
               delete T.CLUBES_BEN[k]; return r; }""")
             check(r[0] == "", "a aba sem clube")
             check("Benefícios do Clube Azul · " in r[1] and "<b>Desconto</b> de 5%" in r[1] and "<b>Brinde</b></li>" in r[1] and "Custo: grátis" in r[1] and "Como entrar: pelo app" in r[1] and "Fonte: azul.exemplo" in r[1], f"tudo ({r[1][:200]})")

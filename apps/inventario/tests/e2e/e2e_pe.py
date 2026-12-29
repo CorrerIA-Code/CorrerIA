@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from e2e_lib import INV_FAKE, INV_T, TESTS, Run  # noqa: E402
+from e2e_lib import INV_FAKE, INV_T, TESTS, Run, helpers  # noqa: E402
 from pe import Pe  # noqa: E402
 
 APP = os.path.join(TESTS, "..", "app", "web", "app.js")
@@ -211,7 +211,7 @@ def main():
         with open(APP, encoding="utf-8") as f:
             linhas = f.read().replace("\r\n", "\n").split("\n")
         onde, dona = set(), ""
-        for l in linhas:
+        for l in helpers.screen_source().replace("\r\n", "\n").split("\n"):  # como foi escrita, em partes
             m = re.match(r"(?:async )?function (\w+)\(", l) or re.match(r"const (\w+) = (?:async )?\(", l)
             dona = m.group(1) if m else dona
             if 'class="dlg-f' in l:

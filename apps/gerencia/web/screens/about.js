@@ -6,7 +6,7 @@ import { VERSAO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { GITHUB, SOBRE_PORQUE, sobreApps, versoesHtml } from "../shared/about.js";
+import { GITHUB, SOBRE_PORQUE, problemUrl, sobreApps, versoesHtml } from "../shared/about.js";
 
 export const SOBRE = { este: 'gerencia', versao: () => VERSAO, ic: k => `<span class="mais-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const linkFora = (href, corpo, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${corpo}</a>`;
@@ -38,5 +38,6 @@ export function maisSobre() {
       <p class="sb-txt">${SOBRE_PORQUE}</p></section>
     <section class="card" id="os-apps">${maisCab('layers', 'Os apps')}
       ${sobreApps()}</section>
+    ${linkFora(problemUrl(), `${ic('external-link', 'ic-s')}Relatar problema`, 'btn larga sb-report')}
     ${linkFora(GITHUB, `${ic('external-link', 'ic-s')}Meu GitHub`, 'btn pri larga sb-github')}`;
 }

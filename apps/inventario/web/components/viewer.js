@@ -2,9 +2,10 @@
 import { API } from "../api/server.js";
 import { refreshAll } from "../core/render.js";
 import { D, aiOn, derive, setRev, upsertRoom, vl } from "../core/state.js";
-import { $, PREVIEW, esc, ic, money, plural, src } from "../helpers/format.js";
+import { $, PREVIEW, ic, money, plural, src } from "../helpers/format.js";
 import { openCatalog } from "../screens/catalog.js";
 import { openEditor } from "../screens/item-editor.js";
+import { desenhar, html, keyed, valorVivo } from "../shared/lit.js";
 import { confirmBox, finalize, herdar, ignorePops, openDialog, requestClose, setHerdar, setIgnorePops } from "./dialog.js";
 import { stack } from "./fields.js";
 import { nav } from "./nav.js";
@@ -13,29 +14,29 @@ import { fail, toast } from "./toast.js";
 // ------------------------------------------------------------------ visualizador de fotos
 export function openViewer({ photos, index = 0, roomId = null }) {
   let i = Math.max(0, Math.min(index, photos.length - 1));
-  const entry = openDialog({ cls: "viewer", label: "Foto", html: `<div class="vwrap"></div>` });
+  const entry = openDialog({ cls: "viewer", label: "Foto", html: html`<div class="vwrap"></div>` });
   const wrap = $(".vwrap", entry.dlg);
   const render = () => {
     const p = photos[i];
     const its = D.photoItems.get(p.file) || [];
     const room = roomId ? D.roomById.get(roomId) : null;
     const isCover = room && (room.cover || 0) === i;
-    wrap.innerHTML = `
-        <div class="vtop"><span class="cap">${esc(p.label || (room ? room.name : "Foto"))}</span>${photos.length > 1 ? `<span class="pos">${i + 1} de ${photos.length}</span>` : ""}
-          ${PREVIEW ? "" : `<a class="btn icon" href="${esc(src(p.file, "photos"))}" target="_blank" rel="noopener" aria-label="Abrir em tamanho original">${ic("download")}</a>`}
+    desenhar(html`
+        <div class="vtop"><span class="cap">${p.label || (room ? room.name : "Foto")}</span>${photos.length > 1 ? html`<span class="pos">${i + 1} de ${photos.length}</span>` : ""}
+          ${PREVIEW ? "" : html`<a class="btn icon" href="${src(p.file, "photos")}" target="_blank" rel="noopener" aria-label="Abrir em tamanho original">${ic("download")}</a>`}
           <button type="button" class="btn icon" data-v="close" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="vimg"><img src="${esc(src(p.file, "photos"))}" alt="${esc(p.label || "")}" decoding="async" fetchpriority="high" draggable="false">
-          ${photos.length > 1 ? `<button type="button" class="btn icon vnav prev" data-v="prev" aria-label="Foto anterior">${ic("back")}</button><button type="button" class="btn icon vnav next" data-v="next" aria-label="Próxima foto">${ic("chev")}</button>` : ""}</div>
+        <div class="vimg">${keyed(p.file, html`<img src="${src(p.file, "photos")}" alt="${p.label || ""}" decoding="async" fetchpriority="high" draggable="false">`)}
+          ${photos.length > 1 ? html`<button type="button" class="btn icon vnav prev" data-v="prev" aria-label="Foto anterior">${ic("back")}</button><button type="button" class="btn icon vnav next" data-v="next" aria-label="Próxima foto">${ic("chev")}</button>` : ""}</div>
         <div class="vside">
-          ${room ? `<div class="field"><label for="v-label">Legenda</label><input id="v-label" class="input" data-v-label value="${esc(p.label || "")}" placeholder="Ex.: Estante do lado da janela"></div>` : ""}
+          ${room ? html`<div class="field"><label for="v-label">Legenda</label><input id="v-label" class="input" data-v-label .value=${valorVivo(p.label || "")} placeholder="Ex.: Estante do lado da janela"></div>` : ""}
           <div><h3>${its.length ? plural(its.length, "item nesta foto", "itens nesta foto") : "Nenhum item usa esta foto"}</h3>
-            ${its.length ? `<ul class="vlist">${its.map((it) => `<li><a href="#/i/${encodeURIComponent(it.id)}" data-v="item"><span>${esc(it.name)}</span><span class="v">${money(vl(it))}</span></a></li>`).join("")}</ul>` : ""}</div>
-          ${room ? `<div class="vacts">
+            ${its.length ? html`<ul class="vlist">${its.map((it) => html`<li><a href="#/i/${encodeURIComponent(it.id)}" data-v="item"><span>${it.name}</span><span class="v">${money(vl(it))}</span></a></li>`)}</ul>` : ""}</div>
+          ${room ? html`<div class="vacts">
             <button type="button" class="btn primary" data-v="additem">${ic("plus")}Adicionar item com esta foto</button>
-            ${aiOn() ? `<button type="button" class="btn" data-v="catalog">${ic("scan")}Catalogar esta foto com IA</button>` : ""}
-            <button type="button" class="btn" data-v="cover"${isCover ? " disabled" : ""}>${ic("image")}${isCover ? "Capa do cômodo" : "Usar como capa do cômodo"}</button>
+            ${aiOn() ? html`<button type="button" class="btn" data-v="catalog">${ic("scan")}Catalogar esta foto com IA</button>` : ""}
+            <button type="button" class="btn" data-v="cover" ?disabled=${isCover}>${ic("image")}${isCover ? "Capa do cômodo" : "Usar como capa do cômodo"}</button>
             <button type="button" class="btn danger" data-v="remove">${ic("trash")}Tirar do cômodo</button></div>` : ""}
-        </div>`;
+        </div>`, wrap);
   };
   const step = (d) => { if (photos.length > 1) { i = (i + d + photos.length) % photos.length; render(); } };
   // Base, o updatedAt das fotos que estão na tela: se o cômodo mudou em outro aparelho, o servidor recusa e aparecem as de agora

@@ -6,6 +6,7 @@ import { aplicarBuscas } from "../components/search-box.js";
 import { toast } from "../components/toast.js";
 import { D, aiOn } from "../core/state.js";
 import { $, int, plural } from "../helpers/format.js";
+import { desenhar, html } from "../shared/lit.js";
 import { IREC, recBody } from "./item-research.js";
 import { LMAN, manGroups } from "./research-manuals.js";
 import { LMERC } from "./research-market.js";
@@ -26,8 +27,8 @@ export async function loadRecAll() {
 function renderRecAll() {
   const sl = $('#view [data-slot="rec-list"]');
   if (!sl || !recOv) return;
-  sl.innerHTML = listaPesq(daPesq(recOv).sort(feitosAntes).map((g) => linhaItem("rec-open", g, g.r ? `${plural(g.r.n, "recurso", "recursos")} · ${whenShort(g.r.at)}` : "Ainda não buscado",
-    g.r ? `<span class="pill">${int(g.r.n)}</span>` : "")), "Nenhum item em Eletrônicos.");
+  desenhar(listaPesq(daPesq(recOv).sort(feitosAntes).map((g) => linhaItem("rec-open", g, g.r ? `${plural(g.r.n, "recurso", "recursos")} · ${whenShort(g.r.at)}` : "Ainda não buscado",
+    g.r ? html`<span class="pill">${int(g.r.n)}</span>` : "")), "Nenhum item em Eletrônicos."), sl);
   aplicarBuscas();
 }
 // Os Todos das abas (no lugar do Escolher quais): a mesma lista, toda

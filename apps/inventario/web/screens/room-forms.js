@@ -7,10 +7,12 @@ import { camera, imageFiles, pickFiles, uploadPhoto, wireDrop } from "../compone
 import { fail, toast } from "../components/toast.js";
 import { finalizeThen, finalizeTroca } from "../components/viewer.js";
 import { refreshAll } from "../core/render.js";
-import { janelaAdicionou } from "../core/start.js";
+import { janelaAdicionou } from "../core/add-window.js";
 import { D, S, derive, setRev, upsertRoom } from "../core/state.js";
-import { $, CAMERA, COARSE, campoCor, corLivreRoom, corRoom, cursorNo, esc, ic, int, norm, plural, src } from "../helpers/format.js";
+import { campoCor, corLivreRoom, corRoom } from "../helpers/colors.js";
+import { $, CAMERA, COARSE, cursorNo, ic, int, norm, plural, src } from "../helpers/format.js";
 import { moverEm } from "../shared/drag-rows.js";
+import { buildElement, desenhar, html, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 
 // ------------------------------------------------------------------ cômodos
@@ -18,7 +20,7 @@ export const suggestCode = (name) => norm(name).replace(/[^a-z0-9]/g, "").slice(
 export function openRoomNew() {
   const entry = openDialog({
     cls: "modal narrow", label: "Novo cômodo",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Novo cômodo`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Novo cômodo`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-rn><div class="form">
           <div class="field"><label for="rn-name">Nome</label><textarea id="rn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="Ex.: Garagem" autocomplete="off"></textarea></div>
           <div class="field"><label for="rn-code">Código</label><input id="rn-code" class="input" name="code" maxlength="4" style="text-transform:uppercase" autocomplete="off">
@@ -69,13 +71,13 @@ export function openRoomEdit(id) {
   const count = (D.byRoom.get(id) || []).length, antes = `Mova ou apague ${count === 1 ? "o item" : `os ${int(count)} itens`}`;
   const entry = openDialog({
     cls: "modal", label: "Editar cômodo",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Editar cômodo`)}</h2><button class="btn ghost icon" data-re="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Editar cômodo`)}</h2><button class="btn ghost icon" data-re="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b drop" data-re-form><div class="form">
           ${/* O Escolher fotos (e o Tirar foto) na linha do Nome e do Código */ ""}
           <div class="row2 re-linha">
-            <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60">${esc(R.name)}</textarea></div>
-            <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" value="${esc(R.code)}" style="text-transform:uppercase"></div>
-            <div class="re-fotos">${CAMERA ? `<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button></div>
+            <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" .value=${valorVivo(R.name)}></textarea></div>
+            <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)} style="text-transform:uppercase"></div>
+            <div class="re-fotos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button></div>
           </div>
           ${campoCor("re-cor", R.cor)}
           <div class="field"><span class="lbl">Fotos do cômodo</span><div data-slot="rphotos"></div></div>
@@ -88,13 +90,13 @@ export function openRoomEdit(id) {
   const form = $("[data-re-form]", dlg);
   cursorNo(form.name);
   const renderPhotos = () => {
-    $('[data-slot="rphotos"]', dlg).innerHTML = `<ul class="opts">${R.photos.map((p, i) => `<li class="rph" data-ordem="${i}">
-          <img src="${esc(src(p.file))}" alt="" loading="lazy" decoding="async">
-          <textarea class="input grow" rows="1" data-re-label="${i}" placeholder="Legenda" aria-label="Legenda da foto" data-size="legenda">${esc(p.label || "")}</textarea>
+    desenhar(html`<ul class="opts">${R.photos.map((p, i) => html`<li class="rph" data-ordem="${i}">
+          <img src="${src(p.file)}" alt="" loading="lazy" decoding="async">
+          <textarea class="input grow" rows="1" data-re-label="${i}" placeholder="Legenda" aria-label="Legenda da foto" data-size="legenda" .value=${valorVivo(p.label || "")}></textarea>
           <button type="button" class="chip" data-re="cover" data-i="${i}" aria-pressed="${R.cover === i}">${ic("image", "sm")}${R.cover === i ? "Capa" : "Usar como capa"}</button>
-          ${R.photos.length > 1 ? alca("foto", p.label || `foto ${i + 1}`) : `<span class="grip-vazio"></span>`}
-          <button type="button" class="btn sm icon danger" data-re="rm" data-i="${i}" tabindex="-1" aria-label="Apagar foto">${ic("trash", "sm")}</button></li>`).join("")}</ul>
-        ${R.uploading ? `<p class="rph-add muted rph-env"><span class="spin sm"></span> Enviando ${plural(R.uploading, "foto", "fotos")}…</p>` : ""}`;
+          ${R.photos.length > 1 ? alca("foto", p.label || `foto ${i + 1}`) : html`<span class="grip-vazio"></span>`}
+          <button type="button" class="btn sm icon danger" data-re="rm" data-i="${i}" tabindex="-1" aria-label="Apagar foto">${ic("trash", "sm")}</button></li>`)}</ul>
+        ${R.uploading ? html`<p class="rph-add muted rph-env"><span class="spin sm"></span> Enviando ${plural(R.uploading, "foto", "fotos")}…</p>` : ""}`, $('[data-slot="rphotos"]', dlg));
   };
   const addFiles = async (files) => {
     const all = [...(files || [])];
@@ -127,9 +129,9 @@ export function openRoomEdit(id) {
       const atual = e.status === 409 && e.data && e.data.room;
       if (!atual) return;
       entry.conflict = atual;
-      err.insertAdjacentHTML("beforeend", `<div class="err-acoes">
+      err.append(buildElement(html`<div class="err-acoes">
           <button type="button" class="btn sm" data-re="theirs">${ic("refresh", "sm")}Carregar a versão atual</button>
-          <button type="button" class="btn sm" data-re="mine">${ic("check", "sm")}Salvar a minha mesmo assim</button></div>`);
+          <button type="button" class="btn sm" data-re="mine">${ic("check", "sm")}Salvar a minha mesmo assim</button></div>`));
       err.scrollIntoView({ block: "nearest" });
     }
   };
@@ -180,5 +182,5 @@ export function openRoomEdit(id) {
 // quem grava. Pelo ponteiro (o dedo e o mouse), como o `_dragStart` do ResolvIA; com o foco na alça, as setas para cima e para baixo andam uma
 // posição (`teclado: true`).
 export function alca(grupo, nome) {
-  return `<button type="button" class="btn ghost icon sm grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${esc(nome)}" title="Arrastar para mudar a ordem">${ic("grip", "sm")}</button>`;
+  return html`<button type="button" class="btn ghost icon sm grip" data-arrasta="${grupo}" tabindex="-1" aria-label="Arrastar ${nome}" title="Arrastar para mudar a ordem">${ic("grip", "sm")}</button>`;
 }

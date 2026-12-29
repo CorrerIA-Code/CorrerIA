@@ -1,4 +1,4 @@
-"""O CorrerIA de verdade (apps/correria/app/server.py) com os apps de mentira dos testes dele, para o teste do relógio no emulador: o site do casa.mjs manda
+"""O CorrerIA de verdade (apps/correria/app/server.py) com os apps de mentira dos testes dele, para o teste do relógio no emulador: o site do house.mjs manda
 as rotas do relógio para cá. Na porta de controle, o teste recomeça a casa, pergunta o que os apps receberam e faz um app não responder.
 Uso: python android/tests/correria.py <porta> <porta de controle>"""
 import json

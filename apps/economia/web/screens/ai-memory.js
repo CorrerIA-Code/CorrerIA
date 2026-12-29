@@ -1,8 +1,9 @@
 /* A Memória da IA. */
 import { semHA, toast } from "../api/server.js";
-import { $, esc } from "../core/boot.js";
+import { $ } from "../core/boot.js";
 import { MODO } from "../core/state.js";
 import { corta } from "../helpers/format.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 import { IC_L } from "./lists.js";
 
 // A Memória da IA (Integrações, antes do Falar): uma lista só, da casa, compartilhada por todos os apps (fica na pasta share do Home Assistant);
@@ -12,12 +13,12 @@ export function setMEM(v) { return (MEM = v); }
 export function pintaMemoria(){
   var ul = $('memLista');
   if (!ul) return;
-  ul.innerHTML = ((MEM && MEM.lista) || []).map(function(x){
+  desenhar(pedacos(((MEM && MEM.lista) || []).map(function(x){
     var t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || '');
     var de = [t ? t[3] + '/' + t[2] + '/' + t[1] + ' ' + t[4] + ':' + t[5] : '', x.app, x.quem].filter(function(v){ return !!v; }).join(' · ');
-    return '<li><span><b>' + esc(x.texto) + '</b><small>' + esc(de) + '</small></span>'
-      + '<button type="button" class="ghost mem-del" data-mem="' + esc(x.id) + '" tabindex="-1" aria-label="Apagar">' + IC_L.lixo + '</button></li>';
-  }).join('');
+    return html`<li><span><b>${x.texto}</b><small>${de}</small></span><button
+      type="button" class="ghost mem-del" data-mem="${x.id}" tabindex="-1" aria-label="Apagar">${IC_L.lixo}</button></li>`;
+  })), ul);
   $('memBusca').hidden = ((MEM && MEM.lista) || []).length < 2;  // A busca rápida, com duas frases ou mais
   aplicaBuscaMem();
 }

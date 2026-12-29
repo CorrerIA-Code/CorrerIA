@@ -105,7 +105,9 @@ async def main():
         await sheet.locator(".btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: any(i["summary"] == "Comprar pilhas" and not i.get("due") for i in items("todo.casa")), "no date in the list")
         # the fake Home Assistant writes each event it gets ("fired <type> <json>")
-        sent = [l for l in Path(f"{data}/fake.log").read_text().splitlines() if l.startswith("fired resolvia_comodo ") and "Comprar pilhas" in l]
+        fired = lambda: [l for l in Path(f"{data}/fake.log").read_text().splitlines() if l.startswith("fired resolvia_comodo ") and "Comprar pilhas" in l]
+        await wait_for(fired, "the event with the deadline")  # it goes after the item
+        sent = fired()
         check(sent and '"prazo"' in sent[-1], f"the deadline goes to the ResolvIA ({sent[-1:]})")
         check(not errs, f"no page errors {errs}")
         await b.close()

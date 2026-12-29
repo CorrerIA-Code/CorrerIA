@@ -332,7 +332,7 @@ class TestRespiro(_Telas):
                 self.largura(w)
                 self.em(tab="mais", maisTela="sobre")
                 c = self.caixas(".sb-pagina > :not(.dobrar-linha)")  # A linha do Fechar tudo, em cima deles
-                self.assertEqual([round(b["top"] - a["bottom"]) for a, b in zip(c, c[1:])], [18, 18, 18])
+                self.assertEqual([round(b["top"] - a["bottom"]) for a, b in zip(c, c[1:])], [18, 18, 18, 8], "os cartões, e o Relatar problema junto do Meu GitHub")
 
     def test_18_px_entre_as_fileiras_dos_graficos(self):
         self.abrir(self.casa())

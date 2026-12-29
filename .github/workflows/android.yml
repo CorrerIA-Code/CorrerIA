@@ -138,7 +138,7 @@ jobs:
           profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           disable-animations: true
-          script: bash android/tests/emulador.sh
+          script: bash android/tests/phone.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -183,7 +183,7 @@ jobs:
           profile: ${{ matrix.profile }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: bash android/tests/relogio.sh
+          script: bash android/tests/watch.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:

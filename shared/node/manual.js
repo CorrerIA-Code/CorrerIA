@@ -87,7 +87,7 @@ export function separar(texto) {
       continue;
     }
     if (codigo || linha.startsWith("<p ") || linha.startsWith("<table")) continue; // as capturas e o índice são para quem lê na tela
-    const h = /^(#{1,4})\s+(.*)/.exec(linha);
+    const h = /^(#{1,4})\s+(.*)/.exec(linha.replace(/^<h1[^>]*>(.*)<\/h1>$/, "# $1")); // o título centralizado
     if (h) {
       fecha();
       const n = h[1].length;

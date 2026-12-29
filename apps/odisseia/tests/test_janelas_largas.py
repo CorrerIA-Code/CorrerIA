@@ -3,9 +3,11 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.apoio import fonte_da_tela
+
 RAIZ = Path(__file__).resolve().parent.parent
 CSS = re.sub(r"\s+", " ", (RAIZ / "app/www/styles.css").read_text(encoding="utf-8"))
-JS = (RAIZ / "app/www/app.js").read_text(encoding="utf-8")
+JS = fonte_da_tela()
 
 
 class TestJanelasLargas(unittest.TestCase):

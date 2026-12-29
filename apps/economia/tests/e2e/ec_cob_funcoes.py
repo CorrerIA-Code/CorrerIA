@@ -58,7 +58,7 @@ async def main():
                         "Abacaxi": "🍍", "Banana prata": "🍌", "Limão taiti": "🍋", "Uva sem semente": "🍇", "Maçã gala": "🍎", "Laranja pera": "🍊", "Morango": "🍓",
                         "Lenço umedecido": "🍼", "Água sanitária": "🧹", "Água de coco": "🥥", "Água mineral": "💧", "Creme de leite": "🥛", "Creme dental": "🪥",
                         "Cápsulas de café": "☕", "Leite UHT integral": "🥛", "Peito de frango": "🍗", "Vela Flor": "🛒"}
-            ic = await pg.evaluate("(ns) => ns.map((n) => ECO_T.iconeItem(n).replace(/<[^>]+>/g, ''))", list(DESENHOS))
+            ic = await pg.evaluate("(ns) => ns.map((n) => renderDetached(ECO_T.iconeItem(n)).textContent)", list(DESENHOS))
             ruins = {n: v for n, v in zip(DESENHOS, ic) if v != DESENHOS[n]}
             check(not ruins, f"iconeItem: o desenho da palavra que vem primeiro no nome ({ruins})")
             cancel = await pg.evaluate("(() => { const g = {iv: setInterval(() => {}, 1000)}; ECO_T.GravadorSimulado.prototype.cancel.call(g); return true; })()")

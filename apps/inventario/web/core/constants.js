@@ -1,6 +1,8 @@
 /* As listas e os valores fixos da tela. */
 import { diaMais } from "../components/calendar.js";
-import { $, LS, altoFechado, coresDe, esc, ic, icTxt } from "../helpers/format.js";
+import { coresDe } from "../helpers/colors.js";
+import { $, LS, altoFechado, ic, icTxt } from "../helpers/format.js";
+import { html, live, renderInto } from "../shared/lit.js";
 import { renderView } from "./render.js";
 import { dataCurta, diaLocal } from "./state.js";
 
@@ -113,14 +115,15 @@ export function venceNo(it, f, hoje = new Date()) {
   return f === "proximo" && d.getFullYear() === prox.getFullYear() && d.getMonth() === prox.getMonth();
 }
 export const consFiltro = () => { const f = LS.get("cons-filtro", ""); return VENCE_FILTRO.some(([k]) => k === f) ? f : ""; };
+// o mês que o De e o Até abrem é à mão (o cons-per dos cliques): a tela desenhada de novo o fecha
 export function consFiltrosHtml(f) {
   const shut = altoFechado("cons-filtros");
   const p = consPeriodo();
   const nome = f === "periodo" ? periodoTxt(p.de, p.ate) : VENCE_FILTRO.find(([k]) => k === f)[1];
-  const lado = (k, t) => `<button type="button" class="chip" id="cons-per-${k}" data-act="cons-per" data-v="${k}" aria-expanded="false">${icTxt("calendar", `${t} ${dataCurta(p[k])}`)}</button>`;
-  return `<button type="button" class="filtros-h" id="cons-filtros-h" tabindex="-1" data-act="cons-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? `<span class="filtros-val"> · ${esc(nome)}</span>` : ""}</span>${ic("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg cons-vence" role="group" aria-labelledby="cons-filtros-h" style="--n:2"${shut ? " hidden" : ""}>${VENCE_FILTRO.map(([k, v, i]) => `<button type="button" data-act="cons-filtro" data-v="${k}" aria-pressed="${f === k}">${ic(i, "sm")}<span>${v}</span></button>`).join("")}</div>
-      ${f === "periodo" ? `<div class="sub-box cons-periodo"${shut ? " hidden" : ""}><div class="chips colunas" role="group" aria-label="Período">${lado("de", "De")}${lado("ate", "Até")}</div><div data-slot="cons-cal"></div></div>` : ""}`;
+  const lado = (k, t) => html`<button type="button" class="chip" id="cons-per-${k}" data-act="cons-per" data-v="${k}" aria-expanded=${live("false")}>${icTxt("calendar", `${t} ${dataCurta(p[k])}`)}</button>`;
+  return html`<button type="button" class="filtros-h" id="cons-filtros-h" tabindex="-1" data-act="cons-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? html`<span class="filtros-val"> · ${nome}</span>` : ""}</span>${ic("chev", "sm seta")}</button>
+      <div class="seg agrupar-seg cons-vence" role="group" aria-labelledby="cons-filtros-h" style="--n:2" ?hidden=${shut}>${VENCE_FILTRO.map(([k, v, i]) => html`<button type="button" data-act="cons-filtro" data-v="${k}" aria-pressed="${f === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
+      ${f === "periodo" ? html`<div class="sub-box cons-periodo" ?hidden=${shut}><div class="chips colunas" role="group" aria-label="Período">${lado("de", "De")}${lado("ate", "Até")}</div><div data-slot="cons-cal" ${renderInto("")}></div></div>` : ""}`;
 }
 export function applyCats(list, clist) {
   CATS = Array.isArray(list) && list.length ? list.map((c) => [c.id, c.name]) : DEFAULT_CATS;

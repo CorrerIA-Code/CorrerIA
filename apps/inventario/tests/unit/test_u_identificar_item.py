@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from _boot import helpers
+
 TESTS_DIR = os.path.dirname(__file__)
 if TESTS_DIR not in sys.path:
     sys.path.insert(0, TESTS_DIR)
@@ -136,7 +138,7 @@ class IdentificarItemUnit(UnitBase):
             self.assertIn("item", h.out)
             self.assertTrue(h.out["item"]["resumo"])
 
-        js = Path(os.path.join(WEB, "app.js")).read_text(encoding="utf-8")
+        js = helpers.screen_source()
         css = Path(os.path.join(WEB, "style.css")).read_text(encoding="utf-8")
         prev = Path(PREVIEW).read_text(encoding="utf-8")
         self.assertIn('data-act="item-identificar"', js)
@@ -164,7 +166,8 @@ class IdentificarItemUnit(UnitBase):
         self.assertNotIn(".ia-b.ia-subst .ia-t { display: inline; }", css)
         self.assertIn('bt("item-substituir", "swap", "Substituir", " ia-subst so-ic")', js)
         # O carrinho diz se está na lista (e o mesmo toque tira)
-        self.assertIn('bt("linha-compra", "cart", naL ? "Tirar da lista de compras" : "Pôr na lista de compras", ` ia-compra so-ic${naL ? " na-lista" : ""}`)', js)
+        self.assertIn('txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";', js)
+        self.assertIn('class="ia-b ia-compra so-ic" ${classes({ "na-lista": on })} data-act="linha-compra"', js)
         self.assertIn("async function linhaCompra(it, b)", js)
         self.assertIn('id="i-cart"', html)
         # Data em negrito acima da duração, linha do Abrir/Fechar tudo restaurada e Outra duração no Substituir

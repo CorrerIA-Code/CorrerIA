@@ -41,9 +41,9 @@ async def body(r, p):
           "4 anexos guardados", True, "Já são 6 anexos, o máximo. Apague um para pôr outro.", "Já são 6 anexos, o máximo.", "Já são 6 anexos, o máximo."], "adicionar anexos: um, vários, o grande e os que não cabem")
     # -- a foto pela câmera, e a linha de cada tipo e tamanho
     r.eq(await js("""const res = []; T.anexoEscolher('sal-008', true); res.push(PEDIU[1]); ARQ = []; res.push([...['image/png', 'image/webp', 'x']].map(T.anxTipo), T.anxTam(2.5 * 1048576), T.anxTam(undefined));
-        const li = document.createElement('ul'); li.innerHTML = T.anexoLinha(IT('sal-009'), { file: 'f1', nome: 'Foto da nota', tipo: 'image/jpeg', tam: 2048, em: '2026-03-02T10:00:00' }, false); res.push(li.textContent.replace(/\\s+/g, ' ').includes('JPG · 2 KB · 02/03/2026'));
+        const li = document.createElement('ul'); T.desenhar(T.anexoLinha(IT('sal-009'), { file: 'f1', nome: 'Foto da nota', tipo: 'image/jpeg', tam: 2048, em: '2026-03-02T10:00:00' }, false), li); res.push(li.textContent.replace(/\\s+/g, ' ').includes('JPG · 2 KB · 02/03/2026'));
         // um bem, com a dica dele; o que não tem dono não abre nada
-        const x = document.createElement('div'); x.innerHTML = T.anexosHtml(IT(BEM)); res.push(x.querySelector('.anx-vazio').textContent);
+        const x = document.createElement('div'); T.desenhar(T.anexosHtml(IT(BEM)), x); res.push(x.querySelector('.anx-vazio').textContent);
         const solto = document.createElement('div'); solto.dataset.anexos = 'sumiu'; solto.textContent = 'antes'; document.body.append(solto); T.anxRedesenhar('sumiu'); res.push(solto.textContent); solto.remove(); return res"""),
          ["pick-camera", ["PNG", "WebP", "Arquivo"], "2,5 MB", "1 KB", True, "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto.", ""], "a foto pela câmera, o tipo e o tamanho, e a dica de um bem")
     # -- Apagar: não, sem rede e sim
@@ -70,7 +70,7 @@ async def body(r, p):
         await abre(); F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await clica('[data-ok]'); res.push(ultimo(), topo().querySelector('[data-ok]').disabled); Flimpa(); await clica('[data-ok]', 0); await aviso('Item atualizado com o anexo');
         const i = IT('sal-009'); res.push(i.value, i.valueAt.slice(0, 10), i.warranty, i.details); await acao(0); await aviso('Desfeito'); const v = IT('sal-009'); res.push(v.value, v.warranty || '', v.details || '');
         // o que a tela diz de um item sem valor e de um com garantia
-        const t = (it, s) => { const d = document.createElement('div'); d.innerHTML = T.sugLista(it, s); return [...d.querySelectorAll('small')].map((x) => x.textContent); };
+        const t = (it, s) => { const d = document.createElement('div'); T.desenhar(T.sugLista(it, s), d); return [...d.querySelectorAll('small')].map((x) => x.textContent); };
         res.push(t({ warranty: '2026-12-01' }, L), t({ value: 10, createdAt: '2026-01-05' }, L).slice(0, 2)); T.S.settings.garantia = false; res.push(t({}, L).length, T.sugLista({}, { garantia_ate: '2027-01-01' })); T.S.settings.garantia = true;
         // só a loja marcada, num item já com detalhes, e o Desfazer que falha
         F('POST', '/ler$', { sugestoes: { loja: 'Loja Exemplo' } }); await T.API.put('api/items/sal-009', { details: 'Preta' }); await T.loadData(); limpaAviso(); await abre(); await clica('[data-ok]', 0); await aviso('Item atualizado com o anexo'); res.push(IT('sal-009').details); F('PUT', '^api/items/', { __erro: 'Não voltou.' }); await acao(); res.push(ultimo()); Flimpa();

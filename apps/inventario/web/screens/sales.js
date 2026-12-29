@@ -12,24 +12,26 @@ import { finalizeThen } from "../components/viewer.js";
 import { CAT, CATS } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { D, S, aiOn, anxOn, dataCurta, derive, isArea, isBens, isCons, removeItem, serpMercOn, setRev, upsertItem, vl } from "../core/state.js";
-import { $, $$, LS, corCat, corRoom, esc, ic, icTxt, int, money, moneyInput, numTxt, plural, pontoRoom, roomPk } from "../helpers/format.js";
+import { corCat, corRoom, pontoRoom, roomPk } from "../helpers/colors.js";
+import { $, $$, LS, ic, icTxt, int, money, moneyInput, numTxt, plural } from "../helpers/format.js";
+import { attrs, desenhar, emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { aVenda, agruparHtml, dobrarGrupos, grupoHtml } from "./goods.js";
 import { emptyMark } from "./home.js";
 import { SEL, SEL_TELA } from "./search.js";
 
 export function vendaHtml(it) {
-  const s = it.sale, bt = (act, icone, txt, cls = "") => `<button type="button" class="btn${cls}" data-act="${act}" data-id="${esc(it.id)}">${ic(icone)}${txt}</button>`;
-  return `<h3 class="inews-h">${ic("tag")}Venda</h3>
-      ${s ? `<p class="venda-l" data-slot="venda-l"><b>À venda</b>${s.price ? ` · pedindo ${esc(money(s.price))}` : ""}${s.note ? ` · ${esc(s.note)}` : ""}</p>` : ""}
-      <div class="venda-b">${s ? bt("venda-vendido", "check", "Vendido", " primary") + bt("venda-por", "tag", "Alterar venda") + bt("venda-tirar", "close", "Tirar da venda")
-      : bt("venda-por", "tag", "Pôr à venda") + bt("venda-vendido", "check", "Vendido")}</div>`;
+  const s = it.sale, bt = (act, icone, txt, cls = "") => html`<button type="button" class="btn${cls}" data-act="${act}" data-id="${it.id}">${ic(icone)}${txt}</button>`;
+  return html`<h3 class="inews-h">${ic("tag")}Venda</h3>
+      ${s ? html`<p class="venda-l" data-slot="venda-l"><b>À venda</b>${s.price ? ` · pedindo ${emTexto(money(s.price))}` : ""}${s.note ? ` · ${emTexto(s.note)}` : ""}</p>` : ""}
+      <div class="venda-b">${s ? pedacos([bt("venda-vendido", "check", "Vendido", " primary"), bt("venda-por", "tag", "Alterar venda"), bt("venda-tirar", "close", "Tirar da venda")])
+      : pedacos([bt("venda-por", "tag", "Pôr à venda"), bt("venda-vendido", "check", "Vendido")])}</div>`;
 }
 export function viewVendas() {
   const its = aVenda().sort((a, b) => String((b.sale || {}).at || "").localeCompare(String((a.sale || {}).at || "")));
   const vendidos = (S.sold || []).toSorted((a, b) => String(b.soldAt || "").localeCompare(String(a.soldAt || "")) || String(b.soldTs || "").localeCompare(String(a.soldTs || "")));
   if (!its.length && !vendidos.length) {
     // Com a lista vazia, o Pôr à venda (o + também)
-    return `<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nada à venda</h2><p>Escolha um item da casa ou um bem.</p>
+    return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nada à venda</h2><p>Escolha um item da casa ou um bem.</p>
         <div class="acts"><button type="button" class="btn" data-act="venda-escolher">${ic("tag")}Pôr à venda</button></div></div></div>`;
   }
   const como = LS.get("vendas-agrupar", "comodo");
@@ -41,26 +43,26 @@ export function viewVendas() {
   const sel = SEL && SEL_TELA === "vendas" ? SEL : null;
   if (sel) { const ok = new Set(its.map((i) => i.id)); for (const id of [...sel]) if (!ok.has(id)) sel.delete(id); }
   const ns = sel ? sel.size : 0;
-  const lista = (ls) => `<ul class="ilist">${ls.map((it) => itemRow(it, { mode: "venda", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) })).join("")}</ul>`;
-  const linhaV = (v) => `<li class="vend" data-vid="${esc(v.id)}"><div class="vend-t"><b>${esc(v.name)}</b>
-        <span>${esc(money(v.soldValue || 0))} · ${esc(dataCurta(v.soldAt))}${v.soldRoom ? ` · ${esc(v.soldRoom)}` : ""}${v.soldReceived ? " · no GerencIA" : ""}</span></div>
-      <div class="vend-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${esc(v.id)}">${ic("history", "sm")}Desfazer</button>
-        ${S.gerenciaRecebe && !v.soldReceived && +v.soldValue ? `<button type="button" class="btn sm" data-act="vendido-receber" data-id="${esc(v.id)}">${ic("wallet", "sm")}Lançar no GerencIA</button>` : ""}
-        ${vendaOn() && String(v.soldAt || "") >= diaMais(-30) ? `<button type="button" class="btn sm" data-act="vendido-parar" data-id="${esc(v.id)}">${ic("ban", "sm")}Parar o resto</button>` : ""}
-        ${anxOn() ? `<button type="button" class="btn sm" data-act="vendido-anexos" data-id="${esc(v.id)}">${ic("clip", "sm")}Anexos${(v.anexos || []).length ? ` (${int(v.anexos.length)})` : ""}</button>` : ""}
-        <button type="button" class="btn sm danger" data-act="vendido-apagar" data-id="${esc(v.id)}">${ic("trash", "sm")}Apagar</button></div></li>`;
-  return `<div class="mscreen vendas">
+  const lista = (ls) => html`<ul class="ilist">${ls.map((it) => itemRow(it, { mode: "venda", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`;
+  const linhaV = (v) => html`<li class="vend" data-vid="${v.id}"><div class="vend-t"><b>${v.name}</b>
+        <span>${money(v.soldValue || 0)} · ${dataCurta(v.soldAt)}${v.soldRoom ? ` · ${emTexto(v.soldRoom)}` : ""}${v.soldReceived ? " · no GerencIA" : ""}</span></div>
+      <div class="vend-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${v.id}">${ic("history", "sm")}Desfazer</button>
+        ${S.gerenciaRecebe && !v.soldReceived && +v.soldValue ? html`<button type="button" class="btn sm" data-act="vendido-receber" data-id="${v.id}">${ic("wallet", "sm")}Lançar no GerencIA</button>` : ""}
+        ${vendaOn() && String(v.soldAt || "") >= diaMais(-30) ? html`<button type="button" class="btn sm" data-act="vendido-parar" data-id="${v.id}">${ic("ban", "sm")}Parar o resto</button>` : ""}
+        ${anxOn() ? html`<button type="button" class="btn sm" data-act="vendido-anexos" data-id="${v.id}">${ic("clip", "sm")}Anexos${(v.anexos || []).length ? ` (${int(v.anexos.length)})` : ""}</button>` : ""}
+        <button type="button" class="btn sm danger" data-act="vendido-apagar" data-id="${v.id}">${ic("trash", "sm")}Apagar</button></div></li>`;
+  return html`<div class="mscreen vendas">
       ${campoBusca("vendas", "Procurar item", dobrarGrupos(".mscreen.vendas"))}
-      ${its.length ? `${agruparHtml("vendas-agrupar", [["comodo", "Cômodo", "rooms"], ["cat", "Categoria", "grid"], ["", "Nenhum", "sort"]], como, "vendas-agrupar")}
-        ${sel ? `<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
+      ${its.length ? html`${agruparHtml("vendas-agrupar", [["comodo", "Cômodo", "rooms"], ["cat", "Categoria", "grid"], ["", "Nenhum", "sort"]], como, "vendas-agrupar")}
+        ${sel ? html`<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
           <span class="sel-n">${ns ? plural(ns, "selecionado", "selecionados") : "Selecionar"}</span>
           <button type="button" class="btn ghost sm" data-act="sel-all">${ic("checks", "sm")}${ns && ns === its.length ? "Nenhum" : "Todos"}</button></div>`
-      : `<div class="ssum"><span class="ssum-n">${plural(its.length, "item à venda", "itens à venda")}${pedido ? ` · <b>${esc(money(pedido))}</b>` : ""}</span><button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button></div>`}
-        ${como ? nomes.map((n) => { const ls = its.filter((i) => chave(i) === n); const ck = como === "cat" && (CATS.find(([, v]) => v === n) || [])[0]; return grupoHtml("vendas-fechados", n, n, isBens(ls[0].room) ? "home" : como === "cat" ? "grid" : "rooms", plural(ls.length, "item", "itens"), lista(ls), "", ck ? corCat(ck) : como === "comodo" ? corRoom(ls[0].room) : ""); }).join("") : grupoHtml("vendas-fechados", "-", "À venda", "tag", plural(its.length, "item", "itens"), lista(its))}
+      : html`<div class="ssum"><span class="ssum-n">${plural(its.length, "item à venda", "itens à venda")}${pedido ? html` · <b>${money(pedido)}</b>` : ""}</span><button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button></div>`}
+        ${como ? nomes.map((n) => { const ls = its.filter((i) => chave(i) === n); const ck = como === "cat" && (CATS.find(([, v]) => v === n) || [])[0]; return grupoHtml("vendas-fechados", n, n, isBens(ls[0].room) ? "home" : como === "cat" ? "grid" : "rooms", plural(ls.length, "item", "itens"), lista(ls), "", ck ? corCat(ck) : como === "comodo" ? corRoom(ls[0].room) : ""); }) : grupoHtml("vendas-fechados", "-", "À venda", "tag", plural(its.length, "item", "itens"), lista(its))}
         ${sel ? selBarra(ns, plural(ns, "item", "itens"), "sel-tirar-venda", "close", "Tirar da venda") : ""}`
-      : `<p class="muted vendas-nada">Nada à venda agora.</p>`}
-      ${vendidos.length ? `<details class="news-out vendidos"${document.querySelector(".vendidos[open]") ? " open" : ""}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(vendidos.length)})</summary>
-        <p class="vend-soma">${esc(money(vendidos.reduce((t, v) => t + (+v.soldValue || 0), 0)))} no total</p><ul class="vend-l">${vendidos.map(linhaV).join("")}</ul></details>` : ""}
+      : html`<p class="muted vendas-nada">Nada à venda agora.</p>`}
+      ${vendidos.length ? html`<details class="news-out vendidos" ?open=${live(!!(document.querySelector(".vendidos[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(vendidos.length)})</summary>
+        <p class="vend-soma">${money(vendidos.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p><ul class="vend-l">${vendidos.map(linhaV)}</ul></details>` : ""}
     </div>`;
 }
 // Pôr à venda por Mais › Vendas (o + da barra e o botão da lista vazia): os itens da casa e os bens que não estão à venda, com a busca no alto; o
@@ -76,10 +78,10 @@ function escolherItem(icone, titulo, its, aoEscolher) {
   const onde = (it) => [(D.roomById.get(it.room) || {}).name || "", vl(it) > 0 ? money(vl(it)) : ""].filter(Boolean).join(" · "); // O valor de hoje, como nas outras telas
   const entry = openDialog({
     cls: "modal", label: titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(icone, esc(titulo))}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b">${procurar('data-vq data-input="venda-q"', "Procurar item")}
-          ${buscaNada("venda-q", " data-vq-nada hidden")}
-          <ul class="nlist venda-esc" data-resultados>${its.map((it) => `<li data-t="${esc(dobra(`${it.name} ${onde(it)}`))}"><button type="button" class="nrow" data-vid="${esc(it.id)}"><span class="nb"><b>${esc(it.name)}</b><span class="nm">${esc(onde(it))}</span></span>${ic("chev", "sm")}</button></li>`).join("")}</ul></div></div>`,
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(icone, titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b">${procurar({ 'data-vq': '', 'data-input': 'venda-q' }, "Procurar item")}
+          ${buscaNada("venda-q", { 'data-vq-nada': '', hidden: true })}
+          <ul class="nlist venda-esc" data-resultados>${its.map((it) => html`<li data-t="${dobra(`${it.name} ${onde(it)}`)}"><button type="button" class="nrow" data-vid="${it.id}"><span class="nb"><b>${it.name}</b><span class="nm">${onde(it)}</span></span>${ic("chev", "sm")}</button></li>`)}</ul></div></div>`,
   });
   const dlg = entry.dlg, inp = $("[data-vq]", dlg), nada = $("[data-vq-nada]", dlg);
   const filtra = () => {
@@ -102,9 +104,9 @@ export async function openAparelhos() {
   let A = null, erro = null, indo = false;
   const entry = openDialog({
     cls: "modal", label: titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("plug", titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="busca-linha">${procurar('data-apq data-input="ap-q"', "Procurar aparelho")}${dobrarGrupos("^.dlg-b")}</div>
-          ${buscaNada("ap-q", " data-ap-nada hidden")}<div data-slot="ap"></div></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("plug", titulo)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+        <div class="dlg-b"><div class="busca-linha">${procurar({ 'data-apq': '', 'data-input': 'ap-q' }, "Procurar aparelho")}${dobrarGrupos("^.dlg-b")}</div>
+          ${buscaNada("ap-q", { 'data-ap-nada': '', hidden: true })}<div data-slot="ap"></div></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("plus")}Adicionar</button></div></div>`,
     guard: guardaPor(() => SELA.size > 0, () => adicionar()),
   });
@@ -112,31 +114,30 @@ export async function openAparelhos() {
   const chave = (a) => a.ids[0], marca = (a) => [a.marca, a.modelo].filter(Boolean).join(" · ");
   const salaDe = (a) => (D.roomById.has(a.comodo) ? a.comodo : SALA.get(a.area) ?? (a.area ? "+" : "")); // +: um cômodo novo com o nome de lá
   const itemDe = (a) => D.pat.find((it) => (it.ha || []).some((x) => a.ids.includes(x)));
-  const busca = (a, mais = "") => esc(dobra([a.nome, a.marca, a.modelo, a.area, mais].join(" ")));
-  const linha = (a) => `<li class="ia-li" data-t="${busca(a)}"><button type="button" class="irow selr" data-ap="${esc(chave(a))}" aria-pressed="${SELA.has(chave(a))}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
-      <span class="ib"><span class="nm">${esc(a.nome)}</span>${marca(a) ? `<span class="meta"><span class="z">${esc(marca(a))}</span></span>` : ""}</span></button>
-      <div class="iacts"><button type="button" class="ia-b" data-ap-liga="${esc(chave(a))}" aria-label="Associar ${esc(a.nome)} a um item">${ic("link")}<span class="ia-t">Associar</span></button></div></li>`;
-  const ligada = (a, it) => `<li class="ia-li" data-t="${busca(a, it.name)}"><div class="irow"><span class="ib"><span class="nm">${esc(a.nome)}</span>
-      <span class="meta"><span class="z">${pontoRoom(it.room)}${esc([it.name, (D.roomById.get(it.room) || {}).name].filter(Boolean).join(" · "))}</span></span></span></div>
-      <div class="iacts"><button type="button" class="ia-b" data-ap-solta="${esc(chave(a))}" aria-label="Desassociar ${esc(a.nome)} de ${esc(it.name)}">${ic("close")}<span class="ia-t">Desassociar</span></button></div></li>`;
+  const busca = (a, mais = "") => dobra([a.nome, a.marca, a.modelo, a.area, mais].join(" "));
+  const linha = (a) => html`<li class="ia-li" data-t="${busca(a)}"><button type="button" class="irow selr" data-ap="${chave(a)}" aria-pressed="${SELA.has(chave(a))}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
+      <span class="ib"><span class="nm">${a.nome}</span>${marca(a) ? html`<span class="meta"><span class="z">${marca(a)}</span></span>` : ""}</span></button>
+      <div class="iacts"><button type="button" class="ia-b" data-ap-liga="${chave(a)}" aria-label="Associar ${a.nome} a um item">${ic("link")}<span class="ia-t">Associar</span></button></div></li>`;
+  const ligada = (a, it) => html`<li class="ia-li" data-t="${busca(a, it.name)}"><div class="irow"><span class="ib"><span class="nm">${a.nome}</span>
+      <span class="meta"><span class="z">${pontoRoom(it.room)}${[it.name, (D.roomById.get(it.room) || {}).name].filter(Boolean).join(" · ")}</span></span></span></div>
+      <div class="iacts"><button type="button" class="ia-b" data-ap-solta="${chave(a)}" aria-label="Desassociar ${a.nome} de ${it.name}">${ic("close")}<span class="ia-t">Desassociar</span></button></div></li>`;
   const comodos = (area, as) => {
     if (!as.some((a) => SELA.has(chave(a))) || D.roomById.has(as[0].comodo)) return "";
-    const v = salaDe(as[0]), bt = (id, cls, attr, ico, nome) => `<button type="button" class="pk${v === id ? " on" : ""}${cls}" data-ap-sala="${esc(id)}" data-area="${esc(area)}" aria-pressed="${v === id}"${attr}>${ico}<span>${esc(nome)}</span></button>`;
-    return `<div class="field ap-comodo" data-ap-comodo><span class="lbl">${oti("rooms")}Em qual cômodo?</span><div class="pick-grid" role="group" aria-label="Em qual cômodo?">${area ? bt("+", "", "", ic("plus", "sm"), `Criar ${area}`) : ""}${
-      D.rooms.map((r) => { const p = roomPk(r.id); return bt(r.id, p.cls, p.attr, p.ico, r.name); }).join("")}</div></div>`;
+    const v = salaDe(as[0]), bt = (id, cls, attr, ico, nome) => html`<button type="button" class="pk${v === id ? " on" : ""}${cls}" data-ap-sala="${id}" data-area="${area}" aria-pressed="${v === id}" ${attrs(attr)}>${ico}<span>${nome}</span></button>`;
+    return html`<div class="field ap-comodo" data-ap-comodo><span class="lbl">${oti("rooms")}Em qual cômodo?</span><div class="pick-grid" role="group" aria-label="Em qual cômodo?">${area ? bt("+", "", null, ic("plus", "sm"), `Criar ${area}`) : ""}${
+      D.rooms.map((r) => { const p = roomPk(r.id); return bt(r.id, p.cls, p.attr, p.ico, r.name); })}</div></div>`;
   };
   function pinta() {
     const novos = (A || []).filter((a) => !itemDe(a)), com = (A || []).filter(itemDe);
     for (const k of [...SELA]) if (!novos.some((a) => chave(a) === k)) SELA.delete(k);
     alto.hidden = !A || !A.length;
     ok.disabled = indo || !SELA.size;
-    ok.innerHTML = indo ? `<span class="spin"></span>Adicionando` : `${ic("plus")}${SELA.size ? `Adicionar ${plural(SELA.size, "item", "itens")}` : "Adicionar"}`;
+    desenhar(indo ? html`<span class="spin"></span>Adicionando` : pedacos([ic("plus"), SELA.size ? `Adicionar ${plural(SELA.size, "item", "itens")}` : "Adicionar"]), ok);
     const n = (l) => plural(l.length, "aparelho", "aparelhos");
-    corpo.innerHTML = erro ? naoVeio(erro, "data-ap-denovo") : !A ? `<p class="muted"><span class="spin"></span> Lendo os aparelhos…</p>`
-      : !A.length ? `<p class="muted">O Home Assistant não tem nenhum aparelho.</p>`
-      : [...new Set(novos.map((a) => a.area))].map((area) => { const as = novos.filter((a) => a.area === area);
-        return grupoHtml("ap-fechados", `a:${area}`, area || "Sem cômodo no Home Assistant", "rooms", n(as), `<ul class="ilist ap-l">${as.map(linha).join("")}</ul>${comodos(area, as)}`); }).join("")
-        + (com.length ? grupoHtml("ap-fechados", "com", "Já no inventário", "check", n(com), `<ul class="ilist ap-l">${com.map((a) => ligada(a, itemDe(a))).join("")}</ul>`) : "");
+    desenhar(erro ? naoVeio(erro, { 'data-ap-denovo': '' }) : !A ? html`<p class="muted"><span class="spin"></span> Lendo os aparelhos…</p>`
+      : !A.length ? html`<p class="muted">O Home Assistant não tem nenhum aparelho.</p>`
+      : pedacos([[...new Set(novos.map((a) => a.area))].map((area) => { const as = novos.filter((a) => a.area === area);
+        return grupoHtml("ap-fechados", `a:${area}`, area || "Sem cômodo no Home Assistant", "rooms", n(as), html`<ul class="ilist ap-l">${as.map(linha)}</ul>${comodos(area, as)}`); }), com.length ? grupoHtml("ap-fechados", "com", "Já no inventário", "check", n(com), html`<ul class="ilist ap-l">${com.map((a) => ligada(a, itemDe(a)))}</ul>`) : ""]), corpo);
     filtra();
   }
   function filtra() {
@@ -238,21 +239,21 @@ export function openVendaPor(arg) {
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const comValor = its.filter((i) => base.get(i.id) > 0).length;
   const titulo = editar ? "À venda" : um ? "Pôr à venda" : `Pôr ${plural(its.length, "item", "itens")} à venda`;
-  const pctCampo = comValor ? `<div class="field" data-f="pct"><span class="lbl" id="vp-pct-l">Percentual sobre o valor</span>
-            <p class="help">${um ? `O valor do item: ${esc(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${comValor < its.length ? ` ${plural(its.length - comValor, "item sem valor fica", "itens sem valor ficam")} sem preço.` : ""}`}</p>
-            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="vp-pct-l">${PCTS.map((p) => `<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctRotulo(p))}</label>`).join("")}</div>
+  const pctCampo = comValor ? html`<div class="field" data-f="pct"><span class="lbl" id="vp-pct-l">Percentual sobre o valor</span>
+            <p class="help">${um ? `O valor do item: ${emTexto(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${comValor < its.length ? ` ${plural(its.length - comValor, "item sem valor fica", "itens sem valor ficam")} sem preço.` : ""}`}</p>
+            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="vp-pct-l">${PCTS.map((p) => html`<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctRotulo(p))}</label>`)}</div>
             <div class="vp-outro"><input id="vp-pct" class="input" name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
   const podeMerc = um && (aiOn() || serpMercOn());
   let mercJob = null, mercTimer = null, mercGen = 0;
   const entry = openDialog({
     cls: "modal narrow", label: titulo,
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", titulo)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", titulo)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-vp><div class="form">
           ${pctCampo}
           ${"" /* O preço pedido começa no valor (a base do percentual, o de hoje com o Valor de hoje ligado); À venda (editar) mostra o gravado; sem valor, vazio */}
-          ${um ? `<div class="field"><label for="vp-preco">Preço de venda</label><div class="money"><input id="vp-preco" class="input" name="preco" inputmode="decimal" value="${esc(moneyInput(editar ? s.price : base.get(it.id)))}" placeholder="Opcional" autocomplete="off"></div>${podeMerc ? `<div class="vp-merc" data-vp-merc></div>` : ""}</div>`
-          : `<ul class="vp-lista" data-vp-lista></ul>`}
-          <div class="field"><label for="vp-nota">Observação</label><textarea id="vp-nota" class="input grow" rows="1" name="nota" maxlength="200" placeholder="Opcional" autocomplete="off">${esc(s.note || "")}</textarea></div>
+          ${um ? html`<div class="field"><label for="vp-preco">Preço de venda</label><div class="money"><input id="vp-preco" class="input" name="preco" inputmode="decimal" .value=${valorVivo(moneyInput(editar ? s.price : base.get(it.id)))} placeholder="Opcional" autocomplete="off"></div>${podeMerc ? html`<div class="vp-merc" data-vp-merc></div>` : ""}</div>`
+          : html`<ul class="vp-lista" data-vp-lista></ul>`}
+          <div class="field"><label for="vp-nota">Observação</label><textarea id="vp-nota" class="input grow" rows="1" name="nota" maxlength="200" placeholder="Opcional" autocomplete="off" .value=${valorVivo(s.note || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}${editar ? "Salvar" : "Pôr à venda"}</button></div></div>`,
@@ -264,20 +265,20 @@ export function openVendaPor(arg) {
     if (!mercSlot) return;
     if (m && m.preco_medio) {
       const faixa = m.preco_min && m.preco_max && m.preco_min !== m.preco_max ? ` (entre ${money(m.preco_min)} e ${money(m.preco_max)})` : "";
-      mercSlot.innerHTML = `<p class="help">Preço de mercado: <b>${esc(money(m.preco_medio))}</b>${esc(faixa)}.</p>
+      desenhar(html`<p class="help">Preço de mercado: <b>${money(m.preco_medio)}</b>${faixa}.</p>
           <div class="vp-merc-bts"><button type="button" class="btn" data-vp-usar="${m.preco_medio}">${ic("check")}Usar este preço</button>
-            <button type="button" class="btn" data-vp-buscar>${ic("refresh")}Buscar de novo</button></div>`;
+            <button type="button" class="btn" data-vp-buscar>${ic("refresh")}Buscar de novo</button></div>`, mercSlot);
     } else {
-      mercSlot.innerHTML = `<div class="vp-merc-bts"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`;
+      desenhar(html`<div class="vp-merc-bts"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, mercSlot);
     }
   };
-  const erroVpMerc = (txt) => { mercSlot.innerHTML = `<p class="formerr">${esc(txt)}</p><div class="sec-acao"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`; }; // com o Buscar, para tentar de novo
+  const erroVpMerc = (txt) => { desenhar(html`<p class="formerr">${txt}</p><div class="sec-acao"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, mercSlot); }; // com o Buscar, para tentar de novo
   const buscaVpMerc = async () => {
     if (!mercSlot) return;
     const my = ++mercGen;
     clearTimeout(mercTimer);
     if (mercJob) { API.del(`api/mercado/${mercJob}`).catch(() => {}); mercJob = null; }
-    mercSlot.innerHTML = `<p class="help">Pesquisando preço de mercado…</p>`;
+    desenhar(html`<p class="help">Pesquisando preço de mercado…</p>`, mercSlot);
     try { mercJob = (await API.post("api/mercado", { item: it.id })).id; }
     catch (e) { if (my === mercGen) erroVpMerc(e.message); return; }
     const poll = async () => {
@@ -312,10 +313,10 @@ export function openVendaPor(arg) {
     const ul = $("[data-vp-lista]", entry.dlg);
     if (!ul) return;
     const p = pct();
-    ul.innerHTML = its.map((i) => {
+    desenhar(pedacos(its.map((i) => {
       const b = base.get(i.id), preco = p != null && b > 0 ? comPct(b, p) : (i.sale || {}).price || 0;
-      return `<li><span class="vp-n">${esc(i.name)}</span><span class="vp-v">${preco ? esc(money(preco)) : "Sem preço"}</span></li>`;
-    }).join("");
+      return html`<li><span class="vp-n">${i.name}</span><span class="vp-v">${preco ? money(preco) : "Sem preço"}</span></li>`;
+    })), ul);
   };
   const aplicarPct = () => {
     const p = pct();

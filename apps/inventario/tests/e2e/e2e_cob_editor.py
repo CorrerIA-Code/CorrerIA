@@ -40,7 +40,7 @@ async def body(r, p):
       return true""")
 
     # -- a ficha montada de cada jeito
-    r.eq(await js("""const res = [], H = (x) => { const d = document.createElement('div'); d.innerHTML = T.itemSheetHtml(x); return d.textContent.replace(/\\s+/g, ' '); };
+    r.eq(await js("""const res = [], H = (x) => { const d = document.createElement('div'); T.desenhar(T.itemSheetHtml(x), d); return d.textContent.replace(/\\s+/g, ' '); };
         const base = { id: 'fx', name: 'Ficha Exemplo', qty: '1', value: 0 };
         let t = H({ ...base, room: 'nao-ha' }); res.push(t.includes('Cadastro manual'), t.includes('Cadastrado'));
         t = H({ ...base, room: T.D.cons.id, cat: 'c-nao', dur: 1, durAt: '2020-01-01' }); res.push(t.includes('Dura até'), t.includes('Outros'));

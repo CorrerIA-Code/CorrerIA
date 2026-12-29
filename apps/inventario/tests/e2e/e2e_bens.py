@@ -97,7 +97,7 @@ async def body(r, p):
     r.eq(val, round(house_total + bens_total), "o patrimônio soma a casa e os bens")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#home-bens .nm')].map(n => n.textContent)"),
          ["Apartamento na praia", "Carro hatch 2020", "Barco inflável"], "Início: Bens, do maior para o menor")
-    r.check("Bens" not in await pg.evaluate("[...document.querySelectorAll('.rows .rn')].map(n => n.firstChild.textContent)"), "Bens não aparece entre os cômodos")
+    r.check("Bens" not in await pg.evaluate("[...document.querySelectorAll('.rows .rn')].map(n => [...n.childNodes].find((x) => x.nodeType === 3 && x.data.trim()).textContent)"), "Bens não aparece entre os cômodos")
     r.check("Bens" not in txt(await pg.text_content(".facts")).split("Maior cômodo")[1].split("Último")[0], "nem como Maior cômodo")
     await r.shot(pg, "inicio", full_page=True)
     await pg.click('#home-bens a.aside')

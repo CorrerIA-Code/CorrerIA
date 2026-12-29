@@ -10,6 +10,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 def ler(nome):
@@ -19,7 +21,7 @@ def ler(nome):
 class Tela1142(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def regra(self, seletor):
         ms = re.findall(r"(?m)^" + re.escape(seletor) + r" \{([^}]*)\}", self.css)
@@ -48,7 +50,7 @@ class Tela1142(unittest.TestCase):
         zonas = self.js[self.js.index("function zonesHtml(id)"):self.js.index("const comodoOpcoes")]
         for s in ('selDaTela("room", all, id)', "linhaConta(sel, ", 'selBarra(n, plural(n, "item", "itens"), "sel-venda", "tag", "Pôr à venda")', "pick: sel.has(it.id)"):
             self.assertIn(s, zonas)
-        self.assertIn('if (base.name === "room") { const z = $("#zones"); if (z) z.innerHTML = zonesHtml(base.id); return; }', self.js)
+        self.assertIn('if (base.name === "room") { const z = $("#zones"); if (z) desenhar(zonesHtml(base.id), z); return; }', self.js)
         self.assertIn('base.name === "room" && (base.id !== SEL_ROOM || base.conferir)', self.js, "outro cômodo (e o Conferir, 1.225.0) tira a seleção")
         self.assertIn("#zones .irow", self.js, "segurar o dedo numa linha do cômodo")
 

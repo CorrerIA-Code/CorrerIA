@@ -65,6 +65,18 @@ def versions():
     return bad
 
 
+def store_cards():
+    """A ficha de cada módulo (config.yaml): com dois-pontos ou # num texto sem aspas, o Home Assistant não a lê, e o módulo some da loja."""
+    bad = []
+    for config in sorted(glob.glob(os.path.join(ROOT, "apps", "*", "config.yaml"))):
+        with open(config, encoding="utf-8") as f:
+            for i, line in enumerate(f, 1):
+                value = re.match(r"\s*(?:- )?[\w/]+: +([^\"'\[{>|#\s].*)", line.split(" #")[0])
+                if value and (": " in value[1] or value[1].rstrip().endswith(":")):
+                    bad.append(f"{os.path.relpath(config, ROOT)}:{i}: ponha o texto entre aspas")
+    return bad
+
+
 def sizes(save=False):
     with open(SIZES, encoding="utf-8") as f:
         base = json.load(f)
@@ -102,7 +114,7 @@ def main(args):
         tool("style.py", "--base")
     checks = {"cópias": lambda: tool("sync_shared.py", "--check"), "telas": lambda: tool("style.py"), "documentação": lambda: tool("build_docs.py", "--check"),
               "imagens": lambda: tool("manual_shots.py", "--check"),
-              "versão": versions, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "nomes": lambda: tool("names.py"), "Python": ruff, "JavaScript": eslint}
+              "versão": versions, "ficha": store_cards, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "nomes": lambda: tool("names.py"), "Python": ruff, "JavaScript": eslint}
     failed = 0
     for name, check in checks.items():
         bad = check()

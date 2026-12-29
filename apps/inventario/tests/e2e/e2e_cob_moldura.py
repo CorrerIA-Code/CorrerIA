@@ -58,8 +58,8 @@ async def body(r, p):
         const aberto = !!document.querySelector('dialog[open]');
         dlg.querySelector('[data-r="1"]').click(); return [aberto, await p]"""), [True, True], "confirmBox: o toque fora dos botões não fecha")
     r.eq(await js("""
-        const e = T.openDialog({ html: `<div class="dlg-b"><input type="checkbox"><button aria-pressed="false" id="ap">x</button><input value="a"></div>
-          <div class="dlg-f"><button data-ok>OK</button></div>` });
+        const e = T.openDialog({ html: fromMarkup(`<div class="dlg-b"><input type="checkbox"><button aria-pressed="false" id="ap">x</button><input value="a"></div>
+          <div class="dlg-f"><button data-ok>OK</button></div>`) });
         T.guardaCampos(e); const a = await e.guard();
         e.dlg.querySelector('#ap').setAttribute('aria-pressed', 'true');
         const p = e.guard(); await new Promise((ok) => setTimeout(ok, 150));
@@ -135,9 +135,9 @@ async def body(r, p):
         const bem = { id: 'b1', name: 'Casa', room: 'bens', cat: 'nao-existe', value: 9 };
         const v1 = { id: 'v1', name: 'Mesa', room: sala.id, value: 10, sale: { price: 8, note: 'Pouco uso' } };
         const v2 = { id: 'v2', name: 'Cadeira', room: 'nada', value: 4, sale: {}, qty: '3' };
-        const html = [T.itemRow(c1, { mode: 'cons', acoes: true }), T.itemRow(c1, { mode: 'bens' }), T.itemRow(bem, { mode: 'bens' }),
-          T.itemRow(v1, { mode: 'venda' }), T.itemRow(v2, { mode: 'venda', acoes: true }), T.itemRow(c3, { acoes: true }), T.itemRow(c2, { mode: 'room' }),
-          T.itemRow(v2, { acoes: true }), T.itemRow(v1, { pick: 'off' }), T.roomRow({ id: 'nada', code: 'X', name: 'Vazio' }, 0)];
+        const html = [toMarkup(T.itemRow(c1, { mode: 'cons', acoes: true })), toMarkup(T.itemRow(c1, { mode: 'bens' })), toMarkup(T.itemRow(bem, { mode: 'bens' })),
+          toMarkup(T.itemRow(v1, { mode: 'venda' })), toMarkup(T.itemRow(v2, { mode: 'venda', acoes: true })), toMarkup(T.itemRow(c3, { acoes: true })), toMarkup(T.itemRow(c2, { mode: 'room' })),
+          toMarkup(T.itemRow(v2, { acoes: true })), toMarkup(T.itemRow(v1, { pick: 'off' })), toMarkup(T.roomRow({ id: 'nada', code: 'X', name: 'Vazio' }, 0))];
         T.S.settings = st; await T.loadData();
         return [/acabou em/.test(html[0]), /Outros/.test(html[1]), /Outros/.test(html[2]), /Pouco uso/.test(html[3]) && /preço de venda/.test(html[3]),
           /valor/.test(html[4]) && /Vendido/.test(html[4]), /item-substituir/.test(html[5]) && !/dur-mais/.test(html[5]), /até/.test(html[6]) || /iv cons/.test(html[6]),

@@ -15,9 +15,11 @@ import { finalizeTroca } from "../components/viewer.js";
 import { siteOf, webFills, webPhotoSearch } from "../components/web-photos.js";
 import { CAT, CCAT, CCATS, DURS, durNum, durPartes } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
-import { janelaAdicionou } from "../core/start.js";
+import { janelaAdicionou } from "../core/add-window.js";
 import { BENS_GROUPS, BENS_NEW, CONS_NEW, D, PILHAS, S, aiOn, anxOn, apOn, bensGroup, bensId, bensOn, consComodoOn, consId, derive, garOn, isBens, isCons, itensOn, lastRoom, pecasOn, pilTxt, realRoom, roomOptions, serpFotosOn, setRev, upsertItem, usadoIds, zonesOf, zonesOn } from "../core/state.js";
-import { $, $$, CAMERA, COARSE, LS, MULTI_PICK, cursorNo, esc, ic, icTxt, money, moneyInput, norm, parseMoney, plural, qtyClean, qtyNum, roomPk, src } from "../helpers/format.js";
+import { roomPk } from "../helpers/colors.js";
+import { $, $$, CAMERA, COARSE, LS, MULTI_PICK, cursorNo, ic, icTxt, money, moneyInput, norm, parseMoney, plural, qtyClean, qtyNum, src } from "../helpers/format.js";
+import { attrs, clearBusy, desenhar, html, live, markBusy, pedacos, renderInto, travar, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { cartoesDe, medidoresDe, mesesTxt } from "./home.js";
 import { buscaOn } from "./item-research.js";
@@ -35,9 +37,8 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   const rid = from.room || (room && (D.roomById.has(room) || room === BENS_NEW || room === CONS_NEW) ? room : itensOn() ? lastRoom() : bensOn() ? bensId() : consId());
   if (!rid) { toast("Crie um cômodo antes de adicionar itens."); openRoomNew(); return; }
   const usadoBotoes = () => {
-    const bt = (v, icone, nome, on) => { const p = icone === "rooms" ? roomPk(v) : { cls: "", attr: "", ico: ic(icone, "sm") }; return `<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-usado="${esc(v)}" aria-pressed="${on}"${p.attr}>${p.ico}<span>${esc(nome)}</span></button>`; };
-    return bt("", "close", "Nenhum", !F.usedIn.length) + (D.rooms.length > 1 ? bt("*", "home", "Todos", D.rooms.every((r) => F.usedIn.includes(r.id))) : "")
-      + D.rooms.map((r) => bt(r.id, "rooms", r.name, F.usedIn.includes(r.id))).join("");
+    const bt = (v, icone, nome, on) => { const p = icone === "rooms" ? roomPk(v) : { cls: "", attr: null, ico: ic(icone, "sm") }; return html`<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-usado="${v}" aria-pressed="${on}" ${attrs(p.attr)}>${p.ico}<span>${nome}</span></button>`; };
+    return pedacos([bt("", "close", "Nenhum", !F.usedIn.length), D.rooms.length > 1 ? bt("*", "home", "Todos", D.rooms.every((r) => F.usedIn.includes(r.id))) : "", D.rooms.map((r) => bt(r.id, "rooms", r.name, F.usedIn.includes(r.id)))]);
   };
   const F = {
     id: item ? item.id : null, base: item ? item.updatedAt : null,
@@ -66,106 +67,106 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   // Bens). Para levar um bem a um cômodo, Mover. Um consumível (sabão em pó, filtro de café) também não tem cômodo nem zona: tem a categoria, a
   // quantidade e, no lugar dos detalhes, o que é e para que serve (é por aí que se acha depois)
   const bem = isBens(rid), cons = isCons(rid), what = bem ? "bem" : cons ? "consumível" : "item";
-  const anxNovosHtml = () => `${F.anxNovos.length ? `<ul class="anx-l">${F.anxNovos.map((f, i) => `<li class="anx"><div class="anx-t">${ic(f.type === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${esc(f.name || "arquivo")}</b>
-        <span>${anxTam(f.size)} · vai junto ao salvar</span></span></div><div class="anx-b" data-sc-grade><button type="button" class="btn sm" data-ed="anx-tirar" data-i="${i}">${ic("close", "sm")}Tirar</button></div></li>`).join("")}</ul>`
-      : `<p class="muted anx-vazio">${bem ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto." : "A nota fiscal, a garantia, o manual: em PDF ou foto."}</p>`}
-      ${F.anxNovos.length < ANX_MAX ? `<div class="anx-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
-        ${CAMERA ? `<button type="button" class="btn" data-ed="anx-cam">${ic("camera")}Tirar foto</button>` : ""}</div>` : ""}`;
+  const anxNovosHtml = () => html`${F.anxNovos.length ? html`<ul class="anx-l">${F.anxNovos.map((f, i) => html`<li class="anx"><div class="anx-t">${ic(f.type === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${f.name || "arquivo"}</b>
+        <span>${anxTam(f.size)} · vai junto ao salvar</span></span></div><div class="anx-b" data-sc-grade><button type="button" class="btn sm" data-ed="anx-tirar" data-i="${i}">${ic("close", "sm")}Tirar</button></div></li>`)}</ul>`
+      : html`<p class="muted anx-vazio">${bem ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto." : "A nota fiscal, a garantia, o manual: em PDF ou foto."}</p>`}
+      ${F.anxNovos.length < ANX_MAX ? html`<div class="anx-add"><button type="button" class="btn" data-ed="anx-add">${ic("plus")}Adicionar arquivo</button>
+        ${CAMERA ? html`<button type="button" class="btn" data-ed="anx-cam">${ic("camera")}Tirar foto</button>` : ""}</div>` : ""}`;
   const title = item ? `Editar ${what}` : dup ? `Duplicar ${what}` : `Novo ${what}`;
   // O novo e o duplicado com o Adicionar; o que já existe, com o Salvar (o ícone volta junto depois do Salvando)
-  const saveLbl = F.id ? `${ic("check")}Salvar` : `${ic("plus")}Adicionar`;
+  const saveLbl = F.id ? html`${ic("check")}Salvar` : html`${ic("plus")}Adicionar`;
   // No item novo (não no Duplicar nem na janela de outro app, que fecha ao salvar), o botão com contorno ao lado do Adicionar; o save(true) adiciona
   // e deixa a janela limpa, no mesmo cômodo, na mesma zona e na mesma categoria: também na janela do CorrerIA, que fica aberta e recebe o adicionado
   // (o janelaAdicionou)
   const outro = !item && !dup;
   // no novo, embaixo do nome (o código preenche o produto); nos outros, na Validade
-  const lerBt = `<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan")}Ler código de barras</button>`;
+  const lerBt = html`<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan")}Ler código de barras</button>`;
   const otherCat = BENS_GROUPS.some(([k]) => k && k === F.cat) ? "outros" : F.cat || "outros"; // Outro guarda a categoria de um item que veio de um cômodo
-  const tipoBtns = () => BENS_GROUPS.map(([k]) => botaoTipo(k, (k || "") === bensGroup(F), `data-ed="tipo"`)).join("");
+  const tipoBtns = () => pedacos(BENS_GROUPS.map(([k]) => botaoTipo(k, (k || "") === bensGroup(F), { 'data-ed': 'tipo' })));
   // A duração estimada de um consumível: os atalhos (e a de agora, se for outra, como a que veio do CorrerIA). E a Outra, com o número e a
   // unidade num quadro logo abaixo (a duração que não é um atalho abre nela)
   if (F.durOutra === undefined) F.durOutra = !!durNum(F.dur) && !DURS.some(([k]) => k === durNum(F.dur));
-  const durChips = () => [["", "Sem duração"], ...DURS, ["outra", "Outra"]]
-    .map(([k, t]) => `<label class="chip"><input type="radio" name="dur" value="${k}"${(F.durOutra ? k === "outra" : String(k) === String(F.dur || "")) ? " checked" : ""}>${icTxt(k === "" ? "close" : k === "outra" ? "edit" : "calendar", esc(t))}</label>`).join("");
+  const durChips = () => pedacos([["", "Sem duração"], ...DURS, ["outra", "Outra"]]
+    .map(([k, t]) => html`<label class="chip"><input type="radio" name="dur" value="${k}" .checked=${live(!!(F.durOutra ? k === "outra" : String(k) === String(F.dur || "")))}>${icTxt(k === "" ? "close" : k === "outra" ? "edit" : "calendar", t)}</label>`));
   const durOutra = () => {
     if (!F.durOutra) return "";
     const [n, un] = durPartes(F.dur);
-    return `<div class="sub-box dur-outra"><div class="row2">
-        <div class="field"><label for="f-dur-n">Quanto</label><input id="f-dur-n" class="input" name="durN" inputmode="numeric" maxlength="4" value="${esc(F.durN ?? n)}" placeholder="Ex.: 2"></div>
+    return html`<div class="sub-box dur-outra"><div class="row2">
+        <div class="field"><label for="f-dur-n">Quanto</label><input id="f-dur-n" class="input" name="durN" inputmode="numeric" maxlength="4" .value=${valorVivo(F.durN ?? n)} placeholder="Ex.: 2"></div>
         <div class="field"><label for="f-dur-u">Unidade</label><select id="f-dur-u" class="select" name="durU">${[[1, "dias"], [7, "semanas"], [30, "meses"], [365, "anos"]]
-        .map(([k, t]) => `<option value="${k}"${k === +(F.durU ?? un) ? " selected" : ""}>${t}</option>`).join("")}</select></div></div>
-        <p class="err" data-err="dur" hidden></p></div>`;
+        .map(([k, t]) => html`<option value="${k}" .selected=${live(!!(k === +(F.durU ?? un)))}>${t}</option>`)}</select></div></div>
+        <p class="err" data-err="dur" ?hidden=${live(true)}></p></div>`;
   };
   const durConta = () => { const n = Math.trunc(+String(F.durN ?? "").replace(",", ".")), un = +(F.durU ?? 30); F.dur = n > 0 ? String(n * un) : ""; };
   const roomField = campoEscolha("f-room", "room", "Cômodo", roomOptions(F.room));
-  const zoneField = `<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="120" autocomplete="off" value="${esc(F.zone)}" placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
+  const zoneField = html`<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="120" autocomplete="off" .value=${valorVivo(F.zone)} placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
   const entry = openDialog({
     cls: "modal", label: title,
-    html: `<div class="dlg">
+    html: html`<div class="dlg">
         <div class="dlg-h"><h2>${dlgT(bem ? "home" : cons ? "drop" : "package", `${title}`)}</h2><button type="button" class="btn ghost icon" data-ed="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b drop" data-ed-form novalidate autocomplete="off">
           <div class="form">
             ${/* O Nome e, logo depois, as Fotos e IA */ ""}
-            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${bem ? "Ex.: Apartamento na praia" : cons ? "Ex.: Filtro de café" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next">${esc(F.name)}</textarea>
+            <div class="field"><label for="f-name">Nome</label><textarea id="f-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="200" placeholder="${bem ? "Ex.: Apartamento na praia" : cons ? "Ex.: Pasta térmica" : "Ex.: Cafeteira elétrica"}" enterkeyhint="next" .value=${valorVivo(F.name)}></textarea>
               <p id="err-f-name" class="err" data-err="name" hidden></p>${cons && outro ? lerBt : ""}</div>
             <div class="field"><span class="lbl">${aiOn() ? "Fotos e IA" : "Fotos"}</span><div class="phs" data-slot="photos"></div>
-              ${aiOn() && !F.id ? `<div class="aibox" data-slot="ai"></div>` : ""}</div>
-            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${bem ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Para o café da manhã, uma folha por vez" : "Marca, modelo, cor, tamanho e estado"}">${esc(F.details)}</textarea></div>
-            ${bem ? `<div class="field"><span class="lbl" id="f-tipo-l">Tipo</span><div class="seg tipo" role="group" aria-labelledby="f-tipo-l" data-slot="tipo">${tipoBtns()}</div></div>`
-            : `${cons ? "" : zonesOn() ? `${roomField}${zoneField}` : roomField}
-            ${campoEscolha("f-cat", "cat", "Categoria", `<option value="">Escolha a categoria</option>${(cons ? CCATS : catsCasa(F.cat)).map(([k, v]) => `<option value="${k}"${k === F.cat ? " selected" : ""}>${esc(v)}</option>`).join("")}`)}`}
-            ${cons && consComodoOn() ? `<div class="field"><span class="lbl" id="f-usado-l">Cômodos onde é usado</span><div class="pick-grid" id="f-usado" role="group" aria-labelledby="f-usado-l">${usadoBotoes()}</div></div>` : ""}
-            ${cons ? `<div class="field" id="f-dur"><span class="lbl" id="f-dur-l">Duração estimada</span>
-              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-dur-l" data-slot="durs">${durChips()}</div>
-              <div data-slot="dur-outra">${durOutra()}</div></div>
+              ${aiOn() && !F.id ? html`<div class="aibox" data-slot="ai"></div>` : ""}</div>
+            <div class="field"><label for="f-details">${cons ? "O que é e para que serve" : "Detalhes"}</label><textarea id="f-details" class="textarea" name="details" rows="3" maxlength="4000" placeholder="${bem ? "Endereço, modelo, ano e estado" : cons ? "Ex.: Pasta para o processador, ao trocar o cooler" : "Marca, modelo, cor, tamanho e estado"}" .value=${valorVivo(F.details)}></textarea></div>
+            ${bem ? html`<div class="field"><span class="lbl" id="f-tipo-l">Tipo</span><div class="seg tipo" role="group" aria-labelledby="f-tipo-l" data-slot="tipo" ${renderInto(tipoBtns())}></div></div>`
+            : html`${cons ? "" : zonesOn() ? pedacos([roomField, zoneField]) : roomField}
+            ${campoEscolha("f-cat", "cat", "Categoria", html`<option value="">Escolha a categoria</option>${(cons ? CCATS : catsCasa(F.cat)).map(([k, v]) => html`<option value="${k}" .selected=${live(k === F.cat)}>${v}</option>`)}`)}`}
+            ${cons && consComodoOn() ? html`<div class="field"><span class="lbl" id="f-usado-l">Cômodos onde é usado</span><div class="pick-grid" id="f-usado" role="group" aria-labelledby="f-usado-l" ${renderInto(usadoBotoes())}></div></div>` : ""}
+            ${cons ? html`<div class="field" id="f-dur"><span class="lbl" id="f-dur-l">Duração estimada</span>
+              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-dur-l" data-slot="durs" ${renderInto(durChips())}></div>
+              <div data-slot="dur-outra" ${renderInto(durOutra())}></div></div>
             <div class="field dobravel${F.validade || foco === "validade" ? "" : " shut"}" data-lembra="nao" data-f="validade" id="f-val-f"><span class="lbl" id="f-val-l">Validade</span>
-              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-val-l">${VALIDADES.map(([v, t, i]) => `<label class="chip"${v === "outra" ? " data-val-outra" : ""}><input type="radio" name="valEsc" value="${v}">${ic(i, "sm")}<span${v === "outra" ? " data-val-l" : ""}>${t}</span></label>`).join("")}</div>
+              <div class="chips grid durs" role="radiogroup" aria-labelledby="f-val-l">${VALIDADES.map(([v, t, i]) => html`<label class="chip" ?data-val-outra=${v === "outra"}><input type="radio" name="valEsc" value="${v}">${ic(i, "sm")}<span ?data-val-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-val-cal hidden></div><input type="hidden" id="f-val" name="validade" value="">${outro ? "" : lerBt}</div>
             <div class="field dobravel" data-lembra="nao" data-f="lote" id="f-lote-f" hidden><label class="lbl" for="f-lote">${oti("tag")}Lote</label><input id="f-lote" class="input" name="lote" maxlength="40" autocomplete="off" value=""></div>` : ""}
-            <div class="field" id="f-qv"${cons ? " hidden" : ""}><span class="lbl" id="f-qv-l">Valores</span>
+            <div class="field" id="f-qv" ?hidden=${cons}><span class="lbl" id="f-qv-l">Valores</span>
               <div class="row3">
-                <div class="field"><label for="f-qty">Quantidade</label><input id="f-qty" class="input" name="qty" maxlength="30" value="${esc(F.qty)}" inputmode="text"></div>
-                <div class="field"><label for="f-value">Valor total</label><div class="money"><input id="f-value" class="input" name="value" inputmode="decimal" value="${esc(F.value)}" placeholder="0"></div>
+                <div class="field"><label for="f-qty">Quantidade</label><input id="f-qty" class="input" name="qty" maxlength="30" .value=${valorVivo(F.qty)} inputmode="text"></div>
+                <div class="field"><label for="f-value">Valor total</label><div class="money"><input id="f-value" class="input" name="value" inputmode="decimal" .value=${valorVivo(F.value)} placeholder="0"></div>
                   <p class="unit-hint" data-slot="unit"></p><p class="err" data-err="value" hidden></p></div>
               </div>
             </div>
-            ${bem ? `<div class="field dobravel${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f"${F.cat === "veiculos" ? "" : " hidden"}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" value="${esc(F.fipe)}"><p class="err" data-err="fipe" hidden></p></div>` : ""}
-            ${cons || !garOn() ? "" : `<div class="field dobravel${F.arrived ? "" : " shut"}" data-lembra="nao" data-f="arrived" id="f-che-f"><span class="lbl" id="f-che-l">${oti("package")}Comprei pela internet</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-che-l">${CHEGOU.map(([v, t, i]) => `<label class="chip"${v === "outra" ? " data-che-outra" : ""}><input type="radio" name="cheEsc" value="${v}">${ic(i, "sm")}<span${v === "outra" ? " data-che-l" : ""}>${t}</span></label>`).join("")}</div>
+            ${bem ? html`<div class="field dobravel${F.fipe ? "" : " shut"}" data-lembra="nao" data-f="fipe" id="f-fipe-f" ?hidden=${!(F.cat === "veiculos")}><span class="lbl" id="f-fipe-l">Tabela FIPE</span><input id="f-fipe" class="input" name="fipe" inputmode="text" maxlength="20" autocomplete="off" aria-labelledby="f-fipe-l" placeholder="Código e ano: 001234-5 2020" .value=${valorVivo(F.fipe)}><p class="err" data-err="fipe" hidden></p></div>` : ""}
+            ${cons || !garOn() ? "" : html`<div class="field dobravel${F.arrived ? "" : " shut"}" data-lembra="nao" data-f="arrived" id="f-che-f"><span class="lbl" id="f-che-l">${oti("package")}Comprei pela internet</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-che-l">${CHEGOU.map(([v, t, i]) => html`<label class="chip" ?data-che-outra=${v === "outra"}><input type="radio" name="cheEsc" value="${v}">${ic(i, "sm")}<span ?data-che-l=${v === "outra"}>${t}</span></label>`)}</div>
               <div data-che-cal hidden></div><p class="help">São 7 dias para devolver, contados de quando chegou.</p><p class="err" data-err="arrived" hidden></p></div>`}
-            ${cons || !garOn() ? "" : `<div class="field dobravel${F.warranty ? "" : " shut"}" data-lembra="nao" data-f="warranty" id="f-gar-f"><span class="lbl" id="f-gar-l">Garantia até</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-gar-l">${GARANTIAS.map(([v, t, i]) => `<label class="chip"${v === "outra" ? " data-gar-outra" : ""}><input type="radio" name="garEsc" value="${v}">${ic(i, "sm")}<span${v === "outra" ? " data-gar-l" : ""}>${t}</span></label>`).join("")}</div>
-              <div data-gar-cal hidden></div><input type="hidden" id="f-gar" name="warranty" value="${esc(F.warranty)}"><p class="err" data-err="warranty" hidden></p></div>`}
-            ${cons || !cartaoOn() || !cartoesDe(item).length ? "" : `<div class="field dobravel${F.card ? "" : " shut"}" data-lembra="nao" data-f="card" id="f-car-f"><label class="lbl" for="f-car">Comprei no cartão</label>
-              <select id="f-car" class="select" name="card"><option value="">Nenhum</option>${cartoesDe(item).map((c) => `<option value="${esc(c.id)}"${c.id === F.card ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>
+            ${cons || !garOn() ? "" : html`<div class="field dobravel${F.warranty ? "" : " shut"}" data-lembra="nao" data-f="warranty" id="f-gar-f"><span class="lbl" id="f-gar-l">Garantia até</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-gar-l">${GARANTIAS.map(([v, t, i]) => html`<label class="chip" ?data-gar-outra=${v === "outra"}><input type="radio" name="garEsc" value="${v}">${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span></label>`)}</div>
+              <div data-gar-cal hidden></div><input type="hidden" id="f-gar" name="warranty" value="${F.warranty}"><p class="err" data-err="warranty" hidden></p></div>`}
+            ${cons || !cartaoOn() || !cartoesDe(item).length ? "" : html`<div class="field dobravel${F.card ? "" : " shut"}" data-lembra="nao" data-f="card" id="f-car-f"><label class="lbl" for="f-car">Comprei no cartão</label>
+              <select id="f-car" class="select" name="card"><option value="">Nenhum</option>${cartoesDe(item).map((c) => html`<option value="${c.id}" .selected=${live(c.id === F.card)}>${c.nome}</option>`)}</select>
               <div class="field emp-dia" data-car-dia hidden><span class="lbl" id="f-car-d">Dia da compra</span>
-                <div><div class="chips grid" role="radiogroup" aria-labelledby="f-car-d">${[["", "Não sei", "close"], ["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro dia", "calendar"]].map(([v, t, i]) => `<label class="chip"${v === "outra" ? " data-car-outra" : ""}><input type="radio" name="carDia" value="${v}">${ic(i, "sm")}<span${v === "outra" ? " data-car-l" : ""}>${t}</span></label>`).join("")}</div></div>
+                <div><div class="chips grid" role="radiogroup" aria-labelledby="f-car-d">${[["", "Não sei", "close"], ["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro dia", "calendar"]].map(([v, t, i]) => html`<label class="chip" ?data-car-outra=${v === "outra"}><input type="radio" name="carDia" value="${v}">${ic(i, "sm")}<span ?data-car-l=${v === "outra"}>${t}</span></label>`)}</div></div>
                 <div data-car-cal hidden></div><p class="help" data-car-dica></p></div></div>`}
-            ${cons || !buscaOn() ? "" : `<div class="field dobravel${F.brand || F.model || foco === "marca" ? "" : " shut"}" data-lembra="nao" data-f="marca" id="f-marca-f"><span class="lbl" id="f-marca-l">Marca e modelo</span>
-              <div class="row2"><div class="field"><label for="f-brand">Marca</label><input id="f-brand" class="input" name="brand" maxlength="60" autocomplete="off" value="${esc(F.brand)}" placeholder="Ex.: Marca X"></div>
-                <div class="field"><label for="f-model">Modelo</label><input id="f-model" class="input" name="model" maxlength="60" autocomplete="off" value="${esc(F.model)}" placeholder="Ex.: AB123"></div></div>
+            ${cons || !buscaOn() ? "" : html`<div class="field dobravel${F.brand || F.model || foco === "marca" ? "" : " shut"}" data-lembra="nao" data-f="marca" id="f-marca-f"><span class="lbl" id="f-marca-l">Marca e modelo</span>
+              <div class="row2"><div class="field"><label for="f-brand">Marca</label><input id="f-brand" class="input" name="brand" maxlength="60" autocomplete="off" .value=${valorVivo(F.brand)} placeholder="Ex.: Marca X"></div>
+                <div class="field"><label for="f-model">Modelo</label><input id="f-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(F.model)} placeholder="Ex.: AB123"></div></div>
               <p class="help">Para o Manual e recall${pecasOn() && !bem ? " e O que ele usa" : ""}. Nunca o número de série ou o IMEI.</p><p class="err" data-err="brand" hidden></p>
-              ${F.id ? `<button type="button" class="btn f-man-btn" data-ed="manual">${ic("search")}Buscar manual e recall</button>` : ""}</div>`}
-            ${cons || bem || !apOn() ? "" : `<div class="field dobravel${F.pilTipo ? "" : " shut"}" data-lembra="nao" data-f="pilha" data-vazio="Nenhuma" id="f-pil-f"><span class="lbl" id="f-pil-l">${oti("battery")}Pilha</span>
-              <div class="chips grid" role="radiogroup" aria-labelledby="f-pil-l">${["", ...PILHAS, "outro"].map((v) => `<label class="chip"><input type="radio" name="pilEsc" value="${v}">${icTxt(!v ? "close" : v === "outro" ? "edit" : v === "Recarregável" ? "plug" : "battery", !v ? "Sem pilha" : v === "outro" ? "Outro" : v)}</label>`).join("")}</div>
+              ${F.id ? html`<button type="button" class="btn f-man-btn" data-ed="manual">${ic("search")}Buscar manual e recall</button>` : ""}</div>`}
+            ${cons || bem || !apOn() ? "" : html`<div class="field dobravel${F.pilTipo ? "" : " shut"}" data-lembra="nao" data-f="pilha" data-vazio="Nenhuma" id="f-pil-f"><span class="lbl" id="f-pil-l">${oti("battery")}Pilha</span>
+              <div class="chips grid" role="radiogroup" aria-labelledby="f-pil-l">${["", ...PILHAS, "outro"].map((v) => html`<label class="chip"><input type="radio" name="pilEsc" value="${v}">${icTxt(!v ? "close" : v === "outro" ? "edit" : v === "Recarregável" ? "plug" : "battery", !v ? "Sem pilha" : v === "outro" ? "Outro" : v)}</label>`)}</div>
               <div class="sub-box dur-outra" data-pil-mais hidden><div class="row2"><div class="field" data-pil-tipo><label for="f-pil-t">Tipo</label><input id="f-pil-t" class="input" name="pilTipo" maxlength="20" autocomplete="off" placeholder="Ex.: CR123A"></div>
                 <div class="field"><label for="f-pil-n">Quantas</label><input id="f-pil-n" class="input" name="pilN" inputmode="numeric" maxlength="2" autocomplete="off"></div></div></div></div>`}
-            ${cons || !medidoresDe(F).length ? "" : `<div class="field dobravel${F.medidor ? "" : " shut"}" data-lembra="nao" data-f="medidor" id="f-med-f"><label class="lbl" for="f-med">${oti("bulb")}Medidor de luz</label>
-              <select id="f-med" class="select" name="medidor"><option value="">${(item && item.ha || []).length ? "O do aparelho associado" : "Nenhum"}</option>${medidoresDe(F).map((m) => `<option value="${esc(m.id)}"${m.id === F.medidor ? " selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></div>`}
-            ${cons || !anxOn() ? "" : `<div class="field dobravel anx-form${(item && (item.anexos || []).length) ? "" : " shut"}" data-lembra="nao" data-f="anexos"><span class="lbl" id="f-anx-l">${oti("clip")}Anexos</span>
-              ${F.id ? `<div data-anexos="${esc(F.id)}">${anexosMiolo(D.itemById.get(F.id) || item)}</div>` : `<div data-slot="anx-novos">${anxNovosHtml()}</div>`}</div>`}
-            ${cons || !F.id ? "" : `<div class="field dobravel${F.lentTo ? "" : " shut"}" data-lembra="nao" data-f="lent" data-vazio="Ninguém" id="f-emp-f"><span class="lbl" id="f-emp-l">Emprestado para</span>
-              <input id="f-emp" class="input" name="lentTo" data-sug="f-emp-nomes" maxlength="60" autocomplete="off" aria-labelledby="f-emp-l" value="${esc(F.lentTo)}" placeholder="Ex.: Beto"><datalist id="f-emp-nomes">${(S.lentNames || []).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+            ${cons || !medidoresDe(F).length ? "" : html`<div class="field dobravel${F.medidor ? "" : " shut"}" data-lembra="nao" data-f="medidor" id="f-med-f"><label class="lbl" for="f-med">${oti("bulb")}Medidor de luz</label>
+              <select id="f-med" class="select" name="medidor"><option value="">${(item && item.ha || []).length ? "O do aparelho associado" : "Nenhum"}</option>${medidoresDe(F).map((m) => html`<option value="${m.id}" .selected=${live(m.id === F.medidor)}>${m.nome}</option>`)}</select></div>`}
+            ${cons || !anxOn() ? "" : html`<div class="field dobravel anx-form${(item && (item.anexos || []).length) ? "" : " shut"}" data-lembra="nao" data-f="anexos"><span class="lbl" id="f-anx-l">${oti("clip")}Anexos</span>
+              ${F.id ? html`<div data-anexos="${F.id}" ${renderInto(anexosMiolo(D.itemById.get(F.id) || item))}></div>` : html`<div data-slot="anx-novos" ${renderInto(anxNovosHtml())}></div>`}</div>`}
+            ${cons || !F.id ? "" : html`<div class="field dobravel${F.lentTo ? "" : " shut"}" data-lembra="nao" data-f="lent" data-vazio="Ninguém" id="f-emp-f"><span class="lbl" id="f-emp-l">Emprestado para</span>
+              <input id="f-emp" class="input" name="lentTo" data-sug="f-emp-nomes" maxlength="60" autocomplete="off" aria-labelledby="f-emp-l" .value=${valorVivo(F.lentTo)} placeholder="Ex.: Beto"><datalist id="f-emp-nomes">${(S.lentNames || []).map((n) => html`<option value="${n}">`)}</datalist>
               <div class="field emp-dia" data-emp-dia hidden><span class="lbl" id="f-emp-d">Desde</span>
-                <div><div class="chips grid" role="radiogroup" aria-labelledby="f-emp-d">${[["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro", "calendar"]].map(([v, t, i]) => `<label class="chip"${v === "outra" ? " data-emp-outra" : ""}><input type="radio" name="empDia" value="${v}">${ic(i, "sm")}<span${v === "outra" ? " data-emp-l" : ""}>${t}</span></label>`).join("")}</div></div>
+                <div><div class="chips grid" role="radiogroup" aria-labelledby="f-emp-d">${[["hoje", "Hoje", "sun"], ["ontem", "Ontem", "history"], ["outra", "Outro", "calendar"]].map(([v, t, i]) => html`<label class="chip" ?data-emp-outra=${v === "outra"}><input type="radio" name="empDia" value="${v}">${ic(i, "sm")}<span ?data-emp-l=${v === "outra"}>${t}</span></label>`)}</div></div>
                 <div data-emp-cal hidden></div></div></div>`}
-            <div class="field dobravel${F.flag ? "" : " shut"}" data-lembra="nao" data-f="flag"><span class="lbl" id="f-flag-l">Observação</span><textarea id="f-flag" class="input grow" rows="1" name="flag" maxlength="200" aria-labelledby="f-flag-l" placeholder="Algo para lembrar sobre este item">${esc(F.flag)}</textarea></div>
+            <div class="field dobravel${F.flag ? "" : " shut"}" data-lembra="nao" data-f="flag"><span class="lbl" id="f-flag-l">Observação</span><textarea id="f-flag" class="input grow" rows="1" name="flag" maxlength="200" aria-labelledby="f-flag-l" placeholder="Algo para lembrar sobre este item" .value=${valorVivo(F.flag)}></textarea></div>
             <div class="formerr" data-slot="formerr" hidden></div>
           </div>
         </form>
         <div class="dlg-f">
-          ${F.id ? `<button type="button" class="btn danger so-ic" data-ed="delete" aria-label="Apagar" title="Apagar">${ic("trash")}</button>`
-          : ""}${outro ? `<button type="button" class="btn outro" data-ed="again">${ic("plus")}Adicionar e abrir outro</button>` : ""}
+          ${F.id ? html`<button type="button" class="btn danger so-ic" data-ed="delete" aria-label="Apagar" title="Apagar">${ic("trash")}</button>`
+          : ""}${outro ? html`<button type="button" class="btn outro" data-ed="again">${ic("plus")}Adicionar e abrir outro</button>` : ""}
           <button type="button" class="btn primary" data-ed="save">${saveLbl}</button>
         </div></div>`,
     guard: guardaPor(() => F.dirty, () => save(false)),
@@ -175,22 +176,17 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   const slot = (n) => $(`[data-slot="${n}"]`, dlg);
   entry.onSubmit = () => save(false);
 
-  const renderZones = () => { const dl = $("#f-zones", dlg); if (dl) dl.innerHTML = zonesOf(F.room).map((z) => `<option value="${esc(z)}">`).join(""); };
+  const renderZones = () => { const dl = $("#f-zones", dlg); if (dl) desenhar(pedacos(zonesOf(F.room).map((z) => html`<option value="${z}">`)), dl); };
   const renderUnit = () => {
     const n = qtyNum(F.qty), v = parseMoney(F.value);
     slot("unit").textContent = n && n > 1 && v > 0 ? `${money(v / n)} cada` : "";
   };
   const renderPhotos = () => {
     const hasRoomPhotos = (D.roomById.get(F.room)?.photos || []).some((p) => !F.photos.includes(p.file));
-    slot("photos").innerHTML = F.photos.map((f, i) => `<div class="ph"><img src="${esc(src(f))}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
-          ${F.photoSrc[f] ? `<span class="web" title="Foto ilustrativa de ${esc(siteOf(F.photoSrc[f]))}">Internet</span>` : ""}
-          ${i === 0 ? `<span class="cover">Capa</span>` : `<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
-          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`).join("")
-      + Array.from({ length: F.uploading }, () => `<div class="ph loading"><span class="spin lg"></span></div>`).join("")
-      + (CAMERA ? `<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : "")
-      + `<button type="button" class="add" data-ed="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button>`
-      + (hasRoomPhotos ? `<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : "")
-      + (F.photos.length < 12 && (aiOn() || serpFotosOn()) ? `<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : "");
+    desenhar(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
+          ${F.photoSrc[f] ? html`<span class="web" title="Foto ilustrativa de ${siteOf(F.photoSrc[f])}">Internet</span>` : ""}
+          ${i === 0 ? html`<span class="cover">Capa</span>` : html`<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
+          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}`, slot("photos"));
     renderAi();
   };
   // O Digitalizar com IA e a Dica para a IA só no item novo (também o Duplicar); editando, a caixa nem existe. O Buscar na internet das fotos fica
@@ -199,16 +195,16 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     const box = slot("ai");
     if (!box || F.id) return;
     if (F.aiBusy) {
-      box.innerHTML = `<div class="aih"><p><b>Lendo a foto…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`;
+      desenhar(html`<div class="aih"><p><b>Lendo a foto…</b> Pode levar até um minuto.</p><button type="button" class="btn" disabled><span class="spin"></span>Lendo</button></div>`, box);
       return;
     }
     box.hidden = !F.photos.length;  // sem foto, sem a caixa
-    if (!F.photos.length) { box.replaceChildren(); return; }
-    box.innerHTML = `<div class="aih"><p>A IA lê a primeira foto e preenche os campos.</p>
+    if (!F.photos.length) { desenhar("", box); return; }
+    desenhar(html`<div class="aih"><p>A IA lê a primeira foto e preenche os campos.</p>
           <button type="button" class="btn" data-ed="ai">${ic("scan")}Digitalizar com IA</button></div>
-        <textarea class="input grow" rows="1" data-ed-hint placeholder="Dica para a IA, ex.: é uma cafeteira Oster" maxlength="300" aria-label="Dica para a IA">${esc(F.hint)}</textarea>`;
+        <textarea class="input grow" rows="1" data-ed-hint placeholder="Dica para a IA, ex.: é uma cafeteira Oster" maxlength="300" aria-label="Dica para a IA" .value=${valorVivo(F.hint)}></textarea>`, box);
   };
-  const showErr = (msg) => { const el = slot("formerr"); el.hidden = !msg; el.innerHTML = msg || ""; if (msg) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  const showErr = (msg) => { const el = slot("formerr"); el.hidden = !msg; desenhar(msg || "", el); if (msg) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
   const fieldErr = (name, msg) => {
     const p = $(`[data-err="${name}"]`, dlg), inp = form[name];
     if (!p) return;
@@ -226,7 +222,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     F.busy = on;
     $$('[data-ed="save"], [data-ed="again"]', dlg).forEach((b) => { b.disabled = on; });
     const b = $('[data-ed="save"]', dlg);
-    b.innerHTML = on ? `<span class="spin"></span>Salvando` : saveLbl;
+    desenhar(on ? html`<span class="spin"></span>Salvando` : saveLbl, b);
   };
 
   renderZones(); renderPhotos(); renderUnit(); pintaEscolhas(form);
@@ -334,7 +330,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       F.durOutra = t.value === "outra";
       if (F.durOutra) { [F.durN, F.durU] = durPartes(F.dur); durConta(); } else { F.dur = t.value; F.durN = F.durU = undefined; }
       F.dirty = true;
-      slot("dur-outra").innerHTML = durOutra();
+      desenhar(durOutra(), slot("dur-outra"));
       iconesCampos(dlg);
       if (F.durOutra) form.durN.focus();
       return;
@@ -394,7 +390,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     else if (v === "*") F.usedIn = todos.every((id) => F.usedIn.includes(id)) ? [] : todos;
     else F.usedIn = todos.filter((id) => (id === v) !== F.usedIn.includes(id));
     F.dirty = true;
-    $("#f-usado", form).innerHTML = usadoBotoes();
+    desenhar(usadoBotoes(), $("#f-usado", form));
   });
   form.addEventListener("change", (e) => {
     if (e.target.name === "room") {
@@ -445,14 +441,14 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     form.name.value = F.name; form.details.value = F.details;
     if (form.cat) form.cat.value = (cons ? CCAT : CAT)[F.cat] ? F.cat : "";
     pintaEscolhas(form);
-    if (bem) slot("tipo").innerHTML = tipoBtns();
-    if (cons) { F.durOutra = undefined; F.durN = F.durU = undefined; slot("durs").innerHTML = durChips(); slot("dur-outra").innerHTML = durOutra(); iconesCampos(dlg); }
+    if (bem) desenhar(tipoBtns(), slot("tipo"));
+    if (cons) { F.durOutra = undefined; F.durN = F.durU = undefined; desenhar(durChips(), slot("durs")); desenhar(durOutra(), slot("dur-outra")); iconesCampos(dlg); }
     form.qty.value = F.qty; form.value.value = F.value; form.flag.value = F.flag; if (form.warranty) { form.warranty.value = F.warranty; pintaGar(); } pintaChe();
     pintaVal();
     if (form.zone) form.zone.value = F.zone;
     // E estes, que ficavam com o de antes no Carregar a versão atual e no Adicionar e abrir outro
     for (const k of ["brand", "model", "fipe", "lentTo", "medidor", "card"]) if (form[k]) form[k].value = F[k];
-    const usado = $("#f-usado", form); if (usado) usado.innerHTML = usadoBotoes();
+    const usado = $("#f-usado", form); if (usado) desenhar(usadoBotoes(), usado);
     F.pilOutro = false; pintaPil(); pintaCar();
     pintaEmp(); valoresCampos(dlg);
     renderUnit(); fieldErr("name", ""); fieldErr("value", "");
@@ -460,8 +456,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   function procurando(on) {
     const bt = $('[data-ed="codigo"]', dlg);
     if (!bt || bt.disabled === on) return;
-    if (on) F.codBt = bt.innerHTML;
-    bt.disabled = on; bt.innerHTML = on ? `<span class="spin"></span>Procurando o produto` : F.codBt;
+    if (on) markBusy(bt, html`<span class="spin"></span>Procurando o produto`); else clearBusy(bt);
   }
   /* o código de barras lido: a validade e o lote da embalagem e, no novo, o nome, a categoria e a foto do produto. O «EAN …» fica nos
      detalhes, como na Nota fiscal: é por ele que o app acha o consumível na próxima leitura. O de um consumível que a casa já tem abre o
@@ -551,7 +546,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       refreshAll();
       if (!F.id && F.anxNovos.length) { // Os anexos do item novo vão depois de ele existir
         anexoEnviar(res.item.id, F.anxNovos.splice(0));
-        const s = slot("anx-novos"); if (s) s.innerHTML = anxNovosHtml();
+        const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s);
       }
       if (again) {
         Object.assign(F, { name: "", details: "", qty: "1", value: "", flag: "", warranty: "", arrived: "", validade: "", lote: "", fipe: "", brand: "", model: "", pilTipo: "", pilN: "1", pecas: [], medidor: "", card: "", cardEm: "", photos: [], photoSrc: {}, source: "manual", hint: "", procura: null, dirty: false });
@@ -569,11 +564,11 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     } catch (e) {
       if (e.status === 409 && e.data && e.data.item) {
         const cur = e.data.item;
-        showErr(`${esc(e.message)}<div class="err-acoes">
+        showErr(html`${e.message}<div class="err-acoes">
             <button type="button" class="btn sm" data-ed="theirs">${ic("refresh", "sm")}Carregar a versão atual</button>
             <button type="button" class="btn sm" data-ed="mine">${ic("check", "sm")}Salvar a minha mesmo assim</button></div>`);
         entry.conflict = cur;
-      } else showErr(esc(e.message));
+      } else showErr(e.message);
     } finally { if (document.contains(dlg)) setBusy(false); }
   }
 
@@ -588,7 +583,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       await deleteItem(it);
       if (!D.itemById.get(F.id)) requestClose(entry, { force: true });
     }
-    else if (act === "tipo") { F.cat = b.dataset.v || otherCat; F.dirty = true; slot("tipo").innerHTML = tipoBtns(); const ff = $("#f-fipe-f", dlg); if (ff) ff.hidden = F.cat !== "veiculos"; }
+    else if (act === "tipo") { F.cat = b.dataset.v || otherCat; F.dirty = true; desenhar(tipoBtns(), slot("tipo")); const ff = $("#f-fipe-f", dlg); if (ff) ff.hidden = F.cat !== "veiculos"; }
     else if (act === "save") save(false);
     else if (act === "again") save(true);
     else if (act === "manual") {
@@ -602,7 +597,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
       let cur = D.itemById.get(F.id);
       if (!cur) return;
       if (br !== (cur.brand || "") || md !== (cur.model || "")) {
-        b.disabled = true;
+        travar(b);
         try {
           const res = await API.put(`api/items/${encodeURIComponent(F.id)}`, { brand: br, model: md, _base: F.base });
           setRev(res.rev); upsertItem(res.item); derive(); refreshAll();
@@ -627,7 +622,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
           if (f.size > ANX_MB * 1048576) { toast(`${f.name || "O arquivo"} passa de ${ANX_MB} MB.`, { error: true }); continue; }
           F.anxNovos.push(f);
         }
-        F.dirty = true; const s = slot("anx-novos"); if (s) s.innerHTML = anxNovosHtml();
+        F.dirty = true; const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s);
       };
       if (act === "anx-cam") camera(pega, { max: 1, title: "Foto do documento" });
       else {
@@ -638,7 +633,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
         document.body.appendChild(inp); inp.click();
       }
     }
-    else if (act === "anx-tirar") { F.anxNovos.splice(+b.dataset.i, 1); const s = slot("anx-novos"); if (s) s.innerHTML = anxNovosHtml(); }
+    else if (act === "anx-tirar") { F.anxNovos.splice(+b.dataset.i, 1); const s = slot("anx-novos"); if (s) desenhar(anxNovosHtml(), s); }
     else if (act === "roomphotos") { const chosen = await roomPhotoPicker(F.room, F.photos); if (chosen.length) { F.photos.push(...chosen.slice(0, 12 - F.photos.length)); F.dirty = true; renderPhotos(); } }
     else if (act === "web") {
       const q = F.name.trim();

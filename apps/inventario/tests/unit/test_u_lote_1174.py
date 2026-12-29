@@ -9,6 +9,8 @@ from ai import ferramentas_inventario as F
 from assistant import definitions_inventario as definitions  # noqa: E402
 from assistant import values_inventario as values  # noqa: E402
 
+from _boot import helpers
+
 ANA = {"id": "person.ana", "nome": "Ana"}
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
@@ -83,7 +85,7 @@ class Tela(UnitBase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_os_botoes_do_selecionar(self):
         # A barra é uma só (selBarra): o botão da tela, o Juntar, quando dá, e o Alterar

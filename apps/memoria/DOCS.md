@@ -1,8 +1,9 @@
 <!-- Compilado por tools/build_docs.py; origem: docs/topics -->
 
-# MemorIA
-
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="96" alt=""></p>
+
+<h1 align="center">MemorIA</h1>
+
 <p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/memoria"><b>Ver a demonstração do MemorIA</b></a></p>
 
 Blocos de anotações que funcionam como um caderno de verdade: folhas com espiral, letra de mão e página que vira com um toque. Cada bloco pode **abrir sozinho** num período do dia ou num horário exato.
@@ -783,6 +784,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o app: a **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## Segurança

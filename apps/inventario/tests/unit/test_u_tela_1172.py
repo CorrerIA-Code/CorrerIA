@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -13,14 +15,14 @@ def ler(nome):
 
 class Tela1172(unittest.TestCase):
     def setUp(self):
-        self.js = ler("app.js")
+        self.js = helpers.screen_source()
         self.css = ler("style.css")
         ini = self.js.index("function itemRow")
         self.row = self.js[ini:self.js.index("\n}\n", ini)]  # até o fim da função
 
     def test_texto_menos_e_mais_lado_a_lado(self):
         # A data (o ivBtn) vai para a linha do nome; o − e o + continuam lado a lado, nos botões de baixo
-        self.assertIn('bt("dur-menos", "minus", "Um dia a menos", " so-ic") + bt("dur-mais", "plus", "Um dia a mais", " so-ic")', self.row)
+        self.assertIn('bt("dur-menos", "minus", "Um dia a menos", " so-ic"), bt("dur-mais", "plus", "Um dia a mais", " so-ic")', self.row)
         self.assertIn('${ivBtn}<div class="iacts durs">${passos}${bt("linha-comprei"', self.row)
         self.assertIn(".iacts.durs:not(.grande) .iv { justify-items: end; text-align: right; }", self.css)
 
@@ -31,7 +33,7 @@ class Tela1172(unittest.TestCase):
             self.assertIn(fim, self.row)
         # no Buscar (sem os botões da venda), só o lápis; No Consumíveis acabando do Agora, a linha dos Consumíveis inteira
         self.assertIn('<div class="iacts">${lapis}</div></li>', self.row)
-        self.assertIn('return acaoCard("cons", its.length, `<ul class="ilist">${its.map((it) => itemRow(it, { mode: "cons", acoes: true })).join("")}</ul>`', self.js)
+        self.assertIn('return acaoCard("cons", its.length, html`<ul class="ilist">${its.map((it) => itemRow(it, { mode: "cons", acoes: true }))}</ul>`', self.js)
         self.assertIn("itemRow(it, { toks, acoes: itens, editar: true })", self.js)
         # a seleção continua sem botões
         self.assertNotIn("editar", self.js[self.js.index("pick: marca.has(it)") - 80:self.js.index("pick: marca.has(it)") + 80])
@@ -85,7 +87,7 @@ class Anel1172(unittest.TestCase):
     """o «Com foto» dos Gráficos com o anel, no lugar do «12 de 30»."""
 
     def test_com_foto_com_o_anel(self):
-        js, css = ler("app.js"), ler("style.css")
+        js, css = helpers.screen_source(), ler("style.css")
         self.assertIn('kpiCard("image", "Com foto", pctTxt(c.photos, c.items.length), "", "", anel(c.photos, c.items.length))', js)
         self.assertNotIn("${int(c.photos)} de ${int(c.items.length)}", js)
         self.assertIn('role="img" aria-label="${int(feitos)} de ${int(total)}"', js)
@@ -102,7 +104,7 @@ if __name__ == "__main__":
 class JanelasLargas1172(unittest.TestCase):
 
     def setUp(self):
-        self.js = ler("app.js")
+        self.js = helpers.screen_source()
         self.css = ler("style.css").replace("\r\n", "\n")
 
     def test_a_janela_com_campos_fica_larga(self):

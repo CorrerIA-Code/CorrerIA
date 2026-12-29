@@ -1,8 +1,9 @@
 <!-- Compilado por tools/build_docs.py; origem: docs/topics -->
 
-# ResolvIA
-
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="96" alt=""></p>
+
+<h1 align="center">ResolvIA</h1>
+
 <p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria/resolvia"><b>Ver a demonstração do ResolvIA</b></a></p>
 
 Um painel para as **listas de tarefas**.
@@ -861,6 +862,7 @@ O passo a passo do site está no manual do CorrerIA.
 - quem faz o app: a **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## Segurança

@@ -7,9 +7,10 @@ import { b64, imageFiles, loadImg, pickFiles, toJpeg } from "../components/photo
 import { buscaNada, procurar, temTudo } from "../components/search-box.js";
 import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
-import { JAN, janelaAdicionou } from "../core/start.js";
+import { JAN, janelaAdicionou } from "../core/add-window.js";
 import { aiOn, algumApp, newsOn } from "../core/state.js";
-import { $, $$, cursorNo, esc, ic, int, norm } from "../helpers/format.js";
+import { $, $$, cursorNo, ic, int, norm } from "../helpers/format.js";
+import { desenhar, html, live, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { APPS_NENHUM, APPS_SEM_SENSOR, PC_NENHUM, appDe, newsSt, pcBotoes, poeNews, renderNews } from "./research-news.js";
 import { newsOv } from "./research.js";
@@ -40,9 +41,9 @@ export function filtraAppsDet() {
 }
 export function appsDetHtml() {
   const A = newsOv && newsOv.apps;
-  if (!A) return `<p class="help">Procurando os apps dos celulares…</p>`;
+  if (!A) return html`<p class="help">Procurando os apps dos celulares…</p>`;
   const L = (A.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
-  if (!L.length) return `<p class="help">${A.sensores ? APPS_NENHUM : APPS_SEM_SENSOR()}</p>${encontrarBtn()}`;
+  if (!L.length) return html`<p class="help">${A.sensores ? APPS_NENHUM : APPS_SEM_SENSOR()}</p>${encontrarBtn()}`;
   // Cada app com a sua chave: desligada, fica fora da pesquisa das novidades (a escolha da pessoa vale sobre a da IA); ligada, é conferido. Um novo
   // vem ligado (a IA ainda vai escolher); um que a IA deixou de fora vem desligado, com o porquê.
   const on = (a) => a.conferir === true || !!a.res || (a.conferir == null && !a.manual);
@@ -50,41 +51,40 @@ export function appsDetHtml() {
   const row = (a) => {
     const id = "app-det-" + a.pacote.replace(/[^a-z0-9]/gi, "-");
     // O Ver novidades na largura toda, embaixo do nome e da chave (como os outros botões dos apps)
-    return `<li class="app-det" data-busca="${esc(`${a.nome} ${a.pacote}`)}"${appBate(a, appsDetBusca) ? "" : " hidden"}><div class="app-det-t"><b id="${id}">${esc(a.nome)}</b>
-        <span class="nm">${esc([joinE(a.pessoas || []), a.ultimo ? `usado ${whenShort(a.ultimo)}` : a.ia ? "pela IA" : "", quando(a)].filter(Boolean).join(" · "))}</span></div>
-        <label class="switch"><input type="checkbox" role="switch" switch data-input="app-considerar" data-pkg="${esc(a.pacote)}" aria-labelledby="${id}"${on(a) ? " checked" : ""}><span class="track" aria-hidden="true"></span></label>
-        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${esc(a.pacote)}" aria-label="Ver novidades de ${esc(a.nome)}">${ic("spark", "sm")}Ver novidades</button>
-          <button type="button" class="btn icon" data-act="app-rename" data-id="${esc(a.pacote)}" aria-label="Renomear ${esc(a.nome)}" title="Renomear">${ic("edit")}</button>
-          <button type="button" class="btn icon" data-act="app-del" data-id="${esc(a.pacote)}" tabindex="-1" aria-label="Apagar ${esc(a.nome)}" title="Apagar">${ic("trash")}</button></div></li>`;
+    return html`<li class="app-det" data-busca="${`${a.nome} ${a.pacote}`}" ?hidden=${live(!appBate(a, appsDetBusca))}><div class="app-det-t"><b id="${id}">${a.nome}</b>
+        <span class="nm">${[joinE(a.pessoas || []), a.ultimo ? `usado ${whenShort(a.ultimo)}` : a.ia ? "pela IA" : "", quando(a)].filter(Boolean).join(" · ")}</span></div>
+        <label class="switch"><input type="checkbox" role="switch" switch data-input="app-considerar" data-pkg="${a.pacote}" aria-labelledby="${id}" .checked=${live(!!on(a))}><span class="track" aria-hidden="true"></span></label>
+        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
+          <button type="button" class="btn icon" data-act="app-rename" data-id="${a.pacote}" aria-label="Renomear ${a.nome}" title="Renomear">${ic("edit")}</button>
+          <button type="button" class="btn icon" data-act="app-del" data-id="${a.pacote}" tabindex="-1" aria-label="Apagar ${a.nome}" title="Apagar">${ic("trash")}</button></div></li>`;
   };
   const ativos = L.filter(on), inativos = L.filter((a) => !on(a));
   const busca = appsDetBusca.trim(), bate = (a) => appBate(a, busca);
-  return `<details class="news-out apps-det"${appsDetAberto ? " open" : ""}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
-      ${(A.celulares || []).length ? `<p class="help">Com o sensor: ${esc(joinE(A.celulares))}.</p>` : ""}${encontrarBtn()}
-      ${L.length > 6 ? procurar(`data-input="apps-busca"`, "Procurar app", appsDetBusca)
-      + buscaNada("apps-busca", ` data-apps-nada${busca && !L.some(bate) ? "" : " hidden"}`) : ""}
-      ${ativos.length ? `<ul class="app-det-l" data-resultados>${ativos.map(row).join("")}</ul>` : ""}
-      ${inativos.length ? `<details class="news-out apps-inativos"${appsInatAberto || (busca && inativos.some(bate)) ? " open" : ""}${busca && !inativos.some(bate) ? " hidden" : ""}><summary>${ic("chev", "sm")}${oti("archive")}Inativos (${int(inativos.length)})</summary>
-        <ul class="app-det-l" data-resultados>${inativos.map(row).join("")}</ul></details>` : ""}</details>`;
+  return html`<details class="news-out apps-det" ?open=${live(!!appsDetAberto)}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
+      ${(A.celulares || []).length ? html`<p class="help">Com o sensor: ${joinE(A.celulares)}.</p>` : ""}${encontrarBtn()}
+      ${L.length > 6 ? pedacos([procurar({ 'data-input': 'apps-busca' }, "Procurar app", appsDetBusca), buscaNada("apps-busca", { 'data-apps-nada': '', ...(busca && !L.some(bate) ? null : { hidden: true }) })]) : ""}
+      ${ativos.length ? html`<ul class="app-det-l" data-resultados>${ativos.map(row)}</ul>` : ""}
+      ${inativos.length ? html`<details class="news-out apps-inativos" ?open=${live(!!(appsInatAberto || (busca && inativos.some(bate))))} ?hidden=${live(!!busca && !inativos.some(bate))}><summary>${ic("chev", "sm")}${oti("archive")}Inativos (${int(inativos.length)})</summary>
+        <ul class="app-det-l" data-resultados>${inativos.map(row)}</ul></details>` : ""}</details>`;
 }
 // Os apps do computador em Opções: cada um com o Ver novidades, o Renomear e o Apagar; embaixo, o Novo app e o Encontrar com IA. Abertos de início.
 let pcDetAberto = true;
 export function pcDetHtml() {
   const P = newsOv && newsOv.pc;
-  if (!P) return `<p class="help">Carregando…</p>`;
+  if (!P) return html`<p class="help">Carregando…</p>`;
   const L = (P.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
-  const row = (a) => `<li class="app-det" data-busca="${esc(a.nome)}"><div class="app-det-t"><b>${esc(a.nome)}</b><span class="nm">${esc([a.ia ? "pela IA" : "", newsSt(a.res)].filter(Boolean).join(" · "))}</span></div>
-        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${esc(a.pacote)}" aria-label="Ver novidades de ${esc(a.nome)}">${ic("spark", "sm")}Ver novidades</button>
-          <button type="button" class="btn icon" data-act="app-rename" data-id="${esc(a.pacote)}" aria-label="Renomear ${esc(a.nome)}" title="Renomear">${ic("edit")}</button>
-          <button type="button" class="btn icon" data-act="app-del" data-id="${esc(a.pacote)}" tabindex="-1" aria-label="Apagar ${esc(a.nome)}" title="Apagar">${ic("trash")}</button></div></li>`;
-  return `<details class="news-out apps-det pc-det"${pcDetAberto ? " open" : ""}><summary>${ic("chev", "sm")}${oti("monitor")}Seus apps (${int(L.length)})</summary>
-      ${L.length ? `<ul class="app-det-l">${L.map(row).join("")}</ul>` : `<p class="help">${PC_NENHUM}</p>`}${pcBotoes(false)}</details>`;
+  const row = (a) => html`<li class="app-det" data-busca="${a.nome}"><div class="app-det-t"><b>${a.nome}</b><span class="nm">${[a.ia ? "pela IA" : "", newsSt(a.res)].filter(Boolean).join(" · ")}</span></div>
+        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
+          <button type="button" class="btn icon" data-act="app-rename" data-id="${a.pacote}" aria-label="Renomear ${a.nome}" title="Renomear">${ic("edit")}</button>
+          <button type="button" class="btn icon" data-act="app-del" data-id="${a.pacote}" tabindex="-1" aria-label="Apagar ${a.nome}" title="Apagar">${ic("trash")}</button></div></li>`;
+  return html`<details class="news-out apps-det pc-det" ?open=${live(!!pcDetAberto)}><summary>${ic("chev", "sm")}${oti("monitor")}Seus apps (${int(L.length)})</summary>
+      ${L.length ? html`<ul class="app-det-l">${L.map(row)}</ul>` : html`<p class="help">${PC_NENHUM}</p>`}${pcBotoes(false)}</details>`;
 }
 // o Novo app: o nome, como na loja do computador
 export function openPcNovo(cel = false) {
   const entry = openDialog({
     cls: "modal narrow", label: "Novo app",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(cel ? "phone" : "monitor", "Novo app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(cel ? "phone" : "monitor", "Novo app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-pn><div class="form">
           <div class="field"><label for="pn-nome">Nome</label><textarea id="pn-nome" class="input grow" rows="1" name="nome" aria-required="true" maxlength="60" placeholder="${cel ? "Ex.: Rádio da Cidade" : "Ex.: Editor Fácil"}" autocomplete="off"></textarea>
             <p class="help">A IA confere as novidades deste app junto com as dos outros.</p></div>
@@ -126,9 +126,9 @@ export function openPcNovo(cel = false) {
 export function openAppName(a) {
   const entry = openDialog({
     cls: "modal narrow", label: "Renomear app",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", "Renomear app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("edit", "Renomear app")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-an><div class="form">
-          <div class="field"><label for="an-name">Nome</label><textarea id="an-name" class="input grow" rows="1" name="nome" maxlength="60" placeholder="${esc(a.nome)}" autocomplete="off">${esc(a.nome)}</textarea></div>
+          <div class="field"><label for="an-name">Nome</label><textarea id="an-name" class="input grow" rows="1" name="nome" maxlength="60" placeholder="${a.nome}" autocomplete="off" .value=${valorVivo(a.nome)}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Salvar</button></div></div>`,
@@ -158,38 +158,38 @@ export async function removeApp(a) {
 }
 // Encontrar apps com IA: prints da lista de apps do celular ou os nomes colados; a IA lê, a pessoa marca quais entram em Apps detectados
 // (acompanhados). Só com a IA ligada.
-const encontrarBtn = () => (aiOn() ? `<button type="button" class="btn block app-det-ia" data-act="apps-ia">${ic("spark")}Encontrar com IA</button>` : "");
+const encontrarBtn = () => (aiOn() ? html`<button type="button" class="btn block app-det-ia" data-act="apps-ia">${ic("spark")}Encontrar com IA</button>` : "");
 export function openAppsFinder(pc = false) {
   const F = { fotos: [], texto: "", step: "entrada", lidos: [], erro: "", lendo: false };
   const rota = pc ? "api/news/pc" : "api/news/apps";
   const entry = openDialog({
     cls: "modal", label: "Encontrar com IA",
-    html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Encontrar com IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Encontrar com IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><p class="news-of">Apps do ${pc ? "computador" : "celular"}</p><div data-slot="af"></div></div><div class="dlg-f" data-slot="af-f"></div></div>`,
   });
   const dlg = entry.dlg, body = $('[data-slot="af"]', dlg), foot = $('[data-slot="af-f"]', dlg);
   const pode = () => F.fotos.length > 0 || F.texto.trim().length > 0;
   function render() {
     if (F.step === "lendo") {
-      body.innerHTML = `<div class="ai-wait"><span class="spin lg"></span><b>Lendo com IA…</b><span>Pode levar até um minuto.</span></div>`;
-      foot.replaceChildren();
+      desenhar(html`<div class="ai-wait"><span class="spin lg"></span><b>Lendo com IA…</b><span>Pode levar até um minuto.</span></div>`, body);
+      desenhar("", foot);
       return;
     }
     if (F.step === "revisao") {
       const n = F.lidos.filter((x) => x.on).length;
-      body.innerHTML = F.lidos.length ? `<ul class="apps-achados">${F.lidos.map((x, i) => `<li><label class="check${x.ja ? " ja" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}"${x.on ? " checked" : ""}${x.ja ? " disabled" : ""}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
-            <span><b>${esc(x.nome)}</b>${x.ja ? `<small>${pc ? "já está na lista" : "já está em Apps detectados"}</small>` : x.sistema ? "<small>do sistema</small>" : ""}</span></label></li>`).join("")}</ul>`
-        : `<p class="muted">A IA não achou apps.</p>`;
-      foot.innerHTML = `<button type="button" class="btn" data-af-act="voltar">${ic("back")}Voltar</button>
-          <button type="button" class="btn primary" data-af-act="add"${n ? "" : " disabled"}>${ic("plus")}${n === 1 ? "Adicionar 1 app" : n ? `Adicionar ${n} apps` : "Adicionar"}</button>`;
+      desenhar(F.lidos.length ? html`<ul class="apps-achados">${F.lidos.map((x, i) => html`<li><label class="check${x.ja ? " ja" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}" .checked=${live(!!x.on)} ?disabled=${x.ja}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
+            <span><b>${x.nome}</b>${x.ja ? html`<small>${pc ? "já está na lista" : "já está em Apps detectados"}</small>` : x.sistema ? html`<small>do sistema</small>` : ""}</span></label></li>`)}</ul>`
+        : html`<p class="muted">A IA não achou apps.</p>`, body);
+      desenhar(html`<button type="button" class="btn" data-af-act="voltar">${ic("back")}Voltar</button>
+          <button type="button" class="btn primary" data-af-act="add" ?disabled=${!n}>${ic("plus")}${n === 1 ? "Adicionar 1 app" : n ? `Adicionar ${n} apps` : "Adicionar"}</button>`, foot);
       return;
     }
-    body.innerHTML = `<div class="form">
-          ${F.fotos.length ? `<div class="af-fotos">${F.fotos.map((f, i) => `<div class="af-foto"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`).join("")}</div>` : ""}
-          <button type="button" class="btn block" data-af-act="fotos"${F.fotos.length >= 6 ? " disabled" : ""}>${ic("image")}Escolher fotos</button>
-          <div class="field"><label for="af-txt">${oti("chat")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}">${esc(F.texto)}</textarea></div>
-          ${F.erro ? `<p class="formerr">${esc(F.erro)}</p>` : ""}</div>`;
-    foot.innerHTML = `<button type="button" class="btn primary" data-af-act="ler"${pode() ? "" : " disabled"}>${ic("spark")}Ler com IA</button>`;
+    desenhar(html`<div class="form">
+          ${F.fotos.length ? html`<div class="af-fotos">${F.fotos.map((f, i) => html`<div class="af-foto"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`)}</div>` : ""}
+          <button type="button" class="btn block" data-af-act="fotos" ?disabled=${F.fotos.length >= 6}>${ic("image")}Escolher fotos</button>
+          <div class="field"><label for="af-txt">${oti("chat")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
+          ${F.erro ? html`<p class="formerr">${F.erro}</p>` : ""}</div>`, body);
+    desenhar(html`<button type="button" class="btn primary" data-af-act="ler" ?disabled=${!pode()}>${ic("spark")}Ler com IA</button>`, foot);
   }
   async function addFiles(files) {
     for (const f of imageFiles(files).slice(0, 6 - F.fotos.length)) {
@@ -250,18 +250,19 @@ export function openAppsFinder(pc = false) {
 export async function considerarApp(t) {
   const a = ((newsOv && newsOv.apps && newsOv.apps.lista) || []).find((x) => x.pacote === t.dataset.pkg);
   if (!a) return;
-  t.disabled = true;
+  const on = t.checked;
+  travar(t);
   try {
-    poeNews(await API.put("api/news/app", { pacote: a.pacote, acompanhar: t.checked }));
-    toast(`${a.nome}: ${t.checked ? "acompanhado" : "deixado de fora"}`);
+    poeNews(await API.put("api/news/app", { pacote: a.pacote, acompanhar: on }));
+    toast(`${a.nome}: ${on ? "acompanhado" : "deixado de fora"}`);
   } catch (er) { fail(er); }
   paintAppsDet();
 }
 export function paintAppsDet() {
   const slot = $('#view [data-slot="apps-det"]');
-  if (slot) slot.innerHTML = appsDetHtml();
+  if (slot) desenhar(appsDetHtml(), slot);
   const pc = $('#view [data-slot="pc-det"]');
-  if (pc) pc.innerHTML = pcDetHtml();
+  if (pc) desenhar(pcDetHtml(), pc);
 }
 export async function loadAppsDet() {
   if (!algumApp()) return;

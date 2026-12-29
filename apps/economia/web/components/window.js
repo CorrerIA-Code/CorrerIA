@@ -1,12 +1,11 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
 import { toast } from "../api/server.js";
-import { $, NOVO, arr } from "../core/boot.js";
+import { $, NOVO, arr, setTOQUE_CEDO } from "../core/boot.js";
 import { histTela, irPara, naLojas, naOfertas, naReposicao, poeEntrada } from "../core/navigation.js";
-import { setTOQUE_CEDO } from "../core/start.js";
 import { CONFIG_ABAS, D, estado, setFiltro, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { norm } from "../helpers/format.js";
-import { filtraMarcas } from "../screens/brands.js";
+import { filtraMarcas, markBrokenPhoto } from "../screens/brands.js";
 import { caminhoDe, mapaTelas } from "../screens/chat.js";
 import { abreEnc } from "../screens/flyers.js";
 import { abreItemJn } from "../screens/item-window.js";
@@ -19,6 +18,8 @@ import { VOZ_CASA } from "../screens/speak.js";
 import { abreLoja } from "../screens/stores.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { desenhar, html, keyed, nothing, pedacos } from "../shared/lit.js";
+import { cloneIcon } from "./icons.js";
 import { MARCAS_JN, irAoItem, pintaLado } from "./nav.js";
 import { aplicaBuscaCfg } from "./search-box.js";
 
@@ -28,14 +29,14 @@ export function setJN_VOLTA(v) { return (JN_VOLTA = v); }
 function histJn(){ try { return !!(history.state && history.state.janela); } catch { return false; } }
 // Larga, a de adicionar ou de editar (o Novo item, a reposição, o Desconto fixo) vai até 1280 px no computador; os Backups e as Versões ficam com os
 // 560 px
-export function abreJanela(tit, icDe, html, aoClicar, larga){
+export function abreJanela(tit, icDe, content, aoClicar, larga){
   if (JN && JN.aoFechar) JN.aoFechar();
   JN = {clique:aoClicar};
   document.querySelector('#janela .janela').classList.toggle('larga', !!larga);
   document.querySelector('#janela .janela').classList.remove('falar', 'compra');  // O abreFala põe de novo; E o abreCompra
   $('jnTitTxt').textContent = tit;
-  var ic = $(icDe) && $(icDe).querySelector('.h-ic'); $('jnIc').innerHTML = ic ? ic.innerHTML : '';
-  $('jnCorpo').innerHTML = html; $('jnCorpo').scrollTop = 0;
+  desenhar(cloneIcon($(icDe) && $(icDe).querySelector('.h-ic')), $('jnIc'));
+  corpoJanela(content); $('jnCorpo').scrollTop = 0;
   $('janela').hidden = false; document.documentElement.classList.add('com-janela');
   if (!histJn()){ var j = JN; poeEntrada(function(){ return {tela:histTela() || undefined, janela:true}; }, function(){ return JN === j; }); }
   // No computador, o foco vai para a janela (o Tab seguinte é o primeiro campo dela), não fica na tela de trás
@@ -56,10 +57,10 @@ if (window.abaNova) window.abaNova.ligar(document);
 /* No site do CorrerIA com tudo guardado nele: o que depende do Home Assistant some das Configurações, e a IA e a fala dizem os passos daqui */
 (function(){
   if (daCasa().ha) return;
-  var passos = function(l){ return l.map(function(p){ return '<li>' + p + '</li>'; }).join(''); }, c = daCasa();
+  var passos = function(l){ return pedacos(l.map(function(p){ return html`<li>${p}</li>`; })); }, c = daCasa();
   document.querySelector('[aria-labelledby="h-ia"] > .set-head > .sec-meta').textContent = c.ia;
-  document.querySelector('#iaComo ol').innerHTML = passos(c.passosIa);
-  document.querySelector('#vozComo ol').innerHTML = passos(c.passosFala);
+  desenhar(passos(c.passosIa), document.querySelector('#iaComo ol'));
+  desenhar(passos(c.passosFala), document.querySelector('#vozComo ol'));
   document.querySelector('[aria-labelledby="h-sens"]').hidden = true;
   $('alexaComo').hidden = true;
   $('h-ha').lastChild.textContent = 'Lista de tarefas';
@@ -116,11 +117,12 @@ export function abreAdd(semFoco){
   abreItemJn();
   if (!semFoco) $('novoItem').focus({preventScroll:true});
 }
-export function corpoJanela(html){ if (JN) $('jnCorpo').innerHTML = html; }
+// o keyed: a mesma janela só se atualiza; outra, mesmo aberta por cima dela, nasce de novo
+export function corpoJanela(content){ if (JN) desenhar(keyed(JN, content), $('jnCorpo')); }
 export function fechaJanela(peloVoltar){
   if (!JN) return;
   var depois = JN.aoFechar; JN = null; var tirou = depois ? depois() === true : false;  // true: o aoFechar já cuidou do histórico
-  $('janela').hidden = true; $('jnCorpo').replaceChildren(); document.documentElement.classList.remove('com-janela');
+  $('janela').hidden = true; desenhar(nothing, $('jnCorpo')); document.documentElement.classList.remove('com-janela');
   if (!peloVoltar && !tirou && histJn()){ JN_VOLTA = true; try { history.back(); } catch { JN_VOLTA = null; } }
   $('sairJn').hidden = true;
 }
@@ -166,10 +168,7 @@ $('fotoLbX').addEventListener('click', fechaFotoLb);
 $('fotoLb').addEventListener('click', function(e){ if (e.target === this) fechaFotoLb(); });
 $('jnCorpo').addEventListener('error', function(e){
   var im = e.target;
-  if (im && im.classList && im.classList.contains('marca-foto')){
-    var sp = document.createElement('span'); sp.className = 'marca-foto vazia'; sp.setAttribute('aria-hidden', 'true');
-    im.replaceWith(sp);
-  }
+  if (im && im.classList && im.classList.contains('marca-foto')) markBrokenPhoto(im);
 }, true);
 $('jnCorpo').addEventListener('input', function(e){
   if (e.target && e.target.id === 'marcaBuscaIn' && MARCAS_JN){

@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import unittest
 
+from apoio import read_screen
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = os.path.join(RAIZ, "page")
 
@@ -19,7 +21,7 @@ def _ler(*p):
 
 class SemPular(unittest.TestCase):
     def test_a_pagina_carrega_e_chama(self):
-        t = _ler(PAGINA, "painel.html")
+        t = read_screen()
         self.assertEqual(t.count('<script src="sempular.js"></script>'), 1)
         self.assertLess(t.index('<script src="semcorte.js"></script>'), t.index('<script src="sempular.js"></script>'))
         corpo = re.search(r"function alternaDobra\(alvo\)\{(.*?)\n\}", t, re.S).group(1)

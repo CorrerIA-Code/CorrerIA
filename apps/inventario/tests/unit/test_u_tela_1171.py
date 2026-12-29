@@ -3,18 +3,19 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
 class GraficosNaLateral(unittest.TestCase):
     def setUp(self):
-        with open(os.path.join(WEB, "app.js"), encoding="utf-8") as f:
-            self.js = f.read()
+        self.js = helpers.screen_source()
 
     def test_graficos_antes_do_relatorio(self):
         side = self.js[self.js.index("function renderSide"):]
-        g = side.index('<a href="#/graficos"${cr("charts")}${dicaLado("Gráficos")}>${ic("bars")}<span>Gráficos</span></a>')
-        rel = side.index('<a href="#/relatorio"${cr("report")}${dicaLado("Relatório")}>${ic("relatorio")}<span>Relatório</span></a>')
+        g = side.index('<a href="#/graficos" ${attrs(cr("charts"))} ${attrs(dicaLado("Gráficos"))}>${ic("bars")}<span>Gráficos</span></a>')
+        rel = side.index('<a href="#/relatorio" ${attrs(cr("report"))} ${attrs(dicaLado("Relatório"))}>${ic("relatorio")}<span>Relatório</span></a>')
         self.assertLess(g, rel)
         self.assertNotIn("<a", side[g + 10:rel].split("Gráficos</span></a>", 1)[1])
 

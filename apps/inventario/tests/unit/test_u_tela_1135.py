@@ -2,6 +2,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -13,7 +15,7 @@ def ler(nome):
 class Tela1135(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_o_mes_num_lugar_so(self):
         self.assertIn("function calendario(cal, { ate = \"\", aoEscolher = () => {} } = {})", self.js)
@@ -29,7 +31,7 @@ class Tela1135(unittest.TestCase):
 
     def test_a_garantia_em_botoes_sem_o_campo_de_texto(self):
         self.assertIn('const GARANTIAS = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];', self.js)
-        self.assertIn('<input type="hidden" id="f-gar" name="warranty" value="${esc(F.warranty)}">', self.js)
+        self.assertIn('<input type="hidden" id="f-gar" name="warranty" value="${F.warranty}">', self.js)
         self.assertNotIn('placeholder="DD/MM/AAAA"', self.js)
         self.assertNotIn("garMask", self.js)
         self.assertIn("F.warranty = t.value ? garBr(emMeses(+t.value)) : \"\";", self.js)

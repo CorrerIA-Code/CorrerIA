@@ -1,8 +1,8 @@
 // Um Google de mentira para os testes: o Google Agenda e o Google Tasks, com o que a documentação deles diz que eles conferem e fazem.
 // Nenhuma conta de verdade. agendas: {id: {eventos: Map}}, listas: {id: [tarefas]}; pedidos: tudo o que chegou, em ordem.
 import http from "node:http";
-import { chaveDe, comFuso, deChave, ehDia, escrever, parede } from "../app/lib/agenda.js";
-import { vezes } from "../app/lib/repete.js";
+import { chaveDe, comFuso, deChave, ehDia, escrever, parede } from "../app/lib/calendar.js";
+import { vezes } from "../app/lib/recurrence.js";
 
 export const ACESSO = "acesso-de-uma-hora";
 const falha = (codigo, razao, mais = {}) => Object.assign(new Error(razao), { resposta: [codigo, { error: { code: codigo, message: razao, errors: [{ reason: razao }], ...mais } }] });

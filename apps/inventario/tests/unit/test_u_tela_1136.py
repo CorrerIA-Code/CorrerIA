@@ -6,6 +6,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -17,14 +19,14 @@ def ler(nome):
 class Tela1136(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
 
     def test_procurar_comodo_na_barra_lateral_sempre_a_vista(self):
-        self.assertIn('${itensOn() ? `<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo"', self.js)
-        self.assertNotIn("D.rooms.length > 1 ? `<label class=\"side-busca\">", self.js)
+        self.assertIn('${itensOn() ? html`<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo"', self.js)
+        self.assertNotIn("D.rooms.length > 1 ? html`<label class=\"side-busca\">", self.js)
         self.assertIn('<p class="side-vazio" hidden>${BUSCA_NADA}</p>', self.js)
         # pelo nome, pelo código e pelos itens do cômodo, sem acento nem maiúscula (o dobra)
-        self.assertIn('data-busca="${esc(dobra(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`))}"', self.js)
+        self.assertIn('data-busca="${dobra(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`)}"', self.js)
         self.assertIn('const ok = !q || temTudo(a.dataset.busca || "", q);', self.js)  # Em qualquer ordem
         # filtra sem desenhar a barra de novo (o foco fica no campo) e de novo depois de cada renderSide
         self.assertIn('if (e.target && e.target.id === "side-busca") { setSIDE_Q(e.target.value); filtraSide(); }', self.js)
@@ -35,7 +37,7 @@ class Tela1136(unittest.TestCase):
     def test_abrir_tudo_na_linha_da_contagem(self):
         # Saiu da linha da contagem e foi para a linha da busca
         self.assertRegex(self.js, r'</form>\s+\$\{dobrarGrupos\("#results"\)\}\s+</div>')
-        self.assertIn('<span class="ssum-n">${plural(list.length, "item", "itens")}${soCons ? "" : ` · <b>${moneyR(sum)}</b>`}</span>${pickable.length ? `<button type="button" class="sel-go"', self.js)
+        self.assertIn('<span class="ssum-n">${plural(list.length, "item", "itens")}${soCons ? "" : html` · <b>${moneyR(sum)}</b>`}</span>${pickable.length ? html`<button type="button" class="sel-go"', self.js)
         for tela in ('campoBusca("cons", "Procurar consumível", dobrarGrupos(".mscreen.cons"))',
                      'campoBusca("vendas", "Procurar item", dobrarGrupos(".mscreen.vendas"))'):
             self.assertIn(tela, self.js)

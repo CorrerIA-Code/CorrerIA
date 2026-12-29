@@ -1,15 +1,13 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
 import { abrirNovo } from "../api/lists.js";
 import { soSituacao } from "../components/fields.js";
-import { $ } from "../components/icons.js";
-import { LADO_MQ, soCategoria } from "../components/nav.js";
+import { $, LADO_MQ } from "../components/icons.js";
+import { soCategoria } from "../components/nav.js";
 import { mapaTelas } from "../screens/chat.js";
 import { abrirJuntos } from "../screens/draw-title.js";
-import { deNovo } from "../screens/home.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
 import { semPular } from "../shared/keep-scroll.js";
-import { opening } from "../shared/opening.js";
-import { abrirTitulo, carregar, conferirRev, religar } from "./changes.js";
+import { abrir, abrirTitulo, conferirRev, religar } from "./changes.js";
 import { guardaFechar, ir } from "./navigation.js";
 import { render } from "./render.js";
 import { JANELA, S, SIT, avisar } from "./state.js";
@@ -28,17 +26,6 @@ addEventListener('online', () => { if (S.e) religar(); else if ($('#app [data-a=
 try { matchMedia(LADO_MQ).addEventListener('change', render); } catch { /* navegador antigo */ }
 
 history.replaceState({ t: 'agora' }, '');
-// Sem conexão na abertura, a frase e o Tentar de novo (era uma tela vazia, com o erro em inglês). Sem conexão ou com o app reiniciando,
-// tenta de novo sozinho a cada 5 segundos
-export function abrir() {
-  clearTimeout(abrir.t);
-  return carregar().catch(err => {
-    if (S.e) return;
-    const h = `<div class="boot">${deNovo(err.semRede ? err.message : 'Não consegui abrir o OdisseIA. ' + err.message, 'abrir-de-novo')}</div>`;
-    if (abrir.h !== h || !$('#app [data-a="abrir-de-novo"]')) $('#app').innerHTML = abrir.h = h;
-    if (err.semRede) abrir.t = setTimeout(abrir, 5000);
-  }).finally(() => opening(false));
-}
 abrir();
 // O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
 // tudo; Nas janelas também, numa linha no alto

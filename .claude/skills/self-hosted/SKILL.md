@@ -28,9 +28,9 @@ site que deve responder igual.
 
 ## No servidor
 
-- Um serviço, um estado ou um comando novo do Home Assistant que o app passe a usar precisa existir no site: `site/app/lib/pedidos.js`
-  diz o que é daqui e o que vai para lá; as listas, as agendas e as pessoas são do `casa.js`; os avisos, do `avisos.js`; o celular, do
-  `aparelho.js`. Sem isso, a novidade não funciona na casa sem Home Assistant.
+- Um serviço, um estado ou um comando novo do Home Assistant que o app passe a usar precisa existir no site: `site/app/lib/requests.js`
+  diz o que é daqui e o que vai para lá; as listas, as agendas e as pessoas são do `house.js`; os avisos, do `notices.js`; o celular, do
+  `device.js`. Sem isso, a novidade não funciona na casa sem Home Assistant.
 - O que o Home Assistant não respondeu e o que não existe são coisas diferentes: diga qual é.
 - `modelo` (`/api/template`) não existe no site: tire o mesmo dos estados.
 
@@ -44,7 +44,7 @@ site que deve responder igual.
 
 - No app: o teste da tela com `window.correriaSite` de mentira (veja o `test_appsdosite.py` ou o `textos-no-site.test.mjs`).
 - O site: os testes de `site/tests/` (os comandos, no `site/README.md`), com um Home Assistant, um Google e um Outlook de mentira.
-- Mudou uma rota que a tela do CorrerIA ou do OdisseIA lê ao abrir: ela entra no `site/demo/gravar.py`, senão a demonstração quebra.
+- Mudou uma rota que a tela do CorrerIA ou do OdisseIA lê ao abrir: ela entra no `site/demo/record.py`, senão a demonstração quebra.
 - O manual (`DOCS.md`) diz os dois jeitos; o que só existe num deles começa por «No Home Assistant» ou «No site próprio».
 
 ## Publicar o site, a demonstração e os aplicativos

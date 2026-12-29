@@ -14,6 +14,8 @@ from ai import ferramentas_inventario as F
 from assistant import definitions_inventario as definitions  # noqa: E402
 from assistant import values_inventario as values  # noqa: E402
 
+from _boot import helpers
+
 ANA = {"id": "person.ana", "nome": "Ana"}
 
 
@@ -579,8 +581,7 @@ class ConexaoCorreria(UnitBase):
 
 class Origem(UnitBase):
     def test_origem_correria_na_tela(self):
-        with open(os.path.join(os.path.dirname(S.__file__), "web", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = helpers.screen_source()
         self.assertTrue(re.search(r'correria: "Pelo CorrerIA"', js), "a ficha diz de onde veio o item")
 
 

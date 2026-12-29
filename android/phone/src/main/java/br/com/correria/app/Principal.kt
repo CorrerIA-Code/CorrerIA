@@ -399,7 +399,7 @@ class Principal : Activity() {
         canalDaCasca?.postMessage(d.toString())
     }
 
-    /** O que a página pede (site/app/www/aplicativo.js e assets/pagina.js). */
+    /** O que a página pede (site/app/www/android-app.js e assets/pagina.js). */
     private fun pediu(d: JSONObject, principal: Boolean, canal: JavaScriptReplyProxy) {
         fun diz(r: JSONObject = JSONObject()) = runOnUiThread { runCatching { canal.postMessage(r.put("n", d.opt("n")).toString()) } } // a página pode ter fechado
         val fazer = d.optString("fazer")

@@ -23,8 +23,7 @@ RODA = """([prod, cru, it, r, estoque]) => {
   try {
     const item = Object.assign({produto: prod}, it), m = T.melhorTamanho(item, r, T.precosDe(prod));
     if (!m) return null;
-    const d = document.createElement('div'); d.innerHTML = m.html;
-    const lis = document.createElement('ul'); lis.innerHTML = m.lista + m.fora;
+    const d = renderDetached(m.html), lis = renderDetached([m.lista, m.fora], 'ul');
     const t = (e) => e ? e.textContent.replace(/\\u00a0/g, ' ') : '';
     return {chip: t(d.querySelector('.dchip')), chipOn: !!d.querySelector('.dchip.on'), chipWarn: !!d.querySelector('.dchip.warn'),
       linha: t(d.querySelector('p:not(.i-nota)')), nota: t(d.querySelector('.i-nota')), economia: m.economia, principal: m.principal,

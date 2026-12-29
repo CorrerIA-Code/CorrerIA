@@ -1,5 +1,6 @@
 /* As janelas: abrir, fechar, confirmar e perguntar se salva. */
-import { $, esc, ic } from "../helpers/format.js";
+import { $, ic } from "../helpers/format.js";
+import { desenhar, emTexto, html } from "../shared/lit.js";
 import { JANELA } from "../shared/window-mode.js";
 import { alternarCampo, dobrarCampos, iconesCampos, stack, valoresCampos } from "./fields.js";
 import { dlgT } from "./item-row.js";
@@ -11,12 +12,12 @@ function janelaLarga(dlg) {
   return dlg.classList.contains("modal") && !/\b(chat|rv-quadro|sair|curta)\b/.test(dlg.className) && dlg.querySelectorAll(".field").length >= 2;
 }
 
-export function openDialog({ cls = "modal", html, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
+export function openDialog({ cls = "modal", html: marca, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
   const dlg = document.createElement("dialog");
   dlg.className = cls;
   dlg.setAttribute("closedby", "any");
   if (label) dlg.setAttribute("aria-label", label);
-  dlg.innerHTML = html;
+  desenhar(marca, dlg);
   iconesCampos(dlg);
   dobrarCampos(dlg);
   // A janela de adicionar ou de editar (dois campos ou mais) vai até 1280 px no computador; as confirmações, as escolhas curtas, a Conversa e o
@@ -186,18 +187,18 @@ export function ligaForm(entry, form, go) {
   });
 }
 // o pé da janela de uma pesquisa da IA: perguntar outra vez, apagar o que foi achado e abrir a ficha (os dois primeiros, com resposta)
-export const pePesq = (ultimo = `<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
-  `<div class="dlg-f news-f"><button type="button" class="btn" data-again hidden>${ic("refresh")}Buscar de novo</button>
+export const pePesq = (ultimo = html`<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
+  html`<div class="dlg-f news-f"><button type="button" class="btn" data-again hidden>${ic("refresh")}Buscar de novo</button>
           <button type="button" class="btn danger" data-apagar hidden>${ic("trash")}Apagar</button>${ultimo}</div>`;
 export function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cancelar", danger = false }) {
   return new Promise((resolve) => {
     let answer = false;
     const entry = openDialog({
       cls: "modal narrow", label: title,
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT(danger ? "trash" : "info", `${esc(title)}`)}</h2></div>
-          ${body ? `<div class="dlg-b"><p style="margin:0">${body}</p></div>` : ""}
-          <div class="dlg-f"><button type="button" class="btn" data-r="0">${ic("close")}${esc(cancel)}</button>
-          <button type="button" class="btn ${danger ? "danger" : "primary"}" data-r="1">${ic(danger ? "trash" : "check")}${esc(ok)}</button></div></div>`,
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(danger ? "trash" : "info", `${emTexto(title)}`)}</h2></div>
+          ${body ? html`<div class="dlg-b"><p style="margin:0">${body}</p></div>` : ""}
+          <div class="dlg-f"><button type="button" class="btn" data-r="0">${ic("close")}${cancel}</button>
+          <button type="button" class="btn ${danger ? "danger" : "primary"}" data-r="1">${ic(danger ? "trash" : "check")}${ok}</button></div></div>`,
       onClose: () => resolve(answer),
     });
     entry.dlg.addEventListener("click", (e) => {
@@ -218,7 +219,7 @@ function perguntaSalvar() {
     let answer = "ficar";
     const entry = openDialog({
       cls: "modal narrow sair", label: "Salvar as mudanças?", routed: true,
-      html: `<div class="dlg"><div class="dlg-h"><h2>${dlgT("info", "Salvar as mudanças?")}</h2></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("info", "Salvar as mudanças?")}</h2></div>
           <div class="dlg-b"><p style="margin:0">Você mudou e ainda não salvou.</p></div>
           <div class="dlg-f"><button type="button" class="btn danger" data-r="descartar">${ic("close")}Descartar</button>
           <button type="button" class="btn primary" data-r="salvar">${ic("check")}Salvar</button></div></div>`,

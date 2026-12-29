@@ -3,6 +3,8 @@ lido como texto."""
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -14,14 +16,15 @@ def ler(nome):
 class Tela1154(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
 
     def test_procurar_no_alto_com_o_abrir_tudo_ao_lado(self):
         self.assertIn('const busca = campoBusca("pesq", "Procurar nas pesquisas", dobrar);', self.js)
-        self.assertIn('return `<div class="mscreen pesq">${busca}${bar}<div class="more-panel" id="pp" role="tabpanel"', self.js)
+        self.assertIn('return html`<div class="mscreen pesq">${busca}${procura ? "" : bar}${keyed(', self.js)
 
     def test_procurando_as_listas_de_todas_as_abas(self):
-        self.assertIn('if (temBusca("pesq")) return `<div class="mscreen pesq">${busca}<div class="more-panel pesq-tudo" id="pp" aria-label="${pesqNome()}">${pesqListas(T)}</div></div>`;', self.js)
+        self.assertIn('const procura = temBusca("pesq");', self.js)
+        self.assertIn('const panel = procura ? html`<div class="more-panel pesq-tudo" id="pp" aria-label="${pesqNome()}">${pesqListas(T)}</div>`', self.js)
         for f in ("pesqNovListas()", "pesqRecLista()", "pesqParLista()"):
             self.assertIn(f, self.js[self.js.index("function pesqListas(T) {"):][:400])
         # o primeiro caractere e o campo vazio de novo desenham a tela; o X também; o loadPesq carrega as três

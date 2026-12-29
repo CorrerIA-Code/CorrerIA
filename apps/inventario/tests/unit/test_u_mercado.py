@@ -8,6 +8,8 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
+from _boot import helpers
+
 
 def _esperar(jid, limite=4.0):
     t0 = time.time()
@@ -193,8 +195,7 @@ class MercadoUnit(UnitBase):
     def test_tela_e_previa(self):
         base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         ler = lambda *p: open(os.path.join(base, *p), encoding="utf-8")
-        with ler("app", "web", "app.js") as f:
-            js = f.read()
+        js = helpers.screen_source()
         with ler("app", "web", "style.css") as f:
             css = f.read()
         with ler("preview", "preview.js") as f:

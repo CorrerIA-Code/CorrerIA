@@ -2,6 +2,7 @@
 import { D, S, anxOn, correriaOn, garOn, isCons } from "../core/state.js";
 import { $, LS, RS, ic } from "../helpers/format.js";
 import { linhasEntre } from "../shared/fixed-lines.js";
+import { attrs, buildElement, html, live } from "../shared/lit.js";
 import { oti } from "./item-row.js";
 
 // ------------------------------------------------------------------ janelas (dialog) com botão voltar do celular
@@ -21,13 +22,13 @@ const iconeCampo = (t) => (ICONE_CAMPO.find(([re]) => re.test(t)) || [0, "edit"]
 // O nome do que se cria ou se edita fica fora das três regras de baixo, mesmo com escolhas ou um texto longo no campo
 const nomePrincipal = (l, campo) => /^(nome|item|t[ií]tulo|tarefa|o que foi|descri[cç][aã]o)\b/i.test(l.textContent.trim()) || /-(name|nome)$/.test((campo && campo.id) || "");
 // As chaves de uma janela que não são de um campo ficam no campo Opções, o último antes dos botões do pé; fechado, o nome das ligadas
-export const campoOpcoes = (...chaves) => { const l = chaves.filter(Boolean); return l.length ? `<div class="field dobravel" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l.join("")}</div>` : ""; };
+export const campoOpcoes = (...chaves) => { const l = chaves.filter(Boolean); return l.length ? html`<div class="field dobravel" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l}</div>` : ""; };
 // O círculo de marcar na ponta esquerda de uma linha (a sugestão do anexo e a lista de compras da nota)
-export const circulo = (attrs) => `<span class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" ${attrs}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>`;
+export const circulo = ({ checked, ...pede }) => html`<span class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" ${attrs(pede)} .checked=${live(!!checked)}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>`;
 export function iconesCampos(root) {
   for (const l of root.querySelectorAll(".field > label:not(.sr):not(.switch):not(.chip), .field > .lbl")) {
     if (l.querySelector("svg, input") || !l.textContent.trim()) continue; // Uma chave dentro do campo não é o título dele
-    l.insertAdjacentHTML("afterbegin", oti(iconeCampo(l.textContent.trim())));
+    l.prepend(buildElement(oti(iconeCampo(l.textContent.trim()))));
   }
   // os campos de escolhas (as fotos, as listas, o prazo) fecham pelo título
   for (const f of root.querySelectorAll(".field")) {

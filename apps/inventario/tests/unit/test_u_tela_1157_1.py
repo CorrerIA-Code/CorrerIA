@@ -4,6 +4,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 
@@ -15,12 +17,12 @@ def ler(nome):
 class Tela11571(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js = ler("app.js")
+        cls.js = helpers.screen_source()
 
     def test_o_item_novo_adiciona_e_o_que_existe_salva(self):
-        self.assertIn('const saveLbl = F.id ? `${ic("check")}Salvar` : `${ic("plus")}Adicionar`;', self.js)
+        self.assertIn('const saveLbl = F.id ? html`${ic("check")}Salvar` : html`${ic("plus")}Adicionar`;', self.js)
         self.assertIn('data-ed="save">${saveLbl}</button>', self.js)
-        self.assertIn('`<span class="spin"></span>Salvando` : saveLbl;', self.js, "depois do Salvando, o mesmo texto com o ícone")
+        self.assertIn('html`<span class="spin"></span>Salvando` : saveLbl, b);', self.js, "depois do Salvando, o mesmo texto com o ícone")
 
     def test_categoria_comodo_e_tarefa(self):
         self.assertIn('${id ? "Salvar" : "Adicionar"}</button>', self.js, "a categoria")

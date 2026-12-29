@@ -173,7 +173,7 @@ async def body(r, p):
     envios, dizeres = [], []
     pg.on("request", lambda q: envios.append(q.url.split("/")[-2]) if q.method == "POST" and q.url.endswith("/menor") else None)
     await pg.evaluate("""() => { window.DIZ = []; new MutationObserver(() => { const b = document.querySelector('.rep-pdf'), t = b && b.textContent.trim(); if (b && b.disabled && window.DIZ.at(-1) !== t) window.DIZ.push(t); })
-      .observe(document.querySelector('#view'), { childList: true, subtree: true }); }""")
+      .observe(document.querySelector('#view'), { childList: true, characterData: true, subtree: true }); }""")
 
     async def baixa(pagina=pg):
         async with pagina.expect_download(timeout=40000) as dl:

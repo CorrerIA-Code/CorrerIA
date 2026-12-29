@@ -9,6 +9,7 @@ import { regional } from "../screens/offers.js";
 import { chaveLoja, entregaSim, mktDe } from "../screens/stores.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { desenhar, html, svg } from "../shared/lit.js";
 import { $, NOVO } from "./boot.js";
 import { pedeDaLista, tudo } from "./navigation.js";
 import { novoGravou } from "./new-from-correria.js";
@@ -103,8 +104,8 @@ export function guardaPend(){
 export function pintaPorSalvar(){
   var m = $('porSalvar'), n = POR_SALVAR;
   m.hidden = !n;
-  m.innerHTML = n ? '<div class="rot-aviso ra-linha ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">' + (SALVA_ERRO ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>' : IC_SEM_REDE) + '</svg><span class="ra-t">'
-    + (SALVA_ERRO ? 'O ' + daCasa().onde + ' não gravou' : FORA === 'app' ? 'O EconomIA não respondeu' : FORA === 'sessao' ? FORA_DO_AR.sessao[0].slice(0, -1) : 'Sem conexão') + ': ' + n + (n === 1 ? ' mudança' : ' mudanças') + ' por salvar.</span></div>' : '';
+  desenhar(n ? html`<div class="rot-aviso ra-linha ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${SALVA_ERRO ? svg`<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>` : IC_SEM_REDE}</svg><span class="ra-t">${
+    SALVA_ERRO ? 'O ' + daCasa().onde + ' não gravou' : FORA === 'app' ? 'O EconomIA não respondeu' : FORA === 'sessao' ? FORA_DO_AR.sessao[0].slice(0, -1) : 'Sem conexão'}: ${n}${n === 1 ? ' mudança' : ' mudanças'} por salvar.</span></div>` : '', m);
 }
 export function salvar(msg){  // devolve a promessa (o Buscar similares busca depois de gravar)
   if (MODO === 'addon') return new Promise(function(pronto){ FILA.push({msg:msg, pronto:pronto}); gravaFila(); });

@@ -139,7 +139,7 @@ async def body(r, p):
         const res = [topo().querySelector('.man-fontes-h').textContent, [...topo().querySelectorAll('.man-fontes li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim())];
         await clica('[data-x]', 400);
         const apis = T.S.apis; T.S.apis = { serpapi_mercado: true }; T.renderView(false); await dorme(50);
-        res.push(document.querySelector('#p-merc .lead').textContent, T.pesqFichaHtml(T.IMERC, { id: 'x' }).includes('pelos anúncios do Mercado Livre'));
+        res.push(document.querySelector('#p-merc .lead').textContent, toMarkup(T.pesqFichaHtml(T.IMERC, { id: 'x' })).includes('pelos anúncios do Mercado Livre'));
         T.S.apis = apis; T.renderView(false); await dorme(50); res.push(document.querySelector('#p-merc .lead').textContent);
         return res"""), ["Anúncios", ["Furadeira Exemplo Usado · R$ 240 · Mercado Livre", "loja.com.br Novo · Loja Ana"],
                          "Preço médio de um usado no Brasil, pelos anúncios do Mercado Livre e do Google Shopping. Cada item usa de 2 a 4 buscas do SerpApi.", True,

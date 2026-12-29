@@ -18,8 +18,9 @@ import { pintaSync } from "../screens/settings-house.js";
 import { carregaMemoria, setCORRERIA_ST } from "../screens/settings-options.js";
 import { carregaVoz } from "../screens/speak.js";
 import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
+import { desenhar, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
-import { $, EX, NOVO, arr, esc } from "./boot.js";
+import { $, EX, NOVO, TOQUE_CEDO, arr, setTOQUE_CEDO } from "./boot.js";
 import { irPara, tudo } from "./navigation.js";
 import { abreNovo } from "./new-from-correria.js";
 import { guardaPend, pintaDados, pintaPorSalvar, setSEM_BANCO, tentaSalvar } from "./save.js";
@@ -36,8 +37,8 @@ function iniciar(){
     if (icPend) return;
     icPend = true;
     requestAnimationFrame(function(){ icPend = false; iconesBotoes(); });
-  }).observe(document.body, { childList: true, subtree: true });
-  $('hello').innerHTML = '<button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">' + ICONE_APP + 'Econom<span>IA</span></button>' + (usuario ? '<span class="eb-sep"> · </span>Olá, ' + esc(usuario) : '');
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });  // characterData: o Lit troca só o texto do botão
+  desenhar(html`<button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}Econom<span>IA</span></button>${usuario ? html`<span class="eb-sep"> · </span>Olá, ${usuario}` : ''}`, $('hello'));
   pintaSync(); tudo(); irPara(ui.view, ui.maisTela);
   carregaListas(); carregaIAs(); carregaUso(); carregaVoz(); carregaMemoria();
   // A Reposição olha o dia de hoje: com a página aberta de um dia para o outro, o cartão aparece ao voltar a ela
@@ -52,7 +53,7 @@ function iniciar(){
     }
   }
   if (NOVO) abreNovo();
-  if (TOQUE_CEDO){ var cedo = TOQUE_CEDO; TOQUE_CEDO = null; if (cedo.isConnected && !cedo.disabled) cedo.click(); }
+  if (TOQUE_CEDO){ var cedo = TOQUE_CEDO; setTOQUE_CEDO(null); if (cedo.isConnected && !cedo.disabled) cedo.click(); }
 }
 function usarExemplo(){
   setMODO('exemplo'); setD(EX); setExemplo(true); indexa();
@@ -60,8 +61,7 @@ function usarExemplo(){
 }
 /* Dentro do Home Assistant, o Exemplo nunca. Sem resposta, a tela diz «Sem conexão com o Home Assistant.», sem nada que grave, e tenta de novo
    sozinha. Só a página solta (um arquivo, ou um endereço sem servidor do app: a 1ª resposta é um 404 ou outra página) usa o Exemplo. */
-export var NO_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, CARGA_VEZ = 0, CARGA_T = null, TOQUE_CEDO = null;
-export function setTOQUE_CEDO(v) { return (TOQUE_CEDO = v); }
+var NO_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, CARGA_VEZ = 0, CARGA_T = null;
 function telaCarga(qual){  // '': os dados chegaram; 'caiu': sem conexão; 'de novo': a logo da abertura outra vez
   var cls = document.documentElement.classList;
   cls.toggle('sem-dados', !!qual); cls.toggle('caiu', qual === 'caiu');
@@ -73,7 +73,7 @@ function telaCarga(qual){  // '': os dados chegaram; 'caiu': sem conexão; 'de n
 document.addEventListener('click', function(e){
   if (estado || !e.target.closest || e.target.closest('#v-carga')) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  TOQUE_CEDO = e.target.closest('button, a') || TOQUE_CEDO;
+  setTOQUE_CEDO(e.target.closest('button, a') || TOQUE_CEDO);
 }, true);
 $('cargaTentar').addEventListener('click', function(){ telaCarga('de novo'); carrega(); });
 window.addEventListener('online', function(){ if (!estado) carrega(); });

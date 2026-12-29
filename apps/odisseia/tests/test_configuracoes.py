@@ -156,8 +156,7 @@ class TestConfiguracoes(unittest.TestCase):
         self.assertEqual((ler()["biblioteca"], ler()["precos"]), (True, True))
 
     def test_a_chave_do_correria(self):
-        with open(os.path.join(apoio.APP, "www", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = apoio.fonte_da_tela()
         self.assertIn("Usar com o CorrerIA</b>", js)
         self.assertIn('aria-label="Usar com o CorrerIA"', js)
         self.assertNotIn("Usar pelo CorrerIA", js)

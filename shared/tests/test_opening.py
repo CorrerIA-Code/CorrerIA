@@ -26,7 +26,9 @@ class Opening(unittest.TestCase):
     def test_only_svg_and_css(self):
         for _, t in self.each():
             self.assertRegex(t, r'(?s)^<style data-opening>\n.*</style>\n<div id="opening" role="status"><svg .*</svg><span>Abrindo…</span></div>\n$')
-            self.assertIsNone(re.search(r"<script|<image|<!--|\{\{|\bon\w+=|https?:|url\((?!#)|font-family|<text", t), "nada a baixar, nem letra que ainda não chegou")
+            for forbidden in ("<script", "<image", "<!--", "{{", "font-family", "<text", "http:", "https:"):
+                self.assertNotIn(forbidden, t.lower(), "nada a baixar, nem letra que ainda não chegou")
+            self.assertIsNone(re.search(r"\bon\w+=|url\((?!#)", t))
             self.assertLess(len(t.encode()), 11000)
 
     def test_same_rhythm_and_still_with_reduced_motion(self):

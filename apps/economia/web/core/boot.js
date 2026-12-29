@@ -24,9 +24,15 @@ export var NOVO = (function(){
   return p.get('janela') === '1' && p.has('novo') ? {tipo:p.get('novo').slice(0, 20), novos:null, fim:false} : null;
 })();
 if (NOVO) history.pushState = history.replaceState = function(){};
+// o que se tocou antes de os dados chegarem: o iniciar() toca de novo
+export var TOQUE_CEDO = null;
+export function setTOQUE_CEDO(v) { return (TOQUE_CEDO = v); }
 // um texto de uma linha numa caixa que mostra tudo (textarea.grow): o Enter não quebra a linha
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches && e.target.matches('textarea.grow')) e.preventDefault(); });
 export function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 export function arr(v){ return Array.isArray(v) ? v : []; }
+// uma pintura só no quadro seguinte, para o que chega aos montes (as fotos que não abriram)
+var pendingPaints = new Map();
+export function paintLater(fn){ if (!pendingPaints.has(fn)) pendingPaints.set(fn, requestAnimationFrame(function(){ pendingPaints.delete(fn); fn(); })); }
 export function tira(a, v){ var i = a.indexOf(v); if (i >= 0) a.splice(i, 1); }
 export function alterna(a, v){ if (a.indexOf(v) >= 0) tira(a, v); else a.push(v); }

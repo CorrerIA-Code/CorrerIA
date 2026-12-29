@@ -39,9 +39,9 @@ async def main():
               T.estado.lojas.adicionar[T.estado.lojas.adicionar.length - 1].site = 'https://www.instagram.com/mercadoazul/'; r.push(T.instaDe(loja('merc-azul')));
               T.estado.lojas.adicionar.pop();
               r.push(T.mapaUrl({place_id: 'ChIJexemplo'}, 'Mercado Verde'));
-              r.push(T.entregaHtml({rede: 'merc-azul'}), T.entregaHtml({rede: 'merc-azul', entrega: {atende: false}}));
-              T.FONTE_ABERTA['e:merc-azul'] = true; r.push(T.entregaHtml({rede: 'merc-azul', entrega: {passos: ['Abri o site', 'Pus o CEP'], em: '2026-11-01T10:00:00-03:00'}}));
-              T.estado.online.entrega_sim.push('Mercado Azul'); r.push(T.entregaHtml({rede: 'merc-azul', entrega: {}}), T.entregaSim('nao-existe'));
+              r.push(renderDetached(T.entregaHtml({rede: 'merc-azul'})).innerHTML, renderDetached(T.entregaHtml({rede: 'merc-azul', entrega: {atende: false}})).innerHTML);
+              T.FONTE_ABERTA['e:merc-azul'] = true; r.push(renderDetached(T.entregaHtml({rede: 'merc-azul', entrega: {passos: ['Abri o site', 'Pus o CEP'], em: '2026-11-01T10:00:00-03:00'}})).innerHTML);
+              T.estado.online.entrega_sim.push('Mercado Azul'); r.push(renderDetached(T.entregaHtml({rede: 'merc-azul', entrega: {}})).innerHTML, T.entregaSim('nao-existe'));
               T.estado.online.entrega_sim.pop(); delete T.FONTE_ABERTA['e:merc-azul']; return r; }""")
             check(r[0] == "magalu" and r[1] == "https://www.amazon.com.br" and r[2] == "https://www.online.exemplo", f"o site do marketplace e da fonte ({r[:3]})")
             check(r[3] == "https://azul.exemplo" and r[4] == "mercadoazul", f"o site e o Instagram escritos por você ({r[3:5]})")

@@ -3,12 +3,13 @@ import { recarrega } from "../api/search.js";
 import { semHA, toast } from "../api/server.js";
 import { ligaPrazo, prazoTxt } from "../components/custom-field.js";
 import { bIc } from "../components/title-icons.js";
-import { $, alterna, esc } from "../core/boot.js";
+import { $, alterna } from "../core/boot.js";
 import { tudo } from "../core/navigation.js";
 import { DADOS, salvar } from "../core/save.js";
 import { MODO, PETS, estado, exemplo, n0, ui } from "../core/state.js";
 import { nuncaProduto, tiraNunca } from "../helpers/offers.js";
 import { ESTOQUE_ID, estoqueDe } from "../helpers/price-math.js";
+import { desenhar, html, travar } from "../shared/lit.js";
 import { beneficiosTodas } from "./benefits.js";
 import { setCOMB } from "./fuel.js";
 import { pintaLista } from "./list.js";
@@ -115,7 +116,7 @@ $('ondeForm').addEventListener('submit', function(e){ e.preventDefault(); salvaO
 function encontrarLojas(b, msg, naLojas){
   if (MODO !== 'addon'){ toast('No Home Assistant, este botão registra as lojas perto de casa pelo mapa.'); return; }
   var cats = catsMarcadas();
-  b.disabled = true; msg.className = 'hint'; msg.textContent = 'Procurando as lojas no mapa…';
+  travar(b); msg.className = 'hint'; msg.textContent = 'Procurando as lojas no mapa…';
   fetch('api/lojas-mapa/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({raio_km:estado.raio_km, categorias:cats})})
     .then(function(r){ return r.json(); })
     .then(function(j){
@@ -131,7 +132,7 @@ function encontrarLojas(b, msg, naLojas){
             setTimeout(acompanha_, 2000); return;
           }
           b.disabled = false; msg.className = 'hint ok';
-          msg.innerHTML = esc(achou + ' ' + (t.resumo || '')) + '<span class="row-form msg-bts">' + (naLojas ? '' : '<button type="button" class="ghost big" data-ir="lojasSec">' + bIc('store') + 'Ver lojas</button>') + '<button type="button" class="ghost big" data-buscar-ja="1">' + bIc('search') + 'Buscar preços agora</button></span>';
+          desenhar(html`${achou + ' ' + (t.resumo || '')}<span class="row-form msg-bts">${naLojas ? '' : html`<button type="button" class="ghost big" data-ir="lojasSec">${bIc('store')}Ver lojas</button>`}<button type="button" class="ghost big" data-buscar-ja="1">${bIc('search')}Buscar preços agora</button></span>`, msg);
           recarrega();
         }).catch(function(){ setTimeout(acompanha_, 4000); });
       };

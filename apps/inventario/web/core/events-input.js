@@ -15,6 +15,7 @@ import { filtrosDe, updateSearch } from "../screens/search.js";
 import { loadPeople, saveBusca } from "../screens/settings-integrations.js";
 import { CADA, avisoPara, cadaMudou, newsPara, newsPeople, saveNews } from "../screens/settings-news.js";
 import { aiCache, aiStatus, paintVoiceLead, setMoreTab } from "../screens/settings.js";
+import { desenhar, travar } from "../shared/lit.js";
 import { arrastarTelas } from "../shared/swipe.js";
 import { AMADOS_ABAS, setAmadosVer } from "./constants.js";
 import { setAccent, setAccentDaily } from "./look.js";
@@ -32,7 +33,7 @@ document.addEventListener("submit", (e) => {
   if (f.dataset.form === "search") { const inp = f.q; if (COARSE) inp.blur(); }
 });
 const onSearchInput = debounce((v) => updateSearch({ q: v }), 120);
-const onRoomFilter = debounce((rid, v) => { roomFilter[rid] = v; const z = $("#zones"); if (z) z.innerHTML = zonesHtml(rid); }, 100);
+const onRoomFilter = debounce((rid, v) => { roomFilter[rid] = v; const z = $("#zones"); if (z) desenhar(zonesHtml(rid), z); }, 100);
 document.addEventListener("input", (e) => {
   const t = e.target;
   const k = t.dataset && t.dataset.input;
@@ -79,7 +80,7 @@ document.addEventListener("change", async (e) => {
     catch (er) { fail(er); }
   }
   else if (k === "voice-stt") {
-    t.disabled = true;
+    travar(t);
     try {
       await API.put("api/settings", { voice_stt: t.value });
       await loadVoice(true);
@@ -125,7 +126,7 @@ document.addEventListener("change", async (e) => {
   }
   else if (k === "ai-on" || k === "zones-on" || k === "sensors-on" || k === "news-on" || k === "bens-on" || k === "itens-on" || k === "cons-on" || k === "consc-on" || k === "correria-on" || k === "deprec-on" || k === "cartao-on" || k === "venda-on" || k === "nota-on" || k === "sep-on" || k === "gar-on" || k === "memoria-on" || k === "anx-on" || k === "pecas-on" || k === "bk-auto" || k === "ap-on" || k === "luz-on") {
     const key = { "ai-on": "ai", "zones-on": "zones", "news-on": "news", "bens-on": "bens", "itens-on": "itens", "cons-on": "consumiveis", "consc-on": "cons_comodo", "correria-on": "correria", "deprec-on": "deprec", "cartao-on": "garantia_cartao", "venda-on": "venda_apps", "nota-on": "nota_email", "sep-on": "nota_separada", "pecas-on": "pecas", "gar-on": "garantia", "memoria-on": "memoria", "anx-on": "anexos", "bk-auto": "backup_auto", "ap-on": "aparelhos", "luz-on": "luz" }[k] || "ha_sensors", on = t.checked;
-    t.disabled = true;
+    travar(t);
     try {
       await API.put("api/settings", { [key]: on });
       S.settings[key] = on;
@@ -168,7 +169,6 @@ document.addEventListener("keydown", (e) => {
 });
 // O número do Outro vem marcado (escrever troca o de agora), e o Enter grava
 document.addEventListener("focusin", (e) => { const t = e.target; if (t.dataset && CADA[t.dataset.input]) t.setSelectionRange(0, t.value.length); });
-document.addEventListener("error", (e) => { const f = e.target.closest && e.target.closest(".rsg-nota"); if (f) f.remove(); }, true); // A nota que não abre fica só com o nome, como no PDF
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && CADA[e.target.dataset.input]) { e.preventDefault(); e.target.blur(); } });
 document.addEventListener("keydown", (e) => {
   const tabBtn = e.target.closest && e.target.closest('.more-tabs [role="tab"]');

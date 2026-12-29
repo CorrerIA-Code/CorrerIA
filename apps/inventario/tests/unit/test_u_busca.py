@@ -18,6 +18,8 @@ from _boot import UnitBase, server as S
 from ai import busca as B
 from assistant import definitions_inventario as definitions  # noqa: E402
 
+from _boot import helpers
+
 MANUAL = "https://marcax.example/manuais/ab123.pdf"
 AVISO = "https://recall.example/avisos/geladeira-ab123"
 DADOS = {"resumo": "A Marca X publica o manual do AB123 em PDF. Há um recall do lote de 2025.",
@@ -854,11 +856,10 @@ class NaTela(UnitBase):
 
     def setUp(self):
         super().setUp()
-        with open(os.path.join(S.WEB_DIR, "app.js"), encoding="utf-8") as f:
-            self.js = f.read()
+        self.js = helpers.screen_source()
 
     def test_o_cartao_e_a_ficha(self):
-        for parte in ('<h2>${secIc("search")}Manual e recall</h2>', 'switchHtml("busca-on", on, "busca-h")', "Usar a busca com fonte",
+        for parte in ('<h2>${secIc("search")}Manual e recall</h2>', 'switchHtml("busca-on", on, "busca-h", !b.central)', "Usar a busca com fonte",
                       "Conferir recalls sozinho", 'switchHtml("recall-aviso", aviso, "recall-aviso-h")', 'quemRecebe("recall")',
                       '"recall-notify-test": "recall"', 'data-act="item-manual-guardar"', "Guardar o link do manual",
                       "const buscaOn = () => aiOn() && !!S.busca && S.busca.modo !== \"desligado\";", 'manual: "Manual e recall"',

@@ -25,7 +25,7 @@ Nos dois:
    ```
    git clone --depth 1 https://github.com/CorrerIA-Code/CorrerIA
    cd CorrerIA/site
-   cp .env.exemplo .env
+   cp .env.example .env
    ```
 
 2. Abra o arquivo `.env` e preencha. Cada linha diz o que é.

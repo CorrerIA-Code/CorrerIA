@@ -6,6 +6,8 @@
 import os
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 def ler(nome):
@@ -15,8 +17,9 @@ def ler(nome):
 class RelatorioNaLargura(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css = ler("app.js"), ler("style.css")
-        cls.rep = cls.js[cls.js.index("function viewReport()"):cls.js.index("/* O Mais, o Sobre e as Novidades da versão. */")]
+        cls.js, cls.css = helpers.screen_source(), ler("style.css")
+        cls.rep = cls.js[cls.js.index("function viewReport()"):]
+        cls.rep = cls.rep[:cls.rep.index("\n/* ")]
 
     def test_num_cartao_sem_o_limite(self):
         # O cartão é o do Filtros (o .alto-lista das listas), com as chaves; embaixo, fora dele, o Baixar PDF
@@ -36,8 +39,8 @@ class RelatorioNaLargura(unittest.TestCase):
     def test_mostrar_fotos_so_de_leitura(self):
         self.assertIn('swBtn("rep-fotos", "rep-photos", "image", "Mostrar fotos", withItems || withCons ? withPhotos : LS.get("reportPhotos", true), semFotos)', self.rep)
         self.assertNotIn('withItems || withCons ? swBtn("rep-fotos"', self.rep)
-        self.assertIn('${leitura ? " disabled" : ""}', self.rep)
-        self.assertIn('aria-disabled="true" title=', self.rep)
+        self.assertIn(' ?disabled=${leitura}', self.rep)
+        self.assertIn("aria-disabled=${leitura ? 'true' : nothing} title=${leitura || nothing}", self.rep)
         self.assertIn("const nTools = 3 + (nc ? 1 : 0);", self.rep)
         self.assertIn(".rep-sw.so-leitura { opacity: .55; cursor: default; }", self.css)
 

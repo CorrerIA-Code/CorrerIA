@@ -1,9 +1,11 @@
 /* O cartão do Uso da IA. */
 import { $, TZ, arr } from "../core/boot.js";
+import { barrasUso, custoUso, diaUso, legendaUso, notasUso, quadrosUso, ultimoUso } from "../core/shared-html.js";
 import { MODO, estado } from "../core/state.js";
 import { dataBR, hojeSP, soma } from "../helpers/format.js";
 import { pintaIA } from "../screens/ai-settings.js";
-import { IA_CENTRAL, barrasUso, custoUso, diaSem, diaUso, legendaUso, notasIA, notasUso, quadrosUso, ultimoUso, usdPedido, usoEscolhido, usoHoje, usoSegundos } from "../shared/ai-usage.js";
+import { IA_CENTRAL, diaSem, notasIA, usdPedido, usoEscolhido, usoHoje, usoSegundos } from "../shared/ai-usage.js";
+import { renderAfter, desenhar, html, pedacos } from "../shared/lit.js";
 
 // IA do Home Assistant
 export var IAS = null, IA_ST = {busca:null, fotos:null};
@@ -35,7 +37,7 @@ export function nomeIA(id){
   var t = (IAS && arr(IAS.tarefas).concat(arr(IAS.agentes))) || [], x = t.filter(function(y){ return y.id === id; })[0];
   return x ? x.nome : String(id || '').replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
-var IC_USO = '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/>';
+var IC_USO = '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/>';  // em texto: é para a parte comum
 export var USO_APP = {grade:'uso-tiles', quadro:'uso-tile', rotulo:'k', nota:'uso-nota', lista:'uso-custo num', mil:milTokens, toque:function(d){ return 'data-dia="' + d + '"'; },
   dia:function(d){ return diaSem(d) + ', ' + dataBR(d); }, ic:function(){ return '<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_USO + '</svg>'; }};
 export function carregaUso(){
@@ -45,20 +47,19 @@ export function carregaUso(){
 export function pintaUso(){
   var u = USO; if (!u || !u.hoje) return;
   u = Object.assign({}, u, {dias:arr(u.dias)}); usoDia = usoEscolhido(u, usoDia);
-  $('usoTiles').innerHTML = quadrosUso(u);
-  $('usoChart').innerHTML = barrasUso(u, usoDia);
-  var ch = $('usoChart'); if (ch.nextElementSibling && ch.nextElementSibling.classList.contains('uso-dias')) ch.nextElementSibling.remove();
-  ch.insertAdjacentHTML('afterend', legendaUso(u));
+  desenhar(quadrosUso(u), $('usoTiles'));
+  desenhar(barrasUso(u, usoDia), $('usoChart'));
+  renderAfter(legendaUso(u), $('usoChart'));
   // Só do outro dia escolhido: os números de hoje já estão no quadrinho
   $('usoCap').hidden = usoDia === usoHoje(u);
-  $('usoCap').innerHTML = usoDia === usoHoje(u) ? '' : diaUso(u, usoDia);
+  desenhar(usoDia === usoHoje(u) ? '' : diaUso(u, usoDia), $('usoCap'));
   var custo = custoDoMes(u);
-  $('usoCusto').innerHTML = custo; $('usoCusto').hidden = !custo;
+  desenhar(custo, $('usoCusto')); $('usoCusto').hidden = !custo;
   var ult = arr(u.ultimas);
-  $('usoUlt').innerHTML = ult.map(function(c){
+  desenhar(pedacos(ult.map(function(c){
     return ultimoUso({nome:USO_TIPO[c.tipo] || c.tipo, ia:nomeIA(c.ia), erro:USO_RES[c.resultado], detalhes:[usoSegundos(c.segundos), '≈ ' + milTokens(c.tokens) + ' tokens',
       c.imagens && c.imagens + (c.imagens > 1 ? ' imagens' : ' imagem'), c.custo_usd > 0 && usdPedido(c.custo_usd), quandoCurto(c.quando)]});
-  }).join('') || '<li>Nenhum pedido.</li>';
+  })) || html`<li>Nenhum pedido.</li>`, $('usoUlt'));
   var sumUlt = document.querySelector('.uso-ult:not(.uso-onde) summary');
   // No computador, os Últimos pedidos (a coluna da direita) abertos de início; depois, como a pessoa deixou
   if (sumUlt && !sumUlt.parentNode.getAttribute('data-ini')) { sumUlt.parentNode.setAttribute('data-ini', '1'); if (window.matchMedia && matchMedia('(min-width: 1000px)').matches) sumUlt.parentNode.open = true; }
@@ -67,7 +68,7 @@ export function pintaUso(){
   var conv = estado.ia.conversa || '', la = (IAS && arr(IAS.tarefas).concat(arr(IAS.agentes))) || [];
   var notas = notasIA({emUso:[conv, estado.ia.fotos || conv, estado.ia.busca || conv], usadas:Object.keys((u.mes && u.mes.ias) || {}).concat(Object.keys(u.semana.ias || {})),
     entidades:la, daCentral:ehCentral, pelaPadrao:false});
-  $('usoProvNotas').innerHTML = notasUso(notas);
+  desenhar(notasUso(notas), $('usoProvNotas'));
   $('usoProv').hidden = !notas.length;
 }
 function custoDoMes(u){

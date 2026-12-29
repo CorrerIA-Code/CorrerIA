@@ -47,7 +47,7 @@ class Ingresso(unittest.TestCase):
     def diz(self, pg):
         """O que o ingresso diz: o rótulo, o número, o que vem ao lado dele, o nome e a linha de baixo."""
         return pg.evaluate("""() => { const t = s => { const x = document.querySelector('.ingresso ' + s); return x ? x.innerText.replace(/\\s+/g, ' ').trim() : ''; };
-            const n = document.querySelector('.ingresso .ing-n'); return [t('.ing-rot'), n.firstChild.textContent, t('.ing-n small'), t('.ing-nome'), [...document.querySelectorAll('.ing-l span')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())]; }""")
+            const n = document.querySelector('.ingresso .ing-n'); return [t('.ing-rot'), [...n.childNodes].find(x => x.nodeType === 3).data, t('.ing-n small'), t('.ing-nome'), [...document.querySelectorAll('.ing-l span')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())]; }""")
 
     def no_sensor(self):
         return S.estados_sensores(S.ler(), datetime.date.fromisoformat(HOJE))[S.SENSOR_SAI_HOJE]["state"]

@@ -1,8 +1,9 @@
 <!-- Compilado por tools/build_docs.py; origem: docs/topics -->
 
-# CorrerIA
-
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="96" alt=""></p>
+
+<h1 align="center">CorrerIA</h1>
+
 <p align="center"><a href="https://correria-code.github.io/CorrerIA/#/correria"><b>Ver a demonstração do CorrerIA</b></a></p>
 
 Os módulos num lugar só, para perguntar e pedir:
@@ -1023,6 +1024,7 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 - quem faz o app: a **CorrerIA Code**;
 - as **Novidades da versão**: o que mudou nesta e, em **Versões anteriores**, nas cinco de antes;
 - os outros apps da família, cada um com uma linha e o link para o GitHub;
+- **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
 ## No site próprio
@@ -1052,7 +1054,7 @@ Nos dois:
    ```
    git clone --depth 1 https://github.com/CorrerIA-Code/CorrerIA
    cd CorrerIA/site
-   cp .env.exemplo .env
+   cp .env.example .env
    ```
 
 2. Abra o arquivo `.env` e preencha. Cada linha diz o que é.

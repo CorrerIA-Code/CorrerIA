@@ -25,7 +25,7 @@ Todos os dados ficam na pasta `/data` do app. O `config`, o `ofertas`, o `compar
 Sem documento `ofertas`, o painel mostra as lojas e os preços de um exemplo embutido, com o aviso no alto. A lista é sempre a da
 casa: a do exemplo só aparece fora do Home Assistant.
 
-A fonte da página é a pasta `web/`, que o `tools/build.py` junta numa página só em `page/` (a mesma da demonstração, com o Google Fonts); `python3 tools/montar_pagina.py`
+A fonte da página é a pasta `web/`, em Lit (o `docs/technical/screens-lit.md`, na raiz), que o `tools/build.py` junta numa página só em `page/` (a mesma da demonstração, com o Google Fonts); `python3 tools/montar_pagina.py`
 gera a do `app/www/` com as fontes embutidas e o `shared/web/selectsheet.js` dentro dela (no
 lugar do `<script src="selectsheet.js">`). O `selectsheet.js` é o mesmo arquivo em todos os apps da família (ResolvIA,
 CronologIA, MemorIA, GerencIA e InventarIA): as caixas de seleção abrem uma janela no visual do app em vez da janela
@@ -35,7 +35,7 @@ seta do app (um `background-image`), com a altura e os cantos dos outros campos.
 `<datalist>` (que no Android abre a lista do celular): o campo com `data-sug="<nome>"` mostra embaixo dele (`.sug-box`)
 até 6 de `SUG_FONTES[nome]()` que combinam com o que foi digitado (`norm`, sem acento); tocar preenche (no `click`, com o
 `pointerdown` barrado para o campo não perder o foco) e dispara `input` e `change`. Hoje: `#encLoja` (as lojas do tipo
-da aba, `SUG_FONTES.encLojas`). O padrão da família é feito depois de montar a tela, no `iniciar()`: `iconesTitulos` põe o ícone (`T_IC`, pelas palavras de `T_PAL`) antes do título de cada opção e campo, `iconesBotoes` (`B_PAL`) nos botões com texto, `aplicaDobras` deixa toda seção de Mais fechar e abrir pelo cabeçalho (a chave é o id do cabeçalho, guardada em `economia.fechadas` no localStorage; `alternaDobra`) e `marcaAbas` põe a seta e o esmaecido nas abas que não cabem. Os testes estão em `tests/` (veja `tests/README.md`) e as
+da aba, `SUG_FONTES.encLojas`). O padrão da família é feito depois de montar a tela, no `iniciar()`: `iconesTitulos` põe o ícone (`T_IC`, pelas palavras de `T_PAL`) antes do título de cada opção e campo, `iconesBotoes` (`B_PAL`) nos botões com texto (o Lit troca só o texto do botão, e o ícone acompanha: o `placeIcon`), `aplicaDobras` deixa toda seção de Mais fechar e abrir pelo cabeçalho (a chave é o id do cabeçalho, guardada em `economia.fechadas` no localStorage; `alternaDobra`) e `marcaAbas` põe a seta e o esmaecido nas abas que não cabem. Os testes estão em `tests/` (veja `tests/README.md`) e as
 instruções para quem continua o projeto, em `AGENTS.md`.
 
 Tipografia: Barlow (texto) e Barlow Condensed (títulos e números), embutidas em `app/www/fonts` como WOFF (subconjunto latino, licença SIL OFL em `fonts/OFL.txt`), para funcionar sem internet.
@@ -708,7 +708,7 @@ Com o app aberto, `confereCorDoDia` (a cada minuto, no `focus` e ao voltar a fic
 A mesma página dos outros apps (o `about.js` do CronologIA), em JavaScript puro na fonte da página: `PRODUTOS` (nome,
 repositório, ícone e a linha de cada app, na ordem), `IC_SOBRE` (ícones do Lucide escritos à mão), `marcaNome` (o "IA"
 do nome num `<span>`, sem espaço) e `linkFora` (`target="_blank" rel="noopener"`) montam `#mp-sobre` uma vez. "Este app"
-fica no `economia-ha`, com a versão lida do `#versaoTxt` (a do `config.yaml`, que o `tools/montar_pagina.py` põe no lugar do `'__VERSAO__'`). É a última linha
+fica no `economia-ha`, com a versão lida do `#versaoTxt` (a do `config.yaml`, que o `tools/montar_pagina.py` põe no lugar do `"__VERSAO__"`). É a última linha
 do menu de Mais e segue as regras das outras telas de Mais (acima).
 
 ## Comparar preço

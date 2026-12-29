@@ -2,11 +2,12 @@
 import { semHA, toast } from "../api/server.js";
 import { quandoCurto } from "../components/ai-usage.js";
 import { abreJanela } from "../components/window.js";
-import { $, arr, brl, esc } from "../core/boot.js";
+import { $, arr, brl } from "../core/boot.js";
 import { acompanha } from "../core/save.js";
 import { ASS, D, G, LOJA, MKT, MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { ICO_ABRIR, IC_LEVAR, IC_REMEDIO, abreLink } from "../helpers/price-math.js";
+import { desenhar, emTexto, html, live, nothing, pedacos, svg } from "../shared/lit.js";
 import { chaveLoja, host, pintaLojas } from "./stores.js";
 
 // clubes conferidos: preço de membro na loja, com CPF. Os outros vêm marcados pela busca com IA ("Clube" nas fontes).
@@ -27,7 +28,7 @@ function clubeDe(c, l){
   if (SEM_CLUBE.some(function(re){ return re.test(n); })) return null;
   return arr(c.contas).some(function(a){ return a.rede === l.rede; }) || arr(l.fontes).indexOf('Clube') >= 0 ? 'tem' : '';
 }
-export var SVG_CLUBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>';
+export var SVG_CLUBE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>`;
 export function clubeHtml(c, l){
   if (!/^(farmacias|mercados|petshops)$/.test(c.id)) return '';
   var k = clubeDe(c, l), socio = estado.clubes.indexOf(l.rede) >= 0, rb = CLUBES_BEN[chaveLoja(G[l.rede].nome)];
@@ -37,18 +38,18 @@ export function clubeHtml(c, l){
   // Um botão do app com a caixinha de marcar, para ficar claro que o toque diz que você é do clube (o preço de sócio passa a valer); com o nome do
   // clube quando a busca sabe
   var rot = 'Sou do ' + (rb && rb.clube ? rb.clube : k && k !== 'tem' ? k : 'clube');
-  return '<button type="button" class="ghost big ic-btn loja-btn clube" data-clube="' + esc(l.rede) + '" aria-pressed="' + socio + '" aria-label="' + esc(rot + ': ' + G[l.rede].nome) + '" title="' + esc(rot) + '">'
-    + caixinha(socio) + 'Sou do clube</button>';
+  return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-clube="${l.rede}" aria-pressed="${socio}" aria-label="${rot + ': ' + G[l.rede].nome}" title="${rot}">${
+    caixinha(socio)}Sou do clube</button>`;
 }
-function caixinha(on){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>' + (on ? '<path d="M8 12.5l3 3 5.5-6"/>' : '') + '</svg>'; }
+function caixinha(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>${on ? svg`<path d="M8 12.5l3 3 5.5-6"/>` : ''}</svg>`; }
 // Nas lojas online, a assinatura com frete grátis (Prime, Meli+, Clube iFood) é o Sou do clube da linha, como nas outras
 var ASS_DE = {amazon:'prime', mercadolivre:'melimais', ifood:'clubeifood'};
 export function assinaturaHtml(nome){
   var n = norm(nome || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], id = m && ASS_DE[m.id];
   if (!id) return '';
   var a = ASS.filter(function(x){ return x.id === id; })[0], on = estado.online.assinaturas.indexOf(id) >= 0;
-  return '<button type="button" class="ghost big ic-btn loja-btn clube" data-assin="' + id + '" aria-pressed="' + on + '" aria-label="' + esc('Sou do ' + a.nome + ': ' + nome) + '" title="' + esc('Sou do ' + a.nome) + '">'
-    + caixinha(on) + 'Sou do clube</button>';
+  return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-assin="${id}" aria-pressed="${on}" aria-label="${'Sou do ' + a.nome + ': ' + nome}" title="${'Sou do ' + a.nome}">${
+    caixinha(on)}Sou do clube</button>`;
 }
 // Benefícios do clube: a IA procura o que o clube da loja dá (guardado no servidor, por loja); com a IA ligada
 export var CLUBES_BEN = {}, CLUBE_BUSCA = null, CLUBE_ABERTO = {};
@@ -57,40 +58,41 @@ export var BUSCAS_SITE = {};
 export function setBUSCAS_SITE(v) { return (BUSCAS_SITE = v); }  // {loja: a busca do site, com {} no lugar das palavras}, das lojas em que ela funcionou no teste
 export var AMADOS = {};
 export function setAMADOS(v) { return (AMADOS = v); }  // {produto: {nome, porque?, redes}}, os amados do InventarIA (o servidor diz quais lojas têm o amado)
-export var ICO_AMADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+export var ICO_AMADO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
 // o coração com o porquê e, com preço, a conta do amado contra o mais barato do item (os preços do mesmo tamanho): o que está na lista oficial do
 // programa (o farmacia_popular.py: pelo código de barras ou pelo nome com a dose). A etiqueta vai no item, na Reposição e na oferta; a janela diz o
 // que levar
 export var FP = {itens:{}, ofertas:{}};
 export function guardaGratis(fp){ FP = fp && fp.itens ? fp : {itens:{}, ofertas:{}}; }
 export function gratisDe(nome){ return FP.itens[norm(nome)] || null; }
-export function chipGratis(g){ return g ? ' <span class="chip selo" title="Na Farmácia Popular">De graça</span>' : ''; }
+var FREE_CHIP = html`<span class="chip selo" title="Na Farmácia Popular">De graça</span>`;
+export function chipGratis(g){ return g ? html` ${FREE_CHIP}` : ''; }
 export function linhaGratis(nome, oferta){
-  return !(oferta ? FP.ofertas[nome] : gratisDe(nome)) ? '' : '<p class="i-esc-nota">' + chipGratis(1).trim() + ' na Farmácia Popular. <button type="button" class="link" data-gratis="' + esc(nome) + '"' + (oferta ? ' data-of="1"' : '') + '>O que levar</button></p>';
+  return !(oferta ? FP.ofertas[nome] : gratisDe(nome)) ? '' : html`<p class="i-esc-nota">${FREE_CHIP} na Farmácia Popular. <button type="button" class="link" data-gratis="${nome}" data-of=${oferta ? '1' : nothing}>O que levar</button></p>`;
 }
 export function htmlGratis(g, cls){
-  return '<div class="jn-campo"><span class="jn-tit">' + IC_REMEDIO + 'De graça na Farmácia Popular</span><p class="av-prod"><b>' + esc(g.nome) + '</b><small>Para ' + esc(g.para) + ' · lista de ' + esc(FP.lista) + '</small></p>'
-    + '<p class="hint">' + (g.codigo ? 'Este produto está na lista do programa.' : 'O programa tem este remédio nesta dose. Pergunte na farmácia quais marcas saem de graça.') + '</p></div>'
-    + '<div class="jn-campo"><span class="jn-tit">' + IC_LEVAR + 'O que levar</span><ol class="passos"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div>'
-    + '<div class="row-form">' + abreLink({url:FP.farmacias}, cls + ' ic-btn', ICO_ABRIR + 'Ver farmácias do programa') + '</div>';
+  return html`<div class="jn-campo"><span class="jn-tit">${IC_REMEDIO}De graça na Farmácia Popular</span><p class="av-prod"><b>${g.nome}</b><small>Para ${g.para} · lista de ${FP.lista}</small></p><p
+    class="hint">${g.codigo ? 'Este produto está na lista do programa.' : 'O programa tem este remédio nesta dose. Pergunte na farmácia quais marcas saem de graça.'}</p></div><div
+    class="jn-campo"><span class="jn-tit">${IC_LEVAR}O que levar</span><ol class="passos"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div><div
+    class="row-form">${abreLink({url:FP.farmacias}, cls + ' ic-btn', html`${ICO_ABRIR}Ver farmácias do programa`)}</div>`;
 }
 function abreGratis(nome, oferta){
   var g = oferta ? FP.ofertas[nome] : gratisDe(nome); if (!g) return;
-  abreJanela(nome, '', '<div class="marca-corpo">' + htmlGratis(g, 'btn') + '</div>');
-  $('jnIc').innerHTML = IC_REMEDIO;
+  abreJanela(nome, '', html`<div class="marca-corpo">${htmlGratis(g, 'btn')}</div>`);
+  desenhar(IC_REMEDIO, $('jnIc'));
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-gratis]'); if (b) abreGratis(b.dataset.gratis, !!b.dataset.of); });
 export function blocoAmado(x, p){
   var am = AMADOS[x.it.produto];
   if (!am) return '';
-  var quem = norm(am.nome) === norm(x.it.produto) ? '' : ' ' + esc(am.nome);
-  var h = '<p class="i-amado">' + ICO_AMADO + '<span>Vocês amam' + quem + (am.porque ? ': ' + esc(am.porque) : '') + '</span></p>';
+  var quem = norm(am.nome) === norm(x.it.produto) ? '' : ' ' + emTexto(am.nome);
+  var h = html`<p class="i-amado">${ICO_AMADO}<span>Vocês amam${quem}${am.porque ? ': ' + emTexto(am.porque) : ''}</span></p>`;
   var a = (p || []).filter(function(y){ return arr(am.redes).indexOf(y.id) >= 0; })[0], best = (p || [])[0];
   if (!a || !best) return h;
-  if (a === best) return h + '<p class="i-amado num"><span>O que vocês amam é o mais barato: <b>' + brl.format(a.v) + '</b> (' + esc(G[a.id].nome) + ').</span></p>';
+  if (a === best) return html`${h}<p class="i-amado num"><span>O que vocês amam é o mais barato: <b>${brl.format(a.v)}</b> (${G[a.id].nome}).</span></p>`;
   var pct = Math.round((a.v - best.v) / best.v * 100);
-  return h + '<p class="i-amado num"><span>O que vocês amam sai <b>' + brl.format(a.v) + '</b> (' + esc(G[a.id].nome) + '), ' + pct + '% a mais que o mais barato: '
-    + brl.format(best.v) + (best.obs ? ', ' + esc(best.obs) : '') + '.</span></p>';
+  return html`${h}<p class="i-amado num"><span>O que vocês amam sai <b>${brl.format(a.v)}</b> (${G[a.id].nome}), ${pct}% a mais que o mais barato: ${
+    brl.format(best.v)}${best.obs ? ', ' + emTexto(best.obs) : ''}.</span></p>`;
 }
 export var SIM_SALVOS = {};
 export function setSIM_SALVOS(v) { return (SIM_SALVOS = v); }  // {item: {em, itens}}, os similares que uma busca de antes achou (o servidor guarda)
@@ -103,18 +105,18 @@ export function horarioDe(l){ var h = String(l.horario || '').trim(); return /\d
 export function beneficiosHtml(c, l){
   if (c && !/^(farmacias|mercados|petshops|online)$/.test(c.id)) return '';
   var k = c ? clubeDe(c, l) : '', nome = nomeLoja(l.rede), r = CLUBES_BEN[chaveLoja(nome)];
-  if (CLUBE_BUSCA === l.rede) return '<span class="testando">Procurando os benefícios…</span>';
+  if (CLUBE_BUSCA === l.rede) return html`<span class="testando">Procurando os benefícios…</span>`;
   if (k === null && !r) return '';
   if (!r) return '';  // O Benefícios do clube fica nos botões da loja
   // O botão Benefícios fica sempre nos botões da loja (os benefícios mudam: procura de novo daqui a meses); aqui, só o que foi achado. Sem clube,
   // nada (o aviso da procura já disse)
   if (!r.clube && !arr(r.beneficios).length) return '';
-  var linhas = arr(r.beneficios).map(function(b){ return '<li><b>' + esc(b.titulo) + '</b>' + (b.detalhe ? ' ' + esc(b.detalhe) : '') + '</li>'; }).join('');
-  var extra = [r.custo ? 'Custo: ' + r.custo : '', r.como_entrar ? 'Como entrar: ' + r.como_entrar : ''].filter(Boolean).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+  var linhas = pedacos(arr(r.beneficios).map(function(b){ return html`<li><b>${b.titulo}</b>${b.detalhe ? ' ' + emTexto(b.detalhe) : ''}</li>`; }));
+  var extra = pedacos([r.custo ? 'Custo: ' + r.custo : '', r.como_entrar ? 'Como entrar: ' + r.como_entrar : ''].filter(Boolean).map(function(t){ return html`<li>${t}</li>`; }));
   var tit = 'Benefícios ' + (r.clube ? 'do ' + r.clube : 'do clube');
-  return '<details class="fonte-det clube-ben"' + (CLUBE_ABERTO[l.rede] ? ' open' : '') + ' data-clube-det="' + esc(l.rede) + '"><summary>' + esc(tit)
-    + (r.em ? ' · ' + esc(quandoCurto(r.em)) : '') + '</summary><div class="fd-box">' + (linhas + extra ? '<ul>' + linhas + extra + '</ul>' : '')
-    + (r.fonte ? '<a class="linkbtn" href="' + esc(r.fonte) + '" target="_blank" rel="noopener">Fonte: ' + esc(host(r.fonte)) + '</a>' : '') + '</div></details>';
+  return html`<details class="fonte-det clube-ben" ?open=${live(!!(CLUBE_ABERTO[l.rede]))} data-clube-det="${l.rede}"><summary>${tit}${
+    r.em ? ' · ' + emTexto(quandoCurto(r.em)) : ''}</summary><div class="fd-box">${pedacos([linhas, extra]) ? html`<ul>${linhas}${extra}</ul>` : ''}${
+    r.fonte ? html`<a class="linkbtn" href="${r.fonte}" target="_blank" rel="noopener">Fonte: ${host(r.fonte)}</a>` : ''}</div></details>`;
 }
 // lote (o Benefícios de todas): sem o aviso de cada loja e sem abrir os benefícios dela; devolve o erro, ou '' quando deu certo
 export function buscaBeneficios(rid, lote){

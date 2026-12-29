@@ -8,6 +8,8 @@ import os
 import re
 import unittest
 
+from _boot import helpers
+
 WEB = os.path.join(os.path.dirname(__file__), "..", "..", "app", "web")
 
 def ler(nome):
@@ -17,7 +19,7 @@ def ler(nome):
 class Tela1132(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.js, cls.css, cls.html = ler("app.js"), ler("style.css"), ler("index.html")
+        cls.js, cls.css, cls.html = helpers.screen_source(), ler("style.css"), ler("index.html")
 
     def test_sem_subir_nem_descer(self):
         for velho in ('data-act="room-up"', 'data-act="room-down"', 'data-re="up"', '"room-up"', "Subir foto"):
@@ -38,10 +40,10 @@ class Tela1132(unittest.TestCase):
 
     def test_filtros_e_agrupar_num_cartao(self):
         # O Filtros só com algum filtro, e o Ordenar por logo depois do Agrupar por, no mesmo cartão
-        m = re.search(r'<div class="alto-lista">\s*\$\{n \? `<button type="button" class="filtros-h"[\s\S]*?\$\{buscaAgrupar\(q\)\}\s*\$\{ordenarHtml\(ord\)\}\s*</div>', self.js)
+        m = re.search(r'<div class="alto-lista">\s*\$\{n \? html`<button type="button" class="filtros-h"[\s\S]*?\$\{buscaAgrupar\(q\)\}\s*\$\{ordenarHtml\(ord\)\}\s*</div>', self.js)
         self.assertTrue(m, "no Buscar, o Filtros, os filtros, o Agrupar por e o Ordenar por no mesmo cartão")
         self.assertIn('agruparHtml("busca-agrupar", buscaOpcoes(q), buscaComo(q), "busca-agrupar", true)', self.js)
-        self.assertRegex(self.js, r'\$\{solto \? "" : `<div class="alto-lista">`\}')
+        self.assertIn('return solto ? dentro : html`<div class="alto-lista">${dentro}</div>`;', self.js)
         self.assertRegex(self.css, r"\.alto-lista \{[^}]*border: 1px solid var\(--line\)[^}]*border-radius: var\(--r-card\)")
 
     def test_o_mais_sem_a_barra_lateral(self):
