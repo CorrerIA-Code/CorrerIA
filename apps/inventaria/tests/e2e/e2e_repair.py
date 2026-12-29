@@ -104,6 +104,21 @@ async def body(r, p):
     # o carro
     bens = r.api("POST", "/api/rooms", {"kind": "bens"})["room"]["id"]
     carro = r.api("POST", "/api/items", {"name": "Onix prata", "room": bens, "cat": "veiculos", "value": 62000, "qty": "1"})["item"]
+    for tam, tema in (("cel390", "dark"), ("estreito", "light"), ("pc", "light")):  # Opções › Quanto dura cada tipo
+        ctx, pg = await r.page(b, tam, tema)
+        await r.open(pg, "#/config/opcoes", "#p-vida")
+        await pg.fill("#vida-moveis", "20")
+        await pg.press("#vida-moveis", "Enter")
+        await pg.press("#vida-moveis", "Tab")
+        await pg.locator(".vida-volta").wait_for(timeout=5000)
+        r.eq(next(c for c in r.data()["cats"] if c["id"] == "moveis").get("anos"), 20, "gravado na categoria")
+        r.eq(await pg.locator(".vida-volta").count(), 1, "o Voltar só no que mudou")
+        r.check(await pg.evaluate(OVERFLOW), "nada passa da largura")
+        await r.shot(pg, f"vida-{tam}-{tema}")
+        await pg.click(".vida-volta")
+        await pg.locator(".vida-volta").wait_for(state="detached", timeout=5000)
+        r.eq((await pg.input_value("#vida-moveis"), next(c for c in r.data()["cats"] if c["id"] == "moveis").get("anos")), ("10", None), "o número de sempre")
+        await ctx.close()
     ctx, pg = await r.page(b, "cel390", "dark")
     await r.open(pg, f"#/i/{carro['id']}", ".ihead")
     r.eq(await pg.locator('[data-slot="item-carro"]').count(), 0, "sem o carro no CronologIA, nada")

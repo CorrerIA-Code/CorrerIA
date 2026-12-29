@@ -6,6 +6,7 @@ Uso: tools/build_preview.py <pasta-de-saida> [pasta-da-casa]
 A casa padrão é a de teste (tests/fixtures/home, inventada). Para ver a sua, passe uma pasta com
 inventario.json, photos/ e thumbs/ (um backup .zip descompactado), e não publique o resultado.
 """
+import ast
 import json
 import os
 import re
@@ -43,7 +44,8 @@ tag_reader = Path(f"{WEB}/tag-reader.js").read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
 tema = Path(f"{WEB}/ha-theme.js").read_text(encoding="utf-8")
 law = json.dumps(json.loads(Path(f"{ROOT}/app/tables/consumer-law.json").read_text(encoding="utf-8")), ensure_ascii=False)
-prev = f"const LAW = {law};\n" + Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
+life = ast.literal_eval(re.search(r"^VIDA = (\{.*\})$", Path(f"{ROOT}/app/services/repair_or_replace.py").read_text(encoding="utf-8"), re.M)[1])
+prev = f"const LAW = {law};\nconst LIFE = {json.dumps(life)};\n" + Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
 version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', Path(f"{ROOT}/config.yaml").read_text(encoding="utf-8"), re.M).group(1)  # a versão fica só no config.yaml
 
 # fontes: na prévia vêm do Google Fonts (mesma família Barlow)

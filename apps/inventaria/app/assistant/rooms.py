@@ -4,7 +4,7 @@ import re
 from data import store
 from helpers import dates
 from helpers import text_inventaria as text
-from services import enabled
+from services import enabled, repair_or_replace
 from services import room_check as conferencia_m
 from assistant import values_inventaria as values
 from assistant import items as assistant_items
@@ -152,6 +152,11 @@ def _editar_comodo(a, quem) -> str:
     return "Cômodo mudado: " + ("; ".join(partes) or "nada mudou") + "."
 
 
+def _quanto_dura(c) -> str:
+    n = repair_or_replace.dura(c["id"], [c])
+    return " Está sem anos de duração: o Consertar ou trocar olha só os preços." if not n else f" Dura {n} {'ano' if n == 1 else 'anos'}" + ("." if c.get("anos") else ", o número de sempre.")
+
+
 def _categoria(a, quem) -> str:
     cons = a.get("consumiveis") is True
     if cons and not enabled.consumiveis_enabled():
@@ -166,8 +171,9 @@ def _categoria(a, quem) -> str:
     if acao == "apagar":
         n = store.STORE.delete_cat(cid)
         return f"Categoria apagada: {velho}." + (f" {n} {'item foi' if n == 1 else 'itens foram'} para Outros." if n else "")
-    corpo = {**({"name": a["novo_nome"]} if str(a.get("novo_nome") or "").strip() else {}), **({"cor": a["cor"]} if a.get("cor") else {})}
+    corpo = {**({"name": a["novo_nome"]} if str(a.get("novo_nome") or "").strip() else {}), **({"cor": a["cor"]} if a.get("cor") else {}),
+             **({"anos": a["anos"] or None} if "anos" in a else {})}
     if not corpo:
-        raise values.ErroFerramenta("Diga o que muda: novo_nome e/ou cor.")
+        raise values.ErroFerramenta("Diga o que muda: novo_nome, cor e/ou anos.")
     c = store.STORE.update_cat(cid, corpo)
-    return f"Categoria mudada: {velho}" + (f" → {c['name']}" if c["name"] != velho else "") + f" ({c.get('cor')})."
+    return f"Categoria mudada: {velho}" + (f" → {c['name']}" if c["name"] != velho else "") + f" ({c.get('cor')})." + (_quanto_dura(c) if "anos" in a else "")

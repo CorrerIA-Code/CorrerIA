@@ -286,7 +286,7 @@ def conserto_de(iid: str, preco=None) -> dict:
         "prazo": {"tipo": prazo[0], "ate": prazo[1]} if prazo else None,
         "servico": {"quem": serv["nome"] or "quem consertou", "ate": serv["garantia"]} if serv else None,
         "gasto": {"valor": round(sum(pagos), 2), "vezes": len(pagos)} if pagos else None,
-        "vida": repair_or_replace.VIDA.get(it.get("cat")) or 0,
+        "vida": repair_or_replace.dura(it.get("cat"), store.STORE.cats()),
         "pesquisar": mercado_ligado() and not veiculo and not m.get("preco_novo"),  # o botão que procura o preço de um novo
     }
     out["palpite"] = repair_or_replace.palpite(preco, out) if preco else None

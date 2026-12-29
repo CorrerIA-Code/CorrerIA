@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.262.0
+
+- **Quanto dura cada tipo**: em **Mais › Configurações › Opções**, ponha quantos anos dura cada categoria. O **Consertar ou trocar?** usa o seu número na hora.
+
 ## 1.261.1
 
 - **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.

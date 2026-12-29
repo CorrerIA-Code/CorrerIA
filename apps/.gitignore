@@ -25,6 +25,7 @@
 /correria/app/shared/pdf_tags.py
 /correria/app/shared/people_colors.py
 /correria/app/shared/phone_notice.py
+/correria/app/shared/published_price.py
 /correria/app/shared/receipt_portals.py
 /correria/app/shared/release_notes.py
 /correria/app/shared/robot_walls.py
@@ -303,6 +304,7 @@
 /economia/app/shared/pdf_tags.py
 /economia/app/shared/people_colors.py
 /economia/app/shared/phone_notice.py
+/economia/app/shared/published_price.py
 /economia/app/shared/release_notes.py
 /economia/app/shared/rendered_page.py
 /economia/app/shared/robot_walls.py

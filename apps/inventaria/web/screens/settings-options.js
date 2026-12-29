@@ -2,9 +2,10 @@
 import { API, naoCarregou } from "../api/server.js";
 import { oti, secIc } from "../components/item-row.js";
 import { fail, toast } from "../components/toast.js";
+import { CAT, CATS, CAT_YEARS, applyCats, isUsualCat } from "../core/constants.js";
 import { renderView } from "../core/render.js";
-import { S, bensOn, consOn, garOn, itensOn, pecasOn, tiposOn, zonesOn } from "../core/state.js";
-import { $, PREVIEW, ic, norm } from "../helpers/format.js";
+import { S, bensOn, consOn, derive, garOn, itensOn, pecasOn, setRev, tiposOn, zonesOn } from "../core/state.js";
+import { $, PREVIEW, ic, norm, plural } from "../helpers/format.js";
 import { administra } from "../shared/home-assistant.js";
 import { desenhar, html, nothing, renderInto, valorVivo } from "../shared/lit.js";
 import { buscaOn } from "./item-research.js";
@@ -30,6 +31,7 @@ export function moreOptions() {
         <div class="oa">${switchHtml("zones-on", zonesOn(), "zones-h")}</div></li></ul>
     </section>` : ""}
     ${itensOn() || bensOn() ? html`${garantiaPanel()}
+    ${lifePanel()}
     <section class="panel" id="p-anexos">
       <h2>${secIc("clip")}Anexos</h2>
       <ul class="opts"><li><div class="ot"><b id="anx-h">${oti("clip")}Usar anexos</b><span>Cada item ou bem guarda a nota fiscal, a garantia, o manual ou os documentos, em PDF ou foto.</span></div>
@@ -60,6 +62,30 @@ function garantiaPanel() {
       ${aviso || dev ? html`<li class="sub"><div class="sub-box aviso-quando">${horaHtml("gar-hora", hora)}
           <div class="aviso-quem" data-slot="gar-quem" ${renderInto(quemRecebe("garantia"))}></div></div></li>` : ""}</ul>
     </section>`;
+}
+// Quantos anos dura cada tipo, para o Consertar ou trocar: os que têm um número de sempre e as categorias criadas na casa. O número que a casa muda
+// fica na categoria (o anos do store_categories.py), e vai com ela no Exportar e no backup
+const lifeTypes = () => CATS.filter(([id]) => (S.vida[id] || !isUsualCat(id)) && (id === "veiculos" ? bensOn() : itensOn()));
+function lifePanel() {
+  const types = lifeTypes();
+  return types.length ? html`<section class="panel" id="p-vida">
+      <h2>${secIc("clock")}Quanto dura cada tipo</h2>
+      <p class="lead">O <b>Consertar ou trocar?</b> usa esses anos para saber se um item já está velho.</p>
+      <div class="ia-campos vida-campos">${types.map(([id, name]) => { const own = CAT_YEARS[id], usual = S.vida[id] || 0, n = own || usual; return html`<div class="field"><label for="vida-${id}">${name}</label>
+        <div class="vp-outro"><input id="vida-${id}" class="input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" data-input="vida-${id}" data-id="${id}" placeholder="Sem número" .value=${valorVivo(n ? String(n) : "")}><span>${n === 1 ? "ano" : "anos"}</span></div>
+        ${own && usual && own !== usual ? html`<button type="button" class="btn vida-volta" data-act="vida-volta" data-v="${id}">${ic("refresh", "sm")}Voltar ao número de sempre</button>` : ""}</div>`; })}</div>
+    </section>` : "";
+}
+// vazio: o número de sempre
+export async function saveLife(id, value) {
+  const years = Number(String(value).replace(/\D/g, "")) || null, usual = S.vida[id] || 0, name = CAT[id] || "";
+  try {
+    const res = await API.put(`api/cats/${encodeURIComponent(id)}`, { anos: years === usual ? null : years });
+    setRev(res.rev); applyCats(res.cats, res.consCats || null); derive();
+    const now = years || usual;
+    toast(now ? `${name}: ${plural(now, "ano", "anos")}` : `${name}: sem número`);
+  } catch (er) { fail(er); }
+  renderView(false);
 }
 // A lista do Nunca controlar; ao ler a nota, o que casa vem desmarcado (o servidor confere: nfce.ignorado)
 export const ehNcm = (r) => /^\d{2,8}$/.test(r), ehEan = (r) => /^\d{12,14}$/.test(r);

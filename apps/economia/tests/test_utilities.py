@@ -173,13 +173,6 @@ Disallow: /api/*$
 
 
 class PaginasDeProduto(Base):
-    def test_meta_tag_em_qualquer_ordem(self):
-        S = self.S
-        h = '<meta content="12,90" property="product:price:amount"><meta name=\'og:title\' content=\'Leite &amp; Cia\'>'
-        self.assertEqual(S.meta_tag(h, "product:price:amount"), "12,90")
-        self.assertEqual(S.meta_tag(h, "og:title"), "Leite & Cia")
-        self.assertIsNone(S.meta_tag(h, "og:price:amount"))
-
     def test_produto_ld(self):
         S = self.S
         p = S.produto_ld({"@type": "Product", "name": "Leite Tirol 1L", "brand": {"name": "Tirol"},

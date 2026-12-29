@@ -511,10 +511,12 @@ FERRAMENTAS = [
                       "apagar": {"type": "boolean"}}, ["comodo"])},
     {"nome": "categoria", "titulo": "Criar, mudar ou apagar categoria", "grava": True, "apaga": True,
      "descricao": "As categorias da casa (ou, com consumiveis, as dos consumíveis), como em Mais › Categorias: nova (nome e, se "
-                  "quiser, cor), mudar (o nome com novo_nome e/ou a cor) ou apagar (os itens dela vão para Outros). Eletrônicos, "
-                  "Utilidades e Veículos mudam só a cor; Outros não se apaga.",
+                  "quiser, cor), mudar (o nome com novo_nome, a cor e/ou anos) ou apagar (os itens dela vão para Outros). Eletrônicos, "
+                  "Utilidades e Veículos não mudam de nome; Outros não se apaga. anos: quanto dura um item dela, para o "
+                  "consertar_ou_trocar (a tela muda em Mais › Configurações › Opções › Quanto dura cada tipo).",
      "entrada": _obj({"acao": {"type": "string", "enum": ["nova", "mudar", "apagar"]}, "nome": {"type": "string", "description": "O nome (ou o id) da categoria."},
                       "novo_nome": {"type": "string"}, "cor": {"type": "string", "enum": ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"]},
+                      "anos": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Com mudar: quantos anos dura um item desta categoria. 0 volta ao número de sempre."},
                       "consumiveis": {"type": "boolean"}}, ["acao", "nome"])},
     # A foto que a pessoa mandou na conversa vira um item. `anexo` diz ao CorrerIA que esta ferramenta recebe o arquivo (ele manda em `anexo`, fora
     # dos argumentos). Sem o nome, a IA daqui lê a foto, como o Digitalizar com IA da tela.

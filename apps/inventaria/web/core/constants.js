@@ -15,6 +15,8 @@ const DEFAULT_CATS = [
   ["vestuario", "Roupas e calçados"], ["utilidades", "Utilidades"], ["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros"],
 ];
 export let CATS = DEFAULT_CATS, CAT = Object.fromEntries(CATS);
+export let CAT_YEARS = {}; // {categoria: quantos anos dura um item dela}, só as que a casa mudou
+export const isUsualCat = (id) => DEFAULT_CATS.some(([k]) => k === id);
 // Os consumíveis têm as categorias deles (os ids começam por "c-") e a duração estimada, em dias
 const DEFAULT_CCATS = [
   ["c-limpeza", "Limpeza"], ["c-higiene", "Higiene e cuidados"], ["c-despensa", "Cozinha e despensa"], ["c-farmacia", "Farmácia"],
@@ -128,6 +130,7 @@ export function consFiltrosHtml(f) {
 export function applyCats(list, clist) {
   CATS = Array.isArray(list) && list.length ? list.map((c) => [c.id, c.name]) : DEFAULT_CATS;
   CAT = Object.fromEntries(CATS);
+  CAT_YEARS = Object.fromEntries((Array.isArray(list) ? list : []).filter((c) => c.anos).map((c) => [c.id, c.anos]));
   CORES_CAT.casa = coresDe(CATS, Array.isArray(list) ? list : []);
   if (clist !== undefined) {
     CCATS = Array.isArray(clist) && clist.length ? clist.map((c) => [c.id, c.name]) : DEFAULT_CCATS; CCAT = Object.fromEntries(CCATS);

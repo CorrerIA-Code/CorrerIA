@@ -5,9 +5,18 @@ from datetime import date
 
 from reports.report_inventaria import brl
 
-# quantos anos dura o comum de cada categoria. Uma categoria criada na casa não tem: aí o palpite fica só com os preços
+# quantos anos dura o comum de cada categoria; a casa pode mudar (o anos da categoria). Uma sem número não tem: aí o palpite fica só com os preços
 VIDA = {"eletronicos": 5, "utilidades": 10, "cozinha": 10, "moveis": 10, "saude": 5, "veiculos": 15}
 RECENTE = 90  # até quantos dias vale um preço já pesquisado
+
+
+def dura(cat, cats) -> int:
+    """Quantos anos dura um item desta categoria: o que a casa escreveu ou o de sempre; 0 sem nenhum. cats: as categorias da casa."""
+    return next((c["anos"] for c in cats if c["id"] == cat and c.get("anos")), 0) or VIDA.get(cat, 0)
+
+
+def _anos(n) -> str:
+    return "1 ano" if n == 1 else f"uns {n} anos"
 
 
 def _dia(v):
@@ -81,12 +90,12 @@ def palpite(preco, d) -> dict | None:
         if preco >= novo:
             return sai("trocar", "trocar", f"O conserto custa {_passa(preco, novo)} um novo.")
         if preco * 2 > novo and velho is not False:
-            return sai("trocar", "trocar", f"O conserto custa {pct} de um novo" + (f", e o item já passou da metade do que costuma durar: uns {vida} anos." if velho
+            return sai("trocar", "trocar", f"O conserto custa {pct} de um novo" + (f", e o item já passou da metade do que costuma durar: {_anos(vida)}." if velho
                        else ": mais da metade."))
         if gasto and preco + gasto > novo:
             return sai("trocar", "trocar", f"Somando os {brl(gasto)} já gastos, os consertos passam do preço de um novo.")
         if preco * 2 > novo:
-            return sai("consertar", "consertar", f"O conserto custa {pct} de um novo, mas o item tem só {tempo(ida['meses'])}. O comum é durar uns {vida} anos.")
+            return sai("consertar", "consertar", f"O conserto custa {pct} de um novo, mas o item tem só {tempo(ida['meses'])}. O comum é durar {_anos(vida)}.")
         return sai("consertar", "consertar", f"O conserto custa {pct} de um novo.")
     if usado:
         if preco >= usado:

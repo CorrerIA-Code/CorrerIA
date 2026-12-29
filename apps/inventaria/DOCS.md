@@ -331,9 +331,13 @@ A ordem do palpite:
 
 1. Na garantia (do item, do cartão ou do último serviço): acione a garantia.
 2. O conserto custa o mesmo que um novo ou mais: trocar.
-3. Custa mais da metade de um novo: trocar, a não ser que o item tenha menos da metade do tempo que costuma durar (uns 5 anos um eletrônico, 10 um eletrodoméstico ou um móvel, 15 um veículo).
+3. Custa mais da metade de um novo: trocar, a não ser que o item tenha menos da metade do tempo que costuma durar.
 4. Os consertos já feitos com este passam do preço de um novo: trocar.
 5. No resto, consertar.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/quanto-dura.webp" width="260" alt="O cartão Quanto dura cada tipo"></p>
+
+**Quanto dura cada tipo** fica em **Mais › Configurações › Opções**. Cada categoria vem com um número de anos, e você põe o seu: quem cuida bem de um móvel pode contar 20. O **Consertar ou trocar?** usa o número novo na hora. **Voltar ao número de sempre** aparece embaixo do que você mudou. Uma categoria criada por você começa sem número, e aí o **Consertar ou trocar?** olha só os preços. Os números vão no **Exportar** e no backup. Pelo CorrerIA: «os móveis daqui duram 20 anos».
 
 É só uma conta com os preços: o InventarIA não conhece o defeito. Pelo CorrerIA: «vale a pena consertar a lava e seca por R$ 600?».
 

@@ -42,8 +42,21 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 | Marcar itens de uma lista | o círculo de 26 px (borda 2 px) na ponta esquerda da linha |
 | Cartão | borda 1 px na cor das linhas; cantos 20; 18 px dos lados; **o respiro de cima até o conteúdo é igual ao de baixo** (20 px nos de cabeçalho); 18 px até o cartão seguinte |
 | Cartão fechado | **78 px por dentro em todos os apps** (20 + o quadrado de 38 + 20), o título no meio, também com a linha de baixo do título; a regra fica no `.dobra.fechada` de cada app, nunca um respiro por cartão |
-| Dentro do cartão | 18 px entre um campo e outro e antes do botão de baixo; nenhuma linha entre as opções |
+| Dentro do cartão | os vãos da tabela de baixo; nenhuma linha entre as opções |
 | Ícones | 18 px nos títulos de campo, nas linhas que dobram e nas opções; 17–18 px dentro dos botões (todos iguais na fileira); 22 px soltos |
+
+**Os vãos** (de cima para baixo, e do lado). O que está junto é de uma coisa só; o que é outra coisa fica a 18 px:
+
+| De | Até | Vão |
+|---|---|---|
+| Título de campo ou de grupo | o campo ou os botões dele | 7–8 px |
+| Campo ou botões | o próximo título, campo ou botão: também o Salvar, o Adicionar e o Procurar | **18 px** |
+| Botão | o do lado e o de baixo, na mesma escolha ou na mesma dupla (Salvar e Testar) | 8 px |
+| Campo | a dica dele | 8 px |
+| Frase do alto do cartão | o primeiro título, campo ou botão | 14 px |
+| Nome da opção | a frase dela | 2 px |
+| Cartão | o cartão de baixo | 18 px |
+| Beirada do cartão | o conteúdo, dos dois lados | 18 px |
 
 **A escala das letras** (cada uma tem o seu papel): 34 título da tela · 23 título do cartão · 22 título da janela ·
 21 nome do app no alto · 20 título de grupo · 19 nome ou valor em destaque de uma linha com figura, nome do app no fim do
@@ -73,12 +86,13 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
 8. **Escolha fora do desenho**: sem borda, a barra cinza com a escolhida em branco (só nas Abas), pílula (cantos 999), a
    marcada clarinha num lugar e cheia em outro, ou pintada na cor do texto.
 9. **Botões de tamanhos diferentes** na mesma fileira ou na mesma tela, na altura, na letra ou na largura.
-10. **Vão errado**: o título colado nos botões, vão sobrando entre botões, o fim do cartão colado na borda ou diferente do topo.
+10. **Vão errado**: o título colado nos botões, um botão colado no campo de baixo, vão sobrando entre botões, o fim do cartão colado na borda ou diferente do topo.
 11. **Filtro sem os ícones**: cada grupo com o ícone e o nome; cada botão com o ícone da opção ou o pontinho da cor. O mesmo assunto tem o mesmo ícone no campo, no filtro e no Agrupar por, e a
     mesma coisa, o mesmo ícone nos 8 apps: a tabela do **O mesmo ícone para a mesma coisa**, em `reference/sections-and-icons.md`.
 12. **A cor de uma lista, categoria, agenda ou cômodo pintando a tela ou a janela**: a tela fica na cor do app; a cor da coisa
     vai só no botão dela e na etiqueta.
-13. **Uma classe nova para um papel que já tem classe** (um `.meu-titulo` com 13px…). Use a do app; se ela não serve, conserte
+13. **O link na cor do navegador**: o botão que é um link (`<a class="btn">`) leva a cor dos outros botões; sem ela, sai azul, e roxo depois de aberto uma vez.
+14. **Uma classe nova para um papel que já tem classe** (um `.meu-titulo` com 13px…). Use a do app; se ela não serve, conserte
     a dela em todos os lugares.
 
 ## Conferir antes de terminar (toda mudança de tela)
@@ -88,19 +102,21 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
    setas, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso: a
    base dos antigos está vazia. O que é de propósito num papel vira uma regra de `DE_PROPOSITO`, com o porquê. O que ele não vê, procure no diff:
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
-3. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
+3. **A régua dos oito módulos**: `python3 tools/measures.py <pasta da demonstração> [módulo]` abre as telas e mede o que o navegador desenhou: altura, cantos, borda, letra e ícone dos botões e dos
+   campos, a chave, os cartões, os vãos, a fileira de botões, o alinhamento à esquerda, o texto cortado e o link na cor do navegador (azul, e roxo depois de aberto). Com `--where <palavra>`, diz a
+   aba, o cartão e o texto. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
+4. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.
-4. Os **vãos**, medidos no mesmo teste: título → botões 7–8 px; cartão em cima = embaixo (±2 px); campo → campo 18 px; entre
-   cartões 18 px.
-5. Com 390 px e com 320 px: nada passa da largura, nenhum texto de botão corta nem encosta na borda (a **largura** de
+5. O respiro de cima do cartão é igual ao de baixo (±2 px), medido no mesmo teste.
+6. Com 390 px e com 320 px: nada passa da largura, nenhum texto de botão corta nem encosta na borda (a **largura** de
    `reference/measures.md`) e o nome de cada linha sai inteiro, na linha de baixo quando não cabe (nunca «…»). Com 1000 px, o
    notebook com a barra lateral à vista: a grade numa linha só quando cabe, nenhuma fileira
    espremida e os Filtros abertos sem empurrar a lista para fora da tela.
-6. Janela nova: entra na lista do teste do pé de cada app (o `window_footer.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
+7. Janela nova: entra na lista do teste do pé de cada app (o `window_footer.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
    à vista e se nada fica por baixo dele.
-7. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
-8. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
-9. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
+8. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
+9. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
+10. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
    na tabela daqui.
 
 ## Qual arquivo ler

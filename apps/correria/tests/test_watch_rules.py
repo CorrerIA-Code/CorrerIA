@@ -79,6 +79,13 @@ class TheText(unittest.TestCase):
         self.assertEqual(page('<b itemprop="price" content="7">sete</b>').price, "R$ 7,00")
         self.assertEqual(page('<meta name="price" content="combinar"><script type="application/ld+json">{quebrado</script>')[2:], ("", None))
 
+    def test_the_product_of_the_page(self):
+        two = '<script type="application/ld+json">[{"@type":"Product","name":"Panela 20 cm","offers":{"price":"5.00"}},{"@type":"Product","name":"Cafeteira Aurora","offers":{"price":"199.90"}}]</script>'
+        self.assertEqual(page(two).price, "", "dois produtos, e a página não diz de qual fala")
+        self.assertEqual(page("<title>Cafeteira Aurora | Loja Lume</title>" + two).price, "R$ 199,90")
+        self.assertEqual(page('<div itemscope itemtype="https://schema.org/Product"><b itemprop="name">Cafeteira</b><i itemprop="offers" itemscope itemtype="https://schema.org/Offer"><u itemprop="price">1.299,90</u><link itemprop="availability" href="https://schema.org/SoldOut"></i></div>')[2:],
+                         ("R$ 1.299,90", False))
+
     def test_the_letters_of_an_old_site(self):
         text = "Inscrições abertas até amanhã. " * 5
         for raw, charset in ((text.encode(), ""), (text.encode("cp1252"), ""), (text.encode("cp1252"), "iso-8859-1"), (text.encode("cp1252"), "nada-disso"), (text.encode() + b"\xff", "")):

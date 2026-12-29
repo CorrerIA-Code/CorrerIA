@@ -10,6 +10,7 @@ from integrations import notify
 from routes import options
 from services import enabled
 from services import news_settings
+from services import repair_or_replace
 from services import warranty
 from assistant import values_inventaria as values
 
@@ -33,7 +34,8 @@ def _opcoes(a) -> str:
                 "garantia": warranty.garantia_enabled(), "novidades": news_settings.news_enabled(), "avisar_no_celular": news_settings.news_aviso(), "backup_sozinho": backup.backup_auto(),
                 "conferir_a_cada": news_settings.news_every(), "horario": news_settings.news_hora(),
                 "aviso_para": [nome(p) for p in st.get("news_para") or []] or "todas as pessoas",
-                "garantia_horario": warranty.garantia_hora(), "garantia_para": [nome(p) for p in warranty.garantia_para()], "usar_ia": requests.ai_enabled()})
+                "garantia_horario": warranty.garantia_hora(), "garantia_para": [nome(p) for p in warranty.garantia_para()], "usar_ia": requests.ai_enabled(),
+                "quanto_dura_em_anos": {c["name"]: n for c in store.STORE.cats() if (n := repair_or_replace.dura(c["id"], store.STORE.cats()))}})
     return json.dumps(out, ensure_ascii=False)
 
 

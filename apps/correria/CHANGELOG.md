@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.229.0
+
+- **Páginas vigiadas**: quando a página mostra vários produtos, o preço é o do produto principal. O preço riscado e a parcela ficam de fora.
+
 ## 1.228.1
 
 - **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.

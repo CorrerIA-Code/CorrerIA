@@ -485,7 +485,7 @@ Na página, as linhas de marketplace têm a mesma forma das redes (caixa `data-m
 
 ## Meta tags de produto (Magazord)
 
-`preco_da_pagina`, depois do JSON-LD, lê as meta tags com `meta_tag` (`property`, `name` ou `itemprop`, com `content` antes ou depois): `product:price:amount`, `product:sale_price:amount`, `og:price:amount` e `og:price`, e fica com o menor. `product:availability`/`og:availability` com "out of stock", "oos", "esgotado" ou "indisponível" marca sem estoque. Nome: `og:title`, senão `<h1>`; sem os dois, `preco_produto` usa o texto do endereço. No teste, quando o item de exemplo não está no sitemap, `parece_produto` ordena até 5.000 endereços (+3 para `/p`, +2 para tamanho como "50ml", +1 para quatro palavras ou mais, −5 para categoria, marca, institucional, busca) e testa os 4 primeiros. A Fique Bem (Magazord) monta vitrine, categorias e busca por JavaScript e proíbe `/busca` no robots.txt; a página de produto traz `og:price` e `product:price:amount` com o preço do PIX.
+`preco_da_pagina` e `ofertas_da_pagina` leem primeiro o que a página publica para os buscadores, pelo `shared/python/published_price.py`, o mesmo das Páginas vigiadas do CorrerIA: o JSON-LD, o schema.org nas marcas (`itemprop`) e as meta tags `product:price:amount`, `product:sale_price:amount`, `og:price:amount` e `og:price`, a menor. Com mais de um produto, `of_page` fica com o que o título diz; sem isso, nenhum. O produto relacionado, o riscado (`ListPrice`, `<del>`) e a parcela não entram. O que se adivinha pelo texto e pelos dados da página só entra com menos de 3 publicados, e nunca com o nome de um deles (`mesmo_produto`).
 
 ## Catálogos Ofertas
 

@@ -33,6 +33,11 @@ NOME_JSON = re.compile(r'"(?:name|nome|title|titulo|productName|produto|descrica
 PRECO_JSON = re.compile(r'"(price|preco|valor|sellingPrice|salePrice|bestPrice|finalPrice|precoPor|preco_por|precoVenda|preco_venda|'
                         r'special_price|promotional_price|price_promotional)"\s*:\s*"?(\d+(?:[.,]\d{1,2})?)"?', re.I)
 
+PARCELA_JSON = re.compile(r'(?i)"[a-z_]{0,40}(?:installment|parcel|prestac)[a-z_]{0,40}"\s*:\s*([\[{])')  # o quadro das parcelas, com o preço de cada uma
+MAX_PARCELAS = 20_000
+VEZES = re.compile(r"(?i)(?:^|\s)\d{1,2}\s*x(?:\s*de)?$")  # «10x de», com o valor no pedaço seguinte
+DEPOIS_DA_PARCELA = re.compile(r"(?i)^(?:sem juros|com juros|no cart[aã]o|/\s*m[eê]s|por m[eê]s|mensais)\b")
+
 
 def parece_nome(b):
     if len(b) < 6 or len(b) > 140 or PRECO_BR.search(b) or RUIDO_BLOCO.search(b) or "~" in b:
@@ -40,20 +45,20 @@ def parece_nome(b):
     return len(re.findall(r"[A-Za-zÀ-ÿ]{2,}", b)) >= 2 and sum(ch.isdigit() for ch in b) <= len(b) / 3
 
 
-def _ld_produtos(d, out, fundo=0):
-    if fundo > 6:
-        return
-    if isinstance(d, list):
-        for x in d:
-            _ld_produtos(x, out, fundo + 1)
-    elif isinstance(d, dict):
-        r = catalog.produto_ld(d)
-        if r and r.get("nome") and r.get("disponivel"):
-            out.append(dict({"produto": r["nome"], "preco": r["preco"]}, **({"link": r["url"]} if r.get("url") else {})))
-            return
-        for k in ("@graph", "itemListElement", "item", "mainEntity"):
-            if k in d:
-                _ld_produtos(d[k], out, fundo + 1)
+def sem_parcelas(dados):
+    """Os dados da página sem o quadro das parcelas de cada produto: o preço de lá é o de uma parcela."""
+    partes, de = [], 0
+    for m in PARCELA_JSON.finditer(dados):
+        if m.start() < de:
+            continue
+        aberto, fim = 0, m.end() - 1
+        for fim in range(m.end() - 1, min(len(dados), m.end() + MAX_PARCELAS)):
+            aberto += (dados[fim] in "[{") - (dados[fim] in "]}")
+            if aberto <= 0:
+                break
+        partes.append(dados[de:m.start()])
+        de = fim + 1
+    return "".join(partes) + dados[de:]
 
 
 def ofertas_json_embutido(html_txt):
@@ -62,6 +67,7 @@ def ofertas_json_embutido(html_txt):
     for sc in re.findall(r"(?is)<script\b(?![^>]*ld\+json)[^>]*>(.*?)</script[^>]*>", html_txt):
         if len(sc) < 50 or '"' not in sc:
             continue
+        sc = sem_parcelas(sc)
         nomes = []
         for m in NOME_JSON.finditer(sc):
             try:
@@ -105,6 +111,13 @@ def ofertas_json_embutido(html_txt):
 LINK_JSON = re.compile(r'"(url|link|href|productUrl|linkText)"\s*:\s*"((?:https?:|\\?/)[^"\s]{2,300}|[a-z0-9][a-z0-9-]{3,200})"')
 
 
+def mesmo_produto(a, b):
+    """Os dois nomes são do mesmo produto? Um tem todas as palavras do outro."""
+    a, b = set(text.norm(a).split()), set(text.norm(b).split())
+    menor = min(len(a), len(b))
+    return a == b or menor > 1 and len(a & b) == menor
+
+
 def link_do_produto(link, base):
     """O link do produto, completo, só no mesmo site da página e que não seja a própria página nem o início."""
     if not link or not base:
@@ -141,11 +154,12 @@ def ofertas_texto(html_txt):
             p = min(atuais)
             normal = max(riscados) if riscados and max(riscados) > p else max(atuais) if max(atuais) > p else None
             out.append({"produto": nome, "preco": p, "preco_normal": normal})
-    for b in blocos_da_pagina(html_txt):
+    blocos = blocos_da_pagina(html_txt)
+    for i, b in enumerate(blocos):
         m = PRECO_BR.search(b)
         if m:
-            if PARCELA.search(b) or RUIDO_BLOCO.search(b):
-                continue  # "3x de R$ 53,30", "frete grátis acima de R$ 99,00"
+            if PARCELA.search(b) or RUIDO_BLOCO.search(b) or VEZES.search(" ".join(blocos[max(0, i - 2):i])) or DEPOIS_DA_PARCELA.search(" ".join(blocos[i + 1:i + 2])):
+                continue  # "3x de R$ 53,30", também em pedaços; "frete grátis acima de R$ 99,00"
             antes = b[:m.start()].strip(" -–:|~")
             if parece_nome(antes) and not re.match(r"(?i)^(de|por|ou|apenas|a partir)\b", antes):
                 fecha()
@@ -168,16 +182,11 @@ def ofertas_texto(html_txt):
 
 def ofertas_da_pagina(html_txt, base=None):
     """Produtos e preços que a página mostra, sem IA (com o link de cada um quando a página traz, a partir de base)."""
-    out = []
-    for bloco in catalog.LD_JSON.findall(html_txt):
-        try:
-            _ld_produtos(json.loads(html_mod.unescape(bloco.strip())), out)
-        except ValueError:
-            continue
-    if len(out) < 3:
-        out += ofertas_json_embutido(html_txt)
-    if len(out) < 3:
-        out += ofertas_texto(html_txt)
+    certos = [{"produto": p["nome"], "preco": p["preco"], "link": p.get("url")} for p in catalog.produtos_publicados(html_txt)]
+    out = list(certos)
+    for le in (ofertas_json_embutido, ofertas_texto):  # o jeito de adivinhar, só com pouco publicado, e nunca no lugar do que a página publica
+        if len(out) < 3:
+            out += [o for o in le(html_txt) if not any(mesmo_produto(o["produto"], c["produto"]) for c in certos)]
     vistos, final = set(), []
     for o in out:
         k = text.norm(o["produto"])

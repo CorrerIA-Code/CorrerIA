@@ -10,7 +10,7 @@ from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, cronologia, economia, gerencia, image_search, memoria, notebook, notify, resolvia
 from services import (
     access, devices, email_receipt, enabled, manual_recall, news, news_settings, numbers,
-    photos, receipts as services_receipts, sale, warranty,
+    photos, receipts as services_receipts, repair_or_replace, sale, warranty,
 )
 import settings
 
@@ -57,6 +57,7 @@ def r_data(h, query):
                              "relatorio_ocultos": graficos.cartoes_graficos(store.STORE.settings.get("relatorio_ocultos"), graficos.REL_CARTOES),
                              "backup_auto": backup.backup_auto()},
                 "prazos": tables.law(),  # Os dias do Devolver, para a tela fazer a mesma conta
+                "vida": repair_or_replace.VIDA,  # quantos anos dura cada tipo, antes do que a casa mudou (o anos da categoria)
                 "notebook": notebook.nb_info(),  # O Mandar ao Gemini Notebook dos anexos (o CorrerIA conectado) e como foi
                 "gerencia_recebe": gerencia.gerencia_recebe() is not None, "motivos": economia.motivos(),  # O porquê do que depende de outro app
                 # Os que acabam e já estão na lista de compras, do que o EconomIA disse por último (a tela confere depois)

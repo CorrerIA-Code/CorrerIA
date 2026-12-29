@@ -107,6 +107,9 @@
    Verificar de novo fica como estava */
 .ia-campos { display: grid; gap: 12px; margin-top: 12px; }
 .ia-campos + .opts { margin-top: 14px; }
+.vida-campos { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; align-items: start; }
+.vida-campos .vp-outro { margin-top: 0; }
+.vida-volta { width: 100%; margin-top: 8px; }
 .opts > li.campo-li > .field { flex: 1 1 100%; }
 .apps-det > summary { width: 100%; }
 /* O texto, o Encontrar apps com IA, o Procurar e a lista com o mesmo vão, 12 px; o botão é um bloco (em linha, a linha do texto somava uns px

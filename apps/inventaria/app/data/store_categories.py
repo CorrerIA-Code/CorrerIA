@@ -85,21 +85,29 @@ class Categorias:
             return cat
 
     def update_cat(self, cid: str, body: dict) -> dict:
-        """Muda o nome (name) e/ou a cor (cor). A cor muda também numa categoria fixa; o nome, não."""
+        """Muda o nome (name), a cor (cor) e/ou quantos anos dura um item dela (anos; None: o de sempre). Numa categoria fixa, tudo menos o nome."""
         cor = self._cor(body)
+        if body.get("anos") is not None and not clean.anos_ok(body["anos"]):
+            raise settings.ApiError(400, f"Escreva de 1 a {settings.ANOS_MAX} anos.")
         with self.lock:
             cons = cid.startswith("c-") and cid in self.cons_cat_map()
             cats = self.cons_cats() if cons else self.cats()
             cat = next((c for c in cats if c["id"] == cid), None)
             if not cat:
                 raise settings.ApiError(404, "Esta categoria não existe mais.")
-            if "name" in body or not cor:
+            if "anos" in body and (cons or cid == "imoveis"):
+                raise settings.ApiError(400, "Só as categorias de itens da casa e de veículos têm anos de duração.")
+            if "name" in body or not cor and "anos" not in body:
                 name = self._cat_name(body, skip=cid, cons=cons)
                 if name != cat["name"] and cid in settings.FIXED_CATS:
                     raise settings.ApiError(400, f"{settings.CATS[cid]} é uma categoria fixa das novidades e dos recursos. Não dá para renomear.")
                 cat["name"] = name
             if cor:
                 cat["cor"] = cor
+            if "anos" in body:
+                cat.pop("anos", None)
+                if body["anos"] is not None:
+                    cat["anos"] = body["anos"]
             self.data["consCats" if cons else "cats"] = cats
             self.save()
             return cat

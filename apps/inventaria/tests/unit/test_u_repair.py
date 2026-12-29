@@ -93,6 +93,36 @@ class NoServidor(UnitBase):
             r = S.conserto_de(it["id"])
             self.assertEqual((r["novo"], r["pesquisar"]), (None, False))
 
+    def test_how_long_each_type_lasts(self):
+        """O número que a casa põe vale na hora no palpite e na ferramenta, vai no arquivo e sai com o Voltar ao número de sempre."""
+        it = self.novo_item(cat="moveis", arrived="2020-12-27")
+        with mock.patch.object(S, "mercado_ligado", lambda: True):
+            S.write_json_atomic(S.MERC_FILE, {it["id"]: {"at": iso(-1) + "T10:00:00", "sig": S.item_sig(S.STORE.item(it["id"])), "preco_medio": 300.0, "preco_novo": 1000.0}})
+            self.assertEqual((S.conserto_de(it["id"], 600)["vida"], S.conserto_de(it["id"], 600)["palpite"]["acao"]), (10, "trocar"))
+            self.store.update_cat("moveis", {"anos": 20})
+            self.assertEqual((S.conserto_de(it["id"], 600)["vida"], S.conserto_de(it["id"], 600)["palpite"]["acao"]), (20, "consertar"))
+        self.assertEqual(next(c for c in self.store.check_inventory(json.loads(json.dumps(self.store.data)))["cats"] if c["id"] == "moveis")["anos"], 20, "vai no Exportar e no backup")
+        self.assertEqual(self.store.update_cat("moveis", {"name": "Móveis da casa"})["anos"], 20, "mudar o nome não mexe nos anos")
+        self.assertNotIn("anos", self.store.update_cat("moveis", {"anos": None}))
+        self.assertEqual(self.store.update_cat("veiculos", {"anos": 8})["anos"], 8, "uma categoria fixa também")
+        for wrong in (0, 101, -1, "20", 2.5, True):
+            with self.subTest(wrong), self.assertRaisesRegex(S.ApiError, "de 1 a 100 anos"):
+                self.store.update_cat("moveis", {"anos": wrong})
+        for cid in ("imoveis", "c-limpeza"):
+            with self.subTest(cid), self.assertRaises(S.ApiError):
+                self.store.update_cat(cid, {"anos": 5})
+
+    def test_a_category_made_in_the_house(self):
+        cat = self.store.create_cat({"name": "Ferramentas"})
+        it = self.novo_item(cat=cat["id"], value=100)
+        self.assertEqual(S.conserto_de(it["id"])["vida"], 0)
+        self.assertIn("Dura 12 anos.", F.chamar("categoria", {"acao": "mudar", "nome": "Ferramentas", "anos": 12}, "Ana"))
+        self.assertEqual(S.conserto_de(it["id"])["vida"], 12)
+        self.assertEqual(json.loads(F.chamar("opcoes", {}, "Ana"))["quanto_dura_em_anos"]["Ferramentas"], 12)
+        self.assertIn("olha só os preços", F.chamar("categoria", {"acao": "mudar", "nome": "Ferramentas", "anos": 0}, "Ana"))
+        self.assertIn("Dura 5 anos, o número de sempre.", F.chamar("categoria", {"acao": "mudar", "nome": "Eletrônicos", "anos": 0}, "Ana"))
+        self.assertEqual(C.palpite(600, {"novo": {"valor": 1000}, "vida": 1, "idade": {"meses": 5, "certa": True}})["motivo"].split(". ")[1], "O comum é durar 1 ano.")
+
     def test_a_mesma_busca_traz_o_preco_de_um_novo(self):
         self.assertEqual(S.merc_clean({"preco_medio": 100, "preco_novo": "R$ 1.250,00"})["preco_novo"], 1250.0)
         self.assertNotIn("preco_novo", S.merc_clean({"preco_medio": 100, "preco_novo": 0}))

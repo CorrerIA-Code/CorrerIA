@@ -31,7 +31,7 @@ export function hl(text, toks) {
 export const snippet = (s, n = 90) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
 
 // ------------------------------------------------------------------ estado
-export const S = { rooms: [], items: [], rev: 0, updatedAt: null, user: null, version: "", features: {}, settings: {}, prazos: {}, loaded: false, error: null, stale: false };
+export const S = { rooms: [], items: [], rev: 0, updatedAt: null, user: null, version: "", features: {}, settings: {}, prazos: {}, vida: {}, loaded: false, error: null, stale: false };
 // Opções da casa (Mais), iguais em todos os aparelhos: a IA vem ligada; as zonas, desligadas.
 // Desligar só esconde: nada do que já foi gravado se perde.
 export const aiOn = () => S.settings.ai !== false;

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.191.0
+
+- **Preço das lojas**: o EconomIA lê primeiro o preço que a loja publica para os buscadores. A parcela, o preço riscado e o de outro produto da página não são mais lidos como o preço do produto.
+
 ## 1.190.1
 
 - **Relatar problema**: o formulário do GitHub abre com o módulo, a versão, o aparelho e como o CorrerIA está instalado.

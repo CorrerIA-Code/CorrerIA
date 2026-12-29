@@ -3,16 +3,16 @@
 A página é de fora e pode ser má: cada pedaço dela é lido uma vez só, sem expressão que volte atrás, para uma página de 2 MB não prender o programa."""
 import contextlib
 import html as html_mod
-import json
 import re
 from typing import NamedTuple
 
-TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9:-]*)([^<>]*)>")
-ATTRIBUTE = re.compile(r"""([a-zA-Z:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""")
+from shared import published_price
+from shared.published_price import TAG, number
+
 SKIPPED = {"script", "style", "noscript", "template", "svg", "title", "textarea", "select", "iframe", "object", "canvas", "audio", "video"}
 WHOLE = {"script", "style"}  # sem o fim, o navegador também não mostra nada do que vem depois
-STRUCK = {"del", "s", "strike"}  # o preço riscado
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+STRUCK = published_price.STRUCK  # o preço riscado
+VOID = published_price.VOID
 BREAKS = {"address", "article", "aside", "blockquote", "body", "br", "button", "caption", "dd", "details", "dialog", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form",
           "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "label", "legend", "li", "main", "menu", "nav", "ol", "option", "p", "pre", "section", "summary", "table", "tr", "ul"}
 CELLS = {"td", "th"}
@@ -28,10 +28,6 @@ SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ú0-9«\"])")
 SYMBOLS = {"R$": "BRL", "US$": "USD", "$": "USD", "€": "EUR", "£": "GBP"}
 NAMES = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
 MONEY = re.compile(r"(R\$|US\$|€|£|\$)\s{0,3}(\d[\d.,]{0,14})")
-IN_STOCK = {"instock", "limitedavailability", "onlineonly", "instoreonly", "preorder", "presale", "backorder"}
-NO_STOCK = {"outofstock", "soldout", "discontinued"}
-PRICE_FIELDS = {"product:price:amount", "og:price:amount", "price"}
-COIN_FIELDS = {"product:price:currency", "og:price:currency", "pricecurrency"}
 
 
 class Line(NamedTuple):
@@ -44,21 +40,6 @@ class Page(NamedTuple):
     lines: list
     price: str  # «R$ 199,90», o do produto da página, como o site diz aos buscadores; "" sem ele
     stock: bool | None  # None: o site não diz
-
-
-def number(value):
-    """O número de «1.299,90», «1299.90» ou 1299.9; None quando não é um."""
-    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
-        return None
-    if isinstance(value, str):
-        text = value.strip().rstrip(".,")
-        cut = max(text.rfind(","), text.rfind("."))
-        cents = len(text) - cut - 1 if cut >= 0 and (1 <= len(text) - cut - 1 <= 2 or ("," in text and "." in text)) else 0
-        digits = re.sub(r"[.,]", "", text)
-        if not digits.isdigit() or len(digits) > 15:
-            return None
-        value = int(digits) / 10 ** cents
-    return float(value) if 0 <= value < 1e12 else None
 
 
 def money(value, coin="BRL"):
@@ -74,10 +55,6 @@ def money_in(text):
     return [x for x in (money(value, SYMBOLS[symbol]) for symbol, value in MONEY.findall(text)) if x]
 
 
-def _attributes(raw):
-    return {m[1].lower(): m[2] or m[3] or m[4] or "" for m in ATTRIBUTE.finditer(raw[:4000])}
-
-
 def _is_side(name, attributes, core):
     names = f"{attributes.get('class', '')} {attributes.get('id', '')}".split()
     return name in SIDE or (name == "header" and not core) or attributes.get("role", "").lower() in SIDE_ROLES or any(SIDE_NAME.match(x) for x in names[:20])
@@ -87,7 +64,7 @@ class _Reader:
     """Uma passada pelo HTML."""
 
     def __init__(self, html):
-        self.html, self.lines, self.now, self.data, self.meta, self.title = html, [], [], [], {}, ""
+        self.html, self.lines, self.now, self.title = html, [], [], ""
         self.open, self.counted, self.endless = [], {}, set()  # [(a marca, é volta, some, é miolo)]; quantas abertas de cada; as que não têm fim
         self.heading = False
 
@@ -118,15 +95,12 @@ class _Reader:
         if closes:
             self._close(name)
             return tag.end()
-        attributes = _attributes(tag[3])
-        self._note(name, attributes)
+        attributes = published_price.attributes(tag[3])
         if name in SKIPPED and name not in self.endless and not tag[3].endswith("/"):
             end = re.compile(rf"(?i)</{name}\s*>").search(self.html, tag.end())
             if end:
                 if name == "title" and not self.title:
                     self.title = " ".join(html_mod.unescape(self.html[tag.end():end.start()]).split())[:300]
-                elif name == "script" and "ld+json" in attributes.get("type", "").lower() and len(self.data) < 12:
-                    self.data.append(self.html[tag.end():end.start()][:300_000])
                 return end.end()
             if name in WHOLE:
                 return -1
@@ -155,12 +129,6 @@ class _Reader:
                 if last == name:
                     break
 
-    def _note(self, name, attributes):
-        """O preço que o site escreve fora do texto: <meta property="product:price:amount"> e itemprop="price"."""
-        field = (attributes.get("property") or attributes.get("itemprop") or attributes.get("name") or "").lower()
-        if attributes.get("content") and field in PRICE_FIELDS | COIN_FIELDS and (name == "meta" or "itemprop" in attributes):
-            self.meta.setdefault("price" if field in PRICE_FIELDS else "coin", attributes["content"])
-
     def _text(self, raw):
         if raw:
             self.now.append(" " if self.open and self.open[-1][2] else html_mod.unescape(raw) if "&" in raw else raw)
@@ -182,48 +150,12 @@ class _Reader:
         return self
 
 
-def _dicts(value, left=4000):
-    """Todos os objetos de um JSON-LD, de fora para dentro."""
-    waiting = [value]
-    while waiting and left:
-        left -= 1
-        found = waiting.pop(0)
-        if isinstance(found, dict):
-            yield found
-            waiting += [x for x in found.values() if isinstance(x, (dict, list))]
-        elif isinstance(found, list):
-            waiting += [x for x in found if isinstance(x, (dict, list))]
-
-
-def _first(value):
-    value = value[0] if isinstance(value, list) and value else value
-    return value if isinstance(value, dict) else {}
-
-
-def _product(data):
-    """(o preço, tem em estoque) do produto da página. Com mais de um produto, não se sabe de qual a pessoa fala: vale o texto."""
-    products = {}
-    for raw in data:
-        with contextlib.suppress(ValueError, RecursionError):
-            for item in _dicts(json.loads(raw.strip())):
-                kinds = item.get("@type") if isinstance(item.get("@type"), list) else [item.get("@type")]
-                if item.get("offers") and any(str(k).lower() in ("product", "productgroup", "individualproduct") for k in kinds):
-                    products.setdefault(str(item.get("name") or item.get("sku") or ""), item)
-    if len(products) != 1:
-        return "", None
-    offer = _first(next(iter(products.values()))["offers"])
-    inner, spec = _first(offer.get("offers")), _first(offer.get("priceSpecification"))
-    pick = lambda key: next((x[key] for x in (offer, inner, spec) if x.get(key) not in (None, "")), None)  # noqa: E731
-    value = next((v for v in (pick("price"), pick("lowPrice")) if number(v)), None)
-    place = re.sub(r"[^a-z]", "", str(pick("availability") or "").lower().rsplit("/", 1)[-1])
-    return money(value, str(pick("priceCurrency") or "BRL").upper()[:3]), True if place in IN_STOCK else False if place in NO_STOCK else None
-
-
 def parse(html):
     """A Page de um HTML."""
-    seen = _Reader(html).read()
-    price, stock = _product(seen.data)
-    price = price or money(seen.meta.get("price"), (seen.meta.get("coin") or "BRL").upper()[:3])
+    seen, said = _Reader(html).read(), published_price.read(html)
+    product = published_price.of_page(said.products, said.meta["title"] or seen.title)  # com mais de um e sem o título dizer qual, vale o texto
+    price = money(product.price, product.coin) if product else money(said.meta["price"], said.meta["coin"])
+    stock = product.stock if product else said.meta["stock"]
     core = sum(len(x.text) for x in seen.lines if not x.side)
     lines = seen.lines if core >= LITTLE else [Line(x.text, False) for x in seen.lines]
     return Page(seen.title, lines, price, stock)

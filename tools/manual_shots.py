@@ -291,6 +291,7 @@ SHOTS = {
         "garantia": f"{OPCOES} › +Avisar a garantia que vence › [Garantia]",
         "tabelas": f"{DADOS} › [Tabelas]",
         "devolver": "Mais › Itens › Geladeira frost free inox › Editar › Comprei pela internet › Garantia até › ^Comprei pela internet",
+        "quanto-dura": f"{OPCOES} › [Quanto dura cada tipo]",
         "consertar": "Mais › Itens › Geladeira frost free inox › Consertar ou trocar?",
         "garantia-cartao": f"{INTEG} › +Valor de hoje › +Garantia do cartão › [GerencIA]",
         "nota-fiscal": "Adicionar › Nota fiscal",

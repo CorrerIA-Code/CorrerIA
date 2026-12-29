@@ -86,6 +86,7 @@ CONS_CATS = {
     "c-carro": "Carro", "c-jardim": "Jardim", "c-outros": "Outros",
 }
 CONS_OUTROS = "c-outros"
+ANOS_MAX = 100  # quantos anos um tipo de item pode durar
 # A paleta da família (as 12 cores, a mesma ordem da tela); cada categoria tem uma (cor)
 CORES = ("vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite")
 # a cor de cada uma (o --a da folha de estilo): a barra de cada categoria nos gráficos do relatório em PDF

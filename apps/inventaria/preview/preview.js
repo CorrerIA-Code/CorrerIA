@@ -182,7 +182,7 @@
       return { ...clone(d), rev: ST.rev, version: "%%V%%", user: null, features: { ai: true, share: false },
         settings: { ai_entity: st.ai_entity, ai_search: st.ai_search, ai_chat: st.ai_chat || "", voice_stt: st.voice_stt, ai: st.ai !== false, zones: st.zones === true, ha_sensors: st.ha_sensors === true, news: st.news !== false, news_every: st.news_every || 0, news_notify: st.news_notify || "", bens: st.bens !== false, itens: st.itens !== false, consumiveis: st.consumiveis === true, cons_comodo: st.cons_comodo === true, correria: st.correria === true, accent: st.accent ?? null, accent_daily: st.accent_daily ?? null, news_hora: st.news_hora || "10:00", news_aviso: st.news_aviso === true, news_para: st.news_para || [], news_apps: st.news_apps === true, anexos: st.anexos === true, pecas: st.pecas === true, graficos_ordem: st.graficos_ordem || [], graficos_ocultos: st.graficos_ocultos || [],
           ...Object.fromEntries(["agora_ordem", "agora_ocultos", "relatorio_ordem", "relatorio_ocultos"].map((k) => [k, st[k] || []])), backup_auto: st.backup_auto !== false,
-          garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null, prazos: LAW.data, // O LAW é posto pelo build_preview.py
+          garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null, vida: LIFE, prazos: LAW.data, // O LAW é posto pelo build_preview.py
         notebook: { conectado: false, envios: {} }, // Sem o CorrerIA na prévia, o Mandar ao Gemini Notebook não aparece
         // Sem o GerencIA e o EconomIA na prévia, o porquê no lugar do que depende deles (como no servidor)
         motivos: { valor_hoje: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.", receber: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.",
@@ -483,8 +483,8 @@
       const fixa = ["eletronicos", "utilidades", "veiculos"].includes(cat.id);
       if (fixa && method !== "PUT") fail(`${cat.name} é uma categoria fixa (as novidades e os recursos): não dá para apagar.`);
       if (method === "PUT") {
-        const cor = corDe(body);
-        if ("name" in body || !cor) {
+        const cor = corDe(body), years = "anos" in body && Object.assign(cat, { anos: body.anos || undefined });
+        if ("name" in body || (!cor && !years)) {
           const name = String(body.name || "").trim().replace(/\s+/g, " ");
           if (!name) fail("Preencha o campo nome da categoria.");
           if (cats.some((c) => c.id !== cat.id && foldName(c.name) === foldName(name))) fail(`Já existe a categoria ${name}.`);

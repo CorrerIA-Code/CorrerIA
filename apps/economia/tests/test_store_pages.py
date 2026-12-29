@@ -62,6 +62,26 @@ class Texto(Cenario):
         h = "<div><h3>Fralda Pampers Confort Sec G</h3><span>R$</span><span>79</span><span>,90</span></div>"
         self.assertEqual(self.S.ofertas_texto(h)[0]["preco"], 79.9)
 
+    def test_a_parcela_e_o_riscado_nunca_sao_o_preco(self):
+        name = "Ração Golden Gatos Castrados 10kg"
+        for h in (f"<h3>{name}</h3><del>R$ 199,90</del><b>R$ 159,90</b><p><span>10x</span> <span>de</span> <span>R$ 15,99</span></p>", f"<h3>{name}</h3><b>R$ 159,90</b><p><b>R$ 53,30</b><span>sem juros</span></p>",
+                  f"<h3>{name}</h3><b>R$ 159,90</b><p>ou 3x de R$ 53,30</p>", f'<script>{{"name":"{name}","price":159.9,"listPrice":199.9,"installments":[{{"quantity":3,"price":53.3}}]}}</script>',
+                  f'<script>{{"name":"{name}","bestInstallment":{{"times":10,"price":15.99}},"price":159.9}}</script>'):
+            with self.subTest(h[-60:]):
+                self.assertEqual([(o["produto"], o["preco"]) for o in self.S.ofertas_da_pagina(h)], [(name, 159.9)])
+
+    def test_o_que_a_pagina_publica_ganha_do_que_se_adivinha(self):
+        S, name = self.S, "Ração Golden Gatos Castrados 10kg"
+        ld = LD.format(json.dumps({"@type": "Product", "name": name, "offers": {"price": 159.9}, "isRelatedTo": {"@type": "Product", "name": "Areia Pipicat Floral 4kg", "offers": {"price": 21.5}}}))
+        h = ld + f"<h1>{name}</h1><b>R$ 15,99</b><h3>{name} Frango</h3><b>R$ 9,90</b><h3>Areia Pipicat Floral 4kg</h3><b>R$ 21,50</b>"
+        self.assertEqual({o["produto"]: o["preco"] for o in S.ofertas_da_pagina(h)}, {name: 159.9, "Areia Pipicat Floral 4kg": 21.5})
+        self.assertEqual(S.preco_da_pagina(h)["preco"], 159.9)
+        two = LD.format(json.dumps([{"@type": "Product", "name": "Areia Pipicat Floral 4kg", "offers": {"price": 21.5}}, {"@type": "Product", "name": name, "offers": {"price": 159.9}}]))
+        self.assertEqual(S.preco_da_pagina(f"<h1>{name}</h1>" + two)["preco"], 159.9, "o do título, e não o primeiro")
+        self.assertIsNone(S.preco_da_pagina("<h1>Ofertas da semana</h1>" + two), "sem saber de qual a página fala, nenhum")
+        marks = f'<div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">{name}</h1><s>R$ 199,90</s><div itemprop="offers" itemscope itemtype="https://schema.org/Offer"><span itemprop="price">R$ 159,90</span> 10x R$ 15,99</div></div>'
+        self.assertEqual((S.preco_da_pagina(marks)["preco"], S.ofertas_da_pagina(marks)[0]["preco"]), (159.9, 159.9))
+
     def test_json_ld_quebrado_nao_derruba(self):
         h = LD.format("{quebrado") + "<div><h3>Café Pilão Tradicional 500g</h3><b>R$ 17,90</b></div>"
         self.assertEqual([o["produto"] for o in self.S.ofertas_da_pagina(h)], ["Café Pilão Tradicional 500g"])

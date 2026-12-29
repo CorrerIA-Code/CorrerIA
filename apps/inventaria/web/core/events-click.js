@@ -56,7 +56,7 @@ import { openAparelhos, openVendaEscolher, openVendaPor } from "../screens/sales
 import { SEL, faltasDe, filtrosDe, filtrosVal, maisLinhas, searchItems, setSEL, tipoDaBusca, tipos, updateSearch } from "../screens/search.js";
 import { toggleRecallPessoa } from "../screens/settings-integrations.js";
 import { CADA, newsTestWhy, setCadaOutro, toggleNewsPessoa } from "../screens/settings-news.js";
-import { ACESSO, mudaAcesso, ncmTxt, nfceIgnorar, nfceIgnorarAdd } from "../screens/settings-options.js";
+import { ACESSO, mudaAcesso, ncmTxt, nfceIgnorar, nfceIgnorarAdd, saveLife } from "../screens/settings-options.js";
 import { aiStatus, loadDataPanels, memoriaAcao, paintVoiceLead, setMoreTab } from "../screens/settings.js";
 import { apagarVendido, arquivarLote, desfazerVenda, openPararResto, openVendido, receberVenda, tirarDaVenda, tirarDaVendaLote } from "../screens/sold.js";
 import { copiarCampo } from "../shared/copy-field.js";
@@ -170,6 +170,7 @@ document.addEventListener("click", async (e) => {
         usarValor(item, v);
       }
       break;
+    case "vida-volta": saveLife(b.dataset.v, ""); break;
     case "fipe-usar": if (item) usarFipe(item); break;
     case "venda-por": if (item) openVendaPor(item); break;
     case "venda-escolher": openVendaEscolher(); break;

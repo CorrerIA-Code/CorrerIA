@@ -2,7 +2,6 @@
 import gzip
 import html as html_mod
 import io
-import json
 import os
 import re
 import time
@@ -12,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from ai import search_prompts
 from data import files as data_files
-from helpers import dates, money, text_economia as text
+from helpers import dates, text_economia as text
 from integrations import page_browser, web
 from matching import match, size, vocabulary
 from search import direct as search_direct, results, silent_stores
@@ -21,7 +20,7 @@ import settings
 import state
 from stores import direct as stores_direct, names, offers_page
 import contextlib
-from shared import robots
+from shared import published_price, robots
 
 # Para as lojas cujo site não deixa programas usarem a busca (/api/), mas deixa abrir as páginas de produto: a lista de produtos do sitemap
 # é baixada uma vez por dia, os itens da lista são achados pelo nome, e o preço é lido na página de cada um (dados schema.org), sem IA. É o
@@ -29,7 +28,6 @@ from shared import robots
 CATALOGOS = os.path.join(settings.DATA, "catalogos")
 MAX_CATALOGOS = 6
 PAGINAS_ITEM = 2
-LD_JSON = re.compile(r"<script[^>]+application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
 
 
 def arquivo_catalogo(origem):
@@ -88,46 +86,21 @@ def procura_catalogo(urls, nome, n=PAGINAS_ITEM):
     return [u for _, u in sorted(achadas)[:n]]
 
 
+def _shown(p):
+    """O Product do shared/published_price.py como o resto do módulo lê: {nome, marca, preco, disponivel, url?}."""
+    r = {"nome": text.texto(p.name, 100), "marca": text.texto(p.brand or None, 30), "preco": p.price, "disponivel": p.stock is not False}
+    return dict(r, url=p.url) if p.url else r  # o link do produto, para o Abrir na loja
+
+
 def produto_ld(x):
-    """Um Product do schema.org: {nome, marca, preco, disponivel} ou None."""
-    if not isinstance(x, dict) or "Product" not in str(x.get("@type")):
-        return None
-    of = x.get("offers") or {}
-    ofs = of if isinstance(of, list) else [of]
-    if isinstance(of, dict) and isinstance(of.get("offers"), list):
-        ofs = of["offers"] or [of]
-    precos, disp = [], False
-    for o in ofs:
-        if not isinstance(o, dict):
-            continue
-        v = money.numero(o.get("price")) or money.numero(o.get("lowPrice"))
-        estoque = "outofstock" not in str(o.get("availability") or "").lower().replace(" ", "")
-        if v and estoque:
-            precos.append(v)
-            disp = True
-    if not precos and isinstance(of, dict) and not isinstance(of.get("offers"), list) and money.numero(of.get("lowPrice")) \
-            and "outofstock" not in str(of.get("availability") or "").lower():
-        precos, disp = [money.numero(of["lowPrice"])], True
-    if not precos:
-        return None
-    marca = x.get("brand")
-    marca = marca.get("name") if isinstance(marca, dict) else marca
-    r = {"nome": text.texto(x.get("name"), 100), "marca": text.texto(marca, 30), "preco": min(precos), "disponivel": disp}
-    url = x.get("url") or next((o.get("url") for o in ofs if isinstance(o, dict) and isinstance(o.get("url"), str)), None)
-    if isinstance(url, str) and url:
-        r["url"] = url  # O link do produto, para o Abrir na loja
-    return r
+    """Um Product do schema.org com estoque: {nome, marca, preco, disponivel} ou None."""
+    p = published_price.product(x)
+    return _shown(p) if p and p.stock is not False else None
 
 
-def meta_tag(html_txt, nome):
-    """O content de <meta property|name|itemprop="nome">, em qualquer ordem de atributos."""
-    for m in re.finditer(r"<meta\b[^>]*>", html_txt, re.I):
-        t = m.group(0)
-        if re.search(r"""(?:property|name|itemprop)\s*=\s*["']""" + re.escape(nome) + r"""["']""", t, re.I):
-            c = re.search(r"""content\s*=\s*(?:"([^"]*)"|'([^']*)')""", t, re.I)
-            if c:
-                return html_mod.unescape(c.group(1) if c.group(1) is not None else c.group(2)).strip()
-    return None
+def produtos_publicados(html_txt):
+    """Os produtos com preço e estoque que a página publica para os buscadores."""
+    return [_shown(p) for p in published_price.read(html_txt).products if p.name and p.stock is not False]
 
 
 def parece_produto(u):
@@ -141,31 +114,21 @@ def parece_produto(u):
     return nota
 
 
+def _titulo(html_txt, publicado=""):
+    t = publicado or (re.search(r"<h1[^>]*>(.*?)</h1>", html_txt, re.S | re.I) or re.search(r"<title>(.*?)</title>", html_txt, re.S | re.I) or [None, ""])[1]
+    return text.texto(text.sem_tags(html_mod.unescape(t)), 120) or ""
+
+
 def preco_da_pagina(html_txt):
-    """Nome, preço e se tem estoque, pelos dados schema.org da página do produto (ou pelas meta tags)."""
-    for bloco in LD_JSON.findall(html_txt):
-        try:
-            d = json.loads(html_mod.unescape(bloco.strip()))
-        except ValueError:
-            continue
-        itens = d if isinstance(d, list) else (d.get("@graph") or [d]) if isinstance(d, dict) else []
-        for x in itens:
-            r = produto_ld(x)
-            if r:
-                return r
-    # meta tags de produto (Magazord e outras): o atributo content pode vir antes ou depois do property
-    precos = [money.numero(meta_tag(html_txt, n)) for n in ("product:price:amount", "product:sale_price:amount", "og:price:amount", "og:price")]
-    precos = [v for v in precos if v]
-    if precos:
-        disp = meta_tag(html_txt, "product:availability") or meta_tag(html_txt, "og:availability") or ""
-        t = meta_tag(html_txt, "og:title") or (re.search(r"<h1[^>]*>(.*?)</h1>", html_txt, re.S | re.I) or [None, None])[1]
-        return {"nome": text.texto(text.sem_tags(t), 100) if t else None, "marca": text.texto(meta_tag(html_txt, "product:brand"), 30),
-                "preco": min(precos), "disponivel": not re.search(r"(?i)out ?of ?stock|oos|esgotado|indispon", disp)}
+    """Nome, preço e se tem estoque do produto da página: o que ela publica para os buscadores e, sem isso, o de nome parecido com o título."""
+    page = published_price.read(html_txt)
+    titulo, meta = _titulo(html_txt, page.meta["title"]), page.meta
+    if p := published_price.of_page(page.products, titulo):
+        return _shown(p)
+    if meta["price"]:  # as meta tags de produto (Magazord e outras)
+        return {"nome": titulo[:100] or None, "marca": text.texto(meta["brand"] or None, 30), "preco": round(meta["price"], 2), "disponivel": meta["stock"] is not False}
     # sem schema.org (lojas com página montada por JavaScript, como a da Cobasi): o produto de nome parecido com o título
     import difflib
-    tit = re.search(r"""<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)""", html_txt, re.I) \
-        or re.search(r"<h1[^>]*>(.*?)</h1>", html_txt, re.S | re.I) or re.search(r"<title>(.*?)</title>", html_txt, re.S | re.I)
-    titulo = text.texto(text.sem_tags(html_mod.unescape(tit.group(1))), 120) if tit else ""
     if not titulo or re.search(r"(?i)esgotado|indispon[ií]vel|avise-me quando chegar", text.sem_tags(html_txt)[:20000]):
         return None
     melhor = None

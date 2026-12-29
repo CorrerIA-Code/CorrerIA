@@ -14,6 +14,7 @@ import { zonaAqui, zonesHtml } from "../screens/room.js";
 import { filtrosDe, updateSearch } from "../screens/search.js";
 import { loadPeople, saveBusca } from "../screens/settings-integrations.js";
 import { CADA, avisoPara, cadaMudou, newsPara, newsPeople, saveNews } from "../screens/settings-news.js";
+import { saveLife } from "../screens/settings-options.js";
 import { aiCache, aiStatus, paintVoiceLead, setMoreTab } from "../screens/settings.js";
 import { desenhar, travar } from "../shared/lit.js";
 import { arrastarTelas } from "../shared/swipe.js";
@@ -93,6 +94,7 @@ document.addEventListener("change", async (e) => {
     try { await API.put("api/settings", { ai_search: t.value }); S.settings.ai_search = t.value; aiCache.at = 0; const slot = $('#view [data-slot="ai-panel"]'); if (slot) renderAiPanel(slot, await aiStatus(true)); toast("IA para pesquisar na internet atualizada"); }
     catch (er) { fail(er); }
   }
+  else if (k.startsWith("vida-")) saveLife(t.dataset.id, t.value);
   else if (CADA[k]) cadaMudou(t); // O número do Outro
   else if (k === "busca-on") saveBusca(() => API.put("api/settings", { busca: t.checked ? "correria" : "desligado" }), (x) => (x.modo === "correria" ? "Busca com fonte ligada" : "Busca com fonte desligada"));
   // A conferência de recall, como o Conferir sozinho das Novidades (ligada, a cada 30 dias)
@@ -169,7 +171,7 @@ document.addEventListener("keydown", (e) => {
 });
 // O número do Outro vem marcado (escrever troca o de agora), e o Enter grava
 document.addEventListener("focusin", (e) => { const t = e.target; if (t.dataset && CADA[t.dataset.input]) t.setSelectionRange(0, t.value.length); });
-document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && CADA[e.target.dataset.input]) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && (CADA[e.target.dataset.input] || /^vida-/.test(e.target.dataset.input))) { e.preventDefault(); e.target.blur(); } });
 document.addEventListener("keydown", (e) => {
   const tabBtn = e.target.closest && e.target.closest('.more-tabs [role="tab"]');
   if (tabBtn && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {

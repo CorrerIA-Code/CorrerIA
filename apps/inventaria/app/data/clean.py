@@ -56,14 +56,18 @@ def comodos_com_cor(rooms: list[dict]) -> list[dict]:
     return com_cores([r for r in rooms if isinstance(r, dict) and r.get("id") is not None], cinza=lambda r: bool(r.get("kind")))
 
 
+def anos_ok(v) -> bool:
+    return type(v) is int and 1 <= v <= settings.ANOS_MAX
+
+
 def clean_cats(raw) -> list[dict] | None:
-    """Categorias da casa (editáveis em Mais > Categorias), na ordem. "outros" sempre existe: é para onde vão os itens."""
+    """Categorias da casa (editáveis em Mais > Categorias), na ordem; anos: quanto dura um item dela, se a casa mudou. "outros" sempre existe: é para onde vão os itens."""
     out, seen = [], set()
     for c in raw if isinstance(raw, list) else []:
         if isinstance(c, dict):
             cid, name = str(c.get("id") or ""), " ".join(str(c.get("name") or "").split())[:60]
             if settings.SAFE_CAT.fullmatch(cid) and name and cid not in seen:
-                out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.CORES else {})})
+                out.append({"id": cid, "name": name, **({"cor": c["cor"]} if c.get("cor") in settings.CORES else {}), **({"anos": c["anos"]} if anos_ok(c.get("anos")) else {})})
                 seen.add(cid)
     if not out:
         return None
