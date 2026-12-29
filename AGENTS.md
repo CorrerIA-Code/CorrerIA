@@ -54,10 +54,6 @@ docs/                o manual por assunto (topics), como criar um app novo (new-
 .agents/             as skills, as regras e o ajudante, para qualquer IA (a .claude/ é só atalho para cá)
 ```
 
-**O código é em inglês, na convenção de cada linguagem**: pastas, arquivos, funções, classes e variáveis (`find_item` em Python, `findItem` em JavaScript e Kotlin,
-`ItemFinder` numa classe). Em português ficam os nomes dos módulos, o texto que a pessoa lê, os comentários e o que já está gravado ou combinado: os campos dos
-dados, do banco, das rotas e dos arquivos de `share/`.
-
 ## Os comandos (da raiz)
 
 | Para | Comando |
@@ -116,5 +112,5 @@ mexer: `ui.md`, `ai.md`, `server.md`, `code.md`, `testing.md` ou `release.md`.
 ## Para gastar menos
 
 - `grep -n` antes de ler; leia em blocos de 100 a 300 linhas. Não leia inteiros o `CHANGELOG.md`, o `DOCS.md` nem um arquivo de
-  mais de 40 KB (no Claude, um hook barra).
+  mais de 40 KB.
 - Dos testes, só o fim da saída. Leitura larga (mais de 2 arquivos, mais de um app): o agente `investigator`, um por vez.

@@ -20,9 +20,25 @@ body:
         - "🧾 EconomIA"
         - "📓 MemorIA"
         - "▶️ OdisseIA"
-        - "📱 Aplicativo do celular"
-        - "⌚ Aplicativo do relógio"
         - "❔ Não sei"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: 🖥️ Em qual aparelho
+      description: Pode marcar mais de um
+      multiple: true
+      options:
+        - "💻 Computador com Windows"
+        - "💻 Computador com Mac"
+        - "💻 Computador com Linux"
+        - "📱 Celular Android"
+        - "📱 iPhone"
+        - "📲 Tablet Android"
+        - "📲 iPad"
+        - "📺 TV"
+        - "⌚ Relógio"
     validations:
       required: true
   - type: dropdown
