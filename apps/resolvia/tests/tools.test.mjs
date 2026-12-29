@@ -9,9 +9,12 @@ import { Ferramentas, toolList, parseDate, parseTime, INSTRUCOES, ErroFerramenta
 import { Store } from "../rootfs/app/data/store.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Placar } from "../rootfs/app/integrations/scoreboard.js";
+import { useConsumerLaw } from "../rootfs/app/services/consumer-law.js";
 import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 
+const LAW = JSON.parse(fs.readFileSync(new URL("../../../shared/tables/consumer-law.json", import.meta.url), "utf8")).data;
+useConsumerLaw(LAW);
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const ALL = 127;
 const NOW = local(2026, 11, 8, 10, 0); // a Sunday
@@ -1068,6 +1071,14 @@ describe("2.101.0: what only the screen did", () => {
     await s.fails("mudar_opcoes", { aviso_para: "Ana" }, /a lista das pessoas/);
     await s.fails("mudar_opcoes", { comodos: false, bens: true }, /bens vale com/);
   });
+  it("o prazo do conserto sem garantia_ate é o da tabela da lei", async () => {
+    useConsumerLaw({ reclamar_duravel: 30 });
+    const s = setup({ on: { ...ON, consertos: true }, extras: { guardaConserto: async (c) => s.store.setConserto(c) } });
+    await s.run("guardar_conserto", { nome: "Beto Chaveiro", data: "2020-03-01" });
+    assert.equal((await s.read("consertos", {})).consertos.at(-1).garantia_ate, "2020-03-31");
+    useConsumerLaw(LAW);
+  });
+
   it("2.192.0: consertos e guardar_conserto, sem o telefone; só com o Quem consertou ligado", async () => {
     const s = setup({ on: { ...ON, consertos: true }, extras: { guardaConserto: async (c) => s.store.setConserto(c) } });
     s.store.setConserto({ nome: "Carla Refrigeração", fone: "51999991234", valor: 250, oque: "Trocar a borracha", data: "2026-01-10", garantia: "2026-04-10", itens: ["geladeira_1"] });

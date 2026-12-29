@@ -3,6 +3,7 @@
 /correria/app/shared/access_control.py
 /correria/app/shared/admin_only.py
 /correria/app/shared/ai_memory.py
+/correria/app/shared/amazon_app.py
 /correria/app/shared/app_link.py
 /correria/app/shared/app_version.py
 /correria/app/shared/database.py
@@ -13,6 +14,7 @@
 /correria/app/shared/live_tables.py
 /correria/app/shared/manual.py
 /correria/app/shared/misnamed_files.py
+/correria/app/shared/model_lifecycle.py
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
 /correria/app/shared/only_once.py
@@ -29,11 +31,15 @@
 /correria/app/shared/strip_ids.py
 /correria/app/shared/usage_estimate.py
 /correria/app/shared/ws_ha.py
+/correria/app/tables/ai-models.json
 /correria/app/tables/ai-prices.json
 /correria/app/tables/airports.json
+/correria/app/tables/amazon-app.json
 /correria/app/tables/google-limits.json
 /correria/app/tables/home-limits.json
+/correria/app/tables/scam-signs.json
 /correria/app/tables/service-addresses.json
+/correria/app/tables/whatsapp-price.json
 /correria/app/www/accessibility.js
 /correria/app/www/fold-all.js
 /correria/app/www/fonts/OFL.txt
@@ -266,6 +272,7 @@
 /economia/app/shared/late_call.py
 /economia/app/shared/live_tables.py
 /economia/app/shared/manual.py
+/economia/app/shared/model_lifecycle.py
 /economia/app/shared/moved_app.py
 /economia/app/shared/open_facts.py
 /economia/app/shared/pdf.py
@@ -281,6 +288,7 @@
 /economia/app/shared/usage_days.py
 /economia/app/shared/voice_input.py
 /economia/app/shared/ws_ha.py
+/economia/app/tables/ai-models.json
 /economia/app/tables/allergens.json
 /economia/app/tables/google-limits.json
 /economia/app/tables/medicine-icms.json
@@ -476,6 +484,7 @@
 /inventaria/app/shared/strip_ids.py
 /inventaria/app/shared/usage_days.py
 /inventaria/app/shared/ws_ha.py
+/inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
 /inventaria/app/web/accessibility.js
 /inventaria/app/web/fold-all.js
@@ -680,6 +689,7 @@
 /odisseia/app/shared/access_control.py
 /odisseia/app/shared/admin_only.py
 /odisseia/app/shared/ai_memory.py
+/odisseia/app/shared/amazon_app.py
 /odisseia/app/shared/app_link.py
 /odisseia/app/shared/app_version.py
 /odisseia/app/shared/central_ai.py
@@ -702,8 +712,10 @@
 /odisseia/app/shared/speech_text.py
 /odisseia/app/shared/usage_estimate.py
 /odisseia/app/shared/ws_ha.py
+/odisseia/app/tables/amazon-app.json
 /odisseia/app/tables/google-limits.json
 /odisseia/app/tables/service-addresses.json
+/odisseia/app/tables/store-codes.json
 /odisseia/app/www/accessibility.js
 /odisseia/app/www/fold-all.js
 /odisseia/app/www/fonts/OFL.txt
@@ -865,6 +877,7 @@
 /resolvia/rootfs/app/shared/voice.js
 /resolvia/rootfs/app/shared/ws.js
 /resolvia/rootfs/app/shared/zip.js
+/resolvia/rootfs/app/tables/consumer-law.json
 /resolvia/rootfs/app/tables/holidays.json
 /resolvia/tests/_page.mjs
 /resolvia/tests/_pdf.mjs

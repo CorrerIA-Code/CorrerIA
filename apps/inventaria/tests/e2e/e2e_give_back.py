@@ -92,6 +92,30 @@ async def body(r, p):
         await r.shot(pg, f"campo-{tam}-{tema}")
         await ctx.close()
 
+    # -- Dados › Tabelas: o dia e a fonte; sem internet, fica a que está; a nova vale na hora
+    ctx, pg = await r.page(b, "c390", "light", accent="ouro", user="Ana", user_id="u-ana")
+    await r.open(pg, "#/config/dados", "#p-tables .ot")
+    law = {**r.data(), **r.api("GET", "api/tables")}
+    shown = " ".join((await pg.locator("#p-tables").inner_text()).split())
+    r.check(f"Prazos do Código do Consumidor Conferida em {'/'.join(reversed(law['tables'][0]['conferida'].split('-')))}. Ver a fonte Limites do Google" in shown, f"a linha da tabela ({shown})")
+    r.eq(await pg.locator("#p-tables a").first.get_attribute("href"), law["tables"][0]["fonte"], "a fonte")
+    r.eq((await pg.evaluate(CORTES, "#p-tables"), await pg.evaluate(OVERFLOW)), ([], True), "o cartão Tabelas não corta")
+    await pg.click('[data-act="tables-refresh"]')
+    await pg.locator(".toast", has_text="Não consegui buscar agora. Continua valendo a tabela que está aqui.").wait_for(timeout=30000)
+    new = {"changed": ["Prazos do Código do Consumidor"], "failed": 0, "tables": [dict(law["tables"][0], conferida="2027-01-02")], "prazos": dict(law["prazos"], desistir=14)}
+
+    async def answer(route):
+        await route.fulfill(json=new)
+    await pg.route("**/api/tables/refresh", answer)
+    await pg.click('[data-act="tables-refresh"]')
+    await pg.locator(".toast", has_text="Tabela nova: Prazos do Código do Consumidor").wait_for(timeout=5000)
+    r.check("Conferida em 02/01/2027." in await pg.locator("#p-tables").inner_text(), "o dia da nova")
+    await r.shot(pg, "tabelas-c390")
+    await pg.evaluate("location.hash = '#/i/qua-001'")
+    await pg.wait_for_selector("dialog.sheet h1")
+    r.eq(await pg.evaluate(FICHA), ["Devolver até", f"{brc(6)} · faltam 6 dias"], "com 14 dias, ainda dá para devolver o que chegou há 8")
+    await ctx.close()
+
     # -- Opções › Garantia: o aviso, com o quadro do horário e de quem recebe
     ctx, pg = await r.page(b, "estreito", "dark", accent="ouro", user="Ana", user_id="u-ana")
     await r.open(pg, "#/config/opcoes", "#p-garantia")

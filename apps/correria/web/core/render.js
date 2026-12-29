@@ -17,6 +17,7 @@ import { telaProcurar } from "../screens/gov-emails.js";
 import { telaAgora } from "../screens/home.js";
 import { sobre, telaMais } from "../screens/more.js";
 import { telaProgramar } from "../screens/program.js";
+import { radioScreen } from "../screens/radio.js";
 import { markReading, telaRelatorio } from "../screens/report.js";
 import { iaOn, telaEscolhaRonda } from "../screens/rounds-ask.js";
 import { telaRondas } from "../screens/rounds.js";
@@ -35,7 +36,7 @@ import { aplicarCor, fecharCartoes } from "./theme.js";
 
 const SCREENS = {
   opcoes: e => opcoes(e), sobre: () => sobre(), rondas: e => telaRondas(e), 'ronda-editor': e => telaRondas(e), 'ronda-escolha': () => telaEscolhaRonda(), encomendas: () => telaEncomendas(), paginas: () => watchedPagesScreen(),
-  alexa: () => telaAlexa(), programar: () => telaProgramar(), celular: () => telaCelular(), procurar: e => telaProcurar(e), relatorio: () => telaRelatorio(), ano: () => telaAno(),
+  alexa: () => telaAlexa(), radio: () => radioScreen(), programar: () => telaProgramar(), celular: () => telaCelular(), procurar: e => telaProcurar(e), relatorio: () => telaRelatorio(), ano: () => telaAno(),
   quadros: e => telaQuadros(e), mais: () => telaMais(), agora: e => telaAgora(e, false), conversas: () => telaConversas(),
 };
 function screenMarkup(e) {

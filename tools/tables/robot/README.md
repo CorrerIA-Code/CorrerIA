@@ -10,7 +10,7 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 | não entendeu a página, ou a tabela nova não passou na conferência | uma issue na hora; continua valendo a de antes |
 | a página vigiada mudou | uma issue na hora, com o que mudou |
 | a página não respondeu | anota em `tables/pending.json` e tenta todo dia; com 7 dias, a rodada fica vermelha e abre uma issue por site, que se fecha sozinha quando ele volta |
-| a tabela não tem página que um robô leia (`BY_HAND`, no `robot/update.py`) | uma issue quando o `updated` passa de 1 ano |
+| a tabela não tem página que um robô leia (`BY_HAND`, no `robot/update.py`) | uma issue quando o `updated` passa de 1 ano (o preço do WhatsApp, a cada trimestre) |
 | o próprio robô quebrou | uma issue com o link da rodada, que se fecha sozinha na primeira que der certo |
 
 Um site fora do ar gasta no máximo uns 2 minutos e meio: depois disso, cada página dele tem uma tentativa curta, e as dos outros sites seguem. Uma tabela nova sem
@@ -19,12 +19,17 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | Tabela | O que o robô faz |
 |---|---|
 | `ai-prices.json` | lê as páginas de preço da Anthropic, do Google e da OpenAI, confere e faz o commit sozinho, todo dia |
+| `ai-models.json` | lê as páginas de descontinuação do Google, da Anthropic e da OpenAI, confere e faz o commit sozinho, todo dia: quando cada modelo sai do ar e o que usar no lugar |
 | `airports.json` | na quarta, a cidade de cada aeroporto com voo comercial, da lista aberta do OurAirports |
 | `google-limits.json` | na quarta, o que o Google Maps, o Vision e o YouTube dão de graça: lê, confere e faz o commit sozinho |
+| `scam-signs.json` | na quarta, os sites oficiais das marcas e os encurtadores de link do «É golpe?»: o que duas fontes confirmam entra sozinho; o resto vira issue |
+| `amazon-app.json` | na quarta, o código e as versões do aplicativo da Alexa, dos projetos abertos aioamazondevices e ha-kindle-reading: a versão nova entra sozinha |
+| `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |
 | `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
-| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 | `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
+| `whatsapp-price.json` | nada: a Meta não deixa um robô ler as páginas dela. O preço só muda no primeiro dia de um trimestre, e é aí que abre uma issue para uma pessoa conferir |
 
 **Uma lista nova da Farmácia Popular só entra** se a tabela do PDF foi entendida inteira, com pelo menos 25 remédios, e se não some nem entra mais de um terço dos
 códigos ou dos remédios. Senão, fica a de antes, e uma issue diz o motivo.
@@ -35,6 +40,18 @@ diferenças para o models.dev, só para conferir. A empresa sem leitura há mais
 
 **Os limites do Google** valem por página, com as mesmas travas dos preços. O Google não publica o do Books: a linha dele fica sem data, e uma pessoa a corrige. O
 `sku` de cada linha diz em que preço do Google as chamadas dos módulos caem: se um módulo pedir outros campos, confira.
+
+**O fim dos modelos de IA** vale por página, como os preços. Quando o próprio Google diz dois dias, vale o mais cedo, e uma issue conta os dois. Os modelos que os módulos usam
+por conta própria (`usos`: a fala em texto e o sentido) têm uma issue 180 dias antes de sair. No dia, o módulo troca sozinho pelo primeiro substituto que serve.
+
+**Um site oficial só entra sozinho** quando o Wikidata ou o Banco Central dizem que ele é da empresa **e** o registro.br diz que o dono dele é o CNPJ dela. Com uma fonte
+só, ou num final sem dono público (`.com`), abre uma issue. Também abre quando um site da tabela muda de dono ou sai do ar no registro. Nada sai sozinho. Um encurtador
+entra quando está na lista do MISP e na do PeterDaveHello. O Wikidata é lido pela API, num pedido por semana, como a política de robôs dele permite.
+
+**Os códigos dos aplicativos** (`robot/app_codes.py`) são lidos do arquivo de cada projeto aberto, e só entra o que tem o formato certo. Uma versão entra com um projeto só e
+nunca volta para trás; um código entra quando dois projetos dizem o mesmo. O código e o segredo da Epic e da GOG mudam juntos ou não mudam. O resto vira issue, também quando
+o código some do arquivo onde ficava. A exceção é a consulta de compras da PlayStation, que só o psn-api tem: entra sozinha, porque uma errada só deixa de trazer os jogos.
+Na tabela, só códigos: nunca um endereço nem nada de uma pessoa.
 
 **O ICMS fica só na vigia.** Nenhuma fonte oficial junta a alíquota dos remédios de cada estado. As tabelas públicas trazem a alíquota geral, que
 em alguns estados não é a dos remédios (no Distrito Federal, 20% nelas e 17% na nossa), e em dezembro de 2026 discordavam entre si sobre Alagoas (19% e 21,5%; a

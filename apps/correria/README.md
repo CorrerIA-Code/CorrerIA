@@ -28,7 +28,7 @@
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/list-checks.svg" width="22" align="left" alt=""> <b>Rondas</b><br>Um roteiro de perguntas, uma de cada vez, para não esquecer nada.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/maximize.svg" width="22" align="left" alt=""> <b>Tela cheia</b><br>Para a TV ou o tablet na parede, com os quadros que você escolher, o YouTube e o Spotify.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/maximize.svg" width="22" align="left" alt=""> <b>Tela cheia</b><br>Para a TV ou o tablet na parede, com os quadros que você escolher, o YouTube, o Spotify e a rádio.</td>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chart-column.svg" width="22" align="left" alt=""> <b>Gráficos</b><br>Os números de todos os módulos, com o que melhorou e o que piorou.</td>
 </tr>
 <tr>

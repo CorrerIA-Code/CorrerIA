@@ -59,7 +59,7 @@ PALAVRAS = {
     "youtube": "youtube video videos tocar toca clipe clipes",
     # As de mudar o próprio CorrerIA (o quadro, as rondas, as opções, a Memória da IA, o backup, o notebook)
     "correria": "quadro* ronda* opcao opcoes configur* esquec* backup* notebook* etapa* resumo_do_dia aviso avisos recolher planilha* documento* "
-                "google drive governo",
+                "google drive governo radio*",
     # O extra MCP Brasil (extras/mcp-brasil), quando quem administra o ligou: o id é o do cadastro (mcp_fora.montar)
     "mcpbrasil": "cep ddd cnpj isbn feriado* selic cdi ipca inflacao dolar euro cotac* dengue zika chikungunya hospita* upa upas ubs mare mares queimada* "
                  "noticia* populacao habitantes",

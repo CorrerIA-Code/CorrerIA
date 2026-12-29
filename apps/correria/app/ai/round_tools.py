@@ -113,7 +113,7 @@ def texto_opcoes():
         "caixas_silencio": f"{c['falar_de']}-{c['falar_ate']}" if c["falar_de"] else "nunca",
         **{f"{prov}_{k}": v for prov in model_list.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))
            if prov != "openrouter" or k == "modelo"},
-        "whatsapp": config.wa_ligado(c), "telegram": c["telegram_on"], "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
+        "whatsapp": config.wa_ligado(c), "telegram": c["telegram_on"], "radio": c["radio_on"], "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
         "aprovar_no_celular": c["aprovar"], "quem_aprova": _nomes_de(c["aprovar_para"]) or "quem conectou a IA", "listas_em_planilhas": c["planilhas_on"],
         **({"agendas_de_fora": [cloud_calendars.TIPOS[k].nome for k in context.AGENDAS.ligados()]} if context.AGENDAS.disponivel else {}),
         "emails_do_governo": context.EMAILS.escolhas()["on"],
@@ -125,7 +125,7 @@ def mudar_opcoes(a):
     """Correria_mudar_opcoes, pelo salvar_config da tela (o mesmo que confere e põe para andar)."""
     corpo, mud = {}, []
     for k, c, rot in (("casa", "casa", "a Casa"), ("sensores", "sensores", "os sensores"), ("tela_cheia", "cheia", "a Tela cheia"),
-                      ("youtube", "youtube_on", "o YouTube da Tela cheia"), ("visita_em_casa", "visita_on", "a Visita em casa"),
+                      ("youtube", "youtube_on", "o YouTube da Tela cheia"), ("radio", "radio_on", "a Rádio"), ("visita_em_casa", "visita_on", "a Visita em casa"),
                       ("rondas", "rondas_on", "as Rondas"), ("quadros", "quadros_on", "os Quadros"),
                       ("procurar_na_casa_toda", "procurar_on", "o Procurar na casa toda"), ("mandar_do_celular", "mandar_on", "o Mandar do celular"), ("resumo_do_dia", "resumo", "o Resumo do dia"), ("resumo_da_semana", "resumo_semana", "o Resumo da semana"),
                       ("aviso_das_rondas", "ronda_aviso", "o aviso das rondas no celular"), ("backup_sozinho", "backup_auto", "o Criar backup sozinho"),

@@ -1,21 +1,26 @@
 """As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs (só com uma chave que gasta); a cidade de cada aeroporto, os limites do ar e da terra,
-os endereços dos serviços e o limite de buscas do YouTube. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte de cada uma."""
+os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp e a entrada na Amazon. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte de cada uma."""
 import json
+import math
 import os
 import re
 
 import settings
 from ai import official_prices
 from board import catalog
-from shared import google_limits
+from services import scam_lists, scam_signs
+from shared import amazon_app, google_limits, model_lifecycle
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
+SCAM, WHATSAPP, AMAZON = "scam-signs", "whatsapp-price", "amazon-app"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
-OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", google_limits.TABLE: google_limits.TITLE}
+OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", SCAM: "Sites oficiais, para o É golpe?", WHATSAPP: "Preço do WhatsApp",
+               AMAZON: "Entrada na Amazon, para a Alexa", google_limits.TABLE: google_limits.TITLE}  # O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
-DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me"}
+DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
+           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info"}
 
 
 def check_airports(data):
@@ -39,15 +44,39 @@ def check_limits(data):
         catalog.check_limits({key: data.get(key) for key in fields})
 
 
+def check_whatsapp_price(data):
+    """Quantas respostas grátis por mês e quanto custa, em dólar, cada uma depois."""
+    free, price = (data.get("gratis_por_mes"), data.get("dolar_por_resposta")) if isinstance(data, dict) else (None, None)
+    if type(free) is not int or not 0 <= free <= 1_000_000 or type(price) not in (int, float) or not math.isfinite(price) or not 0 <= price <= 1:
+        raise ValueError("o preço do WhatsApp não vale")
+
+
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
+_USES = {model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
-OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table, ADDRESSES: check_services}, _BUNDLED, _SAVED, settings.log)
+OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
+                     model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
+                     SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table}, _BUNDLED, _SAVED, settings.log,
+                    changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
+model_lifecycle.use_table(OTHERS.data(model_lifecycle.TABLE))
 official_prices.use_table(TABLES.data(AI_PRICES))
+scam_signs.use_table(OTHERS.data(SCAM))
 
 
 def airport_city(code):
     """A cidade do aeroporto, pela sigla; vazio quando ele não está na tabela."""
     return OTHERS.data(AIRPORTS).get(code, "")
+
+
+def amazon():
+    """O código e as versões com que a Alexa entra na conta (shared/python/amazon_app.py)."""
+    return OTHERS.data(AMAZON)
+
+
+def whatsapp_price():
+    """{gratis, dolar}: as respostas grátis por mês e o preço de cada uma depois."""
+    data = OTHERS.data(WHATSAPP)
+    return {"gratis": data["gratis_por_mes"], "dolar": data["dolar_por_resposta"]}
 
 
 def address(name):
@@ -73,7 +102,8 @@ def for_boards():
 def for_screen():
     companies = TABLES.data(AI_PRICES)["empresas"]
     companies_rows = [{"nome": name, "conferida": companies[company]["lido"], "fonte": companies[company]["fonte"]} for company, name in NAMES.items()]
-    return [*companies_rows, *OTHERS.list(OTHER_NAMES)[:-1], google_limits.row_for_screen(OTHERS.table(google_limits.TABLE), "videos")]
+    return [*companies_rows, *OTHERS.list(OTHER_NAMES)[:-1], google_limits.row_for_screen(OTHERS.table(google_limits.TABLE), "videos"),
+            model_lifecycle.row_for_screen(OTHERS.table(model_lifecycle.TABLE))]
 
 
 def searches(used, own):
@@ -89,8 +119,9 @@ def _prices():
 
 def refresh_now():
     """O Atualizar agora: {changed: os nomes do que mudou, failed: quantas não vieram, tables}."""
-    before, searches_before = _prices(), searches(0, None)
+    before, searches_before, leaving = _prices(), searches(0, None), OTHERS.data(model_lifecycle.TABLE)["saem"]
     failed, others = TABLES.refresh(force=True)["failed"], OTHERS.refresh(force=True)
     # o robô relê o limite do Google toda semana: com o mesmo número, não é tabela nova
     changed = [OTHER_NAMES[name] for name in others["changed"] if name in OTHER_NAMES and (name != google_limits.TABLE or searches(0, None) != searches_before)]
+    changed += [model_lifecycle.TITLE] if OTHERS.data(model_lifecycle.TABLE)["saem"] != leaving else []
     return {"changed": (["Preços das IAs"] if _prices() != before else []) + changed, "failed": len(failed) + len(others["failed"]), "tables": for_screen()}

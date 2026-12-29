@@ -108,7 +108,7 @@ export function cardChave(e, prov) {
   const testa = S.chTesta[prov], vale = testa || (C.novo ? NOVO : C.modelo), nomeDe = id => (M.find(m => m.id === id) || { nome: id }).nome;
   const newest = X.fixedModel ? '' : html`<option value="${NOVO}" .selected=${live(vale === NOVO)}>${vale === NOVO ? `${emTexto(soNome(nomeDe(testa ? C.mais_novo : C.modelo)))} · o mais novo` : 'O mais novo'}</option>`;
   const ops = html`${newest}${M.map(m => html`<option value="${m.id}" .selected=${live(m.id === vale)}>${soModelo(m)}</option>`)}`;
-  const dica = testa ? `Testando o ${nomeDe(testa === NOVO ? C.mais_novo : testa)}…` : C.saiu ? `O ${C.saiu.de} saiu do ar, e o ${C.saiu.para} entrou no lugar.` : C.novo ? TROCA_SOZINHO : '', price = testa ? '' : modelPrice(M.find(m => m.id === C.modelo));
+  const dica = testa ? `Testando o ${nomeDe(testa === NOVO ? C.mais_novo : testa)}…` : C.saiu ? `O ${C.saiu.de} saiu do ar, e o ${C.saiu.para} entrou no lugar.` : C.vai_sair || (C.novo ? TROCA_SOZINHO : ''), price = testa ? '' : modelPrice(M.find(m => m.id === C.modelo));
   return html`<section class="card" id="ch-${prov}">${cab(X.ic, X.nome)}<p class="lead">${X.lead}</p>
       ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${C.chave && X.today ? X.today(C) : ''}
       ${soDono(html`<div class="campo">${rotulo('f-ch-' + prov, 'key', 'Chave da API')}

@@ -46,7 +46,7 @@ def gemini(chave):
     t = time.time()
     a, b, c = P.vetores(chave, ["café torrado e moído 500 g", "pó de café 500 gramas", "detergente de louça 500 ml"])
     perto, longe = sum(x * y for x, y in zip(a, b)), sum(x * y for x, y in zip(a, c))
-    linha("vetores", P.VETOR_MODELO, {"entrada": 20}, t, f"parecido {perto:.3f} × diferente {longe:.3f} {'ok' if perto > longe else 'ERRO'}")
+    linha("vetores", P.embedding_model(), {"entrada": 20}, t, f"parecido {perto:.3f} × diferente {longe:.3f} {'ok' if perto > longe else 'ERRO'}")
     t = time.time()
     r = P.buscar(chave, modelo, "Qual é a capital do Brasil?", "Responda numa frase.", "texto")
     linha("buscar", modelo, r["uso"], t, f"{len(r['fontes'])} fontes · {r['texto'][:60]!r}")

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.116.0
+
+- **Kindle e lojas de jogos**: os códigos com que o OdisseIA entra em cada uma vêm de tabelas. Quando a Amazon ou uma loja mudar um código, o conserto chega sem versão nova.
+- **Tabelas**, em **Mais › Configurações › Dados**: agora também com a entrada na Amazon e nas lojas de jogos.
+
 ## 0.115.0
 
 - **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.

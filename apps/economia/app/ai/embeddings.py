@@ -17,9 +17,8 @@ import urllib.error
 import urllib.request
 import contextlib
 
-MODELO = "gemini-embedding-001"  # o estável de embeddings do Gemini; trocar aqui troca em tudo (o cache refaz sozinho)
 DIM = 768
-TIPO = "SEMANTIC_SIMILARITY"
+TIPO, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
 LOTE = 100  # o máximo de textos por pedido, nos dois caminhos
 MAX_TEXTO = 2000
 GEMINI = "https://generativelanguage.googleapis.com/v1beta"  # SENTIDO_GEMINI no ambiente troca (os testes)
@@ -65,11 +64,11 @@ def _espera(e, padrao=30):
     return max(1.0, min(s, 3600.0)), d if isinstance(d, dict) else {}
 
 
-def pelo_gemini(textos, chave, modelo=MODELO, dim=DIM, timeout=20):
+def pelo_gemini(textos, chave, modelo, dim=DIM, timeout=20):
     """A chave do Gemini (só a calibragem à mão, tests/llm/embeddings.py): um batchEmbedContents (até LOTE textos).
     → (modelo, [vetores])."""
-    corpo = {"requests": [{"model": f"models/{modelo}", "content": {"parts": [{"text": texto_limpo(t)}]}, "taskType": TIPO,
-                           "outputDimensionality": dim} for t in textos[:LOTE]]}
+    one = (lambda t: {"content": {"parts": [{"text": t}]}, "taskType": TIPO}) if modelo == TAKES_TASK else (lambda t: {"content": {"parts": [{"text": TASK_TEXT + t}]}})
+    corpo = {"requests": [{"model": f"models/{modelo}", **one(texto_limpo(t)), "outputDimensionality": dim} for t in textos[:LOTE]]}
     base = os.environ.get("SENTIDO_GEMINI") or GEMINI
     req = urllib.request.Request(f"{base}/models/{modelo}:batchEmbedContents", data=json.dumps(corpo).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": chave})
@@ -117,7 +116,7 @@ def pelo_correria(textos, central, chave, app, timeout=20):
         vs = d.get("vetores") if isinstance(d, dict) else None
         if not isinstance(vs, list) or len(vs) != len(textos[:LOTE]) or not all(isinstance(v, list) and v for v in vs):
             raise ErroSentido("O CorrerIA respondeu sem os vetores.")
-        return str(d.get("modelo") or emb.get("modelo") or MODELO), vs
+        return str(d.get("modelo") or emb.get("modelo") or ""), vs
     raise ultimo
 
 
@@ -166,9 +165,10 @@ class Cache:
             os.replace(tmp, self.arq)
 
 
-def vetores(textos, pedir, cache, modelo, dim=DIM):
+def vetores(textos, pedir, cache, modelo, dim=DIM, again=True):
     """{texto: vetor unitário} de todos os textos: os do cache e, os que faltam, por pedir(lote) → (modelo, vetores), de
-    LOTE em LOTE. modelo: o que o caminho usa (o do CorrerIA vem na resposta; muda a chave do cache). Erro: ErroSentido."""
+    LOTE em LOTE. modelo: o que o caminho usa (o do CorrerIA vem na resposta; muda a chave do cache). Erro: ErroSentido.
+    A resposta veio de outro modelo: começa de novo com ele, porque os vetores de dois modelos não se comparam."""
     unicos = list(dict.fromkeys(texto_limpo(t) for t in textos if texto_limpo(t)))
     out, faltam = {}, []
     for t in unicos:
@@ -178,6 +178,8 @@ def vetores(textos, pedir, cache, modelo, dim=DIM):
         lote = faltam[i:i + LOTE]
         mod, vs = pedir(lote)
         cache.poe(mod, dim, list(zip(lote, vs)))
+        if mod != modelo and again:
+            return vetores(textos, pedir, cache, mod, dim, again=False)
         for t, v in zip(lote, vs):
             out[t] = unitario(v)
     return out

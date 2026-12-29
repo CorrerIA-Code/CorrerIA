@@ -182,7 +182,7 @@
       return { ...clone(d), rev: ST.rev, version: "%%V%%", user: null, features: { ai: true, share: false },
         settings: { ai_entity: st.ai_entity, ai_search: st.ai_search, ai_chat: st.ai_chat || "", voice_stt: st.voice_stt, ai: st.ai !== false, zones: st.zones === true, ha_sensors: st.ha_sensors === true, news: st.news !== false, news_every: st.news_every || 0, news_notify: st.news_notify || "", bens: st.bens !== false, itens: st.itens !== false, consumiveis: st.consumiveis === true, cons_comodo: st.cons_comodo === true, correria: st.correria === true, accent: st.accent ?? null, accent_daily: st.accent_daily ?? null, news_hora: st.news_hora || "10:00", news_aviso: st.news_aviso === true, news_para: st.news_para || [], news_apps: st.news_apps === true, anexos: st.anexos === true, pecas: st.pecas === true, graficos_ordem: st.graficos_ordem || [], graficos_ocultos: st.graficos_ocultos || [],
           ...Object.fromEntries(["agora_ordem", "agora_ocultos", "relatorio_ordem", "relatorio_ocultos"].map((k) => [k, st[k] || []])), backup_auto: st.backup_auto !== false,
-          garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null,
+          garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null, prazos: LAW.data, // O LAW é posto pelo build_preview.py
         notebook: { conectado: false, envios: {} }, // Sem o CorrerIA na prévia, o Mandar ao Gemini Notebook não aparece
         // Sem o GerencIA e o EconomIA na prévia, o porquê no lugar do que depende deles (como no servidor)
         motivos: { valor_hoje: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.", receber: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.",
@@ -1167,7 +1167,7 @@
       comodo: area ? (d.rooms.find((r) => foldName(r.name) === foldName(area)) || {}).id || "" : "", item: (d.items.find((i) => (i.ha || []).includes(id)) || {}).id || "" })) };
     if (method === "GET" && path === "api/pilhas") return { pilhas: d.items.filter((i) => (i.ha || []).includes("d1") && (i.pilha || {}).tipo).map((i) => ({ id: i.id, valor: "12%",
       pilha: i.pilha.n > 1 ? `${i.pilha.n} ${i.pilha.tipo}` : i.pilha.tipo, compra: { id: `pilha:${foldName(i.pilha.tipo)}`, name: `Pilha ${i.pilha.tipo}` } })) };
-    if (path === "api/integracoes" || path === "api/tables") return { tables: [{ nome: "Limites do Google", conferida: "2026-12-29", fonte: "https://cloud.google.com/vision/pricing" }], vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true } };
+    if (path === "api/integracoes" || path.startsWith("api/tables")) return { changed: [], failed: 0, prazos: LAW.data, tables: [{ nome: "Prazos do Código do Consumidor", conferida: LAW.updated, fonte: LAW.source }, { nome: "Limites do Google", conferida: "2026-12-29", fonte: "https://cloud.google.com/vision/pricing" }], vision: { tem_chave: false }, serpapi: { tem_chave: false, fotos: true, mercado: true } };
     if (method === "POST" && path === "api/integracoes/testar") return { ok: false, msg: OFF + "o teste confere a chave." };
     if (path === "api/settings") {
       if (method === "PUT") {

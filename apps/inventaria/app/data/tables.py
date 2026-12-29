@@ -1,7 +1,24 @@
-"""O limite de fotos por mês do Google Cloud Vision, da tabela que fica no GitHub (shared/google_limits.py)."""
+"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: os prazos do Código de Defesa do Consumidor e o limite de fotos por mês do Google Cloud Vision
+(shared/google_limits.py)."""
 import os
 
 import settings
 from shared.google_limits import OnlyTable
 
-LIMITS = OnlyTable(os.path.join(os.path.dirname(os.path.abspath(settings.__file__)), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log.info, "fotos")
+LAW = "consumer-law"
+MAX_DAYS = 3650
+
+
+def check_law(data):
+    """Os prazos, em dias: o de desistir da compra e os de reclamar de um produto durável e de um não durável."""
+    if not isinstance(data, dict) or not all(type(data.get(field)) is int and 1 <= data[field] <= MAX_DAYS for field in ("desistir", "reclamar_duravel", "reclamar_nao_duravel")):
+        raise ValueError("os prazos do Código do Consumidor não valem")
+
+
+LIMITS = OnlyTable(os.path.join(os.path.dirname(os.path.abspath(settings.__file__)), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log.info, "fotos",
+                   others={LAW: check_law}, titles={LAW: "Prazos do Código do Consumidor"})
+
+
+def law():
+    """{desistir, reclamar_duravel, reclamar_nao_duravel}, em dias."""
+    return LIMITS.tables.data(LAW)

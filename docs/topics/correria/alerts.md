@@ -17,7 +17,7 @@ Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem re
 
 - **Módulo parado** (ligado de início): depois de 30 minutos sem resposta de um módulo, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o módulo volta.
 - **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra.
-- **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): só os modelos que a lista oferece.
+- **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
 
 ### Saiu e esqueceu ligado
 

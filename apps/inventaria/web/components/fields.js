@@ -135,15 +135,14 @@ export const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.
 // quantos dias faltam para a garantia acabar (negativo: acabou); null sem garantia
 export const garDias = (it) => (garOn() ? diasAte(garAte(it)) : null);
 export const garTxt = (it) => { const n = garDias(it); return n == null ? "" : garBr(garAte(it)) + (n < 0 ? " · acabou" : n === 0 ? " · acaba hoje" : n <= 60 ? ` · ${n === 1 ? "falta 1 dia" : `faltam ${n} dias`}` : ""); };
-// o prazo que vale agora no que veio pela internet (a conta do return_period.py): 7 dias para devolver, contados do dia em que chegou; depois,
-// 90 para reclamar de defeito, contados da chegada ou do fim da garantia. null sem prazo
-const DESISTIR = 7, DEFEITO = 90;
+// o prazo que vale agora no que veio pela internet (a conta do return_period.py, com os dias da mesma tabela): o para devolver, contado do dia em que
+// chegou; depois, o para reclamar de defeito, contado da chegada ou do fim da garantia. null sem prazo
 export function prazoDe(it) {
   const dia = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); return m && new Date(+m[1], +m[2] - 1, +m[3]); };
   const c = garOn() && it ? dia(it.arrived) : null;
   if (!c) return null;
   const g = dia(it.warranty), h = new Date(), hoje = new Date(h.getFullYear(), h.getMonth(), h.getDate());
-  for (const [tipo, de, dias] of [["devolver", c, DESISTIR], ["defeito", g && g > c ? g : c, DEFEITO]]) {
+  for (const [tipo, de, dias] of [["devolver", c, S.prazos.desistir], ["defeito", g && g > c ? g : c, S.prazos.reclamar_duravel]]) {
     const ate = new Date(de.getFullYear(), de.getMonth(), de.getDate() + dias), n = Math.round((ate - hoje) / 864e5);
     if (n >= 0) return { tipo, n, ate: `${ate.getFullYear()}-${String(ate.getMonth() + 1).padStart(2, "0")}-${String(ate.getDate()).padStart(2, "0")}` };
   }

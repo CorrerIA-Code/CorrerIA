@@ -35,7 +35,8 @@ A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salva
 
 - Ao escolher outro, o CorrerIA testa antes de trocar. Os outros módulos usam o modelo escolhido aqui.
 - **O mais novo**, no alto da lista, troca sozinho por um novo do mesmo tipo, depois do teste. Escolher um modelo desliga.
-- Quando o escolhido sai do ar, entra o mais novo da mesma linha, e a frase embaixo do campo diz qual.
+- Trinta dias antes de o escolhido sair do ar, a frase embaixo do campo, a Conversa e os Gráficos dizem o dia e quem entra no lugar. Quando ele sai, a troca é sozinha: entra o que a empresa manda usar ou, sem ele, o mais novo da mesma linha.
+- Os modelos que passam a fala para texto e que reconhecem o mesmo produto trocam sozinhos do mesmo jeito.
 - **Melhor custo-benefício** marca, em cada empresa, o modelo que mais entrega pelo preço.
 - Quando sai um modelo, uma linha na Conversa e nos Gráficos diz o nome. Se O mais novo trocou e o preço mudou, ela mostra os dois.
 
@@ -49,10 +50,14 @@ Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela qu
 
 Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. O modelo que a tabela não tem usa o preço do [models.dev](https://models.dev/), e todos usam se ela ficar mais de 7 dias sem leitura nova.
 
-O mesmo cartão tem mais três, que o CorrerIA também busca uma vez por dia:
+O mesmo cartão tem outras, que o CorrerIA também busca uma vez por dia:
 
 - **Cidades dos aeroportos**: a cidade que aparece no quadro **Próximo voo**, da lista pública do [OurAirports](https://ourairports.com/data/).
 - **Limites do ar e da terra**: os números dos quadros **Ar da casa** e **Plantas**.
+- **Sites oficiais, para o É golpe?**: os sites das marcas que os golpes mais imitam, e os encurtadores de link. Um site novo entra sozinho quando o Wikidata ou o Banco Central o indicam e o dono dele no [registro.br](https://registro.br/tecnologia/ferramentas/whois/) é a própria empresa.
+- **Preço do WhatsApp**: quantas respostas a Meta dá de graça por mês e quanto custa cada uma depois.
+- **Entrada na Amazon, para a Alexa**: a versão do aplicativo com que o CorrerIA entra na sua conta.
 - **Limites do Google**: quantas buscas por dia a chave do YouTube dá.
+- **Fim dos modelos de IA**: o dia em que cada modelo sai do ar e o que usar no lugar, das páginas da Anthropic, do Google e da OpenAI.
 
 Nos pedidos dos outros módulos, o CorrerIA tira do texto o IMEI, o número de série e o telefone antes de mandar para a IA. Na Conversa, no WhatsApp, no Telegram e na leitura dos e-mails, não: o que você escreve e o que os módulos respondem vão inteiros. As fotos e os PDFs também vão como estão. O CorrerIA pede para a OpenAI não guardar a conversa.

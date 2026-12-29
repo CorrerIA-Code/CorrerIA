@@ -37,6 +37,7 @@
 "gemini-4-hydrogen": [{"desde": "2026-12-29", "entrada": 1.5, "saida": 7.5, "cache_lido": 0.075, "cache_gravado": null}],
 "gemini-4-neon": [{"desde": "2026-12-29", "entrada": 3.0, "saida": 15.0, "cache_lido": 0.15, "cache_gravado": null}],
 "gemini-embedding-001": [{"desde": "2026-12-29", "entrada": 0.15, "saida": 0.0, "cache_lido": null, "cache_gravado": null}],
+"gemini-embedding-2": [{"desde": "2026-12-29", "entrada": 0.2, "saida": 0.0, "cache_lido": null, "cache_gravado": null}],
 "gemini-helium": [{"desde": "2026-12-29", "entrada": 1.5, "saida": 7.5, "cache_lido": 0.075, "cache_gravado": null}],
 "gemini-transcribe-1": [{"desde": "2026-12-29", "entrada": 1.25, "saida": 7.5, "cache_lido": null, "cache_gravado": null}],
 "gpt-5.6-luna": [{"desde": "2026-12-29", "entrada": 0.2, "saida": 1.2, "cache_lido": 0.02, "cache_gravado": 0.25, "grande": {"acima": 272000, "entrada": 0.4, "saida": 1.8, "cache_lido": 0.04, "cache_gravado": 0.5}}],

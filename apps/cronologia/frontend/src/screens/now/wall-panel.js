@@ -55,7 +55,7 @@ export const PainelMixin = (Base) =>
       this._pnAgoraTem = p.current.length > 0;
       // Inside the CorrerIA, its Conversa open takes the place of the sheet (the rest stays where it was): an empty column here, where the page
       // around puts it (_tellChatSlot)
-      const chat = !!(this._embedChat && this._conv && (this._conv.aberta || this._conv.youtube_aberto || this._conv.spotify_aberto)); // O YouTube ou o Spotify no lugar da Conversa
+      const chat = !!(this._embedChat && this._conv && (this._conv.aberta || this._conv.youtube_aberto || this._conv.spotify_aberto || this._conv.radio_aberto)); // O YouTube, o Spotify ou a rádio no lugar da Conversa
       const has = memo !== nothing || chat;
       // As divisórias entre as colunas e, em cada coluna, entre a lista e o bloco de baixo; o tamanho fica no aparelho (PN_TAM_KEY), e dois toques
       // na divisória voltam ao de sempre

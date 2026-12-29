@@ -11,6 +11,7 @@ let stack;
 let c;
 let brasilapi;
 let github;
+const LAW = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/consumer-law.json", import.meta.url), "utf8"));
 const HOLIDAYS = JSON.parse(fs.readFileSync(new URL("../../rootfs/app/tables/holidays.json", import.meta.url), "utf8"));
 const ano = new Date().getFullYear();
 
@@ -18,6 +19,7 @@ before(async () => {
   brasilapi = await httpServer((req, res) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ date: `${ano}-12-25`, name: "Natal", type: "national" }])));
   github = await httpServer((req, res) => {
     const { data } = HOLIDAYS;
+    if (req.url.endsWith("/consumer-law.json")) return res.writeHead(200).end(JSON.stringify({ ...LAW, updated: "2026-12-31", data: { ...LAW.data, reclamar_duravel: 120 } }));
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...HOLIDAYS, updated: "2026-12-31", data: { ...data, fixos: [...data.fixos, { dia: "07-02", nome: "Feriado novo", desde: 2027 }] } }));
   });
   stack = new Stack({ appEnv: { TABELAS_URL: `${github.url}/tables`, BRASILAPI_URL: `${brasilapi.url}/api`, RESOLVIA_FERIADOS_MS: "150" } });
@@ -60,13 +62,17 @@ describe("Dados › Tabelas: the dates for when the BrasilAPI does not answer", 
     assert.deepEqual(boot.tables, [{ nome: "Feriados nacionais", conferida: HOLIDAYS.updated, fonte: HOLIDAYS.source }]);
     assert.deepEqual(boot.holidayRules, HOLIDAYS.data);
     const got = await c.call("resolvia/tables/refresh");
-    assert.deepEqual([got.changed, got.failed, got.tables[0].conferida], [["Feriados nacionais"], 0, "2026-12-31"]);
+    assert.deepEqual([got.changed, got.failed, got.tables[0].conferida], [["Feriados nacionais", "Prazos do Código do Consumidor"], 0, "2026-12-31"]);
+    assert.deepEqual([boot.consumerLaw, got.consumerLaw.reclamar_duravel], [LAW.data, 120]);
     assert.equal(got.holidayRules.fixos.at(-1).nome, "Feriado novo");
-    assert.equal(github.requests[0].url, "/tables/holidays.json");
+    assert.deepEqual(github.requests.map((r) => r.url), ["/tables/holidays.json", "/tables/consumer-law.json"]);
   });
   it("without a repetition in Somente dias úteis, no card", async () => {
     await set({ due_off: true });
     assert.deepEqual((await c.call("resolvia/bootstrap")).tables, []);
+    await set({ consertos_on: true });
+    assert.deepEqual((await c.call("resolvia/bootstrap")).tables, [{ nome: "Prazos do Código do Consumidor", conferida: "2026-12-31", fonte: LAW.source }], "com o Quem consertou ligado, a da lei");
+    await set({ consertos_on: null });
     await set({ due_off: null });
   });
 });

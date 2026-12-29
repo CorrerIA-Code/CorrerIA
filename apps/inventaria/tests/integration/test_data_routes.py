@@ -124,7 +124,10 @@ class Reiniciar(unittest.TestCase):
     def test_chave_dos_outros_apps_continua_a_mesma(self):
         app = AppServer()
         self.addCleanup(app.stop)
-        with open(app.path("share", "integracao.json"), encoding="utf-8") as f:
+        arq, limite = app.path("share", "integracao.json"), time.monotonic() + 15
+        while not os.path.exists(arq) and time.monotonic() < limite:  # é gravado um instante depois de o servidor abrir
+            time.sleep(0.05)
+        with open(arq, encoding="utf-8") as f:
             chave = json.load(f)["chave"]
         app = self.reiniciar(app)
         self.assertEqual(app.get("api/integracao/comodos", headers={"Authorization": f"Bearer {chave}"})[0], 200)

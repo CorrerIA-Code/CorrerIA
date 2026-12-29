@@ -8,7 +8,8 @@ import { text, click, fire, labels, controls, hostOf, render } from "./_lit.mjs"
 import { consertoOk, consertosOk, foneLimpo, paraOsApps, MAX_CONSERTOS } from "../rootfs/app/services/repairs.js";
 import { Gerencia } from "../rootfs/app/integrations/gerencia.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
-import { ConsertosMixin, reaisDe, reaisBR, foneBR, zapDe, diaBR, garantiaQual, GARANTIAS } from "../frontend/src/screens/who-repaired.js";
+import { ConsertosMixin, reaisDe, reaisBR, foneBR, zapDe, diaBR, garantiaQual, guarantees } from "../frontend/src/screens/who-repaired.js";
+import { checkConsumerLaw, useConsumerLaw, warrantyDays } from "../rootfs/app/services/consumer-law.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
 import { DividirMixin } from "../frontend/src/components/split-tasks.js";
 import { GuardaMixin } from "../frontend/src/shared/unsaved-changes.js";
@@ -16,10 +17,26 @@ import { addDays, ymd } from "../frontend/src/helpers/util.js";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { tmpDir, fakeLog, httpServer, closedPort, json } from "./_helpers.mjs";
 
+const LAW = JSON.parse(fs.readFileSync(new URL("../../../shared/tables/consumer-law.json", import.meta.url), "utf8")).data;
+useConsumerLaw(LAW);
 const CASA = "todo.casa";
 const HOJE = ymd(new Date());
 const dia = (n) => ymd(addDays(new Date(), n));
 const um = (m = {}) => ({ id: "aaaaaaaaaaaa", nome: "Carla Refrigeração", fone: "51999991234", valor: 250, data: "2026-11-10", garantia: "2027-02-08", oque: "Trocar a borracha", itens: ["geladeira_1"], gasto: "", em: 1, ...m });
+
+describe("o prazo da lei", () => {
+  it("vem da tabela, e a errada não entra", () => {
+    checkConsumerLaw(LAW);
+    for (const wrong of [null, [], {}, { ...LAW, reclamar_duravel: 0 }, { ...LAW, desistir: "7" }, { ...LAW, reclamar_nao_duravel: 1.5 }, { ...LAW, reclamar_duravel: 99999 }]) assert.throws(() => checkConsumerLaw(wrong), /o prazo/);
+  });
+
+  it("a tabela nova muda o botão e a conta", () => {
+    useConsumerLaw({ ...LAW, reclamar_duravel: 120 });
+    assert.deepEqual([warrantyDays(), guarantees()[0][1], guarantees()[0][2]("2026-08-31"), garantiaQual("2026-08-31", "2026-12-29")], [120, "120 dias", "2026-12-29", "lei"]);
+    useConsumerLaw(LAW);
+    assert.equal(guarantees()[0][1], "90 dias");
+  });
+});
 
 describe("o que o servidor guarda", () => {
   it("só com quem fez e o dia; o resto, conferido", () => {
@@ -129,7 +146,7 @@ describe("os números da tela", () => {
     assert.deepEqual([foneBR("51999991234"), foneBR("5133331234"), foneBR("351912345678"), foneBR("")], ["(51) 99999-1234", "(51) 3333-1234", "351912345678", ""]);
     assert.deepEqual([zapDe("51999991234"), zapDe("351912345678")], ["https://wa.me/5551999991234", "https://wa.me/351912345678"]);
     assert.deepEqual([diaBR("2026-03-05", "2026"), diaBR("2027-03-05", "2026"), diaBR(null)], ["05/03", "05/03/2027", ""]);
-    assert.deepEqual(GARANTIAS.map(([, , f]) => f("2026-08-31")), ["2026-11-29", "2027-02-28", "2027-08-31"], "o mês curto fica no último dia dele");
+    assert.deepEqual(guarantees().map(([, , f]) => f("2026-08-31")), ["2026-11-29", "2027-02-28", "2027-08-31"], "o mês curto fica no último dia dele");
     assert.deepEqual([garantiaQual("2026-08-31", "2026-11-29"), garantiaQual("2026-08-31", "2026-12-25"), garantiaQual("2026-08-31", null)], ["lei", "outra", "nao"]);
   });
 });

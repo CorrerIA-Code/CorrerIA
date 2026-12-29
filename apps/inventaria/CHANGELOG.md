@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.257.0
+
+- **Devolver**: os dias para devolver e para reclamar de defeito vêm de uma tabela. Se a lei mudar, o prazo novo chega sem versão nova.
+- **Tabelas**, em **Mais › Configurações › Dados**: agora também com os prazos do Código do Consumidor, o dia e a fonte.
+
 ## 1.256.0
 
 - **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.

@@ -1,10 +1,11 @@
-"""O robô das tabelas: põe em dia os preços das IAs, todo dia, e os limites do Google, a lista da Farmácia Popular e os aeroportos, toda semana, e vigia as páginas das outras. A página
+"""O robô das tabelas: põe em dia os preços e o fim dos modelos das IAs, todo dia, e os limites do Google, a lista da Farmácia Popular, os aeroportos, os sites oficiais e os
+códigos dos aplicativos, toda semana, e vigia as páginas das outras. A página
 que não respondeu fica no pending.json e é tentada de novo todo dia. Só lê a internet e escreve na pasta das tabelas; quem publica e abre as issues é o tables.yml, com o
 que fica na pasta do --out.
 
 python3 robot/update.py --tables tables --out saida     # como a ação roda
 python3 robot/update.py --tables tables                 # só lê e diz o que faria
-python3 robot/update.py --tables tables --daily         # só os preços das IAs e o que ficou para trás"""
+python3 robot/update.py --tables tables --daily         # só as páginas das IAs e o que ficou para trás"""
 import argparse
 import datetime
 import json
@@ -12,17 +13,35 @@ import os
 import re
 import urllib.parse
 
+import ai_models
 import ai_prices
 import airports
+import app_codes
 import fetch
 import google_limits
 import holidays
+import official_sites
 import popular_pharmacy
 import watch
 
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
 PHARMACY, AIRPORTS, HOLIDAYS = "Farmácia Popular", "Aeroportos", "Feriados"
-BY_HAND, OLD_DAYS = ("home-limits", "bank-notices", "peak-hours", "service-addresses"), 365  # as tabelas sem página que um robô leia, e de quanto em quanto tempo uma pessoa confere
+OLD_DAYS = 365
+
+
+def is_year_old(updated, today):
+    return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(updated)).days > OLD_DAYS
+
+
+def is_last_quarter(updated, today):
+    year, month, _ = today.split("-")
+    return updated < f"{year}-{(int(month) - 1) // 3 * 3 + 1:02d}-01"
+
+
+# As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
+YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses"), YEARLY),
+           "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
 WHAT_TO_DO = ("**O que fazer:** abra a página, veja se {tables} muda e, se mudar, corrija a tabela e ponha o dia de hoje em `updated`. "
@@ -57,7 +76,7 @@ def write(path, text):
 def run_ai_prices(folder, today, save, get=fetch.page, download=fetch.download):
     """(as issues, o que não deu para ler, a frase do commit, o resumo da ação)."""
     before = load(folder, "ai-prices")
-    table, wrong, failed = ai_prices.update(before, today, get)
+    table, wrong, failed = ai_prices.update(before, today, get, uses=ai_models.in_use(load(folder, "ai-models")["data"], today))
     changed = ai_prices.changes(before["data"], table["data"])
     issues = []
     for company, name in ai_prices.NAMES.items():
@@ -80,6 +99,37 @@ def run_ai_prices(folder, today, save, get=fetch.page, download=fetch.download):
         write(os.path.join(folder, "ai-prices.json"), ai_prices.dump(table))
     message = f"Preços das IAs: {'; '.join(changed)}"[:300] if changed else "Preços das IAs: lidos, sem mudança"
     return issues, [f"Preços do {ai_prices.NAMES[c]}: {reason}" for c, reason in failed.items()], message if table != before else "", summary
+
+
+USE_NAMES = {"fala": "passar a fala para texto", "sentido": "comparar palavras pelo sentido"}
+
+
+def run_ai_models(folder, today, save, get=fetch.page):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    before = load(folder, "ai-models")
+    table, wrong, failed, conflicts = ai_models.update(before, today, get)
+    changed, names = ai_models.changes(before["data"], table["data"]), ai_prices.NAMES
+    for company, name in names.items():
+        reason = wrong.get(company) or failed.get(company)
+        say(f"Fim dos modelos do {name}: " + (f"ficam os de antes. {reason}" if reason else "lidos"))
+    for line in changed:
+        say(f"mudou: {line}")
+    if save and table != before:
+        write(os.path.join(folder, "ai-models.json"), ai_models.dump(table))
+    issues = [{"mark": f"ai-models {company} {today[:7]} {watch.fingerprint(reason)[:16]}", "title": f"Fim dos modelos de IA: não entendi a página do {names[company]}",
+               "body": f"**Onde:** {ai_models.READABLE[company]}\n\nContinuam valendo os dias de antes.\n\n{quote(reason)}\n\n"
+                       "**O que fazer:** abra a página. Se ela mudou de forma, o `robot/ai_models.py` precisa aprender a nova."} for company, reason in wrong.items()]
+    issues += [{"mark": f"ai-models days {model} {' '.join(days)}", "title": f"{model}: as páginas oficiais dizem dias diferentes",
+                "body": f"**Os dias:** {', '.join(show_day(day) for day in days)}. A tabela ficou com o mais cedo.\n\n**Onde:** {ai_models.READABLE[table['data']['saem'][model]['empresa']]}\n\n"
+                        "**O que fazer:** nada, se o mais cedo serve. Quando as páginas concordarem, o robô acerta sozinho."} for model, days in conflicts.items()]
+    for company, use, model, day, following in ai_models.ending(table["data"], today):
+        issues.append({"mark": f"ai-models use {model} {day}", "title": f"{model} sai do ar em {show_day(day)}",
+                       "body": f"Os módulos usam esse modelo do {names[company]} para {USE_NAMES[use]}.\n\n" + (
+                           f"**O que vai acontecer:** no dia, entra o `{following}`, que é o que a empresa manda usar.\n\n**O que fazer:** antes disso, teste se ele responde ao mesmo pedido (`apps/correria/app/ai/provider_apis.py`)."
+                           if following else "**O que vai acontecer:** a empresa não disse um substituto que sirva, e o uso vai parar.\n\n**O que fazer:** escolha outro em `usos`, no `tables/ai-models.json`.") + (
+                           " O EconomIA também precisa das medidas do modelo novo em `medidas`: rode o `apps/economia/tests/llm/embeddings.py` com uma chave do Gemini. Sem elas, ele compara pelas letras." if use == "sentido" else "")})
+    message = f"Fim dos modelos de IA: {'; '.join(changed)}"[:300] if changed else "Fim dos modelos de IA: lido, sem mudança"
+    return issues, [f"Fim dos modelos do {names[c]}: {reason}" for c, reason in failed.items()], message if table != before else ""
 
 
 def run_google_limits(folder, today, save, due=lambda name: True, get=fetch.page):
@@ -159,6 +209,44 @@ def run_holidays(folder, today, save, download=fetch.download):
                      "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], [], ""
 
 
+def run_official_sites(folder, today, save, due=lambda name: True, update=official_sites.update):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    names = official_sites.NAMES
+    if not any(due(name) for name in names.values()):
+        return [], [], ""
+    table, added, doubts, failed, wrong = update(load(folder, "scam-signs"), today)
+    say(f"Sites oficiais: entraram {', '.join(added) or 'nenhum'}; para conferir, {len(doubts)}")
+    for source, reason in (failed | wrong).items():
+        say(f"{names[source]}: não li. {reason}")
+    if table and save:
+        write(os.path.join(folder, "scam-signs.json"), official_sites.dump(table))
+    what_to_do = "**O que fazer:** se o site é mesmo da marca, ponha em `outros` na `tables/scam-signs.json`; se deixou de ser, tire. Nos dois casos, ponha o dia de hoje em `updated`. Se nada muda, feche esta issue."
+    issues = [{**doubt, "body": f"{doubt['body']}\n\n{what_to_do}"} for doubt in doubts]
+    issues += [{"mark": f"scam-signs {source} {today[:7]} {watch.fingerprint(reason)[:16]}", "title": f"{names[source]}: não entendi a resposta",
+                "body": f"**Onde:** {official_sites.PAGES[source]}\n\nContinua valendo a tabela de antes.\n\n{quote(reason)}\n\n**O que fazer:** se a fonte mudou de forma, o `robot/official_sites.py` precisa aprender a nova."}
+               for source, reason in wrong.items()]
+    return issues, [f"{names[source]}: {reason}" for source, reason in failed.items()], f"Sites oficiais: {', '.join(added)}"[:300] if table else ""
+
+
+def run_app_codes(folder, today, save, due=lambda name: True, update=app_codes.update):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    issues, failed, messages = [], {}, []
+    for name, title in app_codes.NAMES.items():
+        if not any(due(project) for project in app_codes.projects(name)):
+            continue
+        table, changed, doubts, unread = update(name, load(folder, name), today)
+        say(f"{title}: {', '.join(changed) or 'sem mudança'}; para conferir, {len(doubts)}")
+        if table and save:
+            write(os.path.join(folder, f"{name}.json"), app_codes.dump(table))
+        what_to_do = f"**O que fazer:** veja no projeto por que mudou. Se o novo é o certo, corrija a `tables/{name}.json` e ponha o dia de hoje em `updated`. Se o arquivo mudou de lugar, o `robot/app_codes.py` precisa do caminho novo."
+        issues += [{**doubt, "body": f"{doubt['body']}\n\n{what_to_do}"} for doubt in doubts]
+        failed |= unread
+        messages += [f"{title}: {', '.join(changed)}"] if table else []
+    for where, reason in failed.items():
+        say(f"Projeto {where}: não li. {reason}")
+    return issues, [f"Projeto {where}: {reason}" for where, reason in failed.items()], "; ".join(messages)[:300]
+
+
 def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_all):
     """(as issues, o que não deu para ler)."""
     path, texts_folder = os.path.join(folder, "watch.json"), os.path.join(folder, "watch")
@@ -193,7 +281,11 @@ def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_al
 def sources(folder):
     """{o nome de cada leitura no registro: (a página, as tabelas que dependem dela)}."""
     pages = {f"Preços do {name}": (ai_prices.PAGES[company], ("ai-prices",)) for company, name in ai_prices.NAMES.items()}
+    pages |= {f"Fim dos modelos do {name}": (ai_models.READABLE[company], ("ai-models",)) for company, name in ai_prices.NAMES.items()}
     pages |= {f"Limites do {name}": (google_limits.READABLE[page], ("google-limits",)) for page, name in google_limits.NAMES.items()}
+    pages |= {name: (official_sites.PAGES[source], ("scam-signs",)) for source, name in official_sites.NAMES.items()}
+    for table in app_codes.NAMES:
+        pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
     pages |= {name: (url or load(folder, tables[0])["source"], tables) for name, tables, _, url, _ in watch.PAGES}
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",))}
 
@@ -205,14 +297,14 @@ def neglected(folder, pages):
 
 
 def check_by_hand(folder, pages, today):
-    """As issues das tabelas sem página que o robô leia: a que passou de um ano sem ninguém conferir e a que não tem caminho nenhum."""
+    """As issues das tabelas sem página que o robô leia: a que está na hora de uma pessoa conferir e a que não tem caminho nenhum."""
     issues = []
     for table in (name for name in BY_HAND if os.path.exists(os.path.join(folder, f"{name}.json"))):
-        updated = load(folder, table)["updated"]
-        if (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(updated)).days > OLD_DAYS:
-            issues.append({"mark": f"by-hand {table} {updated}", "title": f"Conferir {table}: mais de um ano sem conferência",
-                           "body": f"A `tables/{table}.json` foi conferida em {show_day(updated)}, e nenhum robô lê a fonte dela.\n\n**O que fazer:** confira na fonte que está em `source` e ponha o dia de "
-                                   "hoje em `updated`, mude ou não mude algum número."})
+        updated, (is_time, when, why) = load(folder, table)["updated"], BY_HAND[table]
+        if is_time(updated, today):
+            issues.append({"mark": f"by-hand {table} {updated}", "title": f"Conferir {table}: {when}",
+                           "body": f"A `tables/{table}.json` foi conferida em {show_day(updated)}. {why}\n\n**O que fazer:** confira na fonte que está em `source` e ponha o dia de hoje em `updated`, mude "
+                                   "ou não mude algum número."})
     return issues + [{"mark": f"neglected {table}", "title": f"A tabela {table} não tem quem a confira",
                       "body": f"A `tables/{table}.json` não está em nenhuma leitura do robô.\n\n**O que fazer:** no `robot/`, ponha a página dela na vigia ou o nome em `BY_HAND`."} for table in neglected(folder, pages)]
 
@@ -254,7 +346,7 @@ def settle(pending, failed, today, pages):
     return now, [show(name) for names in late.values() for name in names], issues, f"\n## Sem resposta\n\n{lines}\n\nO robô tenta de novo amanhã.\n" if unread else ""
 
 
-# {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google e a vigia têm várias páginas, e cada uma é tentada à parte
+# {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
 WEEKLY = {PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays}
 
 
@@ -262,7 +354,7 @@ def main(args=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tables", required=True, help="a pasta das tabelas")
     parser.add_argument("--out", help="a pasta do que a ação publica: issues.json, message.txt, failed.txt e summary.md; sem ela, nada é gravado")
-    parser.add_argument("--daily", action="store_true", help="só os preços das IAs, que se leem todo dia, e as páginas que não responderam nos dias de antes")
+    parser.add_argument("--daily", action="store_true", help="só as páginas das IAs, que se leem todo dia, e as páginas que não responderam nos dias de antes")
     options = parser.parse_args(args)
     today = datetime.datetime.now(BRASILIA).date().isoformat()
     save, waiting = bool(options.out), os.path.join(options.tables, "pending.json")
@@ -270,8 +362,10 @@ def main(args=None):
 
     def due(name):
         return not options.daily or name in pending
+    models = run_ai_models(options.tables, today, save)
     *done, summary = run_ai_prices(options.tables, today, save)
-    rounds = [done, *(run(options.tables, today, save) for name, run in WEEKLY.items() if due(name)), run_google_limits(options.tables, today, save, due),
+    rounds = [done, models, *(run(options.tables, today, save) for name, run in WEEKLY.items() if due(name)), run_google_limits(options.tables, today, save, due),
+              run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due),
               (*run_watch(options.tables, today, save, due), "")]
     issues, failed = [x for r in rounds for x in r[0]], [x for r in rounds for x in r[1]]
     messages = sorted((r[2] for r in rounds if r[2]), key=lambda m: m.endswith("sem mudança"))  # a primeira é o título do commit

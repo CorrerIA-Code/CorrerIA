@@ -176,8 +176,8 @@ export async function lerAss(corpo) {
   A.lendo = false;
   render();
 }
-// O limite grátis do Google, que o servidor busca sozinho (o data/tables.py)
-const tablesCard = () => card('tabelas', 'tabela', 'Tabelas', html`<p class="lead">O limite de buscas de livros do Google. O OdisseIA busca a tabela todo dia.</p>
+// O que muda por decisão de fora, que o servidor busca sozinho (o data/tables.py)
+const tablesCard = () => card('tabelas', 'tabela', 'Tabelas', html`<p class="lead">O que muda por decisão de fora. O OdisseIA busca a versão nova todo dia.</p>
         ${(S.dados.tables || []).map(t => html`<div class="exp-linha"><div><b>${ic('tabela', 'ic-s')}${t.nome}</b><span>${t.conferida ? `Conferida em ${t.conferida.split('-').reverse().join('/')}.` : 'O Google não publica este número.'} ${site(t.fonte, 'Ver a fonte')}</span></div></div>`)}
         <div class="acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div>`);
 export function refreshTables() {

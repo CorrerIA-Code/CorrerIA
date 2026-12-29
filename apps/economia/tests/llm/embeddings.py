@@ -1,14 +1,16 @@
 """Calibra os limites do Comparar pelo sentido com a API do Gemini de verdade. À mão, nunca no CI:
 
-GEMINI_API_KEY=<chave> python tests/llm/embeddings.py
+GEMINI_API_KEY=<chave> python tests/llm/embeddings.py [o modelo; sem ele, o da tabela]
 
 A chave só na variável (nada fica guardado). Pede os vetores dos pares inventados abaixo (o mesmo produto escrito de outro jeito e os que só
-parecem), mostra o cosseno de cada um e sugere o SENTIDO_ACEITA, o SENTIDO_RECUSA e a SENTIDO_MARGEM do server.py, para comparar com os de agora. Vão
+parecem), mostra o cosseno de cada um e sugere a linha dele em «medidas», no shared/tables/ai-models.json. Vão
 só os nomes destes pares."""
+import json
 import os
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+TABLE = os.path.join(AQUI, "..", "..", "..", "..", "shared", "tables", "ai-models.json")
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "app"))
 from ai import embeddings  # noqa: E402
 
@@ -33,14 +35,16 @@ def main():
     chave = os.environ.get("GEMINI_API_KEY", "").strip()
     if not chave:
         sys.exit("Ponha a chave do Gemini em GEMINI_API_KEY (só na variável: nada fica guardado).")
+    with open(TABLE, encoding="utf-8") as f:
+        model = sys.argv[1] if len(sys.argv) > 1 else json.load(f)["data"]["usos"]["gemini"]["sentido"]
     textos = list(dict.fromkeys([t for p in IGUAIS + OUTROS for t in p] + [t for d in DISPUTA for t in d]))
     vs = {}
     for i in range(0, len(textos), embeddings.LOTE):
         lote = textos[i:i + embeddings.LOTE]
-        _, v = embeddings.pelo_gemini(lote, chave)
+        _, v = embeddings.pelo_gemini(lote, chave, model)
         vs.update({t: embeddings.unitario(x) for t, x in zip(lote, v)})
     cos = lambda a, b: embeddings.cosseno(vs[a], vs[b])  # noqa: E731
-    print(f"Modelo {embeddings.MODELO}, {embeddings.DIM} números por nome.\n\nO mesmo produto:")
+    print(f"Modelo {model}, {embeddings.DIM} números por nome.\n\nO mesmo produto:")
     iguais = sorted((cos(a, b), a, b) for a, b in IGUAIS)
     for s, a, b in iguais:
         print(f"  {s:.3f}  {a} × {b}")
@@ -57,11 +61,11 @@ def main():
     print(f"\nO menor do mesmo produto: {menor_igual:.3f}; o maior dos outros: {maior_outro:.3f}.")
     if menor_igual > maior_outro:
         meio = (menor_igual + maior_outro) / 2
-        print(f"Sugestão: SENTIDO_ACEITA = {min(menor_igual, meio + 0.02):.2f}, SENTIDO_RECUSA = {max(maior_outro, meio - 0.02):.2f}, "
-              f"SENTIDO_MARGEM = {max(0.02, min(folgas) / 2):.2f}.")
+        row = {"aceita": round(min(menor_igual, meio + 0.02), 2), "recusa": round(max(maior_outro, meio - 0.02), 2), "margem": round(max(0.02, min(folgas) / 2), 2)}
+        print(f'Sugestão: "{model}": {json.dumps(row)}')
     else:
-        print("Os dois grupos se misturam: o sentido sozinho não separa. Deixe o SENTIDO_ACEITA acima do maior dos outros "
-              f"({maior_outro:.2f}) e o SENTIDO_RECUSA abaixo do menor do mesmo produto ({menor_igual:.2f}); no meio, as letras decidem.")
+        print("Os dois grupos se misturam: o sentido sozinho não separa. Deixe a aceita acima do maior dos outros "
+              f"({maior_outro:.2f}) e a recusa abaixo do menor do mesmo produto ({menor_igual:.2f}); no meio, as letras decidem.")
 
 
 if __name__ == "__main__":

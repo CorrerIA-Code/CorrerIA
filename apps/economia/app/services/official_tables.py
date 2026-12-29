@@ -1,5 +1,5 @@
 """As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado, a lista da Farmácia Popular, os alimentos
-das alergias e os limites do Google. Aqui fica o que confere
+das alergias, os limites do Google e o fim de cada modelo de IA, com as medidas do sentido. Aqui fica o que confere
 cada uma: a que não passa inteira não entra, e a de antes continua valendo."""
 import os
 import re
@@ -9,7 +9,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import google_limits, live_tables
+from shared import google_limits, live_tables, model_lifecycle
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
 # como a coluna da planilha da CMED: «17», «20.5»
@@ -64,18 +64,21 @@ def check_popular_pharmacy(data):
         raise ValueError("um código ou um remédio repetido")
 
 
-TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table},
+TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
+                                 model_lifecycle.TABLE: model_lifecycle.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
-                                changed=lambda name: name == "allergens" and allergy_rules.use_table(TABLES.data(name)))
-allergy_rules.use_table(TABLES.data("allergens"))
-# Dados › Tabelas: o nome de cada uma para a pessoa
+                                changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
+USE = {"allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table}
+for _name, _use in USE.items():
+    _use(TABLES.data(_name))
+# Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
 TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
 
 
 def for_screen():
-    return [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TABLES.valid, TABLES.list(TITLES), strict=True)]
+    return [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
 
 
 def _google():
@@ -86,7 +89,7 @@ def refresh_now():
     """Dados › Tabelas › Atualizar agora: {changed: os nomes das que mudaram, failed: quantas não vieram, tables}."""
     before = _google()
     done = TABLES.refresh(force=True)
-    changed = [name for name in done["changed"] if name != google_limits.TABLE or _google() != before]  # o robô relê toda semana: com os mesmos números, não é nova
+    changed = [name for name in done["changed"] if name in TITLES and (name != google_limits.TABLE or _google() != before)]  # o robô relê toda semana: com os mesmos números, não é nova
     return {"changed": [TITLES[name] for name in changed], "failed": len(done["failed"]), "tables": for_screen()}
 
 

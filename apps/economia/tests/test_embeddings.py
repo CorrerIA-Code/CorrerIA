@@ -9,7 +9,8 @@ import urllib.request
 
 from support import Cenario
 
-EMB = "/gemini/models/gemini-embedding-001:batchEmbedContents"
+MODEL = "gemini-embedding-001"
+EMB = f"/gemini/models/{MODEL}:batchEmbedContents"
 # os «sentidos» falsos: cada palavra puxa para um eixo; os nomes parecidos ficam perto, os outros longe
 EIXOS = {"leite": 0, "integral": 1, "int": 1, "desnatado": 2, "batata": 3, "palha": 4, "ovo": 5, "ovos": 5, "ovomalte": 6,
          "achocolatado": 6, "arroz": 7, "farinha": 8, "cafe": 9, "condensado": 10}
@@ -84,14 +85,14 @@ class Transporte(Cenario):
         gemini_falso(self.lojas, pedidos)
         c = sen.Cache(os.path.join(self.pasta, "vet.json"))
         textos = [f"Produto {i}" for i in range(250)] + ["Produto 1", "  "]
-        out = sen.vetores(textos, lambda lote: sen.pelo_gemini(lote, "chave-teste"), c, sen.MODELO)
+        out = sen.vetores(textos, lambda lote: sen.pelo_gemini(lote, "chave-teste", MODEL), c, MODEL)
         self.assertEqual(len(out), 250)
         self.assertEqual([len(b["requests"]) for _, b in pedidos], [100, 100, 50], "de 100 em 100")
         cab, corpo = pedidos[0]
         self.assertEqual(cab.get("X-Goog-Api-Key") or cab.get("x-goog-api-key"), "chave-teste")
         self.assertEqual(corpo["requests"][0], {"model": "models/gemini-embedding-001", "content": {"parts": [{"text": "Produto 0"}]},
                                                 "taskType": "SEMANTIC_SIMILARITY", "outputDimensionality": 768})
-        sen.vetores(textos, lambda lote: sen.pelo_gemini(lote, "chave-teste"), c, sen.MODELO)
+        sen.vetores(textos, lambda lote: sen.pelo_gemini(lote, "chave-teste", MODEL), c, MODEL)
         self.assertEqual(len(pedidos), 3, "o mesmo nome não é pedido de novo")
         self.assertAlmostEqual(math.sqrt(sum(x * x for x in out["Produto 0"])), 1.0, places=5)
 
@@ -111,18 +112,18 @@ class Transporte(Cenario):
         for codigo, msg in ((403, r"recusou a chave \(403\)"), (500, "erro 500")):
             gemini_falso(self.lojas, [], codigo)
             with self.assertRaisesRegex(sen.ErroSentido, msg) as e:
-                sen.pelo_gemini(["leite"], "x")
+                sen.pelo_gemini(["leite"], "x", MODEL)
             self.assertEqual(e.exception.codigo, codigo)
         self.lojas.rotas[EMB] = lambda p: (429, {"error": {}})
         with self.assertRaises(sen.ErroSentido) as e:
-            sen.pelo_gemini(["leite"], "x")
+            sen.pelo_gemini(["leite"], "x", MODEL)
         self.assertEqual((e.exception.codigo, e.exception.espera), (429, 30), "sem Retry-After, 30 s")
         self.lojas.rotas[EMB] = lambda p: {"embeddings": [{"values": []}]}
         with self.assertRaisesRegex(sen.ErroSentido, "sem os vetores"):
-            sen.pelo_gemini(["leite"], "x")
+            sen.pelo_gemini(["leite"], "x", MODEL)
         os.environ["SENTIDO_GEMINI"] = "http://127.0.0.1:9/nada"
         with self.assertRaisesRegex(sen.ErroSentido, "Sem conexão"):
-            sen.pelo_gemini(["leite"], "x")
+            sen.pelo_gemini(["leite"], "x", MODEL)
 
     def test_pelo_correria(self):
         sen, pedidos = self.S.embeddings, []
@@ -170,9 +171,9 @@ class Regra(Cenario):
         ofs = self.of("Leite UHT Int. Bemtal 1 litro", "Leite condensado Dunalvi 395 g", "Ovomalte achocolatado 400 g")
         self.assertEqual(self.nomes(S.ofertas_do_item("Leite integral", ofs)), [], "pelas letras, o «Int.» não é integral")
         self.assertEqual(self.nomes(S.ofertas_do_item("Leite integral", ofs, self.vet)), ["Leite UHT Int. Bemtal 1 litro"],
-                         "pelo sentido, é: o tipo inteiro no nome e o sentido acima do SENTIDO_ACEITA")
+                         "pelo sentido, é: o tipo inteiro no nome e o sentido acima da medida aceita")
         self.assertEqual(self.nomes(S.ofertas_do_item("Ovo", ofs, self.vet)), [], "«ovo» não é «Ovomalte»: nem candidato")
-        # as letras batem, o sentido diz que não (abaixo do SENTIDO_RECUSA)
+        # as letras batem, o sentido diz que não (abaixo da recusa)
         bp = self.of("Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg")
         self.assertEqual(self.nomes(S.ofertas_do_item("Batata", bp)), ["Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
         self.assertEqual(self.nomes(S.ofertas_do_item("Batata", bp, self.vet)), ["Batata inglesa Corvelo 1 kg"])
@@ -254,12 +255,47 @@ class Escolha(Cenario):
         S.gemini_migrar()
         self.assertEqual(S.ler_config()["sentido"], "desligado")
 
+    def test_the_model_that_changed(self):
+        """O CorrerIA trocou de modelo: os vetores de um e de outro não se misturam, e sem as medidas do novo a comparação é pelas letras."""
+        S, asked, life = self.S, [], self.S.model_lifecycle
+        self.addCleanup(life.use_table, life._now["data"])
+        self.addCleanup(S._SENTIDO.update, medidas=None, erro=None)
+
+        def answer(p):
+            asked.append(json.loads(p.corpo)["textos"])
+            return {"modelo": self.model, "dim": 768, "vetores": [vetor(t) for t in asked[-1]]}
+        self.lojas.rotas["/api/central/embeddings"] = answer
+        self.config(correria=True)
+        self.central()
+        self.model = "gemini-embedding-001"
+        cfg = S.ler_config()
+        S.sentido_vetores(cfg, ["Leite integral"])
+        self.assertEqual(S.measures(), {"aceita": 0.86, "recusa": 0.7, "margem": 0.04})
+        self.model = "gemini-embedding-2"
+        self.assertIsNone(S.sentido_vetores(cfg, ["Leite integral", "Arroz"]))
+        self.assertEqual(asked[1:], [["Arroz"], ["Leite integral"]], "o que estava guardado é do modelo antigo: pede de novo")
+        self.assertEqual(S.sentido_estado(cfg)["erro"], S.NOT_MEASURED)
+        life.use_table({**life._now["data"], "medidas": {**life._now["data"]["medidas"], self.model: {"aceita": 0.6, "recusa": 0.4, "margem": 0.1}}})
+        self.assertEqual(sorted(S.sentido_vetores(cfg, ["Leite integral", "Batata"])), ["Batata", "Leite integral"])
+        self.assertEqual((S.measures()["aceita"], S.sentido_estado(cfg)["erro"]), (0.6, None))
+        life.use_table({**life._now["data"], "medidas": {}})
+        total = len(asked)
+        self.assertIsNone(S.sentido_vetores(cfg, ["Ovos"]))
+        self.assertEqual(len(asked), total, "o central.json já diz um modelo sem medidas: nada é pedido")
+
+    def test_the_task_goes_in_the_text_of_the_new_model(self):
+        asked = []
+        gemini_falso(self.lojas, asked)
+        self.lojas.rotas["/gemini/models/gemini-embedding-2:batchEmbedContents"] = self.lojas.rotas[EMB]
+        self.S.embeddings.pelo_gemini(["Leite"], "x", "gemini-embedding-2")
+        self.assertEqual(asked[0][1]["requests"][0], {"model": "models/gemini-embedding-2", "content": {"parts": [{"text": "task: sentence similarity | query: Leite"}]}, "outputDimensionality": 768})
+
     def test_pelo_correria(self):
         S, pedidos = self.S, []
 
         def f(p):
             pedidos.append(p.cabecalhos)
-            return {"modelo": "gemini-embedding-002", "dim": 768, "vetores": [vetor(t) for t in json.loads(p.corpo)["textos"]]}
+            return {"modelo": "gemini-embedding-001", "dim": 768, "vetores": [vetor(t) for t in json.loads(p.corpo)["textos"]]}
         self.lojas.rotas["/api/central/embeddings"] = f
         self.config(correria=True)
         self.central()
@@ -267,7 +303,7 @@ class Escolha(Cenario):
         self.assertEqual(list(vs), ["Leite integral"])
         self.assertEqual(pedidos[0]["Authorization"], "Bearer " + S.correria_chave())
         self.assertIn("Gemini pelo CorrerIA", S.uso_resumo()["hoje"]["ias"])
-        self.assertIsNotNone(S._SENTIDO_CACHE.pega("gemini-embedding-002", 768, "leite integral"), "guardado com o modelo que voltou")
+        self.assertIsNotNone(S._SENTIDO_CACHE.pega("gemini-embedding-001", 768, "leite integral"), "guardado com o modelo que voltou")
         self.lojas.rotas["/api/central/embeddings"] = lambda p: (403, {})
         S._SENTIDO_CACHE.d = {}
         self.assertIsNone(S.sentido_vetores(S.ler_config(), ["Arroz"]))

@@ -1,0 +1,18 @@
+{
+ "name": "amazon-app",
+ "updated": "2026-12-29",
+ "source": "https://github.com/chemelli74/aioamazondevices",
+ "about": "Como o CorrerIA (Alexa) e o OdisseIA (Kindle) se apresentam para entrar na conta da Amazon: o código e as versões do aplicativo da Alexa no iPhone, os mesmos do projeto aberto aioamazondevices. O kindle é a versão do leitor do navegador, do projeto ha-kindle-reading. Os outros_aparelhos são os aplicativos da Alexa no Android e no computador, que não são caixas de som. Nada aqui é de uma pessoa.",
+ "data": {
+  "aparelho": "A2IVLV5VM2W81",
+  "versao": "2.2.798175.0",
+  "ios": "27.3.1",
+  "mapa": "6.20.0",
+  "chrome": "152.0.0.0",
+  "kindle": "20000100",
+  "outros_aparelhos": [
+   "A2TF17PFR55MTB",
+   "A1RTAM01W29CUP"
+  ]
+ }
+}

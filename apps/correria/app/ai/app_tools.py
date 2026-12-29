@@ -101,7 +101,7 @@ OPCOES_F = {"nome": "opcoes", "titulo": "Opções do CorrerIA", "grava": False, 
                          "conectada pede para abrir) e as pessoas da casa. Mude com correria_mudar_opcoes."}
 MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA", "grava": True, "apaga": False,
                   "descricao": "Muda opções do CorrerIA (só o que for mandado): casa (o Home Assistant como mais um módulo), sensores, "
-                               "tela_cheia (o botão da Tela cheia, com o painel do CronologIA), youtube (o YouTube da Tela cheia), visita_em_casa (o botão Visita da Tela cheia), com_visita (há visita agora: o dinheiro, os remédios e as contas saem da Tela cheia até a meia-noite; false quando ela vai embora) e rondas (as Rondas: o botão, o aviso e a ronda "
+                               "tela_cheia (o botão da Tela cheia, com o painel do CronologIA), youtube (o YouTube da Tela cheia), radio (as rádios da internet, na tela e nas caixas de som), visita_em_casa (o botão Visita da Tela cheia), com_visita (há visita agora: o dinheiro, os remédios e as contas saem da Tela cheia até a meia-noite; false quando ela vai embora) e rondas (as Rondas: o botão, o aviso e a ronda "
                                "pelo WhatsApp e pelo Telegram), quadros (as listas de sensores dos Gráficos e da Tela cheia), desligadas de início, "
                                "procurar_na_casa_toda (a tela Procurar, um campo só que procura em todos os módulos), mandar_do_celular (o que se compartilha do celular vai para um módulo), apagar_conversas_dias (as conversas paradas há mais dias que isso saem na hora: de 1 a 3650; 0 = nunca), "
                                "recolher_minutos (em quantos minutos sem uso a Conversa recolhe na Tela cheia: de 1 a 120), "
@@ -119,7 +119,7 @@ MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA"
                                "a um teste, que gasta um pouco). O prazo de cada ronda é o avisar_dias do correria_editar_ronda.",
                   "entrada": {"type": "object", "properties": {
                       "casa": {"type": "boolean"}, "sensores": {"type": "boolean"}, "tela_cheia": {"type": "boolean"}, "rondas": {"type": "boolean"},
-                      "youtube": {"type": "boolean"}, "visita_em_casa": {"type": "boolean"}, "com_visita": {"type": "boolean"},
+                      "youtube": {"type": "boolean"}, "radio": {"type": "boolean"}, "visita_em_casa": {"type": "boolean"}, "com_visita": {"type": "boolean"},
                       "quadros": {"type": "boolean"}, "procurar_na_casa_toda": {"type": "boolean"}, "mandar_do_celular": {"type": "boolean"}, "apagar_conversas_dias": {"type": "integer", "minimum": 0, "maximum": settings.APAGAR_MAX},
                       "recolher_minutos": {"type": "integer", "minimum": 1, "maximum": settings.RECOLHER_MAX},
                       "resumo_do_dia": {"type": "boolean"}, "resumo_da_semana": {"type": "boolean"}, "aviso_das_rondas": {"type": "boolean"},

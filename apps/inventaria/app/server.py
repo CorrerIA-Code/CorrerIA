@@ -270,7 +270,7 @@ def main():
     threading.Thread(target=backup.backup_loop, daemon=True).start()  # Criar backup sozinho
     threading.Thread(target=warranty.garantias_loop, daemon=True).start()  # Avisar a garantia que vence
     threading.Thread(target=resolvia.ligar_loop, daemon=True).start()  # O item das tarefas criadas com o ResolvIA fechado
-    threading.Thread(target=tables.LIMITS.loop, daemon=True).start()  # O limite grátis do Google Cloud Vision
+    threading.Thread(target=tables.LIMITS.loop, daemon=True).start()  # As tabelas que mudam por fora
     threading.Thread(target=services_attachments.faxina_loop, daemon=True).start()  # O que fez 30 dias sai do disco
     srv = Servidor(("0.0.0.0", settings.PORT), Handler)
     settings.log.info("InventarIA %s ouvindo na porta %d%s", settings.VERSION, settings.PORT, " (modo dev)" if settings.DEV else "")

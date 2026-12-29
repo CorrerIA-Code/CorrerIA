@@ -1,0 +1,10 @@
+{
+ "name": "whatsapp-price",
+ "updated": "2026-12-29",
+ "source": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing",
+ "about": "Quanto a Meta cobra por uma resposta no WhatsApp a um número do Brasil, desde 01/10/2026: as primeiras de cada mês são grátis, por número da empresa. É conferida à mão, porque a Meta não deixa um robô ler as páginas dela; os preços só mudam no primeiro dia de um trimestre.",
+ "data": {
+  "gratis_por_mes": 1000,
+  "dolar_por_resposta": 0.0068
+ }
+}

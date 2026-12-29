@@ -141,7 +141,7 @@ export function cardAvisos(e) {
   : G.on ? html`<div class="linha-sw"><div>${tituloLinha('casa', 'Chegou em casa')}<span>Quem administra escolhe quem é acompanhado.</span></div></div>` : ''}
       ${G.on ? html`<div class="sub-op"><div class="sub-box" id="chegada-aviso">${chegadaOpcoes()}</div></div>` : ''}
       ${e.apps.some(a => a.app === 'cronologia') ? pedacos([chave('aviso-desp', D.on, 'alarm-clock', 'Despertador de amanhã', 'Na véspera, avisa no celular se o despertador vai tocar tarde para o primeiro compromisso da manhã, ou se não há despertador.', 'Despertador de amanhã'), D.on ? html`<div class="sub-op"><div class="sub-box" id="desp-aviso">${despOpcoes(D)}</div></div>` : '']) : ''}
-      ${ias.length ? chave('aviso-modelo', A.modelo, 'sparkles', 'Modelo novo de IA', `Quando sai um modelo do ${ias.join(', do ').replace(/, (?!.*, )/, ' ou ')}, avisa no celular quem você escolher.`, 'Aviso de modelo novo de IA') : ''}
+      ${ias.length ? chave('aviso-modelo', A.modelo, 'sparkles', 'Modelo novo de IA', `Quando sai um modelo do ${ias.join(', do ').replace(/, (?!.*, )/, ' ou ')}, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.`, 'Aviso de modelo novo de IA') : ''}
       ${ias.length && A.modelo ? html`<div class="sub-op"><div class="sub-box" id="modelo-aviso">${quemRecebe(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
     </section>`;
 }

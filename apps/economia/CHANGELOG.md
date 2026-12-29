@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.185.0
+
+- **O mesmo produto com outro nome**: quando o Google troca o modelo que compara os nomes, o EconomIA acompanha sem versão nova.
+
 ## 1.184.0
 
 - **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.

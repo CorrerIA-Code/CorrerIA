@@ -1,5 +1,15 @@
 # Mudanças
 
+## 1.221.0
+
+- **Rádio**: estações do mundo todo pelo nome, pela cidade ou pelo gênero, com as favoritas da casa. Toca na própria tela, na Tela cheia e nas caixas de som, também pela Conversa: «toca a rádio tal na cozinha». Ligue em **Mais › Configurações › Integrações › Rádio**.
+- **Modelo de IA que vai sair do ar**: trinta dias antes, o cartão da IA, a Conversa e os Gráficos dizem o dia e quem entra no lugar. Com o **Modelo novo de IA** ligado, o celular também avisa.
+- **Troca sozinha**: os modelos que passam a fala para texto e que reconhecem o mesmo produto trocam quando saem do ar, sem versão nova.
+- **É golpe?**: conhece mais 8 sites oficiais de bancos, como o **banco.bradesco**, e mais 60 encurtadores de link. Quando uma marca muda de site, a lista nova chega sem versão nova.
+- **WhatsApp**: embaixo de **Responder pelo WhatsApp**, quantas respostas são grátis por mês e quanto a Meta cobra depois. Os dois números vêm de uma tabela.
+- **Alexa**: a versão do aplicativo com que o CorrerIA entra na Amazon vem de uma tabela. Quando a Amazon mudar, o conserto chega sem versão nova.
+- **Tabelas**, em **Mais › Configurações › Dados**: agora também com os sites oficiais, o preço do WhatsApp, a entrada na Amazon e o fim dos modelos de IA.
+
 ## 1.220.0
 
 - **Páginas vigiadas**: cole o link de um produto, um edital ou uma notícia, e o CorrerIA avisa no celular quando muda, com o de antes e o de agora. Diga o que olhar, como «o preço» ou «inscrições abertas», e só isso avisa. Ligue em **Mais › Configurações › Integrações › Vigiar páginas**.

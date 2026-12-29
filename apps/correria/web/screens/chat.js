@@ -18,6 +18,7 @@ import { botoesGov } from "./gov-emails.js";
 import { icApp } from "./home.js";
 import { eyebrowApp, tituloTela } from "./more.js";
 import { progConversa } from "./program.js";
+import { RADIO_PANEL, hasRadio, isRadioOpen, radioNotice } from "./radio.js";
 import { faixaRonda, rondasOn } from "./rounds-ask.js";
 import { avisoDados, pendentes } from "./settings.js";
 import { SPOTIFY_PANEL, isSpotifyOpen, spotifyReady } from "./spotify-place.js";
@@ -125,7 +126,7 @@ export const tocar = (a, v) => {
   if (v != null) b.dataset.v = v;
   document.body.appendChild(b); b.click(); b.remove();
 };
-const TELAS_ABRE = [['tela-agora', 'Gráficos'], ['tela-rondas', 'Rondas'], ['tela-encomendas', 'Encomendas'], ['pw-open', 'Páginas vigiadas'], ['tela-alexa', 'Alexa'], ['tela-programar', 'Programar'], ['tela-celular', 'Do celular'], ['tela-relatorio', 'Relatório'],
+const TELAS_ABRE = [['tela-agora', 'Gráficos'], ['tela-rondas', 'Rondas'], ['tela-encomendas', 'Encomendas'], ['pw-open', 'Páginas vigiadas'], ['tela-alexa', 'Alexa'], ['tela-radio', 'Rádio'], ['tela-programar', 'Programar'], ['tela-celular', 'Do celular'], ['tela-relatorio', 'Relatório'],
   ['tela-ano', 'O ano da casa'], ['tela-quadros', 'Quadros'], ['opcoes', 'Configurações'], ['sobre', 'Sobre']];
 export const mapaTelas = () => ({
   telas: TELAS_ABRE, abas: ABAS.map(([k, n]) => [k, n]), config: 'opcoes',
@@ -215,8 +216,8 @@ export function conversa(e) {
           ${M && M.length ? html`<button class="bt-icone" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('nova')}</button>` : ''}`}
           ${e.apps.length && rondasOn(e) && !lateral() ? html`<button class="bt-icone${c.rondas || c.ronda ? ' on' : ''}${nAtras(e) ? ' aviso' : ''}" data-a="rondas" aria-label="${nAtras(e) ? `Roteiros: ${nAtras(e)} ${nAtras(e) === 1 ? 'ronda atrasada' : 'rondas atrasadas'}` : 'Roteiros'}" title="Roteiros" aria-expanded="${c.rondas ? 'true' : 'false'}">${ic('ronda')}${nAtrasB(nAtras(e))}</button>` : ''}
           ${botaoProcurar(e)}${botaoCheia(e)}${botaoAdicionar(e)}${lateral() || S.cheia ? '' : html`<button class="bt-icone" data-a="mais" aria-label="Mais" title="Mais">${ic('mais')}</button>`}</div></header>
-      ${temMsgs ? '' : pedacos([pendentes(e), progConversa(e), aviso])}
-      <div class="ch-lista" id="ch-lista" data-rolagem=${temMsgs ? 'fim' : nothing}>${corpo}${temMsgs ? pedacos([progConversa(e), aviso, pendentes(e)]) : ''}</div>
+      ${temMsgs ? '' : pedacos([radioNotice(), pendentes(e), progConversa(e), aviso])}
+      <div class="ch-lista" id="ch-lista" data-rolagem=${temMsgs ? 'fim' : nothing}>${corpo}${temMsgs ? pedacos([progConversa(e), aviso, radioNotice(), pendentes(e)]) : ''}</div>
       <div class="ch-pe" data-rolagem-pe>
         ${faixaRonda()}
         ${aberto ? html`<div class="ch-rapidas">${blocoPerguntas(e)}</div>` : ''}${menu}
@@ -240,5 +241,5 @@ export function botaoCheia(e) {
   // Fixar (a Conversa não recolhe mais) e Recolher (só solta)
   const f = fixa(), tf = f ? 'Soltar a Conversa' : 'Fixar a Conversa aberta';
   // O YouTube no alto da Conversa, enquanto a CronologIA não tem o botão dele no alto do painel
-  return html`${ytPode(e) && !YT.botaoPainel ? html`<button class="bt-icone${YT.aberto ? ' on' : ''}" data-a="yt-abrir" aria-pressed="${YT.aberto}" aria-label="YouTube" title="YouTube">${ic('youtube')}</button>` : ''}${spotifyReady(e) && !SPOTIFY_PANEL.button ? html`<button class="bt-icone" data-a="spotify-toggle" aria-pressed="${isSpotifyOpen()}" aria-label="Spotify" title="Spotify">${ic('music')}</button>` : ''}<button class="bt-icone${f ? ' on' : ''}" data-a="conversa-fixar" aria-pressed="${f}" aria-label="${tf}" title="${tf}">${ic('pin')}</button>${f ? '' : html`<button class="bt-icone" data-a="conversa-recolher" aria-label="Recolher a Conversa" title="Recolher a Conversa">${ic('recolher')}</button>`}${cabPainel() ? '' : html`<button class="bt-icone on" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button>`}`;
+  return html`${ytPode(e) && !YT.botaoPainel ? html`<button class="bt-icone${YT.aberto ? ' on' : ''}" data-a="yt-abrir" aria-pressed="${YT.aberto}" aria-label="YouTube" title="YouTube">${ic('youtube')}</button>` : ''}${spotifyReady(e) && !SPOTIFY_PANEL.button ? html`<button class="bt-icone" data-a="spotify-toggle" aria-pressed="${isSpotifyOpen()}" aria-label="Spotify" title="Spotify">${ic('music')}</button>` : ''}${hasRadio(e) && !RADIO_PANEL.button ? html`<button class="bt-icone" data-a="radio-panel" aria-pressed="${isRadioOpen()}" aria-label="Rádio" title="Rádio">${ic('radio')}</button>` : ''}<button class="bt-icone${f ? ' on' : ''}" data-a="conversa-fixar" aria-pressed="${f}" aria-label="${tf}" title="${tf}">${ic('pin')}</button>${f ? '' : html`<button class="bt-icone" data-a="conversa-recolher" aria-label="Recolher a Conversa" title="Recolher a Conversa">${ic('recolher')}</button>`}${cabPainel() ? '' : html`<button class="bt-icone on" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button>`}`;
 }

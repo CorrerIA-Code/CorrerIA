@@ -13,7 +13,8 @@ import urllib.parse
 import urllib.request
 
 HOSTS = {"www.gov.br", "brasilindicadores.com.br", "platform.claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "models.dev",
-         "developers.google.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br"}
+         "developers.google.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br", "www2.camara.leg.br",
+         "www.wikidata.org", "olinda.bcb.gov.br", "rdap.registro.br", "raw.githubusercontent.com"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024

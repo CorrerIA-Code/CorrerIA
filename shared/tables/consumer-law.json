@@ -1,0 +1,11 @@
+{
+ "name": "consumer-law",
+ "updated": "2026-12-29",
+ "source": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html",
+ "about": "Os prazos do Código de Defesa do Consumidor (Lei 8.078/1990), em dias: para desistir do que foi comprado fora da loja (art. 49) e para reclamar de defeito num produto durável e num não durável (art. 26). O texto é o atualizado da Câmara dos Deputados.",
+ "data": {
+  "desistir": 7,
+  "reclamar_duravel": 90,
+  "reclamar_nao_duravel": 30
+ }
+}

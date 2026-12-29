@@ -19,3 +19,14 @@ O jeito de conversar com alguns serviços sem caminho oficial foi aprendido com 
 [aioamazondevices](https://github.com/chemelli74/aioamazondevices) e [alexapy](https://gitlab.com/keatontaylor/alexapy) (Apache-2.0),
 [alexa-remote](https://github.com/Apollon77/alexa-remote) (MIT), [Album Slideshow](https://github.com/eyalgal/album_slideshow) (MIT),
 [ha-kindle-reading](https://github.com/silvercj/ha-kindle-reading) e [omakindle](https://github.com/minholi/omakindle) (MIT).
+
+Os códigos públicos dos programas das lojas de jogos (`shared/tables/store-codes.json`) são os mesmos destes projetos, de onde o robô das tabelas os lê:
+[legendary](https://github.com/legendary-gl/legendary), [heroic-gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl), [nile](https://github.com/imLinguin/nile) e
+[Lutris](https://github.com/lutris/lutris) (GPL-3.0), [psn-api](https://github.com/achievements-app/psn-api),
+[PlayniteAchievements](https://github.com/justin-delano/PlayniteAchievements) e [playnite-plugincommon](https://github.com/Lacro59/playnite-plugincommon) (MIT),
+[psnawp](https://github.com/isFakeAccount/psnawp) e [galaxy-integration-ea](https://github.com/melcom-creations/galaxy-integration-ea).
+
+Os sites oficiais e os encurtadores (`shared/tables/scam-signs.json`) são conferidos com o [Wikidata](https://www.wikidata.org) e o
+[MISP warning lists](https://github.com/MISP/misp-warninglists) (CC0), os
+[dados abertos do Banco Central](https://dadosabertos.bcb.gov.br/dataset/relacao-de-instituicoes-em-funcionamento-no-pais) (ODbL) e a lista
+[url-shorteners](https://github.com/PeterDaveHello/url-shorteners) (CC BY-SA 4.0).

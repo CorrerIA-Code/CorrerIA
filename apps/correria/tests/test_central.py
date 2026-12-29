@@ -20,12 +20,13 @@ from tests.test_server import pedir_url
 S = importar_servidor()
 from ai import central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
+from ai import private_numbers  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
 
 GEMINI = "teste-gemini-chave-de-mentira_" + "x" * 14
 CLAUDE = "sk-ant-api03-chave-de-teste-" + "y" * 30
 CHAVE_APP = "chave-da-economia-" + "z" * 24
-ROTA_VETOR = f"/models/{P.VETOR_MODELO}:batchEmbedContents"
+ROTA_VETOR = f"/models/{P.embedding_model()}:batchEmbedContents"
 HELIUM = "/models/gemini-helium:generateContent"  # o Gemini de uma casa nova
 
 
@@ -763,9 +764,9 @@ class TestPartes(unittest.TestCase):
         casos = {"Ligue (11) 99999-1234 amanhã": "Ligue […] amanhã", "+55 11 98765-4321": "[…]", "IMEI 012345678901234": "IMEI […]",
                  "R$ 1.234,56 em 20/11": "R$ 1.234,56 em 20/11", "Série 2024 nova": "Série 2024 nova"}
         for t, esperado in casos.items():
-            self.assertEqual(P.limpar(t), esperado, t)
-        self.assertTrue(P.sobra("123 456 789 012"))
-        self.assertFalse(P.sobra("de 2026-12-25 a 01/01/2027, às 10:30, R$ 1.299,90"))
+            self.assertEqual(private_numbers.clean(t), esperado, t)
+        self.assertTrue(private_numbers.looks_private("123 456 789 012"))
+        self.assertFalse(private_numbers.looks_private("de 2026-12-25 a 01/01/2027, às 10:30, R$ 1.299,90"))
 
     def test_esquema_de_cada_seletor(self):
         s, livres = P.esquema({"t": {"selector": {"text": {"multiline": True}}, "required": True},

@@ -31,6 +31,7 @@ from integrations.page_reader import Refused
 from services.page_reading import ENGINES
 from shared import speech_text as F
 from ai import openrouter
+from ai import private_numbers
 from ai import provider_apis as P
 
 ROTAS = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "buscar", "/api/central/gerar": "gerar",
@@ -131,8 +132,8 @@ class Central:
         if not cfg.get("central_apps"):
             return out
         if cfg.get("gemini_chave"):
-            out["embeddings"] = {"modelo": P.VETOR_MODELO, "dim": P.DIM, "rota": "/api/central/embeddings"}
-            out["transcrever"] = {"id": F.GEMINI, "nome": IAS[F.GEMINI][1], "modelo": P.FALA_MODELO, "rota": "/api/central/transcrever", "vozes": VOZES_S}
+            out["embeddings"] = {"modelo": P.embedding_model(), "dim": P.DIM, "rota": "/api/central/embeddings"}
+            out["transcrever"] = {"id": F.GEMINI, "nome": IAS[F.GEMINI][1], "modelo": P.speech_model("gemini"), "rota": "/api/central/transcrever", "vozes": VOZES_S}
         # As falas em texto que aceitam a ia no pedido (o transcrever de cima, sem ela, é sempre o Gemini)
         falas = [i for i in (F.GEMINI, F.CHATGPT) if cfg.get(f"{IAS[i][0]}_chave")]
         if falas:
@@ -252,13 +253,13 @@ class Central:
     @staticmethod
     def _conferir_embeddings(c):
         textos, tipo = c.get("textos"), c.get("tipo") or "SEMANTIC_SIMILARITY"
-        if tipo not in P.TIPOS_VETOR:
-            raise ValueError("tipo: " + ", ".join(P.TIPOS_VETOR) + ".")
+        if tipo not in P.TASK_TEXT:
+            raise ValueError("tipo: " + ", ".join(P.TASK_TEXT) + ".")
         if not isinstance(textos, list) or not 1 <= len(textos) <= MAX_TEXTOS:
             raise ValueError(f"textos: uma lista de 1 a {MAX_TEXTOS} textos.")
         if any(not isinstance(t, str) or not t.strip() or len(t) > MAX_LETRAS for t in textos):
             raise ValueError(f"textos: cada um com 1 a {MAX_LETRAS} letras.")
-        return {"textos": [P.limpar(t) for t in textos], "tipo": tipo}
+        return {"textos": [private_numbers.clean(t) for t in textos], "tipo": tipo}
 
     def _embeddings(self, app, p, cfg):
         if not cfg.get("gemini_chave"):
@@ -267,8 +268,8 @@ class Central:
         def fazer():
             vs = P.vetores(cfg["gemini_chave"], p["textos"], p["tipo"])
             return vs, {"entrada": math.ceil(sum(len(t) for t in p["textos"]) / 4)}
-        vs = self._chamar(app, f"sentido:{app}", P.VETOR_MODELO, len(p["textos"]), "embeddings", cfg, fazer)
-        return {"modelo": P.VETOR_MODELO, "dim": P.DIM, "vetores": vs}
+        vs = self._chamar(app, f"sentido:{app}", P.embedding_model(), len(p["textos"]), "embeddings", cfg, fazer)
+        return {"modelo": P.embedding_model(), "dim": P.DIM, "vetores": vs}
 
     # buscar
     @staticmethod
@@ -280,15 +281,15 @@ class Central:
             raise ValueError(f"instrucoes: até {MAX_INSTRUCOES} letras.")
         if formato not in ("texto", "json"):
             raise ValueError("formato: texto ou json.")
-        perg = P.limpar(perg)
-        if P.sobra(perg):  # vai para a Busca do Google: com um IMEI, um número de série ou um telefone, não vai
+        perg = private_numbers.clean(perg)
+        if private_numbers.looks_private(perg):  # vai para a Busca do Google: com um IMEI, um número de série ou um telefone, não vai
             raise ValueError("A pergunta tem um IMEI, um número de série ou um telefone: tire e mande de novo.")
         ia = c.get("ia")  # Quem busca; sem ia, o de antes (o Gemini, ou outro quando só ele tem chave)
         if ia is not None and ia not in IAS:
             raise ValueError("ia: " + " ou ".join(IAS) + ".")
         if ia is not None and IAS[ia][0] not in ORDEM_BUSCA:
             raise ValueError(f"O {NOME_IA[IAS[ia][0]]} não pesquisa na internet: escolha outra IA.")
-        return {"pergunta": perg, "instrucoes": P.limpar(instr), "formato": formato, "ia": ia}
+        return {"pergunta": perg, "instrucoes": private_numbers.clean(instr), "formato": formato, "ia": ia}
 
     def _buscar(self, app, p, cfg):
         prov = IAS[p["ia"]][0] if p["ia"] else next((x for x in ORDEM_BUSCA if cfg.get(f"{x}_chave")), "gemini")
@@ -347,7 +348,7 @@ class Central:
         prov = IAS[p["ia"]][0]
         if not cfg.get(f"{prov}_chave"):
             raise _erro(503, f"O CorrerIA está sem a chave do {NOME_IA[prov]}.")
-        usado, modelo = {}, P.FALA_CHATGPT if prov == "chatgpt" else P.FALA_MODELO
+        usado, modelo = {}, P.speech_model("chatgpt" if prov == "chatgpt" else "gemini")
 
         def fazer():
             if prov == "chatgpt":
@@ -389,7 +390,7 @@ class Central:
             raise ValueError("anexos: não vão junto com pesquisar.")
         if pesquisar and IAS[c["ia"]][0] not in ORDEM_BUSCA:
             raise ValueError(f"O {NOME_IA[IAS[c['ia']][0]]} não pesquisa na internet: escolha outra IA.")
-        return {"ia": c["ia"], "task_name": str(c.get("task_name") or "")[:100], "instructions": P.limpar(instr),
+        return {"ia": c["ia"], "task_name": str(c.get("task_name") or "")[:100], "instructions": private_numbers.clean(instr),
                 "structure": estrutura or None, "anexos": anexos, "pesquisar": pesquisar}
 
     def _gerar(self, app, p, cfg):

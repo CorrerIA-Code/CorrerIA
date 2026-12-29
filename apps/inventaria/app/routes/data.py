@@ -18,7 +18,7 @@ def r_tables(h, query):
 
 
 def r_tables_refresh(h, query):
-    h.send_json(tables.LIMITS.refresh_now())
+    h.send_json({**tables.LIMITS.refresh_now(), "prazos": tables.law()})
 
 
 def r_export(h, kind, query):

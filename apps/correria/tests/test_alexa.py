@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 import unittest.mock as mock
 
+from data import tables
 from integrations import alexa as A
 
 AGORA = datetime.datetime(2026, 12, 28, 10, 0).timestamp()  # uma segunda-feira, 10:00
@@ -200,6 +201,16 @@ class Entrada(Base):
         self.assertEqual(self.amazon.pedidos, [])
         self.assertTrue(self.a.estado()["entrando"])
         self.erro(A.PAIS_TXT, self.a.endereco_de_entrada, "xx")
+
+    def test_the_versions_of_the_table(self):
+        new = {**tables.amazon(), "aparelho": "A1EXEMPLO1234", "versao": "9.8.7.0", "ios": "30.1", "mapa": "8.0.0", "chrome": "170.0.0.0"}
+        with mock.patch.object(tables, "amazon", lambda: new):
+            _, q = self.abrir_entrada()
+            self.a.entrar(FIM)
+            self.assertTrue(bytes.fromhex(q["openid.oa2.client_id"].removeprefix("device:")).decode().endswith("#A1EXEMPLO1234"))
+            self.assertIn("Chrome/170.0.0.0 ", self.a._cabecalhos("site", "www.amazon.com.br")["User-Agent"])
+        sent = json.loads(self.amazon.de("/auth/register")[0][3])["registration_data"]
+        self.assertEqual((sent["app_version"], sent["device_type"], sent["os_version"]), ("9.8.7.0", "A1EXEMPLO1234", "30.1"))
 
     def test_entrar(self):
         self.assertEqual(self.a.estado(), {"ligada": False, "conta": "", "pais": "", "site": "", "entrando": False, "erro": ""})

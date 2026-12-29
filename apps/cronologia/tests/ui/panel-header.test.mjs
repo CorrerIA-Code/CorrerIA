@@ -29,7 +29,7 @@ describe("o alto do painel na Tela cheia", () => {
     assert.ok(relogio < busca && busca === pedir && pedir < botoes, `${relogio} < ${busca} = ${pedir} < ${botoes}`);
     assert.doesNotMatch(painel, /\.pn-busca\.antes/, "sem o Pedir algo, o Procurar não vai mais para antes do relógio");
     // As Anotações do MemorIA entre o Pedir algo e o Conversar; O YouTube do CorrerIA entre as duas; A Visita antes do Conversar
-    assert.match(app, /\$\{h1\}\$\{on \? this\._fullClock\(\) : nothing\}\$\{on \? this\._pnBuscaCampo\(\) : nothing\}\$\{pedir\}\$\{memo\}\$\{yt\}\$\{spotify\}\$\{visita\}\$\{chat\}/, "no HTML também, depois do relógio");
+    assert.match(app, /\$\{h1\}\$\{on \? this\._fullClock\(\) : nothing\}\$\{on \? this\._pnBuscaCampo\(\) : nothing\}\$\{pedir\}\$\{memo\}\$\{yt\}\$\{spotify\}\$\{radio\}\$\{visita\}\$\{chat\}/, "no HTML também, depois do relógio");
     assert.match(app, /this\._fullClock\(\) : nothing\}\$\{on \? this\._pnBuscaCampo\(\) : nothing\}\$\{on \? this\._renderMemoBtn\(\) : nothing\}<button class="full-btn"/, "fora do CorrerIA, o Procurar depois do relógio e as Anotações antes do Sair");
     assert.match(painel, /\.full-btn\.memo-btn \{\s*background: var\(--rv-accent-soft\);/, "com o fundo do Conversar");
   });

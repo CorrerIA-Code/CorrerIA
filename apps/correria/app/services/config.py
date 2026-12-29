@@ -111,6 +111,7 @@ def _config_de(c):
            # O YouTube da Tela cheia, desligado de início; a chave grátis da YouTube Data API v3 (a busca pelo nome) só aqui, nunca na tela
            "youtube_on": c.get("youtube_on") is True,
            "telegram_on": c.get("telegram_on") is True,  # O bot da casa; o token e quem conversa ficam no telegram.json (/data, 600), fora do config e do backup
+           "radio_on": c.get("radio_on") is True,  # A rádio pela internet, desligada de início; as favoritas ficam no banco
            "spotify_on": c.get("spotify_on") is True,  # O Spotify da Tela cheia; o acesso fica no spotify.json (/data, 600), fora do config e do backup
            **outside_keys.saved(c),  # As chaves dos serviços grátis de fora, só aqui; na tela, só o fim
            "tavily_on": c.get("tavily_on") is not False,  # Só vale com a chave: a pessoa desliga sem apagar
@@ -328,7 +329,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "telegram_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "reader_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "telegram_on", "radio_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "reader_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")

@@ -40,7 +40,7 @@ A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o C
 - **Alarmes**: **Novo alarme** pede a Alexa, a hora e os dias. Os lembretes e os timers se mudam na própria Alexa.
 - **Na Conversa**: «avisa na cozinha que cheguei» sai na hora; «me acorda às 7h na Alexa do quarto» espera o **Sim**.
 
-Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa para de responder aqui até o CorrerIA ser atualizado.
+Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa pode parar de responder aqui. Quando é só a versão do aplicativo da Amazon, o conserto chega sozinho: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**. No resto, só com uma versão nova do CorrerIA.
 
 ## Mandar do celular
 

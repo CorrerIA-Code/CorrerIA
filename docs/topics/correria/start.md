@@ -30,7 +30,7 @@ O que você desliga num módulo some do CorrerIA também: a IA não usa, a ronda
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/mais.webp" width="260" alt="O Mais"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/computador.webp" width="520" alt="No computador"></p>
 
-O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, as **Páginas vigiadas**, a **Alexa**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
+O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, as **Páginas vigiadas**, a **Alexa**, a **Rádio**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
 
 De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp e o Telegram respondem que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
 

@@ -23,5 +23,5 @@ def fala_direta(prov):
             settings.log(f"Falar pelo {central.NOME_IA[prov]}:", e.tecnico)
             raise speech_text.ErroFala(str(e), de_novo=True) from None
         finally:
-            providers.registrar_direta(f"fala:correria:{prov}", provider_apis.FALA_CHATGPT if prov == "chatgpt" else provider_apis.FALA_MODELO, uso, time.time() - comeco, erro)
+            providers.registrar_direta(f"fala:correria:{prov}", provider_apis.speech_model("chatgpt" if prov == "chatgpt" else "gemini"), uso, time.time() - comeco, erro)
     return lambda: settings.QUEM_RESPONDE[prov] if config.ler_config()[f"{prov}_chave"] else "", texto

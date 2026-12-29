@@ -1,4 +1,5 @@
 /* Onde o cartão do Spotify fica na Tela cheia: aberto no lugar da Conversa, na barra de baixo com a música tocando, ou fora. */
+import { stopHere } from "../api/radio-player.js";
 import { $ } from "../components/icons.js";
 import { contarAoPainel, esperarLugar, fixa } from "../core/panel-messages.js";
 import { S } from "../core/state.js";
@@ -21,6 +22,7 @@ function place(where) {
 export function openSpotify() {
   if (!S.cheia || !spotifyReady(S.e)) return;
   ytFechar();
+  stopHere();
   if (S.aberta) recolher();
   if (!isSpotifyOpen()) esperarLugar();
   if (!spotifyCard()) document.body.insertBefore(document.createElement('spotify-card'), $('#app'));

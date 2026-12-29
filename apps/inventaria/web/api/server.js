@@ -75,6 +75,7 @@ export async function loadData() {
     amados: Array.isArray(d.amados) ? d.amados : [], // E os amados de fora do inventário (do EconomIA)
     naoAbriu: d.nao_abriu === true, voltou: d.voltou || "", // O arquivo dos dados que estragou
     semBanco: d.sem_banco === true, // Os dados não passaram para o banco
+    prazos: d.prazos || {}, // Os dias do Devolver
     lentNames: Array.isArray(d.lentNames) ? d.lentNames : [], // Os últimos nomes do Emprestado para
     apis: d.apis || null, // As chaves do SerpApi e do Google Cloud Vision
   });

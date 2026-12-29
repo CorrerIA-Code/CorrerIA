@@ -7,6 +7,7 @@ import { adApps, adPode, adicionarDoPainel, cabPainel, pintarNovo, temAdicionar 
 import { QD, mandarQuadro, passarQuadro, pedirQuadro } from "../screens/board-editor.js";
 import { YT, abrirConversa, armarRecolher, cheia, recolher, semPainel, ytPedido } from "../screens/full-screen.js";
 import { tempoDe } from "../screens/settings-messages.js";
+import { RADIO_PANEL, hasRadio, isRadioOpen, toggleRadio } from "../screens/radio.js";
 import { SPOTIFY_PANEL, isSpotifyOpen, spotifyForPanel, toggleSpotify } from "../screens/spotify-place.js";
 import { ytAlternar, ytNv, ytPode } from "../screens/youtube.js";
 import { irNoHA } from "../shared/go-to-panel.js";
@@ -28,7 +29,7 @@ export function contarAoPainel() {
   // aberto conta como a Conversa aberta e fixada
   const ytA = !!(S.cheia && YT.aberto), comoConversa = (ytA && !YT.botaoPainel) || (isSpotifyOpen() && !SPOTIFY_PANEL.button), visita = visitaDoPainel();
   visitaDita = visita;
-  try { q.contentWindow.postMessage({ conversa: { aberta: !!S.aberta || comoConversa, novidade: quantasNovas() > 0, novas: quantasNovas(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: recolheNoPainel(), adicionar: temAdicionar(S.e), fixa: fixa() || comoConversa, youtube: ytPode(S.e), youtube_aberto: ytA, ...spotifyForPanel(), ...(visita === undefined ? {} : { visita }) } }, location.origin); } catch { /* fechou */ }
+  try { q.contentWindow.postMessage({ conversa: { aberta: (!!S.aberta && !(isRadioOpen() && RADIO_PANEL.button)) || comoConversa, radio: hasRadio(S.e), radio_aberto: isRadioOpen(), novidade: quantasNovas() > 0, novas: quantasNovas(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: recolheNoPainel(), adicionar: temAdicionar(S.e), fixa: fixa() || comoConversa, youtube: ytPode(S.e), youtube_aberto: ytA, ...spotifyForPanel(), ...(visita === undefined ? {} : { visita }) } }, location.origin); } catch { /* fechou */ }
 }
 /* O painel manda {painel: "pedir", texto}; vai para a Conversa de sempre, sem abrir, e a resposta volta ao painel ({pedido: {enviando, resposta,
    confirmar, erro}}), com o Sim e o Não quando a IA espera a confirmação. */
@@ -170,6 +171,7 @@ window.addEventListener('message', ev => {
   if (d.painel === 'conversa') alternarConversa();
   else if (d.painel === 'youtube') ytAlternar();  // O botão do YouTube no alto do painel
   else if (d.painel === 'spotify') toggleSpotify();
+  else if (d.painel === 'radio') toggleRadio();
   else if (d.painel === 'visita') alternarVisita();
   else if (d.painel === 'sair') cheia(false);
   else if (d.painel === 'adicionar') adicionarDoPainel(d, q);
@@ -179,6 +181,7 @@ window.addEventListener('message', ev => {
     if (d.legenda === true && !QD.legenda) { QD.legenda = true; pedirQuadro(); }  // E o nome de quem fez, embaixo dela
     if (d.fotos === true && !QD.fotos) { QD.fotos = true; pedirQuadro(); }  // A CronologIA desenha uma foto
     contarAoPainel(); mandarQuadro();
+    if (RADIO_PANEL.button !== (d.radio === true)) { RADIO_PANEL.button = d.radio === true; render(); }
     if (SPOTIFY_PANEL.button !== (d.spotify === true)) { SPOTIFY_PANEL.button = d.spotify === true; render(); }
     if (YT.botaoPainel !== (d.youtube === true)) { YT.botaoPainel = d.youtube === true; render(); }  // A CronologIA desenha o botão do YouTube
   } else if (d.painel === 'placar') { QD.placar = !!d.tem; mandarQuadro(); }

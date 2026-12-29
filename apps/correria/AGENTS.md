@@ -61,7 +61,7 @@ Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma 
 | A Conta do Google, agendas de fora, e-mails do governo, encomendas e o rastreio pelo código, a nota | `docs/rules/google-and-email.md` |
 | Os avisos: backup, correção urgente, saiu, chegada, despertador, golpe, páginas vigiadas; caixas de som, Alexa | `docs/rules/alerts.md` |
 | Rondas, Quadros, Hoje nos apps, kWh | `docs/rules/rounds-and-boards.md` |
-| A Tela cheia, o YouTube e o Spotify | `docs/rules/fullscreen.md` |
+| A Tela cheia, o YouTube, o Spotify e a rádio | `docs/rules/fullscreen.md` |
 | Os dados, o que não abre, as chaves, os cabeçalhos | `docs/rules/data.md` |
 | Onde fica cada coisa | `docs/technical/structure.md`, na raiz, e o `python3 tools/code_map.py correria [palavra]` |
 | Os testes | `tests/README.md` e a skill `testing` |

@@ -62,6 +62,8 @@ O quadro **Foto da NASA do dia** mostra a foto de astronomia que a [NASA escolhe
 - O CorrerIA copia a foto uma vez por dia, depois das 3h, e a tela mostra a cópia. Sem o quadro, a cópia sai e nada é pedido.
 - Pela Conversa: «põe a Foto da NASA do dia na Tela cheia», «o que é a foto da NASA de hoje?».
 
+O botão **Rádio** no alto do painel abre as estações de rádio no lugar da Conversa (veja **Rádio**).
+
 ### YouTube na Tela cheia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>

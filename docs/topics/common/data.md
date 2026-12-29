@@ -9,7 +9,7 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/exportar.webp" width="260" alt="O cartão Exportar"></p>
 
 ###### Só: CorrerIA
-Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
+Baixa um `.zip` com o que o CorrerIA guarda: as configurações, as suas chaves (as do WhatsApp, do Gemini, do Claude e do YouTube), as IAs conectadas, as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, as rádios favoritas e o Uso da IA. **Quem tem esse arquivo usa as suas contas: guarde como uma senha.**
 
 Não vão a Memória da IA, que é de todos os módulos, nem a ronda que está no meio, nem o login do Gemini Notebook, da Conta do Google e da Conta do Outlook: entre de novo. Também não vão o token do Telegram e quem conversa por ele, nem a chave e o CPF do Rastreio de encomendas; a lista das encomendas vai.
 ###### Só: ResolvIA
@@ -229,7 +229,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 - **A cópia do dia**: uma vez por dia, o {{nome}} guarda uma cópia do banco ao lado (`/data/{{banco}}-copia.db`). Se o banco estragar, o que não abrir volta dela.
 - **Baixar banco**, em **Exportar**: uma cópia para abrir num programa como o DB Browser for SQLite, que é grátis. O Excel e o Power BI abrem com o driver ODBC do SQLite. Use as visões, que já têm as colunas com nome. Mudar esse arquivo não muda nada no {{nome}}.
 ###### Só: CorrerIA
-  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
+  - As visões: `v_conversas`, `v_mensagens`, `v_mensagens_do_whatsapp`, `v_mensagens_do_telegram`, `v_registro`, `v_rondas`, `v_paginas`, `v_radios`, `v_uso_ia` e `v_custo_ia`. O arquivo leva as conversas de todos; as configurações e as chaves não vão.
 ###### Só: ResolvIA
   - As visões: `v_listas`, `v_tarefas` (o que o {{nome}} guarda de cada uma: prazo, pontos, cômodos, equipamentos, quem faz, observações e passos), `v_repeticoes`, `v_consertos`, `v_anexos`, `v_apagados`, `v_pendentes_desde`, `v_concluidas`, `v_dias`, `v_dias_das_pessoas`, `v_uso_ia` e `v_uso_ia_pedidos`. O prazo e as observações que a própria lista guarda ficam no Home Assistant: a **Planilha (CSV)** traz esses também.
 ###### Só: CronologIA
@@ -267,7 +267,7 @@ Tudo fica num banco SQLite, o `/data/odisseia.db`, que entra no backup do Home A
 **Apagar tudo**, depois de confirmar, apaga tudo, menos as configurações. Antes, uma cópia vai para **Versões anteriores**.
 
 ###### Só: CorrerIA
-- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
+- **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou), as páginas vigiadas, as rádios favoritas e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. O Rastreio de encomendas desliga e perde a lista, a chave e o CPF. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, o Telegram, a aparência), as IAs conectadas e a Memória da IA.
 ###### Só: ResolvIA
 - **Saem** os itens das listas ligadas aqui, no Home Assistant, e o que o {{nome}} guarda deles (repetições, pontos, cômodos, equipamentos e quem faz), os **Apagados** e o histórico dos **Gráficos**.

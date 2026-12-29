@@ -22,7 +22,7 @@ def vai(tela, aba=""):
 
 # o botão chega com os dados do Relatório; quando a régua derruba o servidor, ele não vem, e fica a tela do erro
 ORDEM = """async () => { for (let n = 0; n < 60; n++) { const b = document.querySelector('#app .ordem-fim'); if (b) { b.click(); return; } await new Promise((r) => setTimeout(r, 50)); } }"""
-TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(vai("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Relatório", vai("relatorio")), ("Mais", vai("mais")),
+TELAS = [("Conversa", vai("conversa")), ("Agora", vai("agora")), ("Conversas", vai("conversas")), ("Rondas", vai("rondas")), ("Escolher a ronda", vai("ronda-escolha")), ("Quadros", vai("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(vai("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Relatório", vai("relatorio")), ("Mais", vai("mais")), ("Rádio", vai("radio")),
          ("Integrações", vai("opcoes", "apps")), ("WhatsApp", vai("opcoes", "whatsapp")), ("MCP", vai("opcoes", "mcp")), ("Dados", vai("opcoes", "dados")), ("Aparência", vai("opcoes", "aparencia")), ("Opções", vai("opcoes", "opcoes")), ("Sobre", vai("sobre")),
          ("Adicionar", lambda pg: (pg.evaluate(vai("agora")), pg.wait_for_timeout(300), pg.evaluate("() => document.querySelector('#app [data-a=\"adicionar\"]').click()"))),
          ("Ordem do Relatório", lambda pg: (pg.evaluate(vai("relatorio")), pg.evaluate(ORDEM)))]
@@ -43,6 +43,15 @@ class ReguaDaFamilia(Base):
         S.gravar_arquivo(S.PAGES_FILE, {"ligado": True, "recebe": [], "paginas": pages})
         self.addCleanup(S._tirar_dado, S.PAGES_FILE)
 
+    def radio(self):
+        """Duas favoritas de nome comprido, uma tocando na caixa de exemplo."""
+        stations = [{"id": f"00000000-0000-4000-8000-00000000000{n}", "name": name, "url": "https://som.exemplo.com/ao-vivo", "country": "BR", "state": "São Paulo", "tags": ["jazz", "bossa nova"], "codec": "MP3", "bitrate": 128, "hls": False}
+                    for n, name in enumerate(("Rádio Farol da Praia do Norte de Exemplo e Região 101,9", "Rádio Jacarandá"), 1)]
+        S.gravar_arquivo(S.context.RADIO.path, {"favoritas": stations})
+        S.context.RADIO.playing["media_player.caixa_da_sala"] = (stations[0], time.time() + 3600)
+        self.addCleanup(S.context.RADIO.playing.clear)
+        self.addCleanup(S._tirar_dado, S.context.RADIO.path)
+
     def test_todas_as_telas(self):
         self.publicar_app()
         em = datetime.now().replace(microsecond=0).isoformat()
@@ -53,9 +62,10 @@ class ReguaDaFamilia(Base):
             ({"espera": "Claude"}, {"falta": "O site não deixa programas lerem essa página.", "motivo": "robots", "parou": True}, {"visto": {"marcas": ["a"], "linhas": ["R$ 1.299,90"]}, "lida": time.time()},
              {"mudancas": [{"em": em[:16], "frase": "O preço baixou de R$ 1.299,90 para R$ 1.199,90.", "antes": "R$ 1.299,90", "agora": "R$ 1.199,90"}], "lida": time.time()}))])
         # A Tela cheia, o Spotify e o Leitor de página ligados: as chaves dela em Opções e os cartões deles, com os passos, em Integrações
-        S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True, "reader_on": True})
-        self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False, "telegram_on": False})
+        S.salvar_config({"mcp": True, "cheia": True, "spotify_on": True, "reader_on": True, "radio_on": True})
+        self.addCleanup(S.salvar_config, {"cheia": False, "spotify_on": False, "reader_on": False, "telegram_on": False, "radio_on": False})
         self.telegram()
+        self.radio()
         panel = os.path.join(S.SHARE_DIR, "cronologia", "integracao.json")
         os.makedirs(os.path.dirname(panel), exist_ok=True)
         with open(panel, "w", encoding="utf-8") as f:

@@ -23,7 +23,7 @@ PROCURAR = {"nome": "procurar", "titulo": "Procurar", "descricao": "Procura um g
             "entrada": {"type": "object", "properties": {"texto": {"type": "string"}}, "additionalProperties": False}}
 PALAVRAS = {"procur": 5, "padaria": 5, "resumo": 7, "contas": 7}
 ROTA = "/models/gemini-3.8-flash:generateContent"
-ROTA_VETOR = f"/models/{P.VETOR_MODELO}:batchEmbedContents"
+ROTA_VETOR = f"/models/{P.embedding_model()}:batchEmbedContents"
 
 
 def vetor(t):

@@ -14,6 +14,7 @@ from integrations import apps
 from ai import direct
 from ai import ai_correria as ia
 from ai import openrouter
+from ai import private_numbers
 from ai import provider_apis
 from ai import answer, providers
 from integrations import home_assistant
@@ -125,7 +126,7 @@ def pesquisar_direto(c, prov, pesquisa):
     em «Para pesquisar na internet»: o texto, com as fontes no fim (levanta ia.ErroIA)."""
     modelo, comeco = c[f"{prov}_modelo"], time.time()
     try:
-        r = provider_apis.pesquisar(prov, c[f"{prov}_chave"], modelo, provider_apis.limpar(pesquisa), direct.GEMINI_PESQUISA)
+        r = provider_apis.pesquisar(prov, c[f"{prov}_chave"], modelo, private_numbers.clean(pesquisa), direct.GEMINI_PESQUISA)
     except provider_apis.ErroProvedor as e:
         providers.registrar_direta(f"pesquisa:{prov}", e.uso.get("modelo") or modelo, e.uso, time.time() - comeco, e.tecnico)
         settings.log(f"IA ({modelo}): a pesquisa na internet não deu certo: {e.tecnico}")
@@ -139,7 +140,7 @@ def pesquisar_internet(pesquisa):
     """A pesquisa na internet da conversa da tela, pela IA "Para pesquisar na internet" (vazia: a de conversar), que
     precisa ter a busca na web ligada no Home Assistant. Com o Tavily ligado e com créditos, ele vem antes, e ela só entra se ele não achar. Devolve o
     texto do que achou (levanta ia.ErroIA)."""
-    found = context.TAVILY.search(provider_apis.limpar(pesquisa))
+    found = context.TAVILY.search(private_numbers.clean(pesquisa))
     if found:
         return found
     c = config.ler_config()

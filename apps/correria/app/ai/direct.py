@@ -21,6 +21,7 @@ from helpers import messengers
 from integrations import apps as A
 from ai import tool_scope as E
 from ai import ai_correria as ia
+from ai import private_numbers
 from ai import provider_apis as P
 
 BUSCA_FERRAMENTAS = {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"}
@@ -303,19 +304,19 @@ GEMINI_PESQUISA = ("Pesquise e responda em português do Brasil, curto, com os n
 
 def texto_ferramenta(f):
     """O texto de uma ferramenta que vira vetor: o app, o título e a descrição (sem IMEI, série e telefone)."""
-    return P.limpar(f"{f['app']['nome']}: {f.get('titulo') or f.get('nome') or ''}. {f.get('descricao') or ''}".strip())[:2000]
+    return private_numbers.clean(f"{f['app']['nome']}: {f.get('titulo') or f.get('nome') or ''}. {f.get('descricao') or ''}".strip())[:2000]
 
 
 def chave_vetor(texto):
     """A chave do vetor guardado: o sha256 do modelo, da dimensão e do texto (mudou um deles, o vetor é outro)."""
-    return hashlib.sha256(f"{P.VETOR_MODELO}|{P.DIM}|{texto}".encode()).hexdigest()
+    return hashlib.sha256(f"{P.embedding_model()}|{P.DIM}|{texto}".encode()).hexdigest()
 
 
 def pergunta_de(historico):
     """O pedido desta vez (as mensagens da pessoa depois da última resposta da IA), sem IMEI, série e telefone."""
     hist = [m for m in historico or [] if isinstance(m, dict)]
     ult = max((i for i, m in enumerate(hist) if m.get("papel") == "ia"), default=-1)
-    return P.limpar(" \n".join(str(m.get("texto") or "") for m in hist[ult + 1:]).strip())[:2000]
+    return private_numbers.clean(" \n".join(str(m.get("texto") or "") for m in hist[ult + 1:]).strip())[:2000]
 
 
 def da_resposta_anterior(historico, todas):
@@ -348,9 +349,9 @@ class Sentido:
         try:
             vs = P.vetores(self.chave, textos, tipo, self.timeout)
         except P.ErroProvedor as e:
-            self.registrar("ferramentas:sentido", P.VETOR_MODELO, {}, time.time() - comeco, e.tecnico)
+            self.registrar("ferramentas:sentido", P.embedding_model(), {}, time.time() - comeco, e.tecnico)
             raise
-        self.registrar("ferramentas:sentido", P.VETOR_MODELO, {"entrada": sum(len(t) for t in textos) // 4}, time.time() - comeco, None)
+        self.registrar("ferramentas:sentido", P.embedding_model(), {"entrada": sum(len(t) for t in textos) // 4}, time.time() - comeco, None)
         return vs
 
     def documentos(self, todas):
@@ -481,7 +482,7 @@ class Gemini(Claude):
         """A internet_pesquisar: a busca com fonte do Google; as fontes viram os links embaixo da resposta."""
         comeco = time.time()
         try:
-            r = P.buscar(self.chave, self.modelo, P.limpar(pergunta), instrucoes=GEMINI_PESQUISA)
+            r = P.buscar(self.chave, self.modelo, private_numbers.clean(pergunta), instrucoes=GEMINI_PESQUISA)
         except P.ErroProvedor as e:
             self.registrar("pesquisa:gemini", self.modelo, e.uso, time.time() - comeco, e.tecnico)
             raise ia.ErroIA(frase(e), e.tecnico) from None

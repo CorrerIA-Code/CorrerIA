@@ -578,6 +578,10 @@
    ]
   },
   "python": {
+   "amazon_app.py": [
+    "correria",
+    "odisseia"
+   ],
    "__init__.py": [
     "correria",
     "gerencia",
@@ -676,6 +680,10 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "model_lifecycle.py": [
+    "correria",
+    "economia"
    ],
    "google_limits.py": [
     "correria",
@@ -1536,6 +1544,10 @@
    "ai-prices.json": [
     "correria"
    ],
+   "ai-models.json": [
+    "correria",
+    "economia"
+   ],
    "google-limits.json": [
     "correria",
     "inventaria",
@@ -1566,6 +1578,23 @@
     "resolvia",
     "cronologia",
     "gerencia"
+   ],
+   "scam-signs.json": [
+    "correria"
+   ],
+   "whatsapp-price.json": [
+    "correria"
+   ],
+   "amazon-app.json": [
+    "correria",
+    "odisseia"
+   ],
+   "store-codes.json": [
+    "odisseia"
+   ],
+   "consumer-law.json": [
+    "inventaria",
+    "resolvia"
    ]
   }
  }

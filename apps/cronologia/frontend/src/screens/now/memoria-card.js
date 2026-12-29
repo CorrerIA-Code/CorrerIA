@@ -190,11 +190,11 @@ export const MemoriaMixin = (Base) =>
     /**
      * The CorrerIA told whether its Conversa is open: it opening takes the sheet away (they share the place). The sheet fixed stays, under the
      * Conversa (the .pn-junto of the wall-panel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
-     * Conversa, and so does its Spotify (spotify_aberto); the sheet fixed stays, under it.
+     * Conversa, and so do its Spotify and its radio (spotify_aberto, radio_aberto); the sheet fixed stays, under it.
      */
     _memoConversa(antes, agora) {
       const abriu = (k) => !!(agora && agora[k]) && !(antes && antes[k]);
-      if ((abriu("aberta") || abriu("youtube_aberto") || abriu("spotify_aberto")) && this._memoForce && !this._memoFixa()) this._memoAbrir(false);
+      if ((abriu("aberta") || abriu("youtube_aberto") || abriu("spotify_aberto") || abriu("radio_aberto")) && this._memoForce && !this._memoFixa()) this._memoAbrir(false);
       else if (this._memoForce && (antes && antes.recolher_ms) !== (agora && agora.recolher_ms)) this._memoArmar();
     }
 

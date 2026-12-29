@@ -45,7 +45,7 @@ async def main():
                 await pg.wait_for_function(TOAST, arg="Não consegui buscar agora. Continua valendo a tabela que está aqui.")
                 check(await pg.is_enabled("#tablesRefresh") and (await pg.inner_text("#tablesRefresh")).strip() == "Atualizar agora", f"{width}: sem resposta, diz e o botão volta")
                 if width == 320:
-                    for name in ("medicine-icms", "popular-pharmacy", "allergens", "google-limits"):
+                    for name in ("medicine-icms", "popular-pharmacy", "allergens", "google-limits", "ai-models"):
                         site.tables[name] = bundled(name)
                     await pg.click("#tablesRefresh")
                     await pg.wait_for_function(TOAST, arg="As tabelas já estão em dia")

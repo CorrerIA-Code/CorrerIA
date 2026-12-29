@@ -1,10 +1,12 @@
 """O cartão Tabelas de Configurações › Dados, na tela de verdade: uma linha por empresa, com o dia e a página oficial, e o Atualizar agora."""
+from datetime import date, timedelta
 import unittest
 import unittest.mock as mock
 
 from tests.test_screen_report_filters_and_order import Base
 from data import tables
 from services import config
+from shared import model_lifecycle
 
 ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('a').href])"
 BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.getBoundingClientRect(), v = document.querySelector('#versoes .btn, #backup .btn.out').getBoundingClientRect(), c = document.getElementById('tabelas').getBoundingClientRect();
@@ -27,7 +29,8 @@ class TestTables(Base):
                 self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
                 self.assertEqual(self.pg.evaluate(ROWS), shown)
                 self.assertEqual(self.pg.evaluate(BUTTON), {"gaps": [14, 18], "same": True, "inside": True, "wide": False})
-        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Limites do Google"])
+        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp",
+                                                   "Entrada na Amazon, para a Alexa", "Limites do Google", "Fim dos modelos de IA"])
 
     def test_update_now(self):
         self.card()
@@ -38,6 +41,22 @@ class TestTables(Base):
                 self.viu(said)
                 self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")
         self.assertIn("Conferida em 02/01/2027.", self.pg.inner_text("#tabelas"))
+
+    def test_the_model_that_will_leave(self):
+        day = date.today() + timedelta(days=10)
+        before = tables.OTHERS.data("ai-models")
+        self.addCleanup(model_lifecycle.use_table, before)
+        model_lifecycle.use_table({**before, "saem": {"claude-opus-5-6": {"empresa": "claude", "dia": day.isoformat(), "trocas": []}}})
+        config.salvar_config({"claude_chave": "sk-ant-" + "x" * 40, "claude_modelo": "claude-opus-5-6"})
+        self.addCleanup(config.salvar_config, {"claude_chave": ""})
+        self.abrir(largura=390, altura=844)
+        said = f"O Claude Opus 5.6 sai do ar em {day:%d/%m/%Y}."
+        self.pg.wait_for_selector(".aviso-topo.novo")
+        self.assertIn(said, self.pg.inner_text(".aviso-topo.novo"))
+        self.pg.click(".aviso-topo.novo")
+        self.pg.wait_for_selector("#ch-claude .dica")
+        self.assertIn(said, self.pg.inner_text("#ch-claude .campo .dica"))
+        self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 
     def test_the_youtube_limit(self):
         config.salvar_config({"cheia": True, "youtube_on": True, "youtube_chave": "AIza" + "x" * 35})

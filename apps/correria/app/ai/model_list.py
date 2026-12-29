@@ -2,7 +2,7 @@
 
 O que cada um serve fica em /data/modelos.json, fora do backup (a casa lê de novo): {provedor: {em, lista: [{id, nome, linha?, criado?}],
 servidos: [ids], tipos: {tipo: número}, saiu?: {de, para, em}, novos?: [{id, avisado}], troca?: {de, para, em, visto?}, tentou?: {id,
-em}}}. A lista é lida no Salvar e testar, ao ligar o app, a cada 12 horas e quando um pedido responde que o modelo não existe. Sem
+em}, fim?: {id, dia, avisado, visto}}}. A lista é lida no Salvar e testar, ao ligar o app, a cada 12 horas e quando um pedido responde que o modelo não existe. Sem
 internet ou com a resposta vazia, vale a última que veio ou a do provider_apis.py.
 
 - Do Claude: o mais novo de cada linha (Fable, Opus, Sonnet, Haiku) que faz o que os apps pedem: o esforço, a resposta no formato, a foto
@@ -17,14 +17,16 @@ o preço de antes e o de depois quando muda."""
 import re
 import threading
 import time
-from datetime import datetime
+from datetime import date, datetime
 
 from ai import central as C
 from ai import openrouter as O
 from ai import provider_apis as P
+from shared import model_lifecycle
 
 VALE_POR = 12 * 3600
 DE_NOVO = 20 * 3600  # O modelo que não respondeu ao teste do O mais novo espera o dia seguinte
+WARNS_BEFORE = 30  # dias: quanto antes a tela e o celular dizem que o modelo escolhido vai sair do ar
 AVISA_POR = 30 * 86400  # o aviso do modelo que saiu do ar, se a pessoa não escolhe outro (ficar com o que entrou não dispara nada)
 FIXOS = {"gemini": P.GEMINI_MODELOS, "claude": P.CLAUDE_MODELOS, "chatgpt": P.CHATGPT_MODELOS, "openrouter": O.MODELS}
 PADRAO = {"gemini": P.GEMINI_PADRAO, "claude": P.CLAUDE_PADRAO, "chatgpt": P.CHATGPT_PADRAO, "openrouter": O.FREE}
@@ -42,6 +44,11 @@ SEM_NUMERO = {"gemini-helium": (4,)}
 GPT_RE = re.compile(r"^gpt-(\d+(?:\.\d+)*)-([a-z]+)$")
 GPT_FORA = {"audio", "chat", "codex", "cyber", "image", "instruct", "latest", "live", "mini", "nano", "preview", "pro", "realtime", "research", "rosalind",
             "search", "transcribe", "translate", "tts", "turbo", "whisper"}
+
+
+def leaving_text(soon):
+    """«O Claude Opus 4.5 sai do ar em 22/01/2027. No lugar entra o Claude Opus 5.6.»"""
+    return f"O {soon['de']} sai do ar em {'/'.join(reversed(soon['dia'].split('-')))}." + (f" No lugar entra o {soon['para']}." if soon["para"] else " Escolha outro modelo.")
 
 
 def vale(prov, modelo):
@@ -204,14 +211,15 @@ class Modelos:
         lista = [x for x in (d["lista"] if isinstance(d.get("lista"), list) else ()) if isinstance(x, dict) and vale(prov, x.get("id")) and isinstance(x.get("nome"), str) and x["nome"]]
         parte = lambda k: d[k] if isinstance(d.get(k), dict) else {}  # noqa: E731
         numero = lambda n: isinstance(n, list) and all(isinstance(x, int) for x in n)  # noqa: E731
-        saiu, troca, tentou = parte("saiu"), parte("troca"), parte("tentou")
+        saiu, troca, tentou, end = parte("saiu"), parte("troca"), parte("tentou"), parte("fim")
         novos = [{"id": x["id"], "avisado": x.get("avisado") is True} for x in (d["novos"] if isinstance(d.get("novos"), list) else ())
                  if isinstance(x, dict) and vale(prov, x.get("id"))]
         return {"em": d.get("em"), "lista": lista, "servidos": [i for i in (d["servidos"] if isinstance(d.get("servidos"), list) else ()) if vale(prov, i)],
                 **({"tipos": t} if (t := {k: n for k, n in parte("tipos").items() if numero(n)}) else {}), **({"novos": novos} if novos else {}),
                 **({"saiu": {k: saiu.get(k) for k in ("de", "para", "em")}} if vale(prov, saiu.get("de")) and vale(prov, saiu.get("para")) else {}),
                 **({"troca": dict({k: troca.get(k) for k in ("de", "para", "em")}, visto=troca.get("visto") is True)} if vale(prov, troca.get("de")) and vale(prov, troca.get("para")) else {}),
-                **({"tentou": {k: tentou.get(k) for k in ("id", "em")}} if vale(prov, tentou.get("id")) else {})}
+                **({"tentou": {k: tentou.get(k) for k in ("id", "em")}} if vale(prov, tentou.get("id")) else {}),
+                **({"fim": {"id": end["id"], "dia": end.get("dia"), "avisado": end.get("avisado") is True, "visto": end.get("visto") is True}} if vale(prov, end.get("id")) else {})}
 
     def _gravar(self, prov, mudar):
         """A parte de um provedor de novo (mudar devolve ela, ou None para tirar); a do outro fica."""
@@ -295,11 +303,12 @@ class Modelos:
         return modelo in self._parte(prov)["servidos"]
 
     def sucessor(self, prov, modelo):
-        """Quem entra no lugar: o mais novo da mesma linha (Claude e ChatGPT) ou o padrão; sem eles, o primeiro que o app conhece, e só
-        então o primeiro da lista. Vazio sem lista."""
+        """Quem entra no lugar: o que a empresa manda usar, se a chave tem; o mais novo da mesma linha (Claude e ChatGPT) ou o padrão; sem
+        eles, o primeiro que o app conhece, e só então o primeiro da lista. Vazio sem lista."""
         ids = [x["id"] for x in self._parte(prov)["lista"] if not x.get("pago")]  # um pago nunca entra sozinho
         conhecidos = [i for i, _ in FIXOS[prov]]
-        fila = [i for i in ids if prov != "gemini" and modelo and versao(prov, i)[0] == versao(prov, modelo)[0]] + [i for i in ids if P.sem_data(i) == PADRAO[prov]] \
+        advised = (model_lifecycle.leaves(modelo) or {}).get("trocas", ()) if modelo else ()
+        fila = [i for a in advised for i in ids if P.sem_data(i) == P.sem_data(a)] + [i for i in ids if prov != "gemini" and modelo and versao(prov, i)[0] == versao(prov, modelo)[0]] + [i for i in ids if P.sem_data(i) == PADRAO[prov]] \
             + [i for i in ids if P.sem_data(i) in conhecidos] + ids
         return next((i for i in fila if i != modelo), "")
 
@@ -320,6 +329,30 @@ class Modelos:
         """{de, para} com os nomes, enquanto o que entrou no lugar é o modelo de agora; None: nada a dizer."""
         s = self._parte(prov).get("saiu")
         return {k: self.nome(prov, s[k]) for k in ("de", "para")} if s and s["para"] == atual and not self._passou(s["em"], AVISA_POR) else None
+
+    # ---------------------------------------------------------------- o que vai sair
+    def leaving(self, prov, atual):
+        """{de, dia, para} com os nomes, nos 30 dias antes de o modelo escolhido sair do ar; None: nada a dizer."""
+        row = model_lifecycle.leaves(atual) if prov != "openrouter" else None
+        if not row:
+            return None
+        left = (date.fromisoformat(row["dia"]) - datetime.fromtimestamp(self.agora()).date()).days
+        following = self.sucessor(prov, atual)
+        return {"de": self.nome(prov, atual), "dia": row["dia"], "para": self.nome(prov, following) if following else ""} if 0 < left <= WARNS_BEFORE else None
+
+    def _leaving_line(self, prov, atual, not_told):
+        """A frase do que vai sair, até alguém abrir a lista (ou, com not_told, até o celular contar). O dia que muda conta de novo."""
+        soon, told = self.leaving(prov, atual), self._parte(prov).get("fim") or {}
+        if not soon or told.get("id") == atual and told.get("dia") == soon["dia"] and told["avisado" if not_told else "visto"]:
+            return ""
+        return leaving_text(soon)
+
+    def _told_leaving(self, prov, atual, how):
+        """how: «avisado» (o celular) ou «visto» (alguém abriu a lista)."""
+        soon = self.leaving(prov, atual)
+        if soon:
+            same = lambda p: (p.get("fim") or {}).get("id") == atual and p["fim"]["dia"] == soon["dia"]  # noqa: E731
+            self._gravar(prov, lambda p: dict(p, fim={**(p["fim"] if same(p) else {"id": atual, "dia": soon["dia"], "avisado": False, "visto": False}), how: True}))
 
     # ---------------------------------------------------------------- O mais novo
     def mais_novo(self, prov, modelo):
@@ -359,15 +392,18 @@ class Modelos:
         t = p.get("troca") if (p.get("troca") or {}).get("para") == atual else None
         frase = self._frase_da_troca(prov, t, t["para"] in novos, dia) if t and (t["para"] in novos or not por_avisar) else ""
         novos = [i for i in novos if not (frase and i == t["para"])]
-        return ([frase] if frase else []) + ([f"{'Saiu' if len(novos) == 1 else 'Saíram'} {juntar([self.nome(prov, i) for i in novos])}."] if novos else [])
+        end = self._leaving_line(prov, atual, por_avisar)
+        return ([end] if end else []) + ([frase] if frase else []) + ([f"{'Saiu' if len(novos) == 1 else 'Saíram'} {juntar([self.nome(prov, i) for i in novos])}."] if novos else [])
 
-    def avisou(self, prov):
+    def avisou(self, prov, atual=""):
         """O celular já contou (ou o aviso está desligado): nenhum destes avisa depois."""
+        self._told_leaving(prov, atual, "avisado")
         if any(not x["avisado"] for x in self._parte(prov).get("novos", ())):
             self._gravar(prov, lambda p: dict(p, novos=[dict(x, avisado=True) for x in p.get("novos", ())]))
 
-    def viu(self, prov):
+    def viu(self, prov, atual=""):
         """Alguém abriu a lista: as frases saem. A troca sem o preço na tabela fica guardada, para contar o preço quando ele vier."""
+        self._told_leaving(prov, atual, "visto")
         p = self._parte(prov)
         if not p.get("novos") and not p.get("troca"):
             return

@@ -238,7 +238,10 @@ class Tela(unittest.TestCase):
         self.pg.click('[data-a="ligado"]')
         self.aviso("Respostas pausadas")
         self.assertFalse(S.ler_config()["ligado"])
-        self.assertIn("A IA responde as mensagens que chegam.", self.texto("#whatsapp .sub-box .linha-sw"))
+        said = lambda price: (self.pg.evaluate("(p) => { CORRERIA_TESTE.S.e.preco_whatsapp = p; CORRERIA_TESTE.render(); }", price), " ".join(self.texto("#whatsapp .sub-box .linha-sw").split()))[1]  # noqa: E731
+        self.assertIn("A IA responde as mensagens que chegam. As 1.000 primeiras respostas do mês são grátis. Depois, a Meta cobra US$ 0,0068 por resposta.", said({"gratis": 1000, "dolar": 0.0068}))
+        self.assertIn("que chegam. A Meta cobra US$ 0,01 por resposta.", said({"gratis": 0, "dolar": 0.01}))
+        self.assertIn("que chegam. As respostas são grátis.", said({"gratis": 1000, "dolar": 0}))
         self.assertEqual(self.pg.get_attribute('[data-a="ligado"]', "aria-checked"), "false")
         self.pg.click('[data-a="ligado"]')
         self.aviso("Respondendo")
@@ -1765,7 +1768,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         fr = self.frame_do_painel()
         fr.wait_for_function("() => window.__c.length >= 1")
         self.assertEqual(fr.evaluate("window.__c.at(-1)"), {"aberta": False, "novidade": False, "novas": 0, "pedir": True, "recolher_ms": 180000, "adicionar": True,
-                                                                "fixa": False, "youtube": False, "youtube_aberto": False, "spotify": False, "spotify_aberto": False},
+                                                                "fixa": False, "youtube": False, "youtube_aberto": False, "spotify": False, "spotify_aberto": False, "radio": False, "radio_aberto": False},
                          "conta ao painel: recolhida; 1.51.0: a linha de pedido vale; 1.85.0: o Recolher (3 minutos de início), para as Anotações; "
                          "1.120.0: o YouTube (desligado de início)")
         caixa = lambda sel: self.pg.locator(sel).bounding_box()

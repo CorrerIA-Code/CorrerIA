@@ -39,6 +39,7 @@ DOCS = {
     "ronda_pulos": {"arquivo": "ronda_pulos.json"},
     "uso_ia": {"arquivo": "uso_ia.json", "mapas": {"dias": "uso_ia_dias"}, "listas": {"ultimas": "uso_ia_ultimas"}},
     "custo_ia": {"arquivo": "custo_ia.json", "mapas": {"dias": "custo_ia_dias"}},
+    "radio": {"arquivo": "radio.json", "listas": {"favoritas": "radios_favoritas"}},
     "rastreio": {"arquivo": "rastreio.json", "listas": {"encomendas": "encomendas_pelo_codigo"}},
     "paginas": {"arquivo": "paginas.json", "listas": {"paginas": "paginas_vigiadas"}},
 }
@@ -61,6 +62,7 @@ VISOES = {
     "v_paginas": database.colunas("paginas_vigiadas", [("pagina", "$.nome"), ("link", "$.link"), ("olha", "$.olhar"), ("desde", "$.desde"), ("mudou_em", "$.mudancas[#-1].em"),
                                                     ("mudanca", "$.mudancas[#-1].frase"), ("antes", "$.mudancas[#-1].antes"), ("agora", "$.mudancas[#-1].agora")],
                                   "WHERE json_extract(dados, '$.apagada') IS 0"),
+    "v_radios": database.colunas("radios_favoritas", [("radio", "$.name"), ("pais", "$.country"), ("lugar", "$.state"), ("endereco", "$.url")]),
     "v_custo_ia": "SELECT d.id AS dia, t.key AS tipo, json_extract(t.value, '$.ia') AS ia, json_extract(t.value, '$.chamadas') AS pedidos, json_extract(t.value, '$.entrada') AS tokens_de_ida, "
                   "json_extract(t.value, '$.saida') AS tokens_de_volta, json_extract(t.value, '$.usd') AS custo_dolar FROM custo_ia_dias d, json_each(d.dados) t ORDER BY dia, tipo",
 }

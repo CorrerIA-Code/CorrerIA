@@ -69,9 +69,9 @@ class Refresh(Rotas):
         shown = self.pede("GET", "/api/estado")[1]["tabelas"]
         self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
-        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 4, "tables": shown}), "sem internet, fica a que estava")
+        self.assertEqual(self.pede("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": 5, "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.confere("Losartana 50 mg"))
-        for name in S.TITLES:
+        for name in S.TABLES.valid:
             self.site.tables[name] = bundled(name)
         self.assertEqual(self.pede("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "tables": shown})
         # os limites relidos com os mesmos números só mudam o dia; com outro número, valem na hora

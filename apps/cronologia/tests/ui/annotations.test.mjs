@@ -199,11 +199,13 @@ describe("1.150.0: Anotações dentro do CorrerIA", () => {
     assert.equal(app._memoForce, false, "solta: sai");
   });
 
-  it("o Spotify abrindo também tira a folha", () => {
-    const app = new App();
-    app._memoAbrir(true);
-    app._memoConversa({ aberta: false, spotify_aberto: false, recolher_ms: 60000 }, { aberta: false, spotify_aberto: true, recolher_ms: 60000 });
-    assert.equal(app._memoForce, false);
+  it("o Spotify e a rádio abrindo também tiram a folha", () => {
+    for (const open of ["spotify_aberto", "radio_aberto"]) {
+      const app = new App();
+      app._memoAbrir(true);
+      app._memoConversa({ aberta: false, [open]: false, recolher_ms: 60000 }, { aberta: false, [open]: true, recolher_ms: 60000 });
+      assert.equal(app._memoForce, false, open);
+    }
   });
 
   it("o YouTube abrindo tira a folha; fixada, ela fica embaixo", () => {
@@ -318,6 +320,9 @@ describe("1.150.1: o Procurar abre a folha achada, não a última aberta", () =>
     app._conv = { aberta: false, spotify_aberto: true };
     app._pnAbreFolha(DEPOIS[0]);
     assert.equal(app.avisos.at(-1), "spotify", "o Spotify dá o lugar à folha, e a música segue na barra");
+    app._conv = { aberta: false, radio_aberto: true };
+    app._pnAbreFolha(DEPOIS[0]);
+    assert.equal(app.avisos.at(-1), "radio", "a rádio dá o lugar, e o som segue");
   });
 });
 

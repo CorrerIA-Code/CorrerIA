@@ -43,7 +43,7 @@ from integrations import (
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
-    house_search, messages, notices, outside_keys, page_watch, parcel_tracking, parcels, public_door, round_steps, state, telegram_inbox,
+    house_search, messages, notices, outside_keys, page_watch, parcel_tracking, parcels, public_door, radio, round_steps, state, telegram_inbox,
 )
 from board import house
 from board import nasa
@@ -70,7 +70,7 @@ class Tela(Pedido):
         return urllib.parse.urlparse(self.path).path  # com a barra do fim: /chrome e /chrome/ são diferentes
 
     def csp(self, corpo):
-        return spotify_player.page_csp(corpo)
+        return radio.page_csp(spotify_player.page_csp(corpo))
 
     def permitido(self):
         # O navegador diz de onde partiu o pedido: o que vem da página de outro site não muda nada aqui, venha de onde vier (um nome em http não traz
@@ -469,6 +469,11 @@ class Tela(Pedido):
                 return self.enviar(400, {"erro": str(e)})
         if p.startswith("/api/spotify/"):  # O Spotify da Tela cheia
             return self.enviar(*spotify_player.answer(self))
+        if p == "/api/radio" or p.startswith("/api/radio/"):
+            try:
+                return self.enviar(200, radio.answer_get(p, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)))
+            except (ValueError, LookupError) as e:
+                return self.enviar(400, {"erro": str(e)})
         if p == "/api/conversas":  # ?q= procura no nome e nas mensagens
             q = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q") or [""])[0]
             return self.enviar(200, {"conversas": screen_chat.conversas_tela(screen_chat.pessoa_da_tela(self.headers)[1], q), "busca": q.strip()[:80]})
@@ -559,6 +564,8 @@ class Tela(Pedido):
                 return self.enviar(200, youtube_player.youtube_post(p, c))
             if p.startswith("/api/spotify/"):
                 return self.enviar(*spotify_player.answer(self, c))
+            if p.startswith("/api/radio/"):
+                return self.enviar(200, radio.answer_post(p, c))
             if p == "/api/chrome/ligar":  # Liga o Chrome virtual (só com a opção ligada, no amd64)
                 return self.enviar(200, context.CHROME.ligar())
             if p == "/api/chrome/parar":  # A tela fechou o Chrome virtual por falta de uso; desliga na hora

@@ -1,5 +1,5 @@
 """Comparar pelo sentido."""
-from shared import central_ai
+from shared import central_ai, model_lifecycle
 import os
 import secrets
 import time
@@ -18,10 +18,10 @@ import state
 # regra. Sem nada ligado (ou com erro), a comparação é a das letras.
 CENTRAL_ARQ = os.path.join(settings.SHARE_CASA, "correria", "central.json")  # «Embeddings pelo CorrerIA v1»: sem segredo
 SENTIDO_ARQ = os.path.join(settings.DATA, "sentido.json")  # os vetores já pedidos (600)
-SENTIDO_ACEITA = 0.86  # o sentido diz «é o item»: daqui para cima, com a folga sobre o outro item da lista
-SENTIDO_MARGEM = 0.04  # a folga sobre o segundo melhor (o outro item da lista que disputa a oferta)
-SENTIDO_RECUSA = 0.70  # abaixo, outro produto mesmo com as letras batendo; entre os dois, a comparação pelas letras decide
-_SENTIDO = {"espera_ate": 0.0, "erro": None}
+# As medidas são de cada modelo e vêm da tabela (shared/tables/ai-models.json): aceita, daqui para cima o sentido diz «é o item», com a margem sobre o outro item da
+# lista que disputa a oferta; recusa, abaixo é outro produto mesmo com as letras batendo; entre os dois, as letras decidem
+NOT_MEASURED = "O Google trocou o modelo que compara os nomes. Até chegar a tabela do novo, a comparação é pelas letras."
+_SENTIDO = {"espera_ate": 0.0, "erro": None, "medidas": None}
 _SENTIDO_CACHE = embeddings.Cache(SENTIDO_ARQ)
 
 
@@ -91,6 +91,11 @@ def sentido_modo(cfg):
     return "correria" if correria.correria_ligada(cfg) and os.path.exists(settings.CORRERIA_ARQ) and central_sentido() else None
 
 
+def measures():
+    """{aceita, recusa, margem} do modelo que respondeu por último; sem nenhum, as do modelo de hoje na tabela."""
+    return _SENTIDO["medidas"] or model_lifecycle.measures(model_lifecycle.model_for("gemini", "sentido")) or {"aceita": 1.1, "recusa": -1.1, "margem": 1}
+
+
 def _sentido_pedido(ia, lote, f):
     t0 = time.time()
     try:
@@ -109,8 +114,15 @@ def sentido_vetores(cfg, textos, modo=None):
     if not modo or time.time() < _SENTIDO["espera_ate"]:
         return None
     c = central_sentido() or {}
-    modelo = str((c.get("embeddings") or {}).get("modelo") or embeddings.MODELO)
-    pedir = lambda lote: _sentido_pedido("Gemini pelo CorrerIA", lote, lambda: embeddings.pelo_correria(lote, c, correria.correria_chave(), "economia"))  # noqa: E731
+    modelo = str((c.get("embeddings") or {}).get("modelo") or "")
+    used = {"modelo": modelo}
+
+    def pedir(lote):
+        used["modelo"], vs = _sentido_pedido("Gemini pelo CorrerIA", lote, lambda: embeddings.pelo_correria(lote, c, correria.correria_chave(), "economia"))
+        return used["modelo"], vs
+    if modelo and not model_lifecycle.measures(modelo):
+        _SENTIDO["erro"] = NOT_MEASURED
+        return None
     try:
         out = embeddings.vetores(textos, pedir, _SENTIDO_CACHE, modelo)
     except embeddings.ErroSentido as e:
@@ -119,8 +131,9 @@ def sentido_vetores(cfg, textos, modo=None):
             _SENTIDO["espera_ate"] = time.time() + e.espera
         settings.log(f"comparar pelo sentido: {e}")
         return None
-    _SENTIDO["erro"] = None
-    return out
+    _SENTIDO["medidas"] = model_lifecycle.measures(used["modelo"])
+    _SENTIDO["erro"] = None if _SENTIDO["medidas"] else NOT_MEASURED
+    return out if _SENTIDO["medidas"] else None
 
 
 def _sentido_de(cfg):
@@ -130,8 +143,8 @@ def _sentido_de(cfg):
 
 def _pelo_sentido(item, termos, bate, vetores_de, outros):
     """Os candidatos passam primeiro pelo barato: a palavra do tipo do item inteira no nome (ou as letras já batendo). O sentido decide
-    quando tem certeza: SENTIDO_ACEITA ou mais, com SENTIDO_MARGEM sobre o outro item da lista mais parecido, é o item; abaixo de
-    SENTIDO_RECUSA, não é. Entre os dois, ou sem os vetores, fica o das letras."""
+    quando tem certeza: a medida aceita ou mais, com a margem sobre o outro item da lista mais parecido, é o item; abaixo da
+    recusa, não é. Entre os dois, ou sem os vetores, fica o das letras."""
     tipo = loose.palavras_tipo(item) or vocabulary.palavras_busca(item)[:1]
     cand = [i for i, (t, b) in enumerate(zip(termos, bate))
             if b is True or b == "parecido" or (tipo and all(item_name.palavra_bate(w, text.norm(t).split()) for w in tipo))]
@@ -141,6 +154,7 @@ def _pelo_sentido(item, termos, bate, vetores_de, outros):
         return bate
     vi = vs.get(embeddings.texto_limpo(item))
     vr = [vs[k] for k in (embeddings.texto_limpo(x) for x in rivais) if k in vs]
+    limit = measures()
     out = list(bate)  # O que o sentido não decide fica como as letras disseram (o «parecido» da busca também)
     for i in cand:
         vo = vs.get(embeddings.texto_limpo(termos[i]))
@@ -148,21 +162,22 @@ def _pelo_sentido(item, termos, bate, vetores_de, outros):
             continue
         s = embeddings.cosseno(vi, vo)
         rival = max((embeddings.cosseno(v, vo) for v in vr), default=-1.0)
-        if s >= SENTIDO_ACEITA and s - rival >= SENTIDO_MARGEM:
+        if s >= limit["aceita"] and s - rival >= limit["margem"]:
             out[i] = True
-        elif s < SENTIDO_RECUSA:
+        elif s < limit["recusa"]:
             out[i] = False
     return out
 
 
 def _melhor_pelo_sentido(cfg, nome, cands):
-    """O índice do candidato que o sentido escolhe com certeza (SENTIDO_ACEITA e SENTIDO_MARGEM sobre o segundo), ou None."""
+    """O índice do candidato que o sentido escolhe com certeza (a medida aceita e a margem sobre o segundo), ou None."""
     vs = sentido_vetores(cfg, [nome] + [n for _, n in cands]) if sentido_modo(cfg) else None
     vn = (vs or {}).get(embeddings.texto_limpo(nome))
     if not vn:
         return None
     nota = sorted(((embeddings.cosseno(vn, vs[embeddings.texto_limpo(n)]), i) for i, n in cands if embeddings.texto_limpo(n) in vs), reverse=True)
-    if nota and nota[0][0] >= SENTIDO_ACEITA and (len(nota) == 1 or nota[0][0] - nota[1][0] >= SENTIDO_MARGEM):
+    limit = measures()
+    if nota and nota[0][0] >= limit["aceita"] and (len(nota) == 1 or nota[0][0] - nota[1][0] >= limit["margem"]):
         return nota[0][1]
     return None
 

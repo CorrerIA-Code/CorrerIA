@@ -214,10 +214,10 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       // daqui do alto (o CorrerIA 1.87.0 diz quando há um app da família para criar algo) 1.184.0: fixa, a Conversa fixada lá (o alfinete; o
       // CorrerIA 1.114.0): o Anotações não a fecha, e as duas ficam uma embaixo da outra 1.193.0: o YouTube do CorrerIA 1.120.0 (youtube: ligado lá;
       // youtube_aberto: no lugar da Conversa) 1.252.0: a Visita em casa do CorrerIA 1.181.0 (sem ela, null: sem o botão; true: há visita) 1.221.0:
-      // novas, quantas mensagens a pessoa não leu (o CorrerIA 1.158.0; um de antes só manda a novidade). spotify e spotify_aberto: como os do YouTube
-      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), pedir: !!c.pedir, recolher_ms: recolherMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
+      // novas, quantas mensagens a pessoa não leu (o CorrerIA 1.158.0; um de antes só manda a novidade). spotify e spotify_aberto, radio e radio_aberto: como os do YouTube
+      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), pedir: !!c.pedir, recolher_ms: recolherMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, radio: !!c.radio, radio_aberto: !!c.radio_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
       const antes = this._conv;
-      if (!antes || ["aberta", "novidade", "novas", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "visita"].some((k) => antes[k] !== now[k])) this._conv = now;
+      if (!antes || ["aberta", "novidade", "novas", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "radio", "radio_aberto", "visita"].some((k) => antes[k] !== now[k])) this._conv = now;
       this._memoConversa(antes, now);
     };
     this._full = EMBED;
@@ -251,7 +251,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     window.addEventListener("resize", this._onSlotResize);
     // the CorrerIA tells back whether its Conversa is open; This panel has the two blocks, and whether the Placar shows 1.145.0: the nine blocks
     // (the CorrerIA 1.76.0), and which of the fixed ones have something to show (tem)
-    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._placarAqui(), tem: this._fixosTem(), youtube: true, spotify: true, fotos: true, legenda: true });
+    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._placarAqui(), tem: this._fixosTem(), youtube: true, spotify: true, radio: true, fotos: true, legenda: true });
     // /app/<slug>/mais/rotinas (the link of a round of the CorrerIA): the panel of the Home Assistant passes the rest of the address by message,
     // also to a screen that was already open
     if (!EMBED && !this._janela) {

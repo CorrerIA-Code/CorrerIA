@@ -1,7 +1,10 @@
 // A small fake of the parts of `hass` the panel uses, for the preview page.
 // Mirrors Home Assistant's validation so feature checks behave the same.
+import LAW from "../../../../shared/tables/consumer-law.json" with { type: "json" };
+import { useConsumerLaw } from "../../rootfs/app/services/consumer-law.js";
 import { F, has, ymd, addDays, parseListText, taskKey } from "../src/helpers/util.js";
 
+useConsumerLaw(LAW.data);
 let uidSeq = 1000;
 const uid = () => `u${uidSeq++}`;
 
@@ -235,7 +238,10 @@ export function createMockHass(onChange) {
       // Mais › Configurações › Dados (files aren't downloaded in the preview).
       data: {
         url: () => null,
-        tables: [{ nome: "Feriados nacionais", conferida: "2026-12-29", fonte: "https://brasilapi.com.br/docs#tag/Feriados-Nacionais" }],
+        tables: [
+          { nome: "Feriados nacionais", conferida: "2026-12-29", fonte: "https://brasilapi.com.br/docs#tag/Feriados-Nacionais" },
+          { nome: "Prazos do Código do Consumidor", conferida: LAW.updated, fonte: LAW.source },
+        ],
         async refreshTables() {
           await new Promise((r) => setTimeout(r, 500));
           return { changed: [], failed: 0, tables: this.tables };

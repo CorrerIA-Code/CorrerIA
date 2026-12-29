@@ -75,7 +75,7 @@ export const FullScreen = (Base) => class extends Base {
       // The Anotações of the MemorIA, before the Conversar (with it open, the button closes it and shows the sheet); Always with the MemorIA
       // answering, and the sheet opens in the place of the Conversa (_renderPainel9) 1.193.0: com o YouTube aberto (e não fixado), abrir as
       // Anotações fecha o YouTube como fecha a Conversa
-      const guest = c.youtube_aberto ? "youtube" : c.spotify_aberto ? "spotify" : c.aberta ? "conversa" : "";
+      const guest = c.youtube_aberto ? "youtube" : c.spotify_aberto ? "spotify" : c.radio_aberto ? "radio" : c.aberta ? "conversa" : "";
       const memo = on ? this._renderMemoBtn(!!(EMBED_CHAT && guest), () => tell(guest)) : nothing;
       // O YouTube entre as Anotações e o Conversar; o toque manda {painel: "youtube"}
       const yt = EMBED_CHAT && on && c.youtube
@@ -84,6 +84,9 @@ export const FullScreen = (Base) => class extends Base {
       const spotify = EMBED_CHAT && on && c.spotify
         ? html`<button class="full-btn spotify-btn ${c.spotify_aberto ? "on" : ""}" aria-pressed=${c.spotify_aberto ? "true" : "false"} @click=${() => tell("spotify")} aria-label="Spotify" title="Spotify">${icon("music")}<span class="top-lbl">Spotify</span></button>`
         : nothing;
+      const radio = EMBED_CHAT && on && c.radio
+        ? html`<button class="full-btn spotify-btn ${c.radio_aberto ? "on" : ""}" aria-pressed=${c.radio_aberto ? "true" : "false"} @click=${() => tell("radio")} aria-label="Rádio" title="Rádio">${icon("radio")}<span class="top-lbl">Rádio</span></button>`
+        : nothing;
       // A Visita, que tira os remédios e as contas do painel; o toque manda {painel: "visita"}
       const comVisita = this._comVisita();
       const visitaDiz = comVisita ? "Visita em casa: mostrar tudo de novo" : "Visita em casa: esconder o dinheiro, os remédios e as contas";
@@ -91,7 +94,7 @@ export const FullScreen = (Base) => class extends Base {
         ? html`<button class="full-btn visita-btn ${comVisita ? "on" : ""}" aria-pressed=${comVisita ? "true" : "false"} @click=${() => tell("visita")} aria-label=${visitaDiz} title=${visitaDiz}>${icon("eye-off")}<span class="top-lbl">Visita</span></button>`
         : nothing;
       // O Procurar sempre logo depois do relógio (com o Pedir algo, entre os dois)
-      return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnBuscaCampo() : nothing}${pedir}${memo}${yt}${spotify}${visita}${chat}</div>`;
+      return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnBuscaCampo() : nothing}${pedir}${memo}${yt}${spotify}${radio}${visita}${chat}</div>`;
     }
     if (!on) return h1; // Fora da Tela cheia, o botão vai com as ações do alto (_fullTopBtn)
     const label = "Sair da tela cheia";

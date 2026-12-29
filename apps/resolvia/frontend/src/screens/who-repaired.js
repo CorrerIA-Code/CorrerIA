@@ -2,6 +2,7 @@
 // equipamento quebra de novo, a tarefa mostra quem consertou da outra vez, com o WhatsApp a um toque. A tela é Mais › Consertos; o servidor é o
 // services/repairs.js. Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { warrantyDays } from "../../../rootfs/app/services/consumer-law.js";
 import { ICONS } from "../helpers/icons.js";
 import { addDays, dayDiff, fold, fromYmd, naoDeu, numero, plural, ymd } from "../helpers/util.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
@@ -19,13 +20,13 @@ const meses = (d, n) => {
   return `${alvo.getFullYear()}-${pad(alvo.getMonth() + 1)}-${pad(Math.min(x.getDate(), ultimo))}`;
 };
 /** As garantias prontas: o último dia de cada uma, contado do conserto. A primeira é a da lei. */
-export const GARANTIAS = [
-  ["lei", "90 dias", (d) => ymd(addDays(fromYmd(d), 90))],
+export const guarantees = () => [
+  ["lei", `${warrantyDays()} dias`, (d) => ymd(addDays(fromYmd(d), warrantyDays()))],
   ["6m", "6 meses", (d) => meses(d, 6)],
   ["1a", "1 ano", (d) => meses(d, 12)],
 ];
 /** Qual das prontas é esta (o dia do conserto e o último dia da garantia); "outra" ou "nao". */
-export const garantiaQual = (data, ate) => (!ate ? "nao" : (GARANTIAS.find(([, , f]) => f(data) === ate) || ["outra"])[0]);
+export const garantiaQual = (data, ate) => (!ate ? "nao" : (guarantees().find(([, , f]) => f(data) === ate) || ["outra"])[0]);
 
 /** «1.250,50», «1250.5» ou «1250» em número; 0 sem nada. */
 export function reaisDe(txt) {
@@ -117,7 +118,7 @@ export const ConsertosMixin = (Base) =>
     /** A janela: um conserto novo ({nome, oque, equips}) ou um guardado (com id). */
     _abreConserto(c = {}) {
       const data = c.data || ymd(new Date());
-      const garantia = c.id ? c.garantia : GARANTIAS[0][2](data);
+      const garantia = c.id ? c.garantia : guarantees()[0][2](data);
       const antes = !c.id && c.nome && this._consertosLista().find((x) => fold(x.nome) === fold(c.nome));
       this._openSheet("conserto", {
         id: c.id || "",
@@ -139,8 +140,8 @@ export const ConsertosMixin = (Base) =>
 
     _consertoData(data) {
       const f = this._form;
-      const pronta = GARANTIAS.find(([k]) => k === f.gar);
-      this._setForm({ data, cal: null, calOpen: "", ...(pronta ? { garantia: pronta[2](data) } : f.garantia && f.garantia < data ? { gar: "lei", garantia: GARANTIAS[0][2](data) } : {}) });
+      const pronta = guarantees().find(([k]) => k === f.gar);
+      this._setForm({ data, cal: null, calOpen: "", ...(pronta ? { garantia: pronta[2](data) } : f.garantia && f.garantia < data ? { gar: "lei", garantia: guarantees()[0][2](data) } : {}) });
     }
 
     _consertoCal(qual) {
@@ -217,7 +218,7 @@ export const ConsertosMixin = (Base) =>
         <div class="field">
           <span class="flabel">${icon("shield-check", "lbl-ic")}Garantia do serviço</span>
           <div class="chip-row grid">
-            ${GARANTIAS.map(([k, n, ate]) => html`<button type="button" class="pick ${f.gar === k ? "on" : ""}" @click=${() => this._setForm({ gar: k, garantia: ate(f.data), cal: null, calOpen: "" })}>${icon("shield-check")}<span>${n}</span></button>`)}
+            ${guarantees().map(([k, n, ate]) => html`<button type="button" class="pick ${f.gar === k ? "on" : ""}" @click=${() => this._setForm({ gar: k, garantia: ate(f.data), cal: null, calOpen: "" })}>${icon("shield-check")}<span>${n}</span></button>`)}
             <button type="button" class="pick ${f.gar === "outra" ? "on" : ""}" aria-expanded=${f.calOpen === "garantia" ? "true" : "false"} @click=${() => this._consertoCal("garantia")}>${icon("calendar")}<span>${f.gar === "outra" ? diaBR(f.garantia) : "Outra data"}</span></button>
             <button type="button" class="pick ${f.gar === "nao" ? "on" : ""}" @click=${() => this._setForm({ gar: "nao", garantia: null, cal: null, calOpen: "" })}>${icon("x")}<span>Nenhuma</span></button>
           </div>

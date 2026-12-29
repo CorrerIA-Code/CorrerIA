@@ -33,10 +33,10 @@ from services import watched_pages
 from services import sold_item
 from ai import house_voice
 from integrations import youtube
-from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, page_watch_tool, providers, round_tools, screen_chat
+from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, page_watch_tool, providers, radio_tools, round_tools, screen_chat
 from data import backup, store, tables
 from integrations import alexa_devices, calendars, home_assistant, notebooks, outside_mcp, spotify_account, spotify_player, telegram_account, youtube_player
-from services import coding, config, from_phone, government_emails, home_alerts, page_watch, parcel_tracking, parcels, round_steps, scam_check, voice
+from services import coding, config, from_phone, government_emails, home_alerts, page_watch, parcel_tracking, parcels, radio, round_steps, scam_check, voice
 import settings
 from board import screen
 
@@ -49,6 +49,8 @@ YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(sto
 SPOTIFY = spotify_account.SpotifyAccounts(os.path.join(settings.DATA_DIR, "spotify.json"), settings.log)
 # O bot da casa no Telegram: o token e a conta de cada pessoa (no /data, 600)
 TELEGRAM = telegram_account.TelegramAccount(os.path.join(settings.DATA_DIR, "telegram.json"), lambda: tables.address("telegram"), settings.log)
+# A rádio: a lista do Radio Browser, as favoritas e as caixas da casa que tocam um endereço
+RADIO = radio.for_house(os.path.join(settings.DATA_DIR, "radio.json"))
 SPOTIFY_PLAYER = spotify_player.SpotifyPlayer(SPOTIFY)
 SAFE_BROWSING = safe_browsing.Checker(lambda: config.ler_config()["safe_browsing_key"], settings.log)  # A lista de sites suspeitos, para o «É golpe?»
 # A pesquisa na internet da Conversa pelo Tavily; a conta do mês, no tavily.json
@@ -132,6 +134,7 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
                                          (app_tools.PROGRAMAR_F, coding.ferr_programar, lambda: coding.PROG.tem() and outside_mcp.pedido_de_admin()),
                                          (app_tools.ANDAMENTO_F, lambda args, pessoa: coding.PROG.para_ia(), lambda: coding.PROG.tem() and outside_mcp.pedido_de_admin()),
                                          (app_tools.E_GOLPE_F, lambda args, pessoa: scam_check.texto_e_golpe(args)),
+                                         *[(tool, lambda args, pessoa, do=do: do(args), lambda: config.ler_config()["radio_on"]) for tool, do in radio_tools.TOOLS],
                                          (page_tool.READ_PAGE, lambda args, pessoa: page_tool.read_page(args), lambda: CENTRAL.pages.is_on()),
                                          *page_watch_tool.TOOLS])  # o APPS de agora (os testes trocam)
 

@@ -5,6 +5,7 @@ import { contarAoPainel, esperarLugar, fixa } from "../core/panel-messages.js";
 import { S } from "../core/state.js";
 import { siteFora } from "../core/theme.js";
 import { desenhar, html, live, nothing, valorVivo } from "../shared/lit.js";
+import { stopHere } from "../api/radio-player.js";
 import { closeSpotify } from "./spotify-place.js";
 import { YT, nvAbrir, nvOuvir, nvTela, recolher, ytFixo } from "./full-screen.js";
 
@@ -174,6 +175,7 @@ export async function ytCarregar() {
 export function ytAbrir() {
   if (!S.cheia || !ytPode(S.e)) return;
   closeSpotify(true);  // Um som de cada vez
+  stopHere();
   if (!YT.aberto) {
     if (S.aberta && !fixa()) recolher();
     if (!S.aberta) esperarLugar();  // a folha do painel dá o lugar (a CronologIA abre o lugar com a conversa aberta)

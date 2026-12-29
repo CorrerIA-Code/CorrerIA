@@ -287,6 +287,7 @@ O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo 
 - Passados os 7 dias, a ficha mostra **Reclamar de defeito até**: 90 dias para um produto durável (art. 26). Com a **Garantia até** preenchida, os 90 dias contam depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que os 90 dias já estão dentro dela, vale a data do termo.
 - **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
 - Na loja física, a troca de um produto sem defeito depende da regra da loja.
+- Os prazos vêm da tabela **Prazos do Código do Consumidor**, que o InventarIA busca todo dia. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Atualizar agora**.
 
 ### Garantia do cartão
 

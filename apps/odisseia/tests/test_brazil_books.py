@@ -216,10 +216,10 @@ class TestLivrosBR(unittest.TestCase):
         for wrong in (0, "10", True, 10**8):
             self.assertEqual(pedir(self.base, "POST", "/api/googlebooks", {"limite": wrong})[0], 400)
         self.assertEqual(pedir(self.base, "POST", "/api/googlebooks", {"limite": None})[1]["gb"]["cota"]["limite"], 1000)
-        self.assertEqual(pedir(self.base, "GET", "/api/dados")[1]["tables"],
+        self.assertEqual(pedir(self.base, "GET", "/api/dados")[1]["tables"][-1:],
                          [{"nome": "Limites do Google", "conferida": "", "fonte": "https://console.cloud.google.com/apis/api/books.googleapis.com/quotas"}])
         st, r = pedir(self.base, "POST", "/api/tables/refresh", {})
-        self.assertEqual((st, r["changed"], r["failed"]), (200, [], 2), "sem internet, ficam as que vieram com o módulo")
+        self.assertEqual((st, r["changed"], r["failed"]), (200, [], 4), "sem internet, ficam as que vieram com o módulo")
 
     def test_lendo_e_as_paginas_lidas(self):
         t = self.add(gb="gbRioLua01")[1]["titulo"]

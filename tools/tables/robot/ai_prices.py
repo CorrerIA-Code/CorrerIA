@@ -18,13 +18,11 @@ READABLE = {"claude": "https://platform.claude.com/docs/en/about-claude/pricing"
 NAMES = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT"}
 PREFIX = {"claude": "claude-", "gemini": "gemini-", "chatgpt": "gpt-"}
 MODELS_DEV, MODELS_DEV_SOURCE = "https://models.dev/api.json", {"claude": "anthropic", "gemini": "google", "chatgpt": "openai"}
-SPEECH = "gpt-transcribe"  # a fala em texto do ChatGPT; a do Gemini é cobrada em tokens
 FIELDS = ("entrada", "saida", "cache_lido", "cache_gravado")
 MIN_MODELS, MAX_PRICE, MAX_JUMP = 4, 2000.0, 20
 MODEL_ID = re.compile(r"(?:claude|gemini|gpt)-[a-z0-9.-]{1,60}")
-# de uso especial, prévia ou velho: o CorrerIA não oferece (o model_list.py). Os dois do fim ele usa por conta própria
+# de uso especial, prévia ou velho: o CorrerIA não oferece (o model_list.py). Os que ele usa por conta própria vêm do ai-models.json (uses)
 GEMINI_OUT = re.compile(r"-(?:image|nano-banana|tts|live|translate|audio|embedding|robotics|computer-use|preview|exp|decision|transcribe|omni|customtools)(?:-|$)|^gemini-[12](?:\.|-)")
-GEMINI_USED = {"gemini-embedding-001", "gemini-transcribe-1"}
 GPT = re.compile(r"gpt-\d+(?:\.\d+)*-(?!(?:mini|nano|pro|codex|chat|image|audio|live|realtime|transcribe|search|instruct|turbo)$)[a-z]+")
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -109,7 +107,7 @@ def one_price(text, pattern, what):
 
 # ---------- cada página ----------
 
-def read_claude(text):
+def read_claude(text, uses):  # noqa: ARG001 (os três se chamam igual)
     tables = markdown_tables(between(text, r"(?m)^## Model pricing$", r"(?m)^## "))
     columns = {"entrada": "Base input tokens", "saida": "Output tokens", "cache_lido": "Cache hits and refreshes", "cache_gravado": "5m cache writes"}
     found, big = {}, {}
@@ -162,12 +160,12 @@ def _with_big(rows, limit, big_rows, model):
     return [{**row, "grande": {"acima": limit, **{f: big[f] for f in FIELDS}}} for row, big in zip(rows, big_rows)]
 
 
-def read_gemini(text):
+def read_gemini(text, uses):
     models, search = {}, set()
     for section in re.split(r"(?m)^## ", between(text, r"(?m)^# Gemini Developer API pricing$", r"(?m)^## Pricing for tools"))[1:]:
         intro = section.split("<table>")[0]
         named = re.search(r"(?m)^\*\[?`.*$", intro)
-        ids = [i for i in re.findall(r"`(gemini-[a-z0-9.-]{1,60})`", named.group() if named else "") if i in GEMINI_USED or not GEMINI_OUT.search(i)]
+        ids = [i for i in re.findall(r"`(gemini-[a-z0-9.-]{1,60})`", named.group() if named else "") if i in {m for models_of in uses["gemini"].values() for m in models_of} or not GEMINI_OUT.search(i)]
         if not ids:
             continue
         if intro.rstrip().splitlines()[-1].strip() != "Standard" or "</table>" not in section:
@@ -194,6 +192,8 @@ def _gemini_table(text):
 
 
 def _gemini_model(rows, model):
+    if "Input price" not in rows and "Text input price" in rows:  # o que lê texto, imagem e som tem um preço para cada um; aqui, só texto
+        rows = {**rows, "Input price": rows["Text input price"]}
     if "Input price" not in rows:
         raise WrongPage(f"não achei a entrada do {model}")
     cells = {field: _gemini_cell(rows[label], model) for field, label in (("entrada", "Input price"), ("saida", "Output price"), ("cache_lido", "Context caching price")) if label in rows}
@@ -228,7 +228,7 @@ def _gemini_cell(lines, model):
     return tiers or audio
 
 
-def read_chatgpt(text):
+def read_chatgpt(text, uses):
     limit, models = _gpt_limit(text), {}
     for table in markdown_tables(between(text, r"(?m)^### Standard pricing data$", r"(?m)^### ")):
         for row in table:
@@ -243,7 +243,7 @@ def read_chatgpt(text):
             models[model] = _with_big(normal, limit, big, model) if big else normal
     rest = text[re.search(r"(?m)^### Standard pricing data$", text).end():]
     return models, {"busca": one_price(rest, r"\| Web search \| Web search \(incl\. images\) \| \$([\d.]+) / 1k calls", "busca na internet"),
-                    "fala": one_price(rest, r"\| " + SPEECH + r" \| Transcription \|(?: - \|)+ \$([\d.]+) / minute \|", "fala por minuto")}
+                    "fala": one_price(rest, r"\| " + re.escape(uses["chatgpt"]["fala"][0]) + r" \| Transcription \|(?: - \|)+ \$([\d.]+) / minute \|", "fala por minuto")}
 
 
 def _gpt_limit(text):
@@ -269,9 +269,9 @@ def _gpt_row(row, group, model):
 READERS = {"claude": read_claude, "gemini": read_gemini, "chatgpt": read_chatgpt}
 
 
-def read_page(company, text):
+def read_page(company, text, uses):
     """({modelo: as linhas dele}, {"busca", "fala"?: as linhas}) de uma página, conferida."""
-    models, extra = READERS[company](text)
+    models, extra = READERS[company](text, uses)
     if len(models) < MIN_MODELS:
         raise WrongPage(f"só {len(models)} modelos")
     for model, rows in models.items():
@@ -330,12 +330,12 @@ def merge(data, company, page, today):
     return out
 
 
-def update(table, today, get=fetch.page):
-    """(a tabela nova, {empresa: a página não entendida}, {empresa: por que não abriu})."""
+def update(table, today, get=fetch.page, *, uses):
+    """(a tabela nova, {empresa: a página não entendida}, {empresa: por que não abriu}). uses: os modelos que os módulos usam por conta própria (ai_models.in_use)."""
     data, wrong, failed = table["data"], {}, {}
     for company, url in PAGES.items():
         try:
-            data = merge(data, company, read_page(company, get(url)), today)
+            data = merge(data, company, read_page(company, get(url), uses), today)
         except WrongPage as e:
             wrong[company] = str(e)
         except fetch.FetchError as e:

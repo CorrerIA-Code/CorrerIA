@@ -91,6 +91,7 @@
     cheia: (v) => (E.cheia = v),
     spotify_on: (v) => (E.spotify.on = v),
     telegram_on: (v) => (E.telegram.on = v),
+    radio_on: (v) => (E.radio.on = v),
     reader_on: (v) => (E.leitor.on = v),
     reader_engine: (v) => Object.assign(E.leitor, { escolhido: v, leitor: v === "chrome" ? v : "" }),
   };
@@ -145,6 +146,29 @@
     forget: () => Object.assign(account, { client: "", linked: false, house: false, house_name: "" }),
   };
   for (const [name, answer] of Object.entries(spotify)) D.grava[`api/spotify/${name}`] = answer;
+  // a rádio, com estações e caixas inventadas: nada é pedido ao Radio Browser, e o que toca é silêncio
+  const station = (n, name, state, tags, country = "BR") => ({ id: `00000000-0000-4000-8000-00000000000${n}`, name, url: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=", country, state, tags, codec: "MP3", bitrate: 128, hls: false });
+  const RADIOS = [station(1, "Rádio Farol", "Santa Catarina", ["jazz", "bossa nova"]), station(2, "Jacarandá FM", "Minas Gerais", ["mpb", "samba"]), station(3, "Rádio Varanda", "São Paulo", ["notícias"]), station(4, "Rádio Maré Alta", "Lisboa", ["fado", "samba"], "PT")];
+  const radio = { favorites: [RADIOS[1], RADIOS[0]], problem: "", boxes: [{ id: "media_player.cozinha", name: "Caixa da cozinha", off: false, volume: 40, station: RADIOS[1] }, { id: "media_player.sala", name: "Caixa da sala", off: false, volume: 55, station: null }] };
+  const box = (id) => radio.boxes.find((b) => b.id === id);
+  Object.assign(D.le, {
+    "api/radio": () => radio,
+    "api/radio/asked": () => ({ n: 0 }),
+    "api/radio/search": (rota) => {
+      const q = semAcento(new URLSearchParams(rota.split("?")[1] || "").get("q"));
+      return { stations: RADIOS.filter((s) => semAcento(`${s.name} ${s.state} ${s.tags}`).includes(q)) };
+    },
+  });
+  Object.assign(D.grava, {
+    "api/radio/play": (c) => {
+      const s = RADIOS.find((x) => x.id === c.id);
+      if (c.box) box(c.box).station = s;
+      return { station: s, box: c.box, browser: true };
+    },
+    "api/radio/stop": (c) => ((box(c.box).station = null), radio),
+    "api/radio/volume": (c) => ((box(c.box).volume = c.value), radio),
+    "api/radio/favorite": (c) => ((radio.favorites = radio.favorites.filter((s) => s.id !== c.id).concat(c.on ? RADIOS.filter((s) => s.id === c.id) : [])), radio),
+  });
   // o tocador de verdade viria do Spotify: aqui, um que diz logo que esta tela não toca
   window.Spotify = { Player: class {
     addListener(name, tell) { if (name === "initialization_error") this.tell = tell; }

@@ -1,10 +1,10 @@
-"""Até que dia dá para devolver o que veio pela internet. Só contas. Os prazos são os do Código de Defesa do Consumidor (Lei 8.078/1990): 7
-dias para desistir de uma compra feita fora da loja, contados do dia em que chegou (art. 49), e 90 dias para reclamar de um defeito num
-produto durável, contados da entrega (art. 26). A garantia que a loja ou a marca dá soma com a da lei (art. 50): com ela, os 90 dias
-começam quando ela acaba."""
+"""Até que dia dá para devolver o que veio pela internet. Só contas. Os prazos são os do Código de Defesa do Consumidor (Lei 8.078/1990), da
+tabela consumer-law: o de desistir de uma compra feita fora da loja, contado do dia em que chegou (art. 49), e o de reclamar de um defeito num produto durável, contado
+da entrega (art. 26). A garantia que a loja ou a marca dá soma com a da lei (art. 50): com ela, o segundo começa quando ela acaba."""
 from datetime import date, timedelta
 
-DESISTIR, DEFEITO = 7, 90
+from data import tables
+
 AVISA = 2  # quantos dias antes a mensagem vai para o celular
 
 
@@ -21,8 +21,8 @@ def prazo(chegou, garantia, hoje):
     c = _dia(chegou)
     if not c:
         return None
-    g = _dia(garantia)
-    for tipo, ate in (("devolver", c + timedelta(days=DESISTIR)), ("defeito", max(c, g or c) + timedelta(days=DEFEITO))):
+    g, law = _dia(garantia), tables.law()
+    for tipo, ate in (("devolver", c + timedelta(days=law["desistir"])), ("defeito", max(c, g or c) + timedelta(days=law["reclamar_duravel"]))):
         if ate >= hoje:
             return tipo, ate.isoformat(), (ate - hoje).days
     return None

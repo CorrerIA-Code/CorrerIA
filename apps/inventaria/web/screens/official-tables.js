@@ -1,13 +1,14 @@
-/* Configurações › Dados › Tabelas: o limite grátis do Google, que o servidor busca sozinho (o data/tables.py), com o Atualizar agora. */
+/* Configurações › Dados › Tabelas: os prazos do Código do Consumidor e o limite grátis do Google, que o servidor busca sozinho (o data/tables.py), com o Atualizar agora. */
 import { API, naoVeio } from "../api/server.js";
 import { oti, secIc } from "../components/item-row.js";
 import { toast } from "../components/toast.js";
+import { S } from "../core/state.js";
 import { $, ic } from "../helpers/format.js";
 import { desenhar, html } from "../shared/lit.js";
 
 export const tablesPanel = () => html`<section class="panel" id="p-tables">
       <h2>${secIc("sheet")}Tabelas</h2>
-      <p class="lead">O limite de fotos do Google Cloud Vision. O InventarIA busca a tabela todo dia.</p>
+      <p class="lead">O que muda por decisão de fora. O InventarIA busca a versão nova todo dia.</p>
       <div data-slot="tables"><p class="muted">Carregando…</p></div>
       <div class="sec-acao"><button type="button" class="btn" data-act="tables-refresh">${ic("refresh")}Atualizar agora</button></div>
     </section>`;
@@ -19,7 +20,8 @@ export function loadTables() {
 export async function refreshTables(btn) {
   btn.disabled = true;
   try {
-    const { changed, failed, tables } = await API.post("api/tables/refresh", {});
+    const { changed, failed, tables, prazos } = await API.post("api/tables/refresh", {});
+    S.prazos = prazos;
     paint(rows(tables));
     toast(failed ? "Não consegui buscar agora. Continua valendo a tabela que está aqui." : changed.length ? `Tabela nova: ${changed.join(", ")}` : "As tabelas já estão em dia");
   } catch (e) { toast(e.message); }

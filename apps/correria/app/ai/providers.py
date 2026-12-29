@@ -183,10 +183,12 @@ def avisar_modelos():
             settings.log("Aviso de modelo novo: não consegui ver os celulares das pessoas:", e)
             return
         texto = " ".join(t for frases in falta.values() for t in frases)
-        if alvos and not notices.mandar_aviso(list(dict.fromkeys(alvos)), notices.TITULO_MODELO, texto, "correria-modelo", grupo="correria-modelo", canal="Modelos de IA", abrir=f"/modelos/{next(iter(falta))}"):
+        soon = [model_list.leaving_text(x) for prov in falta if (x := context.MODELOS.leaving(prov, c[f"{prov}_modelo"]))]
+        title = notices.TITLE_LEAVING if all(t in soon for frases in falta.values() for t in frases) else notices.TITULO_MODELO
+        if alvos and not notices.mandar_aviso(list(dict.fromkeys(alvos)), title, texto, "correria-modelo", grupo="correria-modelo", canal="Modelos de IA", abrir=f"/modelos/{next(iter(falta))}"):
             return
     for prov in falta:
-        context.MODELOS.avisou(prov)
+        context.MODELOS.avisou(prov, c[f"{prov}_modelo"])
 
 
 def renovar_modelos(prov, sumiu=False):
@@ -244,8 +246,20 @@ def conferir_modelos(ao_ligar=False):
     for prov in model_list.FIXOS:
         if ao_ligar or context.MODELOS.velha(prov):
             renovar_modelos(prov)
+    publish_new_models()
     refresh_day_usage(config.ler_config(), wait=True)
     avisar_modelos()
+
+
+_PUBLISHED = {"modelos": None}
+
+
+def publish_new_models():
+    """O modelo de fala ou o de sentido trocou sozinho: o central.json diz o novo aos outros módulos."""
+    now = (provider_apis.embedding_model(), provider_apis.speech_model("gemini"), provider_apis.speech_model("chatgpt"))
+    if _PUBLISHED["modelos"] not in (None, now):
+        publicar_central()
+    _PUBLISHED["modelos"] = now
 
 
 def modelo_sumiu(prov):
@@ -288,7 +302,8 @@ def central_modelo(corpo):
 
 def central_vistos(corpo):
     """Alguém abriu a lista de modelos: o que saiu e a troca do O mais novo já foram vistos."""
-    context.MODELOS.viu(_provedor(corpo))
+    prov = _provedor(corpo)
+    context.MODELOS.viu(prov, config.ler_config()[f"{prov}_modelo"])
     return state.estado()
 
 
@@ -304,12 +319,12 @@ def central_estado(c):
     novo (novo: ligado; mais_novo: qual é), o indicado de cada provedor e as linhas de um modelo que saiu, até alguém abrir a lista."""
     def cartao(prov):
         m, indicado = c[f"{prov}_modelo"], provider_apis.indicado(prov)
-        saiu, linhas = context.MODELOS.saiu(prov, m), context.MODELOS.linhas(prov, m)
+        saiu, linhas, soon = context.MODELOS.saiu(prov, m), context.MODELOS.linhas(prov, m), context.MODELOS.leaving(prov, m)
         extra = openrouter_state(c) if prov == "openrouter" else {}
         priced = lambda x: dict(x, preco=list(row[:2])) if "preco" not in x and (row := provider_apis.preco(x["id"])) else x  # noqa: E731
         return {**extra, "chave": config._fim(c[f"{prov}_chave"]), "modelo": m, "novo": c[f"{prov}_novo"], "mais_novo": context.MODELOS.mais_novo(prov, m),
                 "modelos": [dict(priced(x), indicado=True) if provider_apis.sem_data(x["id"]) == indicado else priced(x) for x in context.MODELOS.lista(prov, m, c["openrouter_pagos"])],
-                **({"saiu": saiu} if saiu else {}), **({"linhas": linhas} if linhas else {})}
+                **({"saiu": saiu} if saiu else {}), **({"vai_sair": model_list.leaving_text(soon)} if soon else {}), **({"linhas": linhas} if linhas else {})}
     return {**{prov: cartao(prov) for prov in model_list.FIXOS},
             "apps": c["central_apps"], "limites": c["central_limites"], "opcoes": {k: list(v) for k, v in central.LIMITES_OPCOES.items()},
             "usado": context.CENTRAL.usado()}

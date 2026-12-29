@@ -33,7 +33,7 @@ class TestTable(unittest.TestCase):
             for model, _ in models:
                 self.assertTrue(OP.model_price(model, TODAY), model)
             self.assertGreater(OP.extra_price(company, "busca", TODAY), 0)
-        for model in (P.VETOR_MODELO, P.FALA_MODELO):
+        for model in (P.embedding_model(), P.speech_model("gemini")):
             self.assertTrue(OP.model_price(model, TODAY), model)
         self.assertGreater(OP.extra_price("chatgpt", "fala", TODAY), 0)
 
@@ -108,7 +108,8 @@ class TestRefresh(Base):
         OP.use_table(tables.TABLES.data(tables.AI_PRICES))
 
     def test_update_now(self):
-        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Limites do Google"])
+        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp",
+                                                   "Entrada na Amazon, para a Alexa", "Limites do Google", "Fim dos modelos de IA"])
         st, r = self.j("/api/tables/refresh", {})
         self.assertEqual((st, r["changed"], r["failed"], {t["conferida"] for t in r["tables"][:3]}), (200, [], 0, {TODAY.isoformat()}), "só o dia da leitura andou")
         self.updated = (TODAY + timedelta(days=2)).isoformat()

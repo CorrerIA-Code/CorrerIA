@@ -7,7 +7,7 @@ recusa); o effort vai sempre escrito, e o fallback do servidor, sempre ligado: a
 - ChatGPT: o gerar, a busca na web, a fala em texto e a lista de modelos. store: false em todo pedido, para a OpenAI não guardar a
 conversa.
 
-O texto que os apps mandam pela central passa antes pelo limpar: o IMEI, o número de série e o telefone viram «[…]». O da Conversa e o áudio da
+O texto que os apps mandam pela central passa antes pelo private_numbers.py: o IMEI, o número de série e o telefone viram «[…]». O da Conversa e o áudio da
 fala vão como vieram. Quem escolhe o que aparece no campo Modelo é o model_list.py."""
 import contextlib
 import base64
@@ -26,6 +26,7 @@ import uuid
 from datetime import date
 
 from ai import official_prices, optional_parts
+from shared import model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
 GEMINI_API = os.environ.get("CORRERIA_GEMINI_API") or "https://generativelanguage.googleapis.com/v1beta"
@@ -45,10 +46,10 @@ def ao_sumir(prov):
 GEMINI_MODELOS = (("gemini-helium", "Gemini Helium"), ("gemini-4-neon", "Gemini 4 Neon"), ("gemini-4-carbon", "Gemini 4 Carbon"),
                   ("gemini-3.8-flash", "Gemini 3.8 Flash"), ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"))
 GEMINI_PADRAO = "gemini-helium"
-# os vetores: o gemini-embedding-001 aceita o taskType (o gemini-embedding-2 pede a tarefa escrita no texto); 768 dimensões
-VETOR_MODELO = "gemini-embedding-001"
+# os vetores: só o gemini-embedding-001 aceita o taskType; os seguintes pedem a tarefa escrita no texto; 768 dimensões
+TAKES_TASK = "gemini-embedding-001"
+TASK_TEXT = {"SEMANTIC_SIMILARITY": "task: sentence similarity | query: ", "RETRIEVAL_QUERY": "task: search result | query: ", "RETRIEVAL_DOCUMENT": "title: none | text: "}
 DIM = 768
-TIPOS_VETOR = ("SEMANTIC_SIMILARITY", "RETRIEVAL_QUERY", "RETRIEVAL_DOCUMENT")
 # Claude: os ids exatos, sem data no fim (platform.claude.com, dezembro de 2026)
 CLAUDE_MODELOS = (("claude-fable-5-2", "Claude Fable 5.2"), ("claude-opus-5-6", "Claude Opus 5.6"), ("claude-sonnet-5-6", "Claude Sonnet 5.6"),
                   ("claude-haiku-5-5", "Claude Haiku 5.5"))
@@ -143,28 +144,6 @@ def conta(modelo, uso, dia=None):
         return uso["usd"], list(uso.get("sem_preco") or [])
     usd = custo(modelo, uso, dia)
     return (0.0, [sem_data(modelo)]) if usd is None else (usd, [])
-
-
-# ---------------------------------------------------------------- o que nunca sai daqui
-TIRADO = "[…]"
-# o rótulo com o código («IMEI: 35…», «nº de série ABC123»): fica o rótulo, sai o código
-ROTULO_RE = re.compile(r"\b(imei|n[uú]mero de s[eé]rie|n[ºo°]\.? de s[eé]rie|s[eé]rie|serial|s/n|sn)\s*[:#nº°.]*\s*(?=[A-Za-z0-9-]*\d)[A-Za-z0-9][A-Za-z0-9-]{4,}", re.I)
-# o telefone (com o DDD, com ou sem o +55) e os números longos (11 a 17 dígitos: o IMEI, o celular sem espaço)
-FONE_RE = re.compile(r"(?:\+?55[\s.-]?)?\(?\b\d{2}\)?[\s.-]?9?\d{4}[\s.-]\d{4}\b|\b\d{11,17}\b")
-DATA_RE = re.compile(r"\b\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b")
-# o que sobra parecido com um deles: o rótulo de novo ou 9 dígitos seguidos (com espaço, ponto ou traço entre eles)
-SOBRA_RE = re.compile(r"\b(?:imei|n[uú]mero de s[eé]rie|serial|s/n)\b|\d(?:[\s.-]?\d){8,}", re.I)
-
-
-def limpar(texto):
-    """O texto sem o IMEI, o número de série e o telefone (no lugar, «[…]»)."""
-    t = ROTULO_RE.sub(lambda m: m.group(1) + " " + TIRADO, str(texto or ""))
-    return FONE_RE.sub(TIRADO, t)
-
-
-def sobra(texto):
-    """Ainda parece ter um IMEI, um número de série ou um telefone (as datas e as horas não contam)."""
-    return bool(SOBRA_RE.search(DATA_RE.sub(" ", str(texto or ""))))
 
 
 # ---------------------------------------------------------------- os erros
@@ -277,15 +256,36 @@ def normalizar(v):
 
 
 def vetores(chave, textos, tipo="SEMANTIC_SIMILARITY", timeout=20):
-    """Os vetores de sentido (768, normalizados), na ordem dos textos (já conferidos e limpos por quem chama)."""
-    modelo = f"models/{VETOR_MODELO}"
-    r = gemini_pedir(chave, "POST", f"{modelo}:batchEmbedContents",
-                     {"requests": [{"model": modelo, "content": {"parts": [{"text": t}]}, "taskType": tipo, "outputDimensionality": DIM}
-                                   for t in textos]}, timeout)
+    """Os vetores de sentido (768, normalizados), na ordem dos textos (já conferidos e limpos por quem chama). O modelo é o embedding_model()."""
+    def ask(model):
+        name = f"models/{model}"
+        one = (lambda t: {"content": {"parts": [{"text": t}]}, "taskType": tipo}) if model == TAKES_TASK else (lambda t: {"content": {"parts": [{"text": TASK_TEXT[tipo] + t}]}})
+        return gemini_pedir(chave, "POST", f"{name}:batchEmbedContents", {"requests": [{"model": name, **one(t), "outputDimensionality": DIM} for t in textos]}, timeout)
+    r = _with_current("gemini", "sentido", ask)
     vs = [(e or {}).get("values") if isinstance(e, dict) else None for e in r.get("embeddings") or []]
     if len(vs) != len(textos) or any(not isinstance(v, list) or len(v) != DIM for v in vs):
         raise ErroProvedor(502, "O Google devolveu os vetores fora do formato.")
     return [normalizar(v) for v in vs]
+
+
+def embedding_model():
+    return model_lifecycle.model_for("gemini", "sentido")
+
+
+def speech_model(prov):
+    """O modelo que passa a fala para texto com a chave do Gemini ou do ChatGPT."""
+    return model_lifecycle.model_for(prov, "fala")
+
+
+def _with_current(prov, use, ask):
+    """O pedido com o modelo de hoje deste uso. Ele saiu do ar antes do dia marcado: de novo, com o substituto da tabela."""
+    model = model_lifecycle.model_for(prov, use)
+    try:
+        return ask(model)
+    except ErroProvedor as e:
+        if e.codigo != 404 or not model_lifecycle.is_gone(prov, use, model):
+            raise
+        return ask(model_lifecycle.model_for(prov, use))
 
 
 def testar_gemini(chave):
@@ -307,9 +307,6 @@ def listar_gemini(chave):
         if not pagina:
             return out
     raise ErroProvedor(502, "O Google não terminou de mandar a lista de modelos.")
-
-
-FALA_MODELO = "gemini-transcribe-1"
 
 
 def wav(pcm, taxa=16000):
@@ -337,9 +334,9 @@ def transcrever(chave, audio, formato="wav", timeout=90, vozes=False):
     """(o texto, o uso) do que foi dito, no PCM do microfone ("wav") ou no áudio do WhatsApp ("ogg"); vazio se nada foi entendido. Com
     vozes, a lista de quem falou o quê (até 8 vozes, em trechos de até 15 minutos). store: False: o Google não guarda a conversa."""
     dado, tipo = (audio, "audio/ogg") if formato == "ogg" else (wav(audio), "audio/wav")
-    r = gemini_pedir(chave, "POST", "interactions", {
-        "model": FALA_MODELO, "input": [{"type": "audio", "data": base64.b64encode(dado).decode("ascii"), "mime_type": tipo}],
-        "generation_config": {"transcription_config": {"language_codes": ["pt-BR"], "mode": {"type": "verbatim", "diarization_mode": "speaker"} if vozes else "smart"}}, "store": False}, timeout)
+    r = _with_current("gemini", "fala", lambda model: gemini_pedir(chave, "POST", "interactions", {
+        "model": model, "input": [{"type": "audio", "data": base64.b64encode(dado).decode("ascii"), "mime_type": tipo}],
+        "generation_config": {"transcription_config": {"language_codes": ["pt-BR"], "mode": {"type": "verbatim", "diarization_mode": "speaker"} if vozes else "smart"}}, "store": False}, timeout))
     u = r.get("usage") if isinstance(r.get("usage"), dict) else {}
     uso = {"entrada": int(u.get("total_input_tokens") or 0), "saida": int(u.get("total_output_tokens") or 0)}
     if r.get("status") != "completed":
@@ -808,7 +805,6 @@ SEM_CREDITO_RE = re.compile(r"credit|insufficient_quota|billing", re.I)
 SEM_LIMITE_RE = re.compile(r"(?:spend|usage)_limit", re.I)  # o limite de gasto da conta, do projeto ou da chave: esperar não resolve
 BUSCA_WEB_CHATGPT = {"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}
 MAX_BUSCAS = 3
-FALA_CHATGPT = "gpt-transcribe"
 FORA_DO_FORMATO_CHATGPT = "O ChatGPT respondeu fora do formato pedido."
 
 
@@ -1027,16 +1023,16 @@ def transcrever_chatgpt(chave, audio, formato="wav", timeout=90):
     dado, nome, tipo = (audio, "fala.ogg", "audio/ogg") if formato == "ogg" else (wav(audio), "fala.wav", "audio/wav")
     marca = "correria" + uuid.uuid4().hex
     campo = lambda n, v: f'--{marca}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode()  # noqa: E731
-    corpo = campo("model", FALA_CHATGPT) + campo("languages[]", "pt") + campo("response_format", "json") \
+    resto = campo("languages[]", "pt") + campo("response_format", "json") \
         + f'--{marca}\r\nContent-Disposition: form-data; name="file"; filename="{nome}"\r\nContent-Type: {tipo}\r\n\r\n'.encode() + dado + f"\r\n--{marca}--\r\n".encode()
-    r = openai_pedir(chave, "POST", "/v1/audio/transcriptions", corpo, timeout, tipo=f"multipart/form-data; boundary={marca}")
+    r = _with_current("chatgpt", "fala", lambda model: openai_pedir(chave, "POST", "/v1/audio/transcriptions", campo("model", model) + resto, timeout, tipo=f"multipart/form-data; boundary={marca}"))
     u = r.get("usage") if isinstance(r.get("usage"), dict) else {}
     try:
         segundos = float(u.get("seconds") or 0)
     except (TypeError, ValueError):
         segundos = 0.0
     segundos = segundos or (0.0 if formato == "ogg" else len(audio) / 32000)
-    uso = {"usd": round(segundos / 60 * official_prices.extra_price("chatgpt", "fala", date.today()), 6), "modelo": FALA_CHATGPT}
+    uso = {"usd": round(segundos / 60 * official_prices.extra_price("chatgpt", "fala", date.today()), 6), "modelo": speech_model("chatgpt")}
     if not isinstance(r.get("text"), str):
         raise ErroProvedor(502, "A OpenAI não passou a fala para texto. Tente de novo.", uso=uso)
     return r["text"].strip(), uso

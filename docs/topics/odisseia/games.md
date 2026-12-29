@@ -40,7 +40,7 @@ Em **Configurações › Integrações › Lojas de jogos**, com os **Jogos** li
 - **PlayStation**: os jogos de PS4 e PS5 comprados e jogados, as horas, quando jogou e os troféus. O de PS4 e o de PS5 do mesmo jogo aparecem como um só, com as horas somadas. Os de PS3 e PS Vita só entram quando têm troféu, sem as horas. Entre primeiro na sua conta, em **playstation.com**, no mesmo navegador. Toque em **Pegar o acesso da PlayStation**: a página mostra um texto com o `npsso`; copie tudo, cole aqui e toque em **Conectar**. Esse texto vale como a sua senha: não mande para ninguém. O OdisseIA usa uma vez e não guarda. Não saia da conta no site da PlayStation, porque sair cancela o acesso. O acesso dura uns 2 meses. Os troféus chegam aos poucos (60 jogos por leitura). A Sony não tem um acesso oficial para isto; se ela mudar o site, a leitura pode parar.
 
 Conectada, a loja é lida uma vez por dia e no **Ler de novo**; a Battle.net, só quando você cola a lista. Se a chave ou a sessão acabar, o cartão pede para conectar de novo.
-Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desconectar** esquece a sessão e os jogos daquela loja; a lista não muda.
+Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. Quando é só um código do programa da loja, o conserto chega sozinho: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**. **Desconectar** esquece a sessão e os jogos daquela loja; a lista não muda.
 
 ### Biblioteca de jogos
 

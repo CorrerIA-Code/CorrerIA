@@ -1,7 +1,7 @@
 /* Configurações › Aplicativos: o WhatsApp, quem conversa e os apps. */
 import { maiuscula } from "../components/ai-usage.js";
 import { ic } from "../components/icons.js";
-import { LIGAR_APPS } from "../components/news-badge.js";
+import { LIGAR_APPS, junto } from "../components/news-badge.js";
 import { S } from "../core/state.js";
 import { DUCK, META, NUVEM, cab, fone, rotulo, soDono, tituloLinha } from "../core/theme.js";
 import { site } from "../shared/ai-usage.js";
@@ -9,6 +9,9 @@ import { attrs, emTexto, html, pedacos, valorVivo } from "../shared/lit.js";
 import { quando } from "./conversations.js";
 import { icApp } from "./home.js";
 
+// O preço da Meta, da tabela: «As 1.000 primeiras respostas do mês são grátis. Depois, a Meta cobra US$ 0,0068 por resposta.»
+const replyPrice = ({ gratis, dolar }) => (!dolar ? 'As respostas são grátis.'
+  : `${gratis ? `As ${gratis.toLocaleString('pt-BR')} primeiras respostas do mês são grátis. Depois, a` : 'A'} Meta cobra ${junto('US$ ' + dolar.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }))} por resposta.`);
 export function cardWhatsApp(e) {
   const c = e.config;
   let st;
@@ -26,7 +29,7 @@ export function cardWhatsApp(e) {
   return html`<section class="card" id="whatsapp">${cab('chat', 'WhatsApp')}
       <p class="lead">A conta do WhatsApp Business, criada no ${site(META, 'painel da Meta')}.</p>${usar}
       <div class="sub-op"><div class="sub-box">
-      ${e.pronto ? html`<div class="linha-sw"><div>${tituloLinha('send', 'Responder pelo WhatsApp')}<span>A IA responde as mensagens que chegam.</span></div>
+      ${e.pronto ? html`<div class="linha-sw"><div>${tituloLinha('send', 'Responder pelo WhatsApp')}<span>A IA responde as mensagens que chegam. ${replyPrice(e.preco_whatsapp)}</span></div>
         <button class="sw${c.ligado ? ' on' : ''}" data-a="ligado" role="switch" aria-checked="${c.ligado}" aria-label="Responder pelo WhatsApp"></button></div>` : ''}
       ${st}${audio}
       ${soDono(html`<div class="campo">${rotulo('f-numero', 'hash', 'ID do número de telefone')}

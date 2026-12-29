@@ -140,6 +140,9 @@ PAGES = [
     ("tax-investments", ("investment-tax",), "Receita Federal: imposto sobre os rendimentos de capital em 2026", f"{RECEITA}/2026", read_section("Rendimentos de Capital", "Participação nos Lucros")),
     ("tax-education", ("income-tax",), "Receita Federal: os limites anuais do imposto de renda de 2026", f"{RECEITA}/2026", read_section("Dedução anual por dependente", "Tabela de Redução Anual")),
     ("tax-years", ("investment-tax", "income-tax"), "Receita Federal: as tabelas de cada ano (a do ano que vem)", RECEITA, read_links(r"/tabelas/20\d\d$")),
+    # a página do Planalto derruba a conexão do robô
+    ("consumer-law", ("consumer-law",), "Código de Defesa do Consumidor, na Câmara dos Deputados: os artigos 26, 49 e 50", None,
+     read_phrases(*(rf"Art\. {n}\. .{{40,4000}}?(?= Art\. {n + 1}\b)" for n in (26, 49, 50)))),
     ("domestic-worker", ("domestic-worker",), "eSocial, Manual do Empregador Doméstico: o vencimento da guia e quem é empregado doméstico",
      "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico",
      read_phrases(r"O DAE emitido dentro do prazo.{1,300}?dia não útil", r"presta serviços de forma contínua.{1,300}?dias por semana")),

@@ -31,3 +31,4 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 - O livro que termina no Kindle fica na última página: quem marca **Lido** é você.
 - O OdisseIA só lê: não compra, não baixa livro e não muda nada lá. O código da conta fica só no OdisseIA, não aparece na tela e não vai no Exportar. Na sua conta da Amazon, o OdisseIA aparece na lista de aparelhos, e o **Desconectar** o tira de lá.
 - A Amazon não tem um caminho oficial para isso: se ela mudar o site, o cartão avisa, e o resto do OdisseIA continua funcionando.
+- Quando a Amazon muda só a versão do aplicativo dela, o conserto chega sozinho, na tabela que o OdisseIA busca todo dia: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**.

@@ -11,6 +11,8 @@ from tests.test_rounds import Base, S
 from tests.test_screen_report_filters_and_order import Base as ScreenBase
 from board import catalog, flights
 from data import tables
+from services import scam_signs
+from shared import model_lifecycle
 from shared import internet
 
 AIR = [{"entity_id": "sensor.co2_sala", "state": "900", "attributes": {"device_class": "carbon_dioxide", "friendly_name": "Sala"}},
@@ -34,7 +36,12 @@ class TestWeeklyTables(Base):
         answer = lambda name, data: lambda h, c: (200, {"name": name, "updated": self.updated, "source": "https://exemplo.test/", "data": data()})  # noqa: E731
         self.site = ServidorFalso({"/airports.json": answer("airports", lambda: self.airports), "/home-limits.json": answer("home-limits", lambda: self.limits),
                                    "/service-addresses.json": answer("service-addresses", lambda: self.addresses),
-                                   "/google-limits.json": lambda h, c: (200, self.google)})
+                                   "/scam-signs.json": answer("scam-signs", lambda: self.scam), "/whatsapp-price.json": answer("whatsapp-price", lambda: self.price),
+                                   "/amazon-app.json": answer("amazon-app", lambda: self.amazon), "/google-limits.json": lambda h, c: (200, self.google),
+                                    "/ai-models.json": lambda h, c: (200, self.models)})
+        self.models = copy.deepcopy(tables.OTHERS.table("ai-models"))
+        self.scam, self.price, self.amazon = copy.deepcopy(tables.OTHERS.data("scam-signs")), {"gratis_por_mes": 500, "dolar_por_resposta": 0.01}, {**tables.amazon(), "versao": "9.9.9.0"}
+        self.scam["encurtadores"].append("curtinho.ly")
         self.google = copy.deepcopy(tables.OTHERS.table("google-limits"))
         self.addCleanup(self.site.fechar)
         for target, name, value in ((tables.OTHERS, "base", self.site.url), (internet, "REDE_LOCAL_TESTE", True)):
@@ -49,6 +56,7 @@ class TestWeeklyTables(Base):
             remover(os.path.join(tables.OTHERS.saved, f"{name}.json"))
         tables.OTHERS._tables.clear()
         tables.OTHERS._tried.clear()
+        scam_signs.use_table(tables.OTHERS.data("scam-signs"))
 
     def flight(self, origin, target):
         at = datetime(2026, 12, 29, 12, 0).astimezone()
@@ -65,8 +73,10 @@ class TestWeeklyTables(Base):
     def test_a_new_table_arrives_without_a_new_version(self):
         self.assertEqual(rows(board("plantas"), SOIL)[0], ("Pedem água", "1 de 1"))
         r = self.j("/api/tables/refresh", {})[1]
-        self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra"])
+        self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp", "Entrada na Amazon, para a Alexa"])
         self.assertEqual((tables.airport_city("XYZ"), rows(board("plantas"), SOIL)[0]), ("Cidade Nova", ("Pedem água", "nenhuma")))
+        self.assertIn("curtinho.ly", scam_signs.ENCURTADORES)
+        self.assertEqual((self.j("/api/estado")[1]["preco_whatsapp"], tables.amazon()["versao"]), ({"gratis": 500, "dolar": 0.01}, "9.9.9.0"))
         self.assertEqual(tables.address("nasa_photo"), "https://novo.nasa.gov/fotos")
         self.assertEqual(tables.address("telegram"), "https://api.telegram.org", "o que a tabela não tem é o que veio com o módulo")
 
@@ -80,14 +90,34 @@ class TestWeeklyTables(Base):
         self.google["data"]["servicos"]["videos"]["gratis"] = 50
         self.assertEqual((refresh(), tables.searches(3, None)["restam"]), (["Limites do Google"], 47))
 
+    def test_the_end_of_the_models(self):
+        refresh = lambda: self.j("/api/tables/refresh", {})[1]["changed"]  # noqa: E731
+        refresh()
+        self.addCleanup(lambda: model_lifecycle.use_table(tables.OTHERS.data("ai-models")))
+        self.models["updated"] = self.updated
+        self.assertEqual(refresh(), [], "só o dia da leitura andou")
+        self.models["updated"] = (date.today() + timedelta(days=2)).isoformat()
+        self.models["data"]["saem"]["claude-opus-5-6"] = {"empresa": "claude", "dia": "2030-01-01", "trocas": []}
+        self.assertEqual((refresh(), model_lifecycle.leaves("claude-opus-5-6")["dia"]), (["Fim dos modelos de IA"], "2030-01-01"))
+
     def test_a_wrong_table_changes_nothing(self):
         for airports, limits in (({"XYZ": ""}, {**self.limits, "terra_seca": 0}), ({"xy": "Cidade"}, {**self.limits, "co2_bom": 2000}), ([], {"terra_seca": 20}), ({}, [])):
             with self.subTest(airports=airports, limits=limits):
                 self.airports = airports
                 self.limits = limits
                 self.addresses = {"nasa_photo": "https://nasa.gov.exemplo.com/fotos"}
-                self.assertEqual(tables.OTHERS.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits", "service-addresses"]})
+                self.scam["encurtadores"].append("sem ponto")
+                self.price, self.amazon = {"gratis_por_mes": 1000, "dolar_por_resposta": 2}, {**self.amazon, "versao": "9.9\r\nX: 1"}
+                self.assertEqual(tables.OTHERS.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits", "service-addresses", "scam-signs", "whatsapp-price", "amazon-app"]})
                 self.assertEqual((tables.airport_city("GRU"), tables.limits()["terra_seca"]), ("São Paulo", 25))
+
+    def test_the_price_of_a_reply(self):
+        tables.check_whatsapp_price({"gratis_por_mes": 0, "dolar_por_resposta": 0})
+        for free, price in ((-1, 0.01), (True, 0.01), ("1000", 0.01), (1000.5, 0.01), (1000, "0.01"), (1000, True), (1000, float("nan")), (1000, 1.5), (1000, -0.1), (1000, None)):
+            with self.subTest(free=free, price=price), self.assertRaises(ValueError):
+                tables.check_whatsapp_price({"gratis_por_mes": free, "dolar_por_resposta": price})
+        with self.assertRaises(ValueError):
+            tables.check_whatsapp_price([])
 
     def test_the_number_of_the_person_wins(self):
         self.assertEqual(rows(board("ar_casa"), AIR), [("Quarto", "PM2,5 10 µg/m³ · médio"), ("Sala", "CO₂ 900 ppm · médio")])

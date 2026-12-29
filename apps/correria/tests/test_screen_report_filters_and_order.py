@@ -515,7 +515,7 @@ class Avisos(ComIAs):
         self.pg.wait_for_function("() => CORRERIA_TESTE.S.avisoPessoas")
         self.assertEqual(self.pg.locator("#avisos .sw").evaluate_all("s => s.map(x => [x.getAttribute('aria-label'), x.getAttribute('aria-checked')])"),
                          [["Aviso de módulo parado", "true"], ["Aviso de correção urgente", "false"], ["Saiu e esqueceu ligado", "false"], ["Chegou em casa", "false"], ["Aviso de modelo novo de IA", "false"]], "o que avisa defeito começa ligado; os do celular, desligados")
-        self.ve("#avisos", "Depois de 30 minutos sem resposta de um módulo, avisa no sino do Home Assistant.", "Quando sai um modelo do Claude ou do Gemini, avisa no celular quem você escolher.")
+        self.ve("#avisos", "Depois de 30 minutos sem resposta de um módulo, avisa no sino do Home Assistant.", "Quando sai um modelo do Claude ou do Gemini, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.")
         self.assertEqual(self.pg.locator("#modelo-aviso").count(), 0)
         self.pg.click('#avisos [data-a="aviso-parado"]')
         self.viu("Aviso de módulo parado desligado")
@@ -559,7 +559,7 @@ class Avisos(ComIAs):
         self.recarregar()
         self.opcoes("opcoes")
         self.assertEqual(self.pg.locator("#avisos .linha-sw b").all_inner_texts(), ["Correção urgente", "Saiu e esqueceu ligado", "Chegou em casa", "Modelo novo de IA"])
-        self.ve("#avisos", "Quando sai um modelo do Claude, avisa no celular quem você escolher.")
+        self.ve("#avisos", "Quando sai um modelo do Claude, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.")
 
     def test_o_erro_do_testar(self):
         self.gente()

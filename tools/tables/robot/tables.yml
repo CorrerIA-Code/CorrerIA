@@ -1,4 +1,4 @@
-# O robô das tabelas: todo dia, os preços das IAs e as páginas que não responderam nos dias de antes; na quarta, tudo. Abre uma issue quando uma página oficial muda.
+# O robô das tabelas: todo dia, as páginas das IAs e as que não responderam nos dias de antes; na quarta, tudo. Abre uma issue quando uma página oficial muda.
 # Mora em .github/workflows/tables.yml do repositório CorrerIA-Code/.github; a fonte dele é o tools/tables/robot do CorrerIA-Code/CorrerIA.
 name: CorrerIA - Tables
 

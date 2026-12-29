@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 from shared import google_limits as limits
 
@@ -116,6 +117,10 @@ class ModulesTest(unittest.TestCase):
             self.assertEqual((books.for_screen()[0]["nome"], books.for_screen()[0]["conferida"]), ("Limites do Google", ""))
             books.tables.base = "http://127.0.0.1:9"
             self.assertEqual((books.refresh_now()["changed"], books.refresh_now()["failed"]), ([], 1))
+            shown = limits.OnlyTable(os.path.join(ROOT, "shared", "tables"), folder, lambda *a: None, "livros", others={"consumer-law": lambda data: None, "airports": lambda data: None}, titles={"consumer-law": "Prazos"})
+            self.assertEqual([row["nome"] for row in shown.for_screen()], ["Prazos", "Limites do Google"], "a que não tem nome para a pessoa não aparece")
+            with unittest.mock.patch.object(shown.tables, "refresh", lambda force: {"changed": ["airports", "consumer-law"], "failed": ["google-limits"]}):
+                self.assertEqual((shown.refresh_now()["changed"], shown.refresh_now()["failed"]), (["Prazos"], 1))
             self.assertEqual(limits.row_for_screen(saved(), "lojas_perto", "rotas")["fonte"], robot.READABLE[robot.MAPS])
 
 

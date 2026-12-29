@@ -4,7 +4,8 @@ quando a loja sabe)}.
 
 A senha nunca fica: onde dá, a pessoa entra na página da própria loja e cola de volta o código ou o endereço final; daqui só sai a sessão
 (a chave de renovar), guardada em /data (600). O acesso que não é oficial pode quebrar: a loja que muda responde «mudou», e o resto
-continua. Todo pedido passa por PEDIR (os testes trocam por uma loja de mentira)."""
+continua. Os códigos dos aplicativos das lojas vêm da tabela store-codes (tables.store), nunca daqui. Todo pedido passa por PEDIR (os testes trocam por uma loja de
+mentira)."""
 import contextlib
 import base64
 import hashlib
@@ -16,6 +17,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+from data import tables
+from integrations import store_codes
 
 UA = "OdisseIA (Home Assistant)"
 TEMPO = 25
@@ -300,8 +304,7 @@ def steam_conectar(campos):
 
 # ---------------------------------------------------------------- a Epic: entrar no site da Epic e colar o código
 
-# o cliente do launcher da Epic (público: é o que os launchers abertos usam); só a sessão da pessoa fica guardada
-EPIC_CLIENTE = ("34a02cf8f4414e29b15921876da36f9a", "daafbccc737745039dffe53d94fc76cf")
+# entra como o launcher da Epic, o cliente público que os launchers abertos usam; só a sessão da pessoa fica guardada
 EPIC_TOKEN = "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
 EPIC_BIB = "https://library-service.live.use1a.on.epicgames.com/library/api/public"
 EPIC_CAT = "https://catalog-public-service-prod06.ol.epicgames.com/catalog/api/shared/namespace"
@@ -311,7 +314,7 @@ PAGINAS_MAX = 40       # as páginas da biblioteca da Epic (100 por página)
 
 
 def epic_entrar():
-    volta = "https://www.epicgames.com/id/api/redirect?" + urllib.parse.urlencode({"clientId": EPIC_CLIENTE[0], "responseType": "code"})
+    volta = "https://www.epicgames.com/id/api/redirect?" + urllib.parse.urlencode({"clientId": tables.store("epic")["cliente"], "responseType": "code"})
     return "https://www.epicgames.com/id/login?" + urllib.parse.urlencode({"redirectUrl": volta}), None
 
 
@@ -328,7 +331,8 @@ def epic_codigo(texto):
 
 
 def epic_token(form):
-    basic = base64.b64encode(f"{EPIC_CLIENTE[0]}:{EPIC_CLIENTE[1]}".encode()).decode()
+    codes = tables.store("epic")
+    basic = base64.b64encode(f"{codes['cliente']}:{codes['segredo']}".encode()).decode()
     r = dic(pedir("epic", "POST", EPIC_TOKEN, {"Authorization": "basic " + basic, "Content-Type": "application/x-www-form-urlencoded"},
                   urllib.parse.urlencode(dict(form, token_type="eg1")), sessao_em=(400, 401)), "epic")
     if not r.get("access_token") or not r.get("refresh_token") or not r.get("account_id"):
@@ -400,19 +404,19 @@ def _epic_ler(s, cache):
 
 # ---------------------------------------------------------------- a GOG: entrar no site da GOG e colar o endereço final
 
-GOG_CLIENTE = ("46899977096215655", "9d85c43b1482497dbbce61f6e4aa173a433796eeae2ca8c5f6129f2dc4de46d9")  # o do GOG Galaxy (público)
 GOG_VOLTA = "https://embed.gog.com/on_login_success?origin=client"
 GOG_EMBED = "https://embed.gog.com"
 HORAS_POR_VEZ = 20     # as horas de até 20 jogos da GOG por volta (os mais antigos primeiro)
 
 
 def gog_entrar():
-    return "https://auth.gog.com/auth?" + urllib.parse.urlencode({"client_id": GOG_CLIENTE[0], "redirect_uri": GOG_VOLTA,
+    return "https://auth.gog.com/auth?" + urllib.parse.urlencode({"client_id": tables.store("gog")["cliente"], "redirect_uri": GOG_VOLTA,
                                                                   "response_type": "code", "layout": "galaxy"}), None
 
 
 def gog_token(q):
-    r = dic(pedir("gog", "GET", "https://auth.gog.com/token?" + urllib.parse.urlencode(dict(q, client_id=GOG_CLIENTE[0], client_secret=GOG_CLIENTE[1])),
+    codes = tables.store("gog")  # o do GOG Galaxy (público)
+    r = dic(pedir("gog", "GET", "https://auth.gog.com/token?" + urllib.parse.urlencode(dict(q, client_id=codes["cliente"], client_secret=codes["segredo"])),
                   sessao_em=(400, 401)), "gog")
     if not r.get("access_token") or not r.get("refresh_token"):
         raise mudou("gog")
@@ -479,8 +483,7 @@ def _gog_ler(s, cache):
 
 # ---------------------------------------------------------------- o Xbox: entrar na conta da Microsoft e colar o endereço final
 
-# o cliente público que o Playnite usa para o Xbox (só leitura do perfil); só a sessão da pessoa fica guardada
-XBOX_CLIENTE = "38cd2fa8-66fd-4760-afb2-405eb65d5b0c"
+# entra com o cliente público que o Playnite usa para o Xbox (só leitura do perfil); só a sessão da pessoa fica guardada
 XBOX_ESCOPO = "Xboxlive.signin Xboxlive.offline_access"
 XBOX_VOLTA = "https://login.live.com/oauth20_desktop.srf"
 XBOX_TITULOS_MAX = 1000  # os jogos do histórico (o titlehub dá até esse tanto de uma vez)
@@ -489,13 +492,13 @@ XBOX_HORAS_POR_VEZ = 100  # os minutos de até 100 jogos por volta (os jogados p
 
 def xbox_entrar():
     return "https://login.live.com/oauth20_authorize.srf?" + urllib.parse.urlencode(
-        {"client_id": XBOX_CLIENTE, "response_type": "code", "approval_prompt": "auto", "scope": XBOX_ESCOPO, "redirect_uri": XBOX_VOLTA}), None
+        {"client_id": tables.store("xbox")["cliente"], "response_type": "code", "approval_prompt": "auto", "scope": XBOX_ESCOPO, "redirect_uri": XBOX_VOLTA}), None
 
 
 def xbox_ms(form):
     """O token da conta da Microsoft (o código colado ou o refresh guardado). 400 e 401: o código ou a sessão não vale mais."""
     r = dic(pedir("xbox", "POST", "https://login.live.com/oauth20_token.srf", {"Content-Type": "application/x-www-form-urlencoded"},
-                  urllib.parse.urlencode(dict(form, client_id=XBOX_CLIENTE, scope=XBOX_ESCOPO, redirect_uri=XBOX_VOLTA)),
+                  urllib.parse.urlencode(dict(form, client_id=tables.store("xbox")["cliente"], scope=XBOX_ESCOPO, redirect_uri=XBOX_VOLTA)),
                   sessao_em=(400, 401)), "xbox")
     if not r.get("access_token") or not r.get("refresh_token"):
         raise mudou("xbox")
@@ -582,9 +585,7 @@ def _xbox_ler(s, cache, acesso):
 
 # ---------------------------------------------------------------- a Amazon Games: entrar na Amazon e colar o endereço final
 
-AMAZON_TIPO = "A2UMVHOX7UP4V7"  # o tipo de aparelho do Amazon Games para Windows (o que o nile usa)
-AMAZON_APP = {"app_name": "AGSLauncher for Windows", "app_version": "1.0.0"}
-AMAZON_CHAVE = "d5dc8b8b-86c8-4fc4-ae93-18c0def5314d"
+AMAZON_NOME = "AGSLauncher for Windows"  # entra como o Amazon Games para Windows, o mesmo do nile
 AMAZON_PAGINAS = 40
 
 
@@ -595,7 +596,7 @@ def _b64url(b):
 def amazon_entrar():
     """A página da Amazon com um aparelho novo deste app (um número ao acaso) e o PKCE; os dois ficam guardados até colar."""
     serial = secrets.token_hex(16).upper()
-    cid = (serial + "#" + AMAZON_TIPO).encode().hex()
+    cid = (serial + "#" + tables.store("amazon")["aparelho"]).encode().hex()
     verificador = _b64url(secrets.token_bytes(32))
     desafio = _b64url(hashlib.sha256(verificador.encode()).digest())
     oid = "http://specs.openid.net/auth/2.0"
@@ -614,10 +615,10 @@ def amazon_conectar(campos):
         raise ErroLoja("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
     if "openid.oa2.authorization_code" not in t:
         raise ErroLoja("Cole o endereço da página do fim, que tem openid.oa2.authorization_code.", "dados")
-    codigo = codigo_da_url(t, "openid.oa2.authorization_code")
+    codigo, codes = codigo_da_url(t, "openid.oa2.authorization_code"), tables.store("amazon")
     corpo = {"auth_data": {"authorization_code": codigo, "client_domain": "DeviceLegacy", "client_id": pend["cid"], "code_algorithm": "SHA-256",
                            "code_verifier": pend["verificador"], "use_global_authentication": False},
-             "registration_data": dict(AMAZON_APP, device_model="Windows", device_name=None, device_serial=pend["serial"], device_type=AMAZON_TIPO,
+             "registration_data": dict(app_name=AMAZON_NOME, app_version=codes["versao"], device_model="Windows", device_name=None, device_serial=pend["serial"], device_type=codes["aparelho"],
                                        domain="Device", os_version="10.0.19044.0"),
              "requested_extensions": ["customer_info", "device_info"], "requested_token_type": ["bearer", "mac_dms"], "user_context_map": {}}
     try:
@@ -636,19 +637,20 @@ def amazon_conectar(campos):
 
 def amazon_sinc(sessao_, cache):
     """A biblioteca do Amazon Games (também os do Prime Gaming). A Amazon não dá as horas."""
+    codes = tables.store("amazon")
     r = dic(pedir("amazon", "POST", "https://api.amazon.com/auth/token", None,
-                  dict(AMAZON_APP, source_token=sessao_["renovar"], source_token_type="refresh_token", requested_token_type="access_token"),
+                  dict(app_name=AMAZON_NOME, app_version=codes["versao"], source_token=sessao_["renovar"], source_token_type="refresh_token", requested_token_type="access_token"),
                   sessao_em=(400, 401)), "amazon")
     if not r.get("access_token"):
         raise mudou("amazon")
     cab = {"X-Amz-Target": "com.amazon.animusdistributionservice.entitlement.AnimusEntitlementsService.GetEntitlements",
-           "x-amzn-token": str(r["access_token"]), "User-Agent": "com.amazon.agslauncher.win/3.0.9202.1", "Content-Encoding": "amz-1.0"}
+           "x-amzn-token": str(r["access_token"]), "User-Agent": f"com.amazon.agslauncher.win/{codes['programa']}", "Content-Encoding": "amz-1.0"}
     hw = hashlib.sha256(sessao_["serial"].encode()).hexdigest().upper()
     nomes, prox = {}, None
     for _ in range(AMAZON_PAGINAS):
         e = dic(pedir("amazon", "POST", "https://gaming.amazon.com/api/distribution/entitlements", cab,
                       {"Operation": "GetEntitlements", "clientId": "Sonic", "syncPoint": None, "nextToken": prox, "maxResults": 50,
-                       "productIdFilter": None, "keyId": AMAZON_CHAVE, "hardwareHash": hw}), "amazon")
+                       "productIdFilter": None, "keyId": codes["chave"], "hardwareHash": hw}), "amazon")
         if not isinstance(e.get("entitlements"), list):
             raise mudou("amazon")
         for x in e["entitlements"]:
@@ -664,7 +666,7 @@ def amazon_sinc(sessao_, cache):
 # ---------------------------------------------------------------- a EA: entrar no site da EA e colar o texto do acesso
 
 # a página que dá o acesso de quem já entrou no site da EA (o cliente do site da EA); o acesso vale poucas horas e não renova
-EA_ENTRAR = "https://accounts.ea.com/connect/auth?client_id=ORIGIN_JS_SDK&response_type=token&redirect_uri=nucleus:rest&prompt=none"
+EA_ENTRAR = "https://accounts.ea.com/connect/auth?client_id={}&response_type=token&redirect_uri=nucleus:rest&prompt=none"
 EA_GQL = "https://service-aggregation-layer.juno.ea.com/graphql"
 EA_TOKEN_RE = re.compile(r'"access_token"\s*:\s*"([^"\s]{20,})"')
 EA_VALE_H = 4
@@ -676,7 +678,7 @@ EA_HORAS = "query($s: [String!]) { me { recentGames(gameSlugs: $s) { items { gam
 
 
 def ea_entrar():
-    return EA_ENTRAR, None
+    return EA_ENTRAR.format(tables.store("ea")["cliente"]), None
 
 
 def ea_token(texto):
@@ -693,7 +695,7 @@ def ea_token(texto):
 
 
 def _ea(acesso, query, variaveis=None):
-    r = dic(pedir("ea", "POST", EA_GQL, {"Authorization": "Bearer " + acesso, "x-client-id": "EAX-JUNO-CLIENT", "Referer": "https://pc.ea.com/"},
+    r = dic(pedir("ea", "POST", EA_GQL, {"Authorization": "Bearer " + acesso, "x-client-id": tables.store("ea")["consulta"], "Referer": "https://pc.ea.com/"},
                   {"query": query, "variables": variaveis or {}}), "ea")
     d = r.get("data")
     if r.get("errors") and not d:
@@ -754,14 +756,13 @@ def ea_sinc(sessao_, cache):
 
 # a Ubisoft não tem página que devolva um código: o e-mail e a senha vão direto para a Ubisoft neste pedido e não ficam
 # em lugar nenhum; fica só o rememberMeTicket (o «lembrar de mim»), como no Ubisoft Connect
-UBI_APP = "82b650c0-6cb3-40c0-9f41-25a53b62b206"  # o Ubi-AppId do Ubisoft Connect para PC
 UBI_API = "https://public-ubiservices.ubi.com"
 UBI_JOGOS = "query { viewer { id ownedGames: games(filterBy: {isOwned: true}) { totalCount nodes { id spaceId name } } } }"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def _ubi_sessao(autorizacao, extra=None, corpo=None):
-    cab = dict({"Authorization": autorizacao, "Ubi-AppId": UBI_APP}, **(extra or {}))
+    cab = dict({"Authorization": autorizacao, "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}, **(extra or {}))
     r = dic(pedir("ubisoft", "POST", f"{UBI_API}/v3/profiles/sessions", cab, corpo or {"rememberMe": True}, sessao_em=(400, 401)), "ubisoft")
     return r
 
@@ -810,7 +811,7 @@ def ubisoft_sinc(sessao_, cache):
 
 
 def _ubi_ler(s, r):
-    cab = {"Authorization": "Ubi_v1 t=" + str(r["ticket"]), "Ubi-SessionId": str(r.get("sessionId") or ""), "Ubi-AppId": UBI_APP}
+    cab = {"Authorization": "Ubi_v1 t=" + str(r["ticket"]), "Ubi-SessionId": str(r.get("sessionId") or ""), "Ubi-AppId": tables.store("ubisoft")["aplicativo"]}
     g = dic(pedir("ubisoft", "POST", f"{UBI_API}/v1/profiles/me/uplay/graphql", cab, {"query": UBI_JOGOS}), "ubisoft")
     v = ((g.get("data") or {}).get("viewer") or {}) if isinstance(g.get("data"), dict) else {}
     o = v.get("ownedGames") if isinstance(v, dict) else None
@@ -880,8 +881,6 @@ PSN_ENTRAR = "https://ca.account.sony.com/api/v1/ssocookie"
 PSN_CONTA = "https://ca.account.sony.com/api/authz/v3/oauth"
 PSN_API = "https://m.np.playstation.com/api"
 PSN_COMPRAS = "https://web.np.playstation.com/api/graphql/v1/op"
-PSN_COMPRAS_HASH = "827a423f6a8ddca4107ac01395af2ec0eafd8396fc7fa204aaf9b7ed2eefa168"  # a consulta getPurchasedGameList do site
-PSN_CLIENTE = ("09515159-7237-4370-9b40-3806e67c0891", "ucPjka5tntB2KqsP")
 PSN_VOLTA = "com.scee.psxandroid.scecompcall://redirect"
 PSN_ESCOPO = "psn:mobile.v2.core psn:clientapp"
 PSN_NPSSO_RE = re.compile(r'npsso"?\s*:?\s*"?([A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])')
@@ -896,8 +895,7 @@ def psn_entrar():
 
 
 def psn_token(form):
-    basico = base64.b64encode(":".join(PSN_CLIENTE).encode()).decode()
-    r = dic(pedir("psn", "POST", f"{PSN_CONTA}/token", {"Authorization": f"Basic {basico}", "Content-Type": "application/x-www-form-urlencoded"},
+    r = dic(pedir("psn", "POST", f"{PSN_CONTA}/token", {"Authorization": "Basic " + tables.store("psn")["acesso"], "Content-Type": "application/x-www-form-urlencoded"},
                   urllib.parse.urlencode(dict(form, token_format="jwt")), sessao_em=(400, 401)), "psn")
     if not r.get("access_token") or not r.get("refresh_token"):
         raise mudou("psn")
@@ -906,7 +904,7 @@ def psn_token(form):
 
 def _psn_codigo(npsso):
     """O código de entrar, a partir do npsso: a Sony manda de volta para o app do celular, com o código no endereço."""
-    q = urllib.parse.urlencode({"access_type": "offline", "client_id": PSN_CLIENTE[0], "redirect_uri": PSN_VOLTA, "response_type": "code", "scope": PSN_ESCOPO})
+    q = urllib.parse.urlencode({"access_type": "offline", "client_id": store_codes.psn_client(tables.store("psn")["acesso"]), "redirect_uri": PSN_VOLTA, "response_type": "code", "scope": PSN_ESCOPO})
     try:
         st, volta = DESVIO(f"{PSN_CONTA}/authorize?{q}", {"User-Agent": UA, "Cookie": f"npsso={npsso}"}, TEMPO)
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError):
@@ -967,7 +965,7 @@ def _psn_comprados(acesso):
         q = urllib.parse.urlencode({
             "operationName": "getPurchasedGameList",
             "variables": json.dumps({"isActive": True, "platform": ["ps4", "ps5"], "size": 24, "start": inicio, "sortBy": "ACTIVE_DATE", "sortDirection": "desc"}, separators=(",", ":")),
-            "extensions": json.dumps({"persistedQuery": {"version": 1, "sha256Hash": PSN_COMPRAS_HASH}}, separators=(",", ":"))})
+            "extensions": json.dumps({"persistedQuery": {"version": 1, "sha256Hash": tables.store("psn")["compras"]}}, separators=(",", ":"))})
         r = dic(_psn_pedir(acesso, f"{PSN_COMPRAS}?{q}", {"Content-Type": "application/json", "apollo-require-preflight": "true"}, sessao_em=()), "psn")
         lista = r.get("data")
         for k in ("purchasedTitlesRetrieve", "games"):

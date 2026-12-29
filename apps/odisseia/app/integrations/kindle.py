@@ -15,13 +15,12 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+from data import tables
+from shared import amazon_app
+
 PAISES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
-TIPO = "A2IVLV5VM2W81"  # o aplicativo da Alexa para iPhone, como no alexa.py do CorrerIA: a Amazon troca o código dele por cookies do site
-APP, VERSAO, MAPA, IOS = "OdisseIA", "2.2.798175.0", "6.20.0", "27.3.1"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
-UA_APP = f"AmazonWebView/Amazon Alexa/{VERSAO}/iOS/{IOS}/iPhone"
+APP = "OdisseIA"  # o nome do aparelho na conta da Amazon
 CONTA = "https://api.amazon.com"
-CLIENTE = "20000100"  # a versão do leitor que o endereço da posição pede
 TEMPO, MAX = 20, 8 * 1024 * 1024
 PEDIDO_VALE = 3600
 COOKIES_VALEM = 4 * 86400
@@ -78,7 +77,7 @@ def _pedir(metodo, url, cab=None, corpo=None):
     elif isinstance(corpo, str):
         corpo, cab = corpo.encode(), {**(cab or {}), "Content-Type": "application/x-www-form-urlencoded"}
     try:
-        st, vai, b = ABRIR(metodo, url, {"User-Agent": UA, "Accept": "application/json, text/plain, */*", **(cab or {})}, corpo)
+        st, vai, b = ABRIR(metodo, url, {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json, text/plain, */*", **(cab or {})}, corpo)
     except (OSError, http.client.HTTPException, ValueError):
         raise ErroKindle(SEM_RESPOSTA) from None
     if st == 429 or st >= 500:
@@ -128,7 +127,7 @@ def fim(segredo):
 
 # ---------------------------------------------------------------- entrar e sair
 def _cliente(serie):
-    return f"{serie}#{TIPO}".encode().hex()
+    return f"{serie}#{tables.amazon()['aparelho']}".encode().hex()
 
 
 def entrar(pais="br", agora=None):
@@ -175,13 +174,13 @@ def conectar(pendente, colado, agora=None):
     if not p.get("serie") or not 0 <= agora - (_num(p.get("em")) or 0) < PEDIDO_VALE:
         raise ErroKindle("Toque em Entrar na Amazon, entre e depois cole o endereço do fim.", "dados")
     codigo = _codigo_colado(colado)
-    frc = _b64(secrets.token_bytes(313))
+    app, frc = tables.amazon(), _b64(secrets.token_bytes(313))
     mapa = {"device_user_dictionary": [], "device_registration_data": {"software_version": "1"},
-            "app_identifier": {"app_version": VERSAO.rsplit(".", 1)[0], "bundle_id": "com.amazon.echo"}}
-    st, _, corpo = _pedir("POST", CONTA + "/auth/register", {"User-Agent": UA_APP, "Cookie": f"frc={frc}; map-md={_b64(json.dumps(mapa).encode())}"}, {
+            "app_identifier": {"app_version": amazon_app.bundle_version(app), "bundle_id": "com.amazon.echo"}}
+    st, _, corpo = _pedir("POST", CONTA + "/auth/register", {"User-Agent": amazon_app.phone_agent(app), "Cookie": f"frc={frc}; map-md={_b64(json.dumps(mapa).encode())}"}, {
         "requested_extensions": ["device_info", "customer_info"], "cookies": {"website_cookies": [], "domain": ".amazon.com"},
-        "registration_data": {"domain": "Device", "app_version": VERSAO, "device_type": TIPO, "device_name": f"%FIRST_NAME%'s%DUPE_STRATEGY_1ST%{APP}",
-                              "os_version": IOS, "device_serial": p["serie"], "device_model": "iPhone", "app_name": APP, "software_version": "1"},
+        "registration_data": {"domain": "Device", "app_version": app["versao"], "device_type": app["aparelho"], "device_name": f"%FIRST_NAME%'s%DUPE_STRATEGY_1ST%{APP}",
+                              "os_version": app["ios"], "device_serial": p["serie"], "device_model": "iPhone", "app_name": APP, "software_version": "1"},
         "auth_data": {"use_global_authentication": "true", "client_id": _cliente(p["serie"]), "authorization_code": codigo,
                       "code_verifier": p["verificador"], "code_algorithm": "SHA-256", "client_domain": "DeviceLegacy"},
         "user_context_map": {"frc": frc}, "requested_token_type": ["bearer", "mac_dms", "website_cookies", "store_authentication_cookie"]})
@@ -195,10 +194,11 @@ def conectar(pendente, colado, agora=None):
 
 
 def _trocar(url, s, tipo, **mais):
-    return _pedir("POST", url, {"User-Agent": UA_APP}, urllib.parse.urlencode({
-        "app_name": "Amazon Alexa", "app_version": VERSAO, "di.sdk.version": MAPA, "source_token": s["renovar"], "package_name": "com.amazon.echo",
+    app = tables.amazon()
+    return _pedir("POST", url, {"User-Agent": amazon_app.phone_agent(app)}, urllib.parse.urlencode({
+        "app_name": "Amazon Alexa", "app_version": app["versao"], "di.sdk.version": app["mapa"], "source_token": s["renovar"], "package_name": "com.amazon.echo",
         "di.hw.version": "iPhone", "platform": "iOS", "requested_token_type": tipo, "source_token_type": "refresh_token", "di.os.name": "iOS",
-        "di.os.version": IOS, "current_version": MAPA, "previous_version": MAPA, **mais}))
+        "di.os.version": app["ios"], "current_version": app["mapa"], "previous_version": app["mapa"], **mais}))
 
 
 def _acesso(s):
@@ -228,7 +228,7 @@ def _com_cookies(s, agora):
 def sair(s):
     """Tira o aparelho da conta da pessoa. False: ele ficou na lista da Amazon, e a pessoa tira por lá."""
     try:
-        st, _, _ = _pedir("POST", CONTA + "/auth/deregister", {"User-Agent": UA_APP, "Authorization": "Bearer " + _acesso(s)}, {"requested_deregister_type": "deregister_device"})
+        st, _, _ = _pedir("POST", CONTA + "/auth/deregister", {"User-Agent": amazon_app.phone_agent(tables.amazon()), "Authorization": "Bearer " + _acesso(s)}, {"requested_deregister_type": "deregister_device"})
         return st == 200
     except (ErroKindle, KeyError):
         return False
@@ -301,7 +301,7 @@ def _dia_hora(v):
 
 def _posicao(s, asin, token, tamanhos):
     """{"pct", "em"} do livro: a porcentagem lida e quando o Kindle a mandou."""
-    st, texto = _site(s, f"/service/mobile/reader/startReading?asin={asin}&clientVersion={CLIENTE}", token)
+    st, texto = _site(s, f"/service/mobile/reader/startReading?asin={asin}&clientVersion={tables.amazon()["kindle"]}", token)
     if st != 200:
         raise ErroKindle(MUDOU, "mudou")
     r = _json(texto)

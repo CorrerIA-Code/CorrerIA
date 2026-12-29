@@ -59,6 +59,7 @@ export const PanelSearch = (Base) =>
       if (this._embedChat && this._conv && this._conv.aberta) this._tellParent("conversa");
       if (this._embedChat && this._conv && this._conv.youtube_aberto && !this._conv.fixa) this._tellParent("youtube");
       if (this._embedChat && this._conv && this._conv.spotify_aberto) this._tellParent("spotify");
+      if (this._embedChat && this._conv && this._conv.radio_aberto) this._tellParent("radio");
       this._memoAbrir(true);
       // The one found, not the last one opened that the _memoAbrir of 1.150.0 picks (it becomes the last one)
       this._memoPick = at > 0 ? memoKey(list[at]) : null;

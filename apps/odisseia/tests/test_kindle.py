@@ -4,9 +4,11 @@ import json
 import os
 import sys
 import unittest
+import unittest.mock as mock
 import urllib.parse
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
+from data import tables  # noqa: E402
 from integrations import kindle as K  # noqa: E402
 
 FIM = "https://www.amazon.com/ap/maplanding?openid.mode=id_res&openid.oa2.authorization_code=ANcodigoinventado"
@@ -86,6 +88,15 @@ class Kindle(unittest.TestCase):
         self.assertEqual((s["conta"], s["renovar"], s["pais"]), ("Ana", "Atnr|renova-inventado", "br"))
         self.assertNotIn("NAO-GUARDAR", json.dumps(s))
         self.assertIn('"authorization_code": "ANcodigoinventado"', self.a.pedidos[0][3])
+
+    def test_the_versions_of_the_table(self):
+        new = {**tables.amazon(), "aparelho": "A1EXEMPLO1234", "versao": "9.8.7.0", "ios": "30.1", "kindle": "30000100"}
+        with mock.patch.object(tables, "amazon", lambda: new):
+            K.ler(self.sessao(), lambda x: x["asin"] == "B0INVENTA1", agora=2000)
+        sent = json.loads(self.a.pedidos[0][3])["registration_data"]
+        self.assertEqual((sent["app_version"], sent["device_type"], sent["os_version"]), ("9.8.7.0", "A1EXEMPLO1234", "30.1"))
+        self.assertEqual(self.a.pedidos[0][2]["User-Agent"], "AmazonWebView/Amazon Alexa/9.8.7.0/iOS/30.1/iPhone")
+        self.assertIn("clientVersion=30000100", next(u for _, u, _, _ in self.a.pedidos if "startReading" in u))
 
     def test_o_que_foi_colado_nao_vale(self):
         p = K.entrar("br", agora=1000)[1]

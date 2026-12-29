@@ -16,6 +16,7 @@ import update  # noqa: E402
 
 FILES = {"claude": "claude-pricing.md", "gemini": "gemini-pricing.md", "chatgpt": "openai-pricing.md"}
 TODAY = "2026-12-29"
+USES = {"gemini": {"fala": ["gemini-transcribe-1"], "sentido": ["gemini-embedding-001", "gemini-embedding-2"]}, "chatgpt": {"fala": ["gpt-transcribe"]}}
 
 
 def page(company):
@@ -46,14 +47,14 @@ class Site:
 
 class ReadTest(unittest.TestCase):
     def test_claude(self):
-        models, extra = prices.read_page("claude", page("claude"))
+        models, extra = prices.read_page("claude", page("claude"), USES)
         self.assertEqual(extra, {"busca": [{"desde": "", "preco": 10}]})
         self.assertEqual(models, {
             "claude-fable-5-2": [price(8, 40, 0.2, 10)], "claude-mythos-5-2": [price(8, 40, 0.2, 10)], "claude-opus-5-6": [price(4, 20, 0.2, 5)], "claude-sonnet-5": [price(2, 10, 0.2, 2.5)],
             "claude-haiku-5-5": [price(0.1, 0.5, 0.01, 0.125, grande={"acima": 100_000, "entrada": 0.5, "saida": 2.5, "cache_lido": 0.05, "cache_gravado": 0.625})]}, "sem o que saiu do ar")
 
     def test_gemini(self):
-        models, extra = prices.read_page("gemini", page("gemini"))
+        models, extra = prices.read_page("gemini", page("gemini"), USES)
         self.assertEqual(extra, {"busca": [{"desde": "", "preco": 14}]})
         self.assertEqual(models, {
             "gemini-helium": [price(1.5, 7.5, 0.075)], "gemini-3.8-flash": [price(0.75, 3.75, 0.075), price(1.5, 7.5, 0.15, since="2027-01-01")],
@@ -61,7 +62,7 @@ class ReadTest(unittest.TestCase):
             "gemini-5-pro": [price(2, 12, 0.2, grande={"acima": 200_000, "entrada": 4, "saida": 18, "cache_lido": 0.4, "cache_gravado": None})]}, "só o preço normal, sem o de foto")
 
     def test_chatgpt(self):
-        models, extra = prices.read_page("chatgpt", page("chatgpt"))
+        models, extra = prices.read_page("chatgpt", page("chatgpt"), USES)
         self.assertEqual(extra, {"busca": [{"desde": "", "preco": 10}], "fala": [{"desde": "", "preco": 0.0045}]})
         self.assertEqual(sorted(models), ["gpt-5-vega", "gpt-5.6-terra", "gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra"])
         self.assertEqual(models["gpt-6.2-sol"], [price(2, 10, 0.1, 2.5, grande={"acima": 272_000, "entrada": 4, "saida": 15, "cache_lido": 0.2, "cache_gravado": 5})])
@@ -69,7 +70,7 @@ class ReadTest(unittest.TestCase):
 
     def test_a_dated_price_in_the_other_two(self):
         text = page("claude").replace("| Claude Opus 5.6 | $4 / MTok |", "| Claude Opus 5.6 | $4 / MTok through January 31, 2027<br/>$3 / MTok starting February 1, 2027 |")
-        self.assertEqual([(r["desde"], r["entrada"], r["saida"]) for r in prices.read_page("claude", text)[0]["claude-opus-5-6"]], [("", 4, 20), ("2027-02-01", 3, 20)])
+        self.assertEqual([(r["desde"], r["entrada"], r["saida"]) for r in prices.read_page("claude", text, USES)[0]["claude-opus-5-6"]], [("", 4, 20), ("2027-02-01", 3, 20)])
 
     def test_what_it_does_not_understand_stops_the_company(self):
         for company, old, new, why in (
@@ -87,14 +88,14 @@ class ReadTest(unittest.TestCase):
             self.assertNotEqual(text, page(company), old)
             with self.subTest(old=old[:30], new=new[:30]):
                 with self.assertRaisesRegex(prices.WrongPage, why):
-                    prices.read_page(company, text)
+                    prices.read_page(company, text, USES)
         with self.assertRaisesRegex(prices.WrongPage, "só 1 modelos"):
-            prices.read_page("claude", "\n".join(x for x in page("claude").splitlines() if not x.startswith("| Claude") or "Fable" in x))
+            prices.read_page("claude", "\n".join(x for x in page("claude").splitlines() if not x.startswith("| Claude") or "Fable" in x), USES)
 
 
 class MergeTest(unittest.TestCase):
     def update(self, table, today=TODAY, **pages):
-        return prices.update(table, today, Site(**pages))
+        return prices.update(table, today, Site(**pages), uses=USES)
 
     def test_the_first_time_and_the_next_day(self):
         table, wrong, failed = self.update(empty())
@@ -149,6 +150,7 @@ class RunTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
         update.write(os.path.join(self.folder, "ai-prices.json"), prices.dump(empty()))
+        update.write(os.path.join(self.folder, "ai-models.json"), json.dumps({"data": {"usos": {"gemini": {"fala": "gemini-transcribe-1", "sentido": "gemini-embedding-001"}, "chatgpt": {"fala": "gpt-transcribe"}}, "saem": {}}}))
 
     def run_it(self, save=True, today=TODAY, dev=None, **pages):
         def download(url):

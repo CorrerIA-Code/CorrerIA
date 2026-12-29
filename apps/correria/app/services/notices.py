@@ -117,6 +117,7 @@ PEDIDOS_RESUMO = {
                + " Até 10 linhas. Sem nada em nenhum assunto, responda só «Semana tranquila: nada pendente.»")}
 RESUMO_APPS = {"cronologia", "resolvia", "gerencia", "inventario", "casa"}  # Os apps dos assuntos do resumo (tool_scope.py)
 TITULO_MODELO = "✨ Modelo novo de IA"
+TITLE_LEAVING = "⏳ Um modelo de IA vai sair do ar"
 
 
 def _meu_celular(usuario):

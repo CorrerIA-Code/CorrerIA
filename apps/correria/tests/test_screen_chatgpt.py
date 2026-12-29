@@ -72,7 +72,7 @@ class TestTela(ComOpenAI, Base):
             S.registrar_direta(tipo, modelo, {"entrada": 200000, "saida": 20000}, 1.0, None)
         self.abrir()
         self.opcoes("opcoes")
-        self.ve("#avisos", "Quando sai um modelo do Claude, do Gemini ou do ChatGPT, avisa no celular quem você escolher.")
+        self.ve("#avisos", "Quando sai um modelo do Claude, do Gemini ou do ChatGPT, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.")
         self.pg.goto(self.pg.url.split("#")[0])
         self.graficos()
         self.pg.set_viewport_size({"width": 1280, "height": 900})

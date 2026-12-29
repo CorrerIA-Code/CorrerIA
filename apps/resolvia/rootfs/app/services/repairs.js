@@ -4,9 +4,9 @@
 // InventarIA], gasto, em}. garantia: o último dia (AAAA-MM-DD) ou null; gasto: o id do lançamento no GerencIA, quando foi.
 import crypto from "node:crypto";
 
+export { warrantyDays } from "./consumer-law.js";
+
 export const MAX_CONSERTOS = 500;
-/** O prazo da lei para reclamar de um serviço durável: 90 dias depois de terminado. */
-export const DIAS_LEI = 90;
 
 const linha = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 const dia = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null);

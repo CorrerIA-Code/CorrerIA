@@ -12,6 +12,8 @@
   "openweather": "https://api.openweathermap.org",
   "weatherapi": "https://api.weatherapi.com",
   "telegram": "https://api.telegram.org",
-  "telegram_chat": "https://t.me"
+  "telegram_chat": "https://t.me",
+  "radio_browser": "https://all.api.radio-browser.info",
+  "radio_browser_site": "https://www.radio-browser.info"
  }
 }

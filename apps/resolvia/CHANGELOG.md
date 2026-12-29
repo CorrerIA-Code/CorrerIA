@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.208.0
+
+- **Garantia do serviço**: os 90 dias que a lei dá para reclamar vêm de uma tabela. Se a lei mudar, o prazo novo chega sem versão nova. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**, com o **Quem consertou** ligado.
+
 ## 2.207.0
 
 - **As mesmas cores em todos os módulos**: o texto, o cinza, o vermelho do que venceu e o verde do que está funcionando agora são iguais nos oito, no claro e no escuro. Os títulos e os números também têm o mesmo tamanho.

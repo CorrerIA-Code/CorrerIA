@@ -30,6 +30,8 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_whatsapp.py` | a assinatura do webhook, as mensagens e as falhas no que a Meta manda, o texto no jeito do WhatsApp (negrito, partes), os números do Brasil com e sem o 9 e o cliente da Graph API |
 | `test_telegram.py` | o Telegram contra um de mentira (`fake_telegram.py`): o texto com o formato e partido, os erros sem o token, o código que liga uma pessoa, a escuta, a mensagem repetida e a conversa pelo mesmo caminho do WhatsApp |
 | `test_screen_telegram.py` | o cartão Telegram, do token à pessoa ligada: os passos, o token recusado, o código que venceu, o que parou e quem saiu da casa, em 390, 320 e 1280 px |
+| `test_radio.py` | a rádio contra um Radio Browser de mentira (`fake_radio.py`): os servidores, a busca, o endereço da rede da casa recusado, a estação fora do ar, as favoritas, as caixas, as ferramentas da IA e as rotas |
+| `test_screen_radio.py` | a tela Rádio, do cartão ao som: procurar, favoritar, tocar aqui e numa caixa, o que o navegador recusa, um som de cada vez na Tela cheia e o pedido da IA, em 390, 320 e 1280 px |
 | `test_speech.py` | o áudio em texto: o do WhatsApp (o motor que aceita OGG/Opus) e o do microfone da Conversa (PCM de 16 kHz), o cabeçalho, o idioma, os erros |
 | `test_apps.py` | achar os apps (`share/*/correria.json`), escolher o app da pergunta, perguntar (chave, IP de reserva, erros), listar e chamar as ferramentas de um app |
 | `test_tools.py` | as ferramentas de todos os apps juntas (`<app>_<nome>`), o `<app>_perguntar` de quem só tem rota, erros e app fora do ar |

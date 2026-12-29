@@ -25,7 +25,7 @@ for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN", "INV_AI_MOCK", "INV_HA_API", "INV_
 os.environ.update({
     "INV_HOJE": "2026-11-04",  # as novidades de exemplo são de 2026: os testes não envelhecem
     "INV_DATA": os.path.join(TMP, "data"), "INV_SHARE": os.path.join(TMP, "share"), "INV_MEDIA": os.path.join(TMP, "media"),
-    "INV_SEED": helpers.FIXTURE, "INV_WEB": helpers.WEB, "INV_DEV": "1",
+    "INV_SEED": helpers.FIXTURE, "INV_WEB": helpers.WEB, "INV_DEV": "1", "TABELAS_URL": "http://127.0.0.1:9/tables",
 })
 if helpers.APP not in sys.path:
     sys.path.insert(0, helpers.APP)

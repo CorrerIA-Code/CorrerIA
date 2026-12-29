@@ -240,6 +240,7 @@ Em **Configurações › Integrações › Kindle**: a página dos livros em **L
 - O livro que termina no Kindle fica na última página: quem marca **Lido** é você.
 - O OdisseIA só lê: não compra, não baixa livro e não muda nada lá. O código da conta fica só no OdisseIA, não aparece na tela e não vai no Exportar. Na sua conta da Amazon, o OdisseIA aparece na lista de aparelhos, e o **Desconectar** o tira de lá.
 - A Amazon não tem um caminho oficial para isso: se ela mudar o site, o cartão avisa, e o resto do OdisseIA continua funcionando.
+- Quando a Amazon muda só a versão do aplicativo dela, o conserto chega sozinho, na tabela que o OdisseIA busca todo dia: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/clapperboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Streamings da casa
 
@@ -337,7 +338,7 @@ Em **Configurações › Integrações › Lojas de jogos**, com os **Jogos** li
 - **PlayStation**: os jogos de PS4 e PS5 comprados e jogados, as horas, quando jogou e os troféus. O de PS4 e o de PS5 do mesmo jogo aparecem como um só, com as horas somadas. Os de PS3 e PS Vita só entram quando têm troféu, sem as horas. Entre primeiro na sua conta, em **playstation.com**, no mesmo navegador. Toque em **Pegar o acesso da PlayStation**: a página mostra um texto com o `npsso`; copie tudo, cole aqui e toque em **Conectar**. Esse texto vale como a sua senha: não mande para ninguém. O OdisseIA usa uma vez e não guarda. Não saia da conta no site da PlayStation, porque sair cancela o acesso. O acesso dura uns 2 meses. Os troféus chegam aos poucos (60 jogos por leitura). A Sony não tem um acesso oficial para isto; se ela mudar o site, a leitura pode parar.
 
 Conectada, a loja é lida uma vez por dia e no **Ler de novo**; a Battle.net, só quando você cola a lista. Se a chave ou a sessão acabar, o cartão pede para conectar de novo.
-Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. **Desconectar** esquece a sessão e os jogos daquela loja; a lista não muda.
+Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. Quando é só um código do programa da loja, o conserto chega sozinho: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**. **Desconectar** esquece a sessão e os jogos daquela loja; a lista não muda.
 
 ### Biblioteca de jogos
 

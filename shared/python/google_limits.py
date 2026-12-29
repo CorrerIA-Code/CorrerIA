@@ -70,22 +70,24 @@ def row_for_screen(table, *services):
 
 
 class OnlyTable:
-    """A tabela num módulo que só mostra esta no cartão Tabelas de Configurações › Dados. services: os que ele usa; others: as que ele busca junto, sem mostrar."""
+    """As tabelas de um módulo com um limite do Google no cartão Tabelas de Configurações › Dados. services: os que ele usa; others: as que ele busca junto; titles: o nome,
+    para a pessoa, das outras que também aparecem no cartão."""
 
-    def __init__(self, bundled, saved, log, *services, others=None):
-        self.tables, self.services, self.log = live_tables.LiveTables({TABLE: check_table, **(others or {})}, bundled, saved, log), services, log
+    def __init__(self, bundled, saved, log, *services, others=None, titles=None):
+        self.tables, self.services, self.log, self.titles = live_tables.LiveTables({TABLE: check_table, **(others or {})}, bundled, saved, log), services, log, titles or {}
 
     def quota(self, used, own):
         return quota(self.tables.data(TABLE), used, own, *self.services)
 
     def for_screen(self):
-        return [row_for_screen(self.tables.table(TABLE), *self.services)]
+        return [*self.tables.list(self.titles), row_for_screen(self.tables.table(TABLE), *self.services)]
 
     def refresh_now(self):
         """O Atualizar agora: {changed: os nomes do que mudou, failed: quantas não vieram, tables}."""
         before = free_cap(self.tables.data(TABLE), *self.services)  # uma leitura nova com o mesmo número não é tabela nova
-        failed = self.tables.refresh(force=True)["failed"]
-        return {"changed": [TITLE] if free_cap(self.tables.data(TABLE), *self.services) != before else [], "failed": len(failed), "tables": self.for_screen()}
+        done = self.tables.refresh(force=True)
+        changed = [self.titles[name] for name in done["changed"] if name in self.titles] + ([TITLE] if free_cap(self.tables.data(TABLE), *self.services) != before else [])
+        return {"changed": changed, "failed": len(done["failed"]), "tables": self.for_screen()}
 
     def loop(self):
         time.sleep(FIRST_CHECK)

@@ -176,6 +176,26 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     }
   });
 
+  it("a rádio do CorrerIA depois do Spotify; o toque manda radio; aberta, ocupa o lugar da Conversa", async () => {
+    const app = await abrir();
+    const source = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
+    assert.match(source, /_tellParent\("pronto", \{[^}]*radio: true/, "o pronto diz que o painel desenha o botão");
+    app._fullOn = () => true;
+    manda(app, { conversa: { aberta: false, spotify: true } });
+    const button = () => controls(app.render()).find((c) => c.aria === "Rádio");
+    assert.equal(button(), undefined, "desligada lá, ou um CorrerIA de antes: sem o botão");
+    manda(app, { conversa: { aberta: false, spotify: true, radio: true } });
+    const names = controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
+    assert.ok(names.indexOf("Spotify") < names.indexOf("Rádio") && names.indexOf("Rádio") < names.indexOf("Conversar"), String(names));
+    button().on.click();
+    assert.deepEqual(ultimo(), { painel: "radio" });
+    const before = app._conv;
+    manda(app, { conversa: { aberta: false, spotify: true, radio: true, radio_aberto: true } });
+    assert.notEqual(app._conv, before, "só o radio_aberto mudou: desenha de novo");
+    assert.match(button().attrs, /aria-pressed="true"/);
+    assert.match(render(app.render()).html, /id="lugar-conversa"/);
+  });
+
   it("1.252.0: a Visita em casa do CorrerIA 1.181.0: o botão antes do Conversar; com visita, o painel e o Procurar ficam sem os remédios e as contas", async () => {
     const app = await abrir();
     app._fullOn = () => true;

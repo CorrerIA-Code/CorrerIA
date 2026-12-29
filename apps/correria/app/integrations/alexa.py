@@ -1,7 +1,8 @@
 """A Alexa da casa: falar, anunciar, tocar um MP3, a lista de compras, a de tarefas e os alarmes.
 
 Não é um caminho oficial da Amazon: são as rotas do aplicativo da Alexa, as mesmas do aioamazondevices e do alexapy (Apache-2.0),
-conferidas no alexa-remote (MIT); as licenças estão no THIRD_PARTY_NOTICES.md. A senha nunca passa por aqui: a pessoa entra no site da
+conferidas no alexa-remote (MIT); as licenças estão no THIRD_PARTY_NOTICES.md. O código e as versões do aplicativo vêm da
+tabela amazon-app (shared/python/amazon_app.py). A senha nunca passa por aqui: a pessoa entra no site da
 Amazon, no navegador dela, e cola o endereço da página final. Os códigos da conta ficam num arquivo só, com permissão 600, e nunca vão
 para o registro, para um erro nem para a tela."""
 import base64
@@ -21,12 +22,10 @@ import urllib.parse
 import urllib.request
 import contextlib
 
+from data import tables
+from shared import amazon_app
+
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
-TIPO = "A2IVLV5VM2W81"           # o aplicativo da Alexa para iPhone: é como ele que o app entra na conta
-DOS_APPS = {TIPO, "A2TF17PFR55MTB", "A1RTAM01W29CUP"}  # os aplicativos da Alexa (iPhone, Android, PC): não são caixas
-VERSAO, MAPA, IOS = "2.2.798175.0", "6.20.0", "27.3.1"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
-UA_APP = f"AmazonWebView/Amazon Alexa/{VERSAO}/iOS/{IOS}/iPhone"
 ENTRADA, CONTA = "https://www.amazon.com", "https://api.amazon.com"
 PAISES = {  # o país: o site, o idioma, o número da loja nas listas e a região dos alarmes
     "br": ("amazon.com.br", "pt-BR", "A2Q3Y263D00KWC", "na"),
@@ -307,7 +306,7 @@ class Alexa:
 
     @staticmethod
     def _cliente_de(serie):
-        return f"{serie}#{TIPO}".encode().hex()
+        return f"{serie}#{tables.amazon()['aparelho']}".encode().hex()
 
     def _pedido(self):
         """A entrada que começou e ainda vale, ou {}."""
@@ -321,21 +320,22 @@ class Alexa:
             p = self._pedido()
             if not p:
                 raise ErroAlexa(EXPIROU)
+            app = tables.amazon()
             frc = base64.b64encode(secrets.token_bytes(313)).decode().rstrip("=")
             mapa = {"device_user_dictionary": [], "device_registration_data": {"software_version": "1"},
-                    "app_identifier": {"app_version": VERSAO.rsplit(".", 1)[0], "bundle_id": "com.amazon.echo"}}
+                    "app_identifier": {"app_version": amazon_app.bundle_version(app), "bundle_id": "com.amazon.echo"}}
             st, _, corpo = self._mandar("POST", f"{CONTA}/auth/register", {
                 "requested_extensions": ["device_info", "customer_info"],
                 "cookies": {"website_cookies": [], "domain": ".amazon.com"},
                 "registration_data": {
-                    "domain": "Device", "app_version": VERSAO, "device_type": TIPO, "device_name": f"%FIRST_NAME%'s%DUPE_STRATEGY_1ST%{APP}",
-                    "os_version": IOS, "device_serial": p["serie"], "device_model": "iPhone", "app_name": APP, "software_version": "1"},
+                    "domain": "Device", "app_version": app["versao"], "device_type": app["aparelho"], "device_name": f"%FIRST_NAME%'s%DUPE_STRATEGY_1ST%{APP}",
+                    "os_version": app["ios"], "device_serial": p["serie"], "device_model": "iPhone", "app_name": APP, "software_version": "1"},
                 "auth_data": {
                     "use_global_authentication": "true", "client_id": self._cliente_de(p["serie"]), "authorization_code": cod,
                     "code_verifier": p["verificador"], "code_algorithm": "SHA-256", "client_domain": "DeviceLegacy"},
                 "user_context_map": {"frc": frc},
                 "requested_token_type": ["bearer", "mac_dms", "website_cookies", "store_authentication_cookie"],
-            }, {"User-Agent": UA_APP, "Cookie": f"frc={frc}; map-md={base64.b64encode(json.dumps(mapa).encode()).decode().rstrip('=')}"})
+            }, {"User-Agent": amazon_app.phone_agent(app), "Cookie": f"frc={frc}; map-md={base64.b64encode(json.dumps(mapa).encode()).decode().rstrip('=')}"})
             if st == 429 or st >= 500:  # o endereço colado ainda pode valer
                 self._falhou("entrar", st, SEM_RESPOSTA)
             r = _dentro(_json(corpo), "response", "success")
@@ -376,7 +376,7 @@ class Alexa:
                 with contextlib.suppress(ErroAlexa):
                     self._pronta("alarme")
                     st, _, _ = self._mandar("POST", f"{CONTA}/auth/deregister", {"requested_deregister_type": "deregister_device"},
-                                            {"User-Agent": UA_APP, "Authorization": f"Bearer {self._d['acesso']}"})
+                                            {"User-Agent": amazon_app.phone_agent(tables.amazon()), "Authorization": f"Bearer {self._d['acesso']}"})
                     na_amazon = st == 200
             self._d, self._erro = {}, ""
             self._vez += 1
@@ -418,11 +418,12 @@ class Alexa:
         return saida
 
     def _pedir_codigo(self, url, tipo, **mais):
+        app = tables.amazon()
         return self._mandar("POST", url, urllib.parse.urlencode({
-            "app_name": "Amazon Alexa", "app_version": VERSAO, "di.sdk.version": MAPA, "source_token": self._d["refresh"],
+            "app_name": "Amazon Alexa", "app_version": app["versao"], "di.sdk.version": app["mapa"], "source_token": self._d["refresh"],
             "package_name": "com.amazon.echo", "di.hw.version": "iPhone", "platform": "iOS", "requested_token_type": tipo,
-            "source_token_type": "refresh_token", "di.os.name": "iOS", "di.os.version": IOS, "current_version": MAPA,
-            "previous_version": MAPA, **mais}), {"User-Agent": UA_APP})
+            "source_token_type": "refresh_token", "di.os.name": "iOS", "di.os.version": app["ios"], "current_version": app["mapa"],
+            "previous_version": app["mapa"], **mais}), {"User-Agent": amazon_app.phone_agent(app)})
 
     def _novo_acesso(self):
         st, _, corpo = self._pedir_codigo(f"{CONTA}/auth/token", "access_token")
@@ -502,15 +503,15 @@ class Alexa:
         if not d.get("refresh"):  # saiu da conta no meio do pedido
             raise PrecisaEntrar(DESLIGADA)
         if modo == "alarme":
-            return {"User-Agent": UA_APP, "Accept": "application/json", "Authorization": d.get("acesso", "")}
+            return {"User-Agent": amazon_app.phone_agent(tables.amazon()), "Accept": "application/json", "Authorization": d.get("acesso", "")}
         pares = {}
         for dominio, valores in d.get("cookies", {}).items():
             if ("." + host).endswith(dominio):
                 pares.update(valores)
-        cab = {"User-Agent": UA, "Accept": "application/json", "Accept-Language": PAISES[d["pais"]][1]}
+        cab = {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json", "Accept-Language": PAISES[d["pais"]][1]}
         if modo == "lista":
             loja = DO_SITE[d["site"]]
-            cab.update({"User-Agent": UA_APP, "x-amz-access-token": d.get("acesso", ""), "x-amzn-as-metadata": json.dumps({
+            cab.update({"User-Agent": amazon_app.phone_agent(tables.amazon()), "x-amz-access-token": d.get("acesso", ""), "x-amzn-as-metadata": json.dumps({
                 "requestType": "ALEXA_APP", "applicationName": "AlexaApp", "localeInfo": {
                     "marketplaceId": loja[1][3:], "localeId": loja[1].replace("-", "_"), "marketplaceObfuscatedId": loja[2]}})})
         elif self._csrf:
@@ -585,10 +586,10 @@ class Alexa:
         r = self._api("os aparelhos", "GET", self._da_alexa("/api/devices-v2/device?cached=false"))
         if not isinstance(r.get("devices"), list):
             self._falhou("os aparelhos", 200, NAO_ENTENDI)
-        caixas = {}
+        caixas, apps = {}, {tables.amazon()["aparelho"], *tables.amazon()["outros_aparelhos"]}  # os aplicativos da Alexa (iPhone, Android, PC) não são caixas
         for a in r["devices"]:
             serie, modelo, familia = (_dentro(a, c) for c in ("serialNumber", "deviceType", "deviceFamily"))
-            if not serie or not isinstance(serie, str) or not isinstance(modelo, str) or modelo in DOS_APPS:
+            if not serie or not isinstance(serie, str) or not isinstance(modelo, str) or modelo in apps:
                 continue
             if familia != "WHA" and "MICROPHONE" not in (a.get("capabilities") or []):  # a lâmpada, a tomada…
                 continue

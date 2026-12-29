@@ -5,7 +5,7 @@ from services import charts_inventaria as graficos
 from shared import nfce
 from integrations import receipt_mail
 from ai import requests_inventaria as requests
-from data import backup, store
+from data import backup, store, tables
 from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, cronologia, economia, gerencia, image_search, memoria, notebook, notify, resolvia
 from services import (
@@ -56,6 +56,7 @@ def r_data(h, query):
                              "relatorio_ordem": graficos.cartoes_graficos(store.STORE.settings.get("relatorio_ordem"), graficos.REL_CARTOES),
                              "relatorio_ocultos": graficos.cartoes_graficos(store.STORE.settings.get("relatorio_ocultos"), graficos.REL_CARTOES),
                              "backup_auto": backup.backup_auto()},
+                "prazos": tables.law(),  # Os dias do Devolver, para a tela fazer a mesma conta
                 "notebook": notebook.nb_info(),  # O Mandar ao Gemini Notebook dos anexos (o CorrerIA conectado) e como foi
                 "gerencia_recebe": gerencia.gerencia_recebe() is not None, "motivos": economia.motivos(),  # O porquê do que depende de outro app
                 # Os que acabam e já estão na lista de compras, do que o EconomIA disse por último (a tela confere depois)

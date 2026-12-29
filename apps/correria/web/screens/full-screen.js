@@ -14,6 +14,7 @@ import { toast } from "../shared/toast.js";
 import { cabPainel, responde } from "./add-menu.js";
 import { quadroNaCheia } from "./board-editor.js";
 import { LARGA, podeCheia } from "./chat.js";
+import { hasRadio, watchRadio } from "./radio.js";
 import { closeSpotify, collapseSpotify } from "./spotify-place.js";
 import { espera, ytAbrir, ytCarregar, ytChrome, ytDesenhar, ytEl, ytFechar, ytPode } from "./youtube.js";
 
@@ -222,6 +223,7 @@ export function cheia(on, voltou) {
   if (on && YT.aberto) { ytEl(); ytCarregar(); }
   else if (!on && $('#yt')) $('#yt').remove();
   ytVigiar(on && ytPode(S.e));
+  watchRadio(on && hasRadio(S.e));
   ytDesenhar();
   quadroNaCheia(on);  // O Quadro de sensores do painel
   let quadro = $('#painel');

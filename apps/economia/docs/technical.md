@@ -1293,8 +1293,8 @@ São mais dados para o CorrerIA: o `mensal` do
   com o motivo no `_SENTIDO["erro"]` e no registro), `_sentido_pedido` (cada pedido no Uso da IA, o tipo `sentido`),
   `_sentido_de(cfg)` (None com tudo desligado: nada roda), `testar_sentido`, `_gemini_tela` (só o fim da chave).
 - A regra (`_pelo_sentido`, no `ofertas_do_item`): os candidatos passam pelo barato (a palavra do tipo inteira no nome, ou
-  as letras já batendo; a oferta vencida já saiu e o tamanho continua à parte); `SENTIDO_ACEITA` (0,86) ou mais, com
-  `SENTIDO_MARGEM` (0,04) sobre o outro item da lista mais parecido, é o item; abaixo de `SENTIDO_RECUSA` (0,70), não é;
+  as letras já batendo; a oferta vencida já saiu e o tamanho continua à parte); a medida `aceita` (0,86, do `ai-models.json`) ou mais, com
+  a `margem` (0,04) sobre o outro item da lista mais parecido, é o item; abaixo de a `recusa` (0,70), não é;
   no meio, as letras. `_melhor_pelo_sentido` desempata no `_indice_na_lista` com a mesma certeza e folga; sem ela, o
   `ErroAmbiguo` de sempre. Os limites são conservadores e ainda não foram medidos na API de verdade:
   `tests/llm/embeddings.py` (à mão, `GEMINI_API_KEY` no ambiente) mostra o cosseno dos pares inventados e sugere os valores.
@@ -1380,7 +1380,7 @@ São mais dados para o CorrerIA: o `mensal` do
 
 ## As ofertas e os preços pelo sentido
 
-- O `_pelo_sentido` (a regra do 1.116.0: `SENTIDO_ACEITA` com `SENTIDO_MARGEM` aceita, abaixo de `SENTIDO_RECUSA` recusa, o
+- O `_pelo_sentido` (a regra do 1.116.0: a `aceita` com a `margem` aceita, abaixo da `recusa` recusa, o
   meio fica com as letras) passa a valer em todo lugar que casa uma oferta ou um preço com o item: `_casa_busca(nome, res,
   vet, rivais, segunda)` nos três casamentos do `busca_direta` (o nome da loja, o núcleo e o corrigido), o `_ferr_ofertas`
   e o `_ferr_preco` (com os itens da lista de rivais) e o `_hist_do_produto(produto, vet)` do `preco_bom`. O que o sentido

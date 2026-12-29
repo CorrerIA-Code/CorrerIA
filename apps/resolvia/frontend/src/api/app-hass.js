@@ -1,5 +1,6 @@
 // Builds a `hass`-like object on top of the app's own websocket (/ws),
 // so the same panel component runs inside the Home Assistant app (ingress).
+import { useConsumerLaw } from "../../../rootfs/app/services/consumer-law.js";
 import { definir as definirFeriados, useHolidays } from "../../../rootfs/app/shared/holidays.js";
 import { pedirAcesso } from "../shared/access.js";
 import { AppConnection, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, enderecoWs, mql, parentHass, pedir } from "../shared/connection.js";
@@ -46,6 +47,7 @@ export async function createAppHass(onChange, onEspera) {
     });
   }
   useHolidays(boot.holidayRules);
+  useConsumerLaw(boot.consumerLaw);
   definirFeriados(boot.feriados); // Os da BrasilAPI (o ano que falta, a conta)
   const p = parentHass();
   hass = {
@@ -101,6 +103,7 @@ export async function createAppHass(onChange, onEspera) {
         refreshTables: async () => {
           const r = await conn.sendMessagePromise({ type: "resolvia/tables/refresh" });
           useHolidays(r.holidayRules);
+          useConsumerLaw(r.consumerLaw);
           hass.resolvia.data.tables = r.tables;
           return r;
         },
@@ -126,6 +129,7 @@ export async function createAppHass(onChange, onEspera) {
     try {
       const b = await conn.sendMessagePromise({ type: "resolvia/bootstrap" });
       useHolidays(b.holidayRules);
+      useConsumerLaw(b.consumerLaw);
       definirFeriados(b.feriados);
       update({ states: b.states || {}, entities: b.entities || {}, devices: b.devices || {} });
     } catch {

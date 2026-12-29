@@ -256,7 +256,7 @@ def sheet(columns):
 
 class WatchBase(unittest.TestCase):
     SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
-               "allergens": "https://www.gov.br/anvisa/rotulagem"}
+               "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/lei"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
     MANUAL = "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico"
 
@@ -270,6 +270,7 @@ class WatchBase(unittest.TestCase):
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
                      self.ANEEL: '<a href="https://outro/"><b>Bandeiras</b></a> <a class="x" href="https://app.powerbi.com/view?r=abc&amp;p=1"><span>Postos Tarifários</span> das Distribuidoras</a>'.encode(),
                      self.MANUAL: "<p>aquele que presta serviços de forma contínua, por mais de 2 (dois) dias por semana.</p><p>O DAE emitido dentro do prazo normal virá com a data <b>(até dia 20 do mês seguinte, antecipado no caso de dia não útil)</b>.</p>".encode(),
+                     self.SOURCES["consumer-law"]: ("<style>p{}</style>" + "".join(f"<p>Art. {n}. O prazo de {n} dias é o do exemplo inventado para este teste.</p>" for n in range(25, 52))).encode(),
                      self.SOURCES["vaccines"]: b"%PDF"}
         self.pdf = "Instrução de 2026\nA dose aos 2 meses.\n   1\f2\nOutra dose aos 4 meses.\nImpresso em 29/12/2026 10:22\n"
         patch = mock.patch.object(fetch, "pdf_text", lambda data, layout: self.pdf)
@@ -295,6 +296,7 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["tax-education"].strip(), "Dedução anual por dependente: R$ 2.275,08 Limite anual de despesa com instrução: R$ 3.561,50".replace(": ", ":\n"))
         self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
         self.assertEqual(len(texts["icms-states"].split("\n")), 27)
+        self.assertEqual([x.split(". ")[1] for x in texts["consumer-law"].split("\n")], ["26", "49", "50"])
         self.assertEqual(texts["peak-hours"], "https://app.powerbi.com/view?r=abc&p=1")
         self.assertEqual(texts["domestic-worker"], "O DAE emitido dentro do prazo normal virá com a data (até dia 20 do mês seguinte, antecipado no caso de dia não útil\npresta serviços de forma contínua, por mais de 2 (dois) dias por semana")
 
@@ -306,8 +308,10 @@ class WatchTest(WatchBase):
         self.site["https://brasilindicadores.com.br/icms/"] = b"<tr><td>AC</td><td>19%</td></tr>"
         self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
         self.site[watch.CMED] = b"<html>"
+        self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
         self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
         self.assertIn("não achei «Dedução anual", wrong["tax-education"])
         for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
@@ -425,8 +429,9 @@ class UpdateTest(WatchBase):
             path = os.path.join(self.tables, "pending.json")
             return json.loads(open(path, encoding="utf-8").read()) if os.path.exists(path) else None  # noqa: SIM115
         with mock.patch.dict(update.WEEKLY, {update.PHARMACY: lambda *a: ([{"mark": "a"}], weekly, "")}, clear=True), mock.patch.object(update, "run_watch", watching), \
+             mock.patch.object(update, "run_official_sites", lambda *a: ([], [], "")), mock.patch.object(update, "run_app_codes", lambda *a: ([], [], "")), \
              mock.patch.object(update, "run_google_limits", lambda *a: google), mock.patch.object(update.datetime, "datetime", Today), \
-             mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
+             mock.patch.object(update, "run_ai_prices", lambda *a: daily), mock.patch.object(update, "run_ai_models", lambda *a: ([], [], "")), contextlib.redirect_stdout(io.StringIO()):
             update.main(["--tables", self.tables])
             self.assertFalse(os.path.exists(self.out))
             update.main(["--tables", self.tables, "--out", self.out])
@@ -488,6 +493,17 @@ class EveryTableTest(unittest.TestCase):
             found = update.check_by_hand(folder, pages, "2027-01-11")
             self.assertEqual((found[0]["mark"], found[0]["title"]), ("by-hand home-limits 2026-01-10", "Conferir home-limits: mais de um ano sem conferência"))
             self.assertIn("conferida em 10/01/2026", found[0]["body"])
+
+    def test_o_preco_do_whatsapp_se_confere_a_cada_trimestre(self):
+        self.assertFalse(any("facebook" in host or "whatsapp" in host for host in fetch.HOSTS), "a Meta não deixa um robô ler as páginas dela")
+        with tempfile.TemporaryDirectory() as folder:
+            def issues(updated, today):
+                update.write(os.path.join(folder, "whatsapp-price.json"), json.dumps({"updated": updated}))
+                return [(x["mark"], x["title"]) for x in update.check_by_hand(folder, {}, today)]
+            self.assertEqual(issues("2026-12-29", "2026-12-31"), [])
+            found = [("by-hand whatsapp-price 2026-12-29", "Conferir whatsapp-price: começou um trimestre")]
+            self.assertEqual((issues("2026-12-29", "2027-01-01"), issues("2026-12-29", "2027-03-31")), (found, found), "uma issue só no trimestre")
+            self.assertEqual((issues("2027-01-01", "2027-03-31"), len(issues("2027-01-01", "2027-04-01"))), ([], 1))
 
 
 class IssuesTest(unittest.TestCase):

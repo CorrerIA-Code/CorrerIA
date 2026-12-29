@@ -11,7 +11,7 @@ import { taskKey, externalValue, passosList, MAX_PHOTOS } from "../data/store.js
 import { dueText, pendencias, graficos } from "../reports/report.js";
 import { rotulo, fixa, primeira, seguinte, intervalo, mesDaPrimeira } from "../services/repeat-types.js";
 import { feriado } from "../shared/holidays.js";
-import { consertoOk, DIAS_LEI } from "../services/repairs.js";
+import { consertoOk, warrantyDays } from "../services/repairs.js";
 import { TEMPO_MAX } from "../services/per-task.js";
 import { cargas, divide, mesmoNome, POR } from "../services/split-tasks.js";
 import { argumentoDesconhecido } from "../shared/correria.js";
@@ -370,7 +370,7 @@ export function toolList(on) {
             oque: { type: "string", description: "O que foi feito." },
             data: { type: "string", description: "AAAA-MM-DD; sem ela, hoje." },
             valor: { type: "number", description: "Em reais." },
-            garantia_ate: { type: "string", description: "AAAA-MM-DD; sem ela, 90 dias (o prazo da lei)." },
+            garantia_ate: { type: "string", description: `AAAA-MM-DD; sem ela, ${warrantyDays()} dias (o prazo da lei).` },
             ...(on.equips ? { equipamentos: { type: "array", items: { type: "string" }, description: "Os equipamentos (nome, do InventarIA)." } } : {}),
           },
           ["nome"],
@@ -1582,7 +1582,7 @@ export class Ferramentas {
     if (!on.consertos) throw err(SEM_CONSERTOS);
     const hoje = ymd(this.now());
     const data = a.data === undefined ? hoje : line(a.data, 10);
-    const garantia = a.garantia_ate === undefined ? maisDias(data, DIAS_LEI) : line(a.garantia_ate, 10) || null;
+    const garantia = a.garantia_ate === undefined ? maisDias(data, warrantyDays()) : line(a.garantia_ate, 10) || null;
     const c = consertoOk({ nome: a.nome, oque: a.oque, data, valor: a.valor, garantia });
     if (!c) throw err("Diga o nome de quem fez e a data (AAAA-MM-DD).");
     if (data > hoje) throw err("A data do conserto não pode ser depois de hoje.");
