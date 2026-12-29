@@ -701,12 +701,14 @@ def house():
     return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + "".join((ROOT / "tools" / f"manual_shots_{part}.js").read_text(encoding="utf-8") for part in ("house", "shop", "stages"))
 
 
-def open_app(b, base, app):
-    """O app numa casa nova: outro contexto do navegador, sem nada guardado da imagem de antes."""
-    c = b.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE, color_scheme="dark", locale="pt-BR", timezone_id="America/Sao_Paulo",
+def open_app(b, base, app, now="", scheme="dark"):
+    """O app numa casa nova: outro contexto do navegador, sem nada guardado da imagem de antes. now: a hora em que o relógio fica parado."""
+    c = b.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE, color_scheme=scheme, locale="pt-BR", timezone_id="America/Sao_Paulo",
                       reduced_motion="reduce", bypass_csp=True, permissions=["microphone", "camera"])
     c.set_default_timeout(4000)
     c.set_default_navigation_timeout(20000)
+    if now:
+        c.clock.set_fixed_time(now)
     c.add_init_script(JS + house())
     page = c.new_page()
     page.goto(f"{base}{module_id(app)}/")

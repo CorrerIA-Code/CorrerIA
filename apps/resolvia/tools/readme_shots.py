@@ -287,7 +287,12 @@ def main():
             # Adicionar › Colar mensagem: a IA separa e põe cada item na sua lista, cômodo e equipamento
             a.locator(".tab.fab").click()
             pg.wait_for_timeout(600)
-            sheet.locator(".imp-acts .pick", has_text="Colar mensagem").click()
+            sheet.get_by_text("Mais detalhes", exact=True).click()
+            pg.wait_for_timeout(400)
+            paste = sheet.locator(".imp-acts .pick", has_text="Colar mensagem")
+            if not paste.is_visible():  # as Fotos e mensagens começam dobradas
+                sheet.locator(".flabel", has_text="Fotos e mensagens").click()
+            paste.click()
             pg.wait_for_timeout(500)
             sheet.locator("textarea").fill(MESSAGE)
             sheet.locator(".btn.primary", has_text="Separar itens").click()

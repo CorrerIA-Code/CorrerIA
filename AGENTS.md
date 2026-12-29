@@ -81,6 +81,7 @@ As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; 
 | Teste novo, teste que falha, cobertura | `testing` |
 | O que muda por fora: tirar do código, criar ou mudar uma tabela, o robô das tabelas | `live-tables` |
 | Procurar o que está fixo no código | `fixed-values` |
+| Conferir que uma troca de nomes ou uma limpeza não mudou nenhuma tela | `compare-screens` |
 | Uma rodada do GitHub que falhou, os avisos do GitHub | `ci-failures` |
 | O manual, o README, as imagens, e toda mudança que a pessoa vê | `docs` |
 | Terminar e publicar | `release` |
