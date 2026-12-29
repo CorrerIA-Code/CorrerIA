@@ -1,5 +1,5 @@
 # https://developers.home-assistant.io/docs/apps/dockerfile
-FROM ghcr.io/home-assistant/base:3.23
+FROM ghcr.io/home-assistant/base:3.24
 
 # Node.js runs the app (no npm packages needed); tzdata for local times.
 # o upgrade põe em dia os programas da base, com as correções de segurança que saíram depois dela

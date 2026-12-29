@@ -1,6 +1,6 @@
 # CorrerIA: imagem do app do Home Assistant (fora do amd64; no amd64, o Dockerfile.amd64, com o Chrome virtual).
 # Só Python, a biblioteca padrão e o lame (MP3). As fontes vêm junto, em app/www/fonts.
-FROM python:3.12-alpine
+FROM python:3.15-alpine
 
 # o lame passa a gravação para o MP3 que a Alexa toca (echo_devices.py)
 RUN apk upgrade --no-cache && apk add --no-cache tzdata lame && lame --version

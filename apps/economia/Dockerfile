@@ -1,6 +1,6 @@
 # a base diz aqui de onde partir (1.144.0): o Home Assistant aposentou o build.yaml
 # https://developers.home-assistant.io/docs/apps/dockerfile
-FROM ghcr.io/home-assistant/base:3.23
+FROM ghcr.io/home-assistant/base:3.24
 
 # o upgrade põe em dia os programas da base, com as correções de segurança que saíram depois dela
 RUN apk upgrade --no-cache && apk add --no-cache python3
