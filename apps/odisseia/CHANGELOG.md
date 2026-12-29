@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.119.1
+
+- **Kindle**: quando o OdisseIA não sabe quem é você, a frase diz o que fazer: entrar com o seu login.
+
 ## 0.119.0
 
 - **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.

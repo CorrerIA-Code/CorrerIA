@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.227.1
+
+- **WhatsApp**: a linha do token perde uma maiúscula que estava no meio da frase.
+
 ## 1.227.0
 
 - **WhatsApp**, **Telegram**, **Alexa** e **Gemini Notebook**: o tamanho que cada um aceita vem de uma tabela. Se um deles diminuir, a resposta vai em mais pedaços, e o que não couber diz por quê.

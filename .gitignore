@@ -57,5 +57,6 @@ CLAUDE.local.md
 /.claude/skills
 /.claude/rules
 /.claude/agents
+/.agents/models.local.json
 coverage.xml
 coverage.info

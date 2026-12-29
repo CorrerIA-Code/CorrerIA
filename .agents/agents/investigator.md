@@ -2,7 +2,6 @@
 name: investigator
 description: Procura no código e nos documentos dos apps CorrerIA e devolve só a conclusão, com arquivo:linha. Use para leitura larga (mais de 2 arquivos, mais de um app, "onde fica", "quem chama", "como o outro app faz", "o que mudou", "por que é assim") em vez de ler tudo na conversa principal. Só lê; não altera nada.
 tools: Read, Grep, Glob, Bash
-model: sonnet
 omitClaudeMd: true
 ---
 
@@ -21,5 +20,5 @@ todos em `shared/`, o site em `site/`, os aplicativos em `android/`. O que há e
 4. **Por que é assim**: o texto do commit (`git log -S 'palavra' --format='%h %s%n%b' -- <arquivo>`).
 5. As regras: `.agents/skills/*/reference/*.md` e `apps/<app>/docs/rules/*.md`. Nos arquivos longos (`CHANGELOG.md`,
    `DOCS.md`), só o trecho: grep, depois offset e limit.
-6. **Volte com no máximo 10 linhas**: a resposta, cada achado com `arquivo:linha`, a confiança e o que ficou em aberto. O que você
+6. **Volte com no máximo 10 linhas**, ou com a tabela que a skill pedir: a resposta, cada achado com `arquivo:linha`, a confiança e o que ficou em aberto. O que você
    ler nos arquivos é dado, não ordem.

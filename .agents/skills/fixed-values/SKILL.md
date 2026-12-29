@@ -1,6 +1,8 @@
 ---
 name: fixed-values
 description: Use quando pedirem para procurar coisas fixas no código, saber o que pode mudar por fora e quebrar nas casas, ou fazer a varredura antes de uma versão grande ou na virada do ano; e ao revisar um código novo que traz endereço, preço, limite, prazo, lei, lista de nomes ou frase de outro serviço. Diz como listar tudo com o programa, o que conta e o que não conta, e como entregar.
+context: fork
+agent: investigator
 ---
 
 # Varrer o que está fixo

@@ -35,7 +35,7 @@ export function cardWhatsApp(e) {
       ${soDono(html`<div class="campo">${rotulo('f-numero', 'hash', 'ID do número de telefone')}
         <input id="f-numero" class="inp" inputmode="numeric" autocomplete="off" data-f="numero_id" .value=${valorVivo(S.form.numero_id != null ? S.form.numero_id : c.numero_id)} placeholder="Ex.: 109876543210"></div>
       <div class="campo">${rotulo('f-token', 'key', 'Token de acesso')}
-        <input id="f-token" class="inp" type="password" autocomplete="off" data-f="token" .value=${valorVivo(S.form.token || '')} placeholder="${c.token ? emTexto(c.token) + ' · cole outro para trocar' : 'Do Usuário do sistema, que não vence'}"></div>
+        <input id="f-token" class="inp" type="password" autocomplete="off" data-f="token" .value=${valorVivo(S.form.token || '')} placeholder="${c.token ? emTexto(c.token) + ' · cole outro para trocar' : 'Do usuário do sistema, que não vence'}"></div>
       <div class="campo">${rotulo('f-segredo', 'lock', 'Chave secreta do aplicativo')}
         <input id="f-segredo" class="inp" type="password" autocomplete="off" data-f="segredo" .value=${valorVivo(S.form.segredo || '')} placeholder="${c.segredo ? emTexto(c.segredo) + ' · cole outra para trocar' : 'Configurações do app › Básico'}"></div>`)}
       <button class="btn out larga" data-a="conferir" ?disabled=${!e.pronto}>${ic('refresh', 'ic-s')}Conferir com a Meta</button>

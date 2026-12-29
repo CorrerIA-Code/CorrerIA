@@ -107,7 +107,7 @@ export function cardKindle() {
   const k = S.kindle, pais = S.kiPais || (k && k.pais) || 'br';
   const bt = (v, nome) => html`<button class="escolha${pais === v ? ' on' : ''}" data-a="ki-pais" data-v="${v}" aria-pressed="${pais === v}">${ic(pais === v ? 'check' : 'globe', 'ic-s')}${nome}</button>`;
   const corpo = !k ? (FALTA.has('kindle') ? faltaHtml('kindle') : '')
-    : !k.pessoa ? html`<p class="status">O OdisseIA não sabe quem é você. Abra pelo seu usuário.</p>`
+    : !k.pessoa ? html`<p class="status">O OdisseIA não sabe quem é você. Entre com o seu login.</p>`
       : k.conectada ? html`<p class="lead">Conectado como <b>${k.conta}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${kindleTxt(k)}</p>
           <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler" ?disabled=${k.lendo}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
         : html`${k.erro ? html`<p class="status erro" role="status">${k.erro}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>

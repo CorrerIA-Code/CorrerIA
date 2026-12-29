@@ -1,9 +1,14 @@
 ---
 name: ci-failures
 description: Use quando uma rodada de testes do GitHub falhou, quando pedirem "olha a bateria", "por que falhou no GitHub" ou "zera os avisos do GitHub", e depois de toda publicação grande. Diz como ler todas as falhas numa saída curta, separar defeito de verdade de teste velho e de máquina lenta, e o que nunca fazer para deixar verde.
+context: fork
+agent: investigator
 ---
 
-# Ler e consertar uma rodada do GitHub
+# Ler uma rodada do GitHub
+
+Quem abre esta skill lê, separa e devolve; quem conserta é a conversa que pediu. Devolva, por causa: o que falhou, de que tipo é (a tabela abaixo), o `arquivo:linha`, o conserto e o que não deu
+para saber.
 
 ```
 python3 tools/ci_failures.py               # a última rodada dos testes no main
