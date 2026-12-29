@@ -242,7 +242,7 @@ export function openVendaPor(arg) {
   const pctCampo = comValor ? html`<div class="field" data-f="pct"><span class="lbl" id="vp-pct-l">Percentual sobre o valor</span>
             <p class="help">${um ? `O valor do item: ${emTexto(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${comValor < its.length ? ` ${plural(its.length - comValor, "item sem valor fica", "itens sem valor ficam")} sem preço.` : ""}`}</p>
             <div class="chips vp-pcts" role="radiogroup" aria-labelledby="vp-pct-l">${PCTS.map((p) => html`<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctRotulo(p))}</label>`)}</div>
-            <div class="vp-outro"><input id="vp-pct" class="input" name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
+            <div class="vp-outro"><input id="vp-pct" class="input" ?data-no-cursor=${um} name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
   const podeMerc = um && (aiOn() || serpMercOn());
   let mercJob = null, mercTimer = null, mercGen = 0;
   const entry = openDialog({

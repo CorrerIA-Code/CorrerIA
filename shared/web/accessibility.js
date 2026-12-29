@@ -8,6 +8,10 @@
    - A janela: o papel (role=dialog) e o nome, que é o título dela. Aberta, ela recebe o foco, também no celular (o leitor de tela começa nela; o teclado
      não abre), e de novo se ele se perder com ela aberta (o campo desenhado outra vez, o que o teclado do celular tirou); fechada, ele volta para quem a
      abriu, se ninguém mais o pegou.
+   - No computador, o cursor já no campo: na janela que abre, o primeiro de texto à vista; na tela que chega (o toque numa aba, um botão, o Voltar, o
+     módulo que abre), o Procurar dela ou, sem ele, o campo com data-main-field. Nunca se a pessoa já escreve num campo ou mexeu depois. Num campo
+     escrito, o cursor vai para o fim. O Adicionar e abrir outro, com a janela limpa, volta ao primeiro. data-no-cursor deixa um campo, ou tudo o que está dentro dele, de fora. Enquanto põe, accessibility.placing: quem
+     mostra uma lista quando o campo recebe o foco espera a pessoa escrever.
    - A linha com a alça (.grip): com o foco em qualquer coisa dela, Alt com as setas leva a linha para cima ou para baixo; quem muda a ordem é o app, que
      ouve o «row-move» na alça ({ step: -1 ou 1 }). O foco vai junto e o leitor de tela diz o lugar novo.
    - A linha com a lixeira fora do Tab: Alt com o Delete toca nela; o foco fica na linha que tomou o lugar.
@@ -22,11 +26,22 @@
   const BAR = "nav, #nav, .tabs, .tabbar";
   const TRASH = /^(Apagar|Tirar|Remover|Excluir)\b/;
   const ROW = "li, tr, [data-ordem], [data-cartao], [data-resultado], [data-row]";
+  const TEXT = `textarea, input:not([type]), ${["text", "search", "email", "url", "tel", "number"].map((t) => `input[type="${t}"]`).join(", ")}`;
+  const WRITING = `${TEXT}, input[type="password"], select, iframe, [contenteditable]`;
+  const CONTROL = `${WRITING}, input, button, a[href], [tabindex]:not([tabindex="-1"])`;
+  const SEARCH = 'input[type="search"], input[data-busca], [data-busca] input';
+  const SIDE = "nav, aside, .side, #side, #lado"; // o Procurar da barra lateral não é o da tela
+  const NOT_TAB = ".fab, .tab-add, [data-sem-procurar], input, textarea, select";
+  const ARRIVAL = 600; // o campo pode chegar um pouco depois da tela ou da janela
+  const FIRST_ARRIVAL = 5000; // no módulo que abre, os dados ainda vêm do servidor
+  const NEXT = /^\s*Adicionar e (abrir|lançar) outr/;
   const WAIT = 60;
   const TRIES = 40;
   let root = () => document;
   let windows = "";
   let groups = "";
+  let tabs = "";
+  let add = "";
 
   const isVisible = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
   function focused() {
@@ -107,6 +122,110 @@
   }
 
   const isInside = (el, box) => { for (let n = el; n; n = n.parentNode || n.host) if (n === box) return true; return false; };
+
+  // ------------------------------------------------------------ o cursor já no campo, no computador
+
+  const isComputer = () => typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let byPointer = true; // a última mexida foi com o mouse (ou ninguém mexeu ainda)
+  let placing = false;
+  let placed = null; // o campo em que o cursor foi posto, enquanto está nele
+  let screen = ""; // o título da tela à vista
+  let screenUntil = 0;
+  let windowUntil = 0;
+  let awaitsClean = false; // o Adicionar e abrir outro: a mesma janela, quando o que foi escrito já saiu dela
+  let known = new Map(); // as janelas abertas no quadro anterior e o título de cada uma
+  let retry = 0;
+
+  const isWriting = (e) => !!e && e.matches(WRITING);
+  // o que está por cima (a abertura, o pé de uma janela, um aviso) ou fora da tela não conta como à vista
+  function isInSight(field) {
+    const box = field.getBoundingClientRect();
+    const hit = field.getRootNode().elementFromPoint(box.left + box.width / 2, box.top + Math.min(box.height / 2, 20));
+    return !!hit && isInside(hit, field);
+  }
+  const canType = (e) => e.matches(TEXT) && !e.disabled && !e.readOnly && !e.closest("[inert], [data-no-cursor]") && isVisible(e) && isInSight(e);
+  const windowField = (box) => all(TEXT, box).find(canType) || null;
+  const isInWindow = (e) => !!windows && !!e.closest(windows);
+  const isOfScreen = (e) => !e.closest(SIDE) && !isInWindow(e);
+  function screenField() {
+    const isReady = (e) => isOfScreen(e) && canType(e);
+    return all(SEARCH).find(isReady) || all("[data-main-field]").find(isReady) || null;
+  }
+  // a tela é outra quando muda o título dela ou a aba escolhida
+  function screenTitle() {
+    const title = all("h1").find((h) => isOfScreen(h) && isVisible(h));
+    return title ? [title, ...all('[role="tab"][aria-selected="true"]').filter((t) => !isInWindow(t) && isVisible(t))].map((e) => e.textContent.trim()).join("|") : "";
+  }
+  function place(field) {
+    placing = true;
+    field.focus({ preventScroll: true });
+    placing = false;
+    placed = field;
+    try {
+      field.setSelectionRange(field.value.length, field.value.length);
+    } catch {
+      // o número e o e-mail não dizem onde está o cursor
+    }
+  }
+  // o campo que a tela desenhou de novo levou o cursor embora: outra vez
+  function followPlaced(top, now) {
+    if (!placed || now === placed) return;
+    if (!placed.isConnected && top) windowUntil = Date.now() + ARRIVAL;
+    else if (!placed.isConnected) screenUntil = Date.now() + ARRIVAL;
+    placed = null;
+  }
+  const titleOf = (w) => (all("h1, h2, h3, [role=heading]", w)[0]?.textContent || w.getAttribute("aria-label") || "").trim();
+  // Outra janela é outro elemento ou outro título no mesmo; a de baixo, que volta quando a de cima fecha, não é
+  function noticeWindows(top) {
+    const now = new Map(all(windows).filter(isVisible).map((w) => [w, titleOf(w)]));
+    if (top !== current) windowUntil = 0;
+    if (top && known.get(top) !== now.get(top)) {
+      windowUntil = Date.now() + ARRIVAL;
+      awaitsClean = false;
+    }
+    known = now;
+  }
+  function enterWindow(top, now) {
+    if (!windowUntil || isChoosing()) return false;
+    const isBusy = isInside(now, top) && isWriting(now);
+    const first = isBusy || !isComputer() ? null : windowField(top);
+    const field = first && awaitsClean && first.value ? null : first;
+    if (isBusy || field || Date.now() > windowUntil) windowUntil = 0;
+    if (field) place(field);
+    return !!field;
+  }
+  // o foco em que ninguém está: nada, um título, o botão tocado com o mouse, o que saiu da tela
+  const isFree = (e) => !e || e === root().host || !isVisible(e) || !(byPointer ? isWriting(e) : e.matches(CONTROL));
+  function enterScreen(top, now) {
+    const title = screenTitle();
+    if (title && title !== screen) {
+      screenUntil = Date.now() + (screen ? ARRIVAL : FIRST_ARRIVAL);
+      screen = title;
+    }
+    if (!screenUntil || top) return;
+    const field = isFree(now) && isComputer() ? screenField() : null;
+    if (field || !isFree(now) || Date.now() > screenUntil) screenUntil = 0;
+    if (field) place(field);
+  }
+  // sem mudança na página, ninguém avisa que o campo ficou à vista (a janela que ainda sobe)
+  function tryAgain() {
+    clearTimeout(retry);
+    if (isComputer() && (windowUntil || screenUntil)) retry = setTimeout(followSoon, WAIT);
+  }
+  // o toque numa aba procura também quando a tela é a mesma; o Adicionar e abrir outro, quando a janela é a mesma
+  function onClick(e) {
+    const find = (selector) => e.composedPath().find((x) => x.matches && x.matches(selector)) || null;
+    const button = find("button");
+    if (button && NEXT.test(button.textContent) && topWindow()) {
+      windowUntil = Date.now() + FIRST_ARRIVAL;
+      awaitsClean = true;
+    }
+    const tab = e.detail && tabs ? find(tabs) : null;
+    if (tab && !tab.matches(NOT_TAB) && !(add && tab.matches(add)) && !isInWindow(tab)) screenUntil = Math.max(screenUntil, Date.now() + ARRIVAL);
+    followSoon();
+  }
+  const giveUp = () => { windowUntil = screenUntil = 0; };
+
   let current = null; // a janela de cima
   let opener = null;
   let last = null; // o último botão ou campo mexido fora de uma janela
@@ -120,18 +239,26 @@
     const top = topWindow();
     const now = focused();
     const isLost = !now || now === root().host;
-    if (top && !isInside(now, top) && (top !== current || (isLost && !moving && !erasing && !isChoosing()))) {
+    noticeWindows(top);
+    followPlaced(top, now);
+    if (top && !enterWindow(top, now) && !isInside(now, top) && (top !== current || (isLost && !moving && !erasing && !isChoosing()))) {
       if (!top.hasAttribute("tabindex")) top.tabIndex = -1;
       top.focus({ preventScroll: true });
     }
     if (top && !current) opener = last;
     if (!top && current && isLost && isVisible(opener)) opener.focus({ preventScroll: true });
     current = top;
+    enterScreen(top, focused());
+    tryAgain();
   }
   function followSoon() {
     if (!frame) frame = requestAnimationFrame(followWindow);
   }
   function onTouch(e) {
+    if (e.type === "pointerdown") {
+      byPointer = true;
+      giveUp();
+    }
     const el = e.composedPath()[0];
     const button = el && el.closest && el.closest(FOCUSABLE);
     if (button && !(windows && button.closest(windows))) last = button;
@@ -261,6 +388,8 @@
 
   let hinted = false;
   function onKey(e) {
+    byPointer = false;
+    if (/^(Tab|Arrow)/.test(e.key)) giveUp();
     if (e.key === "Tab") return giveStops(); // antes do keyboard-keys.js, que conta as paradas
     const el = focused();
     if (e.defaultPrevented || !el || !el.closest || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -309,10 +438,16 @@
     root = o.raiz;
     windows = o.janelas || "";
     groups = o.grupos || "";
+    tabs = o.abas || "";
+    add = typeof o.adicionar === "string" ? o.adicionar : "";
     current = opener = last = null;
-    frame = 0;
+    frame = windowUntil = screenUntil = 0;
+    screen = "";
+    placed = null;
+    known = new Map();
+    byPointer = true;
     moving = erasing = hinted = false;
-    const listeners = [["keydown", onKey], ["focusin", onFocus], ["focusin", onTouch], ["focusout", followSoon], ["pointerdown", onTouch], ["pointerover", onHover]];
+    const listeners = [["keydown", onKey], ["focusin", onFocus], ["focusin", onTouch], ["focusout", followSoon], ["pointerdown", onTouch], ["pointerover", onHover], ["click", onClick], ["popstate", followSoon]];
     for (const [name, fn] of listeners) window.addEventListener(name, fn, true);
     const observer = typeof MutationObserver === "function" ? new MutationObserver(refresh) : null;
     const watched = root() === document ? document.documentElement : root();
@@ -322,9 +457,10 @@
       for (const [name, fn] of listeners) window.removeEventListener(name, fn, true);
       if (observer) observer.disconnect();
       clearTimeout(timer);
+      clearTimeout(retry);
       pending = null;
     };
   }
 
-  window.accessibility = { start, say, refresh, rowAt, spoken: "" };
+  window.accessibility = { start, say, refresh, rowAt, spoken: "", get placing() { return placing; } };
 })();

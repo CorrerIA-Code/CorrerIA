@@ -165,7 +165,7 @@ with sync_playwright() as p:
             check(a.evaluate("(el) => el._sheet") == "pagemenu", f"{tag}: {how} returns to the ⋯")
         sheet.locator(".menu-row", has_text="Adicionar link").click()
         pg.wait_for_timeout(500)
-        check(a.evaluate("(el) => el.renderRoot.activeElement && el.renderRoot.activeElement.matches('.sheet textarea[aria-label=Link]')"), f"{tag}: the cursor in Link")
+        check(a.evaluate("(el) => el.renderRoot.activeElement.matches('.sheet')"), f"{tag}: on the phone the focus is on the window, and the keyboard does not open (on the computer, the cursor in Link: window_footer_check)")
         labels = [t.strip() for t in sheet.locator(".flabel").all_inner_texts()]
         check(labels == ["Link", "Nome"], f"{tag}: Link and Nome ({labels})")
         add = sheet.locator(".btn.primary", has_text="Adicionar")

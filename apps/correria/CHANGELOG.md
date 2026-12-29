@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.215.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 1.214.0
 
 - **MCP Brasil**: um extra para a Conversa e o WhatsApp responderem com dados públicos, como CEP, dólar, Selic, feriados, UPA, dengue e marés. Instale o **MCP Brasil** e ligue em **Mais › Configurações › MCP › Outros MCPs**.

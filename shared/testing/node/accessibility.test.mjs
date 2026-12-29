@@ -2,7 +2,7 @@
 // o app dentro de um Shadow DOM, como nos apps em Lit. O leitor de tela de verdade e o navegador: o screen_reader.py.
 import { afterEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_page.mjs";
+import { Evento, novaPagina } from "./_page.mjs";
 
 novaPagina();
 globalThis.CSS ||= { escape: (s) => s };
@@ -13,8 +13,8 @@ const OPTIONS = { janelas: ".sheet", grupos: ".chip-row, .seg" };
 let stop = () => {};
 
 /** O app: um host com Shadow DOM na página e o HTML dentro. */
-function open(html, options = OPTIONS) {
-  const page = novaPagina();
+function open(html, options = OPTIONS, device = {}) {
+  const page = novaPagina(device);
   window.accessibility = accessibility;
   document.documentElement.setAttribute("data-foco", "teclado");
   const host = page.html("<app-teste></app-teste>");
@@ -123,6 +123,273 @@ describe("accessibility: a janela", () => {
     await Promise.resolve();
     page.quadros();
     assert.equal(focus(), "name");
+  });
+});
+
+/** O app no computador (ou no celular), com o relógio parado: o que se abre aqui já passou dos 5 s da primeira tela. */
+async function openAt(html, { options, page: device, first = false } = {}) {
+  mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const app = open(html, { ...OPTIONS, abas: "[role=tab], .side button", adicionar: ".new", ...options }, device);
+  const { page } = app;
+  /** O tempo passa, com os quadros do navegador. */
+  const settle = async (ms = 80) => { for (let i = 0; i < ms; i += 20) { mock.timers.tick(20); await Promise.resolve(); page.quadros(); } };
+  /** O toque com o mouse: o navegador põe o foco no botão. */
+  const touch = (el, change = () => {}) => { page.ponteiro("pointerdown", el); el.focus(); page.evento("click", el, { detail: 1 }); change(); };
+  if (!first) await settle(5200);
+  return { ...app, settle, touch };
+}
+const FIELD = 'pos="20 60 200 40"';
+
+describe("accessibility: a janela que abre já com o cursor no campo, no computador", () => {
+  const form = (inside, more = "") => `<div class="sheet" id="w" tabindex="-1" ${more}><h3>Editar item</h3>${inside}<button id="save">Salvar</button></div>`;
+
+  it("o primeiro campo de texto à vista, com o cursor no fim do que já está escrito", async () => {
+    const { add, $, page, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`);
+    let placing = null;
+    page.win.addEventListener("focusin", (e) => { if (e.composedPath()[0].id === "name") placing = accessibility.placing; });
+    add(form(`<input id="off" disabled ${FIELD}><input id="fixed" readonly ${FIELD}><input id="check" type="checkbox" ${FIELD}><div hidden><input id="shut" ${FIELD}></div>
+      <div data-no-cursor><input id="out" ${FIELD}></div><input id="far" pos="20 2000 200 40"><textarea id="name" ${FIELD}></textarea><input id="next" pos="20 120 200 40">`));
+    $("#far").getRootNode().elementFromPoint = (x, y) => (y > 800 ? null : [...$(".sheet").querySelectorAll("[pos]")].find((e) => e.getClientRects().length && e.getBoundingClientRect().top <= y && y < e.getBoundingClientRect().bottom && e.id === (y < 110 ? "name" : "next")));
+    $("#name").value = "Furadeira";
+    await settle();
+    assert.equal(focus(), "name");
+    assert.deepEqual($("#name").selecao, [9, 9]);
+    assert.equal(placing, true, "quem mostra sugestões sabe que não foi a pessoa");
+    assert.equal(accessibility.placing, false);
+  });
+
+  it("sem campo à vista, fica na janela; o campo que chega logo depois recebe o cursor; muito depois, não", async () => {
+    const { add, $, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`);
+    add(form("<p>Lendo…</p>"));
+    await settle(200);
+    assert.equal(focus(), "w");
+    add(`<input id="soon" ${FIELD}>`, $("#w"));
+    await settle();
+    assert.equal(focus(), "soon");
+    $("#w").remove();
+    await settle();
+    add(form("<p>Lendo…</p>"));
+    await settle(800);
+    add(`<input id="late" ${FIELD}>`, $("#w"));
+    await settle(200);
+    assert.equal(focus(), "w");
+  });
+
+  it("o campo que o app escolheu fica; quem já mexeu na janela fica onde está", async () => {
+    const { add, $, page, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`);
+    add(form(`<input id="name" ${FIELD}><input id="price" pos="20 120 200 40">`));
+    $("#price").focus();
+    await settle();
+    assert.equal(focus(), "price");
+    $("#w").remove();
+    await settle();
+    add(form(`<p id="text">Lendo…</p>`));
+    await settle(40);
+    page.ponteiro("pointerdown", $("#text"));
+    add(`<input id="name" ${FIELD}>`, $("#w"));
+    await settle();
+    assert.equal(focus(), "w", "o toque dela, depois de a janela abrir");
+    $("#w").remove();
+    await settle();
+    add(form("<p>Lendo…</p>"));
+    await settle(40);
+    page.tecla("Tab");
+    add(`<input id="name" ${FIELD}>`, $("#w"));
+    await settle();
+    assert.equal(focus(), "w", "o Tab");
+  });
+
+  it("o botão em que o navegador começa um <dialog> não é a escolha da pessoa", async () => {
+    const { add, $, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`, { options: { janelas: "dialog[open]" } });
+    add(`<dialog open id="d"><h2>Novo item</h2><button id="scan">Ler o código</button><input id="name" ${FIELD}></dialog>`);
+    $("#scan").focus();
+    await settle();
+    assert.equal(focus(), "name");
+  });
+
+  it("no celular, o foco fica na janela", async () => {
+    const { add, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`, { page: { celular: true } });
+    add(form(`<input id="name" ${FIELD}>`));
+    await settle(700);
+    assert.equal(focus(), "w");
+  });
+
+  it("a janela de baixo, quando a de cima fecha, não volta para o primeiro campo; outra no mesmo lugar, sim", async () => {
+    const { add, $, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`);
+    add(form(`<input id="name" ${FIELD}>`));
+    await settle();
+    $("#save").focus();
+    const ask = add(`<div class="sheet" id="ask" tabindex="-1"><h3>Salvar as mudanças?</h3><button id="yes">Salvar</button></div>`);
+    await settle();
+    assert.equal(focus(), "ask");
+    $("#yes").focus();
+    ask.remove();
+    $("#yes")?.blur();
+    await settle(700);
+    assert.equal(focus(), "w");
+    $("h3").textContent = "Colar mensagem";
+    add("<p></p>", $("#w"));
+    await settle();
+    assert.equal(focus(), "name");
+  });
+
+  it("o Adicionar e abrir outro: o cursor volta ao primeiro campo quando ele esvazia", async () => {
+    const { add, $, focus, settle, touch } = await openAt(`<main><button id="open">Editar</button></main>`);
+    add(form(`<input id="name" ${FIELD}><button id="more"><svg></svg>Adicionar e abrir outro</button>`));
+    await settle(700);
+    $("#name").value = "Furadeira";
+    touch($("#save"));
+    await settle(700);
+    assert.equal(focus(), "save", "os outros botões ficam com o foco");
+    touch($("#more"));
+    await settle(700);
+    assert.equal(focus(), "more", "ainda salvando");
+    $("#name").value = "";
+    await settle();
+    assert.equal(focus(), "name");
+  });
+
+  it("a folha de uma caixa de seleção por cima: espera", async () => {
+    const { add, focus, settle, page } = await openAt(`<main><button id="open">Editar</button></main>`);
+    window.__selectSheet = { isOpen: () => true };
+    page.ativo().blur?.();
+    add(form(`<input id="name" ${FIELD}>`));
+    await settle();
+    assert.notEqual(focus(), "name");
+    delete window.__selectSheet;
+  });
+
+  it("o campo desenhado de novo recebe o cursor outra vez", async () => {
+    const { add, $, focus, settle } = await openAt(`<main><button id="open">Editar</button></main>`);
+    add(form(`<input id="name" ${FIELD}>`));
+    await settle(2000);
+    $("#name").blur();
+    $("#name").remove();
+    add(`<input id="name2" ${FIELD}>`, $("#w"));
+    await settle();
+    assert.equal(focus(), "name2");
+  });
+});
+
+describe("accessibility: a tela que chega já com o cursor no Procurar, no computador", () => {
+  const SCREEN = `<aside class="side"><input id="side-search" type="search" pos="0 300 100 40"><button data-caminho="/tarefas" id="tasks">Tarefas</button></aside>
+    <main><h1>Agora</h1><p><button id="see">Ver tudo</button><a href="#" id="link">Ver</a></p></main>`;
+  const goTo = ({ $, add }, title, inside) => { $("h1").textContent = title; $("p").remove(); add(`<p>${inside}</p>`, $("main")); };
+  const SEARCH_FIELD = `<input id="search" type="search" ${FIELD}>`;
+
+  it("o módulo que abre: o Procurar da primeira tela, quando os dados chegam e a abertura sai da frente", async () => {
+    const { $, add, focus, settle } = await openAt("", { first: true });
+    await settle(1000);
+    add(SCREEN);
+    await settle(1000);
+    assert.equal(focus(), "body", "o da barra lateral não conta");
+    add(SEARCH_FIELD, $("main"));
+    const cover = add(`<div class="opening" pos="0 0 1280 800"></div>`);
+    await settle(300);
+    assert.equal(focus(), "body");
+    cover.remove();
+    await settle();
+    assert.equal(focus(), "search");
+  });
+
+  it("a aba, o botão ou a linha que leva a outra tela; a mesma tela, só pela aba", async () => {
+    const app = await openAt(SCREEN), { $, focus, settle, touch } = app;
+    touch($("#see"));
+    await settle(700);
+    assert.equal(focus(), "see", "a tela é a mesma");
+    touch($("#link"), () => setTimeout(() => goTo(app, "Tarefas", `${SEARCH_FIELD}<button id="row">Regar</button>`), 200));
+    await settle(300);
+    assert.equal(focus(), "search");
+    touch($("#row"));
+    await settle(700);
+    assert.equal(focus(), "row");
+    touch($("#tasks"));
+    await settle();
+    assert.equal(focus(), "search");
+  });
+
+  it("o Voltar; o que recebeu o foco pelo teclado fica", async () => {
+    const app = await openAt(SCREEN), { $, page, focus, settle } = app;
+    $("#link").focus();
+    page.tecla("Enter");
+    goTo(app, "Tarefas", SEARCH_FIELD);
+    $("#tasks").focus();
+    await settle(700);
+    assert.equal(focus(), "tasks", "o Enter numa linha da barra lateral: as setas e o Tab seguem dali");
+    page.ativo().blur();
+    page.win.dispatchEvent(new Evento("popstate"));
+    goTo(app, "Agora", SEARCH_FIELD);
+    await settle();
+    assert.equal(focus(), "search");
+  });
+
+  it("quem já está escrevendo ou já tocou noutra coisa fica", async () => {
+    const app = await openAt(SCREEN), { $, page, focus, settle, touch } = app;
+    touch($("#link"), () => goTo(app, "Tarefas", `<input id="other" pos="20 200 200 40">`));
+    $("#other").focus();
+    app.add(SEARCH_FIELD, $("main"));
+    await settle(700);
+    assert.equal(focus(), "other");
+    $("#other").blur();
+    touch($("#tasks"), () => goTo(app, "Listas", `<button id="first">Casa</button>`));
+    await settle(40);
+    page.ponteiro("pointerdown", $("#first"));
+    $("#first").focus();
+    app.add(SEARCH_FIELD, $("main"));
+    await settle(700);
+    assert.equal(focus(), "first");
+  });
+
+  it("com uma janela aberta, espera ela fechar", async () => {
+    const app = await openAt(SCREEN), { $, add, focus, settle } = app;
+    const w = add(`<div class="sheet" id="w"><h3>Item</h3><button id="go">Ver o item</button></div>`);
+    await settle();
+    goTo(app, "Tarefas", SEARCH_FIELD);
+    await settle(200);
+    assert.equal(focus(), "w");
+    w.remove();
+    $("#w")?.blur();
+    app.page.ativo().blur?.();
+    await settle();
+    assert.equal(focus(), "search");
+  });
+
+  it("sem o Procurar, o campo marcado com data-main-field; sem ele, nada", async () => {
+    const app = await openAt(SCREEN), { $, focus, settle, touch } = app;
+    touch($("#link"), () => goTo(app, "Conversa", `<input id="any" ${FIELD}><textarea id="message" data-main-field pos="20 400 300 60"></textarea>`));
+    await settle();
+    assert.equal(focus(), "message");
+    touch($("#tasks"), () => goTo(app, "Gráficos", `<input id="any" ${FIELD}>`));
+    await settle(700);
+    assert.equal(focus(), "tasks");
+  });
+
+  it("as abas da tela: a outra aba também é outra tela; a do Adicionar e a de uma janela, não", async () => {
+    const tab = (id, on) => `<button role="tab" id="${id}" aria-selected="${on}">${id}</button>`;
+    const app = await openAt(`<main><h1>Configurações</h1><nav class="seg">${tab("data", true)}${tab("about", false)}${tab("new", false)}</nav>${SEARCH_FIELD}</main>`), { $, add, page, focus, settle, touch } = app;
+    page.ativo().blur();
+    page.win.dispatchEvent(new Evento("popstate"));
+    $("#data").setAttribute("aria-selected", "false");
+    $("#about").setAttribute("aria-selected", "true");
+    await settle();
+    assert.equal(focus(), "search");
+    $("#new").classList.add("new");
+    touch($("#new"));
+    await settle(700);
+    assert.equal(focus(), "new");
+    add(`<div class="sheet" id="w"><h3>Item</h3>${tab("inner", true)}</div>`);
+    await settle();
+    touch($("#inner"));
+    $("#w").remove();
+    await settle(700);
+    assert.notEqual(focus(), "search");
+  });
+
+  it("no celular, nunca", async () => {
+    const app = await openAt(SCREEN, { page: { celular: true } }), { $, focus, settle, touch } = app;
+    touch($("#tasks"), () => goTo(app, "Tarefas", SEARCH_FIELD));
+    await settle(700);
+    assert.equal(focus(), "tasks");
   });
 });
 

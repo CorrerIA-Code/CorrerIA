@@ -162,7 +162,7 @@ class PeDasJanelas(Base):
         janelas = [(nome, editar(minha) if nome == "Editar ronda" else pedir_fim(minha) if nome == "Apagar a ronda" else abre) for nome, abre in JANELAS]
         # a régua abre o navegador dela: noutra linha de execução, porque esta já tem um Playwright aberto
         regua = Pe(self.url, janelas, janela="#janela .janela", pe=".jn-pe", pronto="#ch-txt", contexto={"bypass_csp": True},
-                   soltos=[(r"^(Apagar|Voltar ao original).*vão", "a pergunta fica entre os campos e os botões"), (r"^Ronda recusada.*vão", "o porquê da recusa fica em cima do Salvar")])
+                   touched=("Apagar a ronda", "Voltar ao original", "Ronda recusada", "Apagar o quadro"), soltos=[(r"^(Apagar|Voltar ao original).*vão", "a pergunta fica entre os campos e os botões"), (r"^Ronda recusada.*vão", "o porquê da recusa fica em cima do Salvar")])
         with ThreadPoolExecutor(1) as x:
             erros = x.submit(regua.medir).result()
         self.assertEqual(erros, [], "\n".join(erros))

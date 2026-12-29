@@ -7,14 +7,18 @@ nome um botão, um campo, uma janela ou uma imagem sem nome para o leitor de tel
   janela aberta sem dizer que é uma janela, ou com o foco do lado de fora
   foco andando com o Tab: some, sai da janela, para numa coisa que não se vê ou volta para trás
   linha a alça de arrastar ou a lixeira que o teclado não alcança, e a ordem que não muda com o Alt e as setas (accessibility.js)
+  cursor no computador, a tela ou a janela que abre sem o cursor no campo dela; no celular, o cursor num campo, que abriria o teclado
 
-SCREEN_READER=only mede só isto, num navegador só (o resto da régua e do pé fica de fora): é o jeito de rodar no computador.
+SCREEN_READER=only mede só isto, num navegador só (o resto da régua e do pé fica de fora): é o jeito de rodar no computador; SCREEN_READER=cursor, só o cursor.
+CURSOR_LOG=<arquivo> guarda onde ele ficou em cada tela e janela, uma linha de JSON para cada.
 O que um app ainda não consertou fica no tests/screen_reader_gaps.txt dele, uma expressão por linha; a lista só encurta."""
+import json
 import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ONLY = os.environ.get("SCREEN_READER") == "only"
+CURSOR_ONLY = os.environ.get("SCREEN_READER") == "cursor"
+ONLY = CURSOR_ONLY or os.environ.get("SCREEN_READER") == "only"
 
 # As regras do axe-core que valem aqui. O contraste e o tamanho dos botões são da régua.
 RULES = {"color-contrast": False, "target-size": False, "region": False, "landmark-one-main": False, "page-has-heading-one": False, "bypass": False, "heading-order": False,
@@ -131,10 +135,14 @@ def move_rows(pg):
     return []
 
 
+# O foco sai de onde está, menos numa janela
+LET_GO = "() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; if (a && !a.closest('dialog, [role=dialog], [role=alertdialog]')) a.blur(); }"
+
+
 def walk_tab(pg, limit=160):
     """Anda com o Tab até dar a volta: o que está errado no caminho e em quantos lugares ele para."""
     errors, before, seen, outside = [], None, set(), 0
-    pg.evaluate("() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; if (a && !a.closest('dialog, [role=dialog], [role=alertdialog]')) a.blur(); }")
+    pg.evaluate(LET_GO)
     pg.evaluate(FOCUS, True)
     for _ in range(limit):
         pg.keyboard.press("Tab")
@@ -175,15 +183,52 @@ def stop_error(f, before):
     return None
 
 
-OWN = ("estado", "desenho", "janela", "nome", "linha")  # os tipos que o MEASURE dá; os outros são o nome da regra do axe-core
+# O campo em que o cursor tem de estar: na janela, o primeiro de texto à vista; na tela, o Procurar ou o campo marcado com data-main-field
+CURSOR = r"""(windowSelector) => {""" + COMMON + r"""
+  const TEXT = 'textarea, input:not([type]), input[type=text], input[type=search], input[type=email], input[type=url], input[type=tel], input[type=number]';
+  const boxes = windowSelector ? all.filter((e) => e.matches(windowSelector) && isVisible(e)) : dialogs, box = boxes[boxes.length - 1] || null;
+  const hit = (e) => { const b = e.getBoundingClientRect(); let h = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 20)); while (h && h.shadowRoot) { const d = h.shadowRoot.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 20)); if (!d || d === h) break; h = d; } return h; };
+  const ready = (e) => e.matches(TEXT) && isVisible(e) && !e.disabled && !e.readOnly && !e.closest('[inert], [data-no-cursor]') && isInside(hit(e), e);
+  const isSearch = (e) => e.matches('input[type=search], input[data-busca], [data-busca] input') && !e.closest('nav, aside, .side, #side, #lado');
+  const fields = all.filter(ready), wanted = box ? fields.find((e) => isInside(e, box)) : fields.find(isSearch) || fields.find((e) => e.matches('[data-main-field]'));
+  const a = focused(), nameOf = (e) => labelOf(e) || clean([...(e.labels || [])].map((l) => l.innerText).join(' ')) || e.getAttribute('placeholder') || '';
+  const title = box ? labelOf(box.closest('dialog, [role=dialog], [role=alertdialog]') || box) : clean((all.find((e) => e.localName === 'h1' && isVisible(e)) || {}).innerText);
+  // a mesma tela noutro estado não acabou de abrir: o cursor fica onde a pessoa o deixou
+  const screen = [title, ...all.filter((e) => e.matches('[role=tab][aria-selected=true]') && isVisible(e)).map((e) => clean(e.innerText))].join('|'), opened = !!box || window.__cursorScreen !== screen; if (!box) window.__cursorScreen = screen;
+  return { window: !!box, opened, title, touch: matchMedia('(hover: none)').matches, wanted: wanted ? path(wanted) : '', name: wanted ? nameOf(wanted).slice(0, 50) : '', at: a ? path(a) : '', typing: !!a && a.matches(TEXT) && !a.readOnly,
+    right: !!wanted && (a === wanted || (!!box && ready(a) && isInside(a, box))), suggesting: all.some((e) => e.matches('.sug-box') && isVisible(e)), others: box ? [] : fields.filter((e) => !e.closest('nav, aside, .side, #side, #lado')).map(path).slice(0, 6) }; }"""
 
 
-def check(pg, window="", tab=True):
+def cursor(pg, window="", where="", fresh=True):
+    """No computador, o cursor já no campo da tela ou da janela que acabou de abrir (fresh); no celular, em campo nenhum. where é só para o CURSOR_LOG."""
+    c = pg.evaluate(CURSOR, window)
+    if os.environ.get("CURSOR_LOG"):
+        with open(os.environ["CURSOR_LOG"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"app": os.path.basename(os.path.dirname(HERE)), "where": where, "width": pg.viewport_size["width"], **c}, ensure_ascii=False) + "\n")
+    if c["touch"]:
+        return [["cursor", c["at"], "no celular, num campo de texto: o teclado abriria"]] if c["typing"] else []
+    if not (fresh and c["opened"] and c["wanted"]):
+        return []
+    if c["right"]:
+        return [["cursor", c["at"], "a lista de sugestões aberta por cima da janela, sem a pessoa escrever"]] if c["window"] and c["suggesting"] else []
+    return [["cursor", c["wanted"], f"fora do campo «{c['name']}», em {c['at'] or 'nada'}"]]
+
+
+OWN = ("estado", "desenho", "janela", "nome", "linha", "cursor")  # os tipos que o MEASURE dá; os outros são o nome da regra do axe-core
+
+
+def check(pg, window="", tab=True, where="", fresh=True):
     """O que está errado na tela ou na janela aberta: [[tipo, elemento, texto], …]."""
+    misplaced = cursor(pg, window, where, fresh)  # antes do Tab, que o tira do lugar
+    if CURSOR_ONLY:
+        return misplaced
     if not pg.evaluate("() => !!window.axe"):
         pg.evaluate(axe_source())
     found = [[kind, el, text] if kind in OWN else ["papel" if ROLE.match(kind) else "nome", el, f"{kind}: {text}"] for kind, el, text in pg.evaluate(MEASURE, [RULES, window])]
-    return found + (walk_tab(pg)[0] + pg.evaluate(ROWS, "") + move_rows(pg) if tab else [])
+    if tab:
+        found += walk_tab(pg)[0] + pg.evaluate(ROWS, "") + move_rows(pg)
+        pg.evaluate(LET_GO)  # o botão em que o Tab parou ficaria com o foco na tela seguinte, como de quem anda pelo teclado
+    return misplaced + found
 
 
 def known_gaps():

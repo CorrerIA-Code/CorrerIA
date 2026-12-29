@@ -31,8 +31,8 @@ class TestTela(unittest.TestCase):
         S.guardar_chave(support.CHAVE)
         self.erros = []
 
-    def abrir(self, largura=390, tema="dark"):
-        pg = self.nav.new_page(viewport={"width": largura, "height": 800}, color_scheme=tema)
+    def abrir(self, largura=390, tema="dark", **contexto):
+        pg = self.nav.new_page(viewport={"width": largura, "height": 800}, color_scheme=tema, **contexto)
         pg.set_default_timeout(8000)  # um clique ou uma leitura que não acha o que procura desiste em 8 s, não nos 30 s do Playwright
         pg.on("pageerror", lambda e: self.erros.append(str(e)))
         support.filtros_abertos(pg)
@@ -50,13 +50,13 @@ class TestTela(unittest.TestCase):
         self.assertEqual(sem, [], onde + ": botão sem ícone")
 
     def test_adicionar_marcar_e_voltar(self):
-        pg = self.abrir()
+        pg = self.abrir(has_touch=True)
         self.assertIn("Vamos começar", pg.inner_text("#app"))
         self.padrao(pg, "Agora vazio")
         pg.click("#nav .add")
         pg.wait_for_selector(".cartazes .cz")
         self.assertEqual(pg.inner_text(".listas-prontas .on"), "Em alta", "abre nas listas prontas")
-        self.assertFalse(pg.evaluate("document.activeElement.id === 'add-q'"), "sem o foco no campo: o teclado não sobe")
+        self.assertFalse(pg.evaluate("document.activeElement.id === 'add-q'"), "no celular, sem o foco no campo: o teclado não sobe")
         self.padrao(pg, "Adicionar")
         pg.fill("#add-q", "estrelas")
         pg.wait_for_function("() => document.querySelectorAll('.cartazes .cz').length === 1")
@@ -824,7 +824,7 @@ class TestTela(unittest.TestCase):
         pc.click("[data-a=ir-categorias]")
         self.assertEqual(pc.get_attribute("#cat-filme .rot", "tabindex"), "-1", "o título que fecha fica fora do Tab")
         pc.click("#cat-filme .cat-linha:has-text('favoritos')")
-        pc.wait_for_function("() => document.activeElement && document.activeElement.classList.contains('folha')")
+        pc.wait_for_function("() => document.activeElement.id === 'cat-nome'")  # o cursor já no nome
         for _ in range(25):
             pc.keyboard.press("Tab")
             self.assertTrue(pc.evaluate("!!document.activeElement.closest('#janela .folha')"), "o Tab fica na janela")

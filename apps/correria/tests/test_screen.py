@@ -676,6 +676,14 @@ class Tela(unittest.TestCase):
         self.assertEqual(self.pg.evaluate("window.CORRERIA_TESTE.S.e.mcp.pedidos.length"), n, "escrevendo, a tela espera")
         self.assertEqual(self.pg.input_value("#busca-config"), "conector")
 
+    def test_a_conversa_abre_com_o_cursor_na_caixa_e_continua_se_atualizando(self):
+        S.salvar_config({"mcp": True})
+        self.abrir_conversa()
+        self.pg.wait_for_function("document.activeElement.id === 'ch-txt'")
+        self.pedido()
+        self.pg.wait_for_selector(".aviso-topo", timeout=8000)
+        self.assertEqual(self.pg.evaluate("document.activeElement.id"), "ch-txt", "a tela desenhada de novo não leva o cursor")
+
     def test_recusar_pelo_aviso_no_alto_da_conversa(self):
         S.salvar_config({"mcp": True})
         _, _, p = self.pedido()

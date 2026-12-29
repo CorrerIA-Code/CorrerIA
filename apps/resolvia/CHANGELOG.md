@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.205.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 2.204.1
 
 - **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.

@@ -2,7 +2,10 @@ import "../src/shared/select-sheet.js";
 import "../src/shared/ha-theme.js";
 import "../src/shared/text-areas.js";
 import "../src/core/memoria-app.js";
+import { tecladoCalmo } from "../src/shared/phone-keyboard.js";
 import { MockApi } from "./mock-api.js";
+
+tecladoCalmo(); // no celular, nada abre o teclado sozinho, como no módulo
 
 // Deep links for screenshots: memoria-preview.html#/blocos
 if (location.hash.length > 1) {

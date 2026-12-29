@@ -707,7 +707,7 @@ Passe o mouse num botão: ele mostra a tecla dele.
 - **Alt com as setas para cima e para baixo**: muda a linha de lugar, onde há a alça de arrastar. Vale com o foco em qualquer coisa da linha.
 - **Alt+Delete**: toca na lixeira da linha onde você está.
 
-Clicar numa aba já põe o cursor no **Procurar** dela. O contorno do foco só aparece quando você anda pelo teclado.
+Cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo: é só digitar. O contorno do foco só aparece quando você anda pelo teclado.
 
 **Aba nova pela barra lateral**: o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela numa aba nova do navegador, dentro do Home Assistant.
 

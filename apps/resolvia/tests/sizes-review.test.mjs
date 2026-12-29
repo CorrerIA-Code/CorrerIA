@@ -71,8 +71,10 @@ describe("2.177.0: o cursor não chega atrasado", () => {
       }
     }
     assert.ok(relogios > 20, `${relogios}`);
-    // o Procurar de uma aba (keyboard-keys.js) espera a tela chegar, e olha antes se a pessoa já está em outro lugar
-    assert.match(ler("frontend/src/shared/keyboard-keys.js"), /a pessoa já está em outro lugar[^\n]*\n\s*if \(a && a !== document\.body && a !== aba /);
+    // o campo da tela e o da janela (accessibility.js) esperam elas chegarem, e olham antes se a pessoa já está em outro lugar
+    const common = ler("frontend/src/shared/accessibility.js");
+    assert.match(common, /const field = isFree\(now\) && isComputer\(\) \? screenField\(\) : null;/);
+    assert.match(common, /const first = isBusy \|\| !isComputer\(\) \? null : windowField\(top\);/);
     // as janelas põem o cursor assim que ficam prontas, sem relógio
     assert.match(ler("frontend/src/core/resolvia-panel.js"), /this\.updateComplete\.then\(\(\) => \{\s*const ta = this\.renderRoot\.querySelector\("\.sheet textarea"\);\s*if \(ta\) ta\.focus\(/);
   });

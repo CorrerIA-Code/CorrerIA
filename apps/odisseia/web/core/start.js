@@ -12,11 +12,11 @@ import { guardaFechar, ir } from "./navigation.js";
 import { render } from "./render.js";
 import { JANELA, S, SIT, avisar } from "./state.js";
 
-// a lista muda pelo CorrerIA ou em outro aparelho: a tela vê pela revisão (a cada 20 s, com a tela à vista) (o cursor no Procurar da barra do lado
-// não segura: o pintarLado guarda o campo)
+// a lista muda pelo CorrerIA ou em outro aparelho: a tela vê pela revisão (a cada 20 s, com a tela à vista). O campo vazio não segura (no
+// computador, a tela já abre com o cursor nele), nem o Procurar da barra do lado: o render e o pintarLado guardam o campo
 setInterval(async () => {
   const a = document.activeElement;
-  if (!S.e || document.visibilityState !== 'visible' || a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.id !== 'lado-q') return;
+  if (!S.e || document.visibilityState !== 'visible' || a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && a.id !== 'lado-q') return;
   try { await conferirRev(); religar(); } catch { /* sem conexão agora */ }
 }, 20000);
 addEventListener('online', () => { if (S.e) religar(); else if ($('#app [data-a="abrir-de-novo"]')) abrir(); });

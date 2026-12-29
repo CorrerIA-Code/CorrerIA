@@ -4,12 +4,19 @@ As regras do teclado no computador e no celular.
 
 ## Teclado
 
-- **Nada abre o teclado sozinho**: no celular, o teclado só abre quando a pessoa toca no campo. Abrir uma aba, uma janela, a Conversa ou um
+- **No celular, nada abre o teclado sozinho**: ali, o teclado só abre quando a pessoa toca no campo. Abrir uma aba, uma janela, a Conversa ou um
   formulário não põe o foco num campo; o foco que o app põe só vale se a pessoa já estava escrevendo (o `tecladoCalmo`
   segura isso em todos os apps; `data-escrever` marca uma área onde o toque é para escrever, como a folha do MemorIA).
+- **No computador, o cursor já no campo**, para sair digitando (o `accessibility.js`, igual em todos): na janela que abre, o primeiro campo de texto que se
+  vê sem rolar; na tela que chega (uma aba, um botão, o Voltar, o módulo que abre), o **Procurar** dela. Numa tela sem ele em que se escreve (a
+  Conversa), ponha `data-main-field` no campo; numa de números, nada. Num campo já escrito, o cursor vai para o fim. O campo que o app escolhe numa
+  janela fica, e quem já escreve ou já tocou noutra coisa também. O cursor não rola a página nem abre a lista de sugestões, que espera a pessoa
+  escrever (`accessibility.placing`). Para deixar um campo de fora, `data-no-cursor` nele ou em volta (o Procurar da Tela cheia; a legenda da foto aberta,
+  em que as setas passam as fotos). O que se atualiza
+  sozinho só espera pelo campo **com** texto. O `screen_reader.py` confere em cada tela e janela da régua e do pé.
 - **Teclado no computador** (o `keyboard-keys.js`, igual em todos):
-  com uma janela aberta, o Tab fica dentro dela (da última para a primeira e o contrário) e o foco vai para a janela ao
-  abrir; o Tab para uma vez em cada campo de escolhas (no escolhido, ou no primeiro) e vai para o que vem depois dele,
+  com uma janela aberta, o Tab fica dentro dela (da última para a primeira e o contrário) e o foco vai para o primeiro campo dela ao
+  abrir (sem campo, para a janela); o Tab para uma vez em cada campo de escolhas (no escolhido, ou no primeiro) e vai para o que vem depois dele,
   também nas cores, nos rádios (a Duração estimada) e fora de uma janela; as setas andam entre as
   opções e o Enter ou o Espaço escolhe (num rádio, a seta já escolhe): para o lado, a opção do lado; para cima e para baixo, a da linha de cima ou de baixo, na
   mesma coluna, e sem linha ali, o campo
@@ -32,8 +39,7 @@ As regras do teclado no computador e no celular.
   **Procurar** da janela aberta ou, sem janela, no da tela; o **F3** abre a Conversa
   e, com ela aberta, fecha; o
   **Ctrl+>** é o **Abrir tudo**, o **Ctrl+<** é o **Fechar tudo** e o **F6** faz o que o botão diz. Passando o mouse, o botão diz a
-  tecla («Salvar (F4)»). No computador, o clique numa aba (a barra lateral, as abas das Configurações) põe o foco no
-  **Procurar** da tela nova, quando ela tem um; no celular, nunca (abriria o teclado).
+  tecla («Salvar (F4)»).
 - **O contorno do foco só com o teclado**: o
   `:focus-visible` desenha o contorno só quando a pessoa anda pelo teclado; nunca no clique do mouse nem no toque, também
   quando o app põe o foco de volta depois de desenhar a tela (o mesmo botão, a linha). O `keyboard-keys.js` marca o jeito da
@@ -41,7 +47,7 @@ As regras do teclado no computador e no celular.
   dedo; o CSS só desenha com `data-foco="teclado"`. O contorno tem 2 px, na cor do app, com os cantos do próprio elemento
   (o `border-radius` dele); nas linhas de uma lista, por dentro (`outline-offset: -2px`), para não passar da borda do
   cartão. O campo de texto com o foco continua com a borda na cor do app.
-- **O leitor de tela**: a janela tem o título (`h2` ou `h3`), que vira o nome dela, e recebe o foco ao abrir, também no celular (o teclado não abre);
+- **O leitor de tela**: a janela tem o título (`h2` ou `h3`), que vira o nome dela, e recebe o foco ao abrir (no computador, o primeiro campo dela), também no celular (o teclado não abre);
   fechada, o foco volta para quem a abriu. O botão só com ícone tem `aria-label`, que contém o que está escrito nele. A opção escolhida é o `on`
   (o `accessibility.js` põe o `aria-pressed`) ou diz sozinha; o dia de hoje e a hora de agora, o `aria-current`. O desenho com letras é
   `role="img"` com os números no `aria-label`. Um aviso sem lugar na tela: `accessibility.say("…")`. O `screen_reader.py` confere (a skill `testing`).

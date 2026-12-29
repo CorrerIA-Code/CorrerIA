@@ -24,7 +24,7 @@ export const PanelSearch = (Base) =>
     _pnBuscaCampo() {
       const q = String(this._pnBusca || "");
       const aberta = !!this._pnBuscaAberta && !!q.trim();
-      return html`<form class="pn-busca ${q ? "tem" : ""}" role="search" @submit=${(e) => e.preventDefault()}
+      return html`<form class="pn-busca ${q ? "tem" : ""}" role="search" data-no-cursor @submit=${(e) => e.preventDefault()}
           @focusin=${() => (this._pnBuscaAberta = true)}
           @focusout=${(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) this._pnBuscaAberta = false;

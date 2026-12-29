@@ -46,7 +46,9 @@ function sugMostrar(inp){
   if (falta > 0) (jc || window).scrollBy(0, falta);
 }
 function ehSug(e){ return e.target && e.target.matches && e.target.matches('input[data-sug]'); }
-document.addEventListener('focusin', function(e){ if (ehSug(e)) sugMostrar(e.target); });
+// O cursor que a janela já traz (o accessibility.js) não abre a lista por cima dela: ela espera a pessoa escrever ou tocar no campo
+document.addEventListener('focusin', function(e){ if (ehSug(e) && !(window.accessibility && window.accessibility.placing)) sugMostrar(e.target); });
+document.addEventListener('click', function(e){ if (!SUG && ehSug(e)) sugMostrar(e.target); });
 document.addEventListener('input', function(e){ if (ehSug(e)) sugMostrar(e.target); });
 document.addEventListener('focusout', function(e){ if (SUG && e.target === SUG.inp) setTimeout(function(){ if (SUG && document.activeElement !== SUG.inp) sugFechar(); }, 150); });
 document.addEventListener('keydown', function(e){ if (SUG && e.key === 'Escape' && e.target === SUG.inp) sugFechar(); });

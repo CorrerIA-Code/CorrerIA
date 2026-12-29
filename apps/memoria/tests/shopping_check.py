@@ -86,7 +86,7 @@ with sync_playwright() as p:
         m = a.evaluate(MEDE)
         check(m["sobra"] <= 0 and m["meio"] <= 1 and abs(m["esq"]) <= 2 and abs(m["dir"]) <= 1 and m["altos"] == [50] and m["letra"] == "16px" and all(c for _, c in m["botoes"]) and m["colunas"] == (2 if w > 1000 else 1), f"{tag}: as medidas ({m})")
         check(m["pe"] >= 17 or w < 1000, f"{tag}: 18 px até os botões ({m['pe']})")
-        check(a.evaluate("(el) => !['INPUT', 'TEXTAREA'].includes((el.renderRoot.activeElement || {}).tagName)"), f"{tag}: nada abre o teclado sozinho")
+        check(a.evaluate("(el) => (el.renderRoot.activeElement || {}).tagName === 'INPUT'") == (w >= 1000), f"{tag}: no computador, o cursor já no campo; no celular, nada abre o teclado sozinho")
         pg.screenshot(path=str(SHOTS / f"compras-{w}.png"))
 
         # ---- o círculo e o nome: corrigir marca; sem nenhum marcado, um aviso

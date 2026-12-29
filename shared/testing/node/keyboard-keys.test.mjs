@@ -513,54 +513,14 @@ describe("teclas: o F2 e o F4", () => {
     assert.equal(p.tecla(">", { ctrlKey: true, code: "Period" }).defaultPrevented, false, "sem o fold-all.js, nada");
   });
 
-  it("no computador, o clique numa aba põe o foco no Procurar da tela nova (não no da lateral); no celular, nunca", async () => {
-    const espera = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-    const { p, raiz, $ } = app(`
-      <aside class="side"><input id="lado" type="search"><button class="side-link" data-caminho="/buscar" id="aba"><span id="dentro">Buscar</span></button></aside>
-      <main id="tela"><div class="seg more-tabs" role="tablist"><button role="tab" id="t2">Dados</button></div><button class="tab fab" id="mais" data-caminho="/novo">+</button><button id="outro">Ok</button></main>`);
-    p.evento("click", $("#dentro"), { detail: 1 });
-    p.html('<input id="busca" type="search">', $("#tela"));
-    await espera(80);
-    assert.equal(p.ativo().id, "busca", "a tela chega depois: espera por ela");
-    $("#outro").focus();
-    p.evento("click", $("#t2"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().id, "outro", "a pessoa já está em outro botão: fica");
-    $("#outro").blur();
-    p.evento("click", $("#t2"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().id, "busca", "as abas das Configurações também");
-    $("#busca").blur();
-    p.evento("click", $("#aba"));
-    p.evento("click", $("#mais"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().localName, "body", "o Enter numa aba (sem o detail) e o Adicionar não mexem no foco");
-    p.html('<div class="sheet"><button role="tab" id="tj">Aba</button></div>', raiz);
-    p.evento("click", $("#tj"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().localName, "body", "com uma janela aberta, nada");
-    raiz.querySelector(".sheet").remove();
-    $("#busca").remove();
-    p.evento("click", $("#aba"), { detail: 1 });
-    await espera(700);
-    assert.equal(p.ativo().localName, "body", "a tela sem Procurar: o da barra lateral não conta");
-    const cel = app('<nav class="side"><button data-caminho="/buscar" id="a">Buscar</button></nav><main><input id="b" type="search"></main>', OPCOES, { celular: true });
-    cel.p.evento("click", cel.$("#a"), { detail: 1 });
-    await espera(80);
-    assert.equal(cel.p.ativo().localName, "body", "no celular o teclado abriria");
-  });
-
-  it("sem a raiz do app (antes do primeiro desenho), o F1, o F3, o F6, o Ctrl+> e o clique numa aba não fazem nada", async () => {
-    const espera = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-    const { p, $ } = app(
-      '<main><input id="b" type="search"><button aria-label="Conversar com a IA" id="c">c</button><button class="dobrar-tudo" id="d">Abrir tudo</button><button role="tab" id="t">Aba</button></main>',
+  it("sem a raiz do app (antes do primeiro desenho), o F1, o F3, o F6 e o Ctrl+> não fazem nada", () => {
+    const { p } = app(
+      '<main><input id="b" type="search"><button aria-label="Conversar com a IA" id="c">c</button><button class="dobrar-tudo" id="d">Abrir tudo</button></main>',
       { ...OPCOES, raiz: () => null },
     );
     window.dobrarTudo = { alternar: () => assert.fail("sem a raiz, nada") };
     for (const [k, m] of [["F1"], ["F3"], ["F6"], [">", { ctrlKey: true, code: "Period" }]]) assert.equal(p.tecla(k, m).defaultPrevented, false, k);
     delete window.dobrarTudo;
-    p.evento("click", $("#t"), { detail: 1 });
-    await espera(10);
     assert.equal(p.ativo().localName, "body");
   });
 
@@ -578,32 +538,6 @@ describe("teclas: o F2 e o F4", () => {
     $("#campo").focus();
     assert.ok(p.tecla("F6").defaultPrevented);
     assert.deepEqual(l, ["lado"]);
-  });
-
-  it("o clique numa aba: a que é o Adicionar (a opção adicionar) não mexe no foco; dois cliques seguidos procuram uma vez só", async () => {
-    const espera = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-    const p = novaPagina();
-    const host = p.html("<app-teste></app-teste>");
-    const raiz = host.attachShadow({ mode: "open" });
-    p.html('<main><input id="busca" type="search"><div role="tablist"><button role="tab" id="a1">Uma</button><button role="tab" id="a2">Outra</button><button role="tab" id="novo">Nova</button></div></main>', raiz);
-    let vezes = 0;
-    tecladoComputador({ ...OPCOES, adicionar: "#novo", raiz: () => (vezes++, raiz) });
-    const $ = (s) => raiz.querySelector(s);
-    p.evento("click", $("#novo"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().localName, "body", "a aba do Adicionar abre a janela: o foco fica com ela");
-    let v = vezes;
-    p.evento("click", $("#a1"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().id, "busca");
-    const umClique = vezes - v;
-    $("#busca").blur();
-    v = vezes;
-    p.evento("click", $("#a1"), { detail: 1 });
-    p.evento("click", $("#a2"), { detail: 1 });
-    await espera(10);
-    assert.equal(p.ativo().id, "busca");
-    assert.equal(vezes - v, umClique, "o primeiro clique desiste: só o último procura");
   });
 
   it("o F2 com uma função; sem a opção adicionar, nada", () => {

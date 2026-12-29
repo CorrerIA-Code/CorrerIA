@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.237.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 1.236.0
 
 - **Cota dos fundos**: um fundo de investimento fica com o valor da cota publicada pela CVM, com o dia dela. Ligue em **Mais › Configurações › Integrações › Cota dos fundos** e escolha o fundo no investimento.

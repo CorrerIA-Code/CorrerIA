@@ -66,10 +66,12 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         a.evaluate("(el) => el._openPage('ideias00001', 'new')")
         pg.wait_for_timeout(900)
+        a.locator("textarea.ink, [data-escrever]").first.click()  # no celular, o teclado só abre com o toque na folha
+        pg.wait_for_timeout(300)
         tools = a.locator(".leaf-top .tool")
         done = a.locator("nav.write .ink-done")
         wbox = a.locator("nav.write .wbtn[aria-label='Caixa de marcar']")
-        check(a.evaluate("(el) => el._editing") is not None and wbox.count() == 1 and tools.count() == 0, f"{tag}: a folha nova já escrevendo: a Caixa de marcar na barra de baixo, não no alto da folha")
+        check(a.evaluate("(el) => el._editing") is not None and wbox.count() == 1 and tools.count() == 0, f"{tag}: escrevendo na folha nova: a Caixa de marcar na barra de baixo, não no alto da folha")
 
         # ---- Caixa de marcar e o Enter
         ta = a.locator("textarea.ink")

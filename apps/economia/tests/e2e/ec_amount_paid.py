@@ -68,12 +68,12 @@ async def main():
                 g = await pg.evaluate("""() => { semCorte.conferir(document); const c = document.getElementById('jnCorpo'), r = (s) => c.querySelector(s).getBoundingClientRect(), bs = [...c.querySelectorAll('#pagoLojas button')];
                   return {tit: document.getElementById('jnTit').textContent, nome: c.querySelector('#pagoForm > .hint').textContent, tits: [...c.querySelectorAll('.jn-tit')].map((x) => x.textContent.trim()), v: c.querySelector('#pagoPreco').value,
                     vezes: c.querySelector('#pagoVezes').textContent.replace(/\\u00a0/g, ' '), lojas: bs.map((x) => x.textContent.trim()), marcada: bs.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.textContent.trim()),
-                    outra: c.querySelector('#pagoOutra').hidden, foco: document.activeElement.tagName, campo: Math.round(r('#pagoPreco').height), salvar: Math.round(r('#pagoSalvar').height), altos: [...new Set(bs.map((x) => Math.round(x.getBoundingClientRect().height)))],
+                    outra: c.querySelector('#pagoOutra').hidden, foco: document.activeElement.id, campo: Math.round(r('#pagoPreco').height), salvar: Math.round(r('#pagoSalvar').height), altos: [...new Set(bs.map((x) => Math.round(x.getBoundingClientRect().height)))],
                     vao: Math.round(r('.jn-campo:nth-of-type(2)').top - r('.jn-campo:nth-of-type(1)').bottom), passa: c.scrollWidth <= c.clientWidth, cortados: bs.filter((x) => x.scrollWidth > x.clientWidth + 1).length}; }""")
                 check((g["tit"], g["nome"]) == ("Quanto pagou?", LEITE) and g["tits"] == ["Preço de cada um", "Loja"], f"{tag}: a janela do item ({g['tit']}, {g['tits']})")
                 check((g["v"], g["vezes"]) == ("4,50", "6 unidades: R$ 27,00"), f"{tag}: o preço de cada um, e o das 6 ({g['v']}, {g['vezes']})")
                 check(g["lojas"] == ["Mercado Solaris", "Mercado Lume", "Bom Dia Supermercados", "Outra"] and g["marcada"] == ["Mercado Solaris"], f"{tag}: a loja marcada, sem a farmácia ({g['lojas']}, {g['marcada']})")
-                check(g["outra"] and g["foco"] not in ("INPUT", "TEXTAREA"), f"{tag}: nada abre o teclado sozinho ({g['foco']})")
+                check(g["outra"] and (g["foco"] == "pagoPreco") == (largura > 1000), f"{tag}: no computador, o cursor já no preço; no celular, nada abre o teclado ({g['foco']})")
                 check((g["campo"], g["salvar"]) == (50, 50) and min(g["altos"]) >= 50 and g["vao"] == 18 and g["passa"] and not g["cortados"], f"{tag}: as medidas da família ({g})")
                 await shot(pg, f"pago-janela-{largura}")
 

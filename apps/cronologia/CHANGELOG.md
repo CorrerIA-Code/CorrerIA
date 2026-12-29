@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.270.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 1.269.1
 
 - **Quem abre este módulo**: o aviso ao marcar uma pessoa volta a dizer o nome do CronologIA. Antes, dizia «undefined».

@@ -13,7 +13,8 @@ Quem usa é o teste de cada app, que diz a página e como abrir cada janela:
 
 erros = Pe(url, [("Novo item", " => …")], janela=".sheet", pe=".sheet-actions", pronto="main").medir
 
-PE_FOTOS=<pasta> guarda a foto de cada janela. Em cada uma, também o que o leitor de tela e o teclado encontram (screen_reader.py); SCREEN_READER=only mede só isso."""
+PE_FOTOS=<pasta> guarda a foto de cada janela. Em cada uma, também o que o leitor de tela e o teclado encontram e onde está o cursor (screen_reader.py);
+SCREEN_READER=only mede só isso."""
 import json
 import os
 import re
@@ -50,9 +51,10 @@ MEDE = r"""async ([janela, pe]) => {
 
 
 class Pe:
-    def __init__(self, url, janelas, *, janela=".sheet", pe=".sheet-actions", pronto="main", antes=None, vao=(8, 22), soltos=(), telas=TELAS, espera=450, contexto=None):
+    def __init__(self, url, janelas, *, janela=".sheet", pe=".sheet-actions", pronto="main", antes=None, vao=(8, 22), soltos=(), touched=(), telas=TELAS, espera=450, contexto=None):
         self.url, self.janelas, self.janela, self.pe, self.pronto, self.antes, self.vao = url, janelas, janela, pe, pronto, antes, vao
         self.soltos, self.telas, self.espera, self.contexto = [(re.compile(a), b) for a, b in soltos], telas, espera, contexto or {}
+        self.touched = touched  # as janelas em que o teste já mexeu depois de abrir: o cursor fica onde ele o deixou
         self.vistos = {}
 
     def _erros(self, r):
@@ -83,7 +85,7 @@ class Pe:
                         pg.evaluate(abre) if isinstance(abre, str) else abre(pg)
                         pg.wait_for_timeout(self.espera)
                         r = {"erros": [], "vao": 18, "alto": 99, "sombra": "ab"} if screen_reader.ONLY else pg.evaluate(MEDE, [self.janela, self.pe])  # só o leitor: nada do pé
-                        for tipo, elemento, texto in screen_reader.check(pg, self.janela, tab=largura > 1000) if largura != 320 else []:
+                        for tipo, elemento, texto in screen_reader.check(pg, self.janela, tab=largura > 1000, where=nome, fresh=nome not in self.touched) if largura != 320 else screen_reader.cursor(pg, self.janela, nome):
                             if not any(q.search(f"{tipo}: {elemento} «{texto}»") for q in gaps):
                                 read.setdefault(f"{tipo}: {elemento} «{texto}»", []).append(f"{nome} {largura}")
                     except Exception as e:  # noqa: BLE001

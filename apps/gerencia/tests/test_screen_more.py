@@ -809,6 +809,17 @@ class TestMaisBancos(TelaMais):
         self.pg.click("#b-obs")
         self.pg.wait_for_function("() => !document.querySelector('.folha .sug-box')")
 
+    def test_o_cursor_da_janela_nao_abre_as_sugestoes(self):
+        """No computador, a janela já traz o cursor no nome; a lista espera a pessoa escrever, para não cobrir o resto."""
+        self.abrir_bancos(base(bancos=BANCOS))
+        self.clicar("#nav .add")
+        self.pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'b-nome'")
+        self.pg.wait_for_timeout(250)
+        self.assertEqual(self.conta(".folha .sug-box"), 0, "o cursor sozinho não abre a lista")
+        self.pg.keyboard.type("bra")
+        self.pg.wait_for_selector(".folha .sug-box .sug-op")
+        self.assertEqual(len(self.textos(".folha .sug-box .sug-op")), 2, "escreveu sem clicar no campo, e ela abre")
+
     def test_banco_sem_nome_nao_salva(self):
         self.abrir_bancos()
         self.clicar("#nav .add")  # Com bancos, o + da barra (Novo banco) cria

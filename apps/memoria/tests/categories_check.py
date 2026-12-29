@@ -118,7 +118,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         sheet = a.locator(".sheet")
         check(sheet.locator("h3").inner_text().strip() == "Nova categoria", f"{tag}: the sheet Nova categoria")
-        check(a.evaluate("(el) => el.renderRoot.activeElement && el.renderRoot.activeElement.matches('.sheet input[type=text]')"), f"{tag}: the cursor in the name")
+        check(a.evaluate("(el) => el.renderRoot.activeElement.matches('.sheet')"), f"{tag}: on the phone the focus is on the window, and the keyboard does not open (on the computer, the cursor in the name: window_footer_check)")
         save = sheet.locator(".btn.primary")
         nome = sheet.locator("input[type=text]")
         # O nome tem a borda na cor do app; Salvar sem ele fica na janela, com a borda vermelha até escrever (o foco só no computador: o

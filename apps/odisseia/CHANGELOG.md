@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.112.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 0.111.0
 
 - **Notas**: a ficha mostra as notas do IMDb, do Rotten Tomatoes e do Metacritic. Ligue em **Mais › Configurações › Integrações › OMDb**.

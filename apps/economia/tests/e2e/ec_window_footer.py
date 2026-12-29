@@ -193,7 +193,7 @@ def main():
     ha.estados["stt.casa"] = estado("stt.casa", "unknown", friendly_name="Casa")
     ha.pipelines = {"pipelines": [{"id": "p1", "name": "Casa", "stt_engine": "stt.casa", "stt_language": "pt-BR"}], "preferred_pipeline": "p1"}
     with App(CFG, buscar=False, antes=antes, ha=ha) as app:
-        regua = Pe(app.url, JANELAS, janela=".jn-corpo", pe=".jn-acoes", pronto=".tabbar:visible, #lado:visible", antes=depois, espera=350)
+        regua = Pe(app.url, JANELAS, janela=".jn-corpo", pe=".jn-acoes", pronto=".tabbar:visible, #lado:visible", antes=depois, espera=350, touched=("Encarte",))
         erros = regua.medir()
         for (nome, largura), r in regua.vistos.items():
             meus = [e for e in erros if e.startswith(f"{nome} ({largura} px)")]

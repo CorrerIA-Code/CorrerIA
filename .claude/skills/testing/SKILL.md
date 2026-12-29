@@ -65,7 +65,8 @@ O `tools/test.py` põe em dia as cópias de `shared/` e as telas geradas e chama
 - **A abertura** (`shared/testing/python/opening.py`): a logo animada antes do CSS e do app.js, parada com o reduced-motion, fora quando o app abre ou
   diz o que faltou, e de volta no Tentar de novo.
 - **O leitor de tela e o Tab** (`shared/testing/python/screen_reader.py`): rodam dentro dos dois, em cada tela e janela; a nova entra sozinha. Reprova o que
-  não tem nome, papel ou estado, o gráfico sem os números e o foco que se perde. `SCREEN_READER=only` mede só isso, num navegador só. O que um app
+  não tem nome, papel ou estado, o gráfico sem os números, o foco que se perde e, no computador, a que abre sem o cursor no campo. `SCREEN_READER=only` mede só isso, num navegador só;
+  `SCREEN_READER=cursor`, só o cursor. O que um app
   ainda não consertou: `tests/screen_reader_gaps.txt`, que só encurta.
 - **No Firefox e no WebKit** (o motor do Safari): `BROWSER=firefox python3 tools/test.py <app> visual <nome>`. O GitHub roda os dois em alguns visuais
   (o `BROWSERS` do `tools/ci_plan.py`); a tela que depende do navegador entra ali.

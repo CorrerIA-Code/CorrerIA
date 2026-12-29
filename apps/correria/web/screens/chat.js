@@ -222,7 +222,7 @@ export function conversa(e) {
         ${aberto ? html`<div class="ch-rapidas">${blocoPerguntas(e)}</div>` : ''}${menu}
         ${c.anexos.length ? html`<div class="ch-prevs">${c.anexos.map((x, i) => html`<div class="ch-prev">${/^data:image\//.test(x.b64 || '') ? html`<img src="${x.b64}" alt="" width="40" height="40" decoding="async">` : ic('clip', 'ic-s')}<span>${x.nome}</span><button data-a="ch-anexo-rm" data-i="${i}" aria-label="Tirar ${x.nome}">${ic('x', 'ic-s')}</button></div>`)}${c.anexos.length < MAX_ANEXOS && !f ? html`<button class="ch-mais" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : ''}
         <div class="ch-barra${ouvindo ? ' ouvindo' : ''}">${esquerda}
-          <textarea id="ch-txt" class="inp" rows="1" data-size="off" aria-label="Sua pergunta" placeholder="${lugar}" enterkeyhint="${matchMedia('(hover: none) and (pointer: coarse)').matches ? 'enter' : 'send'}" ?disabled=${f || mudo} .value=${valorVivo(c.texto)}></textarea>
+          <textarea id="ch-txt" class="inp" data-main-field rows="1" data-size="off" aria-label="Sua pergunta" placeholder="${lugar}" enterkeyhint="${matchMedia('(hover: none) and (pointer: coarse)').matches ? 'enter' : 'send'}" ?disabled=${f || mudo} .value=${valorVivo(c.texto)}></textarea>
           ${rap ? html`<button class="ch-bt ch-qbt${aberto ? ' on' : ''}" data-a="ch-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${aberto ? 'true' : 'false'}">${ic('sparkles')}<span class="ch-bt-n">Perguntas prontas</span></button>` : ''}
           ${botaoFalar2(e)}${botaoPri(e)}</div>
       </div>`;

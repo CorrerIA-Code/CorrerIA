@@ -171,6 +171,18 @@ class Lado(unittest.TestCase):
         pg = self.abrir(largura=1280)
         self.assertEqual(pg.locator("#lado-q").count(), 0)
 
+    def test_o_cursor_ja_no_procurar_nao_segura_o_que_mudou_em_outro_aparelho(self):
+        self.casa({"filme": [("Domingo", "ouro", 1)]})
+        pg = self.abrir(largura=1280, antes=lambda p: p.add_init_script("const si = window.setInterval; window.setInterval = (f, t, ...r) => { if (t === 20000) window.__conferir = f; return si(f, t, ...r); };"))
+        pg.click('#lado [data-caminho="/buscar"]')
+        pg.wait_for_function("() => document.activeElement.id === 'b-texto'")
+        d = S.ler()
+        d["categorias"]["filme"].append({"id": "c0000ff", "nome": "Ficção nova", "cor": "menta"})
+        S.salvar_titulos(d)
+        pg.evaluate("() => window.__conferir()")
+        pg.wait_for_function("() => document.querySelectorAll('#lado .side-list').length === 2")
+        self.assertEqual(pg.evaluate("() => document.activeElement.id"), "b-texto", "e o cursor continua no Procurar")
+
     def test_o_procurar_as_setas_e_o_tab(self):
         self.casa({"filme": [("Ficção científica", "azul", 2), ("Domingo", "ouro", 1)], "serie": [("Só ficção leve", "rosa", 1), ("Noite", "lilas", 0)], "livro": [("Férias", "verde", 0)]})
         # a conferida de 20 em 20 segundos (o que mudou em outro aparelho), na mão do teste

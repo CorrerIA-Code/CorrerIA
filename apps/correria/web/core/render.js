@@ -60,6 +60,7 @@ export function render() {
   const comMsgs = () => !!document.querySelector('#ch-lista .ch-msg'), tinhaMsgs = comMsgs();
   if (!iaOn(e) && S.tela === 'conversas') S.tela = '';  // Sem a IA, não há conversas
   document.body.dataset.tela = S.tela || (iaOn(e) ? 'conversa' : 'agora');
+  $('#app').toggleAttribute('data-no-cursor', !!S.cheia);  // Na Tela cheia, o cursor num campo ficaria com o que o leitor de código de barras lê
   acertarHistorico();
   document.body.classList.toggle('lado', lateral());
   pintarLado();

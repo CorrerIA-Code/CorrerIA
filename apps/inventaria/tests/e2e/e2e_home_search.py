@@ -26,6 +26,8 @@ async def body(r, p):
         r.check(rows >= 6, f"[{size}] cada cômodo com a sua parte do total ({rows})")
         r.check(await pg.evaluate(OVERFLOW), f"[{size}] sem rolagem para o lado")
         r.check(await pg.locator(".mic-top").count() == 1, f"[{size}] microfone do Falar no alto")
+        # O cursor na busca quando o app abre: só no computador (no celular, o teclado abriria)
+        r.eq(await pg.evaluate("document.activeElement.dataset.input || ''"), "home-q" if size == "pc" else "", f"[{size}] onde está o cursor quando o app abre")
         # Fechadas, as seções com a mesma altura, 78 px por dentro mais a borda
         while await pg.locator(".sec.dobra:not(.fechada) > .sec-h").count():
             await pg.locator(".sec.dobra:not(.fechada) > .sec-h").first.click()
@@ -38,7 +40,6 @@ async def body(r, p):
         await r.shot(pg, f"inicio-{size}-{scheme}", full_page=True)
         if size == "pc":
             await pg.wait_for_timeout(300)
-            r.check(await pg.evaluate("document.activeElement && document.activeElement.dataset.input === 'home-q'") is False, "ao abrir o app, nada ganha o foco")
             await pg.click('.side a[href="#/buscar"]')
             await pg.wait_for_timeout(300)
             r.check(await pg.evaluate("document.activeElement && document.activeElement.matches('.sbar input')"), "no computador, ir para Buscar já põe o cursor na busca")

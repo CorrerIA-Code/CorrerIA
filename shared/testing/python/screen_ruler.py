@@ -1,21 +1,21 @@
-"""A régua da família (este arquivo é igual nos 8 apps: tools/iguais.py).
+"""A régua da família, igual nos 8 módulos.
 
-Abre cada tela do app com nomes de 60 letras, em 320, 390 e 1280 px, no claro e no escuro, e diz o que está errado:
+Abre cada tela com nomes de 60 letras, em 320, 390 e 1280 px, no claro e no escuro, e diz o que está errado:
 
-largura a tela mais larga que o celular
-  barra um número da barra do lado para fora dela
-  cortado um texto cortado sem as reticências, ou o nome de um botão ou de um título com elas
-  encostado o nome de um botão a menos de 3 px da borda dele
-  contraste letra com menos de 4,5 de contraste (3 na letra grande), também nas 11 cores do dia
-  coberto um botão embaixo de outra coisa, sem dar para rolar até ele
-  toque no celular, um botão com menos de 40 px
-  sozinho o «R$» numa linha e o número na outra
-  sem saída um erro que manda tentar de novo, sem botão
+  largura    a tela mais larga que o celular
+  barra      um número da barra do lado para fora dela
+  cortado    um texto cortado sem as reticências, ou o nome de um botão ou de um título com elas
+  encostado  o nome de um botão a menos de 3 px da borda dele
+  contraste  letra com menos de 4,5 de contraste (3 na letra grande), também nas 11 cores do dia
+  coberto    um botão embaixo de outra coisa, sem dar para rolar até ele
+  toque      no celular, um botão com menos de 40 px
+  sozinho    o «R$» numa linha e o número na outra
+  sem saída  um erro que manda tentar de novo, sem botão
 
-Quem usa é o teste de cada app, que sobe a casa inventada e diz quais são as telas:
+Quem usa é o teste de cada módulo, que sobe a casa inventada e diz quais são as telas:
 
-TELAS = [("Agora", " => …"), ("Mais", lambda pg: pg.click("…")), …]
-    erros = Regua(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir
+    TELAS = [("Agora", "() => …"), ("Mais", lambda pg: pg.click("…")), …]
+    erros = Regua(url, TELAS, pronto="main", fora=["Ana", "Beto"], aceitos=[("cortado.*x-y", "por que pode")]).medir()
 
 O nome comprido entra na página: o JSON que chega do servidor passa por `alongar`, que troca sempre o mesmo nome pelo mesmo nome comprido (também
 onde ele é chave ou filtro). `fora` são os nomes que não mudam (as pessoas, os nomes fixos do app). REGUA_FOTOS=<pasta> guarda a foto de cada tela.
@@ -289,7 +289,7 @@ class Regua:
                     ctx, pg = self._pagina(nav, largura, altura, "light")
                     for nome, ir in self.telas:
                         if self._vai(pg, nome, ir, f"{largura} leitor"):
-                            self._junta("Leitor de tela", screen_reader.check(pg, tab=largura > 1000), f"{nome} {largura}")  # o mesmo defeito em várias telas é um só
+                            self._junta("Leitor de tela", screen_reader.check(pg, tab=largura > 1000, where=nome), f"{nome} {largura}")  # o mesmo defeito em várias telas é um só
                     ctx.close()
                 nav.close()
         except Exception as e:  # noqa: BLE001

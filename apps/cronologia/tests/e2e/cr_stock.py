@@ -58,7 +58,7 @@ async def main():
         b = await p.chromium.launch()
         errs = []
         async def abrir(largura, tema="dark"):
-            ctx = await b.new_context(viewport={"width": largura, "height": 844 if largura < 1000 else 900}, timezone_id="America/Sao_Paulo", locale="pt-BR", color_scheme=tema)
+            ctx = await b.new_context(viewport={"width": largura, "height": 844 if largura < 1000 else 900}, has_touch=largura < 1000, timezone_id="America/Sao_Paulo", locale="pt-BR", color_scheme=tema)
             ctx.set_default_timeout(8000)
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))

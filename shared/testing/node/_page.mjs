@@ -13,7 +13,7 @@
 //   p.ativo()                           o elemento com o foco, também dentro do Shadow DOM
 //
 // Visível (getClientRects): na página, sem hidden nele nem em volta, sem style="display: none". A posição na tela: o
-// atributo pos="x y largura altura" (sem ele, 0 0 100 40).
+// atributo pos="x y largura altura" (sem ele, 0 0 100 40). O elementFromPoint só conhece quem tem o pos: o último da página fica por cima.
 //
 // O que roda o arquivo da tela pelo import (e não pelo vm, que a cobertura do Node não conta): ponha a página antes do
 // import, porque o arquivo procura o window quando carrega.
@@ -553,6 +553,9 @@ class Elemento extends No {
     atual.doc._foco = null;
     this.dispatchEvent(new Evento("focusout", { bubbles: true, composed: true }));
   }
+  setSelectionRange(inicio, fim) {
+    this.selecao = [inicio, fim];
+  }
   click() {
     if (this.disabled) return;
     this.dispatchEvent(new Evento("click", { bubbles: true, composed: true, button: 0 }));
@@ -590,6 +593,9 @@ class Raiz extends No {
   get activeElement() {
     return atual ? visto(atual.doc._foco, this) : null;
   }
+  elementFromPoint(x, y) {
+    return deCima(this, x, y);
+  }
 }
 
 class Documento extends No {
@@ -602,6 +608,9 @@ class Documento extends No {
   }
   get activeElement() {
     return visto(this._foco, this) || this.body;
+  }
+  elementFromPoint(x, y) {
+    return deCima(this, x, y);
   }
   get scrollingElement() {
     return this.documentElement;
@@ -720,6 +729,12 @@ class Janela extends Alvo {
   setTimeout(fn, ms) {
     return setTimeout(fn, ms);
   }
+}
+
+/** O que está por cima num ponto da tela: o último dos que dizem onde estão (pos) e se veem. */
+function deCima(raiz, x, y) {
+  const em = (e) => { const r = e.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom; };
+  return raiz._todos.filter((e) => e.hasAttribute("pos") && e.getClientRects().length && em(e)).pop() || null;
 }
 
 /** O estilo calculado: o visibility vem de fora para dentro; o fundo e o display, do style do próprio elemento. */

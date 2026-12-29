@@ -40,7 +40,9 @@ export function sugPick(b) {
   sugClose(); // o input acima mostraria as que ainda combinam: escolher fecha
 }
 const isSug = (t) => t && t.matches && t.matches("input[data-sug]");
-document.addEventListener("focusin", (e) => { if (isSug(e.target)) sugShow(e.target, true); });
+// o cursor que a janela já traz (o accessibility.js) não abre a lista por cima dela: ela espera a pessoa escrever ou tocar no campo
+document.addEventListener("focusin", (e) => { if (isSug(e.target) && !window.accessibility?.placing) sugShow(e.target, true); });
+document.addEventListener("click", (e) => { if (!SUG && isSug(e.target)) sugShow(e.target, true); });
 document.addEventListener("input", (e) => { if (isSug(e.target) && document.activeElement === e.target) sugShow(e.target); });
 document.addEventListener("focusout", (e) => {
   if (!SUG || e.target !== SUG.inp) return;

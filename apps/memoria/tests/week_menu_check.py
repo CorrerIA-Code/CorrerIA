@@ -85,7 +85,7 @@ with sync_playwright() as p:
         espera()
         m = a.evaluate(JANELA)
         check(m["sobra"] <= 0 and m["fora"] == 0 and m["larguras"] <= 2 and min(m["altos"]) >= 50, f"{tag}: as folhas em botões iguais, nada cortado ({m})")
-        check(a.evaluate("(el) => !['INPUT', 'TEXTAREA'].includes((el.renderRoot.activeElement || {}).tagName)"), f"{tag}: nada abre o teclado sozinho")
+        check(a.evaluate("(el) => (el.renderRoot.activeElement || {}).tagName === 'INPUT'") == (w >= 1000), f"{tag}: no computador, o cursor já no campo; no celular, nada abre o teclado sozinho")
         pg.screenshot(path=str(SHOTS / f"cardapio-dia-{w}.png"))
         sheet.locator(".cardapio-folhas .pick", has_text="Lasanha").click()
         espera(600)

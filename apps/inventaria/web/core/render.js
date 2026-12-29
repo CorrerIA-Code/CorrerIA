@@ -81,13 +81,10 @@ export function renderView(navigated) {
     window.scrollTo(0, y);
     restoreFocus(focus);
   }
-  if (navigated) navCount++;
   afterRender(navigated);
   aplicarBuscas();
 }
-// No computador, abrir pelo menu uma tela que tem busca já deixa o cursor nela, pronto para digitar
-// (Buscar, a busca do Início e o filtro do cômodo). A primeira tela, ao abrir o app, não puxa o cursor.
-let navCount = 0;
+// O cursor na busca da tela que abre é do accessibility.js; aqui, só o da Buscar, que volta a ela quando a tela redesenhada o leva
 const focusFree = () => { const a = document.activeElement; return !a || a === document.body || !!a.closest("#side, #tabbar"); };
 export function refreshAll() { if (S.loaded) renderView(false); if (sheet) { const it = D.itemById.get(parseHash().id); if (it) showItemSheet(it); } }
 // o foco do teclado, que a tela redesenhada perderia: o campo (com o cursor) e o botão de uma linha (o − e o + de um consumível redesenham
@@ -128,9 +125,6 @@ function afterRender(navigated = false) {
       try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch { /* ok */ }
     }
     setFocusSearch(false);
-  } else if (navigated && navCount > 1 && !COARSE && focusFree() && !document.querySelector("dialog[open]")) {
-    const box = base.name === "home" ? $('#view [data-input="home-q"]') : base.name === "room" ? $('#view [data-input="room-filter"]') : null;
-    box?.focus({ preventScroll: true });
   }
   if (base.name === "data") loadDataPanels();
   if (base.name === "about") loadNovidadesVersao();

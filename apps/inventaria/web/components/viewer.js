@@ -21,6 +21,7 @@ export function openViewer({ photos, index = 0, roomId = null }) {
     const its = D.photoItems.get(p.file) || [];
     const room = roomId ? D.roomById.get(roomId) : null;
     const isCover = room && (room.cover || 0) === i;
+    // o cursor fora da legenda (data-no-cursor): as setas passam as fotos assim que elas abrem
     desenhar(html`
         <div class="vtop"><span class="cap">${p.label || (room ? room.name : "Foto")}</span>${photos.length > 1 ? html`<span class="pos">${i + 1} de ${photos.length}</span>` : ""}
           ${PREVIEW ? "" : html`<a class="btn icon" href="${src(p.file, "photos")}" target="_blank" rel="noopener" aria-label="Abrir em tamanho original">${ic("download")}</a>`}
@@ -28,7 +29,7 @@ export function openViewer({ photos, index = 0, roomId = null }) {
         <div class="vimg">${keyed(p.file, html`<img src="${src(p.file, "photos")}" alt="${p.label || ""}" decoding="async" fetchpriority="high" draggable="false">`)}
           ${photos.length > 1 ? html`<button type="button" class="btn icon vnav prev" data-v="prev" aria-label="Foto anterior">${ic("back")}</button><button type="button" class="btn icon vnav next" data-v="next" aria-label="Próxima foto">${ic("chev")}</button>` : ""}</div>
         <div class="vside">
-          ${room ? html`<div class="field"><label for="v-label">Legenda</label><input id="v-label" class="input" data-v-label .value=${valorVivo(p.label || "")} placeholder="Ex.: Estante do lado da janela"></div>` : ""}
+          ${room ? html`<div class="field"><label for="v-label">Legenda</label><input id="v-label" class="input" data-no-cursor data-v-label .value=${valorVivo(p.label || "")} placeholder="Ex.: Estante do lado da janela"></div>` : ""}
           <div><h3>${its.length ? plural(its.length, "item nesta foto", "itens nesta foto") : "Nenhum item usa esta foto"}</h3>
             ${its.length ? html`<ul class="vlist">${its.map((it) => html`<li><a href="#/i/${encodeURIComponent(it.id)}" data-v="item"><span>${it.name}</span><span class="v">${money(vl(it))}</span></a></li>`)}</ul>` : ""}</div>
           ${room ? html`<div class="vacts">

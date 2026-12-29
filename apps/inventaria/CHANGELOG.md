@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.253.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 1.252.0
 
 - **Nota fiscal grande**: o InventarIA diz quantos códigos de barras faltam procurar, para você tentar de novo em um minuto.

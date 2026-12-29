@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.181.0
+
+- **No computador, é só digitar**: cada tela já abre com o cursor no **Procurar**, e cada janela, no primeiro campo. No celular, o teclado continua abrindo só quando você toca num campo.
+- **Navegador antigo**: a tela volta a abrir nele.
+
 ## 1.180.0
 
 - **TomTom**: o tempo de carro da Hora de sair e a ordem do Roteiro funcionam sem o Google e sem cartão. Ligue em **Mais › Configurações › Integrações › Mais fontes de preço**.

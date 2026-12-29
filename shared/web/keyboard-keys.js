@@ -32,8 +32,8 @@
    janela, no da tela (o da barra lateral só quando a tela não tem), com o texto já escolhido; sem busca, nada. O F3 toca no Conversar do alto (a opção conversar: o seletor, ou uma
    função), sem janela aberta. O Ctrl+> abre tudo e o Ctrl+< fecha tudo; o F6 faz o que o botão diz: o .dobrar-tudo da janela de
    cima ou, sem janela, o do cartão onde está o foco, senão o primeiro da tela.
-   - No computador, o clique numa aba (a barra lateral, as abas das Configurações, a barra de baixo: a opção abas) põe o
-   foco no Procurar da tela nova, quando ela tem um. Nunca no celular (o teclado abriria) nem com uma janela aberta.
+   - A janela e a tela que abrem já com o cursor no campo são do accessibility.js, que recebe daqui as abas (a barra lateral, as abas das
+   Configurações, a barra de baixo: a opção abas).
    - O contorno do foco só com o teclado: o jeito da
    última mexida fica no data-foco do <html> e do host do app (no Shadow DOM): «teclado» com o Tab e as teclas que andam
    (as setas, o Home, o End, o PageUp e o PageDown fora de um campo de texto), «ponteiro» com o mouse e o dedo. O CSS
@@ -67,7 +67,6 @@
     while (g && !irmaos.every((x) => g.contains(x))) g = g.parentElement;
     return g;
   }
-  const computador = () => typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // o elemento com o foco, também dentro do Shadow DOM
   function ativo() {
@@ -244,12 +243,6 @@
       const cs = buscasEm(janelaDeCima(raiz, o.janelas) || raiz);
       return cs.find((c) => !c.closest(LATERAL)) || cs[0] || null;
     };
-    // a busca da tela (a da barra lateral não conta), sem janela aberta: a do clique numa aba
-    const buscaDaTela = () => {
-      const raiz = o.raiz();
-      if (!raiz || janelaDeCima(raiz, o.janelas)) return null;
-      return buscasEm(raiz).find((c) => !c.closest(LATERAL)) || null;
-    };
     // o F3: o Conversar à vista (o da barra escondida também serve)
     const botaoConversar = () => {
       if (!o.conversar || typeof o.conversar !== "string") return null;
@@ -287,36 +280,6 @@
         else if (b === botaoPrincipal()) dica(b, "F4");
         else if (b === botaoConversar()) dica(b, "F3");
         else if (b.matches(".dobrar-tudo") && b === botaoDobrar()) dica(b, b.getAttribute("data-estado") === "fechar" ? "F6 ou Ctrl+<" : "F6 ou Ctrl+>");
-      },
-      true,
-    );
-    // o clique numa aba, no computador: o foco no Procurar da tela nova (procura por meio segundo: a tela pode chegar depois)
-    let vezAba = 0;
-    on(
-      window,
-      "click",
-      (e) => {
-        if (!e.detail || !o.abas || !computador()) return;
-        const aba = e.composedPath().find((x) => x instanceof Element && x.matches(o.abas));
-        if (!aba || aba.matches(".fab, .tab-add, [data-sem-procurar], input, textarea, select")) return;
-        if (typeof o.adicionar === "string" && o.adicionar && aba.matches(o.adicionar)) return;
-        if (o.janelas && aba.closest(o.janelas)) return;
-        const n = ++vezAba;
-        let vezes = 0;
-        const tentar = () => {
-          if (n !== vezAba) return;
-          const raiz = o.raiz();
-          const a = ativo();
-          // a pessoa já está em outro lugar (escrevendo, outro botão): fica
-          if (a && a !== document.body && a !== aba && a !== (raiz && raiz.host) && a.isConnected && !aba.contains(a) && !(a.closest && a.closest(o.abas))) return;
-          const c = buscaDaTela();
-          if (c) {
-            if (ativo() !== c) c.focus({ preventScroll: true });
-            return;
-          }
-          if (++vezes < 10) setTimeout(tentar, 60);
-        };
-        setTimeout(tentar, 0);
       },
       true,
     );
