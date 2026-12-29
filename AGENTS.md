@@ -62,6 +62,9 @@ As skills moram em `.claude/skills/<nome>/SKILL.md`. O Claude abre sozinho; numa
 | Rota, arquivo de fora, endereço da internet, chave, senha, login, contêiner | `security` |
 | O que depende do Home Assistant, `site/`, `android/`, a demonstração | `self-hosted` |
 | Teste novo, teste que falha, cobertura | `testing` |
+| O que muda por fora: tirar do código, criar ou mudar uma tabela, o robô das tabelas | `live-tables` |
+| Procurar o que está fixo no código | `fixed-values` |
+| Uma rodada do GitHub que falhou, os avisos do GitHub | `ci-failures` |
 | O manual, o README, as imagens, e toda mudança que a pessoa vê | `docs` |
 | Terminar e publicar | `release` |
 | Um app novo | `docs/new-module.md` |

@@ -49,7 +49,7 @@ loja, frase de aviso, código de aplicativo: nada disso se escreve no módulo. N
    uma issue. Toda tabela tem um desses dois caminhos.
 3. **Na tela**, quando a pessoa pode querer outro número: o dela por cima do da tabela.
 
-O texto da tela e o manual também: diga onde ver o número, não o número.
+O texto da tela e o manual também: diga onde ver o número, não o número. O passo a passo: a skill `live-tables`; para achar o que ainda está fixo, a `fixed-values`.
 
 ## Comentário
 
