@@ -25,6 +25,7 @@ import { carregaRepFontes, pintaReposicao } from "../screens/restock.js";
 import { pintaPerfil } from "../screens/settings-look.js";
 import { carregaDiretas, iaOn } from "../screens/settings-options.js";
 import { pintaLojas } from "../screens/stores.js";
+import { holdPlace } from "../shared/hold-place.js";
 import { desenhar, html, pedacos } from "../shared/lit.js";
 import { arrastarTelas } from "../shared/swipe.js";
 import { $, arr } from "./boot.js";
@@ -188,6 +189,15 @@ function aoToque(){ if (ESPERA_ENTRADA.length && comToque()) poeEsperadas(); }
 document.addEventListener('click', aoToque, true);
 document.addEventListener('keydown', aoToque, true);
 var TELA_VISTA = '';
+// Saindo de uma tela de Mais pela barra ou por um atalho, a entrada dela é desfeita, e o navegador poria na tela nova a rolagem de antes: aqui ela
+// fica onde quem chamou o irPara a pôs. O Voltar e o ‹ Mais continuam no lugar do menu em que a pessoa estava
+var leavingTo = null;
+function keepStart(){
+  var y = leavingTo;
+  leavingTo = null;
+  if (y === null) return;
+  holdPlace(function(){ window.scrollTo(0, y); });
+}
 export function histTela(){ try { return (history.state && history.state.tela) || ''; } catch { return ''; } }
 function marcarTela(){
   var agora = ui.view === 'mais' ? ui.maisTela : '', antes = TELA_VISTA;
@@ -197,10 +207,14 @@ function marcarTela(){
     // O Relatório tem a rota dele (#/relatorio, como no InventarIA); as outras telas, o endereço sem ela
     var url = agora === 'relatorio' ? '#/relatorio' : location.pathname + location.search;
     if (agora){ if (histTela()) history.replaceState({tela:agora}, '', url); else poeEntrada(function(){ return {tela:agora}; }, function(){ return TELA_VISTA === agora; }, url); }
-    else if (histTela() === antes) history.back();
+    else if (histTela() === antes){
+      if (ui.view !== 'mais'){ leavingTo = 0; queueMicrotask(function(){ if (leavingTo !== null) leavingTo = window.scrollY; }); }  // depois da rolagem de quem chamou
+      history.back();
+    }
   } catch { /* sem histórico: fica só a tela */ }
 }
 window.addEventListener('popstate', function(){
+  keepStart();
   if (!estado) return;
   var t = histTela(), agora = ui.view === 'mais' ? ui.maisTela : '';
   if (t && t !== agora){ try { history.back(); } catch { /* ok */ } }  // uma entrada que sobrou: volta mais uma

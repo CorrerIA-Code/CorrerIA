@@ -162,7 +162,7 @@ def _ferr_desfaz_compra(a, cfg, cons, avisar):
     if con and avisar is not None:
         avisar.append(("desfazer", *con))
     elif con:
-        inventory.inventario_desfazer(*con)
+        inventory.inventaria_desfazer(*con)
     return f"Desfeita a compra de {nome}: volta a faltar.", {"tipo": "reabriu", "produto": nome, "data": hoje, **({"repor": dict(rep)} if rep else {})}
 
 
@@ -208,7 +208,7 @@ def _comprei_um(a, cfg, cons, avisar):
     con = None
     if restock.repor_ligado(cfg, "inventario") and data == hoje:
         if cons is None:
-            cons = inventory.consumiveis_inventario()["itens"]
+            cons = inventory.consumiveis_inventaria()["itens"]
         con = (purchases.consumivel_de(item["produto"], cons) or {}).get("nome")
     r = purchases._repor_do_nome(cfg, reps, item["produto"])
     if not r and cada and len(reps) < 200:
@@ -230,7 +230,7 @@ def _comprei_um(a, cfg, cons, avisar):
         if avisar is not None:
             avisar.append((con, dias))
         else:
-            extra += _inv_soube([inventory.inventario_comprado(con, dias)])
+            extra += _inv_soube([inventory.inventaria_comprado(con, dias)])
     mud = {"tipo": "compra", "produto": item["produto"], "data": data}
     if r:
         mud["repor"] = dict(r)

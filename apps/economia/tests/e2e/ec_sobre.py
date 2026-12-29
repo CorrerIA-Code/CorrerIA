@@ -25,7 +25,7 @@ def page_of(app):
 APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
         ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
         ("GerencIA", "gerencia", "Caixa, contas, cartões, investimentos, metas e benefícios."),
-        ("InventarIA", "inventario", "Itens, garantias, notas, manuais, consumíveis e bens."),
+        ("InventarIA", "inventaria", "Itens, garantias, notas, manuais, consumíveis e bens."),
         ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
         ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
         ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),

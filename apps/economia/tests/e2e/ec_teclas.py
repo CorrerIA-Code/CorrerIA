@@ -67,7 +67,7 @@ async def main():
         # ----- numa janela: o foco nela, o Tab preso, a dica do F4, o F4 e o Esc -----
         await abrir_mais(pg, "reposicao", computador=True)
         # Mesmo com a lista vazia, só o do alto
-        check(await pg.locator("#repLista button").count() == 0, "a lista vazia sem a Nova reposição no fim")
+        check(await pg.locator("#repLista button:not(.fold-btn)").count() == 0, "a lista vazia sem a Nova reposição no fim")
         await pg.click('.top-acts [data-acao="adicionar"]')
         await espera(pg, "() => !document.getElementById('janela').hidden")
         check(await foco() == "repNome", "a janela abre com o foco no nome (no computador)")

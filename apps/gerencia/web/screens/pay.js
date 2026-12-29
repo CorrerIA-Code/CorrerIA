@@ -6,7 +6,8 @@ import { CORES_BANCO, corNaPaleta } from "../core/constants.js";
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S, SALARIO } from "../core/state.js";
 import { acharLanc, baixaVinculados, compYm, contaDe, ehAporte, ehRec, faturaDe, faturasDe, igualarCompra, juntarCompra, lancamentosEntre, materializar, mesesFixo, nomeConta, saldoCaixa } from "../helpers/cash-math.js";
-import { NF2, brl, clone, esc, fData, hoje, iso, pData, plural, uid } from "../helpers/format.js";
+import { NF2, brl, clone, fData, hoje, iso, pData, plural, uid } from "../helpers/format.js";
+import { classes, html, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { pareceLancado } from "./ai-reader.js";
 import { botaoOutro, lixeiraPe } from "./benefit-form.js";
@@ -26,11 +27,11 @@ export function abrirPagar(id, chat, valor) {
   if (PG.inv && !S.d.investimentos.some(i => i.id === PG.inv)) PG.inv = '';
   abrirFolha(() => ({
     titulo: ehRec(l) ? 'Confirmar recebimento' : ehAporte(l) ? 'Confirmar aporte' : 'Confirmar pagamento',
-    corpo: `<p class="da-intro"><b style="color:var(--text)">${esc(l.descricao)}</b> · ${fData(pData(l.dc || l.data))}${r ? ` · fixo, padrão ${brl(r.valor)}` : ''}</p>
-      <div class="campo"><label for="pg-v">Quanto ${ehRec(l) ? 'entrou' : ehAporte(l) ? 'você aplicou' : 'saiu'}</label><div class="pref grande"><span>R$</span><input id="pg-v" data-pg="valor" inputmode="numeric" value="${NF2.format(PG.valor)}"></div>
-      ${r ? `<div class="ajuda">${mesesFixo(r) > 1 ? 'As próximas vezes' : 'Os próximos meses'} continuam com ${brl(r.valor)}.</div>` : ''}</div>
+    corpo: html`<p class="da-intro"><b style="color:var(--text)">${l.descricao}</b> · ${fData(pData(l.dc || l.data))}${r ? ` · fixo, padrão ${brl(r.valor)}` : ''}</p>
+      <div class="campo"><label for="pg-v">Quanto ${ehRec(l) ? 'entrou' : ehAporte(l) ? 'você aplicou' : 'saiu'}</label><div class="pref grande"><span>R$</span><input id="pg-v" data-pg="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PG.valor))}></div>
+      ${r ? html`<div class="ajuda">${mesesFixo(r) > 1 ? 'As próximas vezes' : 'Os próximos meses'} continuam com ${brl(r.valor)}.</div>` : ''}</div>
       ${ehAporte(l) ? campoInvestimentoAporte({ get investimento() { return PG.inv; }, set investimento(x) { PG.inv = x; }, valor: PG.valor, erroInv: PG.erroInv }, 'pg-inv') : ''}`,
-    pe: `<button class="btn pri" data-a="pg-ok">${ic('check')}${ehRec(l) ? 'Recebi' : ehAporte(l) ? 'Apliquei' : 'Paguei'}</button>`,
+    pe: html`<button class="btn pri" data-a="pg-ok">${ic('check')}${ehRec(l) ? 'Recebi' : ehAporte(l) ? 'Apliquei' : 'Paguei'}</button>`,
   }), null, !!chat);
 }
 export function confirmarPagar() {
@@ -75,7 +76,7 @@ export function pagarFatura(k, chat, valor) {
   if (!(f0.total > 0)) {  // só o que o cartão devolve: nada a conferir
     confirmar({
       titulo: 'Pagar fatura', botao: 'Paguei a fatura',
-      texto: `Fatura <b>${esc(nomeConta(contaDe(f0.conta)))}</b> que vence em ${fData(dc)}: <b>${brl(f0.total)}</b> em ${itensFatura(f0)}. Todas ficam pagas.`,
+      texto: html`Fatura <b>${nomeConta(contaDe(f0.conta))}</b> que vence em ${fData(dc)}: <b>${brl(f0.total)}</b> em ${itensFatura(f0)}. Todas ficam pagas.`,
       acao: () => persistir(d => mutPagarFatura(d, k, null), 'Fatura paga', true),
     });
     return;
@@ -85,10 +86,10 @@ export function pagarFatura(k, chat, valor) {
     const f = faturaPorChave(k) || f0;
     return {
       titulo: 'Pagar fatura',
-      corpo: `<p class="da-intro"><b style="color:var(--text)">${esc(nomeConta(contaDe(f.conta)))}</b> · vence em ${fData(dc)}<br>${brl(f.total)} em ${itensFatura(f)}</p>
-        <div class="campo"><label for="pf-v">Total no banco</label><div class="pref grande"><span>R$</span><input id="pf-v" data-pf="valor" inputmode="numeric" value="${NF2.format(PF.valor)}"></div>
-          <div id="pf-dif">${difFaturaHTML(f)}</div></div>`,
-      pe: `<button class="btn pri" data-a="pf-ok">${ic('check')}Paguei a fatura</button>`,
+      corpo: html`<p class="da-intro"><b style="color:var(--text)">${nomeConta(contaDe(f.conta))}</b> · vence em ${fData(dc)}<br>${brl(f.total)} em ${itensFatura(f)}</p>
+        <div class="campo"><label for="pf-v">Total no banco</label><div class="pref grande"><span>R$</span><input id="pf-v" data-pf="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PF.valor))}></div>
+          <div id="pf-dif" ${renderInto(difFaturaHTML(f))}></div></div>`,
+      pe: html`<button class="btn pri" data-a="pf-ok">${ic('check')}Paguei a fatura</button>`,
     };
   }, () => { PF = null; }, !!chat);
 }
@@ -98,9 +99,9 @@ export function difFaturaHTML(f) {
   if (!dif) return '';
   const itens = f.itens.toSorted((x, y) => x.data < y.data ? -1 : 1), pode = dif < 0 ? sobrasFatura(itens, v) : new Set();
   const lista = [...itens.filter(l => pode.has(l)), ...itens.filter(l => !pode.has(l))];
-  return `<div class="ajuda">${dif > 0 ? (v < 2 ? 'Falta' : 'Faltam') : (v < 2 ? 'Sobra' : 'Sobram')} <b>${brl(v)}</b> aqui. Ao pagar, essa diferença entra na fatura.</div>
+  return html`<div class="ajuda">${dif > 0 ? (v < 2 ? 'Falta' : 'Faltam') : (v < 2 ? 'Sobra' : 'Sobram')} <b>${brl(v)}</b> aqui. Ao pagar, essa diferença entra na fatura.</div>
     <button type="button" class="btn larga pf-ver" data-a="pf-compras" aria-expanded="${PF.compras}">${ic('card')}${PF.compras ? 'Esconder as compras' : 'Ver as compras'}</button>
-    ${PF.compras ? `<div class="pf-compras">${lista.map(l => linhaLanc(l, true, { tag: pode.has(l) ? 'Pode ser esta' : '' })).join('')}</div>` : ''}`;
+    ${PF.compras ? html`<div class="pf-compras">${lista.map(l => linhaLanc(l, true, { tag: pode.has(l) ? 'Pode ser esta' : '' }))}</div>` : ''}`;
 }
 // o que pode estar sobrando na fatura: a compra repetida (a segunda) e a que tem o valor que sobra
 function sobrasFatura(itens, v) {
@@ -144,10 +145,10 @@ export function abrirAjuste() {
   AJ = { abs: Math.abs(v), neg: v < 0, get valor() { return this.neg ? -this.abs : this.abs; } };
   abrirFolha(() => ({
     titulo: 'Ajustar saldo',
-    corpo: `<div class="campo"><label for="aj-v">Quanto você tem em conta hoje, somando tudo</label><div class="pref grande"><span>R$</span><input id="aj-v" data-aj="valor" inputmode="numeric" value="${ajTexto()}"></div>
-      <div class="seg aj-sinal">${[['+', 'Positivo'], ['-', 'Negativo']].map(([k, n]) => `<button class="${(k === '-') === AJ.neg ? 'on' : ''}" data-a="aj-sinal" data-v="${k}">${ic(k === '-' ? 'minus' : 'plus', 'ic-s')}${n}</button>`).join('')}</div>
+    corpo: html`<div class="campo"><label for="aj-v">Quanto você tem em conta hoje, somando tudo</label><div class="pref grande"><span>R$</span><input id="aj-v" data-aj="valor" inputmode="numeric" .value=${valorVivo(ajTexto())}></div>
+      <div class="seg aj-sinal">${[['+', 'Positivo'], ['-', 'Negativo']].map(([k, n]) => html`<button class="${(k === '-') === AJ.neg ? 'on' : ''}" data-a="aj-sinal" data-v="${k}">${ic(k === '-' ? 'minus' : 'plus', 'ic-s')}${n}</button>`)}</div>
       <div class="ajuda">A diferença entra como "Ajuste de saldo", fora das entradas, saídas e categorias.</div></div>`,
-    pe: `<button class="btn pri" data-a="aj-ok">${ic('sliders')}Ajustar</button>`,
+    pe: html`<button class="btn pri" data-a="aj-ok">${ic('sliders')}Ajustar</button>`,
   }));
 }
 export function confirmarAjuste() {
@@ -172,8 +173,8 @@ export function categoriaNova(tipo) {
 // nome não diz, pela descrição de cada gasto
 function campoIndicador() {
   const v = FC.indicador || '', k0 = indicadorPeloNome(FC.nome), auto = k0 && IND_NOMES.find(([k]) => k === k0);
-  return `<div class="campo"><div class="lbl">No CorrerIA</div><div class="chips cat-ind">${IND_NOMES.map(([k, n]) =>
-    `<button class="chip${v === k ? ' on' : ''}" data-a="cat-ind" data-v="${k}" aria-pressed="${v === k}">${ic(k === '' ? 'auto' : k === 'nenhum' ? 'x' : 'chart-column', 'ic-s')}${k === '' && auto ? `${n} (${auto[1]})` : n}</button>`).join('')}</div>
+  return html`<div class="campo"><div class="lbl">No CorrerIA</div><div class="chips cat-ind">${IND_NOMES.map(([k, n]) =>
+    html`<button class="chip${v === k ? ' on' : ''}" data-a="cat-ind" data-v="${k}" aria-pressed="${v === k}">${ic(k === '' ? 'auto' : k === 'nenhum' ? 'x' : 'chart-column', 'ic-s')}${k === '' && auto ? `${n} (${auto[1]})` : n}</button>`)}</div>
     <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Em que gasto ela conta nos números que o CorrerIA compara mês a mês.</span></div></div>`;
 }
 export function abrirCategoria(id, tipo) {
@@ -185,16 +186,16 @@ export function abrirCategoria(id, tipo) {
     const fixa = FC.id === SALARIO;
     return {
       titulo: FC.id ? 'Editar categoria' : 'Nova categoria',
-      corpo: `${fixa ? `<div class="campo"><label for="cat-nome">Nome</label><div class="pref travado"><input id="cat-nome" readonly aria-readonly="true" value="Salário">${ic('lock', 'ic-s')}</div>
+      corpo: html`${fixa ? html`<div class="campo"><label for="cat-nome">Nome</label><div class="pref travado"><input id="cat-nome" readonly aria-readonly="true" value="Salário">${ic('lock', 'ic-s')}</div>
           <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Categoria fixa: os Descontos na fonte valem só nela. Muda só a cor.</span></div></div>`
-        : `<div class="campo"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow${FC.erro ? ' erro' : ''}" data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off">${esc(FC.nome)}</textarea>${FC.erro ? `<div class="msg-erro">${FC.erro}</div>` : ''}</div>`}
-        ${FC.id ? '' : `<div class="campo"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
-        ${FC.tipo === 'despesa' ? `<div class="campo"><label for="cat-limite">Limite por mês</label><div class="pref"><span>R$</span><input id="cat-limite" inputmode="decimal" autocomplete="off" data-fc="limite" value="${typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : esc(FC.limite || '')}" placeholder="Sem limite"></div>
+        : html`<div class="campo"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow" ${classes({ erro: FC.erro })} data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off" .value=${valorVivo(FC.nome)}></textarea>${FC.erro ? html`<div class="msg-erro">${FC.erro}</div>` : ''}</div>`}
+        ${FC.id ? '' : html`<div class="campo"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
+        ${FC.tipo === 'despesa' ? html`<div class="campo"><label for="cat-limite">Limite por mês</label><div class="pref"><span>R$</span><input id="cat-limite" inputmode="decimal" autocomplete="off" data-fc="limite" .value=${valorVivo(typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : FC.limite || '')} placeholder="Sem limite"></div>
           <div class="ajuda">O Agora avisa quando os gastos do mês chegam a 90%.</div></div>` : ''}
         <div class="campo dobra-c" data-dobra="cat-cor"><div class="lbl">Cor<span class="fl-val cor-val" style="--c:${FC.cor}" aria-hidden="true"></span></div>${etiquetasCor(corNaPaleta(FC.cor), 'cat-cor', 'Cor da categoria')}</div>
         ${S.d.ajustes.correria === true && FC.tipo === 'despesa' ? campoIndicador() : ''}
-        ${n ? `<p style="color:var(--muted);margin:0">${plural(n, 'lançamento usa', 'lançamentos usam')} esta categoria.</p>` : ''}`,
-      pe: `${FC.id && !fixa ? lixeiraPe('cat-excluir') : ''}${FC.id ? '' : botaoOutro('cat-salvar')}<button class="btn pri" data-a="cat-salvar">${FC.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>`,
+        ${n ? html`<p style="color:var(--muted);margin:0">${plural(n, 'lançamento usa', 'lançamentos usam')} esta categoria.</p>` : ''}`,
+      pe: html`${FC.id && !fixa ? lixeiraPe('cat-excluir') : ''}${FC.id ? '' : botaoOutro('cat-salvar')}<button class="btn pri" data-a="cat-salvar">${FC.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
   });
 }

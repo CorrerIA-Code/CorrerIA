@@ -26,7 +26,7 @@ def page_of(app):
     """A página de cada módulo, no repositório que tem todos."""
     return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
 
-APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
+APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventaria"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 WHY = "Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos."
 VERSION = re.search(r'^version:\s*"?([\d.]+)', (REPO / "config.yaml").read_text(), re.M).group(1)
 

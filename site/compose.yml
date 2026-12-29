@@ -1,4 +1,4 @@
-# Os 8 apps num site próprio, ligados ao Home Assistant. O passo a passo está no manual do CorrerIA (No site próprio).
+# Os 8 módulos no site do CorrerIA, com o Home Assistant ou sem ele. O passo a passo está no manual do CorrerIA (Sem o Home Assistant).
 #
 #   docker compose run --rm trazer        traz os dados do backup do Home Assistant (a pasta backup)
 #   docker compose up -d --build          liga tudo

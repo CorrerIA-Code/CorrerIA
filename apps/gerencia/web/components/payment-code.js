@@ -1,8 +1,9 @@
 /* O código do boleto e do Pix. */
 import { ajustaFds, somaDia } from "../helpers/cash-math.js";
-import { brl, esc, fData, pData } from "../helpers/format.js";
+import { brl, fData, pData } from "../helpers/format.js";
 import { LF, round2 } from "../screens/entry-form-parts.js";
 import { camOk } from "../shared/camera.js";
+import { classes, html, valorVivo } from "../shared/lit.js";
 import { ic } from "./date-field.js";
 
 /* O código do boleto e do Pix copia e cola, a mesma conta do boleto.py (o tests/test_tela_boleto.py compara os dois): {tipo, codigo, valor, vence}
@@ -79,15 +80,15 @@ export function porCodigo(texto) {
 const leCodigos = () => typeof window.BarcodeDetector === 'function' && camOk();
 export function campoCodigo(f) {
   const tem = !!f.codigo, c = tem ? lerCodigo(f.codigo) : null, aberto = f.codAberto ?? tem, aviso = tem && !c.erro ? avisoCodigo(f) : '';
-  const cam = leCodigos() ? `<button type="button" class="btn out" data-a="lf-cod-cam">${ic('scan')}Ler com a câmera</button>` : '';
-  const cop = tem && !c.erro ? `<button type="button" class="btn out" data-a="cod-copiar" data-v="${esc(f.codigo)}">${ic('copy')}Copiar código</button>` : '';
-  return `<div class="campo lf-cod"><button type="button" class="abre ttl${aberto ? ' on' : ''}" data-a="lf-cod" aria-expanded="${aberto}">${ic('scan', 'ic-s campo-ic')}<span>Código do boleto ou do Pix</span></button>
-    ${aberto ? `<textarea class="inp obs-txt${tem && c.erro ? ' erro' : ''}" id="lf-codigo" data-lf="codigo" rows="2" placeholder="Cole o código" autocomplete="off" spellcheck="false">${esc(f.codigo || '')}</textarea>
-      ${tem && c.erro ? `<div class="msg-erro">${c.erro}</div>` : aviso ? `<div class="msg-erro">${esc(aviso)}</div>` : ''}${cam || cop ? `<div class="cod-bts">${cam}${cop}</div>` : ''}` : ''}</div>`;
+  const cam = leCodigos() ? html`<button type="button" class="btn out" data-a="lf-cod-cam">${ic('scan')}Ler com a câmera</button>` : '';
+  const cop = tem && !c.erro ? html`<button type="button" class="btn out" data-a="cod-copiar" data-v="${f.codigo}">${ic('copy')}Copiar código</button>` : '';
+  return html`<div class="campo lf-cod"><button type="button" class="abre ttl${aberto ? ' on' : ''}" data-a="lf-cod" aria-expanded="${aberto}">${ic('scan', 'ic-s campo-ic')}<span>Código do boleto ou do Pix</span></button>
+    ${aberto ? html`<textarea class="inp obs-txt" ${classes({ erro: tem && c.erro })} id="lf-codigo" data-lf="codigo" rows="2" placeholder="Cole o código" autocomplete="off" spellcheck="false" .value=${valorVivo(f.codigo || '')}></textarea>
+      ${tem && c.erro ? html`<div class="msg-erro">${c.erro}</div>` : aviso ? html`<div class="msg-erro">${aviso}</div>` : ''}${cam || cop ? html`<div class="cod-bts">${cam}${cop}</div>` : ''}` : ''}</div>`;
 }
 // na lista, embaixo da conta que falta pagar
 export function linhaCodigo(l) {
   if (l.pago || !l.codigo) return '';
   const aviso = avisoCodigo(l);
-  return `<div class="lanc-cod">${aviso ? `<span class="msg-erro">${esc(aviso)}</span>` : ''}<button class="btn out" data-a="cod-copiar" data-v="${esc(l.codigo)}">${ic('copy')}Copiar código</button></div>`;
+  return html`<div class="lanc-cod">${aviso ? html`<span class="msg-erro">${aviso}</span>` : ''}<button class="btn out" data-a="cod-copiar" data-v="${l.codigo}">${ic('copy')}Copiar código</button></div>`;
 }

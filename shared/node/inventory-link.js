@@ -56,13 +56,13 @@ export class InventoryLink {
 
   async request(route) {
     const info = this.info();
-    if (!info) throw coded("no_inventario", "InventarIA não encontrado neste Home Assistant (precisa da versão 1.14.0 ou mais nova).");
+    if (!info) throw coded("no_inventaria", "InventarIA não encontrado neste Home Assistant (precisa da versão 1.14.0 ou mais nova).");
     let last;
     for (const base of [info.url, info.ip_url].filter(Boolean)) {
       try {
         const res = await fetch(`${base}${route}`, { headers: { authorization: `Bearer ${info.chave}`, "x-app": this.app }, signal: AbortSignal.timeout(15000) });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw Object.assign(new Error(out.error || `O InventarIA respondeu ${res.status}`), { code: "inventario_error", http: true, status: res.status, frase: out.error });
+        if (!res.ok) throw Object.assign(new Error(out.error || `O InventarIA respondeu ${res.status}`), { code: "inventaria_error", http: true, status: res.status, frase: out.error });
         return out;
       } catch (err) {
         last = err;

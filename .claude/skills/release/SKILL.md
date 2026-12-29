@@ -67,5 +67,5 @@ repositório pode se chamar `config` com o fim `.yaml`, `.yml` ou `.json`: o Hom
 ## Contar o que mudou
 
 Curto, em português: o que mudou, a versão, se está publicado e o caminho para atualizar: **Configurações › Aplicativos › Loja de
-aplicativos › ⋮ › Verificar atualizações › [app] › Atualizar**. No site próprio, o **Atualizar** do manual do CorrerIA. O que ficou sem
+aplicativos › ⋮ › Verificar atualizações › [app] › Atualizar**. Sem o Home Assistant, o **Atualizar** do manual do CorrerIA. O que ficou sem
 fazer ou sem testar, diga.

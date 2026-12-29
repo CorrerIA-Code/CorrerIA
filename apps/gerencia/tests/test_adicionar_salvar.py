@@ -1,22 +1,20 @@
-"""O botão verde (btn pri) das janelas que criam diz Adicionar, também o que a IA leu; o das que mudam o que já existe, Salvar. O app.js lido como
+"""O botão verde (btn pri) das janelas que criam diz Adicionar, também o que a IA leu; o das que mudam o que já existe, Salvar. A tela lida como
 texto."""
-import os
 import re
 import unittest
 
-APP = os.path.join(os.path.dirname(__file__), "..", "app", "www", "app.js")
+from tests.base import screen_source
 
 
 class AdicionarOuSalvar(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with open(APP, encoding="utf-8") as f:
-            cls.js = f.read()
+        cls.js = screen_source()
 
     def test_as_janelas_de_criar_e_mudar(self):
         for de, id_ in (("cat-salvar", "FC.id"), ("b-salvar", "FB.id"), ("fmeta-salvar", "f.id")):
-            self.assertIn(f"data-a=\"{de}\">${{{id_} ? `${{ic('check')}}Salvar` : `${{ic('plus')}}Adicionar`}}</button>", self.js, de)
-        self.assertEqual(self.js.count("data-a=\"fben-salvar\">${f.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>"), 2,
+            self.assertIn(f"data-a=\"{de}\">${{{id_} ? html`${{ic('check')}}Salvar` : html`${{ic('plus')}}Adicionar`}}</button>", self.js, de)
+        self.assertEqual(self.js.count("data-a=\"fben-salvar\">${f.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>"), 2,
                          "as milhas e o benefício")
         self.assertIn("${botaoOutro('senha-salvar')}<button class=\"btn pri\" data-a=\"senha-salvar\">${ic('plus')}Adicionar</button>", self.js, "a Nova senha só cria, com o outro")
 
@@ -28,7 +26,7 @@ class AdicionarOuSalvar(unittest.TestCase):
     def test_1_163_o_adicionar_e_abrir_outro_em_toda_janela_que_cria(self):
         """O botão com contorno, com o +, à esquerda do Adicionar verde, em toda janela que cria; não ao editar, no Duplicar nem no banco por cima do
         Conferir."""
-        self.assertIn("const botaoOutro = (acao, nome = 'Adicionar e abrir outro') => `<button class=\"btn outro\" data-a=\"${acao}\" data-mais=\"1\">${ic('plus')}${nome}</button>`;", self.js)
+        self.assertIn("const botaoOutro = (acao, nome = 'Adicionar e abrir outro', disabled = false) => html`<button class=\"btn outro\" data-a=\"${acao}\" data-mais=\"1\" ?disabled=${disabled}>${ic('plus')}${nome}</button>`;", self.js)
         for antes in ("${FC.id ? '' : botaoOutro('cat-salvar')}<button class=\"btn pri\" data-a=\"cat-salvar\">",
                       "${FB.id || sobre ? '' : botaoOutro('b-salvar')}<button class=\"btn pri\" data-a=\"b-salvar\">",
                       "${f.id ? lixeiraPe('fmeta-excluir') : botaoOutro('fmeta-salvar')}<button class=\"btn pri\" data-a=\"fmeta-salvar\">",

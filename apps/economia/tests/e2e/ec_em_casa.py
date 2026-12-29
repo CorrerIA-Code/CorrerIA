@@ -8,7 +8,7 @@ import os
 from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, HAFalso, abrir_mais, check, espera, novo_item, pagina, resumo
-from test_em_casa import InventarioInteiro
+from test_em_casa import InventariaInteiro
 
 LISTA = [{"produto": "Fita crepe"}, {"produto": "Leite integral 1 L"}, {"produto": "Tesoura"}]
 FORA = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
@@ -20,7 +20,7 @@ def limpo(t):
 
 
 async def main():
-    inv, ha = InventarioInteiro(), HAFalso()
+    inv, ha = InventariaInteiro(), HAFalso()
     ha.tarefa_ia("ai_task.claude", "Claude")
     ha.responde_ia("foto ou mensagem", ESCOLA)
 

@@ -20,7 +20,7 @@ import { DET_ABERTO, blocoHistorico, caixaEscolha, chipBaixa, detalhesCompra, li
 import { comprado, iconeItem, listaAtual, listaObj, listasOn, naListaAtual, nomeLista, pintaListas } from "./lists.js";
 import { IC_ACOES } from "./offers.js";
 import { desfazPago } from "./paid-price.js";
-import { REP_F, REP_FOTO_FALHOU, REP_F_PEDINDO, carregaRepFontes, pintaRepComprou, pintaReposicao, repComprou, repDesfazInventario, repFotos, setREP_COMP } from "./restock.js";
+import { REP_F, REP_FOTO_FALHOU, REP_F_PEDINDO, carregaRepFontes, pintaRepComprou, pintaReposicao, repComprou, repDesfazInventaria, repFotos, setREP_COMP } from "./restock.js";
 import { ICO_ESTRELA } from "./review.js";
 import { pintaRoteiro } from "./route.js";
 import { ALERG_ESPERA, CASA_ESPERA, FOTOS_ESPERA, GEN_ESPERA, acimaCls, botaoFoto, casaDe, chipAlergia, fotoDe, linhaAlergia, linhaCasa, linhaGenerico, pedeAlergia, pedeCasa, pedeFotos, pedeGenericos, verFoto } from "./settings-extras.js";
@@ -352,7 +352,7 @@ $('toast').addEventListener('click', function(e){
   if (v.reposicao){ setREP_COMP(null); pintaRepComprou(); }  // a pergunta de quanto dura era da compra desfeita
   if (SELL_JUNTO){ SELL_JUNTO(); SELL_JUNTO = null; }  // O que ficou marcado no Comprar agora volta
   if (PAGO_FEITO){ desfazPago(PAGO_FEITO); PAGO_FEITO = null; }  // e o preço pago sai junto
-  SELL_INV.forEach(repDesfazInventario); SELL_INV = [];  // Lá também
+  SELL_INV.forEach(repDesfazInventaria); SELL_INV = [];  // Lá também
   this.hidden = true; this.classList.remove('com-acao');
   salvar('Desfeito'); tudo();
 });

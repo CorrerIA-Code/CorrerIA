@@ -6,7 +6,7 @@ import { irBuscar, pintarNav } from "../components/nav.js";
 import { FOLHA, SAIR, fecharFolha, guardaFolha, sairDaPergunta } from "../components/sheet.js";
 import { carregarVoz } from "../components/voice.js";
 import { definirFeriados, novoAporte } from "../helpers/cash-math.js";
-import { esc, store } from "../helpers/format.js";
+import { store } from "../helpers/format.js";
 import { abrirBanco } from "../screens/bank-form.js";
 import { abrirBeneficio } from "../screens/benefit-form.js";
 import { carregarEmails } from "../screens/bill-emails.js";
@@ -21,6 +21,7 @@ import { abrirHoras, estadoHoras, horasTxt } from "../screens/salary-hours.js";
 import { carregarDicas } from "../screens/saving-tips.js";
 import { CAM } from "../shared/camera.js";
 import { caminhoDoHA } from "../shared/home-assistant.js";
+import { desenhar, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { pintarTema } from "../shared/theme-paint.js";
 import { toast } from "../shared/toast.js";
@@ -50,10 +51,10 @@ async function iniciar() {
   } catch (e) {
     opening(false);
     $('#app').classList.add('falhou');  // Na janela do CorrerIA também
-    $('#app').innerHTML = e.semRede ? falhaHtml(e.curto, 'data-recarregar')
-      : `<div class="vazio">Não consegui abrir os dados.<br>${esc(e.message)}<br><br><button class="btn out" data-recarregar>${ic('refresh')}Tentar de novo</button></div>`;
+    desenhar(e.semRede ? falhaHtml(e.curto, { 'data-recarregar': '' })
+      : html`<div class="vazio">Não consegui abrir os dados.<br>${e.message}<br><br><button class="btn out" data-recarregar>${ic('refresh')}Tentar de novo</button></div>`, $('#app'));
     if (e.semRede) quandoVoltar('abrir', () => location.reload());
-    $('#app [data-recarregar]').addEventListener('click', () => location.reload());  // sem onclick: a CSP só roda os scripts do app
+    $('#app [data-recarregar]').addEventListener('click', () => { opening(true); location.reload(); });  // sem onclick: a CSP só roda os scripts do app
     return;
   }
   if (S.ui.tab === 'graficos') { S.ui.tab = 'investimentos'; S.invFoco = 'evolucao'; }

@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.233.0
+
+- **O que você está escrevendo fica no lugar**: quando a tela se atualiza, o cursor continua no campo e a lista continua onde estava.
+- **Barra de baixo**: ao sair de uma tela de **Mais**, a próxima abre no alto. Antes, abria no meio da página.
+- **Valor dos bens por ano**: com 0%, o **Perde** ou **Valoriza** que você escolheu continua marcado.
+- **Segurança**: a tela é montada de um jeito mais protegido.
+
 ## 1.232.0
 
 - **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.

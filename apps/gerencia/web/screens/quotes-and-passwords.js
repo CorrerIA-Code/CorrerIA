@@ -6,11 +6,12 @@ import { abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
 import { $, DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
+import { site } from "../core/shared-html.js";
 import { S, normalizar } from "../core/state.js";
 import { SO_CHAVES } from "../core/theme.js";
-import { esc, fData, pData } from "../helpers/format.js";
-import { site } from "../shared/ai-usage.js";
+import { fData, pData } from "../helpers/format.js";
 import { administra } from "../shared/home-assistant.js";
+import { classes, html, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro } from "./benefit-form.js";
 
@@ -21,30 +22,30 @@ export function cotaBrapiHtml(cota) {
   const rest = Math.max(0, Number(cota.restam != null ? cota.restam : lim - u) || 0);
   const pct = Math.min(100, Math.round((u * 100) / lim));
   const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
-  return `<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} consultas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+  return html`<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} consultas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
 }
 export function cardCotacoes() {
   if (S.cotacoes === undefined && !FALTA.has('cotacoes')) carregarCotacoes();
   const C = S.cotacoes, dono = administra();
   const brapi = site('https://brapi.dev', 'brapi');
   let corpo;
-  if (!C) corpo = faltaCartao('cotacoes') || `<div class="status manual">Carregando…</div>`;
-  else if (!C.tem && !dono) corpo = `<div class="status manual">Nenhuma chave guardada.</div>${SO_CHAVES}`;
-  else if (!C.tem) corpo = `<div class="campo">${rotuloCampo('lock', 'Chave da brapi', 'brapi-token')}
-      <input class="inp" id="brapi-token" type="password" autocomplete="off" value="${esc(S.cotRasc || '')}" placeholder="Cole a chave aqui">
+  if (!C) corpo = faltaCartao('cotacoes') || html`<div class="status manual">Carregando…</div>`;
+  else if (!C.tem && !dono) corpo = html`<div class="status manual">Nenhuma chave guardada.</div>${SO_CHAVES}`;
+  else if (!C.tem) corpo = html`<div class="campo">${rotuloCampo('lock', 'Chave da brapi', 'brapi-token')}
+      <input class="inp" id="brapi-token" type="password" autocomplete="off" .value=${valorVivo(S.cotRasc || '')} placeholder="Cole a chave aqui">
       <div class="ajuda">Grátis, criada no site da ${brapi}.</div></div>
     <button class="btn out" data-a="cot-salvar">${ic('check')}Salvar e testar</button>`;
   else {
     const quando = C.atualizado_em ? 'atualizado em ' + fData(pData(String(C.atualizado_em).slice(0, 10))) : 'toque em Atualizar agora';
     const cotaHtml = cotaBrapiHtml(C.cota);
-    corpo = `<div class="status${C.erro ? ' manual' : ''}" id="cot-status">Chave ${esc(C.fim)} · ${C.papeis ? (C.papeis === 1 ? '1 investimento com código' : C.papeis + ' investimentos com código') + ' · ' + quando : 'nenhum investimento com código'}${C.erro ? '<br>' + esc(C.erro) : ''}</div>
+    corpo = html`<div class="status${C.erro ? ' manual' : ''}" id="cot-status">Chave ${C.fim} · ${C.papeis ? (C.papeis === 1 ? '1 investimento com código' : C.papeis + ' investimentos com código') + ' · ' + quando : 'nenhum investimento com código'}${C.erro ? html`<br>${C.erro}` : ''}</div>
       ${cotaHtml}
-      ${!dono ? `<button class="btn out pe" data-a="cot-atualizar"${C.papeis ? '' : ' disabled'}>${ic('refresh')}Atualizar agora</button>${SO_CHAVES}` : `
-      <div class="inv-acoes pe"><button class="btn out" data-a="cot-atualizar"${C.papeis ? '' : ' disabled'}>${ic('refresh')}Atualizar agora</button>
+      ${!dono ? html`<button class="btn out pe" data-a="cot-atualizar" ?disabled=${!C.papeis}>${ic('refresh')}Atualizar agora</button>${SO_CHAVES}` : html`
+      <div class="inv-acoes pe"><button class="btn out" data-a="cot-atualizar" ?disabled=${!C.papeis}>${ic('refresh')}Atualizar agora</button>
         <button class="btn perigo" data-a="cot-apagar">${ic('trash')}Tirar a chave</button></div>`}`;
   }
-  return `<section class="card" id="cotacoes">${maisCab('trend', 'Cotações da B3')}
-    ${maisLead(`Ações e fundos com o código e a quantidade ficam com o valor do dia, pela ${brapi}.`)}
+  return html`<section class="card" id="cotacoes">${maisCab('trend', 'Cotações da B3')}
+    ${maisLead(html`Ações e fundos com o código e a quantidade ficam com o valor do dia, pela ${brapi}.`)}
     ${corpo}</section>`;
 }
 export function carregarCotacoes() {
@@ -59,11 +60,11 @@ export function cotacoesAcao(corpo, ok) {
 export function cardSenhas() {
   if (S.senhas === undefined && !FALTA.has('senhas')) carregarSenhas();
   const L = S.senhas;
-  const linhas = !L ? faltaCartao('senhas') || `<div class="status manual">Carregando…</div>`
-    : !L.length ? `<p class="nota" style="margin:0">Nenhuma senha cadastrada.</p>`
-    : `<div class="senhas">${L.map(x => `<div class="senha-l">${ic('lock', 'ic-s')}<span><b>${esc(x.nome)}</b><small>${esc(x.fim)}</small></span>
-        <button class="icbtn" data-a="senha-apagar" data-v="${esc(x.id)}" tabindex="-1" aria-label="Apagar a senha ${esc(x.nome)}">${ic('trash')}</button></div>`).join('')}</div>`;
-  return `<section class="card" id="senhas-pdf">${maisCab('lock', 'Senhas dos PDFs')}
+  const linhas = !L ? faltaCartao('senhas') || html`<div class="status manual">Carregando…</div>`
+    : !L.length ? html`<p class="nota" style="margin:0">Nenhuma senha cadastrada.</p>`
+    : html`<div class="senhas">${L.map(x => html`<div class="senha-l">${ic('lock', 'ic-s')}<span><b>${x.nome}</b><small>${x.fim}</small></span>
+        <button class="icbtn" data-a="senha-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar a senha ${x.nome}">${ic('trash')}</button></div>`)}</div>`;
+  return html`<section class="card" id="senhas-pdf">${maisCab('lock', 'Senhas dos PDFs')}
     ${maisLead('As faturas com senha abrem sozinhas na leitura por IA.')}
     ${linhas}
     <button class="btn nova pe" data-a="senha-nova">${ic('plus')}Adicionar senha</button></section>`;
@@ -78,10 +79,10 @@ export function abrirSenhaNova() {
   FS = { nome: '', senha: '', erro: '' };
   abrirFolha(() => ({
     titulo: 'Nova senha',
-    corpo: `<div class="campo"><label for="sn-nome">Nome</label><input id="sn-nome" class="inp" data-fs="nome" value="${esc(FS.nome)}" placeholder="Ex.: CPF da Ana" autocomplete="off"></div>
-      <div class="campo"><label for="sn-senha">Senha</label><input id="sn-senha" class="inp${FS.erro ? ' erro' : ''}" data-fs="senha" aria-required="true" value="${esc(FS.senha)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 5 primeiros dígitos do CPF"></div>
-      ${FS.erro ? `<div class="msg-erro">${esc(FS.erro)}</div>` : ''}`,
-    pe: `${botaoOutro('senha-salvar')}<button class="btn pri" data-a="senha-salvar">${ic('plus')}Adicionar</button>`,
+    corpo: html`<div class="campo"><label for="sn-nome">Nome</label><input id="sn-nome" class="inp" data-fs="nome" .value=${valorVivo(FS.nome)} placeholder="Ex.: CPF da Ana" autocomplete="off"></div>
+      <div class="campo"><label for="sn-senha">Senha</label><input id="sn-senha" class="inp" ${classes({ erro: FS.erro })} data-fs="senha" aria-required="true" .value=${valorVivo(FS.senha)} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 5 primeiros dígitos do CPF"></div>
+      ${FS.erro ? html`<div class="msg-erro">${FS.erro}</div>` : ''}`,
+    pe: html`${botaoOutro('senha-salvar')}<button class="btn pri" data-a="senha-salvar">${ic('plus')}Adicionar</button>`,
   }), () => { FS = null; });
   setTimeout(() => { const i = $('#sn-nome'); if (i) i.focus(); }, 60);
 }

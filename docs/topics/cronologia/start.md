@@ -7,7 +7,7 @@
 A agenda: compromissos, rotinas, remédios, contas e recompensas.
 
 - **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um evento muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
-- **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **No site próprio**.
+- **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **Sem o Home Assistant**.
 
 ## Primeiros passos
 

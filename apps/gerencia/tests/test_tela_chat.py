@@ -423,12 +423,12 @@ class TestTextoDaIA(TelaChat):
 
     def test_html_da_ia_nao_entra(self):
         self.abrir()
-        self.assertEqual(self.fmt('<img src=x onerror="alert(1)"> **<b>oi</b>**'), "<p>&lt;img src=x onerror=&quot;alert(1)&quot;&gt; <b>&lt;b&gt;oi&lt;/b&gt;</b></p>")
+        self.assertEqual(self.fmt('<img src=x onerror="alert(1)"> **<b>oi</b>**'), "<p>&lt;img src=x onerror=\"alert(1)\"&gt; <b>&lt;b&gt;oi&lt;/b&gt;</b></p>")
 
     def test_texto_da_pessoa_escapado(self):
         self.abrir(conversa=[{"id": "m1", "papel": "eu", "texto": "<i>oi</i>\nlinha"}])
         self.abrir_chat()
-        self.assertEqual(self.pg.locator(".ch-msg.eu .ch-bolha").inner_html(), "&lt;i&gt;oi&lt;/i&gt;<br>linha")
+        self.assertEqual(self.markup_of(".ch-msg.eu .ch-bolha"), "&lt;i&gt;oi&lt;/i&gt;<br>linha")
 
 
 # ---------------------------------------------------------------------------------------------------------------

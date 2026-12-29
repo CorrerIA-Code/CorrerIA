@@ -9,6 +9,8 @@ import os
 import re
 import unittest
 
+from tests.base import screen_source
+
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 WWW = os.path.join(RAIZ, "app", "www")
 
@@ -19,7 +21,7 @@ def ler(nome):
 
 
 CSS = ler("styles.css")
-APP = ler("app.js")
+APP = screen_source()
 
 
 def regra(sel):
@@ -61,7 +63,7 @@ class Marca(unittest.TestCase):
         botao = ('<button type="button" class="{} marca" data-a="tab" data-v="inicio" tabindex="-1" '
                  'aria-label="GerencIA: ir para o Agora" title="Agora">${{iconeApp()}}Gerenc<span>IA</span></button>')
         self.assertIn(botao.format("brand"), APP)
-        self.assertIn(botao.format("side-brand").replace("Gerenc<span>IA</span>", "${CURTO ? '' : 'Gerenc<span>IA</span>'}"), APP)  # recolhida, só o ícone
+        self.assertIn(botao.format("side-brand").replace("Gerenc<span>IA</span>", "${CURTO ? '' : html`Gerenc<span>IA</span>`}"), APP)  # recolhida, só o ícone
         self.assertNotIn('<span class="brand">${iconeApp()}', APP)
         self.assertNotIn('<div class="side-brand">', APP)
 

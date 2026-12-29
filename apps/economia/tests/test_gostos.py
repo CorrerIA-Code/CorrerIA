@@ -9,7 +9,7 @@ from unittest import mock
 
 from apoio import Cenario, categoria
 from test_api_fluxos import Servidor
-from test_compras import InventarioFalso
+from test_compras import InventariaFalso
 
 GOSTOS = [
     {"nome": "Sabonete Rex Aveia", "categoria": "Higiene", "gosto": "amei", "porque": "Não resseca a pele"},
@@ -43,12 +43,12 @@ def ofertas():
 class Gostos(Cenario):
     def setUp(self):
         super().setUp()
-        self.inv = InventarioFalso([])
+        self.inv = InventariaFalso([])
         self.inv.extra = {"gostos": GOSTOS, "odiados": ODIADOS}
         self.inv.liga(self.S)
         self.addCleanup(self.inv.fecha)
 
-    def test_os_gostos_limpos_do_inventario(self):
+    def test_os_gostos_limpos_do_inventaria(self):
         self.config(**casa())
         g = self.S.gostos_casa(esperar=True)
         self.assertEqual(g["amados"], [{"nome": "Sabonete Rex Aveia", "porque": "Não resseca a pele", "categoria": "Higiene"}])
@@ -60,17 +60,17 @@ class Gostos(Cenario):
         self.assertEqual(self.S.gostos_casa(), self.S.SEM_GOSTOS, "com os Consumíveis do InventarIA desligados, nada")
         self.assertEqual(self.S.gostos_casa(ja=True), self.S.SEM_GOSTOS, "e nada a esperar")
 
-    def test_a_abertura_da_pagina_nao_espera_o_inventario(self):
+    def test_a_abertura_da_pagina_nao_espera_o_inventaria(self):
         """O InventarIA que aceita a conexão e não responde segurava o api/estado por até 12 segundos."""
         S, solta, vezes = self.S, threading.Event(), []
         self.config(**casa())
-        de_verdade = S.consumiveis_inventario
+        de_verdade = S.consumiveis_inventaria
 
         def lento():
             vezes.append(1)
             solta.wait(10)
             return de_verdade()
-        with mock.patch.object(S, "consumiveis_inventario", lento):
+        with mock.patch.object(S, "consumiveis_inventaria", lento):
             t = time.time()
             self.assertIsNone(S.gostos_casa(ja=True), "ainda não veio")
             self.assertIsNone(S.gostos_casa(ja=True))
@@ -84,7 +84,7 @@ class Gostos(Cenario):
     def test_a_leitura_que_falha_nao_trava_as_proximas(self):
         S = self.S
         self.config(**casa())
-        with mock.patch.object(S, "consumiveis_inventario", side_effect=RuntimeError("x")):
+        with mock.patch.object(S, "consumiveis_inventaria", side_effect=RuntimeError("x")):
             with self.assertRaises(RuntimeError):
                 S.gostos_casa()
         self.assertFalse(S.GOSTOS["lendo"])
@@ -134,7 +134,7 @@ class Gostos(Cenario):
 class GostosPelaAPI(Servidor):
     @classmethod
     def prepara(cls):
-        cls.inv = InventarioFalso([])
+        cls.inv = InventariaFalso([])
         cls.inv.extra = {"gostos": GOSTOS, "odiados": ODIADOS}
         cls.inv.liga(cls.S)
         cls.S.gravar_config(casa())

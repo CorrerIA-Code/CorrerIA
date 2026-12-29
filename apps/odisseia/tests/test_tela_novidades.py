@@ -700,7 +700,7 @@ class Novidades(unittest.TestCase):
         self.padrao(pg, "Só quando eu pedir")
 
     def test_no_site_os_avisos_ligam_em_a_sua_conta(self):
-        """No site próprio, quem não recebe os avisos liga em A sua conta: nada manda ao Home Assistant."""
+        """No site do CorrerIA, quem não recebe os avisos liga em A sua conta: nada manda ao Home Assistant."""
         S.mudar_ajustes({"novidades": True, "nov_cada": 7, "nov_aviso": True, "nov_para": ["person.beto"]})
         meu = "Nenhum aparelho seu recebe avisos. Na lista de apps, toque em A sua conta e ligue."
         beto = '{"id": "person.beto", "nome": "Beto", "celular": false, "eu": %s}'

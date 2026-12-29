@@ -38,7 +38,7 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 2. No Android, abra **Gerenciar sensores**. No iPhone, abra **Sensores > Apple Health**.
 3. Ligue o peso, as duas pressões e a temperatura do corpo, e deixe o app ler os dados do Saúde.
 
-**No site próprio, sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os apps usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
+**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os apps usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
 
 A medida vai para a pessoa dona do celular em **Configurações > Pessoas** do Home Assistant. O celular manda só a última medida, então as de antes não vêm. No iPhone, a primeira que chega não entra na lista, porque ele não diz de que dia ela é. As que vieram do celular têm o ícone dele. A lista dos sensores está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
 

@@ -60,7 +60,7 @@ class Telas(Base):
             const d = document.createElement('div'); d.appendChild(b); document.body.appendChild(d); b.click(); d.remove(); }""", [a, ds])
 
     def sem_a_casa(self, ha=False, aparelhos=False):
-        """O corpo que põe a tela no site próprio, sem o Home Assistant (ou só com os aparelhos)."""
+        """O corpo que põe a tela no site do CorrerIA, sem o Home Assistant (ou só com os aparelhos)."""
         return f"window.appsDoSite.casa = () => ({{ ...window.__casa(), ha: {str(ha).lower()}, aparelhos: {str(aparelhos).lower()} }});"
 
     def mandados(self, padrao, resposta=None):

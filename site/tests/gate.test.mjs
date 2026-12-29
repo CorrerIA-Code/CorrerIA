@@ -243,6 +243,7 @@ test("a escolha de quem abre cada app vale na lista do site", async (t) => {
 test("os endereços do Home Assistant levam ao site ou à casa", async (t) => {
   const { cru, ana } = await site(t);
   assert.equal((await cru("/app/x_cronologia/evento/1?a=1", { cab: { cookie: ana } })).cab.location, "/correria/cronologia/evento/1?a=1");
+  assert.equal((await cru("/correria/inventario/i/c3?a=1", { cab: { cookie: ana } })).cab.location, "/correria/inventaria/i/c3?a=1"); // um atalho de antes
   assert.equal((await cru("/config/zone", { cab: { cookie: ana } })).cab.location, "https://ha.exemplo/config/zone");
   assert.equal((await cru("/outra", { cab: { cookie: ana } })).status, 404);
   assert.equal((await cru("/outra", { metodo: "POST", cab: { cookie: ana } })).status, 404);

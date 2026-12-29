@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GerencIA: servidor do app, no Home Assistant ou no site próprio (só biblioteca padrão do Python).
+"""GerencIA: servidor do app, no Home Assistant ou no site do CorrerIA (só biblioteca padrão do Python).
 
 Dados em /data/gerencia.json, versões em /data/versoes, backups em /share/gerencia.
 """

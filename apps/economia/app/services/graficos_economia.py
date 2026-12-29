@@ -2,15 +2,14 @@
 (`/api/graficos`, o SVG pronto), o PDF (`gerar_pdf`, com o pdf.py) e a ferramenta `indicadores` do CorrerIA.
 
 As funções recebem os dados já lidos e o dia de hoje (nada é lido aqui); os desenhos são listas de formas na largura do cartão ou da
-folha: `svg` as escreve para a página e `no_pdf`, para o PDF."""
-from shared import pdf_partes
+folha, que o chart_drawing.py escreve na página e no PDF."""
 import bisect
-import html
 import math
 import unicodedata
 from datetime import date, timedelta
 
-from shared import pdf
+from services.chart_drawing import PDF_COR, no_pdf, rgb, spoken, svg
+from shared import pdf, pdf_partes
 
 MESES = 12
 MESES_CURTOS = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
@@ -405,7 +404,6 @@ def texto_combustivel(c):
 # cartão, e a letra é sempre de 12 px; no PDF, a largura da folha e as medidas do papel (letra=0). A margem é a do número mais largo da
 # escala, e o mês e o número que não cabem são pulados.
 W, LETRA = 360, 12
-CORES_FIXAS = {"l0": "#3B8FD9", "l1": "#E8892B", "l2": "#8E6FD8", "outras": "#9AA5B1", "etanol": "#E8892B"}
 
 
 def passo(x):
@@ -550,87 +548,6 @@ def pares(itens, larg=W, letra=0):
     return {"w": larg, "h": H, "formas": f}
 
 
-# as cores do tema na página (as variáveis do CSS do app) e no papel (sempre claro)
-SVG_COR = {"a": "var(--accent)", "traco": "var(--accent-text)", "ruim": "var(--deal)", "bom": "var(--accent)", "mut": "var(--muted)",
-           "linha": "var(--line)", "txt": "var(--ink)"}
-PDF_COR = {"ruim": "#cf222e", "bom": "#1a7f37", "mut": "#5b6573", "linha": "#e3e7ec", "txt": "#141a22"}
-
-
-def _svg_cor(c):
-    return SVG_COR.get(c) or CORES_FIXAS.get(c) or c
-
-
-def svg(g, rotulo=""):
-    """As formas em SVG (a tela e o relatório da página)."""
-    e = html.escape
-    p = []
-    for s in g["formas"]:
-        k = s[0]
-        if k == "lin":
-            _, x1, y1, x2, y2, cor, esp, trac = s
-            p.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{_svg_cor(cor)}" stroke-width="{esp}"'
-                     + (' stroke-dasharray="5 4"' if trac else "") + "/>")
-        elif k == "txt":
-            _, x, y, t, tam, cor, al, neg, *atras = s
-            anc = {"esquerda": "start", "centro": "middle", "direita": "end"}[al]
-            p.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{tam}" fill="{_svg_cor(cor)}" text-anchor="{anc}"'
-                     + (' font-weight="700"' if neg else "") + (' stroke="var(--surface)" stroke-width="4" paint-order="stroke"' if atras else "") + f">{e(str(t))}</text>")
-        elif k == "ret":
-            _, x, y, w, h, cor, raio, op = s
-            p.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{raio}" fill="{_svg_cor(cor)}"'
-                     + (f' opacity="{op}"' if op != 1 else "") + "/>")
-        elif k == "cam":
-            _, pts, cor, esp = s
-            p.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" fill="none" stroke="{_svg_cor(cor)}" '
-                     f'stroke-width="{esp}" stroke-linejoin="round" stroke-linecap="round"/>')
-        elif k == "cir":
-            _, cx, cy, r, cor = s
-            p.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{_svg_cor(cor)}"/>')
-    return (f'<svg class="graf" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(rotulo)}">{"".join(p)}</svg>')
-
-
-def calc_rgb(hexa):
-    h = str(hexa or "#000000").lstrip("#")
-    try:
-        return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) if len(h) == 6 else (0, 0, 0)
-    except ValueError:
-        return (0, 0, 0)
-
-
-def _rgb(c, cor_app, tinta):
-    return cor_app if c == "a" else tinta if c == "traco" else calc_rgb(PDF_COR.get(c) or CORES_FIXAS.get(c) or c)
-
-
-def no_pdf(doc, g, x0, y0, cor_app, tinta):
-    """As formas no PDF, a partir de (x0, y0); cor_app e tinta: a cor do app e a da letra dela, já em RGB."""
-    def X(v):
-        return x0 + v
-
-    def Y(v):
-        return y0 + v
-    for f in g["formas"]:
-        k = f[0]
-        if k == "lin":
-            _, x1, y1, x2, y2, cor, esp, _trac = f
-            doc.linha(X(x1), Y(y1), X(x2), Y(y2), _rgb(cor, cor_app, tinta), esp * 0.8)
-        elif k == "txt":
-            _, x, y, t, tam, cor, al, neg, *atras = f
-            if atras:
-                larg = pdf.largura(t, tam * 0.92, neg) + 3
-                doc.retangulo(X(x) - larg / 2, Y(y) - tam * 0.76, larg, tam * 0.92, fundo=(1, 1, 1))
-            doc.texto(X(x), Y(y), str(t), tam * 0.92, neg, _rgb(cor, cor_app, tinta), al)
-        elif k == "ret":
-            _, x, y, w, h, cor, raio, _op = f
-            doc.retangulo(X(x), Y(y), w, h, fundo=_rgb(cor, cor_app, tinta), raio=raio)
-        elif k == "cam":
-            _, pts, cor, esp = f
-            for (a, b), (c, e) in zip(pts, pts[1:]):
-                doc.linha(X(a), Y(b), X(c), Y(e), _rgb(cor, cor_app, tinta), esp)
-        elif k == "cir":
-            _, cx, cy, r, cor = f
-            doc.poligono([(X(cx + r * math.cos(t * math.pi / 8)), Y(cy + r * math.sin(t * math.pi / 8))) for t in range(16)], _rgb(cor, cor_app, tinta))
-
-
 # ---------------------------------------------------------------- os blocos (a mesma ordem na tela, no relatório e no PDF)
 ICONES = {  # os da tela (24 x 24), para o PDF
     "cesta": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -644,9 +561,20 @@ ICONES = {  # os da tela (24 x 24), para o PDF
 SINAL_TXT = {"ruim": "Atenção", "bom": "Bom"}
 
 
+def _by_month(months, say):
+    """Os números de um gráfico para quem ouve: «ago, R$ 12,30; set, R$ 8,00». Um mês sem nada fica de fora."""
+    return "; ".join(f"{rot_mes(x['mes'])}, {text}" for x in months if (text := say(x)))
+
+
+def _by_store(x):
+    """O total do mês e, entre parênteses, o de cada loja."""
+    stores = [f"{k} {brl(v, 0)}" for k, v in [*x["lojas"].items(), ("Outras", x["outras"])] if v]
+    return brl(x["total"], 0) + (f" ({', '.join(stores)})" if stores else "") if x["total"] else ""
+
+
 def blocos(d, larg=W, letra=0):
-    """Os gráficos, na ordem da tela: [{id, titulo, ic, pergunta, sinal, texto, vazio, desenho, legenda, nota}]. vazio: o que
-    falta, no lugar do desenho; larg: a largura do desenho (a do cartão; no PDF, a da folha); letra: a da tela
+    """Os gráficos, na ordem da tela: [{id, titulo, ic, pergunta, sinal, texto, vazio, desenho, numbers, legenda, nota}]. vazio: o que
+    falta, no lugar do desenho; numbers: os números dele, para o leitor de tela; larg: a largura do desenho (a do cartão; no PDF, a da folha); letra: a da tela
     (0: as medidas do papel)."""
     out = []
     tela = {"larg": larg, "letra": letra}
@@ -658,6 +586,7 @@ def blocos(d, larg=W, letra=0):
         "vazio": "" if p["total"] >= 2 else "O gráfico aparece com 2 compras com o preço pago.",
         "desenho": barras([rot_mes(x["mes"]) for x in ms], [[(x["acima"], "ruim")] for x in ms],
                           topo=[(curto(x["acima"]) if x["acima"] >= 0.01 else "") for x in ms], destaque=len(ms) - 1, **tela),
+        "numbers": _by_month(ms, lambda x: brl(x["acima"]) if x["n"] else ""),
         "legenda": [("ruim", "Pago a mais")],
         "nota": "O que você pagou contra o menor preço do mesmo tamanho que o app achou no dia (ou até 7 dias antes)."})
     e = d["economia"]
@@ -669,6 +598,7 @@ def blocos(d, larg=W, letra=0):
         "desenho": barras([rot_mes(x["mes"]) for x in ms], [[(x["valor"], "bom" if x["valor"] >= 0 else "ruim")] for x in ms],
                           topo=[(curto(x["valor"]) if abs(x["valor"]) >= 0.01 else "") for x in ms],
                           destaque=len(ms) - 1, **tela),
+        "numbers": _by_month(ms, lambda x: brl(x["valor"]) if x["n"] else ""),
         "legenda": [("bom", "Abaixo da média das lojas"), ("ruim", "Acima")],
         "nota": "A média das lojas (do mesmo tamanho, sem os preços à parte) menos o que você pagou, em cada compra."})
     g = d["gasto"]
@@ -680,6 +610,7 @@ def blocos(d, larg=W, letra=0):
         "vazio": "" if g["dias"] >= 2 else "O gráfico aparece com 2 dias de compras com o preço pago.",
         "desenho": barras([rot_mes(x["mes"]) for x in ms], [[(x["lojas"][lj], c) for lj, c in zip(g["lojas"], cores)] + [(x["outras"], "outras")] for x in ms],
                           topo=[(curto(x["total"]) if x["total"] >= 0.01 else "") for x in ms], destaque=len(ms) - 1, **tela),
+        "numbers": _by_month(ms, _by_store),
         "legenda": [(c, _cortar(lj, 18)) for lj, c in zip(g["lojas"], cores)] + ([("outras", "Outras")] if any(x["outras"] for x in ms) else []),
         "nota": "As notas lidas e as compras com o preço pago. No mesmo dia e loja, a nota vale pelo todo."})
     x = d.get("cesta")
@@ -688,6 +619,7 @@ def blocos(d, larg=W, letra=0):
             "id": "inflacao", "titulo": "A inflação da sua casa", "ic": "subindo", "pergunta": "A lista de sempre está mais cara?",
             "sinal": x["sinal"], "texto": texto_cesta(x), "vazio": "",
             "desenho": linhas([rot_mes(m["mes"]) for m in x["meses"]], [([m["pct"] for m in x["meses"]], "traco")], fmt=lambda v: no_eixo(v) + "%", **tela),
+            "numbers": _by_month(x["meses"], lambda m: "" if m["pct"] is None else no_eixo(round(m["pct"], 1)) + "%"),
             "legenda": [("traco", f"Desde {nome_mes(x['de'])} de {x['de'][:4]}")],
             "nota": "O preço dos mesmos itens, mês a mês. O que a casa compra mais pesa mais. Num mês sem preço, o item fica fora da conta."})
     r = d["reposicao"]
@@ -696,6 +628,7 @@ def blocos(d, larg=W, letra=0):
         "sinal": r["sinal"], "texto": texto_reposicao(r),
         "vazio": "" if r["itens"] else "O gráfico aparece com 2 compras de um item da Reposição.",
         "desenho": pares(r["itens"], **tela) if r["itens"] else None,
+        "numbers": "; ".join(f"{i['nome']}, {i['real']} de {i['plano']} dias" for i in r["itens"]),
         "legenda": [("a", "Intervalo real"), ("ruim", "Acaba antes"), ("txt", "Planejado")],
         "nota": "O intervalo médio entre as últimas compras (até 6) contra o da Reposição. Em vermelho, o que acaba bem antes do que você marcou."})
     c = d.get("combustivel")
@@ -706,6 +639,7 @@ def blocos(d, larg=W, letra=0):
             "sinal": c["sinal"], "texto": texto_combustivel(c) if c["n"] >= 2 else "",
             "vazio": "" if c["n"] >= 2 else "O gráfico aparece com 2 meses de preços da ANP.",
             "desenho": linhas([rot_mes(x["mes"]) for x in ms], [([x[p] for x in ms], cor) for p, _, cor in COMB_PRODUTOS], **tela),
+            "numbers": _by_month(ms, lambda x: ", ".join(f"{nome} {brl(x[p])}" for p, nome, _ in COMB_PRODUTOS if x[p])),
             "legenda": [(cor, nome) for _, nome, cor in COMB_PRODUTOS],
             "nota": "A média dos postos pesquisados pela ANP" + (f" em {c['cidade']}" if c["cidade"] else "") + ", por mês."})
     return out
@@ -749,7 +683,7 @@ def para_tela(d, larg=None, cheia=None):
     """O que a página recebe: os números, os blocos com o SVG pronto e os itens. larg: a largura do desenho no cartão; cheia: a
     do cartão que sobra sozinho na última linha (no computador, em linhas de dois), que vai no svg_cheia."""
     larg, cheia = _na_faixa(larg) or W, _na_faixa(cheia)
-    desenho = lambda b: svg(b["desenho"], b["titulo"]) if b["desenho"] and not b["vazio"] else ""  # noqa: E731
+    desenho = lambda b: svg(b["desenho"], spoken(b)) if b["desenho"] and not b["vazio"] else ""  # noqa: E731
     bs = [{k: b[k] for k in ("id", "titulo", "ic", "pergunta", "sinal", "texto", "vazio", "legenda", "nota")} | {"svg": desenho(b)} for b in blocos(d, larg, LETRA)]
     if cheia:
         for b, c in zip(bs, blocos(d, cheia, LETRA)):
@@ -903,7 +837,8 @@ def gerar_pdf(d, cor="#8BD45F", itens=False, quando="", tinta=None, cartoes=REL_
 
     def folha():  # a outra folha: de que relatório é e onde o resto começa
         doc.nova_pagina()
-        doc.texto(M, 42, "Relatório · EconomIA", 9, False, PDF_MUT)
+        with doc.artifact():
+            doc.texto(M, 42, "Relatório · EconomIA", 9, False, PDF_MUT)
         return 72
 
     def numeros(y):
@@ -917,11 +852,12 @@ def gerar_pdf(d, cor="#8BD45F", itens=False, quando="", tinta=None, cartoes=REL_
             doc.retangulo(x, y, larg, 64, borda=PDF_LIN, raio=8)
             ruim = pdf.cor_rgb(PDF_COR["ruim"])
             doc.icone_quadro(x + 9, y + 8, 17, ICONES[ic], ruim if s == "ruim" else TINTA, tom(0.14, ruim if s == "ruim" else COR))
-            doc.texto(x + 31, y + 20, pdf.cortar(n, larg - 36, 8), 8, False, PDF_TXT)
-            doc.texto(x + 10, y + 43, pdf.cortar(reto(v), larg - 20, 14, True), 14, True,
-                      ruim if s == "ruim" else pdf.cor_rgb(PDF_COR["bom"]) if s == "bom" else PDF_TXT)
-            if sub:
-                doc.texto(x + 10, y + 55, sub, 7.5, False, PDF_MUT)
+            with doc.tag("P"):
+                doc.texto(x + 31, y + 20, pdf.cortar(n, larg - 36, 8), 8, False, PDF_TXT)
+                doc.texto(x + 10, y + 43, pdf.cortar(reto(v), larg - 20, 14, True), 14, True,
+                          ruim if s == "ruim" else pdf.cor_rgb(PDF_COR["bom"]) if s == "bom" else PDF_TXT)
+                if sub:
+                    doc.texto(x + 10, y + 55, sub, 7.5, False, PDF_MUT)
         return y + 64 + 22
 
     def vazio(b):  # A frase inteira, em até três linhas (acabava em «…»)
@@ -935,54 +871,63 @@ def gerar_pdf(d, cor="#8BD45F", itens=False, quando="", tinta=None, cartoes=REL_
         if y + alto(b) > FIM:
             y = folha()
         doc.icone_quadro(M, y - 13, 18, ICONES.get(b["ic"], ICONES["lista"]), TINTA, tom(0.14))
-        doc.texto(M + 25, y, b["titulo"], 12.5, True, PDF_TXT)
+        doc.texto(M + 25, y, b["titulo"], 12.5, True, PDF_TXT, tag="H2")
         if b["sinal"] in SINAL_TXT and not b["vazio"]:
             doc.texto(DIR, y, SINAL_TXT[b["sinal"]], 9.5, True, pdf.cor_rgb(PDF_COR[b["sinal"]]), "direita")
         doc.linha(M, y + 6, DIR, y + 6, COR, 1.4)
         y += 22
         if b["texto"]:
-            for t in pdf.quebrar(b["texto"], W_, 9.5)[:3]:
-                doc.texto(M, y, t, 9.5, False, PDF_TXT)
-                y += 13
+            with doc.tag("P"):
+                for t in pdf.quebrar(b["texto"], W_, 9.5)[:3]:
+                    doc.texto(M, y, t, 9.5, False, PDF_TXT)
+                    y += 13
             y += 2
         if b["vazio"] or not b["desenho"]:
-            for t in vazio(b):
-                doc.texto(M, y + 6, t, 9.5, False, PDF_MUT)
-                y += 13
+            with doc.tag("P"):
+                for t in vazio(b):
+                    doc.texto(M, y + 6, t, 9.5, False, PDF_MUT)
+                    y += 13
             y += 3
         else:
-            no_pdf(doc, b["desenho"], M, y, COR, TINTA)
+            no_pdf(doc, b, M, y, COR, TINTA)
             y += b["desenho"]["h"]
             lx = M
             for c, t in b["legenda"]:
-                doc.retangulo(lx, y + 4, 8, 8, fundo=_rgb(c, COR, TINTA), raio=2)
-                doc.texto(lx + 12, y + 11, t, 8.5, False, PDF_MUT)
+                doc.retangulo(lx, y + 4, 8, 8, fundo=rgb(c, COR, TINTA), raio=2)
+                with doc.artifact():  # a legenda das cores
+                    doc.texto(lx + 12, y + 11, t, 8.5, False, PDF_MUT)
                 lx += 24 + pdf.largura(t, 8.5)
             y += 16
-        for t in pdf.quebrar(b["nota"], W_, 7.5)[:2]:
-            doc.texto(M, y + 8, t, 7.5, False, PDF_MUT)
-            y += 10
+        with doc.tag("P"):
+            for t in pdf.quebrar(b["nota"], W_, 7.5)[:2]:
+                doc.texto(M, y + 8, t, 7.5, False, PDF_MUT)
+                y += 10
         return y + 22
 
     def lista(y):
         if y + 60 > FIM:
             y = folha()
         doc.icone_quadro(M, y - 13, 18, ICONES["lista"], TINTA, tom(0.14))
-        doc.texto(M + 25, y, "Itens", 12.5, True, PDF_TXT)
+        doc.texto(M + 25, y, "Itens", 12.5, True, PDF_TXT, tag="H2")
         doc.linha(M, y + 6, DIR, y + 6, COR, 1.4)
         y += 24
         cols = [(M + 4, "Item", "esquerda"), (M + W_ * 0.55, "Mais barato", "esquerda"), (DIR - 4, "Preço", "direita")]
-        for cx, t, al in cols:
-            doc.texto(cx, y, t.upper(), 7.5, True, PDF_MUT, al)
+        doc.begin("Table")
+        with doc.tag("TR", cell="TH"):
+            for cx, t, al in cols:
+                doc.texto(cx, y, t.upper(), 7.5, True, PDF_MUT, al)
         for i in d["lista"]:
             y += 16
             if y > FIM:
                 y = folha()
+            doc.begin("TR")
             doc.texto(M + 4, y, pdf.cortar(i.get("produto", ""), W_ * 0.5, 9), 9, False, PDF_TXT)
             v = str(i.get("visto") or "")  # O dia do preço que não veio na última busca
             v = f" · visto em {v[8:10]}/{v[5:7]}" if v else ""
             doc.texto(M + W_ * 0.55, y, pdf.cortar(i.get("loja") or "—", W_ * 0.34 - pdf.largura(v, 9), 9) + v, 9, False, PDF_MUT)
             doc.texto(DIR - 4, y, reto(brl(i["preco"])) if num(i.get("preco")) else "sem preço", 9, False, PDF_TXT, "direita")
+            doc.end()
+        doc.end()
         return y + 35  # o próximo cartão, a 22 do fim da última linha (a letra dele fica 13 embaixo do alto)
 
     y, inicio = [pdf_partes.alto(doc, M, W_, COR, TINTA, "Econom", "compras", "Relatório", [linha], _icone_app) + 14] * 2

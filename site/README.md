@@ -1,7 +1,7 @@
-# O site próprio do CorrerIA
+# O site do CorrerIA
 
 Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home Assistant, ligados a ele ou sozinhos. Para instalar, siga
-**No site próprio** no [manual do CorrerIA](../apps/correria/DOCS.md#no-site-próprio). Aqui, o que serve para mexer no código.
+**Sem o Home Assistant** no [manual do CorrerIA](../apps/correria/DOCS.md#sem-o-home-assistant). Aqui, o que serve para mexer no código.
 
 - `app/server.js`: liga o portão (porta 8080, o que o navegador abre) e a ponte (porta 80, só na rede dos apps).
 - `app/lib/gate.js`: quem é a pessoa, a página de cada app e o caminho até ele. `people.js`: senhas, convites e aparelhos.
@@ -15,7 +15,8 @@ Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home
 - `app/lib/device.js`: o que o aplicativo do Android conta (a pasta `android/phone` da raiz), como os sensores do aplicativo do Home Assistant (`sensor.site_<id>_battery_level`…), em `dados/site/`. O texto de um aviso do banco fica só na memória, e a posição vai para a casa (`casa.lugar`). `app/www/android-app.js`: o que a tela pede ao aplicativo.
 - `app/lib/watch.js`: o aplicativo do relógio (a pasta `android/watch` da raiz). O celular pede um código em `conta/relogio` (5 minutos, uma vez) e o relógio o troca por uma chave só dele, guardada em resumo como uma sessão marcada `so: "relogio"`: ela abre só `/correria/-/api/relogio/…`, e o cookie da pessoa não abre essas rotas.
 - `app/lib/requests.js`: o que a casa responde e o que vai ao Home Assistant, em cada modo (`ha`, `site` e `aparelhos`). `wire.js`: a ligação de um app, com os dois lados.
-- `app/lib/addresses.js`: os 8 apps e os endereços; o mesmo arquivo no servidor e no navegador.
+- `app/lib/addresses.js`: os 8 apps e os endereços; o mesmo arquivo no servidor e no navegador. O `id` é o nome gravado nas casas; o `address`, o do endereço
+  quando é outro (só no InventarIA). O endereço de antes, com o `id`, leva ao de hoje.
 - `app/www/shell.js`: a página em volta do app, que imita a do Home Assistant, e a lista de apps. `site.js`: entrar, convite, o primeiro acesso, conta e administrar.
 - `app/import-backup.js` e `app/lib/tar.js`: o backup do Home Assistant vira a pasta `dados`. `app/folders.js`: as pastas vazias.
 - A lista de apps dentro de cada app é do `shared/web/appsdosite.js`, que procura o `window.parent.correriaSite`.
@@ -29,7 +30,7 @@ python -m unittest discover -s tests -p "test_screen.py"     o site na tela (ped
 
 O Google, o Outlook e o serviço de avisos dos testes são de mentira (`tests/_google.mjs`, `tests/_outlook.mjs`, `tests/_push.mjs`), e os do tempo também (`tests/_weather.mjs`).
 
-Com `SITE_FOTOS=<pasta>`, o segundo guarda as capturas. O `test_installed.py` roda no GitHub (a ação **Site próprio**): liga o `compose.yml` com as
+Com `SITE_FOTOS=<pasta>`, o segundo guarda as capturas. O `test_installed.py` roda no GitHub (a ação **CorrerIA - Site**): liga o `compose.yml` com as
 imagens publicadas e abre os 8.
 
 ## A demonstração

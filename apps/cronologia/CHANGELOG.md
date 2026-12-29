@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.266.2
+
+- **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.
+- **Sobre**: o link do InventarIA leva ao endereço novo dele no GitHub.
+
 ## 1.266.1
 
 - **Tela cheia numa casa nova**: o alto não fica mais desarrumado enquanto não há nada cadastrado.

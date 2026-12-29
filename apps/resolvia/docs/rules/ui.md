@@ -28,5 +28,5 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - **Nenhuma mensagem crua na tela**: no servidor, o `paraTela` (`integrations/frase.js`) troca o erro do Home Assistant e o do programa por uma frase com o que fazer e manda o texto técnico para o registro; na tela, o `porque`, o `comPorque`, o `naoDeu` e o `semFrase` (`util.js`). O que um cartão busca sozinho e não chega tem o **Tentar de novo** no lugar (`.nao-veio`).
 - **O caminho direto**: `/tarefa/<id>`, com o id das ferramentas (`todo.x:uid`, no `encodeURIComponent`), abre a tarefa como o toque nela (`_tarefaPeloCaminho`); é o do Procurar do CorrerIA. O formato do id não muda sozinho.
 - **«Como faço para…?»**: a pergunta de como usar o app (`como`, no `shared/node/manual.js`) leva ao pedido da Conversa os trechos do `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › Prazos**`) viram o Abrir (`abrecaminho.js`). Por isso, todo caminho do manual vai por inteiro, com os nomes da tela: o `rv_como_usar.py` abre um por um.
-- **O site próprio**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
+- **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.

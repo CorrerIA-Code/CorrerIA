@@ -10,20 +10,20 @@ import { FOLHA, SAIR, confirmar, fecharFolha, guardaFolha, pintarFolha, sairDaPe
 import { ajustarTextos, desenharGraficos } from "../components/tabs-and-folds.js";
 import { IAS, carregarVoz } from "../components/voice.js";
 import { OUTRO_ATE, categoriaAprendida, diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
-import { NF0, NF2, brl, esc, hoje, iso, numDinheiro, parseNum, pct } from "../helpers/format.js";
+import { NF0, NF2, brl, hoje, iso, numDinheiro, parseNum, pct } from "../helpers/format.js";
 import { taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
 import { FB, bancoNomeDigitado, textoLimite, textoMeta } from "../screens/bank-form.js";
 import { FBEN, comGarantia, formOrigem } from "../screens/benefit-form.js";
 import { BLER } from "../screens/benefits-reader.js";
 import { CONHECIDOS, FREM, emailDeAdicionar } from "../screens/bill-emails.js";
 import { FCOF, PIX } from "../screens/cash-flow.js";
-import { CH, ajustarAlturaChat, botaoChat1, botaoFalar2, enviarChat, perguntaNova } from "../screens/chat.js";
+import { CH, ajustarAlturaChat, botaoFalar2, chatMainAction, enviarChat, perguntaNova } from "../screens/chat.js";
 import { energiaAcao, setEnT } from "../screens/energy.js";
 import { LF, digitarCada, docEscrito, lerDoc, round2 } from "../screens/entry-form-parts.js";
 import { FMETA, origemMeta, textoProgMeta } from "../screens/goals.js";
 import { carregarBens } from "../screens/house-goods.js";
 import { atualizarDescontosVivo } from "../screens/income-deductions.js";
-import { AP, F, TR, ajudasForm, aplicarAjuda, transferirAjuda } from "../screens/investment-form.js";
+import { AP, F, TR, ajudasForm, aplicarAjuda, applyLabel, partsTotal, transferLabel, transferirAjuda } from "../screens/investment-form.js";
 import { numOp } from "../screens/opportunities.js";
 import { AJ, FC, PF, PG, ajTexto, difFaturaHTML, faturaPorChave } from "../screens/pay.js";
 import { AV, FFIN, FIN, respostaCompra, respostaFin } from "../screens/purchase-simulator.js";
@@ -34,6 +34,7 @@ import { HF, previaHoras, salvarCampoHora, seguirHorario } from "../screens/sala
 import { DA, ecoDA } from "../screens/saving-tips.js";
 import { CONTA_DIAS_ATE, antesTxt, freqDicas } from "../screens/settings.js";
 import { CAM } from "../shared/camera.js";
+import { desenhar, html } from "../shared/lit.js";
 import { arrastarTelas } from "../shared/swipe.js";
 import { toast } from "../shared/toast.js";
 import { $, DEMO, noCelular } from "./constants.js";
@@ -62,13 +63,10 @@ document.addEventListener('input', ev => {
   if (el.dataset.ch === 'texto' && CH) {
     CH.texto = el.value;
     ajustarAlturaChat(el);
-    // o microfone vira Enviar ao escrever (e volta com a caixa vazia), sem redesenhar a janela
-    const b = $('.ch-pri'), novo = botaoChat1();
-    if (b && !novo.includes(`data-a="${b.dataset.a}"`)) b.outerHTML = novo;
+    // o microfone vira Enviar ao escrever (e volta com a caixa vazia)
+    const b = $('.ch-pri');
+    if (b && (b.dataset.a !== chatMainAction() || !!$('.ch-falar2') !== !!botaoFalar2())) pintarFolha();
     else if (b && b.dataset.a === 'ch-enviar') b.disabled = CH.enviando || !(CH.texto.trim() || CH.anexos.length);
-    const f2 = $('.ch-falar2'), quer2 = botaoFalar2();
-    if (f2 && !quer2) f2.remove();
-    else if (!f2 && quer2 && $('.ch-pri')) $('.ch-pri').insertAdjacentHTML('beforebegin', quer2);
     return;
   }
   if (el.dataset.ch === 'rascunho' && CH && CH.editando) { CH.editando.rascunho = el.value; return; }
@@ -78,7 +76,7 @@ document.addEventListener('input', ev => {
     F.partes = Object.assign({}, F.partes, { [el.dataset.fparte]: v });
         F.valor = round2(Object.values(F.partes).reduce((a, x) => a + (+x || 0), 0)); delete F.erros.valor;
     const vi = $('[data-f="valor"]'); if (vi) vi.value = F.valor ? NF2.format(F.valor) : '';
-    const ps = $('#partes-soma'); if (ps) ps.innerHTML = `Total: <b>${brl(F.valor)}</b>. As taxas ficam em Configurações › Opções.`;
+    const ps = $('#partes-soma'); if (ps) desenhar(partsTotal(F.valor), ps);
     return;
   }
   if (el.dataset.f && F) {
@@ -104,7 +102,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.bler && BLER) {
     BLER[el.dataset.bler] = el.value;
     const b = $('[data-a="bler-ler"]'); if (b) b.disabled = !BLER.arquivo && !BLER.texto.trim();
-    if (BLER.erro) { BLER.erro = ''; $('.folha .msg-erro')?.remove(); }
+    if (BLER.erro) { BLER.erro = ''; pintarFolha(); }
     return;
   }
   if (el.dataset.fmeta === 'cada' && FMETA) { digitarCada(FMETA, el); FMETA.erro = ''; return; }
@@ -132,7 +130,7 @@ document.addEventListener('input', ev => {
     }
     c[k] = el.value;
     const m = document.querySelector(`.nivel-meta[data-meta="${i}"]`);
-    if (m && k === 'meta_nivel') m.innerHTML = textoMeta(c, FB.id);
+    if (m && k === 'meta_nivel') desenhar(textoMeta(c, FB.id), m);
     return;
   }
   if (el.dataset.fbc && FB) {
@@ -141,21 +139,19 @@ document.addEventListener('input', ev => {
     else { c[k] = el.value.replace(/\D/g, '').slice(0, 2); el.value = c[k]; }
     // a meta do nível muda enquanto digita (sem redesenhar a janela, para não perder o teclado)
     const m = document.querySelector(`.nivel-meta[data-meta="${el.dataset.i}"]`);
-    if (m && ['pessoa', 'meta_nivel', 'meta_valor'].includes(k)) m.innerHTML = textoMeta(c, FB.id);
+    if (m && ['pessoa', 'meta_nivel', 'meta_valor'].includes(k)) desenhar(textoMeta(c, FB.id), m);
     const lm = document.querySelector(`.limite-disp[data-lim="${el.dataset.i}"]`);
-    if (lm && k === 'limite') lm.innerHTML = textoLimite(c);
+    if (lm && k === 'limite') desenhar(textoLimite(c), lm);
     return;
   }
   if (el.dataset.fba && FB) { const a = FB.contas[+el.dataset.i].adicionais[+el.dataset.j]; if (!(el.dataset.fba === 'limite' && a.mesmo_limite)) a[el.dataset.fba] = el.value; return; }
   if (el.dataset.fc && FC) { FC[el.dataset.fc] = el.value; return; }
   if (el.dataset.fs && FS) {
     FS[el.dataset.fs] = el.value;
-    // ao digitar, o aviso de antes sai (sem repintar, para não perder o cursor)
-    if (FS.erro) { FS.erro = ''; $('.folha .msg-erro')?.remove(); $('#sn-senha')?.classList.remove('erro'); }
+    if (FS.erro) { FS.erro = ''; pintarFolha(); }  // ao digitar, o aviso de antes sai
     return;
   }
-  if (el.dataset.ias === 'senha' && IAS && IAS.erro) { IAS.erro = ''; $('.folha .msg-erro')?.remove(); }  // digitando a senha, o aviso de antes sai
-  if (el.dataset.ias && IAS) { IAS[el.dataset.ias] = el.value; const b = $('[data-a="ia-ler"]'); if (b) b.disabled = !IAS.arquivo && !IAS.texto.trim(); return; }
+  if (el.dataset.ias && IAS) { IAS[el.dataset.ias] = el.value; if (el.dataset.ias === 'senha' && IAS.erro) { IAS.erro = ''; pintarFolha(); } const b = $('[data-a="ia-ler"]'); if (b) b.disabled = !IAS.arquivo && !IAS.texto.trim(); return; }
   if (el.dataset.iai === 'contasel' && IAS) { const it = IAS.itens[+el.dataset.i], [c, cart] = el.value.split('|'); it.conta = c; it.noCartao = cart === 'c'; pintarFolha(); return; }
   if (el.dataset.iai && IAS) { IAS.itens[+el.dataset.i][el.dataset.iai] = el.value; return; }
   if (el.dataset.iav && IAS) { IAS.invs[+el.dataset.i][el.dataset.iav] = el.value; pintarFolha(); return; }
@@ -176,17 +172,17 @@ document.addEventListener('input', ev => {
     const de = S.d.investimentos.find(i => i.id === TR.de), aj = $('#tr-ajuda'), b = $('[data-a="tr-ok"]');
     const atual = de ? round2(valorHoje(de)) : 0, era = Math.abs(antes - atual) < 0.005, e = Math.abs(TR.valor - atual) < 0.005;
     if (era !== e) { pintarFolha(); const v = $('#tr-v'); if (v) { v.focus(); v.setSelectionRange(v.value.length, v.value.length); } return; }
-    if (aj) aj.innerHTML = transferirAjuda();
-    if (b) b.textContent = 'Transferir' + (TR.valor ? ' ' + brl(TR.valor, 0) : '');
+    if (aj) desenhar(transferirAjuda(), aj);
+    if (b) desenhar(transferLabel(), b);
     return;
   }
   if (el.dataset.hf === 'cada' && HF) { digitarCada(HF, el); HF.erroCada = false; seguirHorario(); return; }
   if (el.dataset.hf && HF) {
     HF[el.dataset.hf] = el.value;
     if (el.dataset.hf === 'ini' || el.dataset.hf === 'fim') seguirHorario();
-    if (HF.erro) { HF.erro = ''; const m = $('#folhas .msg-erro'); if (m) m.outerHTML = '<div class="ajuda">Como 8, 7,5 ou 7:30.</div>'; }
+    if (HF.erro) { HF.erro = ''; pintarFolha(); }
     const pv = $('#hf-prev'), t = previaHoras();
-    if (pv) { pv.hidden = !t; pv.querySelector('span').innerHTML = t; }
+    if (pv) { pv.hidden = !t; desenhar(t, pv.querySelector('span')); }
     return;
   }
   if (el.dataset.ap && AP) {
@@ -196,8 +192,8 @@ document.addEventListener('input', ev => {
       if (el.dataset.ap === 'total') { AP.total = n; AP.valor = inv ? Math.max(0, round2(n - valorHoje(inv))) : 0; } else AP.valor = n;
       AP.erro = '';
       el.value = dig ? NF2.format(n) : '';
-      if (inv && aj) aj.innerHTML = aplicarAjuda(valorHoje(inv));
-      if (b) b.textContent = 'Aplicar' + (AP.valor ? ' ' + brl(AP.valor, 0) : '');
+      if (inv && aj) desenhar(aplicarAjuda(valorHoje(inv)), aj);
+      if (b) desenhar(applyLabel(), b);
     } else AP.data = el.value;
     return;
   }
@@ -214,14 +210,14 @@ document.addEventListener('input', ev => {
     const dig = el.value.replace(/\D/g, '').slice(0, 13), f = faturaPorChave(PF.k);
     PF.valor = dig ? parseInt(dig, 10) / 100 : 0;
     el.value = dig ? NF2.format(PF.valor) : '';
-    if (f) $('#pf-dif').innerHTML = difFaturaHTML(f);
+    if (f) desenhar(difFaturaHTML(f), $('#pf-dif'));
     return;
   }
   if (el.dataset.av && AV) {  // À vista ou parcelado
     const k = el.dataset.av, dig = el.value.replace(/\D/g, '');
     if (k === 'vezes') el.value = AV.vezes = dig.slice(0, 3);
     else { AV[k] = dig ? parseInt(dig.slice(0, 13), 10) / 100 : 0; el.value = dig ? NF2.format(AV[k]) : ''; }
-    $('#av-resposta').innerHTML = respostaCompra();
+    desenhar(respostaCompra(), $('#av-resposta'));
     return;
   }
   if (el.dataset.reemb && RB) {
@@ -231,7 +227,7 @@ document.addEventListener('input', ev => {
   }
   if ('finQuanto' in el.dataset && FIN) {  // O Outro do Antecipar quanto?
     FIN.valor = digitarValor(el);
-    $('#fin-resposta').innerHTML = respostaFin();
+    desenhar(respostaFin(), $('#fin-resposta'));
     return;
   }
   if (el.dataset.fin && FFIN) {
@@ -261,7 +257,7 @@ document.addEventListener('input', ev => {
       el.value = dig ? NF2.format(DA.valor) : '';
     } else DA.data = el.value;
     DA.erro = '';
-    const e = $('#da-eco'); if (e) e.innerHTML = ecoDA();
+    const e = $('#da-eco'); if (e) desenhar(ecoDA(), e);
     return;
   }
   if (el.dataset.lfp && LF) {
@@ -366,6 +362,7 @@ document.addEventListener('change', ev => {
     // a % vai com o Perde ou Valoriza escolhido ao lado; digitar um número negativo também vira Valoriza
     const k = el.dataset.bensTaxa, n = Number(String(el.value).replace(',', '.').replace('−', '-')) || 0;
     const val = el.closest('.bens-tx')?.querySelector('[data-a="bens-dir"][data-v="-1"]')?.classList.contains('on');
+    S.bensSign[k] = n < 0 || val ? -1 : 1;
     salvarTaxaBem(k, n < 0 ? n : val ? -n : n);
     return;
   }
@@ -402,7 +399,7 @@ document.addEventListener('change', ev => {
     if (n !== (S.d.ajustes.op_dias || 1)) persistir(d => { d.ajustes.op_dias = n; }, n === 1 ? 'Todo dia' : `A cada ${n} dias`);
     return;
   }
-  if (el.dataset.avisoHora) { persistir(d => { d.ajustes[el.dataset.avisoHora] = el.value; }, 'Horário salvo'); return; }
+  if (el.dataset.avisoHora) { const k = el.dataset.avisoHora, v = el.value; persistir(d => { d.ajustes[k] = v; }, 'Horário salvo'); return; }
   if (el.matches('[data-hora-aviso-hora]')) { const v = el.value; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) persistir(d => { d.ajustes.hora_aviso_hora = v; }, 'Horário salvo'); return; }
   if (el.matches('[data-op-hora]')) { const v = el.value; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) persistir(d => { d.ajustes.op_hora = v; }, 'Horário salvo'); return; }
   if (el.matches('[data-ben-hora]')) { const v = el.value; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) persistir(d => { d.ajustes.ben_hora = v; }, 'Horário salvo'); return; }
@@ -450,7 +447,7 @@ $('#arquivo').addEventListener('change', ev => {
   ev.target.value = '';
   if (!f) return;
   confirmar({
-    titulo: 'Importar arquivo?', texto: `Os dados de agora são trocados pelos de <b>${esc(f.name)}</b>. Antes, o app guarda uma cópia do que existe hoje.`, botao: 'Importar',
+    titulo: 'Importar arquivo?', texto: html`Os dados de agora são trocados pelos de <b>${f.name}</b>. Antes, o app guarda uma cópia do que existe hoje.`, botao: 'Importar',
     acao: () => api.importar(f).then(d => { S.d = normalizar(d); irPara('inicio'); toast('Dados importados'); }).catch(e => toast(naoDeu('Não consegui importar.', e))),
   });
 });

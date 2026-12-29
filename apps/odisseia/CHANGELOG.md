@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.109.1
+
+- **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.
+- **Sobre**: o link do InventarIA leva ao endereço novo dele no GitHub.
+
 ## 0.109.0
 
 - **Mudar a ordem pelo teclado**: numa linha que se arrasta, **Alt** com as setas leva a linha para cima ou para baixo. **Alt+Delete** toca na lixeira dela.

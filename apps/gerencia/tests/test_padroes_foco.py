@@ -13,7 +13,7 @@ import re
 import unittest
 
 from tests import facade
-from tests.base import importar_servidor
+from tests.base import importar_servidor, screen_source
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 WWW = os.path.join(RAIZ, "app", "www")
@@ -102,7 +102,7 @@ class Laranja(unittest.TestCase):
 class Agora(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
         """No Agora, o Abrir tudo e o Fechar tudo dos cartões (o InventarIA 1.138.0: "opção para abrir e retrair tudo aqui")."""
-        app = ler("app.js")
+        app = screen_source()
         agora = app[app.index("function telaInicio()"):app.index("function avisoIndices(")]
         # Na linha do Procurar, à direita; saiu a linha fina solta do alto
         self.assertIn("""<button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`;""", agora)
@@ -112,18 +112,18 @@ class Agora(unittest.TestCase):
 
 class Relatorio(unittest.TestCase):
     def test_uma_tela_do_app(self):
-        app = ler("app.js")
+        app = screen_source()
         self.assertIn("relatorio: 'Relatório'", app)
         # Com o título, como as outras telas, e o ‹ Mais só no celular (no computador, ele vem da barra lateral) 1.145.0: com as abas Patrimônio e
         # Benefícios e oportunidades; E a Gráficos, no meio
-        self.assertIn("return `${cabecalho(MAIS_TELAS.relatorio, '', false, 'lateral')}${abasRelatorio()}${relAba() === 'ob' ? telaRelatorioOB() : relAba() === 'graficos' ? telaRelatorioGraf() : telaRelatorio()}`;", app)
+        self.assertIn("return pedacos([cabecalho(MAIS_TELAS.relatorio, '', false, 'lateral'), abasRelatorio(), relAba() === 'ob' ? telaRelatorioOB() : relAba() === 'graficos' ? telaRelatorioGraf() : telaRelatorio()]);", app)
         self.assertIn("'Relatório': 'clipboard-list'", app)
         self.assertIn("@media (min-width: 1000px) { .uplink.na-lateral { display: none; } }", ler("styles.css"))
         self.assertNotIn("location.href = urlRelatorio()", app)
         self.assertIn("""<button class="side-link" data-a="mais-tela" data-v="relatorio" data-caminho="/relatorio\"""", app)
         self.assertIn("else if (r === '/relatorio') { if (FOLHA) fecharFolha(); S.ui.relAba = 'patrimonio'; irPara('mais', null, 'relatorio'); }", app)
         # O #rel-corpo e, no fim, a Ordem dos cartões vêm do corpoRel, nas três abas
-        self.assertIn("""const corpoRel = R => '<div id="rel-corpo" class="rel-corpo"></div>' + (cartoesRel(R).length ? botaoOrdem('rel-ordem') : '');""", app)
+        self.assertIn("""const corpoRel = R => html`<div id="rel-corpo" class="rel-corpo"></div>${cartoesRel(R).length ? botaoOrdem('rel-ordem') : ''}`;""", app)
         tela = app[app.index("function telaRelatorio()"):app.index("function pintarRelatorio()")]
         self.assertLess(tela.index("botaoPdf(`relatorio.pdf"), tela.index("${corpoRel(REL)}"), "o Baixar PDF em cima")
         self.assertIn("const raiz = el.shadowRoot || el.attachShadow({ mode: 'open' });", app)

@@ -1,6 +1,7 @@
 """Os Gráficos e o Relatório do EconomIA (graficos.py): o pago acima do menor preço, a economia de verdade, o gasto por mês e por loja (o registro
 novo, /data/gastos.json), a Reposição real × planejada e o combustível do mês (/data/combustivel_mes.json, só com os Postos), com a frase de cada
 um; a tela (/api/graficos), o PDF (/api/relatorio.pdf) e a ferramenta indicadores do CorrerIA. Lojas, itens e preços inventados."""
+import html
 import json
 import os
 import re
@@ -12,10 +13,11 @@ import zlib
 from unittest import mock
 
 from apoio import APP, Cenario, categoria
+from pdf_reader import flat, problems, read
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
-from services import graficos_economia as G  # noqa: E402
+from services import chart_drawing, graficos_economia as G  # noqa: E402
 
 HOJE = "2026-12-14"
 
@@ -77,7 +79,7 @@ class Contas(Cenario):
         self.assertEqual((G.num("x"), G.num(float("nan")), G.num("2")), (None, None, 2.0))
         self.assertEqual(G.passo(0), 1)
         self.assertEqual(G._juntar(["A"]), "A")
-        self.assertEqual(G.calc_rgb("#zzzzzz"), (0, 0, 0))
+        self.assertEqual(chart_drawing.calc_rgb("#zzzzzz"), (0, 0, 0))
 
     def test_gasto_por_mes_e_por_loja(self):
         g = G.gasto(gastos(), HOJE)
@@ -371,6 +373,27 @@ class Desenhos(Cenario):
         for v in (0.4, 1.3, 2, 3.7, 6, 12, 74, 230, 700, 999, 1500, 7100, 23000, 130000):
             eixo(G.barras(["a", "b"], [[(v, "bom")], [(-v / 3, "ruim")]]))
             eixo(G.linhas(["a", "b"], [([6.0, 6.0 + v / 100], "a")]))
+
+    def test_os_numeros_para_quem_nao_ve(self):
+        """O nome de cada gráfico, na tela e no PDF, leva o título e os números, um a um; um mês sem nada fica de fora."""
+        d = tudo()
+        nomes = {b["id"]: html.unescape(re.search(r'role="img" aria-label="([^"]*)"', b["svg"])[1]) for b in G.para_tela(d)["blocos"] if b["svg"]}
+        self.assertEqual(set(nomes), {"pago_acima", "economia", "gasto", "reposicao", "combustivel"})
+        for b in d["blocos"]:
+            self.assertRegex(nomes[b["id"]], f"^{re.escape(b['titulo'])}: .*\\d")
+        self.assertRegex(nomes["gasto"], r"nov, R\$\xa0\d+ \(.*Mercado Sol R\$\xa0\d+")
+        self.assertRegex(nomes["reposicao"], r"\d+ de \d+ dias")
+        self.assertRegex(nomes["combustivel"], r"dez, Gasolina R\$\xa0\d,\d\d, Etanol R\$\xa0\d,\d\d")
+        arquivo = G.gerar_pdf(d, itens=True)
+        self.assertEqual(problems(arquivo), [])
+        marcas = flat(read(arquivo).tree)
+        self.assertEqual([t for papel, t in marcas if papel == "Figure"], [nomes[b["id"]] for b in d["blocos"]], "as mesmas frases da tela")
+        self.assertEqual([t for papel, t in marcas if papel == "H2"], [b["titulo"] for b in d["blocos"]] + ["Itens"])
+        self.assertEqual([t for papel, t in marcas if papel == "TH"], ["ITEM", "MAIS BARATO", "PREÇO"])
+        self.assertEqual(len([1 for papel, _ in marcas if papel == "TR"]), 1 + len(d["lista"]))
+        vazio = G.para_tela(G.dados({}, {}, {}, [], {}, HOJE))
+        self.assertEqual({b["svg"] for b in vazio["blocos"]}, {""})
+        self.assertEqual(problems(G.gerar_pdf(G.dados({}, {}, {}, [], {}, HOJE), itens=True)), [])
 
     def test_o_pdf(self):
         d = tudo()

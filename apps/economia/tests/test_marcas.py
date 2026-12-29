@@ -42,7 +42,7 @@ def com_foto(p, url):
     return p
 
 
-class InventarioGostos:
+class InventariaGostos:
     """O InventarIA de mentira com os gostos: o GET /api/integracao/consumiveis e o POST /api/integracao/gostos (a chave,
     o tipo, o gosto; tirar e repetir), como o 1.179.3."""
 
@@ -69,7 +69,7 @@ class InventarioGostos:
             def do_POST(self):
                 corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
                 dono.pedidos.append({"caminho": self.path, "corpo": corpo, "chave": self.headers.get("Authorization")})
-                if self.headers.get("Authorization") != "Bearer chave-do-inventario":
+                if self.headers.get("Authorization") != "Bearer chave-do-inventaria":
                     return self._manda(401, {"error": "Chave inválida."})
                 if dono.status != 200:
                     return self._manda(dono.status, {"error": "Ligue Usar consumíveis no InventarIA." if dono.status == 409 else "x"})
@@ -88,7 +88,7 @@ class InventarioGostos:
         self.http = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
 
-    def liga(self, S, url=None, chave="chave-do-inventario"):
+    def liga(self, S, url=None, chave="chave-do-inventaria"):
         pasta = os.path.join(S.SHARE_CASA, "inventario")
         os.makedirs(pasta, exist_ok=True)
         with open(os.path.join(pasta, "integracao.json"), "w", encoding="utf-8") as f:
@@ -114,7 +114,7 @@ class Base(Cenario):
         self.lojas.paginas["/giassi/arquivos/ids/5501-120-120/leite.jpg"] = (200, JPEG, "image/jpeg")
         self.config(lista=[{"produto": "Leite"}], usar_ia=False, repor={"inventario": True})
         self.addCleanup(self.S.FILA.clear)
-        self.inv = InventarioGostos()
+        self.inv = InventariaGostos()
         self.inv.liga(self.S)
         self.addCleanup(self.inv.fecha)
 
@@ -312,13 +312,13 @@ class Gostos(Base):
         self.assertIn("1. Leite Integral Vaca Feliz 1L: R$ 4,59 no Angeloni (em 2 lojas), R$ 4,59 por litro · Vocês amam (O mais cremoso)", t)
         self.assertIn("Leite Integral Serra Azul 1L: R$ 4,49 no Giassi, R$ 4,49 por litro · Vocês não gostam", t)
 
-    def test_marcar_grava_no_inventario_e_a_dica_usa_na_hora(self):
+    def test_marcar_grava_no_inventaria_e_a_dica_usa_na_hora(self):
         S = self.S
         self.assertEqual(S.gostos_casa(esperar=True), {"amados": [], "odiados": []})
         st, r = S.marcar_gosto({"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "amei", "extra": "não vai"})
         self.assertEqual((st, r["antes"], r["gostos"]["amados"]), (200, {"gosto": ""}, [{"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto"}]))
         p = self.inv.pedidos[-1]
-        self.assertEqual((p["caminho"], p["chave"], p["corpo"]), ("/api/integracao/gostos", "Bearer chave-do-inventario",
+        self.assertEqual((p["caminho"], p["chave"], p["corpo"]), ("/api/integracao/gostos", "Bearer chave-do-inventaria",
                                                                  {"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "amei"}),
                          "só o nome, o tipo e a marcação")
         self.assertEqual(S.gostos_casa()["amados"], [{"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto"}], "sem esperar os 60 segundos")
@@ -332,7 +332,7 @@ class Gostos(Base):
         self.assertEqual(self.inv.pedidos[-1]["corpo"]["porque"], "Azedou")
         self.assertEqual(S.ler_json(S.CONFIG)["lista"], [{"produto": "Leite"}], "nada gravado no EconomIA")
 
-    def test_marcar_sem_o_inventario(self):
+    def test_marcar_sem_o_inventaria(self):
         S = self.S
         S.GOSTOS["dados"] = None
         bom = {"nome": "Leite Integral Vaca Feliz 1L", "tipo": "produto", "gosto": "amei"}
@@ -394,7 +394,7 @@ class Ferramenta(Base):
 class MarcasPelaAPI(Servidor):
     @classmethod
     def prepara(cls):
-        cls.inv = InventarioGostos()
+        cls.inv = InventariaGostos()
         cls.inv.amados.append({"tipo": "marca", "nome": "Vaca Feliz"})
         cls.inv.liga(cls.S)
         cls.S.gravar_config({"cep": "01001000", "raio_km": 2, "categorias": ["mercados"], "repor": {"inventario": True}, "usar_ia": False,

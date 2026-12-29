@@ -6,12 +6,12 @@ import { avisoPara } from "./privado.js";
 import { CASOS_DA_IA, Olhar } from "../ai/olhar.js";
 import { Correria } from "../shared/correria.js";
 import { Integracao, NOTES_ROUTE } from "../integrations/integracao.js";
-import { Inventario } from "../integrations/inventario.js";
+import { Inventaria } from "../integrations/inventaria.js";
 import { Gravacoes, peloCorreria } from "../data/gravacoes.js";
 import { janelasDosApps } from "../integrations/janelas.js";
 import { log } from "../shared/http.js";
 import { tela, recursosAqui, novosDaqui } from "../integrations/notebook-screen.js";
-import { juntados, paraTela, dadosDaTela, leuInventario } from "../integrations/inventory-screen.js";
+import { juntados, paraTela, dadosDaTela, leuInventaria } from "../integrations/inventory-screen.js";
 import { daPessoa } from "./people.js";
 import {
   DEV, PORT, DATA_DIR, SHARE_DIR, store, fora, ai, aiOff, offError, sensor, usage, countAi, fotos, correriaOn, roomsOn, equipsOn, bensOn,
@@ -72,7 +72,7 @@ export const gravarTela = () => ({ kind: "gravacoes", da: vozes.segundos() > 0, 
 // também as anotacoes (a rota das anotações de um equipamento), só com Usar equipamentos ligado: e a tela (o endereço da tela no navegador), para a
 // ficha do item abrir a janela Nova folha daqui (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>)
 export const integracao = new Integracao({ dataDir: DATA_DIR, shareDir: SHARE_DIR, port: PORT, version: VERSION, log, extra: () => (equipsOn() ? { anotacoes: NOTES_ROUTE, ...(tela ? { tela } : {}) } : {}) });
-export const inventario = new Inventario({ shareDir: path.dirname(SHARE_DIR), log, enabled: roomsOn, items: equipsOn, bens: bensOn, onChange: () => leuInventario() });
+export const inventaria = new Inventaria({ shareDir: path.dirname(SHARE_DIR), log, enabled: roomsOn, items: equipsOn, bens: bensOn, onChange: () => leuInventaria() });
 
 /** Avisa as telas. `antes`: como o bloco ou a folha era, para quem deixou ou passou a ver (services/privado.js). */
 export function broadcast(event, antes) {

@@ -1,5 +1,5 @@
 /* Os campos das janelas: fechar pelo título, dizer o escolhido e recusar o vazio. */
-import { NF0, esc } from "../helpers/format.js";
+import { NF0 } from "../helpers/format.js";
 import { FB } from "../screens/bank-form.js";
 import { numInt } from "../screens/benefit-form.js";
 import { HF, hhmm, minDe, pausaDe, pausaTxt } from "../screens/salary-hours.js";
@@ -16,8 +16,14 @@ function camposFechados() {
 /* Nas janelas, todo campo de escolher (os chips, as opções lado a lado, os quadrinhos, as datas) fecha pelo título, como nos outros apps; fechado, o
    escolhido vai ao lado (.fl-val.fl-auto, lido dos botões marcados), menos quando o campo já diz o seu (a .fl-val dele) */
 const SUB_C = 'small, .sub, .badge, .ajuda';
-const textoBotao = b => [...b.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches(SUB_C) && n.tagName !== 'svg'))
-  .map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+function textoBotao(b) {
+  let text = '', inText = false;  // o Lit parte um texto em pedaços: «Tudo (», «R$ 9,00» e «)» são um só
+  for (const n of b.childNodes) {
+    if (n.nodeType === 3) { text += (inText ? '' : ' ') + n.data; inText = true; }
+    else if (n.nodeType === 1) { inText = false; if (!n.matches(SUB_C) && n.tagName !== 'svg') text += ' ' + n.textContent; }
+  }
+  return text.replace(/\s+/g, ' ').trim();
+}
 // Um campo com várias partes diz, fechado, o que elas formam: «07:30 às 17:30, 1 h de pausa» (dizia só a pausa) e as pessoas de um banco (dizia a
 // primeira e o nome da aba aberta)
 const DIZ_CAMPO = {
@@ -66,12 +72,25 @@ function vazioDe(titulo) {
   if (/^quem\b/i.test(t)) return 'Ninguém';
   return /^(opç|notas?|observaç|lista|cor\b|fotos?|imagens?|descriç|data|hora|frequência|conta|pessoa|forma|parcela|situaç|moeda|trazer|senha|página|milhas|quantidade|taxa|qual conta|de qual conta|para qual conta)/i.test(t) ? 'Nenhuma' : 'Nenhum';
 }
+// os campos que fecham por estar numa janela (o template deles não diz), e se o título ganhou a classe lbl
+const FOLDING = new Map();
+export function clearFields(root) {
+  for (const value of root.querySelectorAll('.fl-auto')) value.remove();
+  for (const [field, gotLabel] of FOLDING) if (root.contains(field) || !field.isConnected) {
+    const title = field.querySelector(':scope > .lbl');
+    field.classList.remove('dobra-c', 'shut');
+    delete field.dataset.dobra;
+    if (title) { if (gotLabel) title.classList.remove('lbl'); for (const name of ['role', 'tabindex', 'aria-expanded']) title.removeAttribute(name); }
+    FOLDING.delete(field);
+  }
+}
 function camposDeEscolha(raiz) {
   for (const c of raiz.querySelectorAll('.folha .campo:not(.dobra-c)')) {
     const t = c.querySelector(':scope > .lbl, :scope > label');
     if (!t || c.hasAttribute('data-sem-dobra') || c.parentElement.closest('.campo') || c.querySelector(NOME_CAMPO)) continue;
     const nome = nomeDoTitulo(t);
     if (!nome) continue;
+    FOLDING.set(c, !t.classList.contains('lbl'));
     t.classList.add('lbl');  // o <label> do campo de texto vira o título que fecha, como o .lbl
     c.classList.add('dobra-c');
     c.dataset.dobra = 'c:' + nome;
@@ -80,9 +99,10 @@ function camposDeEscolha(raiz) {
     const t = c.querySelector(':scope > .lbl');
     if (!t || t.querySelector(':scope > .fl-val:not(.fl-auto)')) continue;
     const nome = nomeDoTitulo(t);
-    const v = valorCampo(c) || (c.classList.contains('dc') ? 'Sem data' : vazioDe(nome)), span = t.querySelector(':scope > .fl-auto');  // A data vazia, «Sem data»
-    if (span) span.textContent = '· ' + v;
-    else t.insertAdjacentHTML('beforeend', `<span class="fl-val fl-auto">· ${esc(v)}</span>`);
+    const v = valorCampo(c) || (c.classList.contains('dc') ? 'Sem data' : vazioDe(nome));  // A data vazia, «Sem data»
+    let span = t.querySelector(':scope > .fl-auto');
+    if (!span) { span = document.createElement('span'); span.className = 'fl-val fl-auto'; t.append(span); }
+    span.textContent = '· ' + v;
   }
 }
 export function aplicarCampos(raiz = document) {

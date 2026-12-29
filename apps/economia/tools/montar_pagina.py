@@ -16,7 +16,7 @@ FONTE = os.path.join(RAIZ, "page", "painel.html")
 # os arquivos iguais aos dos outros apps, ao lado da fonte; no add-on, vão embutidos: as caixas de seleção no visual do
 # app (selectsheet.js), os campos de texto que guardam o tamanho (textareas.js, 1.19.0) e o fundo e os cartões do tema do
 # Home Assistant (hatema.js, 1.42.0); o gs1.js (1.153.0) lê o código novo das embalagens
-IGUAIS = ("selectsheet.js", "hatema.js", "textareas.js", "teclas.js", "dobrartudo.js", "abanova.js", "appsdosite.js", "abrecaminho.js", "semcorte.js", "sempular.js", "gs1.js")  # teclas.js (1.69.0): o Tab e as setas no computador
+IGUAIS = ("selectsheet.js", "hatema.js", "textareas.js", "accessibility.js", "teclas.js", "dobrartudo.js", "abanova.js", "appsdosite.js", "abrecaminho.js", "semcorte.js", "sempular.js", "gs1.js")  # teclas.js (1.69.0): o Tab e as setas no computador
 DESTINO = os.path.join(RAIZ, "app", "www", "index.html")
 
 CABECALHO = """<!doctype html>

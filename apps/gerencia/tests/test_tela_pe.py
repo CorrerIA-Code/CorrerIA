@@ -12,7 +12,7 @@ import sys
 import tempfile
 import unittest
 
-from tests.base import RAIZ
+from tests.base import RAIZ, screen_source
 from tests.pe import Pe
 from tests.tela_base import _ABRIR, BANCOS, Tela, base, sync_playwright
 
@@ -160,8 +160,7 @@ class TestTodasAsJanelas(unittest.TestCase):
 
     def test_nenhuma_janela_fora_da_lista(self):
         """Uma janela nova do app entra na lista daqui: toda função que abre uma está em JANELAS ou não tem botões embaixo."""
-        with open(os.path.join(RAIZ, "app", "www", "app.js"), encoding="utf-8") as f:
-            linhas = f.read().splitlines()
+        linhas = screen_source().splitlines()
         nome, abrem = "", set()
         for linha in linhas:
             m = re.match(r"(?:async )?function (\w+)", linha)

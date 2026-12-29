@@ -28,8 +28,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(RAIZ, "tools", "baselines", "style.json")
 
 # as pastas das telas: a de cada app e a parte comum
-TELAS = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventario/web", "apps/economia/web",
-         "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventario/app/web",
+TELAS = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventaria/web", "apps/economia/web",
+         "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventaria/app/web",
          "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit")
 EXT = (".js", ".mjs", ".css", ".html")
 ESCALA = {"34", "23", "22", "21", "20", "19", "17", "16", "15", "14", "13.5", "13", "12"}  # a skill ui-standards, «A escala das letras»

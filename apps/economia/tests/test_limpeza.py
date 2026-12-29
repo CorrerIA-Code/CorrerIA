@@ -35,7 +35,7 @@ class Falta(Cenario):
         self.S.hoje_br = lambda: HOJE
 
     def test_o_inventaria_a_reposicao_e_a_lista(self):
-        self.S.consumiveis_inventario = lambda: {"itens": [{"nome": "Desinfetante", "detalhe": "Limpeza", "dura_ate": "2026-11-09"}, {"nome": "Cloro", "detalhe": "Limpeza", "dura_ate": "2026-11-10"}], "aviso": ""}
+        self.S.consumiveis_inventaria = lambda: {"itens": [{"nome": "Desinfetante", "detalhe": "Limpeza", "dura_ate": "2026-11-09"}, {"nome": "Cloro", "detalhe": "Limpeza", "dura_ate": "2026-11-10"}], "aviso": ""}
         cfg = {"lista": ["Leite integral", {"produto": "Água sanitária 2 L"}, "Detergente neutro 500 ml"],
                "reposicao": [{"id": "r1", "nome": "Detergente", "cada": 1, "unidade": "mes", "desde": "2026-10-01"}, {"id": "r2", "nome": "Amaciante", "cada": 1, "unidade": "mes", "desde": "2026-10-28"}],
                "repor": {"inventario": True, "cronologia": True}}

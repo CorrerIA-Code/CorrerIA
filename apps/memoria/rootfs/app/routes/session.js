@@ -6,7 +6,7 @@ import { avisoPara, escondido, historicoPara, vistos } from "../services/privado
 import { panelOf } from "../integrations/integracao.js";
 import { SessionBase } from "../shared/session.js";
 import { store, historico, ha, ai, compras, comprasOn, watchers, usuarioDe, soQuemAdministra, dizer } from "../services/context.js";
-import { correria, gravacoes, gravarTela, inventario, broadcast } from "../services/wiring.js";
+import { correria, gravacoes, gravarTela, inventaria, broadcast } from "../services/wiring.js";
 import { notebookTela, mandarAoNotebook } from "../integrations/notebook-screen.js";
 import { dadosDaTela } from "../integrations/inventory-screen.js";
 import { peopleCache, quemEscreve, peopleFor, daPessoa } from "../services/people.js";
@@ -86,19 +86,19 @@ export const sessionRoutes = {
   async "memoria/bootstrap"(id) {
     const uid = this.user.id;
     // A última leitura do InventarIA falhou: pergunta de novo agora (o que chegar vai para as telas abertas)
-    if (inventario.state.erro) inventario.refresh().catch(() => {});
+    if (inventaria.state.erro) inventaria.refresh().catch(() => {});
     const [aiStatus, who] = await Promise.all([ai.status().catch((err) => ({ ready: false, images: false, entities: [], reason: err.message })), peopleFor(this.user)]);
     // atalho: Opções › Atalho no celular, the path of the panel (null outside Home Assistant)
-    return this.result(id, { version: VERSION, atalho: panelOf(), user: { name: this.user.name, person: who.person, login: !!uid }, people: who.people, pessoas: who.pessoas, ai: aiStatus, data: dadosDaTela(vistos(store.data, uid)), escritas: historico.deHoje(quemEscreve(this.user)).slice(0, 10), correria: { ultimo: correria.last }, rooms: inventario.state, notebook: notebookTela(), compras: comprasOn(), gravar: daPessoa(avisoPara(gravarTela(), store.data, uid), uid) });
+    return this.result(id, { version: VERSION, atalho: panelOf(), user: { name: this.user.name, person: who.person, login: !!uid }, people: who.people, pessoas: who.pessoas, ai: aiStatus, data: dadosDaTela(vistos(store.data, uid)), escritas: historico.deHoje(quemEscreve(this.user)).slice(0, 10), correria: { ultimo: correria.last }, rooms: inventaria.state, notebook: notebookTela(), compras: comprasOn(), gravar: daPessoa(avisoPara(gravarTela(), store.data, uid), uid) });
   },
 
   // Integrações › InventarIA: os cômodos e os equipamentos lidos (refresh: lê de novo agora)
   "memoria/rooms/get"(id) {
-    return this.result(id, inventario.state);
+    return this.result(id, inventaria.state);
   },
 
   async "memoria/rooms/refresh"(id) {
-    return this.result(id, await inventario.refresh());
+    return this.result(id, await inventaria.refresh());
   },
 
   // De quem é (the block's sheet): the people of the house, fresh, and the person of this login

@@ -13,7 +13,7 @@ def page_of(app):
     """A página de cada módulo, no repositório que tem todos."""
     return f'{GH}/CorrerIA' + ('' if app == 'correria' else f'/tree/main/apps/{app}')
 
-APPS = [('CronologIA', 'cronologia'), ('ResolvIA', 'resolvia'), ('GerencIA', 'gerencia'), ('InventarIA', 'inventario'),
+APPS = [('CronologIA', 'cronologia'), ('ResolvIA', 'resolvia'), ('GerencIA', 'gerencia'), ('InventarIA', 'inventaria'),
         ('EconomIA', 'economia'), ('MemorIA', 'memoria'), ('OdisseIA', 'odisseia'), ('CorrerIA', 'correria')]
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 with open(f'{RAIZ}/config.yaml', encoding='utf-8') as f:

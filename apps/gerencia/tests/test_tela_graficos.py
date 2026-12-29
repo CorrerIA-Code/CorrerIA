@@ -354,7 +354,7 @@ class TestFiltrosNoPadrao(_Graficos):
           const padrao = est(p.firstChild); p.remove();
           const tits = [...card.querySelectorAll('.g-fil-g > .lbl')];
           const bts = [...card.querySelectorAll('[data-a="cx-periodo"], [data-a="filtro"]')];
-          const linha = b => { const s = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.lastChild);
+          const linha = b => { const s = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents([...b.childNodes].filter(n => n.nodeType !== 8).pop());
             const tr = t.getBoundingClientRect(); return Math.abs((s.top + s.bottom) / 2 - (tr.top + tr.bottom) / 2) < 3 && s.right <= tr.left + 1; };
           const ult = bts[bts.length - 1].getBoundingClientRect();
           return { titulos: tits.map(t => t.textContent.trim()), icones: tits.map(t => t.querySelectorAll('svg').length),

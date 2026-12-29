@@ -13,4 +13,4 @@ Para abrir o {{nome}} direto da tela inicial do celular Android, sem passar pelo
 ###### Só: CorrerIA
 O ícone abre o CorrerIA na Conversa.
 ###### Em todos
-Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
+Sem o Home Assistant, o cartão não aparece: use o aplicativo CorrerIA do Android.

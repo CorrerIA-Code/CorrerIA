@@ -12,7 +12,7 @@ import {
   store, ha, todoStates, appDueIds, rawItems, avisarDados, buscarFeriados, historico, placar, roomsOn, equipsOn, bensOn, itemsOn, gerencia,
   consertosTela, usage, ai, correria, ages,
 } from "./context.js";
-import { restore, inventario, taskSensors } from "./wiring.js";
+import { restore, inventaria, taskSensors } from "./wiring.js";
 import { putPhotos, backupSozinho } from "./copies.js";
 import { pushDues, segurarFoto, recurring, dueAlert, isTodo } from "./lists.js";
 import { lembrar } from "./alerts.js";
@@ -42,7 +42,7 @@ export async function guardaConserto(raw, gasto, volta = false) {
   let falhou = "";
   if (gasto && c.valor && !c.gasto) {
     try {
-      const itens = c.itens.map((id) => (inventario.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
+      const itens = c.itens.map((id) => (inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
       c = store.setConserto({ ...c, gasto: await gerencia.lancar(c, itens.join(", ")) });
     } catch (err) {
       falhou = err.message;
@@ -55,7 +55,7 @@ export async function guardaConserto(raw, gasto, volta = false) {
 
 /** What the screens need: what is on, the rooms and items of the InventarIA, and the room and item of each task. */
 export function roomsState() {
-  return { on: roomsOn(), equips_on: equipsOn(), bens_on: bensOn(), ...inventario.state, map: roomsOn() ? store.rooms : {}, emap: itemsOn() ? store.equips : {} };
+  return { on: roomsOn(), equips_on: equipsOn(), bens_on: bensOn(), ...inventaria.state, map: roomsOn() ? store.rooms : {}, emap: itemsOn() ? store.equips : {} };
 }
 
 /**
@@ -66,7 +66,7 @@ export function roomsFromEquips(entityId, summary) {
   if (!roomsOn() || !itemsOn()) return;
   const ids = store.equipsFor(entityId, summary);
   if (!ids.length) return;
-  const rooms = [...new Set(ids.map((id) => (inventario.state.itens.find((i) => i.id === id) || {}).comodo).filter((c) => inventario.nameOf(c)))]; // só um cômodo de lá: outro não se grava
+  const rooms = [...new Set(ids.map((id) => (inventaria.state.itens.find((i) => i.id === id) || {}).comodo).filter((c) => inventaria.nameOf(c)))]; // só um cômodo de lá: outro não se grava
   if (rooms.length && String(rooms) !== String(store.roomsFor(entityId, summary))) store.setRoom(entityId, summary, rooms);
 }
 /** Import or restore, then tell the other apps about the lists again. */
@@ -83,7 +83,7 @@ export function applyApp(raw) {
   const prefs = store.setAppPrefs(raw);
   const p = raw || {};
   if ("points_on" in p || "due_off" in p) publishPresence();
-  if ("rooms_on" in p || "equips_on" in p || "bens_on" in p) inventario.refresh().then(() => publishPresence()).catch(() => {});
+  if ("rooms_on" in p || "equips_on" in p || "bens_on" in p) inventaria.refresh().then(() => publishPresence()).catch(() => {});
   if ("owners_on" in p || "consertos_on" in p || "ext_off" in p) publishPresence();
   if ("backup_auto" in p && p.backup_auto !== false) backupSozinho(); // ligou: já olha se falta um
   // Sensores no Home Assistant: on creates the sensor now, off removes it: o sensor de IA só com o Usar IA ligado

@@ -12,7 +12,7 @@ import { tmpDir } from "./_helpers.mjs";
 import { casa } from "./fixtures/home.mjs";
 import { mudaMenu, ymdDe } from "../rootfs/app/services/cardapio.js";
 import { callTool } from "../rootfs/app/ai/ferramentas.js";
-import { Inventario } from "../rootfs/app/integrations/inventario.js";
+import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { diaLivre, eEste, quando, usarAntes, vencendoIn } from "../rootfs/app/integrations/vencendo.js";
 
 const { html } = await import("../frontend/vendor/lit-all.min.js");
@@ -86,7 +86,7 @@ describe("a leitura do InventarIA", () => {
     await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
   });
   after(() => { srv.close(); fs.rmSync(share, { recursive: true, force: true }); });
-  const novo = (avisos = []) => new Inventario({ shareDir: share, log: { warn: (x) => avisos.push(x) } });
+  const novo = (avisos = []) => new Inventaria({ shareDir: share, log: { warn: (x) => avisos.push(x) } });
 
   it("sem o InventarIA, nada; com ele, a lista, guardada por um minuto; um erro não some com a janela", async () => {
     pedidos = [];

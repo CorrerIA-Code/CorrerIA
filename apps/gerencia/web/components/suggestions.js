@@ -1,5 +1,5 @@
 /* As sugestões embaixo de um campo. */
-import { esc } from "../helpers/format.js";
+import { desenhar, html, pedacos } from "../shared/lit.js";
 import { semAcento } from "./photos.js";
 
 /* Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo com
@@ -7,6 +7,7 @@ import { semAcento } from "./photos.js";
    Tocar numa preenche o campo (com os eventos input e change de sempre); sair do campo ou escolher fecha. */
 let SUG = null; // {inp, box}
 function sugFechar() { if (SUG) { SUG.box.remove(); SUG = null; } }
+export const closeIdleSuggestions = () => { if (SUG && document.activeElement !== SUG.inp) sugFechar(); };
 function sugMostrar(inp) {
   const dl = document.getElementById(inp.dataset.sug), q = semAcento(inp.value);
   const ops = dl ? [...new Set([...dl.options].map(o => o.value))].filter(v => v && semAcento(v) !== q && (!q || semAcento(v).includes(q))).slice(0, 6) : [];
@@ -19,13 +20,13 @@ function sugMostrar(inp) {
     (inp.closest('.conta-l, .pref') || inp).insertAdjacentElement('afterend', box);
     SUG = { inp, box };
   }
-  SUG.box.innerHTML = ops.map(v => `<button type="button" class="sug-op" role="option" data-sugv="${esc(v)}">${esc(v)}</button>`).join('');
+  desenhar(pedacos(ops.map(v => html`<button type="button" class="sug-op" role="option" data-sugv="${v}">${v}</button>`)), SUG.box);
 }
 document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input[data-sug], textarea[data-sug]')) sugMostrar(e.target); });
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-sug], textarea[data-sug]')) sugMostrar(e.target); });
 // Os campos de número são de texto; o que não é dígito sai ao digitar
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#hz-anos, #per-atras, #per-frente')) { const d = e.target.value.replace(/\D/g, ''); if (d !== e.target.value) e.target.value = d; } });
-document.addEventListener('focusout', e => { if (SUG && e.target === SUG.inp) setTimeout(() => { if (SUG && document.activeElement !== SUG.inp) sugFechar(); }, 120); });
+document.addEventListener('focusout', e => { if (SUG && e.target === SUG.inp) setTimeout(closeIdleSuggestions, 120); });
 // o toque na sugestão não tira o foco do campo (pointerdown), e o campo recebe o valor como se fosse digitado
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('.sug-op');

@@ -793,7 +793,7 @@ def para_editor(ids_ligados=None):
             for rid, r in RONDAS.items()]
 
 
-def _resumo_inventario(ferr, todas, pessoa):
+def _resumo_inventaria(ferr, todas, pessoa):
     """O resumo do InventarIA (os cômodos e o que está ligado lá), ou {} sem ele."""
     f = next((x for x in todas if x["id"] == "inventario_resumo"), None)
     if not f:
@@ -818,7 +818,7 @@ def disponiveis(ferr, pessoa=None, de_antes=()):
     global COMODOS
     todas = ferr.todas()
     ids = {f["id"] for f in todas}
-    inv = _resumo_inventario(ferr, todas, pessoa)
+    inv = _resumo_inventaria(ferr, todas, pessoa)
     lista = getattr(getattr(ferr, "apps", None), "lista", list)()
     ligado = com_recursos(opcoes(inv) | opcoes_apps(ferr), lista)
     comodos = [str(c.get("nome")) for c in inv.get("comodos") or [] if isinstance(c, dict) and c.get("nome")][:60]

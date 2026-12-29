@@ -9,13 +9,14 @@ import { IAS } from "../components/voice.js";
 import { $, DEMO } from "../core/constants.js";
 import { irPara, render } from "../core/render.js";
 import { api, persistir } from "../core/save.js";
+import { site } from "../core/shared-html.js";
 import { S, normalizar } from "../core/state.js";
-import { SO_CHAVES } from "../core/theme.js";
+import { SO_CHAVES, onlyAdminNote } from "../core/theme.js";
 import { contaDe, materializar, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { brl, clone, esc, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
-import { site } from "../shared/ai-usage.js";
+import { brl, clone, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { attrs, classes, emTexto, html, juntar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { abrirIA, iaLer, iaResultado, semPagamentosFatura } from "./ai-reader.js";
 import { quebraEnd, recolhido } from "./bank-form.js";
@@ -74,12 +75,12 @@ export function avisosEmail() {
   return emailsPendentes().map(it => {
     const t = it.estado === 'conferir' ? totalEmail(it) : 0;
     const cls = it.estado === 'erro' ? ' alerta' : it.estado === 'senha' ? ' neutro' : ' terc';
-    return { n: it.estado === 'lendo' ? 0 : 1, html: `<button class="op" data-a="email-abrir" data-v="${esc(it.id)}"${it.estado === 'lendo' ? ' disabled' : ''}><div class="op-ic${cls}">${ic(it.estado === 'senha' ? 'lock' : it.estado === 'erro' ? 'alert' : doCelular(it) ? 'card' : doExtrato(it) ? 'bank' : doEmail(it) ? 'mail' : 'chat')}</div>
-      <div class="op-t">${doCelular(it) ? `<b>Compras do cartão</b><span>Para conferir · ${esc(resumoEmail(it))}</span>`
-        : doExtrato(it) ? (it.estado === 'erro' ? `<b>${esc(it.de)} parou</b><span>${esc(it.erro)}</span>` : `<b>Extrato ${esc(it.de)}</b><span>${esc(it.assunto || 'Para conferir')} · ${esc(resumoEmail(it))}</span>`)
-        : doEmail(it) ? `<b>Fatura ${esc(it.de || it.endereco)}</b><span>Por e-mail · ${esc(resumoEmail(it))}</span>`
-        : `<b>Enviado por ${esc(it.de)}</b><span>Pelo WhatsApp · ${esc(resumoEmail(it))}</span>`}</div>
-      ${t > 0 ? `<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? '<span class="giro peq"></span>' : ic('chev', 'chev')}</button>` };
+    return { n: it.estado === 'lendo' ? 0 : 1, html: html`<button class="op" data-a="email-abrir" data-v="${it.id}" ?disabled=${it.estado === 'lendo'}><div class="op-ic${cls}">${ic(it.estado === 'senha' ? 'lock' : it.estado === 'erro' ? 'alert' : doCelular(it) ? 'card' : doExtrato(it) ? 'bank' : doEmail(it) ? 'mail' : 'chat')}</div>
+      <div class="op-t">${doCelular(it) ? html`<b>Compras do cartão</b><span>Para conferir · ${resumoEmail(it)}</span>`
+        : doExtrato(it) ? (it.estado === 'erro' ? html`<b>${it.de} parou</b><span>${it.erro}</span>` : html`<b>Extrato ${it.de}</b><span>${it.assunto || 'Para conferir'} · ${resumoEmail(it)}</span>`)
+        : doEmail(it) ? html`<b>Fatura ${it.de || it.endereco}</b><span>Por e-mail · ${resumoEmail(it)}</span>`
+        : html`<b>Enviado por ${it.de}</b><span>Pelo WhatsApp · ${resumoEmail(it)}</span>`}</div>
+      ${t > 0 ? html`<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? html`<span class="giro peq"></span>` : ic('chev', 'chev')}</button>` };
   });
 }
 // tocar no aviso: a conferência do que a IA leu; com senha, o PDF com o campo da senha; com erro, lê de novo
@@ -104,33 +105,33 @@ export function cardEmail() {
   const a = S.d.ajustes, on = a.email === true;
   if (on && S.emails === undefined) carregarEmails(true);
   const E = S.emails, daqui = !daCasa().ha || !!((E && E.caixas) || []).length;  // Sem o Home Assistant, a caixa de entrada aberta pelo app
-  let h = `<section class="card" id="email">${maisCab('mail', 'Faturas por e-mail')}
-    ${linhaChave('email', on, 'Ler as faturas do e-mail', on && !daqui && E && E.conectada ? 'Recebendo os e-mails pelo Home Assistant.' : 'A IA lê as faturas em PDF que chegam no e-mail e deixa para você conferir no Agora.')}`;
-  if (!on) return h + '</section>';
+  let h = juntar(html`${maisCab('mail', 'Faturas por e-mail')}
+    ${linhaChave('email', on, 'Ler as faturas do e-mail', on && !daqui && E && E.conectada ? 'Recebendo os e-mails pelo Home Assistant.' : 'A IA lê as faturas em PDF que chegam no e-mail e deixa para você conferir no Agora.')}`);
+  if (!on) return html`<section class="card" id="email">${h}</section>`;
   // a conta de e-mail é a integração IMAP do Home Assistant
   const C = E ? E.contas : undefined;
-  if (!E) h += faltaCartao('emails') || `<div class="status manual">Procurando as contas de e-mail…</div>`;
-  else if (daqui) h += contasDeEmail(E) + procurarEmail(E);
-  else if (!C) h += `<div class="status manual">Não consegui ver as contas de e-mail do Home Assistant.</div>`;
-  else if (!C.length) h += `<div class="status manual">Nenhuma conta de e-mail no Home Assistant. Adicione a integração IMAP: no Gmail, imap.gmail.com, porta 993, com uma senha de app.</div>`;
-  else h += `<div class="status${C.every(c => c.ok) && E.conectada ? '' : ' manual'}">${C.map(c => esc(c.nome) + (c.ok ? '' : ' (com erro no Home Assistant)')).join(' · ')}${E.conectada ? '' : ' · conectando…'}</div>`
-    + procurarEmail(E);
+  if (!E) h = juntar(h, faltaCartao('emails') || html`<div class="status manual">Procurando as contas de e-mail…</div>`);
+  else if (daqui) h = juntar(h, contasDeEmail(E), procurarEmail(E));
+  else if (!C) h = juntar(h, html`<div class="status manual">Não consegui ver as contas de e-mail do Home Assistant.</div>`);
+  else if (!C.length) h = juntar(h, html`<div class="status manual">Nenhuma conta de e-mail no Home Assistant. Adicione a integração IMAP: no Gmail, imap.gmail.com, porta 993, com uma senha de app.</div>`);
+  else h = juntar(h, html`<div class="status${C.every(c => c.ok) && E.conectada ? '' : ' manual'}">${C.map(c => emTexto(c.nome) + (c.ok ? '' : ' (com erro no Home Assistant)')).join(' · ')}${E.conectada ? '' : ' · conectando…'}</div>`,
+    procurarEmail(E));
   const de = a.email_de || [];
-  h += `<div class="campo email-campo"><label for="email-de">${ic('mail', 'ic-s')}De quem</label>
-    ${de.length ? `<div class="chips email-de">${de.map(r => `<button class="chip on" data-a="email-de-rm" data-v="${esc(r)}" aria-label="Tirar ${esc(r)}">${esc(r)}${ic('x', 'ic-s')}</button>`).join('')}</div>` : ''}
+  h = juntar(h, html`<div class="campo email-campo"><label for="email-de">${ic('mail', 'ic-s')}De quem</label>
+    ${de.length ? html`<div class="chips email-de">${de.map(r => html`<button class="chip on" data-a="email-de-rm" data-v="${r}" aria-label="Tirar ${r}">${r}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
     <div class="email-add"><input id="email-de" class="inp" placeholder="Ex.: bancoazul.com.br" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" enterkeyhint="done"><button class="btn nova" data-a="email-de-add">${ic('plus')}Adicionar</button></div>
-    <div class="ajuda">${de.length ? 'Só os e-mails desses remetentes.' : 'Sem nenhum, os e-mails com PDF e “fatura”, “boleto”, “recibo” ou “assinatura” no assunto.'}</div></div>`;
+    <div class="ajuda">${de.length ? 'Só os e-mails desses remetentes.' : 'Sem nenhum, os e-mails com PDF e “fatura”, “boleto”, “recibo” ou “assinatura” no assunto.'}</div></div>`);
   // as regras: os fixos à vista; Nunca considerar e os e-mails ignorados ficam no fim, recolhidos
-  const R = a.email_remetentes || [], regra = r => `<div class="email-l"><span><b>${esc(r.de)}</b>
-      <small>${r.acao === 'nunca' ? 'Nunca considerar' : 'Fixo: ' + esc((S.d.recorrencias.find(x => x.id === r.fixo) || {}).descricao || 'que saiu')}</small></span>
-      <button class="icbtn" data-a="email-regra-rm" data-v="${esc(r.de)}" tabindex="-1" aria-label="Tirar a regra de ${esc(r.de)}">${ic('trash', 'ic-s')}</button></div>`;
+  const R = a.email_remetentes || [], regra = r => html`<div class="email-l"><span><b>${r.de}</b>
+      <small>${r.acao === 'nunca' ? 'Nunca considerar' : 'Fixo: ' + emTexto((S.d.recorrencias.find(x => x.id === r.fixo) || {}).descricao || 'que saiu')}</small></span>
+      <button class="icbtn" data-a="email-regra-rm" data-v="${r.de}" tabindex="-1" aria-label="Tirar a regra de ${r.de}">${ic('trash', 'ic-s')}</button></div>`;
   const fixas = R.filter(r => r.acao === 'fixo'), nunca = R.filter(r => r.acao === 'nunca');
-  if (fixas.length) h += `<div class="campo email-regras"><div class="lbl">${ic('users', 'ic-s')}Remetentes</div>${fixas.map(regra).join('')}</div>`;
+  h = juntar(h, fixas.length ? html`<div class="campo email-regras"><div class="lbl">${ic('users', 'ic-s')}Remetentes</div>${fixas.map(regra)}</div>` : '');
   const todos = ((E && E.itens) || []).filter(doEmail), L = todos.filter(x => x.estado !== 'ignorado').slice(0, 5), ign = todos.filter(x => x.estado === 'ignorado').slice(0, 10);
-  if (L.length) h += `<h3 class="ia-sec">Recebidos</h3><div class="emails">${L.map(linhaEmail).join('')}</div>`;
-  h += recolhido('email-ignorados', 'Ignorados', ign.length, `<div class="emails">${ign.map(linhaEmail).join('')}</div>`)
-    + recolhido('email-nunca', 'Nunca considerar', nunca.length, `<div class="email-regras">${nunca.map(regra).join('')}</div>`);
-  return h + '</section>';
+  h = juntar(h, L.length ? html`<h3 class="ia-sec">Recebidos</h3><div class="emails">${L.map(linhaEmail)}</div>` : '');
+  h = juntar(h, recolhido('email-ignorados', 'Ignorados', ign.length, html`<div class="emails">${ign.map(linhaEmail)}</div>`),
+    recolhido('email-nunca', 'Nunca considerar', nunca.length, html`<div class="email-regras">${nunca.map(regra)}</div>`));
+  return html`<section class="card" id="email">${h}</section>`;
 }
 /* A compra do cartão pelo aviso do banco. O app Home Assistant do Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele; a
    compra aprovada entra no Agora, para conferir. Cada celular tem a chave dele. */
@@ -138,56 +139,56 @@ export function cardCompras() {
   const on = comprasOn();
   if (on && S.emails === undefined) carregarEmails(true);
   const C = S.emails && S.emails.compras, L = (C && C.celulares) || [];
-  let h = `<section class="card" id="compras">${maisCab('card', 'Compras do cartão')}
-    ${linhaChave('compras', on, 'Trazer as compras do aviso do banco', 'A compra aprovada aparece no Agora com a loja e o valor, para você conferir.')}`;
-  if (!on) return h + '</section>';
-  if (!C) h += faltaCartao('emails') || '<div class="status manual">Procurando os celulares…</div>';
-  else if (!C.celulares) h += `<div class="status manual">Não consegui ver os celulares ${daCasa().ha ? 'do Home Assistant' : 'da casa'}.</div>`;
-  else if (L.length) h += `<div class="sub-op">${L.map(c => `<div class="linha-sw"><div>${tituloLinha('smartphone', esc(c.nome))}${c.pessoa ? `<span>${esc(c.pessoa)}</span>` : ''}</div>
-      <button class="sw${c.on ? ' on' : ''}" data-a="compra-cel" data-k="${esc(c.ent)}" role="switch" aria-checked="${!!c.on}" aria-label="${esc(c.nome)}"></button></div>`).join('')}</div>`;
-  const passos = !daCasa().ha ? `<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os apps usam</b>.</li>
+  let h = juntar(html`${maisCab('card', 'Compras do cartão')}
+    ${linhaChave('compras', on, 'Trazer as compras do aviso do banco', 'A compra aprovada aparece no Agora com a loja e o valor, para você conferir.')}`);
+  if (!on) return html`<section class="card" id="compras">${h}</section>`;
+  if (!C) h = juntar(h, faltaCartao('emails') || html`<div class="status manual">Procurando os celulares…</div>`);
+  else if (!C.celulares) h = juntar(h, html`<div class="status manual">Não consegui ver os celulares ${daCasa().ha ? 'do Home Assistant' : 'da casa'}.</div>`);
+  else h = juntar(h, L.length ? html`<div class="sub-op">${L.map(c => html`<div class="linha-sw"><div>${tituloLinha('smartphone', c.nome)}${c.pessoa ? html`<span>${c.pessoa}</span>` : ''}</div>
+      <button class="sw${c.on ? ' on' : ''}" data-a="compra-cel" data-k="${c.ent}" role="switch" aria-checked="${!!c.on}" aria-label="${c.nome}"></button></div>`)}</div>` : '');
+  const passos = !daCasa().ha ? html`<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os apps usam</b>.</li>
       <li>Ligue <b>Compras do cartão</b> e deixe o aplicativo ler os avisos.</li>
       <li>Em <b>Escolher os bancos</b>, marque só os aplicativos dos bancos.</li>
-      <li>Volte aqui: o celular aparece em até 5 minutos.</li></ol>` : `<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
+      <li>Volte aqui: o celular aparece em até 5 minutos.</li></ol>` : html`<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
       <li>Ligue <b>Última notificação</b> e deixe o app ler os avisos.</li>
       <li>Na lista de permissão desse sensor, marque só os aplicativos dos bancos.</li>
       <li>O celular aparece aqui depois do próximo aviso do banco.</li></ol>`;
-  if (C && C.celulares) h += L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus').replace(' (1)</button>', '</button>') : `<div class="passos-box"><b>Como configurar</b>${passos}</div>`;
-  return h + '</section>';
+  h = juntar(h, (C && C.celulares) ? (L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${passos}</div>`) : '');
+  return html`<section class="card" id="compras">${h}</section>`;
 }
 /* O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos no Meu Pluggy e cola aqui as chaves e o código de cada banco; o que é novo
    entra no Agora, na conferência do extrato em arquivo. As chaves ficam no servidor (só o fim volta). */
 function campoOF(k, icone, titulo, dica, segredo) {
-  return `<div class="campo">${rotuloCampo(icone, titulo, 'of-' + k)}
-    <input class="inp" id="of-${k}" data-of="${k}"${segredo ? ' type="password"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc((S.ofRasc || {})[k] || '')}" placeholder="${dica}"></div>`;
+  return html`<div class="campo">${rotuloCampo(icone, titulo, 'of-' + k)}
+    <input class="inp" id="of-${k}" data-of="${k}" type=${segredo ? 'password' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo((S.ofRasc || {})[k] || '')} placeholder="${dica}"></div>`;
 }
 export function cardOpenFinance() {
   const on = openFinanceOn();
   if (on && S.emails === undefined) carregarEmails(true);
-  const B = S.emails && S.emails.bancos, ocupado = S.ofBusca ? ' disabled' : '', dono = administra();
-  let h = `<section class="card" id="openfinance">${maisCab('bank', 'Bancos pelo Open Finance')}
-    ${linhaChave('openfinance', on, 'Trazer o extrato sozinho', 'O que entra e sai das contas e dos cartões aparece no Agora, para você conferir.')}`;
-  if (!on) return h + '</section>';
-  if (!B) return h + (faltaCartao('emails') || '<div class="status manual">Carregando…</div>') + '</section>';
+  const B = S.emails && S.emails.bancos, ocupado = S.ofBusca ? { disabled: true } : null, dono = administra();
+  let h = juntar(html`${maisCab('bank', 'Bancos pelo Open Finance')}
+    ${linhaChave('openfinance', on, 'Trazer o extrato sozinho', 'O que entra e sai das contas e dos cartões aparece no Agora, para você conferir.')}`);
+  if (!on) return html`<section class="card" id="openfinance">${h}</section>`;
+  if (!B) return html`<section class="card" id="openfinance">${h}${faltaCartao('emails') || html`<div class="status manual">Carregando…</div>`}</section>`;
   const meu = site('https://meu.pluggy.ai', 'Meu Pluggy'), codigo = 'O itemId, em Acesso à API';
-  if (!B.tem && !dono) return h + `<div class="status manual">Nenhum banco ligado.</div>${SO_CHAVES}</section>`;
-  if (!B.tem) return h + `<div class="passos-box"><b>Como configurar</b><ol class="passos">
+  if (!B.tem && !dono) return html`<section class="card" id="openfinance">${h}<div class="status manual">Nenhum banco ligado.</div>${SO_CHAVES}</section>`;
+  if (!B.tem) return html`<section class="card" id="openfinance">${h}<div class="passos-box"><b>Como configurar</b><ol class="passos">
       <li>Abra o ${meu}, crie a sua conta e ligue os seus bancos. A Pluggy lê o extrato com a sua autorização e passa para o GerencIA.</li>
       <li>Lá, em <b>Acesso à API</b>, ligue o acesso e escolha os bancos.</li>
       <li>Copie o Client ID, o Client Secret e o itemId de um banco e cole aqui.</li></ol></div>
     ${campoOF('id', 'lock', 'Client ID', 'Cole aqui')}${campoOF('segredo', 'lock', 'Client Secret', 'Cole aqui', true)}${campoOF('item', 'bank', 'Código do banco', codigo)}
-    <button class="btn out larga" data-a="of-salvar"${ocupado}>${ic('check')}Salvar e testar</button></section>`;
+    <button class="btn out larga" data-a="of-salvar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button></section>`;
   const quando = B.atualizado_em ? quandoCurto(B.atualizado_em) : '';
-  h += `<div class="status${B.erro || B.bancos.some(b => b.situacao !== 'ok') ? ' manual' : ''}">Chave ${esc(B.fim)}${quando ? ` · atualizado ${quando}` : ''}${B.erro ? '<br>' + esc(B.erro) : ''}</div>`;
-  if (B.trocar && dono) h += `${campoOF('segredo', 'lock', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar"${ocupado}>${ic('check')}Salvar e testar</button>`;
-  h += (B.bancos || []).map(b => `<div class="of-banco"><div class="email-l"><span><b>${esc(b.nome)}</b>${b.situacao === 'ok' ? '' : `<small class="of-parou">${b.situacao === 'entrar' ? `Parou. Entre de novo no ${meu}.` : `Saiu do ${meu}.${dono ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${dono ? `
-      <button class="icbtn" data-a="of-tirar" data-v="${esc(b.item)}" tabindex="-1" aria-label="Tirar ${esc(b.nome)}">${ic('trash', 'ic-s')}</button>` : ''}</div>
-    <div class="sub-op">${b.contas.map(c => { const nome = c.nome + (c.final ? ' final ' + c.final : ''); return `<div class="linha-sw"><div>${tituloLinha(c.cartao ? 'card' : 'wallet', esc(nome))}</div>
-      <button class="sw${c.on ? ' on' : ''}" data-a="of-conta" data-k="${esc(c.id)}" role="switch" aria-checked="${!!c.on}" aria-label="${esc(b.nome + ', ' + nome)}"></button></div>`; }).join('') || '<div class="ajuda">Nenhuma conta nesse banco.</div>'}</div></div>`).join('');
-  if (!dono) return h + (B.bancos.length ? `<button class="btn out pe" data-a="of-atualizar"${ocupado}>${ic('refresh')}Atualizar agora</button>` : '') + SO_CHAVES + '</section>';
-  return h + `<div class="campo">${rotuloCampo('plus', B.bancos.length ? 'Outro banco' : 'Código do banco', 'of-item')}
-      <div class="email-add"><input id="of-item" class="inp" data-of="item" value="${esc((S.ofRasc || {}).item || '')}" placeholder="${codigo}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn nova" data-a="of-item"${ocupado}>${ic('plus')}Adicionar</button></div></div>
-    <div class="inv-acoes pe"><button class="btn out" data-a="of-atualizar"${ocupado || (B.bancos.length ? '' : ' disabled')}>${ic('refresh')}Atualizar agora</button>
+  h = juntar(h, html`<div class="status${B.erro || B.bancos.some(b => b.situacao !== 'ok') ? ' manual' : ''}">Chave ${B.fim}${quando ? ` · atualizado ${quando}` : ''}${B.erro ? html`<br>${B.erro}` : ''}</div>`);
+  h = juntar(h, (B.trocar && dono) ? html`${campoOF('segredo', 'lock', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>` : '');
+  h = juntar(h, (B.bancos || []).map(b => html`<div class="of-banco"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? '' : html`<small class="of-parou">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${meu}.` : html`Saiu do ${meu}.${dono ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${dono ? html`
+      <button class="icbtn" data-a="of-tirar" data-v="${b.item}" tabindex="-1" aria-label="Tirar ${b.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>
+    <div class="sub-op">${pedacos(b.contas.map(c => { const nome = c.nome + (c.final ? ' final ' + c.final : ''); return html`<div class="linha-sw"><div>${tituloLinha(c.cartao ? 'card' : 'wallet', nome)}</div>
+      <button class="sw${c.on ? ' on' : ''}" data-a="of-conta" data-k="${c.id}" role="switch" aria-checked="${!!c.on}" aria-label="${b.nome + ', ' + nome}"></button></div>`; })) || html`<div class="ajuda">Nenhuma conta nesse banco.</div>`}</div></div>`));
+  if (!dono) return html`<section class="card" id="openfinance">${h}${B.bancos.length ? html`<button class="btn out pe" data-a="of-atualizar" ${attrs(ocupado)}>${ic('refresh')}Atualizar agora</button>` : ''}${SO_CHAVES}</section>`;
+  return html`<section class="card" id="openfinance">${h}<div class="campo">${rotuloCampo('plus', B.bancos.length ? 'Outro banco' : 'Código do banco', 'of-item')}
+      <div class="email-add"><input id="of-item" class="inp" data-of="item" .value=${valorVivo((S.ofRasc || {}).item || '')} placeholder="${codigo}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn nova" data-a="of-item" ${attrs(ocupado)}>${ic('plus')}Adicionar</button></div></div>
+    <div class="inv-acoes pe"><button class="btn out" data-a="of-atualizar" ${attrs(ocupado || B.bancos.length ? null : { disabled: true })}>${ic('refresh')}Atualizar agora</button>
       <button class="btn perigo" data-a="of-apagar">${ic('trash')}Tirar as chaves</button></div></section>`;
 }
 // espera: o que aparece enquanto a Pluggy responde; limpa: o que foi colado e já está guardado
@@ -207,18 +208,17 @@ export const rascOF = k => String(($('#of-' + k) || {}).value || '').trim();
 /* As contas de e-mail sem o Home Assistant. A senha é a de app, só para isto: o app só lê, e ela não volta para a tela */
 export const CONHECIDOS = /@(gmail|googlemail|icloud|me|mac|yahoo|aol|zoho|fastmail)\.com$|@yahoo\.com\.br$|@(uol|bol|terra)\.com\.br$/i;
 function contasDeEmail(E) {
-  const dono = administra(), L = E.caixas || [], R = S.mailRasc || {}, ruim = L.find(c => c.recusada), novo = !L.length || ruim || S.mailNova, ocupado = S.mailBusca ? ' disabled' : '';
+  const dono = administra(), L = E.caixas || [], R = S.mailRasc || {}, ruim = L.find(c => c.recusada), novo = !L.length || ruim || S.mailNova, ocupado = S.mailBusca ? { disabled: true } : null;
   const end = R.email != null ? R.email : ruim ? ruim.nome : '';
-  const campo = (k, icone, titulo, dica, valor, tipo) => `<div class="campo">${rotuloCampo(icone, titulo, 'mail-' + k)}
-    <input class="inp" id="mail-${k}" data-mail="${k}" type="${tipo}"${tipo === 'email' ? ' inputmode="email"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(valor || '')}" placeholder="${dica}"></div>`;
-  return (L.length ? `<div class="email-contas">${L.map(c => `<div class="email-l"><span><b>${esc(c.nome)}</b>${c.erro ? `<small class="of-parou">${esc(c.erro)}</small>` : '<small>Confere a caixa de entrada a cada 5 minutos.</small>'}</span>${dono ? `
-      <button class="icbtn" data-a="mail-tirar" data-v="${esc(c.id)}" tabindex="-1" aria-label="Tirar ${esc(c.nome)}">${ic('trash', 'ic-s')}</button>` : ''}</div>`).join('')}</div>` : !dono ? '<div class="status manual">Nenhuma conta de e-mail ligada.</div>' : `<div class="passos-box"><b>Como configurar</b><ol class="passos">
+  const campo = (k, icone, titulo, dica, valor, tipo) => html`<div class="campo">${rotuloCampo(icone, titulo, 'mail-' + k)}
+    <input class="inp" id="mail-${k}" data-mail="${k}" type="${tipo}" inputmode=${tipo === 'email' ? 'email' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(valor || '')} placeholder="${dica}"></div>`;
+  return pedacos([L.length ? html`<div class="email-contas">${L.map(c => html`<div class="email-l"><span><b>${c.nome}</b>${c.erro ? html`<small class="of-parou">${c.erro}</small>` : html`<small>Confere a caixa de entrada a cada 5 minutos.</small>`}</span>${dono ? html`
+      <button class="icbtn" data-a="mail-tirar" data-v="${c.id}" tabindex="-1" aria-label="Tirar ${c.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>`)}</div>` : !dono ? html`<div class="status manual">Nenhuma conta de e-mail ligada.</div>` : html`<div class="passos-box"><b>Como configurar</b><ol class="passos">
       <li>No Gmail, ligue a verificação em duas etapas e crie uma ${site('https://myaccount.google.com/apppasswords', 'senha de app')}. Nos outros provedores, ela fica na parte de segurança da conta.</li>
-      <li>Escreva aqui o seu e-mail e a senha de app. O app só lê: nada muda na sua caixa de entrada.</li></ol></div>`)
-    + (!dono ? SO_CHAVES.replace('nota', 'nota antes') : !novo ? `<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>`
-      : `${campo('email', 'mail', 'E-mail', 'ana@exemplo.com', end, 'email')}${campo('senha', 'lock', 'Senha de app', 'Cole aqui', R.senha, 'password')}
-    <div id="mail-serv"${!/@.+\../.test(end) || CONHECIDOS.test(end) || (ruim && ruim.nome === end) ? ' hidden' : ''}>${campo('servidor', 'globe', 'Servidor IMAP', 'imap.exemplo.com.br', R.servidor, 'text')}</div>
-    <button class="btn out larga" data-a="mail-salvar"${ocupado}>${ic('check')}Salvar e testar</button>`);
+      <li>Escreva aqui o seu e-mail e a senha de app. O app só lê: nada muda na sua caixa de entrada.</li></ol></div>`, !dono ? onlyAdminNote('nota antes') : !novo ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>`
+      : html`${campo('email', 'mail', 'E-mail', 'ana@exemplo.com', end, 'email')}${campo('senha', 'lock', 'Senha de app', 'Cole aqui', R.senha, 'password')}
+    <div id="mail-serv" ?hidden=${live(!!(!/@.+\../.test(end) || CONHECIDOS.test(end) || (ruim && ruim.nome === end)))}>${campo('servidor', 'globe', 'Servidor IMAP', 'imap.exemplo.com.br', R.servidor, 'text')}</div>
+    <button class="btn out larga" data-a="mail-salvar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>`]);
 }
 export function mailAcao(corpo, ok, espera) {
   if (S.mailBusca) return Promise.resolve();
@@ -231,21 +231,21 @@ export function mailAcao(corpo, ok, espera) {
 function procurarEmail(E) {
   if (![...(E.contas || []), ...(E.caixas || [])].some(c => c.ok)) return '';
   const P = E.procura || {};
-  if (P.rodando) return `<button class="btn out larga email-procurar" disabled>${ic('search', 'ic-s')}Procurando… ${P.vistos} de ${P.total}</button>
-    <div class="ajuda">${esc(P.etapa || '')}</div>`;
+  if (P.rodando) return html`<button class="btn out larga email-procurar" disabled>${ic('search', 'ic-s')}Procurando… ${P.vistos} de ${P.total}</button>
+    <div class="ajuda">${P.etapa || ''}</div>`;
   const fim = !P.fim ? 'Abre os 30 e-mails mais novos e lê as faturas que achar.'
-    : P.erro ? esc(P.erro)
+    : P.erro ? P.erro
       : P.achados ? `Achei ${plural(P.achados, 'fatura', 'faturas')} nos ${P.vistos} e-mails mais novos.`
         : P.pdfs ? `Nenhuma fatura nos ${P.vistos} e-mails mais novos; ${P.pdfs === 1 ? 'o PDF que achei está' : 'os PDFs que achei estão'} em Recebidos.`
           : `Nenhum PDF nos ${P.vistos} e-mails mais novos.`;
-  return `<button class="btn out larga email-procurar" data-a="email-procurar">${ic('search', 'ic-s')}Procurar faturas agora</button><div class="ajuda">${fim}</div>`;
+  return html`<button class="btn out larga email-procurar" data-a="email-procurar">${ic('search', 'ic-s')}Procurar faturas agora</button><div class="ajuda">${fim}</div>`;
 }
 function linhaEmail(it) {
   const ler = ['fora', 'erro', 'ignorado'].includes(it.estado);
   const dt = pData(String(it.data || it.recebido_em || '').slice(0, 10)), rg = regraEmail(it.endereco), fx = rg && rg.acao === 'fixo' && S.d.recorrencias.find(r => r.id === rg.fixo);
-  return `<div class="email-l"><span><b>${esc(it.de || it.endereco)}</b><small>${junta([esc(it.assunto || it.arquivo), dt && fDataC(dt)])}</small>${fx ? `<small class="email-fixo">${ic('repeat', 'ic-s')}${esc(fx.descricao)}</small>` : ''}</span>
-    ${ler ? `<button class="btn out peq" data-a="email-ler" data-v="${esc(it.id)}">${ic('ia', 'ic-s')}Ler</button>` : `<em class="email-st st-${it.estado}">${EMAIL_ST[it.estado]}</em>`}
-    <button class="icbtn" data-a="email-menu" data-v="${esc(it.id)}" aria-label="Mais de ${esc(it.endereco || it.de || 'este e-mail')}">${ic('dots')}</button></div>`;
+  return html`<div class="email-l"><span><b>${it.de || it.endereco}</b><small>${junta([it.assunto || it.arquivo, dt && fDataC(dt)])}</small>${fx ? html`<small class="email-fixo">${ic('repeat', 'ic-s')}${fx.descricao}</small>` : ''}</span>
+    ${ler ? html`<button class="btn out peq" data-a="email-ler" data-v="${it.id}">${ic('ia', 'ic-s')}Ler</button>` : html`<em class="email-st st-${it.estado}">${EMAIL_ST[it.estado]}</em>`}
+    <button class="icbtn" data-a="email-menu" data-v="${it.id}" aria-label="Mais de ${it.endereco || it.de || 'este e-mail'}">${ic('dots')}</button></div>`;
 }
 // Recebidos › ⋯: um menu com Abrir o PDF (o arquivo do e-mail, baixado e aberto pelo celular) e E-mails deste remetente (as regras), que abre por
 // cima e volta para o menu no Voltar
@@ -253,10 +253,10 @@ export function abrirMenuEmail(id) {
   const it = ((S.emails && S.emails.itens) || []).find(x => x.id === id);
   if (!it) return;
   abrirFolha(() => ({
-    titulo: esc(it.de || it.endereco || 'E-mail'),
-    corpo: `${it.assunto ? `<p class="nota email-menu-ass">${esc(it.assunto)}</p>` : ''}<div class="email-menu">
-      <a class="btn larga" href="api/emails/arquivo?id=${encodeURIComponent(it.id)}" download="${esc(it.arquivo || 'fatura.pdf')}" target="_blank" rel="noopener">${ic('file', 'ic-s')}Abrir o PDF</a>
-      ${it.endereco ? `<button class="btn larga" data-a="email-remetente" data-v="${esc(it.id)}">${ic('mail', 'ic-s')}E-mails deste remetente</button>` : ''}</div>`,
+    titulo: it.de || it.endereco || 'E-mail',
+    corpo: html`${it.assunto ? html`<p class="nota email-menu-ass">${it.assunto}</p>` : ''}<div class="email-menu">
+      <a class="btn larga" href="api/emails/arquivo?id=${encodeURIComponent(it.id)}" download="${it.arquivo || 'fatura.pdf'}" target="_blank" rel="noopener">${ic('file', 'ic-s')}Abrir o PDF</a>
+      ${it.endereco ? html`<button class="btn larga" data-a="email-remetente" data-v="${it.id}">${ic('mail', 'ic-s')}E-mails deste remetente</button>` : ''}</div>`,
   }));
 }
 /* As regras por remetente (Recebidos › ⋯): Sempre é um fixo (lido todo mês; o valor vai para o fixo do mês, que pode
@@ -282,19 +282,19 @@ function montarRemetente() {
   const txt = { '': 'Lido quando o assunto fala de fatura, boleto, recibo ou assinatura.', fixo: 'Lido sempre, e o valor vai para o fixo do mês.', nunca: 'Não entra, mesmo com fatura ou boleto no assunto.' }[f.acao];
   return {
     titulo: 'E-mails deste remetente',
-    corpo: `<div class="campo"><div class="lbl">Vale para</div><div class="chips" style="margin:0">
-        <button class="chip${f.de === f.end ? ' on' : ''}" data-a="frem-de" data-v="${esc(f.end)}">${ic('mail', 'ic-s')}${quebraEnd(f.end)}</button>
-        ${f.dom ? `<button class="chip${f.de === f.dom ? ' on' : ''}" data-a="frem-de" data-v="${esc(f.dom)}">${ic('layers', 'ic-s')}Todo o ${quebraEnd(f.dom)}</button>` : ''}</div></div>
+    corpo: html`<div class="campo"><div class="lbl">Vale para</div><div class="chips" style="margin:0">
+        <button class="chip${f.de === f.end ? ' on' : ''}" data-a="frem-de" data-v="${f.end}">${ic('mail', 'ic-s')}${quebraEnd(f.end)}</button>
+        ${f.dom ? html`<button class="chip${f.de === f.dom ? ' on' : ''}" data-a="frem-de" data-v="${f.dom}">${ic('layers', 'ic-s')}Todo o ${quebraEnd(f.dom)}</button>` : ''}</div></div>
       <div class="campo"><div class="lbl">O que fazer</div><div class="seg" style="margin:0" role="radiogroup" aria-label="O que fazer">
-        ${[['', 'Normal'], ['fixo', 'É um fixo'], ['nunca', 'Nunca']].map(([v, t]) => `<button class="${f.acao === v ? 'on' : ''}" data-a="frem-acao" data-v="${v}" role="radio" aria-checked="${f.acao === v}">${ic({ '': 'check', fixo: 'repeat', nunca: 'x' }[v], 'ic-s')}${t}</button>`).join('')}</div>
+        ${[['', 'Normal'], ['fixo', 'É um fixo'], ['nunca', 'Nunca']].map(([v, t]) => html`<button class="${f.acao === v ? 'on' : ''}" data-a="frem-acao" data-v="${v}" role="radio" aria-checked="${f.acao === v}">${ic({ '': 'check', fixo: 'repeat', nunca: 'x' }[v], 'ic-s')}${t}</button>`)}</div>
         <div class="ajuda">${txt}</div></div>
-      ${f.acao === 'fixo' ? `<div class="campo"><label for="frem-fixo">Fixo</label><select id="frem-fixo" class="inp" data-frem="fixo">
-          <option value=""${f.fixo ? '' : ' selected'}>Escolha o fixo</option>${fixos.map(r => `<option value="${esc(r.id)}"${r.id === f.fixo ? ' selected' : ''}>${esc(r.descricao)}${+r.valor ? ' · ' + brl(+r.valor) : ''}</option>`).join('')}
-          <option value="novo"${f.fixo === 'novo' ? ' selected' : ''}>+ Novo fixo</option></select></div>
-        ${f.fixo === 'novo' ? `<div class="campo frem-novo"><label for="frem-nome">Nome do fixo</label><input id="frem-nome" class="inp${f.erro && !String(f.novoNome || '').trim() ? ' erro' : ''}" data-frem="novoNome" aria-required="true" value="${esc(f.novoNome)}" autocomplete="off" maxlength="60">
+      ${f.acao === 'fixo' ? html`<div class="campo"><label for="frem-fixo">Fixo</label><select id="frem-fixo" class="inp" data-frem="fixo">
+          <option value="" .selected=${live(!f.fixo)}>Escolha o fixo</option>${fixos.map(r => html`<option value="${r.id}" .selected=${live(r.id === f.fixo)}>${r.descricao}${+r.valor ? ' · ' + brl(+r.valor) : ''}</option>`)}
+          <option value="novo" .selected=${live(f.fixo === 'novo')}>+ Novo fixo</option></select></div>
+        ${f.fixo === 'novo' ? html`<div class="campo frem-novo"><label for="frem-nome">Nome do fixo</label><input id="frem-nome" class="inp" ${classes({ erro: f.erro && !String(f.novoNome || '').trim() })} data-frem="novoNome" aria-required="true" .value=${valorVivo(f.novoNome)} autocomplete="off" maxlength="60">
           <div class="ajuda">Todo dia ${f.dia}, em Assinaturas. O valor vem da leitura do e-mail.</div></div>` : ''}` : ''}
-      ${f.erro ? `<div class="msg-erro">${esc(f.erro)}</div>` : ''}`,
-    pe: `<button class="btn pri" data-a="frem-salvar">${ic('check')}Salvar</button>`,
+      ${f.erro ? html`<div class="msg-erro">${f.erro}</div>` : ''}`,
+    pe: html`<button class="btn pri" data-a="frem-salvar">${ic('check')}Salvar</button>`,
   };
 }
 export function salvarRemetente() {
@@ -328,12 +328,12 @@ export function abrirFixoIA(k) {
   const fixos = fixosAtivos().filter(r => r.tipo !== 'receita'), perto = semAcento(it.descricao).slice(0, 5);
   // o fixo de nome parecido vem primeiro
   fixos.sort((a, b) => (semAcento(b.descricao).startsWith(perto) ? 1 : 0) - (semAcento(a.descricao).startsWith(perto) ? 1 : 0));
-  const op = (v, icone, t, sub) => `<button class="op" data-a="ia-fixo-usar" data-i="${k}" data-v="${esc(v)}"><div class="op-ic">${ic(icone)}</div><div class="op-t"><b>${t}</b><span>${sub}</span></div>${it.fixo === v ? ic('check', 'chev') : ''}</button>`;
+  const op = (v, icone, t, sub) => html`<button class="op" data-a="ia-fixo-usar" data-i="${k}" data-v="${v}"><div class="op-ic">${ic(icone)}</div><div class="op-t"><b>${t}</b><span>${sub}</span></div>${it.fixo === v ? ic('check', 'chev') : ''}</button>`;
   abrirFolha(() => ({
     titulo: 'Despesa fixa',
-    corpo: `<p class="da-intro junta">${esc(it.descricao)} · ${brl(it.valor)}</p><div class="ia-fixos">
-      ${op('novo', 'plus', 'Novo fixo', `${esc(it.descricao)} · ${brl(it.valor)} todo dia ${diaDe(it.data)}`)}
-      ${fixos.map(r => op(r.id, 'repeat', esc(r.descricao), `${+r.valor ? brl(+r.valor) + ' · ' : ''}todo dia ${r.dia}`)).join('')}
+    corpo: html`<p class="da-intro junta">${it.descricao} · ${brl(it.valor)}</p><div class="ia-fixos">
+      ${op('novo', 'plus', 'Novo fixo', `${emTexto(it.descricao)} · ${brl(it.valor)} todo dia ${diaDe(it.data)}`)}
+      ${fixos.map(r => op(r.id, 'repeat', r.descricao, `${+r.valor ? brl(+r.valor) + ' · ' : ''}todo dia ${r.dia}`))}
       ${it.fixo ? op('', 'x', 'Não é fixo', 'Lança só este.') : ''}</div>`,
   }), null, true);
 }

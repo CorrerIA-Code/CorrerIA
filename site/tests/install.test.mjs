@@ -26,7 +26,7 @@ test("o compose.yml liga os 8, cada um no nome que o site procura, com a pasta d
   for (const a of APPS) {
     const nome = maquina(a), pedaco = new RegExp(`\n  ${nome}:.*\n((?:    .*\n)+)`).exec(yml);
     assert.ok(pedaco, nome);
-    const image = /^image: (\S+)$/m.exec(ler(`../apps/${a.id}/config.yaml`))[1]; // a mesma imagem que o Home Assistant usa
+    const image = /^image: (\S+)$/m.exec(ler(`../apps/${a.address || a.id}/config.yaml`))[1]; // a mesma imagem que o Home Assistant usa
     assert.ok(pedaco[1].includes(`image: ${image}:latest\n`) && pedaco[1].includes(`hostname: ${nome}\n`) && pedaco[1].includes(`"./dados/${a.id}:/data"`), a.nome);
     // o s6 das imagens do Home Assistant é o próprio init; nas outras, o do Docker (como o config.yaml de cada uma diz)
     assert.equal(/init: true/.test(pedaco[1]), !["cronologia", "resolvia", "memoria", "economia"].includes(a.id), a.nome);

@@ -116,7 +116,7 @@ jobs:
         run: |
           git push origin "HEAD:refs/heads/main" || {
             echo "::error title=O main não andou::Alguém publicou antes, ou o commit muda uma ação (.github/workflows): git pull --rebase e push de novo, ou git push origin HEAD:main."; exit 1; }
-      - name: Tag as latest # o site próprio baixa os apps por :latest; o Home Assistant, pela versão
+      - name: Tag as latest # o site do CorrerIA baixa os apps por :latest; o Home Assistant, pela versão
         env:
           TOKEN: ${{ github.token }}
           APPS: ${{ needs.plan.outputs.apps }}

@@ -155,7 +155,7 @@ async def casa_nova(p):
         await b.close()
 
 
-async def inventario_travado(p):
+async def inventaria_travado(p):
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     s.listen(50)  # aceita a conexão e nunca responde
@@ -183,7 +183,7 @@ async def main():
         await sem_rede(p)
         await no_home_assistant(p)
         await casa_nova(p)
-        await inventario_travado(p)
+        await inventaria_travado(p)
     resumo()
 
 

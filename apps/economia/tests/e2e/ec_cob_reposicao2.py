@@ -22,7 +22,7 @@ FONTES = {"cronologia": {"tem": True, "itens": [{"nome": "Vitamina do Beto"}]}, 
     {"nome": "Sabão Coral 2 L", "id": "c1", "foto": "c1", "dias": 45, "dura_ate": dia(30)}, {"nome": "Esponja", "id": "c2", "foto": "c2", "dura_ate": dia(2)}, {"nome": "Amaciante", "dura_ate": dia(2)}, {"nome": "Álcool", "dura_ate": dia(0)}, {"nome": "", "dura_ate": dia(1)}, {"nome": "Esponja", "dura_ate": dia(5)}]}}
 CFG = {"lista": [], "historico": [], "sync": {"ativo": False}, "reposicao": CASA, "repor": {"inventario": True, "cronologia": True}}
 ABRE = "async () => { T.irPara('mais', 'reposicao'); T.pintaReposicao(); await ate(() => T.REP_F); await dorme(60); T.pintaReposicao(); }"
-GRUPOS = "() => [...document.querySelectorAll('#repLista .rep-grp')].map((g) => [[...g.querySelector('h2').childNodes].find((x) => x.nodeType === 3).data, g.querySelector('.sec-n').textContent, [...g.querySelectorAll('.hist-add > b')].map((b) => [...b.childNodes].find((x) => x.nodeType === 3).data)])"
+GRUPOS = "() => [...document.querySelectorAll('#repLista .rep-grp')].map((g) => [[...g.querySelector('h2 > .fold-btn').childNodes].find((x) => x.nodeType === 3).data, g.querySelector('.sec-n').textContent, [...g.querySelectorAll('.hist-add > b')].map((b) => [...b.childNodes].find((x) => x.nodeType === 3).data)])"
 
 
 async def com_fotos(pg):
@@ -124,7 +124,7 @@ async def o_aviso():
         r = await pg.evaluate("async () => { T.repComprou('Esponja'); await quieto(); await ate(() => !T.INV_VAI); const a = [T.invNaFila().length, txt('#repComprouTxt')]; clearTimeout(T.invT); T.mandaInv(); await ate(() => !T.invNaFila().length); return a.concat([T.invNaFila().length, txt('#repComprouTxt')]); }")
         check(r[0] == 1 and "o InventarIA mostra até quando dura" in r[1] and r[2] == 0 and "O InventarIA está desligado." in r[3], f"o aviso que esperou ({r})")
         # o Desfazer: o consumível volta à data de antes; o que não tinha data fica sem ela
-        r = await pg.evaluate("() => { const c = T.consDe('Esponja'); T.inventarioDisse({rota: 'desfeito', corpo: {nome: 'Esponja', dura_ate: '2026-12-31'}}, {ok: true}); const a = c.dura_ate; T.inventarioDisse({rota: 'desfeito', corpo: {nome: 'Esponja', dura_ate: ''}}, {aviso: 'x'}); return [a, 'dura_ate' in c]; }")
+        r = await pg.evaluate("() => { const c = T.consDe('Esponja'); T.inventariaDisse({rota: 'desfeito', corpo: {nome: 'Esponja', dura_ate: '2026-12-31'}}, {ok: true}); const a = c.dura_ate; T.inventariaDisse({rota: 'desfeito', corpo: {nome: 'Esponja', dura_ate: ''}}, {aviso: 'x'}); return [a, 'dura_ate' in c]; }")
         check(r == ["2026-12-31", False], f"o Desfazer da compra ({r})")
 
 

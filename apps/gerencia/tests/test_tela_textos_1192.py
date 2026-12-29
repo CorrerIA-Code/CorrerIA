@@ -85,13 +85,13 @@ class TestTituloDaTela(_Telas):
         """O título de cada tela do Mais com o ícone da linha dela no menu (a que mudou de nome também)."""
         self.abrir(base(bancos=BANCOS, investimentos=INVS, recorrencias=[FIXO]))
         self.ir("mais")
-        linhas = self.js("[...document.querySelectorAll('#app .menu-row')].map(b => [b.dataset.v, b.querySelector('b').textContent.trim(), b.querySelector('svg').innerHTML])")
+        linhas = self.js("[...document.querySelectorAll('#app .menu-row')].map(b => [b.dataset.v, b.querySelector('b').textContent.trim(), b.querySelector('svg').innerHTML.replace(/<!--.*?-->/g, '')])")
         self.assertIn("Índices e oportunidades", [x[1] for x in linhas])
         for tela, nome, icone in linhas:
             with self.subTest(nome):
                 self.js("(Object.assign(T.S.ui, { tab: 'mais', maisTela: a }), T.render(), true)", tela)
                 self.esperar()
-                self.assertEqual(self.js("(h => [h.textContent.trim(), (h.querySelector('.mais-ic svg') || {}).innerHTML])(document.querySelector('#app .cab h1'))"), [nome, icone])
+                self.assertEqual(self.js("(h => [h.textContent.trim(), ((h.querySelector('.mais-ic svg') || {}).innerHTML || '').replace(/<!--.*?-->/g, '')])(document.querySelector('#app .cab h1'))"), [nome, icone])
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")

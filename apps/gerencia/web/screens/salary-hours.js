@@ -7,7 +7,8 @@ import { render } from "../core/render.js";
 import { persistir } from "../core/save.js";
 import { S, limparFolgas } from "../core/state.js";
 import { DIAS_SEMANA, MESES_LONGOS, addYm, ativaEm, dataFixo, dataNoMes, diaMes, diaUtil, maiuscula, materializar, nomeMes, ocorrencia, recebimentosFixos, somaDia, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { MESES, NF2, brl, esc, hoje, iso, junta, pData, parseNum, plural, uid } from "../helpers/format.js";
+import { MESES, NF2, brl, hoje, iso, junta, pData, parseNum, plural, uid } from "../helpers/format.js";
+import { classes, html, juntar, live, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
 import { btOutro, cadaForm, naUnidade, outroForm, round2 } from "./entry-form-parts.js";
@@ -126,15 +127,15 @@ const diaCurtoH = s => `${DIAS_SEMANA[pData(s).getDay()]}., ${diaMes(s)}`;
 const diaLongoH = s => { const dt = pData(s); return `${maiuscula(DIAS_SEMANA[dt.getDay()])}, ${dt.getDate()} de ${MESES[dt.getMonth()]}`; };
 export function avisosHoras() {
   const l = diasSemHoras(), n = l.length;
-  return n ? [aviso(n, 'data-a="horas-dias"', 'alerta', 'clock', plural(n, 'dia sem horas', 'dias sem horas'), junta([...l.slice(0, 5).map(diaCurtoH), n > 5 ? `mais ${n - 5}` : '']))] : [];
+  return n ? [aviso(n, { 'data-a': 'horas-dias' }, 'alerta', 'clock', plural(n, 'dia sem horas', 'dias sem horas'), junta([...l.slice(0, 5).map(diaCurtoH), n > 5 ? `mais ${n - 5}` : '']))] : [];
 }
 // a janela do aviso: um dia por linha. Lançar abre o Lançar horas naquele dia, por cima; Não trabalhei tira o dia da conta (a
 // folga, em hora_folgas), sem mudar a previsão nem o salário. Sem mais nenhum dia, a janela fecha
 export function montarDiasSemHoras() {
-  const l = diasSemHoras(), bt = (a, s, i, t) => `<button class="btn out" data-a="${a}" data-v="${s}" aria-label="${t}: ${diaCurtoH(s)}">${ic(i)}${t}</button>`;
+  const l = diasSemHoras(), bt = (a, s, i, t) => html`<button class="btn out" data-a="${a}" data-v="${s}" aria-label="${t}: ${diaCurtoH(s)}">${ic(i)}${t}</button>`;
   return { titulo: 'Dias sem horas', icone: 'clock',
-    corpo: l.map(s => `<div class="hd-dia"><b>${diaLongoH(s)}</b><div class="btns-2">${bt('horas-nova', s, 'plus', 'Lançar')}${bt('horas-folga', s, 'coffee', 'Não trabalhei')}</div></div>`).join('') || '<p class="nota">Nenhum dia sem horas.</p>',
-    pe: l.length > 1 ? `<button class="btn out larga" data-a="horas-folga">${ic('coffee')}Não trabalhei nos ${l.length} dias</button>` : '' };
+    corpo: pedacos(l.map(s => html`<div class="hd-dia"><b>${diaLongoH(s)}</b><div class="btns-2">${bt('horas-nova', s, 'plus', 'Lançar')}${bt('horas-folga', s, 'coffee', 'Não trabalhei')}</div></div>`)) || html`<p class="nota">Nenhum dia sem horas.</p>`,
+    pe: l.length > 1 ? html`<button class="btn out larga" data-a="horas-folga">${ic('coffee')}Não trabalhei nos ${l.length} dias</button>` : '' };
 }
 export const tirarFolgas = (d, dias) => { d.ajustes.hora_folgas = limparFolgas(d.ajustes.hora_folgas).filter(s => !dias.includes(s)); };
 export function naoTrabalhei(dias) {
@@ -149,11 +150,11 @@ export function cardHoras() {
   const e = estadoHoras();
   if (!e.pronto) return '';
   const nm = nomeMesH(e.mes), falta = Math.max(0, round2(e.previsao - e.horas)), w = e.previsao > 0 ? Math.min(100, e.horas / e.previsao * 100) : 0;
-  return `<div class="card hr-card" id="horas"><div class="rot">${rotIc('clock')}<span class="rot-t">Horas de ${nm}</span><b class="hr-rv">${fmtH(e.previsao)} h</b></div>
+  return html`<div class="card hr-card" id="horas"><div class="rot">${rotIc('clock')}<span class="rot-t">Horas de ${nm}</span><b class="hr-rv">${fmtH(e.previsao)} h</b></div>
     <div class="hr-hero"><span class="hr-k">${e.fonte === 'media' ? 'Previsão do mês' : 'Pela estimativa'}</span><b class="hr-v">${fmtH(e.previsao)} h</b>
       <span class="hr-q"><b>${brl(e.projetado, 0)}</b> no salário de ${nm}, que entra em ${diaMes(e.entra)}</span></div>
     <div class="fim-trilho hr-trilho" aria-hidden="true"><i class="ja" style="width:${w.toFixed(2)}%"></i></div>
-    <div class="hr-bk"><span>${fmtH(e.horas)} h lançadas</span>${falta ? `<span>faltam ${fmtH(falta)} h</span>` : ''}</div>
+    <div class="hr-bk"><span>${fmtH(e.horas)} h lançadas</span>${falta ? html`<span>faltam ${fmtH(falta)} h</span>` : ''}</div>
     <div class="cx-resumo hr-nums"><div><span>Lançadas</span><b>${fmtH(e.horas)} h</b><small>${brl(e.atual, 0)}</small></div>
       <div><span>Por dia útil</span><b>${e.media ? fmtH(e.media) + ' h' : '–'}</b><small>${e.uteis} de ${e.uteis_mes} dias</small></div>
       <div><span>Estimativa</span><b>${fmtH(e.estimativa)} h</b><small>${brl(round2(e.estimativa * e.valor), 0)}</small></div></div>
@@ -203,28 +204,28 @@ export function previaHoras() {
   const d2 = Object.assign({}, S.d, { horas: listaHoras().filter(y => y.id !== f.id).concat([{ id: '_', data: f.data, horas: n }]) }), c = horasCfg();
   if (ym === ymHoje()) {
     const e = estadoHoras(d2);
-    return `Com estas ${horasTxt(n)} h, ${nomeMesH(ym)} fica com <b>${fmtH(e.horas)} h em ${diasUteisTxt(e.uteis)}</b>${e.media ? `, ${fmtH(e.media)} h por dia` : ''}. Previsão de ${fmtH(e.previsao)} h, ${brl(e.projetado, 0)} no salário de ${nomeMesH(ym)}.`;
+    return html`Com estas ${horasTxt(n)} h, ${nomeMesH(ym)} fica com <b>${fmtH(e.horas)} h em ${diasUteisTxt(e.uteis)}</b>${e.media ? `, ${fmtH(e.media)} h por dia` : ''}. Previsão de ${fmtH(e.previsao)} h, ${brl(e.projetado, 0)} no salário de ${nomeMesH(ym)}.`;
   }
   const t = horasDoMes(ym, d2);
-  return `Com estas ${horasTxt(n)} h, ${nomeMesH(ym)} fica com <b>${fmtH(t)} h</b>, ${brl(round2(t * c.valor), 0)} no salário de ${nomeMesH(ym)}.`;
+  return html`Com estas ${horasTxt(n)} h, ${nomeMesH(ym)} fica com <b>${fmtH(t)} h</b>, ${brl(round2(t * c.valor), 0)} no salário de ${nomeMesH(ym)}.`;
 }
 function montarHoras() {
   const f = HF, p = previaHoras();
-  const corpo = `<div class="campo"><label for="hf-horas">Horas</label><div class="pref grande hr-pref${f.erro ? ' erro' : ''}"><input id="hf-horas" data-hf="horas" aria-required="true" inputmode="decimal" autocomplete="off" placeholder="8" value="${esc(f.horas)}"><span>h</span></div>
-      ${f.erro ? `<div class="msg-erro">${esc(f.erro)}</div>` : '<div class="ajuda">Como 8, 7,5 ou 7:30.</div>'}</div>
+  const corpo = html`<div class="campo"><label for="hf-horas">Horas</label><div class="pref grande hr-pref" ${classes({ erro: f.erro })}><input id="hf-horas" data-hf="horas" aria-required="true" inputmode="decimal" autocomplete="off" placeholder="8" .value=${valorVivo(f.horas)}><span>h</span></div>
+      ${f.erro ? html`<div class="msg-erro">${f.erro}</div>` : html`<div class="ajuda">Como 8, 7,5 ou 7:30.</div>`}</div>
     <div class="campo hf-horario" data-valor="horario"><div class="lbl">Horário</div><div class="duo">
-      <div class="pref"><span>Início</span><input id="hf-ini" data-hf="ini" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="07:30" value="${esc(f.ini)}" aria-label="Início"></div>
-      <div class="pref"><span>Fim</span><input id="hf-fim" data-hf="fim" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="17:30" value="${esc(f.fim)}" aria-label="Fim"></div></div>
+      <div class="pref"><span>Início</span><input id="hf-ini" data-hf="ini" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="07:30" .value=${valorVivo(f.ini)} aria-label="Início"></div>
+      <div class="pref"><span>Fim</span><input id="hf-fim" data-hf="fim" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="17:30" .value=${valorVivo(f.fim)} aria-label="Fim"></div></div>
       <div class="sub-lbl">${ic('coffee', 'ic-s')}Pausa</div>
-      <div class="seg mini hf-pausa" role="radiogroup" aria-label="Pausa">${PAUSAS.map(([v, t, i]) => { const on = !f.outro && +f.pausa === v; return `<button type="button" class="${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="hf-pausa" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`; }).join('')}
-        ${btOutro(f.outro, `role="radio" aria-checked="${!!f.outro}" data-a="hf-pausa" data-v="outro"`, cadaForm(f) && pausaTxt(cadaForm(f)))}</div>
+      <div class="seg mini hf-pausa" role="radiogroup" aria-label="Pausa">${PAUSAS.map(([v, t, i]) => { const on = !f.outro && +f.pausa === v; return html`<button type="button" class="${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="hf-pausa" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`; })}
+        ${btOutro(f.outro, { role: 'radio', 'aria-checked': !!f.outro, 'data-a': 'hf-pausa', 'data-v': 'outro' }, cadaForm(f) && pausaTxt(cadaForm(f)))}</div>
       ${f.outro ? outroForm(f, 'hf', 'hf-pausa', ['minutos', 'horas'], { antes: '', erro: f.erroCada }) : ''}
       <div class="ajuda">Com o início e o fim, as horas saem sozinhas.</div></div>
-    ${campoData('hf-data', 'Dia', f.data, 'data-hf="data"', { tipo: 'passado', max: iso(hoje()) })}
-    <div class="campo"><label for="hf-obs">Observação</label><textarea id="hf-obs" class="inp grow" rows="1" data-hf="obs" maxlength="200" placeholder="Ex.: projeto, cliente">${esc(f.obs)}</textarea></div>
-    <p class="comp-ex hr-prev" id="hf-prev"${p ? '' : ' hidden'}>${ic('clock', 'ic-s')}<span>${p}</span></p>`;
+    ${campoData('hf-data', 'Dia', f.data, { 'data-hf': 'data' }, { tipo: 'passado', max: iso(hoje()) })}
+    <div class="campo"><label for="hf-obs">Observação</label><textarea id="hf-obs" class="inp grow" rows="1" data-hf="obs" maxlength="200" placeholder="Ex.: projeto, cliente" .value=${valorVivo(f.obs)}></textarea></div>
+    <p class="comp-ex hr-prev" id="hf-prev" ?hidden=${live(!p)}>${ic('clock', 'ic-s')}<span ${renderInto(p)}></span></p>`;
   return { titulo: f.id ? 'Editar horas' : 'Lançar horas', icone: 'clock', corpo,
-    pe: `${f.id ? lixeiraPe('horas-apagar') : botaoOutro('horas-salvar')}<button class="btn pri larga" data-a="horas-salvar">${ic(f.id ? 'check' : 'plus')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
+    pe: html`${f.id ? lixeiraPe('horas-apagar') : botaoOutro('horas-salvar')}<button class="btn pri larga" data-a="horas-salvar">${ic(f.id ? 'check' : 'plus')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
 }
 export function salvarHoras(eOutro) {
   const f = HF, n = horasDe(f.horas), outro = !f.id && !!eOutro;
@@ -263,42 +264,42 @@ export function montarVerHoras() {
   // Os dias marcados com Não trabalhei, no meio das horas, com o Desfazer (o dia com horas mostra as horas)
   const folgas = (S.d.ajustes.hora_folgas || []).filter(s => s.slice(0, 7) === ym && !linhas.some(x => x.data === s)).map(s => ({ data: s, folga: true }));
   const nums = atual
-    ? `<div><span>Lançadas</span><b>${fmtH(tot)} h</b><small>${brl(e.atual, 0)}</small></div><div><span>Por dia útil</span><b>${e.media ? fmtH(e.media) + ' h' : '–'}</b><small>${e.uteis} de ${e.uteis_mes} dias</small></div>
+    ? html`<div><span>Lançadas</span><b>${fmtH(tot)} h</b><small>${brl(e.atual, 0)}</small></div><div><span>Por dia útil</span><b>${e.media ? fmtH(e.media) + ' h' : '–'}</b><small>${e.uteis} de ${e.uteis_mes} dias</small></div>
       <div><span>Previsão</span><b>${fmtH(e.previsao)} h</b><small>${brl(e.projetado, 0)}</small></div>`
-    : `<div><span>Lançadas</span><b>${fmtH(tot)} h</b><small>${linhas.length} ${linhas.length === 1 ? 'linha' : 'linhas'}</small></div><div><span>Por dia útil</span><b>${tot ? fmtH(round2(tot / uteis)) + ' h' : '–'}</b><small>${uteis} dias úteis</small></div>
-      <div><span>No salário</span><b>${brl(round2(tot * c.valor), 0)}</b>${entra ? `<small>entra em ${diaMes(entra)}</small>` : ''}</div>`;
-  const corpo = `<div class="mes-nav hv-nav"><button class="icbtn" data-a="hv-mes" data-v="-1" aria-label="Mês anterior">${ic('chevL')}</button>
+    : html`<div><span>Lançadas</span><b>${fmtH(tot)} h</b><small>${linhas.length} ${linhas.length === 1 ? 'linha' : 'linhas'}</small></div><div><span>Por dia útil</span><b>${tot ? fmtH(round2(tot / uteis)) + ' h' : '–'}</b><small>${uteis} dias úteis</small></div>
+      <div><span>No salário</span><b>${brl(round2(tot * c.valor), 0)}</b>${entra ? html`<small>entra em ${diaMes(entra)}</small>` : ''}</div>`;
+  const corpo = html`<div class="mes-nav hv-nav"><button class="icbtn" data-a="hv-mes" data-v="-1" aria-label="Mês anterior">${ic('chevL')}</button>
       <div class="mes-nome">${ic('calendar', 'ic-s')}${maiuscula(nomeMes(ym))}</div>
-      <button class="icbtn" data-a="hv-mes" data-v="1" aria-label="Próximo mês"${atual ? ' disabled' : ''}>${ic('chev')}</button></div>
+      <button class="icbtn" data-a="hv-mes" data-v="1" aria-label="Próximo mês" ?disabled=${atual}>${ic('chev')}</button></div>
     <div class="cx-resumo hr-nums">${nums}</div>
-    ${linhas.length ? '' : `<p class="nota">Nenhuma hora lançada em ${nomeMesH(ym)}.</p>`}
-    ${linhas.length || folgas.length ? `<div class="hv-lista">${[...linhas, ...folgas].sort((x, y) => String(y.data).localeCompare(String(x.data))).map(x => x.folga
-      ? `<div class="op"><span class="op-ic neutro">${ic('coffee')}</span><span class="op-t"><b>${diaLongoH(x.data)}</b><span>Não trabalhei</span></span><button class="btn peq" data-a="horas-folga-tirar" data-v="${x.data}" aria-label="Desfazer: ${diaCurtoH(x.data)}">${ic('back', 'ic-s')}Desfazer</button></div>`
-      : `<button class="op" data-a="horas-editar" data-id="${esc(x.id)}"><span class="op-ic ok">${ic('clock')}</span>
-      <span class="op-t"><b>${diaLongoH(x.data)}</b>${x.obs ? `<span>${esc(x.obs)}</span>` : ''}</span><span class="op-n ent">${horasTxt(x.horas)} h</span>${ic('chev', 'chev')}</button>`).join('')}</div>` : ''}`;
+    ${linhas.length ? '' : html`<p class="nota">Nenhuma hora lançada em ${nomeMesH(ym)}.</p>`}
+    ${linhas.length || folgas.length ? html`<div class="hv-lista">${[...linhas, ...folgas].sort((x, y) => String(y.data).localeCompare(String(x.data))).map(x => x.folga
+      ? html`<div class="op"><span class="op-ic neutro">${ic('coffee')}</span><span class="op-t"><b>${diaLongoH(x.data)}</b><span>Não trabalhei</span></span><button class="btn peq" data-a="horas-folga-tirar" data-v="${x.data}" aria-label="Desfazer: ${diaCurtoH(x.data)}">${ic('back', 'ic-s')}Desfazer</button></div>`
+      : html`<button class="op" data-a="horas-editar" data-id="${x.id}"><span class="op-ic ok">${ic('clock')}</span>
+      <span class="op-t"><b>${diaLongoH(x.data)}</b>${x.obs ? html`<span>${x.obs}</span>` : ''}</span><span class="op-n ent">${horasTxt(x.horas)} h</span>${ic('chev', 'chev')}</button>`)}</div>` : ''}`;
   return { titulo: `Horas de ${nomeMesH(ym)}`, icone: 'clock', corpo,
-    pe: `<button class="btn nova larga" data-a="horas-nova" data-v="${ym}">${ic('plus')}Lançar horas</button>` };
+    pe: html`<button class="btn nova larga" data-a="horas-nova" data-v="${ym}">${ic('plus')}Lançar horas</button>` };
 }
 
 // Configurações › Integrações › Salário por hora, logo depois da Conta de luz e do mesmo jeito: a chave, o fixo (o salário), o valor da hora e a
 // estimativa
 export function cardSalarioHora() {
   const c = horasCfg(), recs = recebimentosFixos();
-  let corpo = linhaChave('hora_on', c.ligado, 'Atualizar o fixo pelas horas', 'O salário de cada mês fica com o valor das horas até ser recebido.');
+  let corpo = juntar(linhaChave('hora_on', c.ligado, 'Atualizar o fixo pelas horas', 'O salário de cada mês fica com o valor das horas até ser recebido.'));
   if (c.ligado) {
     const v = c.fixo;
-    const fixo = recs.length ? `<div class="campo">${rotuloCampo('repeat', 'Fixo (o salário)', 'hr-fixo')}<select class="inp" id="hr-fixo" data-hora="fixo">
-        <option value=""${recs.some(r => r.id === v) ? '' : ' selected'}>Escolha</option>${recs.map(r => `<option value="${esc(r.id)}"${r.id === v ? ' selected' : ''}>${esc(r.descricao || 'Recebimento')} · todo dia ${+r.dia || 1}</option>`).join('')}</select></div>`
-      : `<p class="nota">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
-    corpo += subOpcoes(`${fixo}<div class="hr-2"><div class="campo">${rotuloCampo('wallet', 'Valor da hora', 'hr-valor')}<div class="pref"><span>R$</span><input id="hr-valor" data-hora="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${c.valor ? NF2.format(c.valor) : ''}"></div></div>
-        <div class="campo">${rotuloCampo('calendar', 'Estimativa', 'hr-mes')}<div class="pref"><input id="hr-mes" data-hora="mes" inputmode="decimal" autocomplete="off" placeholder="${HORAS_EST}" value="${fmtH(c.estimativa)}" aria-label="Estimativa de horas do mês"><span>h</span></div></div></div>`);
+    const fixo = recs.length ? html`<div class="campo">${rotuloCampo('repeat', 'Fixo (o salário)', 'hr-fixo')}<select class="inp" id="hr-fixo" data-hora="fixo">
+        <option value="" .selected=${live(!recs.some(r => r.id === v))}>Escolha</option>${recs.map(r => html`<option value="${r.id}" .selected=${live(r.id === v)}>${r.descricao || 'Recebimento'} · todo dia ${+r.dia || 1}</option>`)}</select></div>`
+      : html`<p class="nota">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
+    corpo = juntar(corpo, subOpcoes(html`${fixo}<div class="hr-2"><div class="campo">${rotuloCampo('wallet', 'Valor da hora', 'hr-valor')}<div class="pref"><span>R$</span><input id="hr-valor" data-hora="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" .value=${valorVivo(c.valor ? NF2.format(c.valor) : '')}></div></div>
+        <div class="campo">${rotuloCampo('calendar', 'Estimativa', 'hr-mes')}<div class="pref"><input id="hr-mes" data-hora="mes" inputmode="decimal" autocomplete="off" placeholder="${HORAS_EST}" .value=${valorVivo(fmtH(c.estimativa))} aria-label="Estimativa de horas do mês"><span>h</span></div></div></div>`));
     // As horas do mês, a previsão e o Recebido? ficam no Agora e no Caixa: o Avisar no celular, como o das oportunidades: o Horário, os Dias, Quem
     // recebe e o Testar
     const aviso = S.d.ajustes.hora_aviso === true;
-    corpo += linhaChave('hora_aviso', aviso, 'Avisar no celular', 'Lembra de lançar as horas nos dias e no horário escolhidos.');
-    if (aviso) corpo += subOpcoes(avisoHoras());
+    corpo = juntar(corpo, linhaChave('hora_aviso', aviso, 'Avisar no celular', 'Lembra de lançar as horas nos dias e no horário escolhidos.'));
+    corpo = juntar(corpo, aviso ? subOpcoes(avisoHoras()) : '');
   }
-  return `<section class="card" id="salario-hora">${maisCab('clock', 'Salário por hora')}
+  return html`<section class="card" id="salario-hora">${maisCab('clock', 'Salário por hora')}
     ${maisLead('As horas que você lança viram o valor de um recebimento fixo.')}
     ${corpo}</section>`;
 }
@@ -310,14 +311,14 @@ function avisoHoras() {
   if (!horas.includes(hora)) horas.push(hora), horas.sort();
   // os dias como os da CronologIA: a letra no celular; no computador, as 3 letras, quando cabem (o cartão tem meia largura e
   // «Domingo» não cabe em um sétimo dele); fica pelo menos um
-  return `<div class="campo"><label for="hr-aviso-hora">${ic('clock', 'ic-s')}Horário</label><select id="hr-aviso-hora" class="inp" data-hora-aviso-hora>${horas.map(x => `<option value="${x}"${x === hora ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+  return html`<div class="campo"><label for="hr-aviso-hora">${ic('clock', 'ic-s')}Horário</label><select id="hr-aviso-hora" class="inp" data-hora-aviso-hora>${horas.map(x => html`<option value="${x}" .selected=${live(x === hora)}>${x}</option>`)}</select></div>
     <div class="campo"><div class="lbl" id="hr-aviso-dias">${ic('calendar', 'ic-s')}Dias</div><div class="wdp-row" role="group" aria-labelledby="hr-aviso-dias">${DIAS_NOME.map((n, i) =>
-      `<button type="button" class="wdp${dias.has(i) ? ' on' : ''}" data-a="hora-aviso-dia" data-v="${i}" aria-pressed="${dias.has(i)}" aria-label="${n}"><span class="wdp-l" aria-hidden="true">${'DSTQQSS'[i]}</span><span class="wdp-n">${n.slice(0, 3)}</span></button>`).join('')}</div></div>
+      html`<button type="button" class="wdp${dias.has(i) ? ' on' : ''}" data-a="hora-aviso-dia" data-v="${i}" aria-pressed="${dias.has(i)}" aria-label="${n}"><span class="wdp-l" aria-hidden="true">${'DSTQQSS'[i]}</span><span class="wdp-n">${n.slice(0, 3)}</span></button>`)}</div></div>
     ${quemRecebe('hora_aviso_para', true, 'horas')}`;
 }
 export function salvarCampoHora(el) {
   const k = el.dataset.hora;
-  if (k === 'fixo') { persistir(d => { d.ajustes.hora_fixo = el.value; }, el.value ? 'Fixo do salário escolhido' : 'Sem fixo'); return; }
+  if (k === 'fixo') { const v = el.value; persistir(d => { d.ajustes.hora_fixo = v; }, v ? 'Fixo do salário escolhido' : 'Sem fixo'); return; }
   const txt = String(el.value || '').trim(), n = txt ? parseNum(txt.replace(/^R\$\s*/i, '')) : 0;
   const [lim, chave, msg] = k === 'valor' ? [100000, 'hora_valor', 'Valor da hora salvo'] : [HORAS_MAX, 'hora_mes', 'Estimativa salva'];
   if (!Number.isFinite(n) || n < 0 || n > lim) { toast(k === 'valor' ? 'Use um valor de R$ 0 a R$ 100.000.' : `Use de 0 a ${HORAS_MAX} horas.`); render(); return; }

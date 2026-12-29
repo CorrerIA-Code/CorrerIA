@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EconomIA: o servidor, só com a biblioteca padrão do Python. Tudo fica em /data, no Home Assistant ou no site próprio: o economia.db
+"""EconomIA: o servidor, só com a biblioteca padrão do Python. Tudo fica em /data, no Home Assistant ou no site do CorrerIA: o economia.db
 (banco.py) tem o perfil, a lista, as lojas, a rotina, as ofertas, os preços, os gastos e o Uso da IA. A IA é a do Home Assistant
 (ai_task.generate_data) ou a do CorrerIA.
 
@@ -219,7 +219,7 @@ class Painel(Pedido):
             opcoes = " ou ".join([purchases.COMPRAS_APPS[app][1]] if app else [o for _, o in purchases.COMPRAS_APPS.values()])
             return self.enviar(401, {"erro": f"O EconomIA recusou. Lá, ligue Mais › Configurações › Opções › {opcoes}."})
         if app == "InventarIA":  # Os consumíveis podem ter mudado agora mesmo (um criado, um com outro nome ou, no Juntar, com os
-            inventory.consumiveis_inventario()  # nomes de dois): lidos antes de responder
+            inventory.consumiveis_inventaria()  # nomes de dois): lidos antes de responder
         if self.command == "GET":
             nome = " ".join((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0].split())[:120]
             if len(text.norm(nome)) < 2:
@@ -323,7 +323,7 @@ class Painel(Pedido):
         elif rota == "/api/reposicao/foto":  # A miniatura do consumível do InventarIA, pela rota daqui
             iid = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0]
             cfg_f = config.ler_config()
-            d = inventory.foto_inventario(iid) if restock.repor_ligado(cfg_f, "inventario") or restock.repor_ligado(cfg_f, "fotos") else None
+            d = inventory.foto_inventaria(iid) if restock.repor_ligado(cfg_f, "inventario") or restock.repor_ligado(cfg_f, "fotos") else None
             if d:
                 self.enviar(200, d, "image/jpeg", {"Cache-Control": "private, max-age=3600"})
             else:
@@ -943,7 +943,7 @@ class Painel(Pedido):
                 return self.enviar(400, {"erro": "dias vale de 1 a 3650."})
             if not isinstance(dado, dict) or len(text.norm(dado.get("nome") or "")) < 2:
                 return self.enviar(400, {"erro": "Mande nome."})
-            return self.enviar(200, inventory.inventario_comprado(dado.get("nome"), dias, *inventory._aviso_da_pagina(dado)))
+            return self.enviar(200, inventory.inventaria_comprado(dado.get("nome"), dias, *inventory._aviso_da_pagina(dado)))
         if rota == "/api/reposicao/desfeito":  # O Desfazer do Comprei hoje, com o Dura até de antes da compra
             dado = self._corpo()
             if dado is None:
@@ -952,7 +952,7 @@ class Painel(Pedido):
             nome, ate = " ".join(str(dado.get("nome") or "").split())[:120], dado.get("dura_ate")
             if len(text.norm(nome)) < 2 or ate != "" and not (isinstance(ate, str) and dates.data_ok(ate)):
                 return self.enviar(400, {"erro": "Mande nome e dura_ate (AAAA-MM-DD, ou vazio)."})
-            return self.enviar(200, inventory.inventario_desfazer(nome, ate, *inventory._aviso_da_pagina(dado)))
+            return self.enviar(200, inventory.inventaria_desfazer(nome, ate, *inventory._aviso_da_pagina(dado)))
         if rota == "/api/limpar-preco":  # Limpa os preços e o que foi pesquisado de um item
             dado = self._corpo()
             if dado is None:

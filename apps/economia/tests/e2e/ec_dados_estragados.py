@@ -21,7 +21,7 @@ CARTAO = """() => { const c = document.getElementById('dadosAviso'), v = (e) => 
   const q = (s) => v(document.querySelector(s));
   return {tem: v(c), titulo: c.querySelector('h2').textContent.trim(), txt: document.getElementById('dadosTxt').textContent,
     botoes: [...c.querySelectorAll('button')].filter(v).map((b) => b.textContent.trim()), icones: [...c.querySelectorAll('button')].filter(v).every((b) => b.querySelector('svg')),
-    primeiro: [...document.querySelectorAll('#v-lista .panel')].filter(v)[0] === c, abre: c.querySelector('.sec-head').getAttribute('role'),
+    primeiro: [...document.querySelectorAll('#v-lista .panel')].filter(v)[0] === c, abre: !!c.querySelector('.fold-btn'),
     comecar: q('#comecar'), banner: q('#bannerAcao'), itens: [...document.querySelectorAll('#wish li[data-k]')].length,
     sobra: document.documentElement.scrollWidth - innerWidth}; }"""
 REL = """(tela) => { const v = (e) => !!(e && e.getClientRects().length), c = document.getElementById(tela === 'graficos' ? 'grCorpo' : 'relCorpo'), a = document.getElementById('relPdf');

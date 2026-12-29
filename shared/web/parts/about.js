@@ -10,7 +10,7 @@ export const PRODUTOS = [ // [nome, repositório, ícone, a linha sobre ele, o e
   ['CronologIA', 'cronologia', 'calendar-days', 'Agenda, remédios, rotinas e recompensas.', '📅'],
   ['ResolvIA', 'resolvia', 'list-checks', 'Listas de tarefas com prazos, pontos e repetição.', '✅'],
   ['GerencIA', 'gerencia', 'wallet', 'Caixa, contas, cartões, investimentos, metas e benefícios.', '💰'],
-  ['InventarIA', 'inventario', 'package', 'Itens, garantias, notas, manuais, consumíveis e bens.', '🏷️'],
+  ['InventarIA', 'inventaria', 'package', 'Itens, garantias, notas, manuais, consumíveis e bens.', '🏷️'],
   ['EconomIA', 'economia', 'receipt', 'Lista de compras com o melhor preço perto de você.', '🧾'],
   ['MemorIA', 'memoria', 'book-open', 'Cadernos de anotação que abrem na hora certa.', '📓'],
   ['OdisseIA', 'odisseia', 'clapperboard', 'Filmes, séries, jogos e livros, e onde assistir.', '▶️'],

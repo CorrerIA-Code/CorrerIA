@@ -6,7 +6,8 @@ import { FOLHA } from "../components/sheet.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { brl, brlFora, diasEntre, esc, fDataC, hoje, iso, pData, plural } from "../helpers/format.js";
+import { brl, brlFora, diasEntre, fDataC, hoje, iso, pData, plural } from "../helpers/format.js";
+import { emTexto, html, juntar, pedacos } from "../shared/lit.js";
 import { recolhido } from "./bank-form.js";
 import { conferirNumero } from "./home.js";
 import { juntarE, naoConferiu, progConf } from "./saving-tips.js";
@@ -41,13 +42,13 @@ function linhaPromo(x) {
   const per = x.periodo ? [`no plano de ${x.meses} meses`, x.total ? brlFora(x.total) : '', x.pct ? `${x.pct}% a menos` : ''] : [mesesTxt(x.meses)];
   const sub = [x.plano, ...per, x.quem, x.ate ? 'até ' + fDataC(pData(x.ate)) : '', x.paga ? `você paga ${brl(x.paga)}` : '',
     x.onde ? 'em ' + x.onde : x.busca ? 'pela busca da IA' : ''].filter(Boolean).join(' · ');  // Não conferida na página (o site só mostra no navegador); A de um parceiro diz onde
-  return `<div class="ben-row promo-row"><a class="ben-t" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.nome)}${promoNova(x) ? '<i class="promo-nova">nova</i>' : ''}</b><span>${esc(sub)}</span></a>
-    <div class="ben-v"><b>${esc(brlFora(x.preco))}</b><small>${x.normal ? 'de ' + esc(brlFora(x.normal)) : 'por mês'}</small></div></div>`;
+  return html`<div class="ben-row promo-row"><a class="ben-t" href="${x.url}" target="_blank" rel="noopener"><b>${x.nome}${promoNova(x) ? html`<i class="promo-nova">nova</i>` : ''}</b><span>${sub}</span></a>
+    <div class="ben-v"><b>${brlFora(x.preco)}</b><small>${x.normal ? 'de ' + emTexto(brlFora(x.normal)) : 'por mês'}</small></div></div>`;
 }
 export function blocoPromos() {
   const P = S.promos;
   if (P === undefined && !FALTA.has('promos')) carregarPromos();
-  if (!P && promosOn() && FALTA.has('promos')) return `<section class="card promo-grupo" id="promocoes">${maisCab('percent', 'Assinaturas em promoção')}${faltaCartao('promos')}</section>`;
+  if (!P && promosOn() && FALTA.has('promos')) return html`<section class="card promo-grupo" id="promocoes">${maisCab('percent', 'Assinaturas em promoção')}${faltaCartao('promos')}</section>`;
   if (!P || !P.ligado) return '';
   const lista = P.promocoes || [], servs = P.servicos || [];
   const sem = servs.filter(x => !['ok', 'pendente'].includes(x.status)), lidas = servs.filter(x => x.status === 'ok').length;
@@ -58,14 +59,14 @@ export function blocoPromos() {
     : `${plural(lidas, 'assinatura conferida', 'assinaturas conferidas')} ${iso(quando) === iso(hoje()) ? 'hoje, às ' + hora : 'em ' + fDataC(quando)}.`;
   const ap = (P.aparelhos || []).length ? ` Nos seus aparelhos: ${juntarE(P.aparelhos)}.` : '';
   // Um cartão
-  let h = `<section class="card promo-grupo" id="promocoes">${maisCab('percent', 'Assinaturas em promoção', lista.length ? String(lista.length) : '')}
-    ${lista.length ? lista.map(linhaPromo).join('') : `<p class="vazio promo-vazio">${P.conferindo && !quando ? 'Conferindo as páginas oficiais…' : 'Nenhuma agora.'}</p>`}
-    ${P.conferindo && P.progresso ? progConf(P.progresso) + (ap ? `<p class="dica-quando promo-st">${ic('home', 'ic ic-s')}<span>${esc(ap.trim())}</span></p>` : '')
-      : `<p class="dica-quando promo-st">${ic(P.conferindo ? 'refresh' : 'clock', 'ic ic-s')}<span>${esc(st + ap)}</span></p>`}`;
+  let h = juntar(html`${maisCab('percent', 'Assinaturas em promoção', lista.length ? String(lista.length) : '')}
+    ${lista.length ? lista.map(linhaPromo) : html`<p class="vazio promo-vazio">${P.conferindo && !quando ? 'Conferindo as páginas oficiais…' : 'Nenhuma agora.'}</p>`}
+    ${P.conferindo && P.progresso ? pedacos([progConf(P.progresso), ap ? html`<p class="dica-quando promo-st">${ic('home', 'ic ic-s')}<span>${ap.trim()}</span></p>` : ''])
+      : html`<p class="dica-quando promo-st">${ic(P.conferindo ? 'refresh' : 'clock', 'ic ic-s')}<span>${st + ap}</span></p>`}`);
   // O recolhido antes do botão, e a lista dele numa grade (duas colunas a partir de 1000 px)
-  h += recolhido('promo-sem', 'Sem como conferir', sem.length, `<div class="promo-sem-lista">${sem.map(x => `<p class="promo-sem-l">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nome)}</a>` : esc(x.nome)} <small>${esc(ST_PROMO[x.status] || '')}</small></p>`).join('')}</div>`, 'alert');
-  h += `<div class="dica-btns promo-btns"><button class="btn out" data-a="promo-conferir"${P.conferindo ? ' disabled' : ''}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`;
-  return h + '</section>';
+  h = juntar(h, recolhido('promo-sem', 'Sem como conferir', sem.length, html`<div class="promo-sem-lista">${sem.map(x => html`<p class="promo-sem-l">${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener">${x.nome}</a>` : x.nome} <small>${ST_PROMO[x.status] || ''}</small></p>`)}</div>`, 'alert'));
+  h = juntar(h, html`<div class="dica-btns promo-btns"><button class="btn out" data-a="promo-conferir" ?disabled=${P.conferindo}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`);
+  return html`<section class="card promo-grupo" id="promocoes">${h}</section>`;
 }
 export function promosDemo() {
   const h = hoje(), d = n => iso(new Date(h.getTime() + n * 86400000));

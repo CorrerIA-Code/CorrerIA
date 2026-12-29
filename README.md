@@ -21,7 +21,7 @@
 <td width="25%" align="center" valign="top"><a href="apps/gerencia/README.md"><img src="apps/gerencia/icon.png" width="64" alt=""><br><b>GerencIA</b></a><br><sub>O dinheiro da casa: contas, cartões, investimentos, metas e benefícios</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><a href="apps/inventario/README.md"><img src="apps/inventario/icon.png" width="64" alt=""><br><b>InventarIA</b></a><br><sub>O que a casa tem: itens, garantias, notas, manuais e consumíveis</sub></td>
+<td width="25%" align="center" valign="top"><a href="apps/inventaria/README.md"><img src="apps/inventaria/icon.png" width="64" alt=""><br><b>InventarIA</b></a><br><sub>O que a casa tem: itens, garantias, notas, manuais e consumíveis</sub></td>
 <td width="25%" align="center" valign="top"><a href="apps/economia/README.md"><img src="apps/economia/icon.png" width="64" alt=""><br><b>EconomIA</b></a><br><sub>A lista de compras com o melhor preço perto de você</sub></td>
 <td width="25%" align="center" valign="top"><a href="apps/memoria/README.md"><img src="apps/memoria/icon.png" width="64" alt=""><br><b>MemorIA</b></a><br><sub>Cadernos de anotação que abrem na hora certa</sub></td>
 <td width="25%" align="center" valign="top"><a href="apps/odisseia/README.md"><img src="apps/odisseia/icon.png" width="64" alt=""><br><b>OdisseIA</b></a><br><sub>Filmes, séries, jogos e livros: o que ver e onde assistir</sub></td>
@@ -42,13 +42,13 @@ Precisa do Home Assistant 2025.8 ou mais novo, com a Loja de aplicativos.
 2. Procure o módulo na loja, toque em **Instalar** e depois em **Iniciar**.
 3. Ative **Mostrar na barra lateral**.
 
-### No site próprio, sem o Home Assistant
+### Sem o Home Assistant
 
-Tudo num endereço só, num computador seu ou num servidor alugado, com o Docker. O passo a passo está em [No site próprio](apps/correria/DOCS.md#no-site-próprio).
+Tudo num endereço só, num computador seu ou num servidor alugado, com o Docker. O passo a passo está em [Sem o Home Assistant](apps/correria/DOCS.md#sem-o-home-assistant).
 
 ### No celular e no relógio Android
 
-O aplicativo abre o site próprio em tela cheia, com os avisos. Ele precisa do site instalado e do Android 12 ou mais novo; o do relógio, do Wear OS. Veja [O aplicativo do Android](apps/correria/DOCS.md#o-aplicativo-do-android) e [O aplicativo do relógio](apps/correria/DOCS.md#o-aplicativo-do-relógio). Dentro do Home Assistant, use o aplicativo dele.
+O aplicativo abre o CorrerIA em tela cheia, com os avisos. Ele precisa do CorrerIA instalado sem o Home Assistant e do Android 12 ou mais novo; o do relógio, do Wear OS. Veja [O aplicativo do Android](apps/correria/DOCS.md#o-aplicativo-do-android) e [O aplicativo do relógio](apps/correria/DOCS.md#o-aplicativo-do-relógio). Dentro do Home Assistant, use o aplicativo dele.
 
 ## Documentação
 

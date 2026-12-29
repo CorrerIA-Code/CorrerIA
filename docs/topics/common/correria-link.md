@@ -10,5 +10,5 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp e em qualquer IA 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
 - O CorrerIA só recebe o que está ligado aqui. Se você pedir algo desligado, a resposta diz onde ligar.
 - O cartão mostra o último uso, como «Claude usou hoje às 09:41».
-- Desligar corta o acesso na hora: a chave da ligação, em `share/{{app}}/correria.json`, deixa de valer.
+- Desligar corta o acesso na hora: a chave da ligação, em `share/{{id}}/correria.json`, deixa de valer.
 - Restaurar, importar e começar do zero ficam só na tela.

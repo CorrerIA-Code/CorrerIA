@@ -175,7 +175,7 @@
     },
   });
 
-  window.GERENCIA_TESTE = window.CORRERIA_TESTE = window.INVENTARIO_TESTE = true; // o jeito dos testes de alcançar os dados da página
+  window.GERENCIA_TESTE = window.CORRERIA_TESTE = window.INV_TESTE = true; // o jeito dos testes de alcançar os dados da página
 
   // o exemplo do GerencIA não tem benefícios, financiamento nem reembolso
   const gerencia = () => {
@@ -202,7 +202,7 @@
   };
 
   // o InventarIA da prévia guarda na memória da página: os bens, os consumíveis e o resto entram pelas rotas dele
-  const inventario = async (send) => {
+  const inventaria = async (send) => {
     await send("PUT", "api/settings", { consumiveis: true, garantia: true, anexos: true });
     await send("POST", "api/rooms", { kind: "bens" });
     await send("POST", "api/rooms", { kind: "consumiveis" });
@@ -217,7 +217,7 @@
     configurable: true,
     get: () => backend,
     set(real) {
-      const ready = inventario(real);
+      const ready = inventaria(real);
       backend = async (method, path, body) => {
         await ready;
         if (path === "api/acesso") return casa.acesso(body);

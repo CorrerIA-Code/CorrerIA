@@ -13,7 +13,7 @@ import zoneinfo
 from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, pagina, resumo
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 HOJE = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date()
 dia = lambda n: (HOJE + datetime.timedelta(days=n)).isoformat()
@@ -217,7 +217,7 @@ async def vazia(p):
             await abrir_mais(pg, "reposicao", pc)
             await espera(pg, "() => !!document.querySelector('#repLista .rep-grp .sec-meta')")
             r = await pg.evaluate("""() => { const c = document.querySelector('#repLista .rep-grp'); return [c.querySelector('h2').textContent.trim(),
-              c.querySelector('.sec-meta').textContent, c.querySelectorAll('button').length, document.querySelectorAll('#repNova, [data-rep-nova]').length]; }""")
+              c.querySelector('.sec-meta').textContent, c.querySelectorAll('button:not(.fold-btn)').length, document.querySelectorAll('#repNova, [data-rep-nova]').length]; }""")
             check(r == ["Itens da reposição", "O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.", 0, 0],
                   f"{tag} o cartão só com a frase, sem a Nova reposição no fim ({r})")
             if largura == 1280:
@@ -233,7 +233,7 @@ async def vazia(p):
 
 
 async def main():
-    inv = InventarioFalso()
+    inv = InventariaFalso()
     inv.resposta = (200, {"versao": "1.179.2", "ligado": True, "consumiveis": [
         {"id": "c1", "nome": LONGO, "categoria": "Limpeza", "duracao_dias": 60, "foto": True},
         {"id": "c2", "nome": "Ração Rex", "categoria": "Pet", "duracao_dias": 30},

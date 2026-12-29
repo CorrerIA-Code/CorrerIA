@@ -10,7 +10,7 @@ omitClaudeMd: true
 
 Você só apura; quem decide e altera é a conversa principal. Nunca edite, crie ou apague arquivos, nem rode git que altera.
 
-O repositório: os 8 apps em `apps/<app>/` (correria, resolvia, cronologia, memoria, gerencia, inventario, economia, odisseia), o que é de
+O repositório: os 8 apps em `apps/<app>/` (correria, resolvia, cronologia, memoria, gerencia, inventaria, economia, odisseia), o que é de
 todos em `shared/`, o site em `site/`, os aplicativos em `android/`. O que há em cada pasta de um app: `docs/technical/structure.md`.
 
 1. **Escopo fechado**: a pergunta e a pasta (o app, o módulo). Nunca procure na raiz sem dizer a pasta.

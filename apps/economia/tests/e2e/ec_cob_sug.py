@@ -45,12 +45,11 @@ async def main():
               const b = document.createElement('section'); b.className = 'panel'; b.innerHTML = '<div class="sec-head"><h2>Sem chave</h2></div>'; v.appendChild(b);
               const c = document.createElement('section'); c.className = 'panel'; c.setAttribute('aria-labelledby', 'secExemplo'); c.innerHTML = '<div class="sec-head"><h3>Com chave</h3></div><p>corpo</p>'; v.appendChild(c);
               T.aplicaDobras(); r.push(a.classList.contains('dobra'), b.classList.contains('dobra'), c.classList.contains('dobra'));
-              const h = c.querySelector('.sec-head'); h.dispatchEvent(new KeyboardEvent('keydown', {key: 'x', bubbles: true})); r.push(c.classList.contains('fechada'));
-              h.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true})); r.push(c.classList.contains('fechada'));
-              h.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true})); r.push(c.classList.contains('fechada'));
-              document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+              const h = c.querySelector('.sec-head'), bt = h.querySelector(':scope > h3 > button.fold-btn'); r.push(bt.textContent + ' ' + bt.getAttribute('aria-expanded'));
+              bt.click(); r.push(c.classList.contains('fechada')); h.click(); r.push(c.classList.contains('fechada'));
+              T.aplicaDobras(); r.push(h.querySelectorAll('.fold-btn').length);
               a.remove(); b.remove(); c.remove(); return r; }""")
-            check(r == [False, False, True, False, True, False], f"o abrir e fechar das seções ({r})")
+            check(r == [False, False, True, "Com chave true", True, False, 1], f"o abrir e fechar das seções: pelo botão de dentro do título e pelo cabeçalho todo ({r})")
 
             # -- o cupom do resumo das ofertas
             r = await pg.evaluate("""() => { const T = ECO_T, c = T.CAT; T.CAT = T.D.categorias[0]; T.pintaResumo(); const a = [document.getElementById('sumCupom').textContent, document.getElementById('sumCupomS').textContent];

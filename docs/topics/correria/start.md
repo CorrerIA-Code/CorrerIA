@@ -10,7 +10,7 @@ Os módulos num lugar só, para perguntar e pedir:
 - no **WhatsApp**, num contato: «quanto gastei com mercado este mês?», «lança 45 de mercado», «marca a tarefa do lixo como feita»;
 - em outras IAs, como um **conector MCP**.
 
-Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, no site próprio com todos os módulos (veja **No site próprio**).
+Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar. A IA usa o que precisa. Funciona no Home Assistant ou sem ele, com todos os módulos (veja **Sem o Home Assistant**).
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 

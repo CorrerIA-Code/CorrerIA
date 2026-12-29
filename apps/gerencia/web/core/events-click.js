@@ -11,7 +11,7 @@ import { FOLHA, abrirFolha, confirmar, fecharFolha, guardaFolha, pintarFolha, sa
 import { fechadas } from "../components/tabs-and-folds.js";
 import { IAS, carregarIA, carregarVoz, comecarFala, terminarFala, vozPronta } from "../components/voice.js";
 import { CATEGORIAS_PADRAO, acharLanc, addYm, aportesFixos, compHoje, contaDe, dataCaixa, ehRec, lancamentosEntre, materializar, novoAporte, proximaYm, recebimentosFixos, temDescontos, temPartes, ymHoje } from "../helpers/cash-math.js";
-import { clone, esc, fData, hoje, iso, numDinheiro, pData, parseNum, plural, store, uid } from "../helpers/format.js";
+import { clone, fData, hoje, iso, numDinheiro, pData, parseNum, plural, store, uid } from "../helpers/format.js";
 import { bancoDe, idxDe, tipoDe, valorHoje } from "../helpers/investments-math.js";
 import { abrirEstava, abrirExtrato, abrirIA, extratoPegar, iaLer, iaPegarArquivo, iaUsarFotos } from "../screens/ai-reader.js";
 import { podeCartaoIA, revisarItemInvest, salvarIA } from "../screens/ai-review.js";
@@ -49,6 +49,7 @@ import { abrirBackups, abrirVersoes, oQueSai } from "../screens/settings-data.js
 import { antesTxt, carregarPessoasAviso, copiarTexto, freqDicas } from "../screens/settings.js";
 import { mudarAcesso } from "../shared/access.js";
 import { copiarCampo } from "../shared/copy-field.js";
+import { emTexto, html, markBusy, travar } from "../shared/lit.js";
 import { dobrarLado } from "../shared/side-menu.js";
 import { toast } from "../shared/toast.js";
 import { $, CORES_BANCO, taxaBem } from "./constants.js";
@@ -157,7 +158,7 @@ document.addEventListener('click', ev => {
     case 'mais-aba': S.ui.maisAba = v; if (v === 'dados') S.backups = null; salvarUI(); render(); { const t = $('.mais-abas'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); } break;
     case 'uso-dia': S.usoSel = v; render(); break;
     case 'bk-restaurar':
-      confirmar({ titulo: 'Restaurar backup?', texto: `Os dados de agora são trocados pelos do backup <b>${esc(v)}</b>. Antes, o app guarda uma cópia do que existe hoje em Versões anteriores.`, botao: 'Restaurar',
+      confirmar({ titulo: 'Restaurar backup?', texto: html`Os dados de agora são trocados pelos do backup <b>${v}</b>. Antes, o app guarda uma cópia do que existe hoje em Versões anteriores.`, botao: 'Restaurar',
         acao: () => api.restaurarBackup(v).then(d => { S.d = normalizar(d); if (FOLHA) fecharFolha(); render(); toast('Backup restaurado'); }).catch(e => toast(naoDeu('Não consegui restaurar.', e))) });
       break;
     // Os Gastos e os Recebimentos por categoria juntos na tela; a parte tocada guarda de qual dos dois é (data-t)
@@ -211,14 +212,14 @@ document.addEventListener('click', ev => {
     case 'aviso-pessoa': { const k = ['email_para', 'op_para', 'en_para', 'ben_para', 'hora_aviso_para', 'conta_aviso_para', 'inv_aviso_para'].includes(el.dataset.k) ? el.dataset.k : 'dicas_para'; persistir(d => { const p = new Set(d.ajustes[k] || []); if (p.has(v)) p.delete(v); else p.add(v); d.ajustes[k] = [...p]; }); break; }
     case 'email-abrir': abrirEmail(v); break;
     case 'email-ignorar': { const s = IAS || {}; fecharFolha(); if (s.email) emailAcao('ignorar', s.email, s.celular ? 'Compras ignoradas' : 'Fatura ignorada', s.vistas); break; }
-    case 'compra-cel': persistir(d => { const f = d.ajustes.compras_fora || []; d.ajustes.compras_fora = f.includes(el.dataset.k) ? f.filter(x => x !== el.dataset.k) : [...f, el.dataset.k]; }).then(ok => { if (ok) carregarEmails(); }); break;
+    case 'compra-cel': { const phone = el.dataset.k; persistir(d => { const f = d.ajustes.compras_fora || []; d.ajustes.compras_fora = f.includes(phone) ? f.filter(x => x !== phone) : [...f, phone]; }).then(ok => { if (ok) carregarEmails(); }); break; }
     case 'email-ler': emailAcao('ler', v, 'Lendo com IA'); break;
     case 'mail-nova': S.mailNova = true; render(); break;
     case 'mail-salvar': { const r = k => String(($('#mail-' + k) || {}).value || '').trim();
       mailAcao({ email: r('email'), senha: r('senha'), servidor: $('#mail-serv').hidden ? '' : r('servidor') }, 'Conta de e-mail ligada', 'Testando a senha…'); break; }
     case 'mail-tirar': { const c = ((S.emails && S.emails.caixas) || []).find(x => x.id === v); if (!c) break;
       confirmar({ titulo: 'Tirar esta conta?', texto: 'As faturas de ' + c.nome + ' param de chegar. As que já chegaram continuam.', botao: 'Tirar', perigo: true, acao: () => mailAcao({ tirar: v }, 'Conta tirada') }); break; }
-    case 'email-procurar': el.disabled = true; api.emailProcurar().then(aplicarEmails, e => { el.disabled = false; toast(e.message); }); break;
+    case 'email-procurar': travar(el); api.emailProcurar().then(aplicarEmails, e => { el.disabled = false; toast(e.message); }); break;
     case 'email-de-add': emailDeAdicionar(); break;
     case 'email-de-rm': persistir(d => { d.ajustes.email_de = (d.ajustes.email_de || []).filter(x => x !== v); }); break;
     case 'email-remetente': abrirRemetente(v); break;
@@ -228,7 +229,7 @@ document.addEventListener('click', ev => {
     case 'frem-de': if (FREM) { FREM.de = v; pintarFolha(); } break;
     case 'frem-acao': if (FREM) { FREM.acao = v; FREM.erro = ''; pintarFolha(); } break;
     case 'frem-salvar': if (FREM) salvarRemetente(); break;
-    case 'aviso-testar': el.disabled = true; api.avisoTestar(v).then(() => toast('Aviso enviado para o seu celular.'), e => toast(e.message)).finally(() => { el.disabled = false; }); break;
+    case 'aviso-testar': travar(el); api.avisoTestar(v).then(() => toast('Aviso enviado para o seu celular.'), e => toast(e.message)).finally(() => { el.disabled = false; }); break;
     case 'da-ok': confirmarDicaAnual(); break;
     case 'categoria': abrirCategoria(id); break;
     case 'categoria-nova': abrirCategoria(null, v); break;
@@ -332,7 +333,7 @@ document.addEventListener('click', ev => {
     case 'cofre-quer': abrirQuerCofre(); break;
     case 'cofre-quer-ok': salvarQuerCofre(); break;
     case 'cofre-quer-tirar': salvarQuerCofre(true); break;
-    case 'cofre-apagar': { const c = acharCofre(); if (c) confirmar({ titulo: 'Apagar cofrinho?', texto: `Sai o cofrinho de ${esc(c.nome)}, com tudo o que entrou e saiu.`, botao: 'Apagar', perigo: true,
+    case 'cofre-apagar': { const c = acharCofre(); if (c) confirmar({ titulo: 'Apagar cofrinho?', texto: `Sai o cofrinho de ${emTexto(c.nome)}, com tudo o que entrou e saiu.`, botao: 'Apagar', perigo: true,
       acao: () => persistir(d => { d.cofrinhos = d.cofrinhos.filter(x => x.id !== c.id); }, 'Cofrinho apagado', true) }); break; }
     case 'lf-cod': LF.codAberto = !(LF.codAberto ?? !!LF.codigo); pintarFolha(); break;
     case 'lf-cod-cam': lerComCamera(); break;
@@ -438,7 +439,7 @@ document.addEventListener('click', ev => {
     case 'mem-add':
     case 'mem-del':
       api.memoriaMudar(a === 'mem-add' ? { acao: 'nova', texto: ($('#mem-texto') || {}).value || '' } : { acao: 'apagar', id: el.dataset.v })
-        .then(r => { S.mem = r; render(); toast(a === 'mem-add' ? 'A IA vai lembrar' : 'Apagado da memória'); }).catch(e => toast(e.message));
+        .then(r => { S.mem = r; const field = $('#mem-texto'); if (field && a === 'mem-add') field.value = ''; render(); toast(a === 'mem-add' ? 'A IA vai lembrar' : 'Apagado da memória'); }).catch(e => toast(e.message));
       break;
     case 'falta-de-novo': pedirDeNovo(v); if (FOLHA) pintarFolha(); else render(); break;
     case 'voz-verificar': S.voz = null; carregarVoz(true).then(x => toast(x.pronta ? 'Fala para texto atualizada' : (x.motivo || 'Sem fala para texto'))); render(); break;
@@ -549,7 +550,7 @@ document.addEventListener('click', ev => {
     case 'hv-mes': if (HV) { const n = addYm(HV.ym, +v || 0); if (n <= ymHoje()) { HV.ym = n; pintarFolha(); } } break;
     case 'bens': abrirFolha(montarBens); break;
     case 'bens-atualizar': carregarBens(true); break;
-    case 'bens-dir': { const t = taxaBem(el.dataset.k), v = Math.abs(t) * +el.dataset.v; if (v !== t && Math.abs(t)) salvarTaxaBem(el.dataset.k, v); else if (!Math.abs(t)) { el.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === el); x.setAttribute('aria-pressed', x === el); }); } break; }
+    case 'bens-dir': { const t = taxaBem(el.dataset.k), v = Math.abs(t) * +el.dataset.v; S.bensSign[el.dataset.k] = +el.dataset.v; if (!t) render(); else if (v !== t) salvarTaxaBem(el.dataset.k, v); break; }
     case 'b-sug': {  // Um banco comum no Novo banco
       const o = bancoBrPorNome(v);
       FB.nome = v; FB.erro = '';
@@ -559,7 +560,7 @@ document.addEventListener('click', ev => {
     case 'indice': abrirIndice(v); break;
     case 'indices-auto': api.indices({ auto: !S.d.indices.auto }).then(d => { S.d = normalizar(d); render(); }).catch(e => toast(e.message)); break;
     case 'indices-atualizar':
-      el.disabled = true; el.innerHTML = `${ic('refresh')}Buscando…`;
+      markBusy(el, html`${ic('refresh')}Buscando…`);
       api.atualizarIndices().then(d => { S.d = normalizar(d); render(); toast(S.d.indices.erro ? 'Banco Central não respondeu. Mantive os valores.' : 'Índices atualizados'); })
         .catch(e => { toast(naoDeu('Não consegui atualizar.', e)); render(); });
       break;
@@ -637,7 +638,7 @@ document.addEventListener('click', ev => {
       pintarFolha(); break;
     case 'f-excluir': {
       const alvo = F.id, nome = F.nome;
-      confirmar({ titulo: 'Apagar investimento?', texto: `<b>${esc(nome)}</b> sai da lista e dos gráficos. Uma cópia fica em Versões anteriores.`, botao: 'Apagar', perigo: true,
+      confirmar({ titulo: 'Apagar investimento?', texto: html`<b>${nome}</b> sai da lista e dos gráficos. Uma cópia fica em Versões anteriores.`, botao: 'Apagar', perigo: true,
         acao: () => persistir(d => { d.investimentos = d.investimentos.filter(i => i.id !== alvo); }, 'Investimento apagado', true) });
       break;
     }
@@ -671,7 +672,7 @@ document.addEventListener('click', ev => {
     } break;
     case 'origem-modo': { const f = formOrigem(el.dataset.f); if (f) { f.origemModo = v; if (!v || !String(f.origem || '').startsWith(v + ':')) f.origem = ''; pintarFolha(); } break; }
     case 'fmeta-salvar': salvarMeta(!!el.dataset.mais); break;
-    case 'fmeta-excluir': { const f = FMETA; confirmar({ titulo: 'Apagar oportunidade?', texto: `${esc(f.ganha)} sai da lista.`, botao: 'Apagar', perigo: true,
+    case 'fmeta-excluir': { const f = FMETA; confirmar({ titulo: 'Apagar oportunidade?', texto: `${emTexto(f.ganha)} sai da lista.`, botao: 'Apagar', perigo: true,
       acao: () => persistir(d => { d.metas = d.metas.filter(x => x.id !== f.id); }, 'Oportunidade apagada', true) }); break; }
     case 'bler-meta': if (BLER && BLER.metas[+v]) { BLER.metas[+v].on = !BLER.metas[+v].on; pintarFolha(); } break;
     case 'bler-prox': if (BLER && BLER.proximo) { BLER.proximo.on = !BLER.proximo.on; pintarFolha(); } break;
@@ -695,7 +696,7 @@ document.addEventListener('click', ev => {
     case 'fben-explicar': explicarBeneficio(); break;
     case 'fben-uso-rm': if (FBEN) { FBEN.usos = (FBEN.usos || []).filter(u => u.id !== v); pintarFolha(); } break;
     case 'fben-usou': if (FBEN && FBEN.lancar) { const q = Math.round((numDinheiro(FBEN.valor) || 0) * 100) / 100; if (!(q > 0)) { toast('Diga quanto usou.'); break; } const f = FBEN.lancar; fecharFolha(false, true); f(q); } break;
-    case 'fben-excluir': { const f = FBEN, mil = ehMilhas(f); confirmar({ titulo: mil ? 'Apagar milhas?' : 'Apagar benefício?', texto: `${esc(mil ? nomeMilhas(f) : f.nome)} sai da lista, com os ${mil ? 'resgates' : 'usos'}.`, botao: 'Apagar', perigo: true,
+    case 'fben-excluir': { const f = FBEN, mil = ehMilhas(f); confirmar({ titulo: mil ? 'Apagar milhas?' : 'Apagar benefício?', texto: `${emTexto(mil ? nomeMilhas(f) : f.nome)} sai da lista, com os ${mil ? 'resgates' : 'usos'}.`, botao: 'Apagar', perigo: true,
       acao: () => persistir(d => { d.beneficios = d.beneficios.filter(x => x.id !== f.id); }, mil ? 'Milhas apagadas' : 'Benefício apagado', true) }); break; }
     case 'bc-add': FB.contas.push({ id: 'k-' + uid(), pessoa: '', cartao: false, fechamento: '', vencimento: '' }); pintarFolha(); break;
     case 'bc-rm': FB.contas.splice(+el.dataset.i, 1); pintarFolha(); break;

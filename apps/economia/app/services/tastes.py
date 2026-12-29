@@ -122,7 +122,7 @@ def _gostos_limpos(d):
 def _ler_gostos():
     f = {}
     try:
-        f = inventory.consumiveis_inventario()
+        f = inventory.consumiveis_inventaria()
     finally:
         with _GOSTOS_TRAVA:
             GOSTOS.update(em=time.time(), dados=f.get("gostos") or SEM_GOSTOS, lendo=False)

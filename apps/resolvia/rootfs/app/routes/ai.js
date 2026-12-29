@@ -4,7 +4,7 @@ import * as memoriaIa from "../shared/memoria-ia.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
 import { log, sendJson } from "../shared/http.js";
 import { store, roomsOn, itemsOn, voice, usage, ai, correriaOn, MEMORIA_ARQ, correria, ages } from "../services/context.js";
-import { inventario } from "../services/wiring.js";
+import { inventaria } from "../services/wiring.js";
 import { runSuggest, suggestion, saveSuggest, suggestRun } from "../services/suggest-run.js";
 import { retratoAgora, tendenciasDe } from "../services/snapshots.js";
 import { listasQueAparecem, isTodo } from "../services/lists.js";
@@ -104,8 +104,8 @@ export function handleExtract(req, res) {
     if (store.prefs.app.ai_off) return sendJson(res, 409, { error: "A IA está desligada. Ligue em Mais › Configurações › Integrações › Usar IA.", code: "ai_off" });
     const started = Date.now();
     try {
-      const rooms = roomsOn() ? inventario.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
-      const equips = itemsOn() ? inventario.state.itens.map((i) => ({ id: i.id, name: inventario.itemLabel(i) })) : [];
+      const rooms = roomsOn() ? inventaria.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
+      const equips = itemsOn() ? inventaria.state.itens.map((i) => ({ id: i.id, name: inventaria.itemLabel(i) })) : [];
       const out = await ai.extract({ text: body.text, images: body.images, listName: body.list_name, lists: body.lists, rooms, equips });
       log.info(`Importação: ${out.items.length} itens via ${out.provider} em ${((Date.now() - started) / 1000).toFixed(1)}s`);
       sendJson(res, 200, out);

@@ -49,7 +49,7 @@ Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa pa
 Em **Mais › Configurações › Integrações › Mandar do celular** (desligado de início), o que você acha no celular vai para o app certo: o produto para a lista de compras, a receita para o MemorIA, o filme para o Quero ver. Não usa a IA.
 
 1. No celular, na página ou no app onde você está, toque em **Compartilhar**.
-2. Escolha **Home Assistant**. No site próprio, com o aplicativo do Android, escolha **CorrerIA**.
+2. Escolha **Home Assistant**. Sem o Home Assistant, com o aplicativo do Android, escolha **CorrerIA**.
 3. No aviso **Onde guardar?**, toque no lugar. No iPhone, segure o aviso para ver os botões.
 
 - **MemorIA** cria uma folha no bloco escolhido no cartão (**Do celular**, de início). Com a **Receita da internet** ligada lá, uma receita vira a folha pronta.

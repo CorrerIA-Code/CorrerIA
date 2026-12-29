@@ -6,7 +6,7 @@ import shutil
 import sys
 import unittest
 
-from tests.base import pasta_temp
+from tests.base import importar_servidor, pasta_temp
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "tools"))
@@ -25,8 +25,7 @@ class TestIguais(unittest.TestCase):
         self.assertEqual(re.search(r"^## (\S+)", topo, re.M).group(1), v, "a primeira seção do CHANGELOG é a da versão")
 
     def test_o_servidor_responde_com_ela(self):
-        import server  # o tests.base põe app no caminho
-        self.assertEqual(server.VERSAO, versao.ler()[versao.LUGARES[1][0]])
+        self.assertEqual(importar_servidor().VERSAO, versao.ler()[versao.LUGARES[1][0]])
 
 
 class TestFerramenta(unittest.TestCase):

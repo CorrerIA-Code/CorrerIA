@@ -60,7 +60,7 @@ test("a do CronologIA marca, e o InventarIA nem fica sabendo", async (t) => {
 test("a do InventarIA abre o lugar no endereço do site; a que chega de novo e a de ninguém dizem isso", async (t) => {
   const answers = { cronologia: UNKNOWN, inventario: [200, { conhece: true, lugar: "/app/correria_inventario/comodo/sala/zona/Sof%C3%A1", nome: "Sofá" }] };
   const { touch, ana } = await site(t, answers);
-  assert.deepEqual(await touch(ana), [200, { lugar: "/correria/inventario/comodo/sala/zona/Sof%C3%A1" }]);
+  assert.deepEqual(await touch(ana), [200, { lugar: "/correria/inventaria/comodo/sala/zona/Sof%C3%A1" }]);
   answers.inventario = UNKNOWN;
   assert.deepEqual(await touch(ana), [200, { nada: true }]);
   answers.cronologia = [200, { conhece: true, repetido: true }];
@@ -89,7 +89,7 @@ test("sem a sessão, de outra pessoa, de fora do site ou torto, nada vai adiante
 test("um app que não responde: o que o outro conhece vale, e o resto o celular manda de novo", async (t) => {
   const answers = { cronologia: [503, { erro: "abrindo" }], inventario: [200, { conhece: true, lugar: "/app/correria_inventario/comodo/sala" }] };
   const { touch, ana, servers, lines } = await site(t, answers);
-  assert.equal((await touch(ana))[1].lugar, "/correria/inventario/comodo/sala");
+  assert.equal((await touch(ana))[1].lugar, "/correria/inventaria/comodo/sala");
   answers.inventario = UNKNOWN;
   assert.equal((await touch(ana))[0], 503);
   await new Promise((ok) => (servers[0].close(ok), servers[0].closeAllConnections()));

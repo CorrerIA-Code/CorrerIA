@@ -1,5 +1,6 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
 import { S } from "../core/state.js";
+import { intercalar } from "../shared/lit.js";
 import { feriadosDoAno } from "./cash-math.js";
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,8 +54,11 @@ const NF1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFr
 export const pct1 = v => NF1.format(v);
 // «Sobrou R$ 2.281» ou, no vermelho, «Faltou R$ 49.081»: a palavra diz o sinal, como no Fim do mês («Vai faltar»)
 export const sobrou = v => [semMenosZero(v, 0) < 0 ? 'Faltou' : 'Sobrou', brl(Math.abs(v), 0)];
-// Os pedaços de uma linha com « · » no meio; na quebra, o ponto fica no fim da linha de cima
-export const junta = l => l.filter(Boolean).join('\u00a0· ').replace(/ · /g, '\u00a0· ');
+// Os pedaços de uma linha (texto, ou marcação) com « · » no meio; na quebra, o ponto fica no fim da linha de cima
+export const junta = l => {
+  const parts = l.filter(Boolean).map(x => (typeof x === 'string' ? x.replace(/ · /g, '\u00a0· ') : x));
+  return parts.every(x => typeof x === 'string') ? parts.join('\u00a0· ') : intercalar(parts, '\u00a0· ');
+};
 // «712» (sem centavos), «1,5 mil», «2,3 mi»: o compacto do graficos.py
 const curto = v => { const a = Math.abs(v), t = NFC.format(a < 1000 ? Math.round(a) : a); return (v < 0 && t !== '0' ? '−' : '') + t; };
 export const compacto = v => S.oculto ? '•••' : curto(v);

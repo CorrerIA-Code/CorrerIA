@@ -88,7 +88,7 @@ def limpeza_falta(cfg):
     de repor e os da lista de compras (limpeza.py)."""
     hoje = dates.hoje_br()
     ate = (datetime.strptime(hoje, "%Y-%m-%d") + timedelta(days=7)).strftime("%Y-%m-%d")
-    daqui = inventory.consumiveis_inventario()["itens"] if restock.repor_ligado(cfg, "inventario") else []
+    daqui = inventory.consumiveis_inventaria()["itens"] if restock.repor_ligado(cfg, "inventario") else []
     vencidos = [r["nome"] for r in restock.itens_reposicao(cfg) if restock.repor_proxima(r) <= hoje]
     falta = restock.nomes_para_comprar(cfg)
     return limpeza.faltam(daqui, vencidos, [n for n in map(config.nome_item, cfg.get("lista") or []) if text.norm(n) in falta], ate, nome_parecido)

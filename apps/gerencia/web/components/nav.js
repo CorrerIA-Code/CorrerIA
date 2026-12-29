@@ -1,11 +1,13 @@
 /* A barra lateral e a de baixo. */
 import { $, DEMO, VERSAO } from "../core/constants.js";
 import { render } from "../core/render.js";
+import { dobraLado } from "../core/shared-html.js";
 import { S, salvarUI } from "../core/state.js";
-import { brlLado, corOk, esc } from "../helpers/format.js";
+import { brlLado, corOk } from "../helpers/format.js";
 import { bancoDe, corDaPessoa, dono, pessoas, valorHoje } from "../helpers/investments-math.js";
 import { falaAgora, numeroAgora, seloAgora, setNUMERO } from "../screens/home.js";
-import { CURTO, dicaLado, dobraLado, vestirLado } from "../shared/side-menu.js";
+import { attrs, desenhar, html, juntar, nothing, pedacos } from "../shared/lit.js";
+import { CURTO, vestirLado } from "../shared/side-menu.js";
 import { ic } from "./date-field.js";
 import { iconeApp } from "./header.js";
 import { maisTela } from "./search.js";
@@ -27,13 +29,13 @@ function coisaNova() {
 }
 export function attrsAdicionar() {
   const c = coisaNova();
-  return c ? `aria-label="Adicionar: ${c.toLowerCase()}" title="${c}"` : 'aria-label="Adicionar" title="Adicionar"';
+  return c ? { 'aria-label': `Adicionar: ${c.toLowerCase()}`, title: c } : { 'aria-label': 'Adicionar', title: 'Adicionar' };
 }
 export function pintarNav() {
   setNUMERO(numeroAgora());
-  $('#nav .in').innerHTML = ABAS.map(([k, n, i]) => k === 'add'
-    ? `<button class="add" data-a="novo" ${attrsAdicionar()}><span class="pill">${ic('plus')}</span></button>`
-    : `<button class="${S.ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.ui.tab === k ? 'aria-current="page"' : ''}${k === 'inicio' ? falaAgora() : ''}>${ic(i)}${n}${k === 'inicio' ? seloAgora() : ''}</button>`).join('');
+  desenhar(pedacos(ABAS.map(([k, n, i]) => k === 'add'
+    ? html`<button class="add" data-a="novo" ${attrs(attrsAdicionar())}><span class="pill">${ic('plus')}</span></button>`
+    : html`<button class="${S.ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-current=${S.ui.tab === k ? 'page' : nothing} ${attrs(k === 'inicio' ? falaAgora() : null)}>${ic(i)}${n}${k === 'inicio' ? seloAgora() : ''}</button>`)), $('#nav .in'));
 }
 
 // Computador (1000 px ou mais): barra lateral no lugar das abas de baixo, como no ResolvIA, no CronologIA e no InventarIA.
@@ -54,33 +56,33 @@ export function pintarLado() {
   const itemAberto = naCarteira && ((u.banco && u.filtro === 'todos') || (u.filtro === 'terc' && u.pessoa && !u.banco));
   // O data-caminho do abanova.js
   const noRel = tab === 'mais' && (maisTela() === 'relatorio' || maisTela() === 'graficos');
-  const link = (k, n, i) => `<button class="side-link" data-a="tab" data-v="${k}" data-caminho="/${k === 'inicio' ? 'agora' : k}"${tab === k && !(k === 'investimentos' && itemAberto) && !(k === 'mais' && noRel) ? ' aria-current="page"' : ''}${k === 'inicio' ? falaAgora() : ''}${dicaLado(n)}>${ic(i)}<span>${n}</span>${k === 'inicio' ? seloAgora() : ''}</button>`;
-  let h = `<div class="side-alto"><button type="button" class="side-brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="GerencIA: ir para o Agora" title="Agora">${iconeApp()}${CURTO ? '' : 'Gerenc<span>IA</span>'}</button>${dobraLado()}</div><nav class="side-nav" aria-label="Seções">
+  const link = (k, n, i) => html`<button class="side-link" data-a="tab" data-v="${k}" data-caminho="/${k === 'inicio' ? 'agora' : k}" aria-current=${tab === k && !(k === 'investimentos' && itemAberto) && !(k === 'mais' && noRel) ? 'page' : nothing} ${attrs(k === 'inicio' ? falaAgora() : null)} title=${CURTO ? n : nothing}>${ic(i)}<span>${n}</span>${k === 'inicio' ? seloAgora() : ''}</button>`;
+  let h = juntar(html`<div class="side-alto"><button type="button" class="side-brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="GerencIA: ir para o Agora" title="Agora">${iconeApp()}${CURTO ? '' : html`Gerenc<span>IA</span>`}</button>${dobraLado()}</div><nav class="side-nav" aria-label="Seções">
     ${link('inicio', 'Agora', 'clock')}
     ${/* Sem o Buscar; a tecla / continua */ ''}
     ${/* Sem o número das atrasadas */ ''}    ${link('caixa', 'Caixa', 'fluxo')}
     ${link('investimentos', 'Investimentos', 'wallet')}
-    ${ ''}<button class="side-link" data-a="mais-tela" data-v="graficos" data-caminho="/graficos"${maisTela() === 'graficos' ? ' aria-current="page"' : ''}${dicaLado('Gráficos')}>${ic('chart-column')}<span>Gráficos</span></button>
-    <button class="side-link" data-a="mais-tela" data-v="relatorio" data-caminho="/relatorio"${maisTela() === 'relatorio' ? ' aria-current="page"' : ''}${dicaLado('Relatório')}>${ic('clipboard-list')}<span>Relatório</span></button>
+    ${ ''}<button class="side-link" data-a="mais-tela" data-v="graficos" data-caminho="/graficos" aria-current=${maisTela() === 'graficos' ? 'page' : nothing} title=${CURTO ? 'Gráficos' : nothing}>${ic('chart-column')}<span>Gráficos</span></button>
+    <button class="side-link" data-a="mais-tela" data-v="relatorio" data-caminho="/relatorio" aria-current=${maisTela() === 'relatorio' ? 'page' : nothing} title=${CURTO ? 'Relatório' : nothing}>${ic('clipboard-list')}<span>Relatório</span></button>
     ${/* O Relatório de oportunidades e benefícios é uma aba do Relatório (sem a linha Oportunidades) */ ''}
-    ${link('mais', 'Mais', 'dots')}</nav>`;
+    ${link('mais', 'Mais', 'dots')}</nav>`);
   const pb = new Map();
   for (const i of d.investimentos) pb.set(i.banco || '', (pb.get(i.banco || '') || 0) + valorHoje(i));
   const bancos = [...pb].sort((a, b) => b[1] - a[1]);
   if (bancos.length) {
-    h += `<div class="side-h"><span>Bancos</span><small>${bancos.length}</small></div><div class="side-lista">${bancos.map(([id, v]) => {
+    h = juntar(h, html`<div class="side-h"><span>Bancos</span><small>${bancos.length}</small></div><div class="side-lista">${bancos.map(([id, v]) => {
       const b = bancoDe(id), on = naCarteira && u.banco === (id || '-') && u.filtro === 'todos';
-      return `<button class="side-item" data-a="lado-banco" data-v="${esc(id || '-')}" data-caminho="/banco/${encodeURIComponent(id || '-')}"${on ? ' aria-current="page"' : ''}><span class="side-tile" style="--c:${corOk(b?.cor) || 'var(--c0)'}">${esc((b?.nome || '?').slice(0, 1).toUpperCase())}</span><span class="sl-nome">${esc(b?.nome || 'Sem banco')}</span><span class="sl-num">${brlLado(v)}</span></button>`;
-    }).join('')}</div>`;
+      return html`<button class="side-item" data-a="lado-banco" data-v="${id || '-'}" data-caminho="/banco/${encodeURIComponent(id || '-')}" aria-current=${on ? 'page' : nothing}><span class="side-tile" style="--c:${corOk(b?.cor) || 'var(--c0)'}">${(b?.nome || '?').slice(0, 1).toUpperCase()}</span><span class="sl-nome">${b?.nome || 'Sem banco'}</span><span class="sl-num">${brlLado(v)}</span></button>`;
+    })}</div>`);
   }
   const ps = pessoas();
   if (ps.length) {
-    h += `<div class="side-h"><span>De terceiros</span><small>${ps.length}</small></div><div class="side-lista">${ps.map(p => {
+    h = juntar(h, html`<div class="side-h"><span>De terceiros</span><small>${ps.length}</small></div><div class="side-lista">${ps.map(p => {
       const v = d.investimentos.filter(i => i.titular === 'terceiros' && dono(i) === p).reduce((s2, i) => s2 + valorHoje(i), 0);
       const on = naCarteira && u.filtro === 'terc' && u.pessoa === p && !u.banco;
-      return `<button class="side-item" data-a="pessoa" data-v="${esc(p)}" data-caminho="/pessoa/${esc(encodeURIComponent(p))}"${on ? ' aria-current="page"' : ''}><span class="side-tile${corDaPessoa(p) ? '' : ' terc'}"${corDaPessoa(p) ? ` style="--c:${corDaPessoa(p)}"` : ''}>${esc(p.slice(0, 1).toUpperCase())}</span><span class="sl-nome">${esc(p)}</span><span class="sl-num">${brlLado(v)}</span></button>`;
-    }).join('')}</div>`;
+      return html`<button class="side-item" data-a="pessoa" data-v="${p}" data-caminho="/pessoa/${encodeURIComponent(p)}" aria-current=${on ? 'page' : nothing}><span class="side-tile${corDaPessoa(p) ? '' : ' terc'}" style=${corDaPessoa(p) ? `--c:${corDaPessoa(p)}` : nothing}>${p.slice(0, 1).toUpperCase()}</span><span class="sl-nome">${p}</span><span class="sl-num">${brlLado(v)}</span></button>`;
+    })}</div>`);
   }
-  h += `<apps-do-site></apps-do-site><p class="side-foot">GerencIA ${VERSAO}${DEMO ? ' · prévia' : ''}</p>`;
-  el.innerHTML = h;
+  h = juntar(h, html`<apps-do-site></apps-do-site><p class="side-foot">GerencIA ${VERSAO}${DEMO ? ' · prévia' : ''}</p>`);
+  desenhar(h, el);
 }

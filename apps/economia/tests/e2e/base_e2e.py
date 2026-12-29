@@ -168,7 +168,7 @@ async def abrir_mais(pg, onde, computador=False):
 async def abrir_fontes(pg, *quais):
     """Em Integrações, abre o Mais fontes de preço, que nasce fechado, e as linhas pedidas ("shopee", "ali", "serp", "google", "brave", "ml" e
     "insta"); sem nenhuma, todas as que estão à vista."""
-    if await pg.get_attribute("#h-fontes", "aria-expanded") == "false":
+    if await pg.get_attribute("#h-fontes > .fold-btn", "aria-expanded") == "false":
         await pg.click("#h-fontes")
     for f in quais or ("shopee", "ali", "serp", "google", "brave", "ml", "insta"):
         b = pg.locator(f'#fontes [data-fonte="{f}"] > .agrupar-l')

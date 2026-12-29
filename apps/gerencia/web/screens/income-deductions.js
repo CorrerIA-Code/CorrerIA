@@ -7,7 +7,8 @@ import { $ } from "../core/constants.js";
 import { api } from "../core/save.js";
 import { S, SALARIO } from "../core/state.js";
 import { NA_FONTE, ativaEm, catDe, corCat, descontosDe, liquidoDe, materializar, mesesFixo, recMat, regraDesc, repeticao, somaPartes, totalDescontos, valorDesc, ymDe } from "../helpers/cash-math.js";
-import { NF2, brl, esc, junta, uid } from "../helpers/format.js";
+import { NF2, brl, junta, uid } from "../helpers/format.js";
+import { desenhar, html, juntar, live, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { LF, repeteFixo, round2 } from "./entry-form-parts.js";
 
@@ -35,11 +36,11 @@ const lfComo = f => ({ id: 'lf', tipo: 'receita', valor: f.valor, descontos: f.d
 function resumoDescHTML(f) {
   const l = lfComo(f), lig = ligadosDoForm(f).filter(o => o.existe || o.sel).reduce((s2, o) => s2 + o.valor, 0);
   const desc = round2(totalDescontos(l) + lig), liq = round2((+f.valor || 0) - desc);
-  let h = `<div><span>Bruto</span><b>${brl(+f.valor || 0)}</b></div><div><span>Descontos</span><b class="sai">− ${brl(desc)}</b></div>
-    <div class="liq"><span>Líquido</span><b>${brl(liq)}</b><small>cai na conta</small></div>`;
+  let h = juntar(html`<div><span>Bruto</span><b>${brl(+f.valor || 0)}</b></div><div><span>Descontos</span><b class="sai">− ${brl(desc)}</b></div>
+    <div class="liq"><span>Líquido</span><b>${brl(liq)}</b><small>cai na conta</small></div>`);
   if (f.recibo && f.recibo.liquido) {
     const ok = Math.abs(liq - f.recibo.liquido) < 0.05;
-    h += `<p class="desc-conf ${ok ? 'ok' : 'erro'}">${ic(ok ? 'check' : 'alert', 'ic-s')}${ok ? `Confere com o líquido do recibo: ${brl(f.recibo.liquido)}.` : `O recibo diz líquido de ${brl(f.recibo.liquido)}; aqui deu ${brl(liq)}. Confira os valores.`}</p>`;
+    h = juntar(h, html`<p class="desc-conf ${ok ? 'ok' : 'erro'}">${ic(ok ? 'check' : 'alert', 'ic-s')}${ok ? `Confere com o líquido do recibo: ${brl(f.recibo.liquido)}.` : `O recibo diz líquido de ${brl(f.recibo.liquido)}; aqui deu ${brl(liq)}. Confira os valores.`}</p>`);
   }
   return h;
 }
@@ -58,37 +59,37 @@ export function secaoDescontos(f) {
   if (f.categoria !== SALARIO && !f.descontos.length) return '';
   const lig = ligadosDoForm(f), vazio = !f.descontos.length && !lig.length;
   const l = lfComo(f);
-  let h = `<div class="campo dobra-c desc-sec" data-dobra="lf-descontos"${vazio ? ' data-fechado' : ''}>
-    <div class="lbl">${ic('percent', 'ic-s campo-ic')}Descontos na fonte<span class="fl-val" id="lf-desc-val">· ${esc(descValTxt(f))}</span></div>
-    <div class="desc-box"><div class="desc-cab"><div class="sub-lbl">${ic('receipt', 'ic-s')}Impostos</div>
-    <button class="btn peq out" data-a="lf-ler-recibo"${f.lendoRecibo ? ' disabled' : ''}>${f.lendoRecibo ? '<span class="giro mini"></span>Lendo…' : ic('ia', 'ic-s') + 'Ler recibo com IA'}</button></div>`;
-  h += f.descontos.map((x, i) => `<div class="desc-ed2">
-    <input class="inp" data-lfd="descricao" data-i="${i}" value="${esc(x.descricao)}" placeholder="Ex.: INSS" aria-label="Nome do imposto" autocomplete="off">
+  let h = juntar(html`<div class="desc-cab"><div class="sub-lbl">${ic('receipt', 'ic-s')}Impostos</div>
+    <button class="btn peq out" data-a="lf-ler-recibo" ?disabled=${f.lendoRecibo}>${f.lendoRecibo ? html`<span class="giro mini"></span>Lendo…` : html`${ic('ia', 'ic-s')}Ler recibo com IA`}</button></div>`);
+  h = juntar(h, f.descontos.map((x, i) => html`<div class="desc-ed2">
+    <input class="inp" data-lfd="descricao" data-i="${i}" .value=${valorVivo(x.descricao)} placeholder="Ex.: INSS" aria-label="Nome do imposto" autocomplete="off">
     ${x.modo === 'fixo' // um desconto em reais (de dados antigos): fica em reais
-      ? `<div class="pref"><span>R$</span><input data-lfd="valor" data-i="${i}" inputmode="numeric" value="${x.valor ? NF2.format(x.valor) : ''}" placeholder="0,00" aria-label="Valor do desconto"></div>`
-      : `<div class="pref"><input data-lfd="valor" data-i="${i}" inputmode="decimal" value="${x.valor ? NFP4.format(x.valor) : ''}" placeholder="0" aria-label="Porcentagem do bruto"><span>%</span></div>`}
+      ? html`<div class="pref"><span>R$</span><input data-lfd="valor" data-i="${i}" inputmode="numeric" .value=${valorVivo(x.valor ? NF2.format(x.valor) : '')} placeholder="0,00" aria-label="Valor do desconto"></div>`
+      : html`<div class="pref"><input data-lfd="valor" data-i="${i}" inputmode="decimal" .value=${valorVivo(x.valor ? NFP4.format(x.valor) : '')} placeholder="0" aria-label="Porcentagem do bruto"><span>%</span></div>`}
     <button class="icbtn" data-a="lf-desc-rm" data-v="${i}" tabindex="-1" aria-label="Tirar imposto">${ic('x')}</button>
-    <b class="desc-v" id="lfd-v-${i}">− ${brl(valorDesc(l, x))}</b></div>`).join('');
-  h += `<div class="chips desc-rapidos">${DESC_RAPIDOS.map(([n], k) => [n, k]).filter(([n]) => n === 'Outro imposto' || !f.descontos.some(x => semAcento(x.descricao) === semAcento(n))).map(([n, k]) =>
-    `<button class="chip add" data-a="lf-desc-add" data-v="${k}">${ic('plus', 'ic-s')}${n}</button>`).join('')}</div>`;
-  h += `<div class="ajuda">Porcentagem do bruto, lançada em Impostos e taxas.</div>`;
-  h += `<div class="sub-lbl">${ic('repeat', 'ic-s')}Outros descontos ligados</div>`;
+    <b class="desc-v" id="lfd-v-${i}" .textContent=${live(`− ${brl(valorDesc(l, x))}`)}></b></div>`));
+  h = juntar(h, html`<div class="chips desc-rapidos">${DESC_RAPIDOS.map(([n], k) => [n, k]).filter(([n]) => n === 'Outro imposto' || !f.descontos.some(x => semAcento(x.descricao) === semAcento(n))).map(([n, k]) =>
+    html`<button class="chip add" data-a="lf-desc-add" data-v="${k}">${ic('plus', 'ic-s')}${n}</button>`)}</div>`);
+  h = juntar(h, html`<div class="ajuda">Porcentagem do bruto, lançada em Impostos e taxas.</div>`);
+  h = juntar(h, html`<div class="sub-lbl">${ic('repeat', 'ic-s')}Outros descontos ligados</div>`);
   if (lig.length) {
-    h += lig.map(o => `<div class="lig-l">${o.existe ? ic('repeat', 'ic-s') : `<label class="lig-mk"><input type="checkbox" data-lfn="${o.i}"${o.sel ? ' checked' : ''} aria-label="Criar ${esc(o.descricao)}"><span class="mk" aria-hidden="true">${ic('check')}</span></label>`}
-      <span>${esc(o.descricao)}${o.existe ? (o.atualiza ? ' · valor do recibo neste mês' : '') : f.recorrencia || repeteFixo(f) ? ' · nova despesa fixa ligada' : ' · despesa no mesmo dia'}</span><b>− ${brl(o.valor)}</b></div>`).join('');
+    h = juntar(h, lig.map(o => html`<div class="lig-l">${o.existe ? ic('repeat', 'ic-s') : html`<label class="lig-mk"><input type="checkbox" data-lfn="${o.i}" .checked=${live(!!o.sel)} aria-label="Criar ${o.descricao}"><span class="mk" aria-hidden="true">${ic('check')}</span></label>`}
+      <span>${o.descricao}${o.existe ? (o.atualiza ? ' · valor do recibo neste mês' : '') : f.recorrencia || repeteFixo(f) ? ' · nova despesa fixa ligada' : ' · despesa no mesmo dia'}</span><b>− ${brl(o.valor)}</b></div>`));
   }
-  h += `<div class="ajuda">${f.recorrencia || repeteFixo(f)
+  h = juntar(h, html`<div class="ajuda">${f.recorrencia || repeteFixo(f)
     ? 'Outros descontos (plano de saúde…): na despesa, em "Descontado de", escolha este recebimento.'
-    : 'Para ligar outros descontos, o recebimento precisa ser fixo (Repetir: Todo mês).'}</div>`;
-  if (!vazio) h += `<div class="desc-res" id="lf-desc-res">${resumoDescHTML(f)}</div>`;
-  return h + '</div></div>';
+    : 'Para ligar outros descontos, o recebimento precisa ser fixo (Repetir: Todo mês).'}</div>`);
+  h = juntar(h, (!vazio) ? html`<div class="desc-res" id="lf-desc-res" ${renderInto(resumoDescHTML(f))}></div>` : '');
+  return html`<div class="campo dobra-c desc-sec" data-dobra="lf-descontos" ?data-fechado=${vazio}>
+    <div class="lbl">${ic('percent', 'ic-s campo-ic')}Descontos na fonte<span class="fl-val" id="lf-desc-val" .textContent=${live(`· ${descValTxt(f)}`)}></span></div>
+    <div class="desc-box">${h}</div></div>`;
 }
 
 export function atualizarDescontosVivo() {
   const f = LF, l = lfComo(f);
   if (f.partes.length) { f.valor = somaPartes(f.partes); const b = $('#lf-bruto'); if (b) b.textContent = NF2.format(f.valor); }
   f.descontos.forEach((x, i) => { const e = $('#lfd-v-' + i); if (e) e.textContent = '− ' + brl(valorDesc(l, x)); });
-  const r = $('#lf-desc-res'); if (r) r.innerHTML = resumoDescHTML(f);
+  const r = $('#lf-desc-res'); if (r) desenhar(resumoDescHTML(f), r);
   const v = $('#lf-desc-val'); if (v) v.textContent = '· ' + descValTxt(f);
 }
 export function addDesconto(k) {
@@ -165,16 +166,16 @@ export function limparDescontos(f) {
 }
 function linhaDesc(d) {
   const cat = catDe(d.categoria);
-  return `<div class="lanc sub" data-a="lanc" data-id="${esc(d.id)}" role="button" tabindex="0">
-    <span class="ini" style="--c:${corCat(d)}">${esc((d.descricao || '?').slice(0, 1).toUpperCase())}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>${esc(d.descricao)}</b><span>${esc(junta([cat?.nome || 'Sem categoria', regraDesc(d), d.pago ? NA_FONTE : 'na fonte']))}</span></span>
+  return html`<div class="lanc sub" data-a="lanc" data-id="${d.id}" role="button" tabindex="0">
+    <span class="ini" style="--c:${corCat(d)}">${(d.descricao || '?').slice(0, 1).toUpperCase()}</span>
+    <span class="lanc-m"><span class="lanc-t"><b>${d.descricao}</b><span>${junta([cat?.nome || 'Sem categoria', regraDesc(d), d.pago ? NA_FONTE : 'na fonte'])}</span></span>
     <span class="lanc-d"><b class="sai">− ${brl(d.valor)}</b></span></span></div>`;
 }
 function linhaLigada(x) {
   const cat = catDe(x.categoria);
-  return `<div class="lanc sub" data-a="lanc" data-id="${esc(x.id)}" role="button" tabindex="0">
-    <span class="ini" style="--c:${corCat(x)}">${esc((x.descricao || '?').slice(0, 1).toUpperCase())}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>${esc(x.descricao)}</b><span>${esc(junta([cat?.nome || 'Sem categoria', x.recorrencia ? 'fixo' : '', x.pago ? 'já pago, descontado' : 'baixa junto']))}</span></span>
+  return html`<div class="lanc sub" data-a="lanc" data-id="${x.id}" role="button" tabindex="0">
+    <span class="ini" style="--c:${corCat(x)}">${(x.descricao || '?').slice(0, 1).toUpperCase()}</span>
+    <span class="lanc-m"><span class="lanc-t"><b>${x.descricao}</b><span>${junta([cat?.nome || 'Sem categoria', x.recorrencia ? 'fixo' : '', x.pago ? 'já pago, descontado' : 'baixa junto'])}</span></span>
     <span class="lanc-d"><b class="sai">− ${brl(+x.valor || 0)}</b></span></span></div>`;
 }
 export function blocoDescontos(l, ligados = []) {
@@ -183,6 +184,6 @@ export function blocoDescontos(l, ligados = []) {
   if (!n) return '';
   const aberto = S.ui.descAberto === l.id;
   const soma = ds.reduce((s2, d) => s2 + d.valor, 0) + ligados.reduce((s2, x) => s2 + (+x.valor || 0), 0);
-  return `<button class="desc-tog${aberto ? ' on' : ''}" data-a="desc-abrir" data-v="${esc(l.id)}" aria-expanded="${aberto}">${ic('chev', 'ic-s')}<span>${n === 1 ? '1 desconto' : n + ' descontos'} · líquido ${brl(liquidoDe(l) - ligados.reduce((s2, x) => s2 + (+x.valor || 0), 0))}</span><b>− ${brl(soma)}</b></button>`
-    + (aberto ? `<div class="desc-itens">${ds.map(linhaDesc).join('')}${ligados.map(linhaLigada).join('')}</div>` : '');
+  return html`<button class="desc-tog${aberto ? ' on' : ''}" data-a="desc-abrir" data-v="${l.id}" aria-expanded="${aberto}">${ic('chev', 'ic-s')}<span>${n === 1 ? '1 desconto' : n + ' descontos'} · líquido ${brl(liquidoDe(l) - ligados.reduce((s2, x) => s2 + (+x.valor || 0), 0))}</span><b>− ${brl(soma)}</b></button>${
+    aberto ? html`<div class="desc-itens">${ds.map(linhaDesc)}${ligados.map(linhaLigada)}</div>` : ''}`;
 }

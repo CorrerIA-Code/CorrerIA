@@ -13,7 +13,7 @@ import zoneinfo
 from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, abrir_mais, check, espera, pagina, resumo
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 HOJE = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date()
 dia = lambda n: (HOJE + datetime.timedelta(days=n)).isoformat()
@@ -499,7 +499,7 @@ async def exemplo(p):
 
 
 async def main():
-    inv = InventarioFalso()
+    inv = InventariaFalso()
     try:
         async with async_playwright() as p:
             await tudo(p, inv)

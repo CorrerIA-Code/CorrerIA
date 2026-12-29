@@ -7,7 +7,8 @@ import { SEG_IC } from "../core/constants.js";
 import { persistir } from "../core/save.js";
 import { S, limparVistos } from "../core/state.js";
 import { cadaTxt, contaDe, contas, maiuscula, porTempo, repeticao } from "../helpers/cash-math.js";
-import { NF0, NF2, brl, brlFora, clone, corOk, diasEntre, esc, fDataC, hoje, numDinheiro, pData, uid } from "../helpers/format.js";
+import { NF0, NF2, brl, brlFora, clone, corOk, diasEntre, fDataC, hoje, numDinheiro, pData, uid } from "../helpers/format.js";
+import { classes, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { MSG_SEM_META, blocoLote, linhaMeta } from "./benefit-cards.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe, selectFixos } from "./benefit-form.js";
@@ -21,10 +22,10 @@ export function cardMetas() {
   const ordem = x => x.p.ja ? 2 : x.p.sem ? 1 : 0;
   L.sort((a, b) => ordem(a) - ordem(b) || b.p.pct - a.p.pct || a.p.falta - b.p.falta);
   const promos = promosOn() ? blocoPromos() : '';
-  const metas = L.length ? L.map(x => linhaMeta(x.m)).join('') : '<p class="vazio">Nenhuma oportunidade. Toque em Adicionar.</p>';
+  const metas = L.length ? pedacos(L.map(x => linhaMeta(x.m))) : html`<p class="vazio">Nenhuma oportunidade. Toque em Adicionar.</p>`;
   // Sem o Nova oportunidade; o Adicionar do alto escolhe: o Vários de uma vez, como nos outros dois cartões, com o Para conferir das oportunidades
   // que a IA achou
-  return `${promos}<section class="card" id="metas">${maisCab('trend', 'Para ganhar mais', L.length ? String(L.length) : '')}${maisLead('O que falta para ganhar mais: investindo, gastando ou mudando de plano.')}
+  return html`${promos}<section class="card" id="metas">${maisCab('trend', 'Para ganhar mais', L.length ? String(L.length) : '')}${maisLead('O que falta para ganhar mais: investindo, gastando ou mudando de plano.')}
     ${metas}${blocoLote('metas')}</section>`;
 }
 // o formulário: o que ganha, como (investindo, gastando, outro plano), de onde vem (a conta e os cartões dela, ou o fixo) e o valor
@@ -49,25 +50,24 @@ export function abrirMeta(id) {
   FMETA.erro = '';
   abrirFolha(() => {
     const f = FMETA, conta = f.origem.startsWith('conta:') ? contaDe(f.origem.slice(6)) : null;
-    const seg = (k, opts, fim = '') => `<div class="seg mini" role="radiogroup">${opts.map(([v, t]) => `<button type="button" class="${f[k] === v ? 'on' : ''}" role="radio" aria-checked="${f[k] === v}" data-a="fmeta-seg" data-k="${k}" data-v="${v}">${ic(SEG_IC[v] || 'chev', 'ic-s')}${t}</button>`).join('')}${fim}</div>`;
+    const seg = (k, opts, fim = '') => html`<div class="seg mini" role="radiogroup">${opts.map(([v, t]) => html`<button type="button" class="${f[k] === v ? 'on' : ''}" role="radio" aria-checked="${f[k] === v}" data-a="fmeta-seg" data-k="${k}" data-v="${v}">${ic(SEG_IC[v] || 'chev', 'ic-s')}${t}</button>`)}${fim}</div>`;
     const outro = f.periodo === 'meses', nCada = cadaForm(f);
     const rot = { investido: 'Investimento pedido', gasto: 'Gasto pedido', plano: 'Preço do plano' }[f.tipo];
     return {
       titulo: f.id ? 'Editar oportunidade' : 'Nova oportunidade',
-      corpo: `<div class="campo"><label for="fmeta-ganha">O que ganha</label><input id="fmeta-ganha" class="inp${f.erro === 'ganha' ? ' erro' : ''}" data-fmeta="ganha" aria-required="true" value="${esc(f.ganha)}" autocomplete="off"></div>
+      corpo: html`<div class="campo"><label for="fmeta-ganha">O que ganha</label><input id="fmeta-ganha" class="inp" ${classes({ erro: f.erro === 'ganha' })} data-fmeta="ganha" aria-required="true" .value=${valorVivo(f.ganha)} autocomplete="off"></div>
         ${f.id ? '' : tilesIA('metas')}
         <div class="campo"><div class="lbl">Como</div>${seg('tipo', [['investido', 'Investindo'], ['gasto', 'Gastando'], ['plano', 'Outro plano']])}</div>
-        ${f.tipo === 'plano' ? `<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual assinatura<span class="fl-val">· ${esc(f.origem ? origemBeneficio({ origem: f.origem }).nome : 'Nenhuma')}</span></div>${selectFixos(f.origem, 'fmeta-origem', 'Qual assinatura')}</div>`
-          : `<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual conta</div>${chipsContas(f.origem, 'fmeta-origem')}</div>`}
-        ${f.tipo !== 'plano' && conta && cartoesDaConta(conta).length ? `<div class="campo"><div class="lbl" id="fmeta-cartoes-l">Quais cartões</div>${chipsCartoes(f, conta)}</div>` : ''}
-        ${f.tipo === 'plano' ? `<div class="campo"><label for="fmeta-plano">Plano</label><input id="fmeta-plano" class="inp" data-fmeta="plano" value="${esc(f.plano || '')}" placeholder="Ex.: 2 TB" autocomplete="off"></div>` : ''}
+        ${f.tipo === 'plano' ? html`<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual assinatura<span class="fl-val">· ${f.origem ? origemBeneficio({ origem: f.origem }).nome : 'Nenhuma'}</span></div>${selectFixos(f.origem, 'fmeta-origem', 'Qual assinatura')}</div>`
+          : html`<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual conta</div>${chipsContas(f.origem, 'fmeta-origem')}</div>`}
+        ${f.tipo !== 'plano' && conta && cartoesDaConta(conta).length ? html`<div class="campo"><div class="lbl" id="fmeta-cartoes-l">Quais cartões</div>${chipsCartoes(f, conta)}</div>` : ''}
+        ${f.tipo === 'plano' ? html`<div class="campo"><label for="fmeta-plano">Plano</label><input id="fmeta-plano" class="inp" data-fmeta="plano" .value=${valorVivo(f.plano || '')} placeholder="Ex.: 2 TB" autocomplete="off"></div>` : ''}
         <div class="campo"><label for="fmeta-valor">${rot}</label>
-          <div class="pref${f.erro === 'valor' ? ' erro' : ''}"><span>R$</span><input id="fmeta-valor" inputmode="decimal" data-fmeta="valor" aria-required="true" value="${esc(typeof f.valor === 'number' ? NF2.format(f.valor).replace(/,00$/, '') : String(f.valor ?? ''))}" placeholder="${f.tipo === 'investido' ? '50.000' : f.tipo === 'gasto' ? '3.000' : '120'}"></div>
-          ${f.tipo === 'investido' ? '' : seg('periodo', [['mes', 'Por mês'], ['ano', 'Por ano']],
-            btOutro(outro, `role="radio" aria-checked="${outro}" data-a="fmeta-seg" data-k="periodo" data-v="meses"`, nCada && maiuscula(porTempo(cadaTxt(nCada)))))
-            + (outro ? outroForm(f, 'fmeta', 'fmeta-seg', ['meses', 'anos'], { erro: f.erro === 'cada' }) : '')}
-          <div class="ajuda" id="fmeta-st" aria-live="polite">${esc(textoProgMeta(f))}</div></div>`,
-      pe: `${f.id ? lixeiraPe('fmeta-excluir') : botaoOutro('fmeta-salvar')}<button class="btn pri" data-a="fmeta-salvar">${f.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>`,
+          <div class="pref" ${classes({ erro: f.erro === 'valor' })}><span>R$</span><input id="fmeta-valor" inputmode="decimal" data-fmeta="valor" aria-required="true" .value=${valorVivo(typeof f.valor === 'number' ? NF2.format(f.valor).replace(/,00$/, '') : String(f.valor ?? ''))} placeholder="${f.tipo === 'investido' ? '50.000' : f.tipo === 'gasto' ? '3.000' : '120'}"></div>
+          ${f.tipo === 'investido' ? '' : pedacos([seg('periodo', [['mes', 'Por mês'], ['ano', 'Por ano']],
+            btOutro(outro, { role: 'radio', 'aria-checked': outro, 'data-a': 'fmeta-seg', 'data-k': 'periodo', 'data-v': 'meses' }, nCada && maiuscula(porTempo(cadaTxt(nCada))))), outro ? outroForm(f, 'fmeta', 'fmeta-seg', ['meses', 'anos'], { erro: f.erro === 'cada' }) : ''])}
+          <div class="ajuda" id="fmeta-st" aria-live="polite" .textContent=${live(textoProgMeta(f))}></div></div>`,
+      pe: html`${f.id ? lixeiraPe('fmeta-excluir') : botaoOutro('fmeta-salvar')}<button class="btn pri" data-a="fmeta-salvar">${f.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
   });
 }
@@ -82,8 +82,8 @@ export function origemMeta(v) {
 // tira os outros, e sem nenhum cartão volta o Nenhum
 export function chipsCartoes(f, c, acao = 'fmeta-cartao') {
   const tem = cartoesDaConta(c), q = cartoesMeta(f, c);
-  const bt = (v, nome, on, icone) => `<button type="button" class="chip${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-a="${acao}" data-v="${v}">${ic(icone, 'ic-s')}${esc(nome)}</button>`;
-  return `<div class="chips" role="group" style="margin:0">${bt('nenhum', 'Nenhum', !q.length, 'x')}${tem.map(x => bt(x, x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : ''), q.includes(x), 'card')).join('')}</div>`;
+  const bt = (v, nome, on, icone) => html`<button type="button" class="chip${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-a="${acao}" data-v="${v}">${ic(icone, 'ic-s')}${nome}</button>`;
+  return html`<div class="chips" role="group" style="margin:0">${bt('nenhum', 'Nenhum', !q.length, 'x')}${tem.map(x => bt(x, x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : ''), q.includes(x), 'card'))}</div>`;
 }
 export function salvarMeta(eOutro) {
   const f = FMETA, ganha = String(f.ganha || '').trim().slice(0, 60), valor = Math.round((numDinheiro(f.valor) || 0) * 100) / 100;
@@ -118,7 +118,7 @@ export function avisosBeneficios(h) {
     if (!o.ativa && b.origem) param.push(`${b.nome}: ${o.tipo === 'fixo' ? 'o fixo ' + o.nome + ' acabou' : 'a conta saiu de Bancos'}`);
     else if (c.restante > 0 && !c.vencido && c.ate && diasEntre(hj, pData(c.ate)) <= 30) usar.push({ k: `usar:${b.id}:${c.ate}`, t: `${b.nome} (${qtdBen(b, c.restante)}) até ${fDataC(pData(c.ate))}` });
   }
-  const linha = (n, icone, tom, titulo, itens, chaves = []) => Object.assign(aviso(n, 'data-a="mais-tela" data-v="beneficios"', tom, icone, titulo, itens.join(', ')), { chaves });
+  const linha = (n, icone, tom, titulo, itens, chaves = []) => Object.assign(aviso(n, { 'data-a': 'mais-tela', 'data-v': 'beneficios' }, tom, icone, titulo, itens.join(', ')), { chaves });
   // milhas que vencem em até 60 dias
   const vencem = S.d.beneficios.filter(ehMilhas).map(b => ({ b, v: milhasDe(b, hj).vence })).filter(x => x.v && diasEntre(hj, pData(x.v.data)) <= 60)
     .map(({ b, v }) => ({ k: `milhas:${b.id}:${v.data}`, t: `${nomeMilhas(b)}: ${NF0.format(v.qtd)} em ${fDataC(pData(v.data))}` }));
@@ -152,8 +152,8 @@ export function verAvisos() {
 export const nomeContaBen = k => k.bancoNome + (k.pessoa ? ' · ' + k.pessoa : '');
 export function chipsContas(atual, acao, so = null, nenhum = false) {
   const ks = contas().filter(k => !so || 'conta:' + k.id === atual || so(k));
-  const bt = (v, t, cor) => `<button type="button" class="chip${v === (atual || '') ? ' on' : ''}" role="radio" aria-checked="${v === (atual || '')}" data-a="${acao}" data-v="${esc(v)}"${cor ? ` style="--c:${cor}"` : ''}>${cor ? '<span class="bol"></span>' : ic('x', 'ic-s')}${esc(t)}</button>`;
+  const bt = (v, t, cor) => html`<button type="button" class="chip${v === (atual || '') ? ' on' : ''}" role="radio" aria-checked="${v === (atual || '')}" data-a="${acao}" data-v="${v}" style=${cor ? `--c:${cor}` : nothing}>${cor ? html`<span class="bol"></span>` : ic('x', 'ic-s')}${t}</button>`;
   const saiu = String(atual || '').startsWith('conta:') && !contaDe(atual.slice(6)) ? bt(atual, origemBeneficio({ origem: atual }).nome, '#B5B9C2') : '';  // a conta que saiu continua
-  if (!ks.length && !nenhum && !saiu) return '<p class="ajuda" style="margin:0">Cadastre a conta em Mais › Bancos.</p>';
-  return `<div class="chips origem-ch" role="radiogroup" style="margin:0">${nenhum ? bt('', 'Nenhum') : ''}${ks.map(k => bt('conta:' + k.id, nomeContaBen(k), corOk(k.cor) || '#B5B9C2')).join('')}${saiu}</div>`;
+  if (!ks.length && !nenhum && !saiu) return html`<p class="ajuda" style="margin:0">Cadastre a conta em Mais › Bancos.</p>`;
+  return html`<div class="chips origem-ch" role="radiogroup" style="margin:0">${nenhum ? bt('', 'Nenhum') : ''}${ks.map(k => bt('conta:' + k.id, nomeContaBen(k), corOk(k.cor) || '#B5B9C2'))}${saiu}</div>`;
 }

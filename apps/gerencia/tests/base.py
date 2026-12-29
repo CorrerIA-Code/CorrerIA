@@ -1,6 +1,7 @@
 """Ajuda dos testes: o caminho do app e dados de exemplo (nada real)."""
 import atexit
 import os
+import re
 import shutil
 import signal
 import sys
@@ -9,6 +10,16 @@ from pathlib import Path
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(RAIZ, "app")
+
+
+def screen_source():
+    """A tela como foi escrita (as partes da web/, na ordem do main.js, sem os import), para o teste que lê o código: o app.js é montado pelo esbuild,
+    com outras aspas e outros nomes."""
+    web = Path(RAIZ, "web")
+    parts = re.findall(r'^import "\./(.+?)";$', (web / "main.js").read_text(encoding="utf-8"), re.M)
+    text = "".join((web / part).read_text(encoding="utf-8") for part in parts)
+    return re.sub(r"^import [^\n]*;\n|^export (?=const |let |function |async function )", "", text, flags=re.M)
+
 if APP not in sys.path:
     sys.path.insert(0, APP)
 

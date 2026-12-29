@@ -34,7 +34,7 @@ import familia  # noqa: E402
 
 # como ler a lista de verdade de cada app, a partir da pasta da família (a de cima deste repositório)
 PYTHON = {"gerencia": ("gerencia/app", "ferramentas", "lista()", "INSTRUCOES"),
-          "inventario": ("inventario/app", "ferramentas", "lista()", "INSTRUCOES"),
+          "inventario": ("inventaria/app", "ferramentas", "lista()", "INSTRUCOES"),
           "odisseia": ("odisseia/app", "ferramentas", "lista()", "INSTRUCOES"),
           "economia": ("economia/app", "server", "FERRAMENTAS_CORRERIA", "INSTRUCOES_CORRERIA")}
 NODE = {"cronologia": ("cronologia/rootfs/app/ai/ferramentas.js", "lista"),
@@ -59,7 +59,7 @@ def catalogo_real(familia_dir):
     cat, origem = familia.catalogo_de_teste(), {}
     tmp = tempfile.mkdtemp(prefix="correria-ia-")
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", **{k: os.path.join(tmp, k.lower()) for k in (
-        "OFERTAS_DATA", "OFERTAS_SHARE", "OFERTAS_MEDIA", "GERENCIA_DATA", "GERENCIA_SHARE", "INVENTARIO_DATA", "INVENTARIO_SHARE",
+        "OFERTAS_DATA", "OFERTAS_SHARE", "OFERTAS_MEDIA", "GERENCIA_DATA", "GERENCIA_SHARE", "INV_DATA", "INV_SHARE",
         "ODISSEIA_DATA", "ODISSEIA_SHARE")})
     for app, (pasta, mod, lista, instr) in PYTHON.items():
         codigo = (f"import json, sys; sys.path.insert(0, {str(familia_dir / pasta)!r}); import {mod} as m; "

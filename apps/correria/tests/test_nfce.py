@@ -229,7 +229,7 @@ class TestNfceParser(unittest.TestCase):
 
 
 class TestChromeCdpEServer(unittest.TestCase):
-    def test_cdp_abrir_e_ler_html_e_enviar_para_inventario(self):
+    def test_cdp_abrir_e_ler_html_e_enviar_para_inventaria(self):
         cdp = _CdpFalso()
         self.addCleanup(cdp.fechar)
 
@@ -320,7 +320,7 @@ class TestChromeCdpEServer(unittest.TestCase):
         with mock.patch.object(S, "CHROME", c), \
              mock.patch.object(S.FERR, "achar", side_effect=_achar), \
              mock.patch.object(S.FERR, "usar", side_effect=_usar), \
-             mock.patch.object(S.rondas, "_resumo_inventario", return_value={"comodos": [{"nome": "Cozinha"}, {"nome": "Sala"}], "opcoes": {"consumiveis": True}}):
+             mock.patch.object(S.rondas, "_resumo_inventaria", return_value={"comodos": [{"nome": "Cozinha"}, {"nome": "Sala"}], "opcoes": {"consumiveis": True}}):
             st, dest = j("GET", "/api/nfce/destinos")
             self.assertEqual(st, 200)
             self.assertTrue(dest["inventario"]["ligado"])

@@ -27,6 +27,23 @@ HOJE = date(2026, 11, 2)
 INDEX = "file://" + os.path.join(RAIZ, "app", "www", "index.html")
 
 
+# As funções do app devolvem marcação do Lit; o teste, que as chama pelo nome (T.linhaLanc(...)), a recebe em texto, como a página a mostra, também dentro
+# do que um aviso devolve ({ n, html }). As montar* (as janelas) ficam como são, porque o teste as entrega ao app (T.abrirFolha(T.montarIA)).
+AS_TEXT = """(() => {
+  const app = window.GERENCIA_TESTE, isMarkup = x => !!x && (x._$litType$ != null || x._$litDirective$ != null || (Array.isArray(x) && x.some(isMarkup)));
+  const markupText = x => { const box = document.createElement('div'); app.desenhar(x, box);
+    for (const e of box.querySelectorAll('option, input')) { if (e.selected) e.setAttribute('selected', ''); if (e.checked) e.setAttribute('checked', ''); }
+    return box.innerHTML.replace(/<!--[^>]*-->/g, '').replaceAll('&nbsp;', '\\u00a0').replace(/ (disabled|hidden|selected|checked|open|readonly)=""/g, ' $1'); };
+  const isPlain = x => !!x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype;
+  const asText = x => isMarkup(x) ? markupText(x) : Array.isArray(x) && x.some(y => isPlain(y) && Object.values(y).some(isMarkup)) ? x.map(asText)
+    : isPlain(x) && Object.values(x).some(isMarkup) ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, asText(v)])) : x;
+  const wrapped = new WeakMap();
+  const wrap = f => { if (!wrapped.has(f)) wrapped.set(f, new Proxy(f, { apply: (_, self, args) => asText(Reflect.apply(f, self, args)) })); return wrapped.get(f); };
+  window.__T = new Proxy(app, { get: (_, k) => { const v = app[k]; return typeof v === 'function' && !/^(desenhar$|montar)/.test(String(k)) ? wrap(v) : v; } });
+  window.__asText = asText;
+})()"""
+
+
 def _servir_www():
     """A mesma pasta www por http, num servidor local numa porta livre (só para a medida da tela)."""
     import functools
@@ -194,7 +211,7 @@ class Tela(unittest.TestCase):
         return espacos(self._cru(expr, arg))
 
     def _cru(self, expr, arg=None):
-        return self.pg.evaluate(f"async (a) => {{ const T = window.GERENCIA_TESTE; return ({expr}); }}", arg)
+        return self.pg.evaluate(f"async (a) => {{ if (!window.__T) {{ {AS_TEXT}; }} const T = window.__T; return ({expr}); }}", arg)
 
     def usar(self, d):
         """Só troca os dados (para testar cálculos; não salva nem redesenha)."""
@@ -266,6 +283,10 @@ class Tela(unittest.TestCase):
     def texto(self, sel):
         loc = self.pg.locator(sel)
         return espacos(loc.first.inner_text()) if loc.count() else None
+
+    def markup_of(self, sel):
+        """O que há dentro do primeiro que casa, em HTML, sem os comentários que o Lit deixa."""
+        return re.sub(r"<!--.*?-->", "", self.pg.locator(sel).first.inner_html())
 
     def textos(self, sel):
         return espacos(self.pg.locator(sel).all_inner_texts())

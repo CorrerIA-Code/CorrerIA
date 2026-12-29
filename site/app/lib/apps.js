@@ -8,7 +8,7 @@ export const maquina = (app) => `${PREFIXO}-${app.slug.replaceAll("_", "-")}`;
 
 /** Os apps deste site, cada um com o endereço dele na rede de dentro e a parte secreta do endereço da tela. demo: os da casa inventada, que são páginas prontas (demo.js). */
 export function montar({ segredo, enderecos = {}, quais = null, demo = false }) {
-  return APPS.filter((a) => !quais || quais.includes(a.id)).map((a) => ({
+  return APPS.filter((a) => !quais || quais.includes(a.id) || quais.includes(a.address)).map((a) => ({
     ...a,
     demo,
     url: demo ? "" : String(enderecos[a.id] || `http://${maquina(a)}:8099`).replace(/\/+$/, ""),

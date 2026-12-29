@@ -45,7 +45,7 @@ def celulares(rastreadores, servicos, aparelhos_=None):
         t = str(t)
         pelo_id = "mobile_app_" + re.sub(r"^device_tracker\.", "", t)
         cands = [pelo_id]
-        # O site próprio põe os navegadores dele entre os rastreadores, e o Home Assistant não os conhece
+        # O site do CorrerIA põe os navegadores dele entre os rastreadores, e o Home Assistant não os conhece
         if aparelhos_ is not None and t in aparelhos_ and not t.startswith("device_tracker.site_"):
             a = aparelhos_[t]
             cands = ["mobile_app_" + slug(a["nome"]), pelo_id] if a and a["app"] else []

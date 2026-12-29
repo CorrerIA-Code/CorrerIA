@@ -55,10 +55,10 @@ export const SettingsScreen = (Base) => class extends Base {
     const busca = this._buscando("config");
     // the order of the family: the other apps (o InventarIA) › CorrerIA › IA › Falar › Uso da IA › Sensores
     if (busca || this._cfgTodas)
-      body = html`${this._renderInventarioPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
+      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
         ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorPanel()} ${this._renderDataPanel()} ${this._renderAppearanceTab()} ${this._renderOptionsTab()}`;
     else if (tab === "integracoes")
-      body = html`${this._renderInventarioPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
+      body = html`${this._renderInventariaPanel()} ${this._renderCorreriaPanel()} ${this._renderAiPanel()} ${this._aiOn() && this.api.memoriaIa ? this._renderMemoriaIa() : nothing} ${this._aiOn() && this.api.voiceStatus ? this._renderVoicePanel() : nothing}
         ${this._aiOn() ? this._renderUsage() : nothing} ${this._renderSensorPanel()}`;
     else if (tab === "dados") body = this._renderDataPanel();
     else if (tab === "aparencia") body = this._renderAppearanceTab();
@@ -168,7 +168,7 @@ export const SettingsScreen = (Base) => class extends Base {
    * «<Dado> do <App>») e, num quadro recuado embaixo, o que foi lido e o Verificar de novo. Bens do InventarIA com o InventarIA sem a área Bens: o
    * motivo no lugar da chave.
    */
-  _renderInventarioPanel() {
+  _renderInventariaPanel() {
     const r = this._rooms || {};
     const on = this._roomsOn();
     const eon = this._equipsOn();
@@ -188,7 +188,7 @@ export const SettingsScreen = (Base) => class extends Base {
       <div class="grow"><div class="label">${icon(ic, "lbl-ic")}${label}</div><div class="hint" style="white-space:normal">${hint}</div></div>
       ${this._switch(value, label, (e) => this._toggleInv(key, e.target.checked))}
     </div>`;
-    return html`<div class="panel" id="inventario">
+    return html`<div class="panel" id="inventaria">
       ${this._secHead("house", "InventarIA", "Para ligar um bloco a um cômodo ou a um equipamento da casa.")}
       ${sw("Cômodos do InventarIA", "door-open", on, "Cada bloco pode ter cômodos, e Blocos agrupa por cômodo.", "rooms_on")}
       ${sw("Equipamentos do InventarIA", "package", eon, "Cada bloco pode ser de um equipamento. O InventarIA mostra as anotações na ficha do equipamento.", "equips_on")}

@@ -4,8 +4,9 @@ import { semAcento } from "../components/photos.js";
 import { IDX, TIPOS } from "../core/constants.js";
 import { S } from "../core/state.js";
 import { round2 } from "../screens/entry-form-parts.js";
+import { attrs, html, nothing } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
-import { addMeses, diasEntre, diasUteis, esc, hoje, iso, pData, pct } from "./format.js";
+import { addMeses, diasEntre, diasUteis, hoje, iso, pData, pct } from "./format.js";
 
 /* ------------------------------------------------------------------ cálculos */
 export function taxaAnual(inv, I = S.d.indices) {
@@ -63,7 +64,7 @@ export const corDaPessoa = nome => {
   return achou.length === 1 ? hexDaCor(achou[0].cor) : '';
 };
 // o botão de uma pessoa pelo nome: com cor, o pontinho na cor dela e, marcado, o fundo clarinho nessa cor (.pcor.on)
-export const chipPessoa = (nome, on, attrs) => { const c = corDaPessoa(nome); return `<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}"${attrs}${c ? ` style="--c:${c}"` : ''}>${c ? '<span class="bol"></span>' : ic('user', 'ic-s')}${esc(nome)}</button>`; };
+export const chipPessoa = (nome, on, attributes) => { const c = corDaPessoa(nome); return html`<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}" ${attrs(attributes)} style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="bol"></span>` : ic('user', 'ic-s')}${nome}</button>`; };
 export function aliquota(ir, dias) {
   if (ir === 'reg') return dias <= 180 ? 0.225 : dias <= 360 ? 0.2 : dias <= 720 ? 0.175 : 0.15;
   if (ir === '15') return 0.15;

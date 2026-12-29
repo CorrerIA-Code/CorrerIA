@@ -7,7 +7,7 @@ import unittest
 
 from apoio import APP
 from test_api_rotas import Rotas
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -18,7 +18,7 @@ ITENS = {"itens": [{"id": "1", "nome": "Fita crepe", "comodo": "esc", "quantidad
                    {"id": "3", "nome": "Tesoura Lume", "comodo": "esc", "quantidade": 1}, {"id": "4", "nome": "Tesoura de jardim", "comodo": "gar", "quantidade": 1}, {"nome": " "}, "torto"]}
 
 
-class InventarioInteiro(InventarioFalso):
+class InventariaInteiro(InventariaFalso):
     """As três rotas: os cômodos, os itens e os consumíveis (que o outro teste já traz)."""
 
     def __init__(self):
@@ -67,12 +67,12 @@ class Nomes(unittest.TestCase):
         self.assertTrue(emcasa.lista_escolar("Lista de material 2027, 3º ano") and emcasa.lista_escolar("MATERIAL ESCOLAR") and not emcasa.lista_escolar("lista do mercado"))
 
 
-class DoInventario(Rotas):
+class DoInventaria(Rotas):
     def setUp(self):
         super().setUp()
         self.S._CASA.update(t=0.0, d=None, falhou=0.0)
         self.S._CONS_GUARDADOS.update(t=0.0, itens=None)
-        self.inv = InventarioInteiro()
+        self.inv = InventariaInteiro()
 
     def tearDown(self):
         self.inv.fecha()
@@ -85,7 +85,7 @@ class DoInventario(Rotas):
 
     LIGADO = {"lista": ["Fita crepe", "Café"], "repor": {"casa": True}}
 
-    def test_desligado_ou_sem_o_inventario(self):
+    def test_desligado_ou_sem_o_inventaria(self):
         self.grava()
         self.assertEqual(self.S.em_casa(["Fita crepe"], {"repor": {}}), {"tem": True, "ligado": False, "aviso": "", "total": 0, "itens": {}})
         self.assertEqual(self.inv.pedidos, [])
@@ -103,7 +103,7 @@ class DoInventario(Rotas):
         self.assertEqual(len([p for p in self.inv.pedidos[n:] if p[0].endswith("itens")]), 0, "por 5 minutos, a mesma resposta")
         self.assertIn(("/api/integracao/itens", "Bearer chave-inv", "EconomIA"), self.inv.pedidos)
 
-    def test_o_inventario_de_antes_e_o_fora_do_ar(self):
+    def test_o_inventaria_de_antes_e_o_fora_do_ar(self):
         self.grava()
         self.inv.rotas["/api/integracao/itens"] = {"itens": [{"id": "1", "nome": "Fita crepe", "comodo": "x"}, {"id": "2", "nome": "Cola", "comodo": "coz", "quantidade": True}]}
         r = self.S.em_casa(["Fita crepe", "Cola"], self.LIGADO)["itens"]

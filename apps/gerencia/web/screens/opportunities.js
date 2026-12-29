@@ -6,11 +6,12 @@ import { dobrarRot, iaOn, linhaChave, maisCab, maisLead, maisTela, rotuloCampo, 
 import { FOLHA } from "../components/sheet.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
+import { site } from "../core/shared-html.js";
 import { S } from "../core/state.js";
 import { diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
-import { NF0, brl, diasEntre, esc, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
+import { NF0, brl, diasEntre, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
 import { aliquota, taxaAnual, tipoDe } from "../helpers/investments-math.js";
-import { site } from "../shared/ai-usage.js";
+import { classes, emTexto, html, intercalar, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { brlCurto, metaNivel } from "./bank-form.js";
 import { escolhaDias } from "./entry-form-parts.js";
 import { oportOn } from "./promotions.js";
@@ -127,31 +128,31 @@ function linhaOport(x) {
   // quanto o valor da simulação rende em 1 ano aqui, perto do seu melhor; e a meta de nível no banco da oferta
   const valor = +S.d.ajustes.op_simular || 10000, ganho = rendeUmAno(eq.grupo, eq.valor, valor), dif = m ? ganho - rendeUmAno(eq.grupo, m.melhor.valor, valor) : 0;
   // o rendimento em destaque (o foco da linha), na largura toda; embaixo, a diferença para o seu melhor
-  const ganhoH = `<div class="op-ganho"><b>+${esc(brl(ganho, 0))}</b><span>em 1 ano com ${esc(brlCurto(valor))}</span>${m && Math.abs(dif) >= 1
-    ? `<span class="op-dif${dif > 0 ? ' mais' : ''}">${esc(brl(Math.abs(dif), 0))} ${dif > 0 ? 'a mais' : 'a menos'} que o seu melhor</span>` : ''}</div>`;
+  const ganhoH = html`<div class="op-ganho"><b>+${brl(ganho, 0)}</b><span>em 1 ano com ${brlCurto(valor)}</span>${m && Math.abs(dif) >= 1
+    ? html`<span class="op-dif${dif > 0 ? ' mais' : ''}">${brl(Math.abs(dif), 0)} ${dif > 0 ? 'a mais' : 'a menos'} que o seu melhor</span>` : ''}</div>`;
   const b = x.origem === 'pagina' ? bancoPorNome(x.emissor) : x.origem === 'busca' ? bancoPorNome(x.banco) : null;
   const meta = b && (b.contas || []).map(c => metaNivel(c, b.id)).find(z => z && z.falta > 0);
-  return `<div class="op-row${passa ? ' passa' : ''}"><div class="op-t"><b>${esc(x.nome)}</b><span>${esc(sub)}</span>${meus && !m ? `<span class="op-meus">${meus}</span>` : ''}</div>
-    <div class="op-v"><b>${esc(taxaOp(x))}</b>${extra ? `<small>${esc(extra)}</small>` : ''}${passa ? `<em class="op-tag">${ic('check', 'ic-s')}${passa === 'meus' ? 'Melhor que os seus' : 'No alvo'}</em>` : ''}</div>
-    ${ganhoH}${meta ? `<div class="op-nivel">${ic('trend', 'ic-s')}Faltam ${esc(brlCurto(meta.falta))} para o ${esc(meta.nome)} no ${esc(b.nome)}</div>` : ''}</div>`;
+  return html`<div class="op-row${passa ? ' passa' : ''}"><div class="op-t"><b>${x.nome}</b><span>${sub}</span>${meus && !m ? html`<span class="op-meus">${meus}</span>` : ''}</div>
+    <div class="op-v"><b>${taxaOp(x)}</b>${extra ? html`<small>${extra}</small>` : ''}${passa ? html`<em class="op-tag">${ic('check', 'ic-s')}${passa === 'meus' ? 'Melhor que os seus' : 'No alvo'}</em>` : ''}</div>
+    ${ganhoH}${meta ? html`<div class="op-nivel">${ic('trend', 'ic-s')}Faltam ${brlCurto(meta.falta)} para o ${meta.nome} no ${b.nome}</div>` : ''}</div>`;
 }
 function inputAlvo(grupo) {
   const k = ALVO_GRUPO[grupo], v = alvoDe(grupo), val = v == null ? '' : String(v).replace('.', ',');
-  const inp = `<input id="op-alvo-${k}" data-op-alvo="${k}" inputmode="decimal" value="${val}" placeholder="—" aria-label="Alvo ${GRUPOS_OP.find(g => g[0] === grupo)[1]}">`;
+  const inp = html`<input id="op-alvo-${k}" data-op-alvo="${k}" inputmode="decimal" .value=${valorVivo(val)} placeholder="—" aria-label="Alvo ${GRUPOS_OP.find(g => g[0] === grupo)[1]}">`;
   // o X tira o alvo, só com um alvo salvo
-  const x = val ? `<button type="button" class="op-alvo-x" tabindex="-1" data-a="op-alvo-limpar" data-k="${k}" aria-label="Tirar o alvo">${ic('x', 'ic-s')}</button>` : '';
-  return `<span class="op-alvo"><label class="op-alvo-t" for="op-alvo-${k}">Alvo</label><span class="pref mini">${grupo === 'ipca' ? `<span>IPCA +</span>${inp}<span>%</span>` : `${inp}<span>${grupo === 'pos' ? '% do CDI' : '% ao ano'}</span>`}${x}</span></span>`;
+  const x = val ? html`<button type="button" class="op-alvo-x" tabindex="-1" data-a="op-alvo-limpar" data-k="${k}" aria-label="Tirar o alvo">${ic('x', 'ic-s')}</button>` : '';
+  return html`<span class="op-alvo"><label class="op-alvo-t" for="op-alvo-${k}">Alvo</label><span class="pref mini">${grupo === 'ipca' ? html`<span>IPCA +</span>${inp}<span>%</span>` : html`${inp}<span>${grupo === 'pos' ? '% do CDI' : '% ao ano'}</span>`}${x}</span></span>`;
 }
 export function cardOportunidades() {
   if (!oportOn()) return '';  // Desligadas (Configurações › Opções › Oportunidades), somem do Invest e da busca
   const O = S.oport;
   if (O === undefined && !FALTA.has('oport')) carregarOport();
   const ops = O ? [...(O.titulos || []), ...(iaOn() ? O.ofertas || [] : [])] : [];
-  let h = `<section class="card" id="oportunidades">${maisCab('target', 'Oportunidades', '', dobrarRot('.op-grupo .op-grupo-h', '#oportunidades'))}
-    ${maisLead(`Taxas de hoje do ${site('https://www.tesourodireto.com.br/', 'Tesouro Direto')}${iaOn() ? ' e dos seus bancos' : ''}, perto do seu alvo e dos seus investimentos. Sem alvo, vale o que render mais que os seus.`)}`;
-  if (!O && FALTA.has('oport')) return h + faltaCartao('oport') + '</section>';
-  h += `
-    <label class="op-sim"><span>Simular com</span><span class="pref mini larga"><span>R$</span><input data-op-simular inputmode="decimal" value="${NF0.format(+S.d.ajustes.op_simular || 10000)}" aria-label="Valor da simulação, em reais"></span></label>`;
+  let h = juntar(html`${maisCab('target', 'Oportunidades', '', dobrarRot('.op-grupo .op-grupo-h', '#oportunidades'))}
+    ${maisLead(html`Taxas de hoje do ${site('https://www.tesourodireto.com.br/', 'Tesouro Direto')}${iaOn() ? ' e dos seus bancos' : ''}, perto do seu alvo e dos seus investimentos. Sem alvo, vale o que render mais que os seus.`)}`);
+  if (!O && FALTA.has('oport')) return html`<section class="card" id="oportunidades">${h}${faltaCartao('oport')}</section>`;
+  h = juntar(h, html`
+    <label class="op-sim"><span>Simular com</span><span class="pref mini larga"><span>R$</span><input data-op-simular inputmode="decimal" .value=${valorVivo(NF0.format(+S.d.ajustes.op_simular || 10000))} aria-label="Valor da simulação, em reais"></span></label>`);
   let escondidas = 0;
   // os grupos fecham pelo título, e o Abrir tudo e o Fechar tudo no título do cartão (o aparelho lembra)
   const fechados = new Set(store.get('op-grupos', []));
@@ -159,72 +160,72 @@ export function cardOportunidades() {
     const lista = ops.map(x => [x, equivalente(x)]).filter(([, e]) => e && e.grupo === g).sort((a, b) => b[1].valor - a[1].valor || a[0].nome.localeCompare(b[0].nome)).map(([x]) => x);
     const off = fechados.has(g), mostrar = off ? [] : OP_TODAS ? lista : lista.slice(0, 3);
     escondidas += off ? 0 : lista.length - mostrar.length;
-    h += `<div class="op-grupo${off ? ' fechado' : ''}" data-grupo="${g}"><div class="op-grupo-cab"><button type="button" class="op-grupo-h" tabindex="-1" data-a="op-grupo" data-v="${g}" aria-expanded="${!off}">${ic({ pos: 'percent', pre: 'calendar', ipca: 'trend' }[g], 'ic ic-s')}<b>${nome}</b><span>${plural(lista.length, 'oferta', 'ofertas')}</span></button>${inputAlvo(g)}</div>${mostrar.map(linhaOport).join('')}</div>`;
+    h = juntar(h, html`<div class="op-grupo${off ? ' fechado' : ''}" data-grupo="${g}"><div class="op-grupo-cab"><button type="button" class="op-grupo-h" tabindex="-1" data-a="op-grupo" data-v="${g}" aria-expanded="${!off}">${ic({ pos: 'percent', pre: 'calendar', ipca: 'trend' }[g], 'ic ic-s')}<b>${nome}</b><span>${plural(lista.length, 'oferta', 'ofertas')}</span></button>${inputAlvo(g)}</div>${mostrar.map(linhaOport)}</div>`);
   }
-  if (escondidas || OP_TODAS) h += `<button class="link op-todas" data-a="op-todas">${ic('chev', 'ic-s')}${OP_TODAS ? 'Ver menos' : `Ver mais ${escondidas}`}</button>`;
+  h = juntar(h, (escondidas || OP_TODAS) ? html`<button class="link op-todas" data-a="op-todas">${ic('chev', 'ic-s')}${OP_TODAS ? 'Ver menos' : `Ver mais ${escondidas}`}</button>` : '');
   const T = (O && O.tesouro) || {}, quando = T.em ? new Date(T.em) : null;
   const st = !O ? 'Buscando as taxas do Tesouro Direto…' : T.erro ? `${T.erro}${T.dia ? ` Taxas de ${fData(pData(T.dia))}.` : ''}`
     : O.conferindo && !quando ? 'Buscando as taxas do Tesouro Direto…' : !quando ? 'Ainda sem as taxas do Tesouro Direto.'
       : T.dia && T.dia !== iso(hoje()) ? `Tesouro Direto: taxas de ${fData(pData(T.dia))}.` : `Tesouro Direto: taxas de hoje, às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
   // A bolinha verde com as taxas de hoje, cinza buscando ou com as de outro dia, e o alerta no erro
   const tdOk = !T.erro && quando && (!T.dia || T.dia === iso(hoje()));
-  h += `<p class="dica-quando td-st${T.erro ? ' erro' : tdOk ? ' ok' : ''}">${T.erro ? ic('alert', 'ic ic-s') : '<span class="pt" aria-hidden="true"></span>'}<span>${esc(st)}</span></p>`;
+  h = juntar(h, html`<p class="dica-quando td-st${T.erro ? ' erro' : tdOk ? ' ok' : ''}">${T.erro ? ic('alert', 'ic ic-s') : html`<span class="pt" aria-hidden="true"></span>`}<span>${st}</span></p>`);
   if (iaOn()) {
     // as ofertas dos bancos cadastrados (Mais › Bancos): quantas cada um tem; o banco sem página abre o formulário dele
     const { paginas, sem } = paginasDosBancos(), lidas = (O && O.paginas) || [];
     const st = p => { const l = lidas.find(x => x.url === p.url) || { status: 'pendente', ofertas: 0 };
       return l.status === 'ok' ? plural(l.ofertas, 'oferta', 'ofertas') : l.status === 'pendente' && O && O.conferindo ? 'lendo…' : ST_PAGINA[l.status] || ''; };
-    if (paginas.length) h += `<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>Ofertas dos seus bancos: ${paginas.map(p => `${esc(p.banco)} (${esc(st(p))})`).join(', ')}.</span></p>`;
+    h = juntar(h, paginas.length ? html`<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>Ofertas dos seus bancos: ${paginas.map(p => `${emTexto(p.banco)} (${emTexto(st(p))})`).join(', ')}.</span></p>` : '');
     // O banco sem página, ou com uma que não abre ou não mostra as taxas, vai para a busca na internet (pela IA Para pesquisar na internet); o nome
     // abre o banco
     const B = O && O.busca, nomeBanco = n => { const b = (S.d.bancos || []).find(x => String(x.nome || '').trim() === n);
-      return b ? `<button class="link-in" data-a="banco" data-id="${esc(b.id)}">${esc(n)}</button>` : esc(n); };
+      return b ? html`<button class="link-in" data-a="banco" data-id="${b.id}">${n}</button>` : n; };
     if (B && (B.bancos || []).length) {
       const por = x => B.status === 'ok' ? ` (${x.ofertas ? plural(x.ofertas, 'oferta', 'ofertas') : 'nenhuma oferta'})` : '';
       const geral = B.status === 'pendente' ? (O.conferindo ? ' Buscando…' : '') : ST_BUSCA[B.status] ? ' ' + ST_BUSCA[B.status] : '';
-      h += `<p class="dica-quando op-busca${B.status === 'sem_busca' || B.status === 'erro_ia' ? ' erro' : ''}">${ic('search', 'ic ic-s')}<span>Pela busca na internet: ${B.bancos.map(x => nomeBanco(x.banco) + por(x)).join(', ')}.${esc(geral)}</span></p>`;
-    } else if (sem.length) h += `<p class="dica-quando op-sem">${ic('bank', 'ic ic-s')}<span>Sem página de ofertas: ${sem.map(b => `<button class="link-in" data-a="banco" data-id="${esc(b.id)}">${esc(b.nome)}</button>`).join(', ')}.</span></p>`;
-    if (!paginas.length && !sem.length) h += `<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>As ofertas vêm dos seus bancos (Mais › Bancos).</span></p>`;
+      h = juntar(h, html`<p class="dica-quando op-busca" ${classes({ erro: B.status === 'sem_busca' || B.status === 'erro_ia' })}>${ic('search', 'ic ic-s')}<span>Pela busca na internet: ${intercalar(B.bancos.map(x => pedacos([nomeBanco(x.banco), por(x)])), ', ')}.${geral}</span></p>`);
+    } else h = juntar(h, sem.length ? html`<p class="dica-quando op-sem">${ic('bank', 'ic ic-s')}<span>Sem página de ofertas: ${intercalar(sem.map(b => html`<button class="link-in" data-a="banco" data-id="${b.id}">${b.nome}</button>`), ', ')}.</span></p>` : '');
+    h = juntar(h, (!paginas.length && !sem.length) ? html`<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>As ofertas vêm dos seus bancos (Mais › Bancos).</span></p>` : '');
   }
-  if (O && O.conferindo) h += progConf(O.progresso);
-  h += `<button class="btn out" data-a="op-conferir"${O && O.conferindo ? ' disabled' : ''}>${ic('refresh')}${O && O.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>`;
-  return h + '</section>';
+  h = juntar(h, (O && O.conferindo) ? progConf(O.progresso) : '');
+  h = juntar(h, html`<button class="btn out" data-a="op-conferir" ?disabled=${O && O.conferindo}>${ic('refresh')}${O && O.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>`);
+  return html`<section class="card" id="oportunidades">${h}</section>`;
 }
 // o aviso no celular (como o aviso de prazos do ResolvIA): o horário, Testar ao lado e quem recebe
 export function opcoesOport() {
   const a = S.d.ajustes, on = oportOn(), aviso = on && a.op_aviso === true;
-  let h = `<section class="card" id="op-oport">${maisCab('target', 'Oportunidades')}
-    ${maisLead(`Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus${iaOn() ? ', e as assinaturas em promoção' : ''}. Os alvos ficam em <button class="link-in" data-a="tab" data-v="mais" data-ancora="oportunidades">Mais › Índices e oportunidades</button>.`)}
+  let h = juntar(html`${maisCab('target', 'Oportunidades')}
+    ${maisLead(html`Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus${iaOn() ? ', e as assinaturas em promoção' : ''}. Os alvos ficam em <button class="link-in" data-a="tab" data-v="mais" data-ancora="oportunidades">Mais › Índices e oportunidades</button>.`)}
     ${linhaChave('oportunidades', on, 'Buscar as oportunidades', `As taxas do Tesouro Direto${iaOn() ? ', as ofertas dos seus bancos e as assinaturas em promoção' : ''}, com o app aberto em Mais › Índices e oportunidades e no horário do aviso.`)}
-    ${on ? linhaChave('op_aviso', aviso, 'Avisar no celular', aviso && (a.op_dias || 1) > 1 ? `As oportunidades que passam, a cada ${a.op_dias} dias, no horário.` : 'As oportunidades que passam, no horário.') : ''}`;
+    ${on ? linhaChave('op_aviso', aviso, 'Avisar no celular', aviso && (a.op_dias || 1) > 1 ? `As oportunidades que passam, a cada ${a.op_dias} dias, no horário.` : 'As oportunidades que passam, no horário.') : ''}`);
   if (aviso) {
     const quem = quemRecebe('op_para', false), P = S.avisoPessoas, eu = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;
     const porque = !P || !P.pessoas ? '' : semAviso(eu);
     // o horário numa caixa de seleção do app (de meia em meia hora), sem o AM/PM do relógio do celular
     const hora = a.op_hora || '10:00', horas = Array.from({ length: 48 }, (_, k) => `${String(k >> 1).padStart(2, '0')}:${k % 2 ? '30' : '00'}`);
     if (!horas.includes(hora)) horas.push(hora), horas.sort();
-    h += subOpcoes(`<div class="op-hora-l campo"><div><label for="op-hora">${ic('clock', 'ic-s')}Horário</label><select id="op-hora" class="inp" data-op-hora>${horas.map(x => `<option value="${x}"${x === hora ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
-      <div><label for="op-dias">${ic('repeat', 'ic-s')}A cada</label><span class="pref mini larga op-dias"><input id="op-dias" data-op-dias inputmode="numeric" value="${a.op_dias || 1}" aria-label="Avisar a cada quantos dias"><span>${(a.op_dias || 1) > 1 ? 'dias' : 'dia'}</span></span></div></div>${quem}
-      <button class="btn out op-testar" data-a="op-testar"${eu && eu.celular ? '' : ' disabled'}>${ic('send')}Testar no meu celular</button>${porque ? `<p class="nota op-porque">${esc(porque)}</p>` : ''}`);
+    h = juntar(h, subOpcoes(html`<div class="op-hora-l campo"><div><label for="op-hora">${ic('clock', 'ic-s')}Horário</label><select id="op-hora" class="inp" data-op-hora>${horas.map(x => html`<option value="${x}" .selected=${live(x === hora)}>${x}</option>`)}</select></div>
+      <div><label for="op-dias">${ic('repeat', 'ic-s')}A cada</label><span class="pref mini larga op-dias"><input id="op-dias" data-op-dias inputmode="numeric" .value=${valorVivo(a.op_dias || 1)} aria-label="Avisar a cada quantos dias"><span>${(a.op_dias || 1) > 1 ? 'dias' : 'dia'}</span></span></div></div>${quem}
+      <button class="btn out op-testar" data-a="op-testar" ?disabled=${!(eu && eu.celular)}>${ic('send')}Testar no meu celular</button>${porque ? html`<p class="nota op-porque">${porque}</p>` : ''}`));
   }
-  return h + '</section>';
+  return html`<section class="card" id="op-oport">${h}</section>`;
 }
 // O Procurar sozinho dos benefícios, como o aviso das oportunidades: o Horário, o A cada, Quem recebe e o Testar
 const BEN_DIAS = [[7, '7 dias'], [15, '15 dias'], [30, '30 dias']];
 export function opcoesBen() {
   if (!iaOn()) return '';
   const a = S.d.ajustes, on = a.ben_auto === true, dias = numeroOutro(a.ben_dias, 'dias') || 30;
-  let h = `<section class="card" id="op-ben">${maisCab('gift', 'Benefícios')}
+  let h = juntar(html`${maisCab('gift', 'Benefícios')}
     ${maisLead('A IA procura o que cada cartão, conta e fixo dá. O que for novo fica em Mais › Benefícios para conferir.')}
-    ${linhaChave('ben_auto', on, 'Procurar sozinho', on ? `${maiuscula(diasTxt(dias))}, a IA procura benefícios novos e avisa quem você escolheu.` : 'De tempos em tempos, a IA procura benefícios novos e avisa no celular.')}`;
+    ${linhaChave('ben_auto', on, 'Procurar sozinho', on ? `${maiuscula(diasTxt(dias))}, a IA procura benefícios novos e avisa quem você escolheu.` : 'De tempos em tempos, a IA procura benefícios novos e avisa no celular.')}`);
   if (on) {
     const hora = a.ben_hora || '10:00', horas = Array.from({ length: 48 }, (_, k) => `${String(k >> 1).padStart(2, '0')}:${k % 2 ? '30' : '00'}`);
     if (!horas.includes(hora)) horas.push(hora), horas.sort();
-    h += subOpcoes(`<div class="campo"><label for="ben-hora">${ic('clock', 'ic-s')}Horário</label><select id="ben-hora" class="inp" data-ben-hora>${horas.map(x => `<option value="${x}"${x === hora ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+    h = juntar(h, subOpcoes(html`<div class="campo"><label for="ben-hora">${ic('clock', 'ic-s')}Horário</label><select id="ben-hora" class="inp" data-ben-hora>${horas.map(x => html`<option value="${x}" .selected=${live(x === hora)}>${x}</option>`)}</select></div>
       <div class="campo ben-dias">${rotuloCampo('repeat', 'A cada')}${escolhaDias('ben_dias', 'ben-dias', BEN_DIAS, dias, 'Procurar a cada')}</div>
-      ${quemRecebe('ben_para', true, 'beneficios')}`);
+      ${quemRecebe('ben_para', true, 'beneficios')}`));
   }
-  return h + '</section>';
+  return html`<section class="card" id="op-ben">${h}</section>`;
 }
-export const linhaChaveIdx = I => `<div class="linha-sw idx-sw"><div>${tituloLinha('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
+export const linhaChaveIdx = I => html`<div class="linha-sw idx-sw"><div>${tituloLinha('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
   <button class="sw${I.auto ? ' on' : ''}" data-a="indices-auto" role="switch" aria-checked="${!!I.auto}" aria-label="Atualizar sozinho"></button></div>`;

@@ -2,6 +2,7 @@
 import { maisAba, maisTela } from "../components/search.js";
 import { corOk, store } from "../helpers/format.js";
 import { conferirNumero } from "../screens/home.js";
+import { html } from "../shared/lit.js";
 import { numeroDoDia } from "../shared/palette.js";
 import { pintarCor, pintarTema } from "../shared/theme-paint.js";
 import { $, AJUSTES_PADRAO, DEMO, corNaPaleta, hexDoDia, letraDaCor } from "./constants.js";
@@ -9,7 +10,8 @@ import { render } from "./render.js";
 import { S } from "./state.js";
 
 // As chaves e as contas da casa também. O cartão mostra o que está ligado, sem os campos e os botões de mexer
-export const SO_CHAVES = '<p class="nota">Só quem administra muda as chaves e as contas da casa.</p>';
+export const onlyAdminNote = className => html`<p class="${className}">Só quem administra muda as chaves e as contas da casa.</p>`;
+export const SO_CHAVES = onlyAdminNote('nota');
 // Na prévia, o modo automático respeita o tema escolhido no visualizador.
 const TEMA_HOST = document.documentElement.getAttribute('data-theme');
 // a cor que vale agora: a do dia (só um "desligado" explícito desliga) ou a escolhida em Aparência

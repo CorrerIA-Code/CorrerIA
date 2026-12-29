@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.177.0
+
+- **Gráficos**: o leitor de tela lê o valor de cada mês.
+- **Mudar a ordem pelo teclado**: numa linha que se arrasta, **Alt** com as setas leva a linha para cima ou para baixo. **Alt+Delete** toca na lixeira dela.
+- **Leitor de tela**: as janelas dizem o nome e recebem o foco ao abrir, e as escolhas dizem qual está marcada.
+- **Relatório em PDF**: o leitor de tela lê os títulos, as listas, as tabelas e os números dos gráficos.
+- **Sair do Mais**: pela barra de baixo, a tela nova abre no alto, e não mais no meio da página.
+
 ## 1.176.0
 
 - **Nomes dos botões**: não ficam mais cortados quando a letra do app demora a chegar.

@@ -7,8 +7,9 @@ import { $, BANCOS_COMUNS, IDX, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBe
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S } from "../core/state.js";
 import { CATEGORIAS_PADRAO, MESES_LONGOS, addYm, contaDe, contas, ehAporte, lancamentosEntre, materializar, nomeConta, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { NF2, brl, clone, corOk, diasEntre, esc, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
+import { NF2, brl, clone, corOk, diasEntre, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
 import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { attrs, classes, desenhar, emTexto, html, juntar, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { contaDoInvest, opcoesBanco } from "./bank-form.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
@@ -56,37 +57,38 @@ export function abrirAplicar(invId) {
   abrirFolha(montarAplicar, null, !!FOLHA); // aberto do investimento: Cancelar, X e Voltar voltam para ele
   requestAnimationFrame(() => { const v = $('#ap-v'); if (v) v.focus(); });
 }
+export const applyLabel = () => html`${ic('check')}Aplicar${AP.valor ? ' ' + brl(AP.valor, 0) : ''}`;
 function montarAplicar() {
   const a = AP, inv = S.d.investimentos.find(i => i.id === a.inv);
   if (!inv) return { titulo: 'Aplicar', corpo: '' };
   const pend = inv.titular === 'terceiros' ? [] : aportesPendentes();
   const atual = valorHoje(inv);
-  const chip = (v, txt) => `<button class="chip${a.destino === v ? ' on' : ''}" data-a="ap-destino" data-v="${esc(v)}">${ic(v === 'novo' ? 'plus' : 'wallet', 'ic-s')}${txt}</button>`;
+  const chip = (v, txt) => html`<button class="chip${a.destino === v ? ' on' : ''}" data-a="ap-destino" data-v="${v}">${ic(v === 'novo' ? 'plus' : 'wallet', 'ic-s')}${txt}</button>`;
   const pl = pend.find(l => l.id === a.destino);
   return {
-    titulo: `Aplicar em ${esc(inv.nome)}`,
+    titulo: `Aplicar em ${emTexto(inv.nome)}`,
     // às vezes só se sabe o total novo (o app do banco mostra o saldo): o aporte é a diferença para o valor de hoje
-    corpo: `<div class="campo"><div class="lbl">Valor</div><div class="seg ap-modo" style="margin:0"><button class="${a.modo !== 'total' ? 'on' : ''}" data-a="ap-modo" data-v="aplicou">${ic('wallet')}Quanto apliquei</button>
+    corpo: html`<div class="campo"><div class="lbl">Valor</div><div class="seg ap-modo" style="margin:0"><button class="${a.modo !== 'total' ? 'on' : ''}" data-a="ap-modo" data-v="aplicou">${ic('wallet')}Quanto apliquei</button>
         <button class="${a.modo === 'total' ? 'on' : ''}" data-a="ap-modo" data-v="total">${ic('chart')}Quanto tem agora</button></div></div>
-      <div class="campo"><label for="ap-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="pref grande${a.erro ? ' erro' : ''}"><span>R$</span><input id="ap-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" value="${a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : '')}" placeholder="0,00"></div>
-        ${a.erro ? `<div class="msg-erro">${esc(a.erro)}</div>` : ''}
-        <div class="ajuda" id="ap-ajuda">${aplicarAjuda(atual)}</div></div>
-      ${campoData('ap-data', 'Data', a.data, 'data-ap="data"', { tipo: 'passado', max: iso(hoje()) })}
+      <div class="campo"><label for="ap-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="pref grande" ${classes({ erro: a.erro })}><span>R$</span><input id="ap-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" .value=${valorVivo(a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : ''))} placeholder="0,00"></div>
+        ${a.erro ? html`<div class="msg-erro">${a.erro}</div>` : ''}
+        <div class="ajuda" id="ap-ajuda" ${renderInto(aplicarAjuda(atual))}></div></div>
+      ${campoData('ap-data', 'Data', a.data, { 'data-ap': 'data' }, { tipo: 'passado', max: iso(hoje()) })}
       <div class="campo"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
-        ${pend.map(l => chip(l.id, `Baixa no ${esc(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${MESES_LONGOS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`)).join('')}
+        ${pend.map(l => chip(l.id, `Baixa no ${emTexto(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${MESES_LONGOS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`))}
         ${chip('novo', pend.length ? 'Lançar à parte' : 'Lançar como aporte')}${chip('nenhum', 'Não lançar')}</div>
-        ${pl ? `<div class="ajuda">Sai de ${esc(nomeConta(contaDe(pl.conta)) || 'sem conta')}.</div>` : inv.titular === 'terceiros' && a.destino === 'nenhum' ? '<div class="ajuda">Dinheiro de terceiros não mexe no caixa.</div>' : ''}
-        </div>${a.destino === 'novo' ? `<div class="campo ap-conta-campo"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${contas().map(k => `<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}</div></div>` : ''}`,
-    pe: `<button class="btn pri" data-a="ap-ok">${ic('check')}Aplicar${a.valor ? ' ' + brl(a.valor, 0) : ''}</button>`,
+        ${pl ? html`<div class="ajuda">Sai de ${nomeConta(contaDe(pl.conta)) || 'sem conta'}.</div>` : inv.titular === 'terceiros' && a.destino === 'nenhum' ? html`<div class="ajuda">Dinheiro de terceiros não mexe no caixa.</div>` : ''}
+        </div>${a.destino === 'novo' ? html`<div class="campo ap-conta-campo"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${contas().map(k => html`<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${nomeConta(k)}</button>`)}</div></div>` : ''}`,
+    pe: html`<button class="btn pri" data-a="ap-ok" ${renderInto(applyLabel())}></button>`,
   };
 }
 export function aplicarAjuda(atual) {
   if (AP.modo === 'total') {
     if (!(AP.total > 0)) return `Hoje: ${brl(atual)}. O aporte é a diferença.`;
-    return AP.total > atual + 0.005 ? `Aporte de <b>${brl(AP.total - atual)}</b>: de ${brl(atual)} para ${brl(AP.total)}.`
+    return AP.total > atual + 0.005 ? html`Aporte de <b>${brl(AP.total - atual)}</b>: de ${brl(atual)} para ${brl(AP.total)}.`
       : `É menos que os ${brl(atual)} de hoje. Para corrigir o valor, edite o investimento.`;
   }
-  return AP.valor > 0 ? `${brl(atual)} → <b>${brl(atual + AP.valor)}</b>.` : `Hoje: ${brl(atual)}.`;
+  return AP.valor > 0 ? html`${brl(atual)} → <b>${brl(atual + AP.valor)}</b>.` : `Hoje: ${brl(atual)}.`;
 }
 export function confirmarAplicar() {
   const a = AP, inv0 = S.d.investimentos.find(i => i.id === a.inv);
@@ -148,8 +150,9 @@ export function transferirAjuda() {
   if (!de) return '';
   const a = valorHoje(de);
   if (!(TR.valor > 0)) return `Hoje: ${brl(a)}.`;
-  return `${esc(de.nome)} fica com <b>${brl(Math.max(0, a - TR.valor))}</b>${para ? ` e ${esc(para.nome)} passa de ${brl(valorHoje(para))} para <b>${brl(valorHoje(para) + TR.valor)}</b>` : ''}.`;
+  return html`${de.nome} fica com <b>${brl(Math.max(0, a - TR.valor))}</b>${para ? html` e ${para.nome} passa de ${brl(valorHoje(para))} para <b>${brl(valorHoje(para) + TR.valor)}</b>` : ''}.`;
 }
+export const transferLabel = () => html`${ic('swap')}Transferir${TR.valor ? ' ' + brl(TR.valor, 0) : ''}`;
 function montarTransferir() {
   const t = TR, de = S.d.investimentos.find(i => i.id === t.de);
   if (!de) return { titulo: 'Transferir', corpo: '' };
@@ -160,22 +163,22 @@ function montarTransferir() {
   const para = outros.find(i => i.id === t.para);
   const dono = i => i.titular === 'terceiros' ? (i.terceiro || 'terceiros') : '';
   return {
-    titulo: `Transferir de ${esc(de.nome)}`,
-    corpo: `<div class="campo"><label for="tr-v">Quanto</label><div class="pref grande${t.erro === 'valor' ? ' erro' : ''}"><span>R$</span><input id="tr-v" data-tr="valor" aria-required="true" inputmode="numeric" value="${t.valor ? NF2.format(t.valor) : ''}" placeholder="0,00"></div>
-        ${t.erro === 'valor' ? `<div class="msg-erro">${t.valor > atual ? `Passa do valor de hoje (${brl(atual)}).` : 'Coloque o valor.'}</div>` : ''}
+    titulo: `Transferir de ${emTexto(de.nome)}`,
+    corpo: html`<div class="campo"><label for="tr-v">Quanto</label><div class="pref grande" ${classes({ erro: t.erro === 'valor' })}><span>R$</span><input id="tr-v" data-tr="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(t.valor ? NF2.format(t.valor) : '')} placeholder="0,00"></div>
+        ${t.erro === 'valor' ? html`<div class="msg-erro">${t.valor > atual ? `Passa do valor de hoje (${brl(atual)}).` : 'Coloque o valor.'}</div>` : ''}
         <div class="chips sob"><button class="chip${tudo ? ' on' : ''}" data-a="tr-tudo">${ic('layers', 'ic-s')}Tudo (${brl(atual, 0)})</button></div>
-        <div class="ajuda" id="tr-ajuda">${transferirAjuda()}</div></div>
+        <div class="ajuda" id="tr-ajuda" ${renderInto(transferirAjuda())}></div></div>
       <div class="campo"><div class="lbl">Para qual investimento</div>
-        <div class="chips tr-para${t.erro === 'para' ? ' erro' : ''}" style="margin:0">${outros.map(i => { const b = bancoDe(i.banco);
-          return `<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${esc(i.id)}" style="--c:${corOk(b?.cor) || '#B5B9C2'}"><span class="bol"></span><span>${esc(i.nome)}${dono(i) ? ` <small>· ${esc(dono(i))}</small>` : ''}</span></button>`; }).join('')}</div>
-        ${t.erro === 'para' ? '<div class="msg-erro">Escolha para onde vai o dinheiro.</div>' : ''}
-        ${para && (para.titular === 'terceiros') !== (de.titular === 'terceiros') ? `<div class="ajuda">${de.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
-      ${tudo ? `<div class="campo"><div class="lbl">${esc(de.nome)} fica zerado</div><div class="chips c2" style="margin:0">
+        <div class="chips tr-para" ${classes({ erro: t.erro === 'para' })} style="margin:0">${outros.map(i => { const b = bancoDe(i.banco);
+          return html`<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${i.id}" style="--c:${corOk(b?.cor) || '#B5B9C2'}"><span class="bol"></span><span>${i.nome}${dono(i) ? html` <small>· ${dono(i)}</small>` : ''}</span></button>`; })}</div>
+        ${t.erro === 'para' ? html`<div class="msg-erro">Escolha para onde vai o dinheiro.</div>` : ''}
+        ${para && (para.titular === 'terceiros') !== (de.titular === 'terceiros') ? html`<div class="ajuda">${de.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
+      ${tudo ? html`<div class="campo"><div class="lbl">${de.nome} fica zerado</div><div class="chips c2" style="margin:0">
         <button class="chip${!t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="">${ic('wallet', 'ic-s')}Manter na carteira</button>
         <button class="chip${t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="1">${ic('archive', 'ic-s')}Tirar da carteira</button></div>
-        ${t.apagar ? '<div class="ajuda">Uma cópia fica em Mais › Configurações › Dados › Versões anteriores.</div>' : ''}</div>` : ''}
+        ${t.apagar ? html`<div class="ajuda">Uma cópia fica em Mais › Configurações › Dados › Versões anteriores.</div>` : ''}</div>` : ''}
       <p class="nota cola">Não mexe no caixa.</p>`,
-    pe: `<button class="btn pri" data-a="tr-ok">${ic('swap')}Transferir${t.valor ? ' ' + brl(t.valor, 0) : ''}</button>`,
+    pe: html`<button class="btn pri" data-a="tr-ok" ${renderInto(transferLabel())}></button>`,
   };
 }
 export function confirmarTransferir() {
@@ -201,17 +204,18 @@ export function confirmarTransferir() {
 // Bens: uma categoria para o total, ou (se quiser) o valor separado pelas categorias do InventarIA, cada uma com a sua perda por ano
 export const varAno = v => v > 0.5 ? `perdem ≈ ${brl(v, 0)}/ano` : v < -0.5 ? `valorizam ≈ ${brl(-v, 0)}/ano` : 'mantêm o valor';
 const rotPerda = t => t > 0 ? `Perde ${pct(t)}% por ano` : t < 0 ? `Valoriza ${pct(-t)}% por ano` : 'Mantém o valor';
+export const partsTotal = total => html`Total: <b>${brl(total)}</b>. As taxas ficam em Configurações › Opções.`;
 function camposBens(f) {
   if (f.dividir) {
     const soma = Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0);
-    return `<div class="campo"><div class="lbl">Valor por categoria</div><div class="bens-partes">${catsBens().map(([k, n]) =>
-      `<label class="bens-tx"><span>${esc(n)}<small>${rotPerda(taxaBem(k))}</small></span><span class="pref mini larga"><span>R$</span><input data-fparte="${k}" inputmode="numeric" value="${f.partes && f.partes[k] ? NF2.format(f.partes[k]) : ''}" placeholder="0,00" aria-label="Valor em ${esc(n)}"></span></label>`).join('')}</div>
-      <div class="ajuda" id="partes-soma">Total: <b>${brl(soma)}</b>. As taxas ficam em Configurações › Opções.</div>
+    return html`<div class="campo"><div class="lbl">Valor por categoria</div><div class="bens-partes">${catsBens().map(([k, n]) =>
+      html`<label class="bens-tx"><span>${n}<small>${rotPerda(taxaBem(k))}</small></span><span class="pref mini larga"><span>R$</span><input data-fparte="${k}" inputmode="numeric" .value=${valorVivo(f.partes && f.partes[k] ? NF2.format(f.partes[k]) : '')} placeholder="0,00" aria-label="Valor em ${n}"></span></label>`)}</div>
+      <div class="ajuda" id="partes-soma" ${renderInto(partsTotal(soma))}></div>
       <button type="button" class="link" data-a="f-dividir" data-v="">${ic('tag', 'ic-s')}Usar uma categoria só</button></div>`;
   }
   const cs = catsBens(), extra = f.categoria_bem && !cs.some(c => c[0] === f.categoria_bem) ? [[f.categoria_bem, nomeCatBem(f.categoria_bem)]] : [];
-  return `<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${[...cs, ...extra].map(([k, n]) =>
-      `<button class="chip${(f.categoria_bem || 'outros') === k ? ' on' : ''}" data-a="f-set" data-k="categoria_bem" data-v="${k}">${ic('sofa', 'ic-s')}${n}</button>`).join('')}</div>
+  return html`<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${[...cs, ...extra].map(([k, n]) =>
+      html`<button class="chip${(f.categoria_bem || 'outros') === k ? ' on' : ''}" data-a="f-set" data-k="categoria_bem" data-v="${k}">${ic('sofa', 'ic-s')}${n}</button>`)}</div>
       <div class="ajuda">${rotPerda(taxaBem(f.categoria_bem || 'outros'))}. As taxas ficam em Configurações › Opções.</div>
       <button type="button" class="link" data-a="f-dividir" data-v="1">${ic('tag', 'ic-s')}Separar o valor por categoria</button></div>`;
 }
@@ -223,11 +227,11 @@ const qtdPapel = v => { const n = typeof v === 'string' ? parseNum(v) : +v; retu
 function camposPapel(f, erro) {
   const c = f.original && f.original.cotacao, t = limparTicker(f.ticker);
   const dica = t && qtdPapel(f.qtd) ? (c && c.preco && limparTicker(f.original.ticker) === t
-    ? `${esc(t)} a ${brl(c.preco)}: o valor acompanha a cotação.` : 'O valor acompanha a cotação, com a chave posta em Configurações › Integrações › Cotações da B3.')
+    ? `${emTexto(t)} a ${brl(c.preco)}: o valor acompanha a cotação.` : 'O valor acompanha a cotação, com a chave posta em Configurações › Integrações › Cotações da B3.')
     : 'Com o código e a quantidade, o valor se atualiza sozinho pela cotação.';
-  return `<div class="campo papel" id="f-papel"><div class="papel-2">
-      <div>${rotuloCampo('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" value="${esc(f.ticker || '')}" placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
-      <div>${rotuloCampo('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" value="${f.qtd ? String(f.qtd).replace('.', ',') : ''}" placeholder="0" autocomplete="off"></div></div>
+  return html`<div class="campo papel" id="f-papel"><div class="papel-2">
+      <div>${rotuloCampo('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" .value=${valorVivo(f.ticker || '')} placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+      <div>${rotuloCampo('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="0" autocomplete="off"></div></div>
     ${erro || ''}<div class="ajuda" id="aj-papel">${dica}</div></div>`;
 }
 export function montarFormInv() {
@@ -235,59 +239,61 @@ export function montarFormInv() {
   const ix = idxDe(f.indexador);
   const bancos = [...S.d.bancos, ...f.bancosNovos];
   const ps = pessoas();
-  const err = k => f.erros[k] ? ' erro' : '';
-  const msg = k => f.erros[k] ? `<div class="msg-erro">${f.erros[k]}</div>` : '';
+  const err = k => classes({ erro: f.erros[k] });
+  const msg = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
   const titulo = f.id ? 'Editar investimento' : f.duplicando ? 'Duplicar investimento' : 'Novo investimento';
-  const aplicar = f.id ? `<div class="inv-aplicar"><div class="inv-acoes"><button class="btn out" data-a="inv-aplicar" data-v="${esc(f.id)}">${ic('plus', 'ic-s')}Aplicar mais</button>
-    ${S.d.investimentos.length > 1 ? `<button class="btn out" data-a="inv-transferir" data-v="${esc(f.id)}">${ic('swap', 'ic-s')}Transferir</button>` : ''}</div>
+  const aplicar = f.id ? html`<div class="inv-aplicar"><div class="inv-acoes"><button class="btn out" data-a="inv-aplicar" data-v="${f.id}">${ic('plus', 'ic-s')}Aplicar mais</button>
+    ${S.d.investimentos.length > 1 ? html`<button class="btn out" data-a="inv-transferir" data-v="${f.id}">${ic('swap', 'ic-s')}Transferir</button>` : ''}</div>
 </div>` : '';
   // dinheiro em espécie e bens: sem banco, sem rendimento, sem vencimento (bens perdem a taxa da categoria)
-  const especie = f.tipo === 'dinheiro' || f.tipo === 'bens', oculto = especie ? ' hidden' : '';
+  const especie = f.tipo === 'dinheiro' || f.tipo === 'bens', oculto = especie ? { hidden: true } : null;
   // O nome primeiro, como nas outras janelas (também antes do Trazer, do Aplicar mais e do Transferir)
-  let c = `<div class="campo"><label for="f-nome">Nome</label><textarea id="f-nome" rows="1" class="inp grow" data-f="nome" placeholder="${f.tipo === 'bens' ? 'Ex.: Carro da Carla' : especie ? 'Ex.: Dinheiro em casa' : 'Ex.: CDB 2028'}" autocomplete="off">${esc(f.nome)}</textarea></div>
+  let c = juntar(html`<div class="campo"><label for="f-nome">Nome</label><textarea id="f-nome" rows="1" class="inp grow" data-f="nome" placeholder="${f.tipo === 'bens' ? 'Ex.: Carro da Carla' : especie ? 'Ex.: Dinheiro em casa' : 'Ex.: CDB 2028'}" autocomplete="off" .value=${valorVivo(f.nome)}></textarea></div>
     ${aplicar}${!f.id && !f.duplicando && !f.daIA ? tilesIA('invest') : ''}
-    <div class="campo"><div class="lbl">De quem</div>
+    `);
+  let dentro = juntar(html`<div class="lbl">De quem</div>
     <div class="seg dono-seg">
       <button class="${f.titular !== 'terceiros' ? 'on' : ''}" data-a="f-set" data-k="titular" data-v="meu">${ic('user', 'ic-s')}Meu</button>
-      <button class="${f.titular === 'terceiros' ? 'on terc' : ''}" data-a="f-set" data-k="titular" data-v="terceiros">${ic('users', 'ic-s')}De terceiros</button></div>`;
+      <button class="${f.titular === 'terceiros' ? 'on terc' : ''}" data-a="f-set" data-k="titular" data-v="terceiros">${ic('users', 'ic-s')}De terceiros</button></div>`);
   if (f.titular === 'terceiros') {
-    c += `<input class="inp${err('terceiro')}" data-f="terceiro" aria-required="true" value="${esc(f.terceiro)}" placeholder="De quem? Ex.: Carla, Pedro, condomínio" autocomplete="off">${msg('terceiro')}`;
-    if (ps.length) c += `<div class="chips sob">${ps.map(p => `<button class="chip${f.terceiro === p ? ' on' : ''}" data-a="f-set" data-k="terceiro" data-v="${esc(p)}">${ic('user', 'ic-s')}${esc(p)}</button>`).join('')}</div>`;
+    dentro = juntar(dentro, html`<input class="inp" ${err('terceiro')} data-f="terceiro" aria-required="true" .value=${valorVivo(f.terceiro)} placeholder="De quem? Ex.: Carla, Pedro, condomínio" autocomplete="off">${msg('terceiro')}`);
+    dentro = juntar(dentro, ps.length ? html`<div class="chips sob">${ps.map(p => html`<button class="chip${f.terceiro === p ? ' on' : ''}" data-a="f-set" data-k="terceiro" data-v="${p}">${ic('user', 'ic-s')}${p}</button>`)}</div>` : '');
   }
-  c += `</div>
-    <div class="campo dobra-c" data-dobra="inv-banco"${oculto}><div class="lbl">Banco${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null, o = opcoesBanco(bancos).find(o => f.banco === o.banco && (!o.conta || o.conta === atual)); return o ? `<span class="fl-val">· ${esc(o.nome)}</span>` : ''; })()}</div><div class="chips" style="margin:0">
-      ${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null; return opcoesBanco(bancos).map(o => `<button class="chip${f.banco === o.banco && (!o.conta || o.conta === atual) ? ' on' : ''}" data-a="f-banco" data-v="${o.banco}" data-conta="${o.conta}" style="--c:${corOk(o.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(o.nome)}</button>`).join(''); })()}
-      <button class="chip add" data-a="f-nb">${ic('plus', 'ic-s')}Banco</button></div>`;
+  c = juntar(c, html`<div class="campo">${dentro}</div>
+    `);
+  let dentro2 = juntar(html`<div class="lbl">Banco${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null, o = opcoesBanco(bancos).find(o => f.banco === o.banco && (!o.conta || o.conta === atual)); return o ? html`<span class="fl-val">· ${o.nome}</span>` : ''; })()}</div><div class="chips" style="margin:0">
+      ${(() => { const atual = f.banco ? contaDoInvest(f, bancos) : null; return pedacos(opcoesBanco(bancos).map(o => html`<button class="chip${f.banco === o.banco && (!o.conta || o.conta === atual) ? ' on' : ''}" data-a="f-banco" data-v="${o.banco}" data-conta="${o.conta}" style="--c:${corOk(o.cor) || '#B5B9C2'}"><span class="bol"></span>${o.nome}</button>`)); })()}
+      <button class="chip add" data-a="f-nb">${ic('plus', 'ic-s')}Banco</button></div>`);
   if (f.novoBanco) {
-    c += `<div class="novo-banco">
-      <input class="inp${err('nb')}" data-f="nb-nome" aria-required="true" value="${esc(f.novoBanco.nome)}" placeholder="Nome do banco ou corretora" data-sug="dl-bancos" autocomplete="off">${msg('nb')}
-      <datalist id="dl-bancos">${BANCOS_COMUNS.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    dentro2 = juntar(dentro2, html`<div class="novo-banco">
+      <input class="inp" ${err('nb')} data-f="nb-nome" aria-required="true" .value=${valorVivo(f.novoBanco.nome)} placeholder="Nome do banco ou corretora" data-sug="dl-bancos" autocomplete="off">${msg('nb')}
+      <datalist id="dl-bancos">${BANCOS_COMUNS.map(n => html`<option value="${n}">`)}</datalist>
       ${etiquetasCor(corNaPaleta(f.novoBanco.cor), 'f-nbcor', 'Cor do banco')}
-      <button class="btn out" data-a="f-nbok">${ic('check')}Usar este banco</button></div>`;
+      <button class="btn out" data-a="f-nbok">${ic('check')}Usar este banco</button></div>`);
   }
-  c += `</div>
-    <div class="campo dobra-c" data-dobra="inv-tipo"><div class="lbl">Tipo${(TIPOS.find(t => t.id === f.tipo) || {}).nome ? `<span class="fl-val">· ${esc(TIPOS.find(t => t.id === f.tipo).nome)}</span>` : ''}</div><div class="chips" style="margin:0">${TIPOS.map(t =>
-      `<button class="chip${f.tipo === t.id ? ' on' : ''}" data-a="f-tipo" data-v="${t.id}">${ic(TIPO_IC[t.id] || 'wallet', 'ic-s')}${t.nome}</button>`).join('')}</div></div>
+  c = juntar(c, html`<div class="campo dobra-c" data-dobra="inv-banco" ${attrs(oculto)}>${dentro2}</div>
+    <div class="campo dobra-c" data-dobra="inv-tipo"><div class="lbl">Tipo${(TIPOS.find(t => t.id === f.tipo) || {}).nome ? html`<span class="fl-val">· ${TIPOS.find(t => t.id === f.tipo).nome}</span>` : ''}</div><div class="chips" style="margin:0">${TIPOS.map(t =>
+      html`<button class="chip${f.tipo === t.id ? ' on' : ''}" data-a="f-tipo" data-v="${t.id}">${ic(TIPO_IC[t.id] || 'wallet', 'ic-s')}${t.nome}</button>`)}</div></div>
     <div class="campo"><label for="f-valor">Valor atual</label>
-        <div class="pref${err('valor')}"><span>R$</span><input id="f-valor" data-f="valor" aria-required="true" inputmode="numeric" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00"${f.tipo === 'bens' && f.dividir ? ' readonly aria-readonly="true" title="A soma das categorias"' : ''}></div>
+        <div class="pref" ${err('valor')}><span>R$</span><input id="f-valor" data-f="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00" ?readonly=${f.tipo === 'bens' && f.dividir} aria-readonly=${f.tipo === 'bens' && f.dividir ? 'true' : nothing} title=${f.tipo === 'bens' && f.dividir ? 'A soma das categorias' : nothing}></div>
         ${msg('valor')}<div class="ajuda" id="aj-valor"></div></div>
-    ${campoData('f-data', 'Valor em', f.data_valor, 'data-f="data_valor"', { tipo: 'passado', max: iso(hoje()) })}
+    ${campoData('f-data', 'Valor em', f.data_valor, { 'data-f': 'data_valor' }, { tipo: 'passado', max: iso(hoje()) })}
     ${f.tipo === 'acoes' ? camposPapel(f, msg('ticker')) : ''}
     ${f.tipo === 'bens' ? camposBens(f) : ''}
-    <div class="campo dobra-c" data-dobra="inv-rend"${oculto}><div class="lbl">Rendimento${ix.nome ? `<span class="fl-val">· ${esc(rendTexto(ix, f.taxa))}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
-      `<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`).join('')}</div>
-      ${ix.taxa ? `<div class="pref${err('taxa')}">${ix.pre ? `<span>${ix.pre}</span>` : ''}<input data-f="taxa" aria-required="true" inputmode="decimal" value="${f.taxa === '' || f.taxa == null ? '' : String(f.taxa).replace('.', ',')}" placeholder="${ix.ph}"><span>${ix.suf}</span></div>` : ''}
+    <div class="campo dobra-c" data-dobra="inv-rend" ${attrs(oculto)}><div class="lbl">Rendimento${ix.nome ? html`<span class="fl-val">· ${rendTexto(ix, f.taxa)}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
+      html`<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`)}</div>
+      ${ix.taxa ? html`<div class="pref" ${err('taxa')}>${ix.pre ? html`<span>${ix.pre}</span>` : ''}<input data-f="taxa" aria-required="true" inputmode="decimal" .value=${valorVivo(f.taxa === '' || f.taxa == null ? '' : String(f.taxa).replace('.', ','))} placeholder="${ix.ph}"><span>${ix.suf}</span></div>` : ''}
       ${msg('taxa')}<div class="ajuda" id="aj-taxa"></div></div>
-    <div class="campo"${oculto}><div class="lbl">Liquidez</div><div class="seg" style="margin:0">
+    <div class="campo" ${attrs(oculto)}><div class="lbl">Liquidez</div><div class="seg" style="margin:0">
       <button class="${f.liquidez === 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="diaria">${ic('calendar-days')}Diária</button>
       <button class="${f.liquidez !== 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
-    ${oculto ? '' : campoData('f-venc', 'Vencimento', f.vencimento || '', 'data-f="vencimento"', { tipo: 'longe', opcional: true, dobra: 'inv-venc' })}
+    ${oculto ? '' : campoData('f-venc', 'Vencimento', f.vencimento || '', { 'data-f': 'vencimento' }, { tipo: 'longe', opcional: true, dobra: 'inv-venc' })}
     ${fotosFormHTML()}
     <div class="campo">${botaoObs(f, 'f-obs')}
-      ${f.obsAberta ? `<textarea class="inp obs-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento">${esc(f.obs)}</textarea>` : ''}</div>`;
+      ${f.obsAberta ? html`<textarea class="inp obs-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
   const pe = f.id
-    ? `${lixeiraPe('f-excluir')}<button class="btn" data-a="f-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="f-salvar">${ic('check')}Salvar</button>`
-    : `${f.duplicando ? '' : botaoOutro('f-salvar')}<button class="btn pri" data-a="f-salvar">${ic('plus')}Adicionar</button>`;
+    ? html`${lixeiraPe('f-excluir')}<button class="btn" data-a="f-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="f-salvar">${ic('check')}Salvar</button>`
+    : html`${f.duplicando ? '' : botaoOutro('f-salvar')}<button class="btn pri" data-a="f-salvar">${ic('plus')}Adicionar</button>`;
   return { titulo, corpo: c, pe, depois: ajudasForm };
 }
 
@@ -302,13 +308,13 @@ export function ajudasForm() {
     let t = '';
     const ok = !ix.taxa || (F.taxa !== '' && !isNaN(F.taxa));
     if (F.indexador === 'parado') t = 'O valor fica parado, sem render.';
-    else if (F.indexador === 'estimado') t = ok ? `Estimativa sua, ≈ <b>${pct(r * 100)}% a.a.</b> Entra na projeção, mas o valor de hoje não é corrigido sozinho.` : 'Quanto você espera que renda por ano.';
+    else if (F.indexador === 'estimado') t = ok ? html`Estimativa sua, ≈ <b>${pct(r * 100)}% a.a.</b> Entra na projeção, mas o valor de hoje não é corrigido sozinho.` : 'Quanto você espera que renda por ano.';
     else if (ok) {
       const base = { cdi_pct: `CDI de ${pct(I.cdi)}%`, cdi_mais: `CDI de ${pct(I.cdi)}%`, ipca_mais: `IPCA de ${pct(I.ipca)}%`, selic_mais: `Selic de ${pct(I.selic)}%`, poupanca: `Selic de ${pct(I.selic)}% e TR de ${pct(I.tr)}% a.m.`, pre: 'taxa fixa' }[F.indexador];
-      t = `≈ <b>${pct(r * 100)}% ao ano</b> hoje, com ${base}`;
+      t = html`≈ <b>${pct(r * 100)}% ao ano</b> hoje, com ${base}`;
     }
-    if (ok && r > 0 && F.valor > 0) t += ` · rende ≈ <b>${brl(rendeMes(F.valor, r))}</b> por mês`;
-    aj.innerHTML = t;
+    t = juntar(t, (ok && r > 0 && F.valor > 0) ? html` · rende ≈ <b>${brl(rendeMes(F.valor, r))}</b> por mês` : '');
+    desenhar(t, aj);
   }
   const av = $('#aj-valor');
   if (av) {
@@ -316,12 +322,12 @@ export function ajudasForm() {
     const o = F.original;
     if (o && corrige(F) && S.d.ajustes.corrigir !== false && F.data_valor && F.data_valor < iso(hoje())) {
       const est = valorHoje({ valor: F.valor, data_valor: F.data_valor, indexador: F.indexador, taxa: F.taxa });
-      if (est - F.valor >= 0.01) t = `Hoje: ≈ <b>${brl(est)}</b>, corrigido desde ${fData(pData(F.data_valor))}. <button class="link" data-a="f-usar-est">${ic('check', 'ic-s')}Usar este valor</button>`;
+      if (est - F.valor >= 0.01) t = html`Hoje: ≈ <b>${brl(est)}</b>, corrigido desde ${fData(pData(F.data_valor))}. <button class="link" data-a="f-usar-est">${ic('check', 'ic-s')}Usar este valor</button>`;
     } else if (F.tipo === 'bens' && F.dividir) t = 'A soma das categorias abaixo.';
     // com Corrigir valores pelo rendimento desligado, o valor de hoje não muda sozinho
     else if (!o && F.tipo === 'bens') t = S.d.ajustes.corrigir !== false ? 'O valor de hoje; a taxa da categoria conta daqui para a frente.' : 'O valor de hoje.';
     else if (!o && corrige(F)) t = S.d.ajustes.corrigir !== false ? 'O saldo de hoje; o rendimento conta daqui para a frente.' : 'O saldo de hoje.';
-    av.innerHTML = t;
+    desenhar(t, av);
   }
 }
 
@@ -375,8 +381,8 @@ export function abrirIndice(k) {
   const [n, suf] = nomes[k];
   abrirFolha(() => ({
     titulo: n,
-    corpo: `<div class="campo"><label for="i-v">Valor</label><div class="pref"><input id="i-v" inputmode="decimal" value="${String(S.d.indices[k]).replace('.', ',')}"><span>${suf}</span></div>
+    corpo: html`<div class="campo"><label for="i-v">Valor</label><div class="pref"><input id="i-v" inputmode="decimal" .value=${valorVivo(String(S.d.indices[k]).replace('.', ','))}><span>${suf}</span></div>
       <div class="ajuda">Mudar à mão desliga a atualização pelo Banco Central.</div></div>`,
-    pe: `<button class="btn pri" data-a="i-salvar" data-v="${k}">${ic('check')}Salvar</button>`,
+    pe: html`<button class="btn pri" data-a="i-salvar" data-v="${k}">${ic('check')}Salvar</button>`,
   }));
 }

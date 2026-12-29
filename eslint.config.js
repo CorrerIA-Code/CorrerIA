@@ -19,5 +19,5 @@ export default [
   // as partes comuns das telas: o que vem de cada app está no /* global */ do alto
   { files: ["shared/web/parts/**/*.js"], rules: { "no-unused-vars": [2, { args: "none", caughtErrors: "all", ignoreRestSiblings: true }] } },
   // as telas montadas
-  { ignores: ["apps/{correria,gerencia,odisseia}/app/www/app.js", "apps/inventario/app/web/app.js", "apps/economia/page/app.js"] },
+  { ignores: ["apps/{correria,gerencia,odisseia}/app/www/app.js", "apps/inventaria/app/web/app.js", "apps/economia/page/app.js"] },
 ];

@@ -2,8 +2,9 @@
 import { DEMO } from "../core/constants.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { esc, plural } from "../helpers/format.js";
+import { plural } from "../helpers/format.js";
 import { F } from "../screens/investment-form.js";
+import { html } from "../shared/lit.js";
 import { ic } from "./date-field.js";
 import { abrirFolha, iconeCampo } from "./sheet.js";
 
@@ -50,21 +51,21 @@ export function rendTexto(ix, taxa) {
 // Observação do lançamento e do investimento: o título com o ícone e a seta no fim, como os campos que fecham; fechada, a primeira linha ao lado
 export function botaoObs(f, acao) {
   const t = String(f.obs || '').trim().split('\n')[0];
-  return `<button class="abre ttl${f.obsAberta ? ' on' : ''}" data-a="${acao}" aria-expanded="${!!f.obsAberta}">${ic(iconeCampo('Observação'), 'ic-s campo-ic')}<span>Observação</span>${!f.obsAberta && t ? `<span class="fl-val">· ${esc(t)}</span>` : ''}</button>`;
+  return html`<button class="abre ttl${f.obsAberta ? ' on' : ''}" data-a="${acao}" aria-expanded="${!!f.obsAberta}">${ic(iconeCampo('Observação'), 'ic-s campo-ic')}<span>Observação</span>${!f.obsAberta && t ? html`<span class="fl-val">· ${t}</span>` : ''}</button>`;
 }
 
 /* --------- imagens no formulário de investimento */
 // Imagens guardadas com o investimento: só guardar, sem IA (como combinado). Quem lê com IA é o Ler com IA do Adicionar.
 export function fotosFormHTML() {
   const fotos = F.fotos || [];
-  return `<div class="campo dobra-c" data-dobra="inv-fotos"><div class="lbl">Imagens guardadas${fotos.length ? `<span class="fl-val">· ${plural(fotos.length, 'imagem', 'imagens')}</span>` : ''}</div><div class="fotos">
-    ${fotos.map(n => `<div class="foto"><img src="${fotoSrc(n)}" alt="Imagem do investimento" width="96" height="96" loading="lazy" decoding="async" data-a="foto-ver" data-v="${esc(n)}">
-      <button class="foto-x" data-a="f-foto-rm" data-v="${esc(n)}" aria-label="Tirar foto da lista">${ic('x', 'ic-s')}</button></div>`).join('')}
+  return html`<div class="campo dobra-c" data-dobra="inv-fotos"><div class="lbl">Imagens guardadas${fotos.length ? html`<span class="fl-val">· ${plural(fotos.length, 'imagem', 'imagens')}</span>` : ''}</div><div class="fotos">
+    ${fotos.map(n => html`<div class="foto"><img src="${fotoSrc(n)}" alt="Imagem do investimento" width="96" height="96" loading="lazy" decoding="async" data-a="foto-ver" data-v="${n}">
+      <button class="foto-x" data-a="f-foto-rm" data-v="${n}" aria-label="Tirar foto da lista">${ic('x', 'ic-s')}</button></div>`)}
     <button class="foto add" data-a="f-foto-add">${ic('camera')}<span>Guardar</span></button></div>
     <div class="ajuda">Comprovante, print ou extrato.</div></div>`;
 }
 export function verFoto(n) {
-  abrirFolha(() => ({ titulo: 'Imagem', corpo: `<img class="foto-grande" src="${fotoSrc(n)}" alt="Imagem do investimento" decoding="async" fetchpriority="high">` }), null, true);
+  abrirFolha(() => ({ titulo: 'Imagem', corpo: html`<img class="foto-grande" src="${fotoSrc(n)}" alt="Imagem do investimento" decoding="async" fetchpriority="high">` }), null, true);
 }
 export function bancoPorNome(nome, d = S.d) {
   const n = semAcento(nome);

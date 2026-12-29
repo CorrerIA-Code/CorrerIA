@@ -9,7 +9,7 @@ import time
 import unittest
 import unittest.mock as mock
 
-from tests.base import importar_servidor, Servidor
+from tests.base import importar_servidor, screen_source, Servidor
 
 S = importar_servidor()
 
@@ -201,8 +201,7 @@ class TestTiposDaTela(unittest.TestCase):
     def test_os_mesmos_tipos_no_app_js(self):
         """O NOVOS do app.js (como cada janela abre) tem os tipos do correria.json, na mesma ordem (o tests/test_tela_novo.py
         abre cada um)."""
-        with open(os.path.join(os.path.dirname(S.__file__), "www", "app.js"), encoding="utf-8") as f:
-            fonte = f.read()
+        fonte = screen_source()
         bloco = fonte.split("const NOVOS = {", 1)[1].split("\n};", 1)[0]
         self.assertEqual(re.findall(r"^  ([a-z_]+): \[", bloco, re.M), [n["tipo"] for n in S.NOVOS] + [S.NOVO_HORAS["tipo"]])
 

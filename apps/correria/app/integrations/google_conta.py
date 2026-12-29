@@ -1,5 +1,5 @@
 """A conta do Google da casa: o login e os pedidos às APIs, para as planilhas e os documentos (planilhas.py), os e-mails do governo
-(emails_gov.py) e, no site próprio, o Google Agenda e o Google Tasks (agendas.py).
+(emails_gov.py) e, no site do CorrerIA, o Google Agenda e o Google Tasks (agendas.py).
 
 O login é OAuth 2.0 com o cliente «App para computador» que a pessoa cria no Google Cloud, com PKCE (S256) e o state sempre conferido. O
 endereço de retorno é no próprio aparelho: a página não abre, e tudo bem, a pessoa cola o endereço final. Se o Gemini Notebook já tem o

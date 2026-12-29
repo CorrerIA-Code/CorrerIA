@@ -5,7 +5,7 @@ import { rotulo } from "../services/repete.js";
 import { SEC_HEADERS } from "../shared/http.js";
 import { csp } from "../shared/seguranca.js";
 import { store, roomsOn, equipsOn, bensOn, itemsOn, ownerOf } from "../services/context.js";
-import { inventario } from "../services/wiring.js";
+import { inventaria } from "../services/wiring.js";
 import { recurring, dueLists, lookOfLists } from "../services/lists.js";
 import { retratoAgora, tendenciasDe } from "../services/snapshots.js";
 
@@ -22,11 +22,11 @@ export async function montarRelatorio(pick) {
     .sort((a, b) => Number(a.hidden) - Number(b.hidden) || a.name.localeCompare(b.name, "pt-BR"));
   const rules = Object.values(store.rules || {});
   const repeatOn = app.repeat_on === undefined ? rules.length > 0 : app.repeat_on === true;
-  const itemName = (id) => (inventario.state.itens.find((i) => i.id === id) || {}).nome || "";
+  const itemName = (id) => (inventaria.state.itens.find((i) => i.id === id) || {}).nome || "";
   const extra = (listId, i) => {
     const rule = repeatOn ? rules.find((r) => r.entity_id === listId && ((r.uid && r.uid === i.uid) || (!r.uid && r.match === i.summary))) : null;
     // Os nomes e, ao lado, os ids (a mudança em 7 dias de Por cômodo e Por bens vem do histórico, pelos ids)
-    const salas = roomsOn() ? store.roomsFor(listId, i.summary).map((id) => [id, inventario.nameOf(id)]).filter(([, n]) => n) : [];
+    const salas = roomsOn() ? store.roomsFor(listId, i.summary).map((id) => [id, inventaria.nameOf(id)]).filter(([, n]) => n) : [];
     const coisas = itemsOn() ? store.equipsFor(listId, i.summary).map((id) => [id, itemName(id)]).filter(([, n]) => n) : [];
     return {
       // as palavras (rotulo): as fixas (toda segunda, todo dia 5) não têm days, e o relatório não dizia que repetem
@@ -42,7 +42,7 @@ export async function montarRelatorio(pick) {
   };
   const rep = pendencias({ lists, items: recurring.items, pick, now: Date.now(), extra });
   rep.soBens = bensOn() && !equipsOn(); // Por bens no lugar de Por equipamento
-  rep.coresComodos = Object.fromEntries(inventario.state.comodos.map((c) => [c.id, c.cor])); // as barras de Por cômodo na cor de cada um
+  rep.coresComodos = Object.fromEntries(inventaria.state.comodos.map((c) => [c.id, c.cor])); // as barras de Por cômodo na cor de cada um
   // Os gráficos de tendência, os mesmos dos Gráficos, das listas do relatório
   retratoAgora();
   rep.tend = tendenciasDe(rep.pick ? [rep.pick] : lists.filter((l) => !l.hidden).map((l) => l.id));

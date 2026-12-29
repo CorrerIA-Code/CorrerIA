@@ -9,8 +9,9 @@ import { render } from "../core/render.js";
 import { api, persistir, recusar } from "../core/save.js";
 import { S, salvarUI } from "../core/state.js";
 import { addYm, aportesFixos, ativaEm, cadaTxt, compHoje, compYm, contaDe, corCat, dataFixo, diaExtenso, diaPago, ehAporte, ehEntrada, ehRec, feitos, fimComp, lancamentosEntre, liquidoDe, materializar, memo, mesesFixo, nomeMes, ocorrencia, recMat, recPorId, saldoCaixa, saldoPrevisto, semNegativo, sinal, totalDescontos, valorSaida, ymHoje } from "../helpers/cash-math.js";
-import { MESES, NF2, brl, corOk, esc, hoje, iso, junta, pData, sobrou, uid } from "../helpers/format.js";
+import { MESES, NF2, brl, corOk, hoje, iso, junta, pData, sobrou, uid } from "../helpers/format.js";
 import { bancoDe, valorHoje } from "../helpers/investments-math.js";
+import { classes, desenhar, emTexto, html, juntar, keyed, nothing, pedacos, svg, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { recolhido } from "./bank-form.js";
 import { lixeiraPe } from "./benefit-form.js";
@@ -45,12 +46,12 @@ export function abrirPeriodo() {
   abrirFolha(() => ({
     titulo: 'Período do fluxo',
     // Um campo Meses só, com os dois e a ajuda
-    corpo: `<div class="campo"><div class="lbl">Atalhos</div><div class="chips c2" style="margin:0">${pre.map(([a, f]) => `<button class="chip${S.ui.cxPeriodo === 'outro' && a === a0 && f === f0 ? ' on' : ''}" data-a="cx-per-pre" data-v="${a},${f}">${ic('calendar', 'ic-s')}${rotPeriodo(a, f)}</button>`).join('')}</div></div>
+    corpo: html`<div class="campo"><div class="lbl">Atalhos</div><div class="chips c2" style="margin:0">${pre.map(([a, f]) => html`<button class="chip${S.ui.cxPeriodo === 'outro' && a === a0 && f === f0 ? ' on' : ''}" data-a="cx-per-pre" data-v="${a},${f}">${ic('calendar', 'ic-s')}${rotPeriodo(a, f)}</button>`)}</div></div>
       <div class="campo per-meses" data-junta><div class="lbl">Meses</div><div class="duo">
-        <div class="pref"><input id="per-atras" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" value="${a0}" aria-label="Meses para trás"><span>para trás</span></div>
-        <div class="pref"><input id="per-frente" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" value="${f0}" aria-label="Meses à frente"><span>à frente</span></div></div>
+        <div class="pref"><input id="per-atras" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(a0)} aria-label="Meses para trás"><span>para trás</span></div>
+        <div class="pref"><input id="per-frente" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f0)} aria-label="Meses à frente"><span>à frente</span></div></div>
         <div class="ajuda">Para trás conta o mês atual. Até ${PER_MAX} de cada lado.</div></div>`,
-    pe: `<button class="btn pri larga" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
+    pe: html`<button class="btn pri larga" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
   }));
 }
 export function aplicarPeriodo(a, f) {
@@ -86,8 +87,8 @@ export function serieFluxo() {
 export function periodosFluxo(seg = false) {
   const u = S.ui, outroOn = u.cxPeriodo === 'outro';
   const per = [['passado', 'Último ano'], ['meio', 'Meio a meio'], ['futuro', 'Próximo ano'], ['outro', outroOn ? rotPeriodo(...mesesFluxo()) : 'Outro']];
-  const bt = ([k, n]) => `<button class="${seg ? '' : 'chip'}${u.cxPeriodo === k ? (seg ? 'on' : ' on') : ''}" data-a="cx-periodo" data-v="${k}"${k === 'outro' ? ' aria-label="Outro período"' : ''}>${ic(k === 'outro' ? 'edit' : 'calendar', 'ic-s')}${n}</button>`;
-  return [(per.find(p => p[0] === u.cxPeriodo) || per[1])[1], seg ? `<div class="seg g-per">${per.map(bt).join('')}</div>` : `<div class="chips c4">${per.map(bt).join('')}</div>`];
+  const bt = ([k, n]) => html`<button class="${seg ? '' : 'chip'}${u.cxPeriodo === k ? (seg ? 'on' : ' on') : ''}" data-a="cx-periodo" data-v="${k}" aria-label=${k === 'outro' ? 'Outro período' : nothing}>${ic(k === 'outro' ? 'edit' : 'calendar', 'ic-s')}${n}</button>`;
+  return [(per.find(p => p[0] === u.cxPeriodo) || per[1])[1], seg ? html`<div class="seg g-per">${per.map(bt)}</div>` : html`<div class="chips c4">${per.map(bt)}</div>`];
 }
 export function caixaFluxo() {
   const serie = serieFluxo();
@@ -95,18 +96,18 @@ export function caixaFluxo() {
   const [perNome, chipsPer] = periodosFluxo();
   // Os períodos no Filtros (o filtrosHtml, no cartão do alto, como o do Lançamentos); fechado, o período escolhido: cada gráfico numa seção que
   // fecha (como no Investimentos); A linha do Abrir tudo antes do Filtros, como nos Gráficos
-  let html = '<div class="dobrar-linha cx-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card.cx-sec > .rot" data-escopo="#app" hidden></button></div>';
-  html += `<div class="card alto-lista per-card">${filtrosHtml('fluxo', perNome, chipsPer)}</div>`;
-  html += cxSec('fluxo-mensal', 'chart', 'Fluxo de caixa mensal', corpoFluxo(serie, true));
+  let page = juntar(html`<div class="dobrar-linha cx-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card.cx-sec > .rot" data-escopo="#app" hidden></button></div>`);
+  page = juntar(page, html`<div class="card alto-lista per-card">${filtrosHtml('fluxo', perNome, chipsPer)}</div>`);
+  page = juntar(page, cxSec('fluxo-mensal', 'chart', 'Fluxo de caixa mensal', corpoFluxo(serie, true)));
   const cm = caixaDoMes();
-  html += cxSec('saldo-caixa', 'wallet', 'Saldo em caixa', corpoSaldo(serie, cm), tomSinal(cm.sinal));
-  html += cardAcerto() + cardCofrinhos();
+  page = juntar(page, cxSec('saldo-caixa', 'wallet', 'Saldo em caixa', corpoSaldo(serie, cm), tomSinal(cm.sinal)));
+  page = juntar(page, cardAcerto(), cardCofrinhos());
   const ano = contasDoAno();
-  if (ano) html += cxSec('contas-ano', 'calendar-days', 'Contas do ano', corpoContasAno(ano), ano.inv && ano.guarda >= ano.mes ? 'bom' : '');
-  html += cxSec('tabela-mes', 'table', 'Tabela por mês', `<div class="tabela-rola"><table class="tabela"><thead><tr><th>Mês</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Sobrou</th><th class="n">Saldo</th></tr></thead><tbody>
-  ${serie.map(m => `<tr><td>${nomeMes(m.ym, true)}${m.prev ? ' *' : ''}</td><td class="n">${brl(m.ent, 0)}</td><td class="n">${brl(m.sai, 0)}</td><td class="n">${brl(m.net, 0)}</td><td class="n">${brl(m.saldo, 0)}</td></tr>`).join('')}
-  </tbody></table></div><p class="nota">* previsto</p>`, '', true);
-  return html;
+  page = juntar(page, ano ? cxSec('contas-ano', 'calendar-days', 'Contas do ano', corpoContasAno(ano), ano.inv && ano.guarda >= ano.mes ? 'bom' : '') : '');
+  page = juntar(page, cxSec('tabela-mes', 'table', 'Tabela por mês', html`<div class="tabela-rola"><table class="tabela"><thead><tr><th>Mês</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Sobrou</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${serie.map(m => html`<tr><td>${nomeMes(m.ym, true)}${m.prev ? ' *' : ''}</td><td class="n">${brl(m.ent, 0)}</td><td class="n">${brl(m.sai, 0)}</td><td class="n">${brl(m.net, 0)}</td><td class="n">${brl(m.saldo, 0)}</td></tr>`)}
+  </tbody></table></div><p class="nota">* previsto</p>`, '', true));
+  return page;
 }
 /* Com o Dividir gastos ligado, a despesa guarda com quem se divide (racha) e o Acerto diz quem deve a quem. As contas são as do acerto.py: racha_de,
    parte, abertos, acertos */
@@ -151,13 +152,13 @@ function acertos() {
 function cardAcerto() {
   const ps = dividirOn() ? acertos() : [];
   if (!ps.length) return '';
-  const linha = i => `<button class="banco-row" data-a="lanc" data-id="${esc(i.id)}"><span class="ini" style="--c:${corCat(i.l)}">${esc((i.nome || '?').slice(0, 1).toUpperCase())}</span>
-    <div class="op-t"><b>${esc(i.nome)}</b><span>${junta([diaExtenso(i.data), `${esc(i.pagou)} pagou ${brl(i.total)}`])}</span></div>
+  const linha = i => html`<button class="banco-row" data-a="lanc" data-id="${i.id}"><span class="ini" style="--c:${corCat(i.l)}">${(i.nome || '?').slice(0, 1).toUpperCase()}</span>
+    <div class="op-t"><b>${i.nome}</b><span>${junta([diaExtenso(i.data), `${emTexto(i.pagou)} pagou ${brl(i.total)}`])}</span></div>
     <span class="op-n">${i.parte < 0 ? '− ' : ''}${brl(Math.abs(i.parte))}</span></button>`;
-  return cxSec('acerto', 'users', 'Acerto', ps.map((p, n) => `<div class="acerto-par"><p class="acerto-diz">${p.valor ? `${esc(p.deve)} deve <b>${brl(p.valor)}</b> a ${esc(p.recebe)}` : `${esc(p.deve)} e ${esc(p.recebe)} estão quites`}</p>
-      ${p.itens.slice(0, 6).map(linha).join('')}${recolhido('acerto-outros-' + n, 'Outros gastos', Math.max(0, p.itens.length - 6), () => p.itens.slice(6).map(linha).join(''), 'receipt')}
-      <div class="btns ano-btns">${p.valor ? `<button class="btn out" data-a="acerto-pix" data-v="${esc(p.k)}">${ic('scan')}Cobrar pelo Pix</button>` : ''}
-        <button class="btn out" data-a="acerto-ok" data-v="${esc(p.k)}">${ic('check')}Acertado</button></div></div>`).join(''));
+  return cxSec('acerto', 'users', 'Acerto', pedacos(ps.map((p, n) => html`<div class="acerto-par"><p class="acerto-diz">${p.valor ? html`${p.deve} deve <b>${brl(p.valor)}</b> a ${p.recebe}` : `${emTexto(p.deve)} e ${emTexto(p.recebe)} estão quites`}</p>
+      ${p.itens.slice(0, 6).map(linha)}${recolhido('acerto-outros-' + n, 'Outros gastos', Math.max(0, p.itens.length - 6), () => pedacos(p.itens.slice(6).map(linha)), 'receipt')}
+      <div class="btns ano-btns">${p.valor ? html`<button class="btn out" data-a="acerto-pix" data-v="${p.k}">${ic('scan')}Cobrar pelo Pix</button>` : ''}
+        <button class="btn out" data-a="acerto-ok" data-v="${p.k}">${ic('check')}Acertado</button></div></div>`)));
 }
 // Acertado: os gastos desse par saem da conta; o mês de um fixo no cartão, que não estava lançado, passa a estar
 export function acertar(k) {
@@ -177,13 +178,13 @@ export function abrirPix(k) {
   const p = acertos().find(x => x.k === k);
   if (!p || !p.valor) return;
   PIX = { deve: p.deve, recebe: p.recebe, valor: p.valor, chave: S.d.ajustes.pix?.[p.recebe] || '', cod: null, erro: '', lendo: false };
-  abrirFolha(() => ({ titulo: 'Cobrar pelo Pix', icone: 'scan', corpo: `<p class="acerto-diz">${esc(PIX.deve)} deve <b>${brl(PIX.valor)}</b> a ${esc(PIX.recebe)}</p>
-      <div class="campo"><label for="pix-chave">${ic('lock', 'ic-s')}Chave Pix de ${esc(PIX.recebe)}</label><input class="inp${PIX.erro ? ' erro' : ''}" id="pix-chave" data-pix="chave" value="${esc(PIX.chave)}" placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off" autocapitalize="none" spellcheck="false">
-        ${PIX.erro ? `<div class="msg-erro">${esc(PIX.erro)}</div>` : PIX.cod ? `<div class="ajuda">Chave do tipo ${esc(PIX.cod.tipo)}. No app do banco, confira o nome de quem recebe antes de pagar.</div>` : ''}</div>
-      ${PIX.cod ? `<svg class="pix-qr" width="${Math.floor(300 / PIX.cod.lado) * PIX.cod.lado}" viewBox="0 0 ${+PIX.cod.lado} ${+PIX.cod.lado}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><path d="${esc(PIX.cod.desenho)}"/></svg>
+  abrirFolha(() => ({ titulo: 'Cobrar pelo Pix', icone: 'scan', corpo: html`<p class="acerto-diz">${PIX.deve} deve <b>${brl(PIX.valor)}</b> a ${PIX.recebe}</p>
+      <div class="campo"><label for="pix-chave">${ic('lock', 'ic-s')}Chave Pix de ${PIX.recebe}</label><input class="inp" ${classes({ erro: PIX.erro })} id="pix-chave" data-pix="chave" .value=${valorVivo(PIX.chave)} placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off" autocapitalize="none" spellcheck="false">
+        ${PIX.erro ? html`<div class="msg-erro">${PIX.erro}</div>` : PIX.cod ? html`<div class="ajuda">Chave do tipo ${PIX.cod.tipo}. No app do banco, confira o nome de quem recebe antes de pagar.</div>` : ''}</div>
+      ${PIX.cod ? html`<svg class="pix-qr" width="${Math.floor(300 / PIX.cod.lado) * PIX.cod.lado}" viewBox="0 0 ${+PIX.cod.lado} ${+PIX.cod.lado}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><path d="${PIX.cod.desenho}"/></svg>
         <div class="ajuda pix-diz">Quando o dinheiro cair, toque em Acertado.</div>` : ''}`,
-    pe: PIX.cod ? `<button class="btn pri larga" data-a="cod-copiar" data-v="${esc(PIX.cod.codigo)}">${ic('copy')}Copiar código</button>`
-      : `<button class="btn pri larga" data-a="pix-gerar"${PIX.lendo ? ' disabled' : ''}>${ic('scan')}${PIX.lendo ? 'Gerando…' : 'Mostrar o QR Code'}</button>` }));
+    pe: PIX.cod ? html`<button class="btn pri larga" data-a="cod-copiar" data-v="${PIX.cod.codigo}">${ic('copy')}Copiar código</button>`
+      : html`<button class="btn pri larga" data-a="pix-gerar" ?disabled=${PIX.lendo}>${ic('scan')}${PIX.lendo ? 'Gerando…' : 'Mostrar o QR Code'}</button>` }));
   if (PIX.chave) gerarPix();
 }
 export function gerarPix() {
@@ -202,10 +203,10 @@ export function gerarPix() {
 const saldoCofre = c => c.mov.reduce((s, m) => s + Math.round((+m.valor || 0) * 100), 0) / 100;
 const faltaCofre = c => c.quer ? Math.max(0, round2(c.quer.valor - saldoCofre(c))) : 0;
 const querCofre = c => !c.quer ? '' : faltaCofre(c) ? `Faltam ${brl(faltaCofre(c))} para ${c.quer.nome}` : `Já dá para ${c.quer.nome}`;
-const barraCofre = c => c.quer ? `<span class="ben-barra" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(saldoCofre(c) / c.quer.valor * 100)))}%"></i></span>` : '';
+const barraCofre = c => c.quer ? html`<span class="ben-barra" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(saldoCofre(c) / c.quer.valor * 100)))}%"></i></span>` : '';
 export function cardCofrinhos() {
-  return !S.d.cofrinhos.length ? '' : cxSec('cofrinhos', 'gift', 'Cofrinhos', S.d.cofrinhos.map(c => `<button class="banco-row cofre-row" data-a="cofre" data-id="${esc(c.id)}"><span class="ini" style="--c:${corPessoaCofre(c)}">${esc(c.nome.slice(0, 1).toUpperCase())}</span>
-      <div class="op-t"><b>${esc(c.nome)}</b>${c.quer ? `<span>${esc(querCofre(c))}</span>${barraCofre(c)}` : ''}</div><span class="op-n">${brl(saldoCofre(c))}</span></button>`).join(''));
+  return !S.d.cofrinhos.length ? '' : cxSec('cofrinhos', 'gift', 'Cofrinhos', pedacos(S.d.cofrinhos.map(c => html`<button class="banco-row cofre-row" data-a="cofre" data-id="${c.id}"><span class="ini" style="--c:${corPessoaCofre(c)}">${c.nome.slice(0, 1).toUpperCase()}</span>
+      <div class="op-t"><b>${c.nome}</b>${c.quer ? html`<span>${querCofre(c)}</span>${barraCofre(c)}` : ''}</div><span class="op-n">${brl(saldoCofre(c))}</span></button>`)));
 }
 const corPessoaCofre = c => CORES_BANCO[S.d.cofrinhos.indexOf(c) % CORES_BANCO.length];
 export let COFRE = null;
@@ -215,16 +216,16 @@ export function abrirCofre(id) {
   if (!acharCofre()) return;
   abrirFolha(() => {
     const c = acharCofre();
-    if (!c) return { titulo: 'Cofrinho', icone: 'gift', corpo: '<p class="conf-txt">Esse cofrinho foi apagado em outro aparelho.</p>', pe: '' };
-    const linha = m => `<button class="banco-row" data-a="cofre-mov" data-id="${esc(m.id)}"><span class="ini" style="--c:${m.valor < 0 ? '#FF8A65' : '#8BD45F'}">${ic(m.valor < 0 ? 'minus' : 'plus', 'ic-s')}</span>
-      <div class="op-t"><b>${esc(m.nome)}</b><span>${diaExtenso(m.data)}</span></div><span class="op-n">${m.valor < 0 ? '− ' : ''}${brl(Math.abs(m.valor))}</span></button>`;
+    if (!c) return { titulo: 'Cofrinho', icone: 'gift', corpo: html`<p class="conf-txt">Esse cofrinho foi apagado em outro aparelho.</p>`, pe: '' };
+    const linha = m => html`<button class="banco-row" data-a="cofre-mov" data-id="${m.id}"><span class="ini" style="--c:${m.valor < 0 ? '#FF8A65' : '#8BD45F'}">${ic(m.valor < 0 ? 'minus' : 'plus', 'ic-s')}</span>
+      <div class="op-t"><b>${m.nome}</b><span>${diaExtenso(m.data)}</span></div><span class="op-n">${m.valor < 0 ? '− ' : ''}${brl(Math.abs(m.valor))}</span></button>`;
     const ms = c.mov.map((m, k) => [m, k]).sort((a, b) => b[0].data.localeCompare(a[0].data) || b[1] - a[1]).map(x => x[0]);
     return {
-      titulo: `Cofrinho de ${esc(c.nome)}`, icone: 'gift',
-      corpo: `<p class="acerto-diz cofre-tem"><b>${brl(saldoCofre(c))}</b></p>${c.quer ? `<p class="acerto-diz">${esc(querCofre(c))}</p>${barraCofre(c)}` : ''}
+      titulo: `Cofrinho de ${emTexto(c.nome)}`, icone: 'gift',
+      corpo: html`<p class="acerto-diz cofre-tem"><b>${brl(saldoCofre(c))}</b></p>${c.quer ? html`<p class="acerto-diz">${querCofre(c)}</p>${barraCofre(c)}` : ''}
         <div class="cofre-btns"><button class="btn out" data-a="cofre-novo" data-v="mais">${ic('plus')}Pôr dinheiro</button><button class="btn out" data-a="cofre-quer">${ic('target')}O que quer comprar</button></div>
-        ${ms.length ? `<div class="cofre-movs">${ms.slice(0, 8).map(linha).join('')}${recolhido('cofre-antes', 'Mais antigos', Math.max(0, ms.length - 8), () => ms.slice(8).map(linha).join(''), 'clock')}</div>` : ''}`,
-      pe: `${lixeiraPe('cofre-apagar')}<button class="btn pri" data-a="cofre-novo" data-v="menos">${ic('minus')}Gastou</button>`,
+        ${ms.length ? html`<div class="cofre-movs">${ms.slice(0, 8).map(linha)}${recolhido('cofre-antes', 'Mais antigos', Math.max(0, ms.length - 8), () => pedacos(ms.slice(8).map(linha)), 'clock')}</div>` : ''}`,
+      pe: html`${lixeiraPe('cofre-apagar')}<button class="btn pri" data-a="cofre-novo" data-v="menos">${ic('minus')}Gastou</button>`,
     };
   });
 }
@@ -238,10 +239,10 @@ export function abrirMovCofre(sinal, id) {
     const f = FCOF, sai = f.sinal < 0;
     return {
       titulo: sai ? 'Gastou' : 'Pôr dinheiro', icone: sai ? 'minus' : 'plus',
-      corpo: `<div class="campo"><label for="cof-valor">Quanto</label><div class="pref grande${f.erros.valor ? ' erro' : ''}"><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00"></div>${f.erros.valor ? `<div class="msg-erro">${f.erros.valor}</div>` : ''}</div>
-        <div class="campo"><label for="cof-nome">${sai ? 'Com o quê' : 'De onde veio'}</label><input id="cof-nome" class="inp" data-cof="nome" maxlength="60" value="${esc(f.nome)}" placeholder="${sai ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
-        ${campoData('cof-data', 'Data', f.data, 'data-cof="data"', { tipo: 'passado', max: iso(hoje()) })}`,
-      pe: `${f.id ? lixeiraPe('cofre-mov-apagar') : ''}<button class="btn pri" data-a="cofre-mov-ok">${ic('check')}Salvar</button>`,
+      corpo: html`<div class="campo"><label for="cof-valor">Quanto</label><div class="pref grande" ${classes({ erro: f.erros.valor })}><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${f.erros.valor ? html`<div class="msg-erro">${f.erros.valor}</div>` : ''}</div>
+        <div class="campo"><label for="cof-nome">${sai ? 'Com o quê' : 'De onde veio'}</label><input id="cof-nome" class="inp" data-cof="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="${sai ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
+        ${campoData('cof-data', 'Data', f.data, { 'data-cof': 'data' }, { tipo: 'passado', max: iso(hoje()) })}`,
+      pe: html`${f.id ? lixeiraPe('cofre-mov-apagar') : ''}<button class="btn pri" data-a="cofre-mov-ok">${ic('check')}Salvar</button>`,
     };
   }, null, true);
 }
@@ -261,9 +262,9 @@ export function abrirQuerCofre() {
   FCOF = { nome: c.quer?.nome || '', valor: c.quer?.valor || 0, tinha: !!c.quer, erros: {} };
   abrirFolha(() => ({
     titulo: 'O que quer comprar', icone: 'target',
-    corpo: `<div class="campo"><label for="cof-nome">Nome</label><input id="cof-nome" class="inp${FCOF.erros.nome ? ' erro' : ''}" data-cof="nome" maxlength="60" value="${esc(FCOF.nome)}" placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? `<div class="msg-erro">${FCOF.erros.nome}</div>` : ''}</div>
-      <div class="campo"><label for="cof-valor">Quanto custa</label><div class="pref${FCOF.erros.valor ? ' erro' : ''}"><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" value="${FCOF.valor ? NF2.format(FCOF.valor) : ''}" placeholder="0,00"></div>${FCOF.erros.valor ? `<div class="msg-erro">${FCOF.erros.valor}</div>` : ''}</div>`,
-    pe: `${FCOF.tinha ? lixeiraPe('cofre-quer-tirar') : ''}<button class="btn pri" data-a="cofre-quer-ok">${ic('check')}Salvar</button>`,
+    corpo: html`<div class="campo"><label for="cof-nome">Nome</label><input id="cof-nome" class="inp" ${classes({ erro: FCOF.erros.nome })} data-cof="nome" maxlength="60" .value=${valorVivo(FCOF.nome)} placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? html`<div class="msg-erro">${FCOF.erros.nome}</div>` : ''}</div>
+      <div class="campo"><label for="cof-valor">Quanto custa</label><div class="pref" ${classes({ erro: FCOF.erros.valor })}><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" .value=${valorVivo(FCOF.valor ? NF2.format(FCOF.valor) : '')} placeholder="0,00"></div>${FCOF.erros.valor ? html`<div class="msg-erro">${FCOF.erros.valor}</div>` : ''}</div>`,
+    pe: html`${FCOF.tinha ? lixeiraPe('cofre-quer-tirar') : ''}<button class="btn pri" data-a="cofre-quer-ok">${ic('check')}Salvar</button>`,
   }), null, true);
 }
 export function salvarQuerCofre(tirar) {
@@ -309,30 +310,30 @@ export function contasDoAno() {
   return { mes, ano: round2(porMes(contas) * 12), entra: round2(porMes(ents) * 12), inv, guardado, guarda, faltaMes: Math.ceil(round2(Math.max(0, mes - guarda))), itens };
 }
 function corpoContasAno(c) {
-  const linha = x => `<button class="banco-row" data-a="lanc" data-id="${esc(x.id)}"><span class="ini" style="--c:${corCat(x.r)}">${esc((x.r.descricao || '?').slice(0, 1).toUpperCase())}</span>
-    <div class="op-t"><b>${esc(x.r.descricao)}</b><span>${junta([diaExtenso(x.data), x.n !== 12 && cadaTxt(x.n), c.inv && !x.entra && (x.falta ? `faltam ${brl(x.falta, 0)}` : 'já guardado')])}</span></div>
+  const linha = x => html`<button class="banco-row" data-a="lanc" data-id="${x.id}"><span class="ini" style="--c:${corCat(x.r)}">${(x.r.descricao || '?').slice(0, 1).toUpperCase()}</span>
+    <div class="op-t"><b>${x.r.descricao}</b><span>${junta([diaExtenso(x.data), x.n !== 12 && cadaTxt(x.n), c.inv && !x.entra && (x.falta ? `faltam ${brl(x.falta, 0)}` : 'já guardado')])}</span></div>
     <span class="op-n ${x.entra ? 'ent' : 'sai'}">${x.entra ? '+ ' : ''}${brl(x.valor, 0)}</span></button>`;
   const diz = !c.mes ? ['bom', 'O que entra uma vez por ano já cobre essas contas.']
     : c.inv && !c.faltaMes ? ['bom', `Os seus aportes já guardam ${brl(c.guarda, 0)} por mês.`]
     : c.guarda ? ['', `Os seus aportes guardam ${brl(c.guarda, 0)} por mês. Faltam ${brl(c.faltaMes, 0)}.`] : null;
-  return `${diz ? `<p class="g-txt ${diz[0]}">${diz[1]}</p>` : ''}
+  return html`${diz ? html`<p class="g-txt ${diz[0]}">${diz[1]}</p>` : ''}
     <div class="stat-duo"><div><span>Guarde por mês</span><b>${brl(c.mes, 0)}</b><small>${brl(c.ano, 0)} por ano${c.entra ? `, menos ${brl(c.entra, 0)} que entram` : ''}</small></div>
-      ${c.inv ? `<div><span>Já guardado</span><b>${brl(c.guardado, 0)}</b><small>${esc(c.inv.nome)}</small></div>` : ''}</div>
-    ${c.itens.slice(0, 6).map(linha).join('')}${recolhido('ano-outras', 'Outras', c.itens.length - 6 > 0 ? c.itens.length - 6 : 0, () => c.itens.slice(6).map(linha).join(''), 'calendar-days')}
-    <div class="btns ano-btns">${c.inv && c.faltaMes ? `<button class="btn out" data-a="ano-guardar">${ic('wallet')}Guardar ${brl(c.faltaMes, 0)} todo mês</button>` : ''}
+      ${c.inv ? html`<div><span>Já guardado</span><b>${brl(c.guardado, 0)}</b><small>${c.inv.nome}</small></div>` : ''}</div>
+    ${c.itens.slice(0, 6).map(linha)}${recolhido('ano-outras', 'Outras', c.itens.length - 6 > 0 ? c.itens.length - 6 : 0, () => pedacos(c.itens.slice(6).map(linha)), 'calendar-days')}
+    <div class="btns ano-btns">${c.inv && c.faltaMes ? html`<button class="btn out" data-a="ano-guardar">${ic('wallet')}Guardar ${brl(c.faltaMes, 0)} todo mês</button>` : ''}
       <button class="btn out" data-a="ano-ajustar">${ic('sliders')}${c.inv ? 'Ajustar' : 'Escolher onde guardar'}</button></div>`;
 }
 // Ajustar: em qual investimento o dinheiro fica e o que entra uma vez por ano (o 13º) que ajuda; vale na hora, como a Ordem dos cartões
 export function abrirContasAno() {
   abrirFolha(() => {
     const lista = invsDoAporte(), inv = invDoAno(), ents = entradasDoAno(), marcadas = S.d.ajustes.ano_conta || [];
-    const bt = (id, cor, nome) => `<button class="chip${(inv ? inv.id : '') === id ? ' on' : ''}" data-a="ano-inv" data-v="${esc(id)}"${cor ? ` style="--c:${cor}"` : ''}>${cor ? '<span class="bol"></span>' : ic('x', 'ic-s')}${esc(nome)}</button>`;
-    return { titulo: 'Contas do ano', icone: 'calendar-days', corpo: `<div class="campo"><div class="lbl">${ic('wallet', 'ic-s')}Onde o dinheiro fica guardado</div>
-        ${lista.length ? `<div class="chips" style="margin:0">${bt('', '', 'Em nenhum')}${lista.map(i => bt(i.id, corOk(bancoDe(i.banco)?.cor) || 'var(--c0)', i.nome)).join('')}</div>`
-          : '<p class="ajuda" style="margin:0">Cadastre em Invest onde o dinheiro vai ficar, como a poupança.</p>'}</div>
+    const bt = (id, cor, nome) => html`<button class="chip${(inv ? inv.id : '') === id ? ' on' : ''}" data-a="ano-inv" data-v="${id}" style=${cor ? `--c:${cor}` : nothing}>${cor ? html`<span class="bol"></span>` : ic('x', 'ic-s')}${nome}</button>`;
+    return { titulo: 'Contas do ano', icone: 'calendar-days', corpo: html`<div class="campo"><div class="lbl">${ic('wallet', 'ic-s')}Onde o dinheiro fica guardado</div>
+        ${lista.length ? html`<div class="chips" style="margin:0">${bt('', '', 'Em nenhum')}${lista.map(i => bt(i.id, corOk(bancoDe(i.banco)?.cor) || 'var(--c0)', i.nome))}</div>`
+          : html`<p class="ajuda" style="margin:0">Cadastre em Invest onde o dinheiro vai ficar, como a poupança.</p>`}</div>
       <div class="campo"><div class="lbl">${ic('trend', 'ic-s')}O que ajuda a pagar</div>
-        ${ents.length ? ents.map(x => `<div class="linha-sw ano-ent"><div>${tituloLinha('calendar', esc(x.r.descricao))}<span>${brl(x.valor, 0)} em ${diaExtenso(x.data)}</span></div>${chave(x.r.id, marcadas.includes(x.r.id), 'Contar com ' + x.r.descricao, 'ano-conta')}</div>`).join('')
-          : '<p class="ajuda" style="margin:0">Para contar com o 13º, cadastre um recebimento com o Repetir em Todo ano.</p>'}</div>` };
+        ${ents.length ? ents.map(x => html`<div class="linha-sw ano-ent"><div>${tituloLinha('calendar', x.r.descricao)}<span>${brl(x.valor, 0)} em ${diaExtenso(x.data)}</span></div>${chave(x.r.id, marcadas.includes(x.r.id), 'Contar com ' + x.r.descricao, 'ano-conta')}</div>`)
+          : html`<p class="ajuda" style="margin:0">Para contar com o 13º, cadastre um recebimento com o Repetir em Todo ano.</p>`}</div>` };
   });
 }
 // a média do que sobrou começa no primeiro mês com algum lançamento (num período longo, os meses antes do app não puxam a média para baixo)
@@ -344,21 +345,21 @@ export function passadoFluxo(serie) {
 export function corpoFluxo(serie, comChave) {
   const passado = passadoFluxo(serie), futuro = serie.filter(m => m.prev);
   const soma = (l, k) => l.reduce((s, m) => s + m[k], 0), [nome, valor] = sobrou(passado.length ? soma(passado, 'net') / passado.length : 0), frente = soma(futuro, 'net');
-  return `<div class="graf-card">
-    <div class="stat-duo">${passado.length ? `<div><span>${nome} por mês, em média</span><b>${valor}</b><small>${nomeMes(passado[0].ym, true)} a ${nomeMes(passado[passado.length - 1].ym, true)}</small></div>` : ''}
-      ${futuro.length ? `<div><span>Deve ${sobrou(frente)[0] === 'Faltou' ? 'faltar' : 'sobrar'} à frente</span><b>${sobrou(frente)[1]}</b><small>${S.d.ajustes.prever_dia !== false ? 'fixos, parcelas, faturas e dia a dia' : 'fixos, parcelas e faturas já lançados'}</small></div>` : ''}</div>
+  return html`<div class="graf-card">
+    <div class="stat-duo">${passado.length ? html`<div><span>${nome} por mês, em média</span><b>${valor}</b><small>${nomeMes(passado[0].ym, true)} a ${nomeMes(passado[passado.length - 1].ym, true)}</small></div>` : ''}
+      ${futuro.length ? html`<div><span>Deve ${sobrou(frente)[0] === 'Faltou' ? 'faltar' : 'sobrar'} à frente</span><b>${sobrou(frente)[1]}</b><small>${S.d.ajustes.prever_dia !== false ? 'fixos, parcelas, faturas e dia a dia' : 'fixos, parcelas e faturas já lançados'}</small></div>` : ''}</div>
     <div class="chart" id="ch-fluxo" role="img" aria-label="Entradas e saídas por mês"></div>
     <div class="leg"><span><i class="sw-q" style="--kc:var(--entra)"></i>Entradas</span><span><i class="sw-q" style="--kc:var(--sai)"></i>Saídas</span>
-      ${serie.some(m => m.apo > 0) ? '<span><i class="sw-q" style="--kc:var(--apo)"></i>Aportes</span>' : ''}
-      ${S.d.ajustes.prever_dia !== false ? '<span><i class="sw-q est"></i>Dia a dia (média)</span>' : ''}<span><i class="pt-q"></i>Sobrou</span><span><i class="sw-q prev"></i>Previsto</span></div>
-    ${comChave ? `<div class="sep sep-fluxo"></div>
+      ${serie.some(m => m.apo > 0) ? html`<span><i class="sw-q" style="--kc:var(--apo)"></i>Aportes</span>` : ''}
+      ${S.d.ajustes.prever_dia !== false ? html`<span><i class="sw-q est"></i>Dia a dia (média)</span>` : ''}<span><i class="pt-q"></i>Sobrou</span><span><i class="sw-q prev"></i>Previsto</span></div>
+    ${comChave ? html`<div class="sep sep-fluxo"></div>
     <div class="linha-sw sw-fluxo"><div>${tituloLinha('fluxo', 'Prever o dia a dia')}<span>Média dos gastos que não são fixos nem parcelas: ${brl(mediaVariaveis(), 0)} por mês.</span></div>
       ${chave('prever_dia', S.d.ajustes.prever_dia !== false, 'Prever o dia a dia')}</div>` : ''}</div>
     <p class="nota">Compras no cartão entram no mês em que a fatura vence.</p>`;
 }
 // Com a frase do sinal (o caixaDoMes) no alto
 export function corpoSaldo(serie, cm) {
-  return `<div class="graf-card"><p class="g-txt ${cm.sinal}">${cm.texto}</p>
+  return html`<div class="graf-card"><p class="g-txt ${cm.sinal}">${cm.texto}</p>
     <div class="stat-duo"><div><span>Hoje</span><b>${brl(saldoCaixa(), 0)}</b></div>
       <div><span>Em ${nomeMes(serie[serie.length - 1].ym, true)}</span><b>${brl(serie[serie.length - 1].saldo, 0)}</b></div></div>
     <div class="chart" id="ch-saldo" role="img" aria-label="Saldo em caixa no fim de cada mês"></div>
@@ -366,7 +367,7 @@ export function corpoSaldo(serie, cm) {
 }
 // Uma seção do Caixa (um cartão que fecha pelo título; o aparelho lembra), com o gráfico dentro; Nos Gráficos, o id começa por g- (o aparelho lembra
 // as fechadas de cada tela) e a classe g-sec
-export const cxSec = (id, icone, titulo, corpo, tom = '', fechado = false, pre = 'cx-') => `<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}"${fechado ? ' data-fechado' : ''}><div class="rot">${rotIc(icone, tom)}<span class="rot-t">${titulo}</span></div>${corpo}</section>`;
+export const cxSec = (id, icone, titulo, corpo, tom = '', fechado = false, pre = 'cx-') => html`<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}" ?data-fechado=${fechado}><div class="rot">${rotIc(icone, tom)}<span class="rot-t">${titulo}</span></div>${corpo}</section>`;
 
 const SPOKEN_MONTHS = 24;  // quantos meses o leitor de tela lê de um gráfico
 export function desenharFluxo() {
@@ -386,12 +387,12 @@ export function desenharFluxo() {
   let g = '';
   for (const [v, t] of marcas) {
     const y = Y(v).toFixed(1);
-    g += `<line class="grid${v === 0 ? ' zero' : ''}" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text x="${pl - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${t}</text>`;
+    g = juntar(g, svg`<line class="grid${v === 0 ? ' zero' : ''}" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text x="${pl - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${t}</text>`);
   }
   const r = Math.min(4, bw / 2);
   serie.forEach((m, i) => {
     const x = pl + i * banda + (banda - bw) / 2, cls = m.prev ? ' prev' : '';
-    if (m.ent > 0) { const h = zero - Y(m.ent); g += `<path class="b-ent${cls}" d="M${x},${zero - 1}v${-(h - r - 1)}q0,-${r} ${r},-${r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r - 1}z"/>`; }
+    if (m.ent > 0) { const h = zero - Y(m.ent); g = juntar(g, svg`<path class="b-ent${cls}" d="M${x},${zero - 1}v${-(h - r - 1)}q0,-${r} ${r},-${r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r - 1}z"/>`); }
     // barra de baixo empilhada: saídas, aportes e dia a dia (o último segmento tem a ponta arredondada)
     const segs = [[m.sai, 'b-sai' + cls], [m.apo, 'b-apo' + cls], [m.est, 'b-est']].filter(sg => sg[0] > 0);
     let acc = 0;
@@ -399,22 +400,22 @@ export function desenharFluxo() {
       const y0 = Y(-acc) + (k ? 2 : 1), h = Y(-(acc + v)) - y0;
       acc += v;
       if (h <= 0.5) return;
-      if (k === segs.length - 1 && h > r + 1) g += `<path class="${c}" d="M${x},${y0}v${h - r}q0,${r} ${r},${r}h${bw - 2 * r}q${r},0 ${r},-${r}v${-(h - r)}z"/>`;
-      else g += `<rect class="${c}" x="${x}" y="${y0}" width="${bw}" height="${h}"/>`;
+      if (k === segs.length - 1 && h > r + 1) g = juntar(g, svg`<path class="${c}" d="M${x},${y0}v${h - r}q0,${r} ${r},${r}h${bw - 2 * r}q${r},0 ${r},-${r}v${-(h - r)}z"/>`);
+      else g = juntar(g, svg`<rect class="${c}" x="${x}" y="${y0}" width="${bw}" height="${h}"/>`);
     });
     const cx = pl + i * banda + banda / 2;
-    g += `<circle class="pt-net" cx="${cx.toFixed(1)}" cy="${Y(m.net).toFixed(1)}" r="${rp.toFixed(1)}"/>`;
+    g = juntar(g, svg`<circle class="pt-net" cx="${cx.toFixed(1)}" cy="${Y(m.net).toFixed(1)}" r="${rp.toFixed(1)}"/>`);
     const di = i - serie.findIndex(x => x.atual);
     const nomeia = serie.findIndex(x => x.atual) >= 0 ? di % passoN === 0 : i % passoN === 0;
-    if (nomeia) g += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle"${m.atual ? ' class="hoje-t"' : ''}>${longo && m.ym.slice(5) === '01' && !m.atual ? m.ym.slice(0, 4) : MESES[+m.ym.slice(5) - 1]}</text>`;
+    g = juntar(g, nomeia ? svg`<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'hoje-t' : nothing}>${longo && m.ym.slice(5) === '01' && !m.atual ? m.ym.slice(0, 4) : MESES[+m.ym.slice(5) - 1]}</text>` : '');
   });
   const lidos = serie.slice(-SPOKEN_MONTHS);  // num período longo, os últimos: os outros estão na Tabela por mês
   el.setAttribute('aria-label', `Entradas e saídas por mês: ${lidos.map(m => `${nomeMes(m.ym, true)}${m.prev ? ' (previsto)' : ''}, entrou ${brl(m.ent, 0)}, saiu ${brl(m.sai + m.est, 0)}, sobrou ${brl(m.net, 0)}`).join('; ')}`);
-  g += `<rect id="fx-hl" class="hl-banda" x="0" y="${pt}" width="${banda.toFixed(1)}" height="${H - pt - pb}" style="display:none"/>`;
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`;
-  const svg = $('svg', el), tip = $('.tip', el), hl = $('#fx-hl', el);
+  g = juntar(g, svg`<rect id="fx-hl" class="hl-banda" x="0" y="${pt}" width="${banda.toFixed(1)}" height="${H - pt - pb}" style="display:none"/>`);
+  desenhar(keyed({}, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`), el);  // de novo a cada vez: a dica fecha
+  const chart = $('svg', el), tip = $('.tip', el), hl = $('#fx-hl', el);
   const mostrar = ev => {
-    const rc = svg.getBoundingClientRect();
+    const rc = chart.getBoundingClientRect();
     const i = Math.max(0, Math.min(serie.length - 1, Math.floor(((ev.clientX - rc.left) * (W / (rc.width || W)) - pl) / banda)));
     const m = serie[i];
     hl.setAttribute('x', (pl + i * banda).toFixed(1)); hl.style.display = '';
@@ -466,7 +467,7 @@ export function caixaDoMes(h = hoje()) {
 export function fraseVariacao(g) {
   const u = S.ui, v = g.length && !u.banco && !(u.filtro === 'terc' && u.pessoa)
     ? variacaoPatrimonio(u.filtro === 'meus' ? 'meu' : u.filtro === 'terc' ? 'terceiros' : 'total') : null;
-  return v ? { html: `<p class="g-txt${v.sinal === 'neutro' ? '' : ' ' + v.sinal}">${v.texto}</p>`, tom: tomSinal(v.sinal) } : { html: '', tom: '' };
+  return v ? { html: html`<p class="g-txt${v.sinal === 'neutro' ? '' : ' ' + v.sinal}">${v.texto}</p>`, tom: tomSinal(v.sinal) } : { html: '', tom: '' };
 }
 function variacaoPatrimonio(campo = 'meu') {
   const pts = (S.d.historico || []).filter(p => p && typeof p.d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(p.d))
@@ -495,25 +496,25 @@ export function desenharSaldo() {
   let g = '';
   for (const [v, t] of marcas) {
     const y = Y(v).toFixed(1);
-    g += `<line class="grid${Math.abs(v) < 1e-9 ? ' zero' : ''}" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text x="${pl - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${t}</text>`;
+    g = juntar(g, svg`<line class="grid${Math.abs(v) < 1e-9 ? ' zero' : ''}" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text x="${pl - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${t}</text>`);
   }
   const ia = serie.findIndex(m => m.atual);
   const corte = ia >= 0 ? ia : serie.filter(m => !m.prev).length - 1;
   const path = (a, b) => serie.slice(a, b + 1).map((m, k) => `${k ? 'L' : 'M'}${X(a + k).toFixed(1)},${Y(m.saldo).toFixed(1)}`).join('');
-  if (corte >= 0) g += `<path class="l-hist" d="${path(0, corte)}"/>`;
-  if (corte < serie.length - 1) g += `<path class="l-proj" d="${path(Math.max(0, corte), serie.length - 1)}"/>`;
+  g = juntar(g, (corte >= 0) ? svg`<path class="l-hist" d="${path(0, corte)}"/>` : '');
+  g = juntar(g, (corte < serie.length - 1) ? svg`<path class="l-proj" d="${path(Math.max(0, corte), serie.length - 1)}"/>` : '');
   const sm = saltoG(MESES, (W - pl - pr) / serie.length), fim = ia >= 0 ? ia : serie.length - 1;  // os meses que cabem, a partir do de agora
   serie.forEach((m, i) => {
-    if ((i - fim) % sm === 0) g += `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle"${m.atual ? ' class="hoje-t"' : ''}>${MESES[+m.ym.slice(5) - 1]}</text>`;
+    g = juntar(g, ((i - fim) % sm === 0) ? svg`<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'hoje-t' : nothing}>${MESES[+m.ym.slice(5) - 1]}</text>` : '');
   });
-  if (corte >= 0) g += `<circle class="pt" cx="${X(corte).toFixed(1)}" cy="${Y(serie[corte].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
-  g += `<circle class="pt" cx="${X(serie.length - 1).toFixed(1)}" cy="${Y(serie[serie.length - 1].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
+  g = juntar(g, (corte >= 0) ? svg`<circle class="pt" cx="${X(corte).toFixed(1)}" cy="${Y(serie[corte].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>` : '');
+  g = juntar(g, svg`<circle class="pt" cx="${X(serie.length - 1).toFixed(1)}" cy="${Y(serie[serie.length - 1].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`);
   el.setAttribute('aria-label', `Saldo em caixa no fim de cada mês: ${serie.slice(-SPOKEN_MONTHS).map(m => `${nomeMes(m.ym, true)}${m.prev ? ' (previsto)' : ''}, ${brl(m.saldo, 0)}`).join('; ')}`);
-  g += `<g id="sd-x" style="display:none"><line class="cross" y1="${pt}" y2="${H - pb}"/><circle class="pt" r="4.5" fill="var(--accent)"/></g>`;
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`;
-  const svg = $('svg', el), tip = $('.tip', el), cr = $('#sd-x', el);
+  g = juntar(g, svg`<g id="sd-x" style="display:none"><line class="cross" y1="${pt}" y2="${H - pb}"/><circle class="pt" r="4.5" fill="var(--accent)"/></g>`);
+  desenhar(keyed({}, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`), el);  // de novo a cada vez: a dica fecha
+  const chart = $('svg', el), tip = $('.tip', el), cr = $('#sd-x', el);
   const mostrar = ev => {
-    const rc = svg.getBoundingClientRect();
+    const rc = chart.getBoundingClientRect();
     const i = Math.max(0, Math.min(serie.length - 1, Math.round(((ev.clientX - rc.left) * (W / (rc.width || W)) - pl) / ((W - pl - pr) / serie.length) - 0.5)));
     const m = serie[i], x = X(i);
     cr.style.display = ''; $('line', cr).setAttribute('x1', x); $('line', cr).setAttribute('x2', x);

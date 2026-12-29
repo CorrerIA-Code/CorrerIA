@@ -16,7 +16,7 @@ PARENT="$(dirname "$ROOT")"
 export E2E_CRONOLOGIA="${E2E_CRONOLOGIA:-$PARENT/cronologia}"
 export E2E_RESOLVIA="${E2E_RESOLVIA:-$PARENT/resolvia}"
 export E2E_GERENCIA="${E2E_GERENCIA:-$PARENT/gerencia}"
-export E2E_INVENTARIA="${E2E_INVENTARIA:-$PARENT/inventario}"
+export E2E_INVENTARIA="${E2E_INVENTARIA:-$PARENT/inventaria}"
 export E2E_APPS="${E2E_APPS:-cronologia}"
 # Sem E2E_TMP, uma pasta nova (mktemp -d) que sai no fim quando tudo passa; com falha, fica (as capturas e as saídas)
 proprio=""; [ -n "${E2E_TMP:-}" ] || proprio=1

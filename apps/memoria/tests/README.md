@@ -55,7 +55,7 @@
 | `tests/tema_ha_check.py` | o fundo e os cartões do tema do Home Assistant (`hatema.js`, igual em todos os apps), no claro e no escuro, também mudando com o app aberto; o Começar do zero só para quem administra |
 | `tests/acesso_check.py` | Opções › Quem abre este app: Todos da casa e Só alguns, o cadeado de quem administra, o Desfazer, só para quem administra, e o `/bloco/<id>` que não existe mais (as regras em `tests/acesso.test.mjs` e `tests/acesso-tela.test.mjs`, iguais nos três apps em Node; o servidor em `tests/quem-abre.test.mjs`) |
 | `tests/como_usar_check.py` | «Como faço para…?»: a tela da resposta com o Abrir, que leva ao cartão certo, e todo caminho escrito no manual aberto um por um. A busca no manual está em `tests/manual.test.mjs`, o Abrir em `tests/abrecaminho.test.mjs` (iguais nos três apps em Node) e a Conversa em `tests/como-usar.test.mjs` |
-| `tests/appsdosite.test.mjs` | 1.143.0, igual nos três apps em Node; a lista de apps do site próprio, com a página do site em volta e sem ela. |
+| `tests/appsdosite.test.mjs` | 1.143.0, igual nos três apps em Node; a lista de apps do site do CorrerIA, com a página do site em volta e sem ela. |
 
 Cada uma aceita a pasta das capturas: `python3 tests/mais_check.py /tmp/capturas`. Todas: `tests/e2e/run.sh` (ou só algumas:
 `tests/e2e/run.sh arquivar mais`; as capturas em `$MEMORIA_SHOTS`) ou `tests/visual.sh [pasta]`, que servem a prévia por http

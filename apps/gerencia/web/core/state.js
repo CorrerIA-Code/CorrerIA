@@ -30,6 +30,7 @@ export const S = {
   ia: null,
   dicas: null,
   bens: null,
+  bensSign: {},  // com 0% por ano, o Perde (1) ou Valoriza (-1) escolhido em cada categoria: o número não guarda o sinal
 };
 // A janela do CorrerIA abre com o que a tela diria de início (o Agora) e não muda a tela guardada do app
 if (JANELA) Object.assign(S.ui, { tab: 'inicio', maisTela: '' });

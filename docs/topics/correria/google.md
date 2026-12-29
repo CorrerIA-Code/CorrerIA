@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
 
-Em **Configurações › Integrações › Conta do Google** (desligada de início). Você entra uma vez e liga o que quiser: as listas em planilhas, os e-mails e, no site próprio, a agenda e as tarefas.
+Em **Configurações › Integrações › Conta do Google** (desligada de início). Você entra uma vez e liga o que quiser: as listas em planilhas, os e-mails e, sem o Home Assistant, a agenda e as tarefas.
 
 1. Ligue a chave do que você quer usar.
 2. No [Modo pessoal](https://console.cloud.google.com/auth/overview/personal) do Google Cloud, escolha **App para computador**, aceite os termos e toque em **Continuar**. Aparecem o **ID do cliente** e a **chave secreta**. Não tem custo, só a sua conta entra, e o acesso não vence.

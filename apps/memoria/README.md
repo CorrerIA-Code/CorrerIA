@@ -32,4 +32,4 @@
 </tr>
 </table>
 
-Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, funciona no site próprio, sozinho ou ligado aos outros módulos da [CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). As imagens são da demonstração, com pessoas e dados inventados.
+Precisa do Home Assistant 2025.8 ou mais novo. Sem ele, funciona num computador seu ou num servidor, com o Docker, sozinho ou ligado aos outros módulos do [CorrerIA](https://github.com/CorrerIA-Code/CorrerIA). As imagens são da demonstração, com pessoas e dados inventados.

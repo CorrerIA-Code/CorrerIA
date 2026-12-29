@@ -243,7 +243,7 @@ class CodigoDeBarras(Base):
         self.assertFalse(r["ok"])
         self.assertEqual(r["ean"], "7891000100103", "código válido não achado: a página guarda o código no item")
 
-    def test_produto_pelo_codigo_no_inventario_e_open_facts_extras(self):
+    def test_produto_pelo_codigo_no_inventaria_e_open_facts_extras(self):
         S, lj = self.S, self.lojas
         # Consulta no InventarIA conectado (aproveita cache local + SI5 Global)
         lj.rotas["/inv/api/integracao/ean/7896004000855"] = lambda p: {

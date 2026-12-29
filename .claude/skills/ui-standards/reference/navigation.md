@@ -100,10 +100,10 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   app. Cada linha diz o caminho dela (`data-caminho`), o `abanova.js` (igual em todos) abre a aba e o app abre a tela
   pelo caminho.
 - **Sem o Home Assistant**:
-  no site próprio, a casa pode não ter o Home Assistant, ou ter só os aparelhos dele. Cartão, passo ou frase que só existe
+  no site do CorrerIA, a casa pode não ter o Home Assistant, ou ter só os aparelhos dele. Cartão, passo ou frase que só existe
   com ele pergunta antes ao `appsDoSite.casa()` (`ha`, `aparelhos`) e some quando não há; uma frase que serve nos dois casos
   não cita o Home Assistant.
-- **A lista de apps no site próprio**: os 8 abrem também num
+- **A lista de apps no site do CorrerIA**: os 8 abrem também num
   site só, fora do Home Assistant (`site/`, na raiz), cada um em `/correria/<app>` e o CorrerIA em `/correria`. Lá, o
   `<apps-do-site>` fica no pé da barra lateral, com os apps que a pessoa abre e a conta dela; com a barra recolhida, um
   botão; no celular, o nome do app no alto da tela abre a lista. O `appsdosite.js` (igual em todos) faz tudo e só aparece com

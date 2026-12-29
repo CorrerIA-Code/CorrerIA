@@ -1,15 +1,19 @@
 """A instalação de verdade (o compose.yml, com as imagens publicadas dos 8 apps e um Home Assistant de mentira), já ligada em SITE_INSTALADO
-(http://127.0.0.1:8080): o backup trazido, o primeiro acesso e cada app aberto no endereço dele. Roda no GitHub (o trabalho Site próprio). Com
+(http://127.0.0.1:8080): o backup trazido, o primeiro acesso e cada app aberto no endereço dele. Roda no GitHub (o trabalho CorrerIA - Site). Com
 SITE_FOTOS, as capturas vão para a pasta."""
 import json
 import os
 import re
 import subprocess
+import sys
 import time
 import unittest
 
 BASE = os.environ.get("SITE_INSTALADO")
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(SITE), "tools"))
+from modules import folder_of
+
 NOMES = {"correria": "CorrerIA", "cronologia": "CronologIA", "resolvia": "ResolvIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA", "economia": "EconomIA", "odisseia": "OdisseIA"}
 
 # o que só aparece com os dados da casa inventada
@@ -42,7 +46,7 @@ def abrir_o_demo(caso, base, foto=lambda pg, nome: None):
                 erros = []
                 pg = cx.new_page()
                 pg.on("pageerror", lambda e, erros=erros: erros.append(str(e)))
-                pg.goto(base + ("/correria" if id_ == "correria" else "/correria/" + id_))
+                pg.goto(base + ("/correria" if id_ == "correria" else "/correria/" + folder_of(id_)))
                 q = pg.frame_locator("iframe")
                 q.locator("apps-do-site .app").first.wait_for(timeout=30000)
                 q.get_by_text(DO_DEMO[id_]).locator("visible=true").first.wait_for(timeout=30000)
@@ -92,7 +96,7 @@ class Instalado(unittest.TestCase):
                     erros = []
                     pg = cx.new_page()
                     pg.on("pageerror", lambda e, erros=erros: erros.append(str(e)))
-                    pg.goto(BASE + ("/correria" if id_ == "correria" else "/correria/" + id_))
+                    pg.goto(BASE + ("/correria" if id_ == "correria" else "/correria/" + folder_of(id_)))
                     q = pg.frame_locator("iframe")
                     q.locator("apps-do-site .app").first.wait_for(timeout=60000)
                     pg.wait_for_timeout(2500)
@@ -164,7 +168,7 @@ class Instalado(unittest.TestCase):
                     erros = []
                     pg = cx.new_page()
                     pg.on("pageerror", lambda e, erros=erros: erros.append(str(e)))
-                    pg.goto(BASE + ("/correria" if id_ == "correria" else "/correria/" + id_))
+                    pg.goto(BASE + ("/correria" if id_ == "correria" else "/correria/" + folder_of(id_)))
                     q = pg.frame_locator("iframe")
                     for _ in range(12):  # o app que só abre para quem administra leva até 20 s para conhecer a Ana daqui
                         try:

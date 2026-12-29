@@ -66,8 +66,8 @@ async def main():
 
             # -- a rede cortada: o aviso ao Inventário não quebra a tela
             await pg.route("**/api/reposicao/comprado", lambda r: r.abort())
-            await pg.evaluate("ECO_T.repAvisaInventario('Arroz de Exemplo', 30)")
-            await pg.evaluate("ECO_T.repAvisaInventario('', 0)")
+            await pg.evaluate("ECO_T.repAvisaInventaria('Arroz de Exemplo', 30)")
+            await pg.evaluate("ECO_T.repAvisaInventaria('', 0)")
             await pg.wait_for_timeout(300)
             check(not erros, f"o aviso sem rede não dá erro ({erros})")
 

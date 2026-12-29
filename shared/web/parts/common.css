@@ -142,7 +142,7 @@ h1, h2, h3 { text-wrap: balance; }
 .api-cota.aviso .api-cota-bar i { background: var(--terc); }
 .api-cota.erro .api-cota-bar i { background: var(--danger); }
 
-/* apps: gerencia inventario */
+/* apps: gerencia inventaria */
 button, input, select, textarea { font: inherit; color: inherit; }
 .menu-list > li + li > .menu-row { border-top: 1px solid var(--line); }
 .menu-row .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -161,7 +161,7 @@ ul.iag-leg i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
 @media (min-width: 1000px) { .menu-list > li.na-lateral { display: none; } }
 .ord-linha.off .ord-nome { color: var(--muted); }
 
-/* apps: gerencia inventario correria odisseia */
+/* apps: gerencia inventaria correria odisseia */
 .comeco-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .nov-l { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; font-size: 15px; line-height: 1.55; }
 @media (hover: hover) and (pointer: fine) { *::-webkit-scrollbar { width: 10px; height: 10px; } }
@@ -180,21 +180,24 @@ ul.iag-leg i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
 @media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; } }
 @media (forced-colors: active) { .skeleton[aria-busy="true"] .skel-bar { forced-color-adjust: none; } }
 
-/* apps: inventario economia */
+/* apps: inventaria economia */
+/* O título que fecha: o botão por dentro do <h2>, com a letra dele (o fold-title.js) */
+.fold-btn { flex: 1; display: flex; align-items: center; gap: inherit; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit;
+  text-align: left; text-wrap: inherit; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .chat-ed-txt:focus { outline: none; }
 .chat-ed-dobra[aria-expanded="false"] .chat-ed-seta { transform: none; }
 .uso-custo li b { min-width: 0; color: var(--ink); font-weight: 600; }
 .uso-ult li b { color: var(--ink); font-weight: 600; }
 .nov-antes.fechado > .nov-velhas { display: none; }
 
-/* apps: inventario correria */
+/* apps: inventaria correria */
 :is(.uso-ult, .uso-onde) summary::-webkit-details-marker { display: none; }
 .tcal-m { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .tcal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
 @media (max-width: 999px), (pointer: coarse) { .busca-rapida kbd { display: none; } }
 .nfce-chrome-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-/* apps: gerencia inventario correria */
+/* apps: gerencia inventaria correria */
 .aviso-det > summary::-webkit-details-marker { display: none; }
 .aviso-det[open] > summary .av-ch { transform: rotate(180deg); }
 .nov-l li { overflow-wrap: anywhere; }
@@ -206,7 +209,7 @@ ul.iag-leg i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .opts .ot span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .seg button { padding-top: 0; padding-bottom: 0; }
 
-/* apps: gerencia inventario correria odisseia economia */
+/* apps: gerencia inventaria correria odisseia economia */
 /* O X no fim de toda busca: o do próprio campo, à vista com algo escrito, também com o teclado fechado; onde o app desenha o X dele, o do campo fica
    escondido */
 input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
@@ -220,12 +223,12 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 @media (min-width: 1000px) { .lado-curto .side-brand .app-ic { display: block; margin: 0; } }
 @media (min-width: 1000px) { .lado-curto .side-link > .side-badge { position: absolute; top: 0; left: calc(50% + 2px); margin: 0; box-shadow: 0 0 0 2px var(--bg); } }
 
-/* apps: gerencia inventario odisseia economia */
+/* apps: gerencia inventaria odisseia economia */
 @media (min-width: 1000px) { body.lado-curto { --side-w: 72px; } }
 .top-lbl { display: none; }
 .busca-linha input { text-overflow: ellipsis; }
 
-/* apps: inventario correria odisseia */
+/* apps: inventaria correria odisseia */
 .agrupar.fechado > .agrupar-l > .seta { transform: none; }
 .anel circle { fill: none; stroke-width: 3.6; }
 .anel .a-bg { stroke: var(--line-2); }
@@ -234,14 +237,14 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 a { color: var(--accent-text); }
 @media (min-width: 1000px) { .lado-curto .side-alto > .side-brand { flex: none; width: auto; padding: 4px 0; } }
 
-/* apps: gerencia inventario correria economia */
+/* apps: gerencia inventaria correria economia */
 :root { --altura: 50px; }
 .sensor-row:first-child { border-top: 0; }
 
 /* apps: gerencia correria odisseia */
 @media (min-width: 1000px) { .comeco-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* apps: inventario odisseia */
+/* apps: inventaria odisseia */
 .msg-tela-t { flex: 1; min-width: 96px; display: grid; gap: 2px; font-size: 15px; }
 
 /* apps: correria odisseia */

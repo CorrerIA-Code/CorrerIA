@@ -22,6 +22,6 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - **O toque de 44 px** dos botões pequenos (o círculo de feito, quem fez, o presente do histórico, o Desfazer, o Fechar tudo das janelas) é uma área invisível em volta. À direita e embaixo ela não pode passar da caixa de um botão com nome: o `semcorte.js` conta como nome cortado
 - **Janela só fecha e só diz «salvo» depois de gravar**: `if ((await this._saveAppPrefs({…})) === false) return;`, e `busy` (não `saving`, que o `guarda.js` conta como mudança) segura o segundo toque
 - **«Como faço para…?»**: a pergunta de como usar o app (`como`, no `shared/node/manual.js`) leva ao pedido da Conversa os trechos do `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › Família**`) viram o Abrir (`abrecaminho.js`). Por isso, todo caminho do manual vai por inteiro, com os nomes da tela: o `cr_como_usar.py` abre um por um.
-- **O site próprio**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
+- **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.
   A frase de quem não recebe avisos vem dele também (`semCelular`, `ninguemTem`, `comoLigar`). Nos testes, o `noSite` do `_lit.mjs`.

@@ -11,7 +11,7 @@ PAINEL = """<!doctype html><body style="margin:0"><p>Painel</p><script>window.__
 parent.postMessage({ painel: 'pronto', blocos: 9, youtube: true, tem: {} }, location.origin);</script></body>"""
 PLAYER = "<!doctype html><body><script>window.__m = []; addEventListener('message', e => __m.push(JSON.parse(e.data)));</script></body>"
 JANELA = """<!doctype html><body><button>Fechar</button><script>window.__m = []; addEventListener('message', e => __m.push(e.data)); parent.postMessage({ novo: 'pronto' }, location.origin);</script></body>"""
-INVENTARIO = {"app": "inventario", "nome": "InventarIA", "ligado": True, "tela": "/api/hassio_ingress/inv", "painel": "/app/inventario", "novos": [{"tipo": "cupom", "nome": "Nota fiscal", "ic": "receipt"}, {"tipo": "item", "nome": "Item"}]}
+INVENTARIA = {"app": "inventario", "nome": "InventarIA", "ligado": True, "tela": "/api/hassio_ingress/inv", "painel": "/app/inventario", "novos": [{"tipo": "cupom", "nome": "Nota fiscal", "ic": "receipt"}, {"tipo": "item", "nome": "Item"}]}
 
 
 def chave(uf="35", aamm="2612", modelo="65", certa=True):
@@ -27,7 +27,7 @@ class Cheia(Telas):
     def entrar(self, mudar=None, antes=None):
         """A Tela cheia aberta, com o painel do CronologIA pronto."""
         def estado(e):
-            e.update(painel="/api/hassio_ingress/cron/?painel=1", painel_cabecalho=True, cheia=True, adicionar=[dict(INVENTARIO)])
+            e.update(painel="/api/hassio_ingress/cron/?painel=1", painel_cabecalho=True, cheia=True, adicionar=[dict(INVENTARIA)])
             e["apps"] = [{"app": "inventario", "nome": "InventarIA", "ferramentas": True, "assunto": "a casa"}]
             if mudar:
                 mudar(e)
@@ -106,7 +106,7 @@ class ANotaBipada(Cheia):
         self.assertEqual(self.pg.locator("#nv-janela").count(), 0)
 
     def test_sem_o_inventaria_diz_o_que_falta(self):
-        self.entrar(lambda e: e.update(adicionar=[{**INVENTARIO, "ligado": False}]))
+        self.entrar(lambda e: e.update(adicionar=[{**INVENTARIA, "ligado": False}]))
         self.diz(painel="nfce", texto=chave())
         self.painel.wait_for_function("() => __m.some(m => m.pedido && m.pedido.erro === 'Ligue o InventarIA para lançar notas fiscais.')")
         self.diz(painel="conversa")  # na Conversa, o aviso é o de sempre
@@ -115,7 +115,7 @@ class ANotaBipada(Cheia):
         self.viu("Ligue o InventarIA para lançar notas fiscais.")
 
     def test_sem_a_tela_do_inventaria_vai_para_ele(self):
-        self.entrar(lambda e: e.update(adicionar=[{**INVENTARIO, "tela": ""}]))
+        self.entrar(lambda e: e.update(adicionar=[{**INVENTARIA, "tela": ""}]))
         self.pg.route("**/app/inventario/novo/cupom", lambda r: r.fulfill(body="<p>InventarIA</p>", content_type="text/html"))
         self.bipar(chave())
         self.pg.wait_for_url("**/app/inventario/novo/cupom")

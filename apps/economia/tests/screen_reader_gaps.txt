@@ -1,9 +1,0 @@
-# O que o EconomIA ainda não consertou para o leitor de tela e o teclado (screen_reader.py): uma expressão por linha. Consertou? Apague a linha.
-# o título do cartão que fecha é o <h2> com role=button: o leitor de tela perde o título. O botão vai por dentro ou por fora do <h2>
-^papel: div\.set-head > h2.*aria-allowed-role
-# a marca do alto: o nome começa pelo que está escrito, «EconomIA: ir para o Agora»
-^nome: .*o nome é «Ir para o Agora»
-# em Lojas, o Tab vai do «Tirar foto» para o campo escondido do arquivo, antes dele
-^foco: .*input#cupArq
-# falta carregar o accessibility.js antes do teclas.js (page.html e a lista IGUAIS do tools/montar_pagina.py): o estado das escolhas, o Alt com as setas e o Alt+Delete
-^linha: .*sem o accessibility\.js

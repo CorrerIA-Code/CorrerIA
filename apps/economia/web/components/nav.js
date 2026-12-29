@@ -97,7 +97,7 @@ export function pintaLado(){
   var aqui = function(k){ return LADO_MAIS.indexOf(k) >= 0 ? v === 'mais' && ui.maisTela === k : v === k && !(k === 'mais' && naBarra); };
   var link = function(k, extra){ return html`<button type="button" class="side-link" data-lado="${k}" data-caminho="/${k === 'lista' ? '' : k === 'reposicao' ? 'mais/reposicao' : k}" aria-current=${aqui(k) ? 'page' : nothing} title=${CURTO ? TITULOS[k] || MAIS_TELAS[k] : nothing}>${svgL(k)}<span>${TITULOS[k] || MAIS_TELAS[k]}</span>${extra || ''}</button>`; };
   var dica = CURTO ? 'Abrir o menu' : 'Recolher o menu';
-  var h = juntar(html`<div class="side-alto"><button type="button" class="side-brand marca" data-lado="lista" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}${CURTO ? '' : html`Econom<span>IA</span>`}</button><button
+  var h = juntar(html`<div class="side-alto"><button type="button" class="side-brand marca" data-lado="lista" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${ICONE_APP}${CURTO ? '' : html`Econom<span>IA</span>`}</button><button
     type="button" class="side-dobra" tabindex="-1" aria-label="${dica}" title="${dica}">${svgL(CURTO ? 'abre' : 'fecha')}</button></div><nav class="side-nav" aria-label="Telas">${
     link('lista')}${link('roteiro')}${link('ofertas')}${link('reposicao')}${link('graficos')}${link('relatorio')}${link('mais')}</nav>`);  // O Buscar ofertas vai para o alto
   var para = itensParaComprar();

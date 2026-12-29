@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import join_web  # noqa: E402
 import sync_shared  # noqa: E402
 
-APPS = ("correria", "resolvia", "cronologia", "memoria", "gerencia", "inventario", "economia", "odisseia")
+APPS = ("correria", "resolvia", "cronologia", "memoria", "gerencia", "inventaria", "economia", "odisseia")
 
 
 def setUpModule():

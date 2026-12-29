@@ -1,4 +1,4 @@
-"""CorrerIA 1.201.0 na tela: o Google Agenda, o Google Tasks e o Outlook no site próprio: as chaves (só com a base no site), o login, o que
+"""CorrerIA 1.201.0 na tela: o Google Agenda, o Google Tasks e o Outlook no site do CorrerIA: as chaves (só com a base no site), o login, o que
 falta permitir, a escolha de quais aparecem e os erros. Com o Google e a Microsoft de mentira e um site de mentira (google_falso.py)."""
 import os
 import unittest

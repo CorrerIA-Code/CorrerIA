@@ -11,7 +11,7 @@ import urllib.request
 from apoio import Cenario
 
 
-class InventarioFalso:
+class InventariaFalso:
     """O InventarIA de mentira: a rota dos consumíveis com a chave; `resposta` troca o que ele devolve."""
 
     def __init__(self, chave="chave-inv"):
@@ -54,7 +54,7 @@ class InventarioFalso:
 class Reposicao(Cenario):
     def setUp(self):
         super().setUp()
-        self.inv = InventarioFalso()
+        self.inv = InventariaFalso()
         self.casa = self.S.SHARE_CASA
 
     def tearDown(self):
@@ -101,7 +101,7 @@ class Reposicao(Cenario):
             {"nome": "Vitamina D", "detalhe": "1 cápsula"}, {"nome": "Antialérgico", "detalhe": ""}]})
         self.assertEqual(f["inventario"]["ligado"], False)
 
-    def test_os_consumiveis_do_inventario(self):
+    def test_os_consumiveis_do_inventaria(self):
         cfg = self.config(repor={"inventario": True})
         self.grava("inventario", {"url": "http://127.0.0.1:9", "ip_url": self.inv.url + "/", "chave": self.inv.chave})
         f = self.S.reposicao_fontes(cfg)["inventario"]
@@ -127,9 +127,9 @@ class Reposicao(Cenario):
         self.inv.resposta = None
         for url, painel in (("http://local-inventario:8099/", "/app/local_inventario"), ("http://a1b2-economia:8099", None), ("http://10.0.0.2:8099", None)):
             self.grava("inventario", {"url": url, "chave": "x"})
-            self.assertEqual(self.S.painel_inventario(), painel, url)
+            self.assertEqual(self.S.painel_inventaria(), painel, url)
 
-    def test_o_inventario_de_antes_desligado_ou_fora(self):
+    def test_o_inventaria_de_antes_desligado_ou_fora(self):
         cfg = self.config(repor={"inventario": True})
         self.grava("inventario", {"url": self.inv.url, "chave": self.inv.chave})
         le = lambda: self.S.reposicao_fontes(cfg)["inventario"]

@@ -1,7 +1,10 @@
 # Acessibilidade
 
 O CorrerIA é feito para a família toda usar: com o dedo, com o mouse ou só com o teclado, no celular, no computador e na TV. Esta página diz o que
-funciona, o que ainda não foi conferido e como avisar quando algo atrapalha.
+funciona e como avisar quando algo atrapalha.
+
+Quem confere são os testes automáticos. Falta uma pessoa usar os módulos do começo ao fim com um leitor de tela (TalkBack, NVDA ou VoiceOver) e no Safari de
+um iPhone ou de um Mac. Não há uma certificação de acessibilidade.
 
 ## O que os módulos fazem
 
@@ -12,7 +15,8 @@ funciona, o que ainda não foi conferido e como avisar quando algo atrapalha.
 - **Nomes para o leitor de tela.** Os botões, os campos e as janelas têm nome. As chaves e as escolhas dizem se estão ligadas; os cartões, se estão abertos.
 - **O foco no lugar certo.** A janela que abre recebe o foco e, ao fechar, ele volta para quem a abriu.
 - **Os gráficos em números.** O leitor de tela lê cada mês ou cada item com o número dele.
-- **Relatórios em PDF marcados.** Eles dizem a língua, os títulos, as listas, as tabelas e o que cada figura mostra.
+- **Relatórios em PDF marcados.** Eles dizem a língua, os títulos, as listas, as tabelas e o que cada figura mostra. As letras são as do próprio leitor de
+  PDF, e por isso não seguem o padrão PDF/UA inteiro.
 - **Menos movimento.** Com a opção de reduzir movimento do aparelho ligada, as animações param ou diminuem.
 - **O teclado do celular não abre sozinho**, para não cobrir a tela.
 - **Falar em vez de escrever**: o **Falar** e a **Conversa** fazem por voz ou por texto o que a tela faz. Precisam da IA ligada.
@@ -25,21 +29,6 @@ Android e o do relógio passam pela conferência de acessibilidade do Google.
 
 No Chrome, no Edge e no aplicativo do Android, com e sem o Home Assistant. Os testes automáticos rodam no Chromium, a base dos três. As telas de cada módulo
 são conferidas também no Firefox e no WebKit, o motor do Safari.
-
-## O que ainda falta
-
-Não foi conferido:
-
-- O uso do começo ao fim, por uma pessoa, com um leitor de tela (TalkBack, NVDA, VoiceOver). Os testes conferem o que a tela entrega a ele, não o que ele fala.
-- O Safari de verdade, num iPhone ou num Mac. O WebKit dos testes é o mesmo motor, sem o aparelho.
-
-Já se sabe que não atende:
-
-- No EconomIA e no InventarIA, a linha ainda não muda de lugar nem se apaga pelo teclado, e o título de um cartão que fecha aparece ao leitor de tela como
-  botão, sem ser também um título.
-- Os relatórios em PDF usam as letras do próprio leitor de PDF, e por isso não seguem o padrão PDF/UA inteiro.
-
-Não há uma certificação de acessibilidade.
 
 ## Achou uma barreira?
 

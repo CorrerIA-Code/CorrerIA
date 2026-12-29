@@ -7,7 +7,7 @@
 Um painel para as **listas de tarefas**.
 
 - **No Home Assistant**, são as listas de lá (`todo.*`): Lista de tarefas local, Shopping list, Alexa, Google Tasks, CalDAV… Nada é copiado: o ResolvIA mostra e edita as mesmas listas.
-- **Sem o Home Assistant**, as listas ficam no próprio site, e as do Google Tasks podem aparecer ao lado. Veja **No site próprio**.
+- **Sem o Home Assistant**, as listas ficam no próprio site, e as do Google Tasks podem aparecer ao lado. Veja **Sem o Home Assistant**.
 
 ## Primeiros passos
 

@@ -35,7 +35,7 @@ def page_of(app):
     """A página de cada módulo, no repositório que tem todos."""
     return f"{GH}/CorrerIA" + ("" if app == "correria" else f"/tree/main/apps/{app}")
 
-APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventario"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
+APPS = [("CronologIA", "cronologia"), ("ResolvIA", "resolvia"), ("GerencIA", "gerencia"), ("InventarIA", "inventaria"), ("EconomIA", "economia"), ("MemorIA", "memoria"), ("OdisseIA", "odisseia"), ("CorrerIA", "correria")]
 import re
 VERSION = re.search(r'^version:\s*"?([\d.]+)', Path(f"{REPO}/config.yaml").read_text(), re.M).group(1)
 

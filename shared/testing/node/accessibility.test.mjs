@@ -85,6 +85,26 @@ describe("accessibility: a janela", () => {
     page.quadros();
     assert.equal(focus(), "open");
   });
+  it("o foco que se perde com ela aberta volta para ela; com a folha de uma caixa de seleção por cima, não", async () => {
+    const { $, add, page, focus } = open(`<button id="open">Editar</button>`);
+    add(`<div class="sheet" id="w"><h3>Editar</h3><input id="name"></div>`);
+    $("#name").focus();
+    page.quadros();
+    // o teclado do celular tira o foco do campo que o navegador escolheu
+    $("#name").blur();
+    page.quadros();
+    assert.equal(focus(), "w");
+    let choosing = true;
+    window.__selectSheet = { isOpen: () => choosing };
+    page.ativo().blur();
+    page.quadros();
+    assert.equal(page.ativo(), document.body);
+    choosing = false;
+    accessibility.refresh();
+    page.quadros();
+    assert.equal(focus(), "w");
+    delete window.__selectSheet;
+  });
   it("o app que já pôs o foco num campo dela, fica", async () => {
     const { $, add, page, focus } = open(`<button id="open">Editar</button>`);
     page.quadros();

@@ -422,7 +422,7 @@ class TestMedidas(_Numero):
                              investimentos=[dict(CDB, vencimento="2026-12-23"), dict(CDB, id="i2", nome="LCI Verde", vencimento="2026-12-23"), dict(CDB, id="i3", nome="LCA Rosa", vencimento="2026-12-10")]))
         for w in (320, 1000):
             self.largura(w)
-            partidas = self.js("""[...document.querySelectorAll('#app .avisos .op-t b')].flatMap(b => { const t = b.firstChild, s = t.textContent, r = document.createRange();
+            partidas = self.js("""[...document.querySelectorAll('#app .avisos .op-t b')].flatMap(b => { const t = [...b.childNodes].find(n => n.nodeType === 3 && n.data.trim()), s = t.textContent, r = document.createRange();
               return [...s.matchAll(/\\S+/g)].filter(m => { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); return r.getClientRects().length > 1; }).map(m => m[0]); })""")
             self.assertEqual(partidas, [], w)
 

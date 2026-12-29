@@ -1,4 +1,4 @@
-// No site próprio, quem não recebe os avisos liga o Receber avisos em A sua conta, e a câmera se libera no navegador: nada manda ligar o celular no
+// No site do CorrerIA, quem não recebe os avisos liga o Receber avisos em A sua conta, e a câmera se libera no navegador: nada manda ligar o celular no
 // Home Assistant. Dentro dele, as frases de sempre. Casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

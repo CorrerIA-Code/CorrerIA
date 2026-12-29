@@ -85,7 +85,7 @@ class TagTouchTest : NoEmulador() {
         touch(room)
         ate("o aplicativo na frente") { ui.currentPackageName == ctx.packageName }
         ateApp("InventarIA")
-        ateJs("location.pathname === '/correria/inventario/comodo/sala'")
+        ateJs("location.pathname === '/correria/inventaria/comodo/sala'")
         foto("16-lugar-da-etiqueta")
     }
 

@@ -111,7 +111,7 @@ Os feriados vêm da internet (a BrasilAPI) uma vez por ano. Sem internet, o app 
 
 Uma etiqueta NFC no pote do remédio ou na porta da área de serviço marca **Feito** com um toque do celular. Serve qualquer etiqueta NFC em branco, como a NTAG213.
 
-No site próprio, com o aplicativo CorrerIA do Android:
+Sem o Home Assistant, com o aplicativo CorrerIA do Android:
 
 1. Na janela da rotina ou do remédio, abra **Opções** e toque em **Ler agora**.
 2. Encoste o celular na etiqueta e segure um instante. A etiqueta em branco já sai gravada. No **Editar**, ela já fica valendo; no **Adicionar**, vale ao salvar.

@@ -1,7 +1,7 @@
 // Os cômodos e os equipamentos do InventarIA como a tela os mostra.
 import { MAX_EQUIPS } from "../data/store.js";
 import { store, roomsOn, equipsOn } from "../services/context.js";
-import { inventario, broadcast } from "../services/wiring.js";
+import { inventaria, broadcast } from "../services/wiring.js";
 
 // The item joined to another one in the InventarIA answers for the one that stayed. The block keeps the id of before and only what goes out is
 // changed: brought back there, the item has its blocks again
@@ -18,11 +18,11 @@ export function equipsDaTela(vistos, tinha) {
   for (let i = ids.length - 1; i >= 0 && new Set(ids.flat()).size > MAX_EQUIPS; i--) if (ids[i].length > 1) ids[i] = [vistos[i]];
   return [...new Set(ids.flat())];
 }
-export function leuInventario() {
+export function leuInventaria() {
   const antes = juntados;
-  juntados = inventario.juntados;
-  broadcast({ kind: "rooms", rooms: inventario.state });
+  juntados = inventaria.juntados;
+  broadcast({ kind: "rooms", rooms: inventaria.state });
   for (const block of store.data.blocks) if ((block.equips || []).some((id) => (antes.get(id) || id) !== deAgora(id))) broadcast({ kind: "block", block });
 }
 /** O InventarIA para as ferramentas do CorrerIA: o que está ligado, os cômodos e os equipamentos lidos. */
-export const invCtx = () => ({ rooms: roomsOn(), equips: equipsOn(), comodos: inventario.state.comodos || [], itens: inventario.state.itens || [], juntados, erro: inventario.state.erro });
+export const invCtx = () => ({ rooms: roomsOn(), equips: equipsOn(), comodos: inventaria.state.comodos || [], itens: inventaria.state.itens || [], juntados, erro: inventaria.state.erro });

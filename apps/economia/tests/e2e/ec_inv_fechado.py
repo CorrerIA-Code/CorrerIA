@@ -11,7 +11,7 @@ import zoneinfo
 from playwright.async_api import async_playwright
 
 from base_e2e import CEP, App, check, pagina, resumo, salvo
-from test_compras import InventarioFalso
+from test_compras import InventariaFalso
 
 
 def dia(n):
@@ -44,12 +44,12 @@ async def ate(cond, s=8):
 
 
 async def main():
-    inv = InventarioFalso(cons())
+    inv = InventariaFalso(cons())
     with App(CASA, buscar=False) as app:
         raiz = os.path.dirname(os.path.join(app.pasta, "share"))
         os.makedirs(os.path.join(raiz, "inventario"), exist_ok=True)
         with open(os.path.join(raiz, "inventario", "integracao.json"), "w", encoding="utf-8") as f:
-            json.dump({"url": f"http://127.0.0.1:{inv.http.server_address[1]}", "chave": "chave-do-inventario"}, f)
+            json.dump({"url": f"http://127.0.0.1:{inv.http.server_address[1]}", "chave": "chave-do-inventaria"}, f)
         async with async_playwright() as p:
             for w in (390, 1280):
                 inv.mudo, inv.consumiveis = False, cons()

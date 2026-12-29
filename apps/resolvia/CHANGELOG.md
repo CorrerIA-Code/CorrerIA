@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.203.2
+
+- **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.
+- **Sobre**: o link do InventarIA leva ao endereço novo dele no GitHub.
+
 ## 2.203.1
 
 - **Rotina que acabou de chegar da agenda**: concluída nos primeiros segundos, já dá os pontos dela.

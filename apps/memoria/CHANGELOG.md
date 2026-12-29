@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.148.1
+
+- **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.
+- **Sobre**: o link do InventarIA leva ao endereço novo dele no GitHub.
+
 ## 1.148.0
 
 - **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.

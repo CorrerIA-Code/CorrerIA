@@ -3,13 +3,14 @@ import { quandoVoltar } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { bancoPorNome, semAcento } from "../components/photos.js";
 import { etiquetasCor, iaOn, tituloLinha } from "../components/search.js";
-import { PILHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
+import { FOLHA, PILHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
 import { IAS } from "../components/voice.js";
 import { $, BANCOS_BR, BANCOS_COMUNS, CORES_BANCO, corNaPaleta } from "../core/constants.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
-import { NF0, OC, RS, brl, brlFora, clone, esc, numDinheiro, plural, uid } from "../helpers/format.js";
+import { NF0, OC, RS, brl, brlFora, clone, numDinheiro, plural, uid } from "../helpers/format.js";
 import { valorHoje } from "../helpers/investments-math.js";
+import { classes, desenhar, emTexto, html, live, nothing, pedacos, renderInto, trechos, valorVivo } from "../shared/lit.js";
 import { contaDoBanco, montarIA } from "./ai-reader.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
 import { botaoBenConta } from "./benefits-reader.js";
@@ -26,18 +27,18 @@ const MOEDAS_GLOBAL = [['USD', 'Dólar'], ['EUR', 'Euro'], ['GBP', 'Libra']];
 function abasConta(c, i) {
   const aba = c._aba || 'conta';
   const tem = { conta: false, cartoes: !!c.cartao, global: !!(c.debito_global || c.credito_global) };
-  return `<div class="seg mini bc-abas" role="tablist" aria-label="Conta de ${esc(c.pessoa || 'quem')}">${[['conta', 'Conta'], ['cartoes', 'Cartões'], ['global', 'Global']].map(([v, t]) =>
-    `<button type="button" role="tab" class="${aba === v ? 'on' : ''}" aria-selected="${aba === v}" data-a="bc-aba" data-i="${i}" data-v="${v}">${ic({ conta: 'bank', cartoes: 'card', global: 'plane' }[v], 'ic-s')}${t}${tem[v] ? '<i class="bc-ponto" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
+  return html`<div class="seg mini bc-abas" role="tablist" aria-label="Conta de ${c.pessoa || 'quem'}">${[['conta', 'Conta'], ['cartoes', 'Cartões'], ['global', 'Global']].map(([v, t]) =>
+    html`<button type="button" role="tab" class="${aba === v ? 'on' : ''}" aria-selected="${aba === v}" data-a="bc-aba" data-i="${i}" data-v="${v}">${ic({ conta: 'bank', cartoes: 'card', global: 'plane' }[v], 'ic-s')}${t}${tem[v] ? html`<i class="bc-ponto" aria-hidden="true"></i>` : ''}</button>`)}</div>`;
 }
 // Cada cartão num grupo (o quadro com o fundo), com a chave no alto e, ligada, o que é só dele embaixo: no global, a moeda e o adicional (o do
 // débito também, com para quem é). O que só vale com o Tem cartão adicional ligado fica no quadro recuado (o subOpcoes), também os adicionais da aba
 // Cartões, com a linha fina entre um e outro
-const grupoCartao = (g, cab, corpo) => `<div class="bc-grupo" data-grupo="${g}">${cab}${corpo ? `<div class="bc-op">${corpo}</div>` : ''}</div>`;
+const grupoCartao = (g, cab, corpo) => html`<div class="bc-grupo" data-grupo="${g}">${cab}${corpo ? html`<div class="bc-op">${corpo}</div>` : ''}</div>`;
 // A cotação de hoje da moeda do cartão global (a PTAX de venda do Banco Central), embaixo da Moeda
 function carregarCambio() {
   if (S.cambioPedido) return;
   S.cambioPedido = api.cambio().then(r => r, e => { if (e.semRede) quandoVoltar('cambio', () => { S.cambioPedido = null; carregarCambio(); }); return null; }).then(r => { S.cambio = r || { moedas: {} };
-    document.querySelectorAll('.bc-moeda-c').forEach(c => { const on = c.querySelector('.bc-moeda .on'); if (on && !c.querySelector('.bc-cambio')) c.insertAdjacentHTML('beforeend', linhaCambio(on.dataset.v)); });
+    if (FOLHA && document.querySelector('.bc-moeda-c')) pintarFolha();
   });
 }
 function linhaCambio(cod) {
@@ -45,15 +46,15 @@ function linhaCambio(cod) {
   const m = S.cambio && S.cambio.moedas && S.cambio.moedas[cod];
   if (!m || !m.valor) return '';
   const d = String(m.data || '');
-  return `<p class="nota bc-cambio" data-moeda="${cod}">${esc((MOEDAS_GLOBAL.find(([v]) => v === cod) || [])[1] || cod)} hoje: ${Number(m.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 4 })} · Banco Central${d.length >= 10 ? ', ' + d.slice(8, 10) + '/' + d.slice(5, 7) : ''}</p>`;
+  return html`<p class="nota bc-cambio" data-moeda="${cod}">${(MOEDAS_GLOBAL.find(([v]) => v === cod) || [])[1] || cod} hoje: ${Number(m.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 4 })} · Banco Central${d.length >= 10 ? ', ' + d.slice(8, 10) + '/' + d.slice(5, 7) : ''}</p>`;
 }
 function campoGlobal(c, i, k, rotulo) {
   const on = !!c[k], nome = k === 'debito_global' ? 'débito' : 'crédito', ak = k + '_adicional', pk = k + '_para';
-  return grupoCartao(k, `<div class="linha-sw"><div>${tituloLinha('plane', rotulo)}</div><button class="sw${on ? ' on' : ''}" data-a="bc-global" data-k="${k}" data-i="${i}" aria-label="${rotulo.replace('?', '')}"></button></div>`,
-    on ? `<div class="campo bc-moeda-c"><div class="lbl bc-moeda-l">Moeda</div><div class="seg mini bc-moeda" role="radiogroup" aria-label="Moeda do ${nome} global">${MOEDAS_GLOBAL.map(([v, t]) =>
-      `<button type="button" class="${c[k] === v ? 'on' : ''}" role="radio" aria-checked="${c[k] === v}" data-a="bc-moeda" data-k="${k}" data-i="${i}" data-v="${v}">${ic('wallet', 'ic-s')}${t}</button>`).join('')}</div>${linhaCambio(c[k])}</div>
+  return grupoCartao(k, html`<div class="linha-sw"><div>${tituloLinha('plane', rotulo)}</div><button class="sw${on ? ' on' : ''}" data-a="bc-global" data-k="${k}" data-i="${i}" aria-label="${rotulo.replace('?', '')}"></button></div>`,
+    on ? html`<div class="campo bc-moeda-c"><div class="lbl bc-moeda-l">Moeda</div><div class="seg mini bc-moeda" role="radiogroup" aria-label="Moeda do ${nome} global">${MOEDAS_GLOBAL.map(([v, t]) =>
+      html`<button type="button" class="${c[k] === v ? 'on' : ''}" role="radio" aria-checked="${c[k] === v}" data-a="bc-moeda" data-k="${k}" data-i="${i}" data-v="${v}">${ic('wallet', 'ic-s')}${t}</button>`)}</div>${linhaCambio(c[k])}</div>
       <div class="linha-sw"><div>${tituloLinha('users', 'Tem cartão adicional?')}</div><button class="sw${c[ak] ? ' on' : ''}" data-a="bc-global-adic" data-k="${ak}" data-i="${i}" aria-label="Tem cartão adicional do ${nome} global"></button></div>
-      ${c[ak] ? subOpcoes(`<div class="campo bc-para"><div class="lbl">Para quem</div><input class="inp" data-fbc="${pk}" data-i="${i}" value="${esc(c[pk] || '')}" placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional do ${nome} global"></div>`) : ''}` : '');
+      ${c[ak] ? subOpcoes(html`<div class="campo bc-para"><div class="lbl">Para quem</div><input class="inp" data-fbc="${pk}" data-i="${i}" .value=${valorVivo(c[pk] || '')} placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional do ${nome} global"></div>`) : ''}` : '');
 }
 export const semCartao = k => (k && k.debito === false ? 'Pix' : 'Débito ou Pix');
 export const pessoasContas = () => [...new Set(S.d.bancos.flatMap(b => (b.contas || []).map(c => c.pessoa)).filter(Boolean))];
@@ -107,28 +108,28 @@ const NIVEIS_SUG = ['Black', 'Platinum', 'Gold', 'Infinite', 'Signature', 'Ultra
 /* Inativos no fim, recolhidos (padrão de todos os apps da família): o que está inativo, encerrado ou ignorado de
    propósito fica numa seção no fim, fechada, com o nome e a contagem; abre num toque (a escolha vale até sair do app) */
 export const ABERTOS = new Set();
-export function recolhido(id, titulo, n, corpo, icone = 'archive') {
+export function recolhido(id, titulo, n, corpo, icone = 'archive', showCount = true) {
   if (!n) return '';
   const on = ABERTOS.has(id);  // A seta e o ícone antes do nome, como as outras linhas
-  return `<div class="recolhido${on ? ' on' : ''}" data-rec="${id}"><button type="button" class="recolhido-t" data-a="recolher" data-v="${id}" aria-expanded="${on}">${ic('chev', 'ic-s')}${ic(icone, 'ic-s')}${esc(titulo)} (${n})</button>
-    ${on ? `<div class="recolhido-c">${typeof corpo === 'function' ? corpo() : corpo}</div>` : ''}</div>`;
+  return html`<div class="recolhido${on ? ' on' : ''}" data-rec="${id}"><button type="button" class="recolhido-t" data-a="recolher" data-v="${id}" aria-expanded="${on}">${ic('chev', 'ic-s')}${ic(icone, 'ic-s')}${titulo}${showCount ? ` (${n})` : ''}</button>
+    ${on ? html`<div class="recolhido-c">${typeof corpo === 'function' ? corpo() : corpo}</div>` : ''}</div>`;
 }
 // o nível (da conta, do cartão, o próximo) em botões, com o Outro para escrever um que não está na lista; um nível escrito antes que não está na
 // lista entra nela: os níveis seguem em botões na janela e cada um é um campo que fecha pelo título, como os outros; no Editar banco ele começa
 // fechado, com o escolhido ao lado, e no Novo banco, aberto
-const nivelQueFecha = (c, i, k, nome) => `<div class="nivel-c campo dobra-c" data-dobra="nivel:${i}:${k}"${FB.id ? ' data-fechado' : ''}><div class="lbl">${nome}</div>${campoNivel(c, i, k, nome)}</div>`;
+const nivelQueFecha = (c, i, k, nome) => html`<div class="nivel-c campo dobra-c" data-dobra="nivel:${i}:${k}" ?data-fechado=${FB.id}><div class="lbl">${nome}</div>${campoNivel(c, i, k, nome)}</div>`;
 function campoNivel(c, i, k, rotulo) {
   const v = String(c[k] || '');
-  if ((c._outro || {})[k]) return `<input class="inp" data-fbc="${k}" data-i="${i}" value="${esc(v)}" placeholder="Escreva o nível" autocomplete="off" maxlength="30" aria-label="${rotulo}">`;
+  if ((c._outro || {})[k]) return html`<input class="inp" data-fbc="${k}" data-i="${i}" .value=${valorVivo(v)} placeholder="Escreva o nível" autocomplete="off" maxlength="30" aria-label="${rotulo}">`;
   // Os níveis em botões, com o Nenhum e o Outro
   const ops = !v || NIVEIS_SUG.includes(v) ? NIVEIS_SUG : [v, ...NIVEIS_SUG];
   const icn = k === 'cartao_nivel' ? 'card' : 'gift';
-  const bt = (val, nome, icone) => `<button type="button" class="chip${val === v ? ' on' : ''}" role="radio" aria-checked="${val === v}" data-a="bc-nivel" data-k="${k}" data-i="${i}" data-v="${esc(val)}">${ic(icone, 'ic-s')}${esc(nome)}</button>`;
-  return `<div class="chips c2 niveis" role="radiogroup" aria-label="${rotulo}" data-nivel="${k}" data-i="${i}">${bt('', 'Nenhum', 'x')}${ops.map(n => bt(n, n, icn)).join('')}${bt('__outro', 'Outro', 'edit')}</div>`;
+  const bt = (val, nome, icone) => html`<button type="button" class="chip${val === v ? ' on' : ''}" role="radio" aria-checked="${val === v}" data-a="bc-nivel" data-k="${k}" data-i="${i}" data-v="${val}">${ic(icone, 'ic-s')}${nome}</button>`;
+  return html`<div class="chips c2 niveis" role="radiogroup" aria-label="${rotulo}" data-nivel="${k}" data-i="${i}">${bt('', 'Nenhum', 'x')}${ops.map(n => bt(n, n, icn))}${bt('__outro', 'Outro', 'edit')}</div>`;
 }
 
 // um endereço de e-mail (ou um domínio) longo quebra a linha depois do @ e dos pontos, sem sair do botão
-export const quebraEnd = t => esc(t).replace(/([@.])/g, '$1<wbr>');
+export const quebraEnd = t => trechos(t, /([@.])/g, (m) => html`${m[1]}<wbr>`);
 export let FB = null;
 // sobre: aberto por cima de outra janela (o + Banco do Conferir lançamentos), volta para ela ao salvar ou cancelar
 // um banco novo: a próxima cor livre e, em Quem tem conta, as pessoas (de início, quem usa o app; no Adicionar e abrir
@@ -159,13 +160,13 @@ function carregarBancosBr() {
     if (!l.length) return;
     S.bancosBr = [...l.filter(b => b.comum), ...l.filter(b => !b.comum)];
     const dl = document.getElementById('dl-b');
-    if (dl) dl.innerHTML = opcoesBancosBr();
+    if (dl) desenhar(opcoesBancosBr(), dl);
   }).catch(() => {}).finally(() => { S.bancosBrPedido = false; });
 }
 // as sugestões do nome: «Inter · 077» (escolher guarda o código) e os comuns que não têm código (Rico, Viacredi)
 function opcoesBancosBr() {
   const l = bancosBr(), nomes = new Set(l.map(b => semAcento(b.nome)));
-  return [...l.map(b => `${b.nome} · ${b.codigo}`), ...BANCOS_COMUNS.filter(x => !nomes.has(semAcento(x)))].map(x => `<option value="${esc(x)}">`).join('');
+  return pedacos([...l.map(b => `${b.nome} · ${b.codigo}`), ...BANCOS_COMUNS.filter(x => !nomes.has(semAcento(x)))].map(x => html`<option value="${x}">`));
 }
 const textoCodigoBanco = f => f.codigo ? `Código ${f.codigo}${(bancoBrPorCodigo(f.codigo) || {}).oficial ? ` · ${bancoBrPorCodigo(f.codigo).oficial}` : ''}` : '';
 // o nome escrito ou escolhido: «Inter · 077» fica só Inter e guarda o código; um nome da lista também guarda
@@ -189,46 +190,46 @@ export function abrirBanco(id, nome, sobre) {
     const n = FB.id ? S.d.investimentos.filter(i => i.banco === FB.id).length : 0;
     return {
       titulo: FB.id ? 'Editar banco' : 'Novo banco',
-      corpo: `<div class="campo"><label for="b-nome">Nome</label><input id="b-nome" class="inp${FB.erro ? ' erro' : ''}" data-fb="nome" aria-required="true" value="${esc(FB.nome)}" placeholder="Ex.: o nome do seu banco" data-sug="dl-b" autocomplete="off">
-          <datalist id="dl-b">${opcoesBancosBr()}</datalist>${FB.erro ? `<div class="msg-erro">${FB.erro}</div>` : ''}<p class="ajuda banco-cod">${esc(textoCodigoBanco(FB))}</p>${FB.id ? '' : sugestoesBanco()}</div>
+      corpo: html`<div class="campo"><label for="b-nome">Nome</label><input id="b-nome" class="inp" ${classes({ erro: FB.erro })} data-fb="nome" aria-required="true" .value=${valorVivo(FB.nome)} placeholder="Ex.: o nome do seu banco" data-sug="dl-b" autocomplete="off">
+          <datalist id="dl-b" ${renderInto(opcoesBancosBr())}></datalist>${FB.erro ? html`<div class="msg-erro">${FB.erro}</div>` : ''}<p class="ajuda banco-cod" .textContent=${live(textoCodigoBanco(FB))}></p>${FB.id ? '' : sugestoesBanco()}</div>
         <div class="campo dobra-c" data-dobra="banco-cor"><div class="lbl">Cor<span class="fl-val cor-val" style="--c:${FB.cor}" aria-hidden="true"></span></div>${etiquetasCor(corNaPaleta(FB.cor), 'b-cor', 'Cor do banco')}</div>
         <div class="campo" data-valor="pessoas"><div class="lbl">Quem tem conta neste banco</div>
-          ${FB.contas.map((c, i) => `<div class="conta-ed">
-            <div class="conta-l"><input class="inp" data-fbc="pessoa" data-i="${i}" value="${esc(c.pessoa || '')}" placeholder="Nome, ex.: Ana" data-sug="dl-pessoas" autocomplete="off" aria-label="Nome da pessoa">
-              ${FB.contas.length > 1 ? `<button class="icbtn" data-a="bc-rm" data-i="${i}" tabindex="-1" aria-label="Tirar esta pessoa">${ic('trash', 'ic-s')}</button>` : ''}</div>
+          ${FB.contas.map((c, i) => html`<div class="conta-ed">
+            <div class="conta-l"><input class="inp" data-fbc="pessoa" data-i="${i}" .value=${valorVivo(c.pessoa || '')} placeholder="Nome, ex.: Ana" data-sug="dl-pessoas" autocomplete="off" aria-label="Nome da pessoa">
+              ${FB.contas.length > 1 ? html`<button class="icbtn" data-a="bc-rm" data-i="${i}" tabindex="-1" aria-label="Tirar esta pessoa">${ic('trash', 'ic-s')}</button>` : ''}</div>
             ${abasConta(c, i)}
-            ${(c._aba || 'conta') === 'conta' ? `${nivelQueFecha(c, i, 'nivel', 'Nível da conta')}
+            ${(c._aba || 'conta') === 'conta' ? html`${nivelQueFecha(c, i, 'nivel', 'Nível da conta')}
             ${nivelQueFecha(c, i, 'meta_nivel', 'Próximo nível')}
-            <div class="nivel-c campo"><div class="lbl">Investimento pedido</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="meta_valor" data-i="${i}" value="${typeof c.meta_valor === 'number' ? NF0.format(c.meta_valor) : esc(c.meta_valor || '')}" placeholder="0" aria-label="Investimento pedido"></div></div>
-            <p class="ajuda nivel-meta" data-meta="${i}">${textoMeta(c, FB.id)}</p>
+            <div class="nivel-c campo"><div class="lbl">Investimento pedido</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="meta_valor" data-i="${i}" .value=${valorVivo(typeof c.meta_valor === 'number' ? NF0.format(c.meta_valor) : c.meta_valor || '')} placeholder="0" aria-label="Investimento pedido"></div></div>
+            <p class="ajuda nivel-meta" data-meta="${i}" ${renderInto(textoMeta(c, FB.id))}></p>
             ${botaoBenConta(c)}` : ''}
-            ${c._aba === 'cartoes' ? `${grupoCartao('debito', `<div class="linha-sw"><div>${tituloLinha('card', 'Tem cartão de débito?')}</div><button class="sw${c.debito !== false ? ' on' : ''}" data-a="bc-debito" data-i="${i}" aria-label="Tem cartão de débito"></button></div>`)}
-            ${grupoCartao('credito', `<div class="linha-sw"><div>${tituloLinha('card', 'Tem cartão de crédito?')}</div><button class="sw${c.cartao ? ' on' : ''}" data-a="bc-cartao" data-i="${i}" aria-label="Tem cartão de crédito"></button></div>`,
-            c.cartao ? `<div class="duo"><div><div class="lbl">Fecha dia</div><div class="pref"><input inputmode="numeric" data-fbc="fechamento" data-i="${i}" aria-label="Fecha dia" value="${c.fechamento || ''}" placeholder="3"></div></div>
-              <div><div class="lbl">Vence dia</div><div class="pref"><input inputmode="numeric" data-fbc="vencimento" data-i="${i}" aria-label="Vence dia" value="${c.vencimento || ''}" placeholder="10"></div></div></div>
-            ${FB.id ? '<p class="ajuda">Mudar o dia vale para as compras em aberto. As já pagas ficam na fatura delas.</p>' : ''}
+            ${c._aba === 'cartoes' ? html`${grupoCartao('debito', html`<div class="linha-sw"><div>${tituloLinha('card', 'Tem cartão de débito?')}</div><button class="sw${c.debito !== false ? ' on' : ''}" data-a="bc-debito" data-i="${i}" aria-label="Tem cartão de débito"></button></div>`)}
+            ${grupoCartao('credito', html`<div class="linha-sw"><div>${tituloLinha('card', 'Tem cartão de crédito?')}</div><button class="sw${c.cartao ? ' on' : ''}" data-a="bc-cartao" data-i="${i}" aria-label="Tem cartão de crédito"></button></div>`,
+            c.cartao ? html`<div class="duo"><div><div class="lbl">Fecha dia</div><div class="pref"><input inputmode="numeric" data-fbc="fechamento" data-i="${i}" aria-label="Fecha dia" .value=${valorVivo(c.fechamento || '')} placeholder="3"></div></div>
+              <div><div class="lbl">Vence dia</div><div class="pref"><input inputmode="numeric" data-fbc="vencimento" data-i="${i}" aria-label="Vence dia" .value=${valorVivo(c.vencimento || '')} placeholder="10"></div></div></div>
+            ${FB.id ? html`<p class="ajuda">Mudar o dia vale para as compras em aberto. As já pagas ficam na fatura delas.</p>` : ''}
             ${nivelQueFecha(c, i, 'cartao_nivel', 'Nível do cartão')}
-            <div class="duo nivel-l"><div><div class="lbl">Limite</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="limite" data-i="${i}" value="${typeof c.limite === 'number' ? NF0.format(c.limite) : esc(c.limite || '')}" placeholder="0" aria-label="Limite do cartão"></div></div></div>
-            <p class="ajuda limite-disp" data-lim="${i}">${textoLimite(c)}</p>
+            <div class="duo nivel-l"><div><div class="lbl">Limite</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="limite" data-i="${i}" .value=${valorVivo(typeof c.limite === 'number' ? NF0.format(c.limite) : c.limite || '')} placeholder="0" aria-label="Limite do cartão"></div></div></div>
+            <p class="ajuda limite-disp" data-lim="${i}" ${renderInto(textoLimite(c))}></p>
             <div class="linha-sw"><div>${tituloLinha('users', 'Tem cartão adicional?')}</div><button class="sw${(c.adicionais || []).length ? ' on' : ''}" data-a="bc-adic" data-i="${i}" aria-label="Tem cartão adicional"></button></div>
-            ${(c.adicionais || []).length ? subOpcoes(`${c.adicionais.map((a, j) => `<div class="adic-item"><div class="duo nivel-l adic"><div><div class="lbl">Para quem</div><input class="inp" data-fba="pessoa" data-i="${i}" data-j="${j}" value="${esc(a.pessoa || '')}" placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional"></div>
-              <div><div class="lbl">Limite</div><div class="adic-l"><div class="pref${a.mesmo_limite ? ' ro' : ''}"><span>R$</span><input inputmode="decimal" data-fba="limite" data-i="${i}" data-j="${j}" value="${a.mesmo_limite ? (numDinheiro(c.limite) > 0 ? NF0.format(numDinheiro(c.limite)) : '') : typeof a.limite === 'number' ? NF0.format(a.limite) : esc(a.limite || '')}" placeholder="${a.mesmo_limite ? 'o do principal' : '0'}"${a.mesmo_limite ? ' readonly aria-readonly="true"' : ''} aria-label="Limite do adicional"></div>
+            ${(c.adicionais || []).length ? subOpcoes(html`${c.adicionais.map((a, j) => html`<div class="adic-item"><div class="duo nivel-l adic"><div><div class="lbl">Para quem</div><input class="inp" data-fba="pessoa" data-i="${i}" data-j="${j}" .value=${valorVivo(a.pessoa || '')} placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional"></div>
+              <div><div class="lbl">Limite</div><div class="adic-l"><div class="pref${a.mesmo_limite ? ' ro' : ''}"><span>R$</span><input inputmode="decimal" data-fba="limite" data-i="${i}" data-j="${j}" .value=${valorVivo(a.mesmo_limite ? (numDinheiro(c.limite) > 0 ? NF0.format(numDinheiro(c.limite)) : '') : typeof a.limite === 'number' ? NF0.format(a.limite) : a.limite || '')} placeholder="${a.mesmo_limite ? 'o do principal' : '0'}" ?readonly=${a.mesmo_limite} aria-readonly=${a.mesmo_limite ? 'true' : nothing} aria-label="Limite do adicional"></div>
                 <button class="icbtn" data-a="bc-adic-rm" data-i="${i}" data-j="${j}" tabindex="-1" aria-label="Tirar este adicional">${ic('trash', 'ic-s')}</button></div></div></div>
-            <div class="linha-sw adic-mesmo"><div>${tituloLinha('card', 'Mesmo limite do principal')}</div><button class="sw${a.mesmo_limite ? ' on' : ''}" data-a="bc-adic-mesmo" data-i="${i}" data-j="${j}" aria-label="Mesmo limite do cartão principal"></button></div></div>`).join('')}
+            <div class="linha-sw adic-mesmo"><div>${tituloLinha('card', 'Mesmo limite do principal')}</div><button class="sw${a.mesmo_limite ? ' on' : ''}" data-a="bc-adic-mesmo" data-i="${i}" data-j="${j}" aria-label="Mesmo limite do cartão principal"></button></div></div>`)}
             <button class="chip add adic-add" data-a="bc-adic-add" data-i="${i}">${ic('plus', 'ic-s')}Outro adicional</button>`) : ''}` : '')}` : ''}
-            ${c._aba === 'global' ? `${campoGlobal(c, i, 'debito_global', 'Tem cartão de débito global?')}
+            ${c._aba === 'global' ? html`${campoGlobal(c, i, 'debito_global', 'Tem cartão de débito global?')}
             ${campoGlobal(c, i, 'credito_global', 'Tem cartão de crédito global?')}` : ''}
-          </div>`).join('')}
+          </div>`)}
           <button class="chip add" data-a="bc-add">${ic('plus', 'ic-s')}Outra pessoa</button>
-          <datalist id="dl-pessoas">${pessoasContas().map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>
-        <div class="campo dobra-c" data-dobra="banco-obs"><div class="lbl">Observação${(FB.obs || '').trim() ? `<span class="fl-val">· ${esc(FB.obs.trim().split('\n')[0])}</span>` : ''}</div>
-          <textarea id="b-obs" class="inp grow" rows="1" data-fb="obs" placeholder="Agência, conta, gerente…" autocomplete="off" aria-label="Observação">${esc(FB.obs || '')}</textarea></div>
-        ${iaOn() ? `<div class="campo dobra-c" data-dobra="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? `<span class="fl-val">· ${esc(dominioUrl(FB.ofertas.trim()))}</span>` : ''}</div>
-          <input id="b-ofertas" class="inp${FB.erroOf ? ' erro' : ''}" data-fb="ofertas" aria-label="Página de ofertas" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(FB.ofertas || '')}"
-            placeholder="${paginaPronta(FB.nome) ? 'Automática: ' + esc(dominioUrl(paginaPronta(FB.nome))) : 'https://…'}">
-          ${FB.erroOf ? `<div class="msg-erro">${FB.erroOf}</div>` : '<p class="ajuda">As taxas desta página entram nas Oportunidades.</p>'}</div>` : ''}
-        ${n ? `<p style="color:var(--muted);margin:0">${plural(n, 'investimento usa', 'investimentos usam')} este banco.</p>` : ''}`,
-      pe: `${FB.id ? lixeiraPe('b-excluir') : ''}${FB.id || sobre ? '' : botaoOutro('b-salvar')}<button class="btn pri" data-a="b-salvar">${FB.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>`,
+          <datalist id="dl-pessoas">${pessoasContas().map(p => html`<option value="${p}">`)}</datalist></div>
+        <div class="campo dobra-c" data-dobra="banco-obs"><div class="lbl">Observação${(FB.obs || '').trim() ? html`<span class="fl-val">· ${FB.obs.trim().split('\n')[0]}</span>` : ''}</div>
+          <textarea id="b-obs" class="inp grow" rows="1" data-fb="obs" placeholder="Agência, conta, gerente…" autocomplete="off" aria-label="Observação" .value=${valorVivo(FB.obs || '')}></textarea></div>
+        ${iaOn() ? html`<div class="campo dobra-c" data-dobra="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? html`<span class="fl-val">· ${dominioUrl(FB.ofertas.trim())}</span>` : ''}</div>
+          <input id="b-ofertas" class="inp" ${classes({ erro: FB.erroOf })} data-fb="ofertas" aria-label="Página de ofertas" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(FB.ofertas || '')}
+            placeholder="${paginaPronta(FB.nome) ? 'Automática: ' + emTexto(dominioUrl(paginaPronta(FB.nome))) : 'https://…'}">
+          ${FB.erroOf ? html`<div class="msg-erro">${FB.erroOf}</div>` : html`<p class="ajuda">As taxas desta página entram nas Oportunidades.</p>`}</div>` : ''}
+        ${n ? html`<p style="color:var(--muted);margin:0">${plural(n, 'investimento usa', 'investimentos usam')} este banco.</p>` : ''}`,
+      pe: html`${FB.id ? lixeiraPe('b-excluir') : ''}${FB.id || sobre ? '' : botaoOutro('b-salvar')}<button class="btn pri" data-a="b-salvar">${FB.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
   }, null, sobre);
 }
@@ -265,7 +266,7 @@ export function textoMeta(c, bancoId) {
   const pede = numDinheiro(c.meta_valor) || 0;
   if (!bancoId || !c.meta_nivel || !(pede > 0)) return bancoId ? `Você tem ${brl(investidoNaConta(c, bancoId), 0)} investidos aqui.` : '';
   const tem = investidoNaConta(c, bancoId), falta = pede - tem;
-  return `Você tem ${brl(tem, 0)} aqui; o ${esc(c.meta_nivel)} pede ${brl(pede, 0)}. ${falta > 0 ? `Faltam ${brl(falta, 0)}.` : 'Já dá.'}`;
+  return `Você tem ${brl(tem, 0)} aqui; o ${emTexto(c.meta_nivel)} pede ${brl(pede, 0)}. ${falta > 0 ? `Faltam ${brl(falta, 0)}.` : 'Já dá.'}`;
 }
 export function salvarBanco(eOutro) {
   const nome = (FB.nome || '').trim();

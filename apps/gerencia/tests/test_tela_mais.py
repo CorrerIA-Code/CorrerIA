@@ -1892,7 +1892,7 @@ class TestDicas(TelaMais):
         self.assertIn("Spotify no plano anual R$ 239 por ano em vez de R$ 23,90 por mês, 2 meses grátis.", card)
         real = self.js("T.economiaReal(23.9, 239)")
         self.assertGreater(real["real"], 10)
-        self.assertEqual(self.js("document.querySelector('.card.dicas .dica-v').firstChild.textContent"), brl0(real["real"]),
+        self.assertEqual(self.js("[...document.querySelector('.card.dicas .dica-v').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent"), brl0(real["real"]),
                          "a economia real: o desconto menos o que o dinheiro renderia")
         self.assertIn(f"Desconto de {brl0(real['desconto'])} menos {brl0(real['rende'])}", card)
         self.assertIn("Preço conferido em spotify.com em 18/10/2026", card)
@@ -1939,7 +1939,7 @@ class TestDicas(TelaMais):
         self.abrir_dicas(base(lancamentos=RESTAURANTES), assinaturas=False)
         card = self.linha(".card.dicas", "Dicas")
         self.assertIn("Restaurantes acima da média Em outubro foram R$ 900, R$ 450 a mais que a média de julho a setembro.", card)
-        self.assertEqual(self.js("document.querySelector('.card.dicas .dica-v').firstChild.textContent"), "+R$ 450")
+        self.assertEqual(self.js("[...document.querySelector('.card.dicas .dica-v').childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('')"), "+R$ 450")
 
     def test_ver_categorias_e_agora_nao_da_dica_de_categoria(self):
         self.abrir_dicas(base(lancamentos=RESTAURANTES), assinaturas=False)
@@ -2544,7 +2544,7 @@ class TestMaisSobre(TelaMais):
     APPS = [("CronologIA", "cronologia", "Agenda, remédios, rotinas e recompensas."),
             ("ResolvIA", "resolvia", "Listas de tarefas com prazos, pontos e repetição."),
             ("GerencIA", "gerencia", "Caixa, contas, cartões, investimentos, metas e benefícios."),
-            ("InventarIA", "inventario", "Itens, garantias, notas, manuais, consumíveis e bens."),
+            ("InventarIA", "inventaria", "Itens, garantias, notas, manuais, consumíveis e bens."),
             ("EconomIA", "economia", "Lista de compras com o melhor preço perto de você."),
             ("MemorIA", "memoria", "Cadernos de anotação que abrem na hora certa."),
             ("OdisseIA", "odisseia", "Filmes, séries, jogos e livros, e onde assistir."),
@@ -2565,7 +2565,7 @@ class TestMaisSobre(TelaMais):
         ultima = self.pg.locator("#app .menu-row").last
         self.assertEqual((ultima.get_attribute("data-a"), ultima.get_attribute("data-v")), ("mais-tela", "sobre"))
         self.assertEqual(" ".join(ultima.inner_text().split()), "Sobre CorrerIA Code, os apps e o GitHub.")
-        self.assertEqual(self.js("document.querySelector('#app .menu-row[data-v=\"sobre\"] .mais-ic svg').innerHTML"),
+        self.assertEqual(self.js("document.querySelector('#app .menu-row[data-v=\"sobre\"] .mais-ic svg').innerHTML.replace(/<!--.*?-->/g, '')"),
                          self.js("(d => (d.innerHTML = T.ic('info'), d.firstChild.innerHTML))(document.createElement('div'))"), "o ícone de informação")
 
     def test_o_alto_com_o_nome_o_que_faz_e_o_lema(self):

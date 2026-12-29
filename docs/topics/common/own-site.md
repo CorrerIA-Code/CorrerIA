@@ -1,6 +1,6 @@
-## No site próprio
+## Sem o Home Assistant
 
-O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O {{nome}} fica em `/correria/{{app}}`.
+O CorrerIA também funciona fora do Home Assistant, num computador seu ou num servidor alugado, e abre no navegador. O {{nome}} fica em `/correria/{{app}}`.
 
 - No computador, a lista de apps fica no pé da barra lateral.
 - No celular, toque no nome do app, no alto da tela.

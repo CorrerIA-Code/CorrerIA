@@ -1,7 +1,7 @@
 // As folhas e os blocos.
 import { vencendoIn } from "../integrations/vencendo.js";
 import { store } from "../services/context.js";
-import { inventario, broadcast } from "../services/wiring.js";
+import { inventaria, broadcast } from "../services/wiring.js";
 import { paraTela, equipsDaTela } from "../integrations/inventory-screen.js";
 
 /** As folhas: escrever, marcar, voltar uma versão, a foto e o Wi-Fi. */
@@ -75,7 +75,7 @@ export const blockRoutes = {
 
   // O Usar antes de vencer: o que vence nos próximos dias nos consumíveis do InventarIA
   async "memoria/cardapio/vencendo"(id) {
-    return this.result(id, { itens: vencendoIn(await inventario.consumiveis(), new Date()) });
+    return this.result(id, { itens: vencendoIn(await inventaria.consumiveis(), new Date()) });
   },
 
   "memoria/block/delete"(id, type, msg) {

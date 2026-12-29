@@ -914,8 +914,8 @@ class TestRelatorioDaCasaToda(unittest.TestCase):
         d = carteira()
         d["investimentos"] = [i for i in d["investimentos"] if i.get("titular") == "terceiros"]
         self.assertEqual(S._contagem(S.dados_relatorio(d)), "2 investimentos em 1 banco", "Sem banco não conta")
-        self.assertEqual(S._contagem(S.dados_relatorio(com_bens(carteira()), inventario=CASA)), "5 investimentos em 2 bancos · 4 bens")
-        self.assertEqual(S._contagem(S.dados_relatorio(dados(), inventario=CASA)), "2 bens", "só bens: sem os investimentos")
+        self.assertEqual(S._contagem(S.dados_relatorio(com_bens(carteira()), inventaria=CASA)), "5 investimentos em 2 bancos · 4 bens")
+        self.assertEqual(S._contagem(S.dados_relatorio(dados(), inventaria=CASA)), "2 bens", "só bens: sem os investimentos")
         self.assertEqual(S._contagem(S.dados_relatorio(dados())), "0 investimentos")
 
     def test_por_mes_em_1_e_5_anos(self):
@@ -1000,7 +1000,7 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertNotIn("Sem banco", [b[0] for b in S.dados_relatorio(so_meus(com_bens(carteira())))["bancos"]])
 
     def test_itens_do_inventaria(self):
-        r = S.dados_relatorio(com_bens(carteira()), inventario=CASA, detalhar=True)
+        r = S.dados_relatorio(com_bens(carteira()), inventaria=CASA, detalhar=True)
         linhas = r["secoes"][1]["linhas"]
         self.assertEqual([l["nome"] for l in linhas], ["Terreno", "Carro da Ana", "TV da sala", "Geladeira"], "do maior para o menor")
         tv = linhas[2]
@@ -1011,7 +1011,7 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertEqual(r["n_bens"], 4)
 
     def test_sem_detalhar_uma_linha_de_imoveis_e_outra_de_bens(self):
-        r = S.dados_relatorio(com_bens(carteira()), inventario=CASA)
+        r = S.dados_relatorio(com_bens(carteira()), inventaria=CASA)
         bens_ = r["secoes"][1]
         self.assertEqual(bens_["titulo"], "Bens e imóveis")
         self.assertEqual([(l["nome"], l["tipo"]) for l in bens_["linhas"]], [("Imóveis", "1 item"), ("Bens", "3 itens")])
@@ -1025,7 +1025,7 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertEqual(outros["rendimento"], f"perde {S.calc.fmt_pct(round((1 - outros['ano1'] / outros['valor']) * 100, 1))}% a.a.")
         self.assertAlmostEqual(bens_["total"], 147700)
         self.assertEqual(r["n_bens"], 4, "a contagem continua item por item")
-        d = S.dados_relatorio(com_bens(carteira()), inventario=CASA, detalhar=True)
+        d = S.dados_relatorio(com_bens(carteira()), inventaria=CASA, detalhar=True)
         for k in ("total", "mes", "ano1", "ano5"):
             self.assertAlmostEqual(bens_[k], d["secoes"][1][k], msg=f"o mesmo total detalhado ou não: {k}")
 
@@ -1038,7 +1038,7 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertEqual([(l["nome"], l["tipo"], round(l["valor"])) for l in linhas], [("Imóveis", "1 item", 250000), ("Bens", "1 item", 50000)])
 
     def test_sem_imoveis_so_bens(self):
-        r = S.dados_relatorio(dados(), inventario=CASA)
+        r = S.dados_relatorio(dados(), inventaria=CASA)
         self.assertEqual(r["secoes"][0]["titulo"], "Bens")
         self.assertEqual([l["nome"] for l in r["secoes"][0]["linhas"]], ["Bens"])
         self.assertFalse(r["tem_imoveis"])
@@ -1051,7 +1051,7 @@ class TestRelatorioBens(unittest.TestCase):
         h = S.gerar_relatorio(com_bens(carteira()), "escuro", CASA, detalhar=True).decode()
         self.assertIn('aria-checked="true" href="relatorio?tema=escuro"', h, "ligado: tocar desliga")
         self.assertIn('href="relatorio.pdf?detalhar=1"', h, "o PDF vem detalhado também")
-        self.assertIn("<span>Detalhar bens</span>", S.gerar_relatorio(dados(), inventario=CASA).decode(), "sem imóveis")
+        self.assertIn("<span>Detalhar bens</span>", S.gerar_relatorio(dados(), inventaria=CASA).decode(), "sem imóveis")
         self.assertNotIn('class="det"', S.gerar_relatorio(carteira()).decode(), "sem bens, sem o interruptor")
         self.assertIn(".barra,.det{display:none}", h, "no papel, sem o interruptor")
 
@@ -1067,14 +1067,14 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertNotIn("3 itens", t)
 
     def test_categoria_com_o_nome_do_inventaria(self):
-        r = S.dados_relatorio(com_bens(carteira()), inventario=CASA, detalhar=True)
+        r = S.dados_relatorio(com_bens(carteira()), inventaria=CASA, detalhar=True)
         self.assertEqual(r["secoes"][1]["linhas"][1]["tipo"], "Carros e motos", "a categoria renomeada lá vale aqui")
 
     def test_bens_de_terceiros_ficam_com_a_pessoa(self):
         d = com_bens(carteira())
         d["investimentos"].append({"id": "x", "nome": "Moto do Beto", "valor": 9000, "indexador": "deprecia", "taxa": 15, "tipo": "bens",
                                    "titular": "terceiros", "terceiro": "Beto", "data_valor": "2026-01-01"})
-        r = S.dados_relatorio(d, inventario=CASA, detalhar=True)
+        r = S.dados_relatorio(d, inventaria=CASA, detalhar=True)
         self.assertEqual([s["titulo"] for s in r["secoes"]], ["Seu dinheiro", "Bens e imóveis", "De Beto", "De Carla"])
         self.assertNotIn("Moto do Beto", [l["nome"] for l in r["secoes"][1]["linhas"]], "os Bens são os seus")
         moto = next(l for l in r["secoes"][2]["linhas"] if l["nome"] == "Moto do Beto")
@@ -1082,25 +1082,25 @@ class TestRelatorioBens(unittest.TestCase):
         self.assertNotIn("Sem banco", [b[0] for b in r["bancos"] if b[1] == 9000])
 
     def test_sem_investimentos_sem_investido_zero(self):
-        r = S.dados_relatorio(dados(), inventario=CASA)
+        r = S.dados_relatorio(dados(), inventaria=CASA)
         self.assertEqual([n for n, _ in r["resumo"]], ["Patrimônio", "Bens"], "sem o Investido R$ 0,00")
 
     def test_so_bens(self):
-        r = S.dados_relatorio(dados(), inventario=CASA)
+        r = S.dados_relatorio(dados(), inventaria=CASA)
         self.assertEqual([s["titulo"] for s in r["secoes"]], ["Bens"])
         self.assertEqual(r["bancos"], [])
-        h = S.gerar_relatorio(dados(), inventario=CASA).decode()
+        h = S.gerar_relatorio(dados(), inventaria=CASA).decode()
         self.assertNotIn("Por banco", h)
         self.assertNotIn('class="vazio"', h)
 
     def test_inventaria_fora_do_ar(self):
         aviso = {"itens": [], "categorias": {}, "aviso": "Não consegui ler o InventarIA: os bens da casa ficaram de fora."}
         self.assertIn('<p class="aviso">Não consegui ler o InventarIA: os bens da casa ficaram de fora.</p>',
-                      S.gerar_relatorio(carteira(), inventario=aviso).decode())
-        self.assertIn("Não consegui ler o InventarIA: os bens da casa ficaram de fora.", textos(S.gerar_relatorio_pdf(carteira(), inventario=aviso)))
+                      S.gerar_relatorio(carteira(), inventaria=aviso).decode())
+        self.assertIn("Não consegui ler o InventarIA: os bens da casa ficaram de fora.", textos(S.gerar_relatorio_pdf(carteira(), inventaria=aviso)))
 
     def test_pagina_com_as_colunas_dos_bens(self):
-        h = S.gerar_relatorio(com_bens(carteira()), inventario=CASA, detalhar=True).decode()
+        h = S.gerar_relatorio(com_bens(carteira()), inventaria=CASA, detalhar=True).decode()
         self.assertIn(f"<h2><span><span class=hic>{S.svg_rel('sofa')}</span>Bens e imóveis</span><b>R$\u00a0147.700,00</b></h2><div class=rola><table class=inv><thead><tr><th>Bem</th><th>Cômodo</th>"
                       "<th>Por ano</th><th>Informado em</th><th class=n>Valor hoje</th>", h)
         self.assertIn("<td>TV da sala<small>Eletrônicos<span class=bm> · Sala</span></small></td><td>Sala</td><td>perde 20% a.a.</td>", h)
@@ -1213,7 +1213,7 @@ class TestRelatorioPdf(unittest.TestCase):
         self.assertEqual(t[k + 1:k + 5], ["R$ 1.050,00", "R$ 7,97", "R$ 1.150,00", "R$ 1.660,51"])
 
     def test_bens_perdem_com_sinal(self):
-        t = textos(S.gerar_relatorio_pdf(com_bens(carteira()), inventario=CASA, detalhar=True))
+        t = textos(S.gerar_relatorio_pdf(com_bens(carteira()), inventaria=CASA, detalhar=True))
         self.assertIn("Bem", t)
         self.assertIn("Cômodo", t)
         self.assertIn("Informado em", t)

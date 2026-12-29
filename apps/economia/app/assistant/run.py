@@ -69,7 +69,7 @@ def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=Non
     if nome == "comprei":  # o InventarIA (até 6 s por endereço) fora da cfg_trava, antes e depois
         fora = {"cons": list_sync._consumiveis_fora(a), "avisar": []}
     if nome == "por_acabando":  # os consumíveis do InventarIA lidos fora da cfg_trava
-        fora = {"cons": inventory.consumiveis_inventario()["itens"] if restock.repor_ligado(config.ler_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
+        fora = {"cons": inventory.consumiveis_inventaria()["itens"] if restock.repor_ligado(config.ler_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
     with state.cfg_trava:
         cfg = config.ler_config()
         lista_antes = list_sync._lista_que_o_ha_ve(cfg)
@@ -85,8 +85,8 @@ def usar_ferramenta(nome, argumentos, cliente="CorrerIA", anexo=None, anexos=Non
             settings.log(f"CorrerIA ({cliente}): {nome} {'; '.join(m['produto'] for m in muds)}")
     avisos = fora.get("avisar") or []
     for _, con, ate in [x for x in avisos if x[0] == "desfazer" and len(x) == 3]:
-        inventory.inventario_desfazer(con, ate)
-    texto += list_tools._inv_soube([inventory.inventario_comprado(*x) for x in avisos if len(x) == 2])  # todos avisados, uma frase só
+        inventory.inventaria_desfazer(con, ate)
+    texto += list_tools._inv_soube([inventory.inventaria_comprado(*x) for x in avisos if len(x) == 2])  # todos avisados, uma frase só
     if gravar and mudanca and nome == "mudar_opcoes" and "sensores" in a:  # O que o PUT /api/config põe para andar
         threading.Thread(target=usage.publica_sensor_uso, daemon=True).start()
     if mudanca and nome == "mudar_opcoes" and ("mercados_que_entregam" in a or "distancia_entrega_km" in a):

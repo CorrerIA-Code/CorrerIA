@@ -55,7 +55,7 @@ EMAILS = emails_gov.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_e
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
                            depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),
                            ia_entrega=depois(parcels, "ia_da_encomenda"), entrega_falta=depois(parcels, "entrega_falta"))
-# As agendas do Google e do Outlook e as listas do Google Tasks, só no site próprio com a base nele (site/app/lib/external.js)
+# As agendas do Google e do Outlook e as listas do Google Tasks, só no site do CorrerIA com a base nele (site/app/lib/external.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
 MICROSOFT = microsoft_conta.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
 AGENDAS = agendas.Agendas({"google": GOOGLE, "outlook": MICROSOFT}, lambda: store.ler_json(AGENDAS_ARQ), lambda d: store.gravar_arquivo(AGENDAS_ARQ, json.dumps(d, ensure_ascii=False)),

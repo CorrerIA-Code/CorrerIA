@@ -10,7 +10,7 @@ import threading
 
 from playwright.sync_api import Error, sync_playwright
 
-APPS = ["correria", "cronologia", "resolvia", "memoria", "gerencia", "inventario", "economia", "odisseia"]
+APPS = ["correria", "cronologia", "resolvia", "memoria", "gerencia", "inventaria", "economia", "odisseia"]
 # o que não pode aparecer numa página aberta a todos: um e-mail de verdade, um telefone ou um endereço da rede de alguém
 INVENTADO = re.compile(r"@(?:exemplo|example)\.(?:com|org)|9{5}[- ]?\d{4}|192\.168\.(?:0|1)\.\d+")
 PESSOAL = re.compile(r"[\w.+-]{2,}@[A-Za-z0-9-]+\.(?:com|net|org|br)\b|\(?\b[1-9]\d\)? 9\d{4}-?\d{4}\b|\b192\.168\.\d+\.\d+\b|\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b")
@@ -124,6 +124,9 @@ def conferir(pasta, apps, fotos=""):
         pg.wait_for_function("document.title === 'GerencIA'")
         pg.go_back()
         pg.wait_for_function("document.title === 'CorrerIA'")
+        pg.goto(base + "#/correria/inventario/agora")  # um link de antes
+        pg.wait_for_url("**/#/correria/inventaria/agora", timeout=5000)
+        pg.wait_for_function("document.title === 'InventarIA'")
         pg.goto(base + "sobre.html")
         pg.click("text=Abrir a demonstração")
         pg.wait_for_function("document.title === 'CorrerIA'")

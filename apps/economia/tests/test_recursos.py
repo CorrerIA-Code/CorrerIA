@@ -92,7 +92,7 @@ class Rota(Servidor):
         S.correria_conferir(cfg)
         self.assertFalse(os.path.exists(S.CORRERIA_ARQ), "nada mudou: não grava de novo")
 
-    def test_o_inventario_que_nao_compartilha(self):
+    def test_o_inventaria_que_nao_compartilha(self):
         S = self.S
         cfg = self.config(repor={"inventario": True}, lista=[{"produto": "Leite"}])
         self.assertEqual(S.marcas_do_item("Leite", cfg)["aviso_gostos"], "O InventarIA não está compartilhando: ligue em InventarIA › Opções.")

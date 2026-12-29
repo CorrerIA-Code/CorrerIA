@@ -1,0 +1,58 @@
+## Garantia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/garantia.webp" width="260" alt="O cartão Garantia"></p>
+
+Ligue **Controlar garantia** em **Mais › Configurações › Opções › Garantia** (numa instalação nova, começa desligado). Cada item da casa e cada bem ganha a **Garantia até**: **Sem garantia**, **Em 1 ano**, **Em 2 anos** ou **Outra data**. Desligado, a garantia some, e a data gravada fica.
+
+**Avisar a garantia que vence** (desligado de início): uma mensagem no celular quando faltam 30 dias, no **Horário** escolhido (10:00 de início), para quem está em **Quem recebe**. As do dia vão numa mensagem só, e a mesma garantia não avisa duas vezes, a não ser que a data mude.
+
+### Devolver
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/devolver.webp" width="260" alt="Comprei pela internet"></p>
+
+O que foi comprado pela internet ou pelo telefone pode ser devolvido sem motivo em **7 dias**, contados do dia em que chegou, com o dinheiro de volta (Código de Defesa do Consumidor, art. 49). O dia da chegada não conta: chegou em 26/12, dá para devolver até 02/01.
+
+1. No item, abra **Comprei pela internet** e diga o dia em que chegou.
+2. A ficha mostra **Devolver até**, e o Agora ganha o cartão **Dá para devolver**.
+
+- Passados os 7 dias, a ficha mostra **Reclamar de defeito até**: 90 dias para um produto durável (art. 26). Com a **Garantia até** preenchida, os 90 dias contam depois dela, porque a garantia da loja soma com a da lei (art. 50). Se o termo diz que os 90 dias já estão dentro dela, vale a data do termo.
+- **Avisar o prazo de devolver** (desligado de início) manda uma mensagem quando faltam 2 dias, no mesmo **Horário** e para as mesmas pessoas do aviso da garantia.
+- Na loja física, a troca de um produto sem defeito depende da regra da loja.
+
+### Garantia do cartão
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/garantia-cartao.webp" width="260" alt="O cartão GerencIA"></p>
+
+Alguns cartões de crédito aumentam a garantia do que você compra neles, de graça. O comum é dobrar a do fabricante, com até 1 ano a mais. Para valer, a compra é paga com o cartão, e você emite o **bilhete** do seguro no site do cartão, antes do defeito e enquanto a garantia do fabricante vale. As regras mudam com o banco e o cartão: o app só lembra, quem confirma é o banco.
+
+1. No **GerencIA**, em Benefícios, cadastre a **Garantia estendida** na conta do cartão e escolha até quanto tempo ele dá a mais.
+2. Aqui, ligue a **Garantia do cartão**, em **Mais › Configurações › Integrações › GerencIA** (vem desligada; precisa do **Controlar garantia**).
+3. No **Editar** do item, preencha a **Garantia até** (a do fabricante) e, em **Comprei no cartão**, escolha o cartão e o dia da compra. Pela **Nota fiscal**, com o gasto nesse cartão, o item já entra com os dois.
+
+A ficha mostra a data que soma as duas garantias. O app conta quanto tempo o fabricante deu e põe outro tanto, até o limite do cartão. Sem o dia da compra, conta como 1 ano.
+
+- **Sem o bilhete**, vale a do fabricante, e o item fica em **Bilhetes para emitir**, no Agora.
+- **Já emiti o bilhete**: a **Garantia até** passa a ser a do cartão em todo lugar. **Desmarcar o bilhete** volta.
+- **Bilhete**, **Nota** e **Fatura** (com os **Anexos** ligados): o que falta pede o arquivo e já dá o nome.
+- O prazo para **reclamar de defeito** continua contado da garantia do fabricante.
+- Pelo CorrerIA: «comprei a cafeteira no Banco Azul» ou «já emiti o bilhete da cafeteira».
+
+### Consertar ou trocar?
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/consertar.webp" width="260" alt="Consertar ou trocar?"></p>
+
+Na ficha de um item da casa ou de um veículo, em **Consertos**. Digite o **Preço do conserto**, e o palpite aparece, com o motivo e o que o app sabe:
+
+- **Vale usado**: o **Preço de mercado** dos últimos 90 dias ou o valor do item (o de uma unidade).
+- **Um novo**: quanto custa um igual, da mesma pesquisa. Sem ele, toque em **Pesquisar o preço de um novo**. Num veículo, o app compara só com o usado.
+- **Idade**, **Garantia**, **Garantia do conserto** e **Já gasto**, a soma dos consertos anotados no ResolvIA.
+
+A ordem do palpite:
+
+1. Na garantia (do item, do cartão ou do último serviço): acione a garantia.
+2. O conserto custa o mesmo que um novo ou mais: trocar.
+3. Custa mais da metade de um novo: trocar, a não ser que o item tenha menos da metade do tempo que costuma durar (uns 5 anos um eletrônico, 10 um eletrodoméstico ou um móvel, 15 um veículo).
+4. Os consertos já feitos com este passam do preço de um novo: trocar.
+5. No resto, consertar.
+
+É só uma conta com os preços: o app não conhece o defeito. Pelo CorrerIA: «vale a pena consertar a lava e seca por R$ 600?».

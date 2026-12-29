@@ -109,7 +109,7 @@ def _leituras():
 def comodos_da_casa(pessoa=None):
     """Os nomes dos cômodos do InventarIA (para o Quando perguntar de uma etapa), ou [] sem ele."""
     try:
-        inv = rondas._resumo_inventario(context.FERR, context.FERR.todas(), pessoa)
+        inv = rondas._resumo_inventaria(context.FERR, context.FERR.todas(), pessoa)
     except Exception:  # noqa: BLE001
         return []
     return [str(c.get("nome")) for c in inv.get("comodos") or [] if isinstance(c, dict) and c.get("nome")][:60]

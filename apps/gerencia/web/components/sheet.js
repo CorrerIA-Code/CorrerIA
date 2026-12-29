@@ -1,17 +1,19 @@
 /* As janelas: abrir, fechar, confirmar e perguntar se salva. */
 import { $ } from "../core/constants.js";
-import { TELA_DE, histTela, marcarTela, render, setTELA_DE, setTELA_VISTA } from "../core/render.js";
+import { TELA_DE, histTela, keepStart, marcarTela, render, setTELA_DE, setTELA_VISTA } from "../core/render.js";
 import { JAN, janelaFechou } from "../core/start.js";
 import { S, salvarUI } from "../core/state.js";
 import { CH, CHG, montarChat, pararDitado } from "../screens/chat.js";
 import { CAM } from "../shared/camera.js";
 import { focoDe, teclado, voltarFoco } from "../shared/keep-focus.js";
+import { buildElement, desenhar, html, keyed } from "../shared/lit.js";
 import { focarRecusado } from "../shared/refused-field.js";
 import { JANELA } from "../shared/window-mode.js";
 import { fecharCamera } from "./camera.js";
-import { DC, ic } from "./date-field.js";
-import { aplicarCampos } from "./fields.js";
+import { DC, ic, icTexto } from "./date-field.js";
+import { aplicarCampos, clearFields } from "./fields.js";
 import { maisTela } from "./search.js";
+import { closeIdleSuggestions } from "./suggestions.js";
 import { GRAV, IAS, pararFala } from "./voice.js";
 
 /* ------------------------------------------------------------------ folhas (bottom sheets) */
@@ -64,7 +66,7 @@ export function abrirFolha(montar, aoFechar, sobre) {
     return;
   }
   fecharFolha(true);
-  root.innerHTML = `<div class="veu" data-a="fechar"></div><section class="folha" role="dialog" aria-modal="true" tabindex="-1"></section>`;
+  desenhar(keyed({}, html`<div class="veu" data-a="fechar"></div><section class="folha" role="dialog" aria-modal="true" tabindex="-1"></section>`), root);
   FOLHA = { montar, aoFechar, h: Math.max(1, nivelAgora()) };
   pintarFolha();
   requestAnimationFrame(() => { $('.veu', root).classList.add('on'); $('.folha', root).classList.add('on'); });
@@ -84,7 +86,7 @@ const ICONE_CAIXA = { 'lf-vinc': 'receipt', categoria: 'tag', contasel: 'bank', 
   'frem-fixo': 'repeat', 'op-hora': 'clock', nivel: 'gift', cartao_nivel: 'card', 'ia-ent': 'chat', 'ia-fotos': 'camera', 'ia-pesquisa': 'search' };
 if (window.__selectSheet) window.__selectSheet.icon = sel => {
   const k = ICONE_CAIXA[sel.id] || ICONE_CAIXA[sel.dataset.iai] || ICONE_CAIXA[sel.dataset.iav] || ICONE_CAIXA[sel.dataset.fbcs];
-  return k ? ic(k) : null;
+  return k ? icTexto(k) : null;  // o selectsheet.js recebe o desenho em texto
 };
 // O título de cada campo de uma janela (e de Mais) com o ícone pequeno antes, pelas palavras dele, quando o campo ainda não traz o seu (o padrão da
 // família: todo título de linha com ícone)
@@ -101,8 +103,19 @@ export function iconesCampos(raiz) {
   // E o dos campos lado a lado (Fecha dia e Vence dia, Saldo e Nível, Para quem e Limite)
   for (const l of raiz.querySelectorAll('.campo > label, .campo > .lbl, .campo .duo > div > label, .campo .duo > div > .lbl, label.lbl')) {
     if (l.querySelector('svg') || !l.textContent.trim() || l.closest('.linha-sw, .opts, .seg')) continue;
-    l.insertAdjacentHTML('afterbegin', ic(iconeCampo(l.textContent), 'ic-s campo-ic'));
+    const icon = buildElement(ic(iconeCampo(l.textContent), 'ic-s campo-ic'));
+    l.prepend(icon);
+    ADDED_ICONS.add(icon);
   }
+}
+// O que a tela ganhou depois de desenhada (estes ícones, e o que o aplicarCampos põe) sai antes da pintura seguinte: o elemento é o mesmo, e o Lit
+// tem de o achar como o deixou
+const ADDED_ICONS = new Set();
+export function clearDecorations(root) {
+  for (const icon of ADDED_ICONS) if (root.contains(icon) || !icon.isConnected) { icon.remove(); ADDED_ICONS.delete(icon); }
+  clearFields(root);
+  closeIdleSuggestions();
+  for (const field of root.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
 }
 const iconeFolha = t => (ICONE_FOLHA.find(([re]) => re.test(String(t || '').split(/<[^>]*>/).join(' ').trim())) || [0, 'edit'])[1];
 export function pintarFolha(scrollPara) {
@@ -118,9 +131,11 @@ export function pintarFolha(scrollPara) {
   // Na janela que o CorrerIA abre, o ‹ Voltar antes do título (como no ResolvIA e na Nota fiscal do InventarIA), fora do Tab: fecha como o X (com a
   // pergunta, se mudou algo) e o CorrerIA volta ao menu do Adicionar. Só na primeira: a sub-janela volta para ela pelo X
   const voltaJan = JANELA && JAN.tipo && !PILHA.length
-    ? `<button class="icbtn folha-volta" data-a="folha-voltar" tabindex="-1" aria-label="Voltar" title="Voltar">${ic('back')}</button>` : '';
-  el.innerHTML = `<div class="folha-cab">${voltaJan}<h2><span class="folha-ic" aria-hidden="true">${ic(f.icone || iconeFolha(f.titulo))}</span><span class="folha-tt">${f.titulo}</span></h2>${f.cab || ''}<button class="icbtn" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
-    <div class="folha-corpo">${f.corpo}</div>${f.pe ? `<div class="folha-pe">${f.pe}</div>` : ''}`;
+    ? html`<button class="icbtn folha-volta" data-a="folha-voltar" tabindex="-1" aria-label="Voltar" title="Voltar">${ic('back')}</button>` : '';
+  clearDecorations(el);
+  // outra janela nasce de novo; na mesma, só o que mudou
+  desenhar(keyed(FOLHA, html`<div class="folha-cab">${voltaJan}<h2><span class="folha-ic" aria-hidden="true">${ic(f.icone || iconeFolha(f.titulo))}</span><span class="folha-tt">${f.titulo}</span></h2>${f.cab || ''}<button class="icbtn" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
+    <div class="folha-corpo">${f.corpo}</div>${f.pe ? html`<div class="folha-pe">${f.pe}</div>` : ''}`), el);
   // A janela com campos (adicionar, editar) fica larga no computador; as confirmações, as listas (Backups, Versões) e a Conversa, como estão
   el.classList.toggle('larga', FOLHA.montar !== montarChat && !!el.querySelector('.folha-corpo .campo'));
   // O Falar (e o Transcrevendo… depois dele), passo da janela Ler com IA, até 440 px no computador; no celular, como antes
@@ -194,10 +209,10 @@ function pintarSair() {
   const root = $('#folhas'), velho = root && $('.sair-fundo', root);
   if (velho) velho.remove();
   if (!SAIR || !root) return;
-  root.insertAdjacentHTML('beforeend', `<div class="sair-fundo" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t" data-a="sair-nada">
+  root.append(buildElement(html`<div class="sair-fundo" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t" data-a="sair-nada">
     <h2 id="sair-t"><span class="folha-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
     <p>Você mudou e não salvou.</p>
-    <div class="btns-2"><button class="btn perigo" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`);
+    <div class="btns-2"><button class="btn perigo" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`));
 }
 // o X, o Cancelar, o fundo e o Esc: com mudança, pergunta antes (true: a pergunta abriu)
 export function guardaFolha() {
@@ -236,6 +251,7 @@ export function fecharFolha(semHistorico, umNivel) {
 }
 window.addEventListener('popstate', () => {
   if (JANELA) return;  // Na janela do CorrerIA não há entradas no histórico (o Voltar é dele)
+  keepStart();
   if (PULA_POP) { PULA_POP--; return; }  // O history.forward que voltou para a entrada da janela
   // o Voltar que o app pediu chegou; uma folha aberta enquanto isso marca a entrada dela agora
   if (VOLTA !== null && chegouVolta()) return;
@@ -283,8 +299,8 @@ window.addEventListener('popstate', () => {
 export function confirmar({ titulo, texto, botao, perigo, acao }) {
   abrirFolha(() => ({
     titulo,
-    corpo: `<p class="conf-txt">${texto}</p>`,
-    pe: `<button class="btn" data-a="fechar">${ic('x')}Cancelar</button><button class="btn ${perigo ? 'perigo' : 'pri'}" data-a="confirmar">${ic(perigo ? 'trash' : 'check')}${botao}</button>`,
+    corpo: html`<p class="conf-txt">${texto}</p>`,
+    pe: html`<button class="btn" data-a="fechar">${ic('x')}Cancelar</button><button class="btn ${perigo ? 'perigo' : 'pri'}" data-a="confirmar">${ic(perigo ? 'trash' : 'check')}${botao}</button>`,
   }), null, !!FOLHA);
   FOLHA.confirmar = acao;
 }

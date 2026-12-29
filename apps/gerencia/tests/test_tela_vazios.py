@@ -19,7 +19,7 @@ class TestValoresVazios(Tela):
         self.confere(
             ("[T.fData(null), T.fDataC(null), T.dataCurta('')]", ["", "", ""]),
             ("[Number.isNaN(T.parseNum()), T.parseNum(' 1.234,5 '), T.parseNum('7.5')]", [True, 1234.5, 7.5]),
-            ("T.ic('nao-existe').endsWith('aria-hidden=\"true\"></svg>')", True),
+            ("T.ic('nao-existe').endsWith('></svg>')", True),
             ("(T.S.oculto = true, [T.numf(10), T.brlCurto(10)])", ["•••••", "R$ •••••"]),
             ("(T.S.oculto = false, [T.numf(10), T.numf(10, 0), T.brlCurto(2500000), T.brlCurto(25000)])", ["10,00", "10", "R$ 2,5 mi", "R$ 25 mil"]),
             ("[T.juntarE([]), T.juntarE(['a']), T.juntarE(['a', 'b', 'c'])]", ["", "a", "a, b e c"]),
@@ -79,6 +79,25 @@ class TestValoresVazios(Tela):
                 self.abrir(base(bancos=BANCOS))
                 self.js("(Object.assign(T.S.d.ajustes, a), T.render(), true)", aj)
                 self.assertEqual(self.js("[T.fechaCfg().modo, T.fechaCfg().dia]"), espera)
+
+    def test_what_is_missing_changes_nothing(self):
+        self.abrir(base(bancos=BANCOS))
+        self.confere(
+            ("[T.icTexto('nao-existe').endsWith('></svg>'), T.quandoCurto('ontem'), T.vazioDe(), T.salvarDaFolha(null)]", [True, "", "Nenhum", ""]),
+            ("[T.rotPerda(-2.5), T.rotPerda(0), T.rotPerda(4)]", ["Valoriza 2,5% por ano", "Mantém o valor", "Perde 4% por ano"]),
+            ("(T.semPularUso(() => {}), T.S.d.ajustes.ia = false, T.usageChartText({ month: {} }))", ""),
+            ("(T.S.d.ajustes.ia = true, T.F = null, T.ajudasForm(), T.TR = { de: 'nao-ha' }, T.transferirAjuda())", ""),
+            ("(T.confirmarTransferir(), T.TR = null, document.querySelector('#toast .toast-t').textContent)", "Esse investimento foi apagado em outro aparelho."),
+            ("(T.abrirTransferir('nao-ha'), T.abrirAplicar('nao-ha'), T.IAS = null, T.comecarFala(), !!T.FOLHA)", False),
+            ("[T.avisarFora({}), T.temNovo('horas'), T.temNovo('nada')]", [False, False, False]),
+            ("(T.setCAM({ h: 7 }), a => a)(T.nivel())", 7),
+            ("(T.setCAM(null), T.nivel())", 0),
+            ("(Object.assign(T.S.d.ajustes, { cor_dia: false, cor: '#123456' }), T.corAppAtual())", None),
+            ("(localStorage.setItem('gerencia.perguntas-fechadas', '\"x\"'), T.edFechadas().size)", 0),
+            ("['light', 'dark'].map(t => { document.documentElement.dataset.theme = t; return [T.relQuery, T.relObQuery, T.relGrQuery].map(q => new URLSearchParams(q(true)).get('tema')); })",
+             [["claro"] * 3, ["escuro"] * 3]),
+            ("(localStorage.removeItem('gerencia.perguntas-fechadas'), T.S.bens = { ok: false }, [T.cardBens({}).includes('O InventarIA não respondeu.'), window.__asText(T.montarBens().corpo).includes('Procurando o InventarIA…')])", [True, True]),
+        )
 
     def test_cota_e_custo(self):
         self.abrir(base(bancos=BANCOS))

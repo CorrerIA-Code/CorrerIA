@@ -38,7 +38,7 @@ function iniciar(){
     icPend = true;
     requestAnimationFrame(function(){ icPend = false; iconesBotoes(); });
   }).observe(document.body, { childList: true, characterData: true, subtree: true });  // characterData: o Lit troca só o texto do botão
-  desenhar(html`<button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="Ir para o Agora" title="Agora">${ICONE_APP}Econom<span>IA</span></button>${usuario ? html`<span class="eb-sep"> · </span>Olá, ${usuario}` : ''}`, $('hello'));
+  desenhar(html`<button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${ICONE_APP}Econom<span>IA</span></button>${usuario ? html`<span class="eb-sep"> · </span>Olá, ${usuario}` : ''}`, $('hello'));
   pintaSync(); tudo(); irPara(ui.view, ui.maisTela);
   carregaListas(); carregaIAs(); carregaUso(); carregaVoz(); carregaMemoria();
   // A Reposição olha o dia de hoje: com a página aberta de um dia para o outro, o cartão aparece ao voltar a ela

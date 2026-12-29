@@ -11,8 +11,8 @@ no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo
 | ResolvIA | `apps/resolvia` | listas de tarefas com prazo, repetição, pontos e leitura de lista por foto | Node e Lit |
 | CronologIA | `apps/cronologia` | agenda, rotinas, remédios, contas, manutenção e recompensas | Node e Lit |
 | MemorIA | `apps/memoria` | cadernos e blocos de anotação, que abrem no dia e na hora certos | Node e Lit |
-| GerencIA | `apps/gerencia` | o dinheiro da casa: caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, conta de luz, dicas de economia e simulador de compra | Python e JavaScript puro |
-| InventarIA | `apps/inventario` | o que a casa tem: itens por cômodo com foto e valor, garantias, notas fiscais, manuais, consertos, consumíveis, bens, empréstimos e vendas | Python e Lit |
+| GerencIA | `apps/gerencia` | o dinheiro da casa: caixa, contas a pagar, cartões, investimentos, metas, benefícios e milhas, conta de luz, dicas de economia e simulador de compra | Python e Lit |
+| InventarIA | `apps/inventaria` | o que a casa tem: itens por cômodo com foto e valor, garantias, notas fiscais, manuais, consertos, consumíveis, bens, empréstimos e vendas | Python e Lit |
 | EconomIA | `apps/economia` | lista de compras com o melhor preço nas lojas de perto e online, ofertas, cupons, roteiro e reposição | Python e Lit, numa página só |
 | OdisseIA | `apps/odisseia` | filmes, séries, jogos e livros: o que cada um quer ver ou já viu, o próximo episódio e onde assistir | Python e Lit |
 
@@ -23,7 +23,7 @@ apps/<app>/          o app: servidor, tela, testes, config.yaml, CHANGELOG, DOCS
   AGENTS.md            as regras só dele; docs/rules/, as longas, por assunto
 shared/              o que é de mais de um app: python, node, web, lit, vendor, fonts, testing
   manifest.json        quem usa cada arquivo
-site/                o site próprio (sem o Home Assistant) e a demonstração
+site/                o CorrerIA sem o Home Assistant (o site) e a demonstração
 android/             os aplicativos do celular (phone) e do relógio (watch)
 tools/               build.py, test.py, check.py, code_map.py
 docs/                o manual por assunto (topics), como criar um app novo (new-module.md)

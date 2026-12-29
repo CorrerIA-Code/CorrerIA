@@ -8,7 +8,8 @@ import { render } from "../core/render.js";
 import { api, persistir, recusar } from "../core/save.js";
 import { S } from "../core/state.js";
 import { MESES_LONGOS, addYm, catDe, corCat, dataNoMes, ehAporte, ehRec, lancamentosCompetencia, memo, temCaixa, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { NF0, NF2, brl, esc, fData, fDataC, hoje, iso, pData, pct, uid } from "../helpers/format.js";
+import { NF0, NF2, brl, fData, fDataC, hoje, iso, pData, pct, uid } from "../helpers/format.js";
+import { classes, emTexto, html, juntar, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { round2 } from "./entry-form-parts.js";
 import { economiaReal, realDe } from "./purchase-simulator.js";
@@ -77,27 +78,27 @@ function dicasVisiveis() {
 function linhaDicaAssinatura(x) {
   const mg = mesesGratis(x);
   const quando = x.conferido ? fData(pData(x.conferido)) : '';
-  return `<div class="dica">
+  return html`<div class="dica">
     <div class="dica-cab"><span class="dica-ic">${ic('percent')}</span>
-      <div class="dica-t"><b>${esc(x.nome)} no plano anual</b>
+      <div class="dica-t"><b>${x.nome} no plano anual</b>
         <span>${fmtPreco(x.anual, x.moeda)} por ano em vez de ${fmtPreco(x.mensal, x.moeda)} por mês, ${mg ? (mg === 1 ? '1 mês grátis' : mg + ' meses grátis') : pct(x.pct) + '% a menos'}.</span></div>
-      <div class="dica-v">${x.estimado ? '<i>cerca de</i>' : ''}${brl(realDe(x).real, 0)}<small>por ano</small></div></div>
-    <div class="dica-calc">${ic('wallet', 'ic-s')}<span>Desconto de ${brl(realDe(x).desconto, 0)} menos ${brl(realDe(x).rende, 0)} que o dinheiro das mensalidades renderia ${esc(realDe(x).rs.onde)}, já com IR.</span></div>
-    <div class="dica-fonte">${ic('check', 'ic-s')}<span>Preço conferido em <a href="${esc(x.fonte)}" target="_blank" rel="noopener">${esc(x.dominio)}</a>${quando ? ' em ' + quando : ''}${x.origem === 'fixo' ? '' : ' · cobrança das suas faturas'}</span></div>
-    <div class="dica-acoes"><button class="btn peq pri" data-a="dica-anual" data-v="${esc(x.id)}">${ic('calendar', 'ic-s')}Mudar para anual</button><button class="btn peq" data-a="dica-fora" data-v="${esc(x.id)}">${ic('x', 'ic-s')}Agora não</button></div>
+      <div class="dica-v">${x.estimado ? html`<i>cerca de</i>` : ''}${brl(realDe(x).real, 0)}<small>por ano</small></div></div>
+    <div class="dica-calc">${ic('wallet', 'ic-s')}<span>Desconto de ${brl(realDe(x).desconto, 0)} menos ${brl(realDe(x).rende, 0)} que o dinheiro das mensalidades renderia ${realDe(x).rs.onde}, já com IR.</span></div>
+    <div class="dica-fonte">${ic('check', 'ic-s')}<span>Preço conferido em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a>${quando ? ' em ' + quando : ''}${x.origem === 'fixo' ? '' : ' · cobrança das suas faturas'}</span></div>
+    <div class="dica-acoes"><button class="btn peq pri" data-a="dica-anual" data-v="${x.id}">${ic('calendar', 'ic-s')}Mudar para anual</button><button class="btn peq" data-a="dica-fora" data-v="${x.id}">${ic('x', 'ic-s')}Agora não</button></div>
   </div>`;
 }
 
 function linhaDicaCategoria(c) {
   const k = catDe(c.cat);
   const per = `${MESES_LONGOS[+c.ant[2].slice(5) - 1]} a ${MESES_LONGOS[+c.ant[0].slice(5) - 1]}`;
-  return `<div class="dica">
+  return html`<div class="dica">
     <div class="dica-cab"><span class="dica-ic alerta">${ic('trend')}</span>
-      <div class="dica-t"><b>${esc(k?.nome || 'Categoria')} acima da média</b>
+      <div class="dica-t"><b>${k?.nome || 'Categoria'} acima da média</b>
         <span>Em ${MESES_LONGOS[+c.ym.slice(5) - 1]} foram ${brl(c.v, 0)}, ${brl(c.dif, 0)} a mais que a média de ${per}.</span></div>
       <div class="dica-v alerta">+${brl(c.dif, 0)}<small>no mês</small></div></div>
     <div class="dica-fonte">${ic('fluxo', 'ic-s')}<span>Pelos seus lançamentos</span></div>
-    <div class="dica-acoes"><button class="btn peq out" data-a="dica-cat" data-v="${esc(c.ym)}">${ic('list-checks', 'ic-s')}Ver categorias</button><button class="btn peq" data-a="dica-fora" data-v="${esc(c.id)}">${ic('x', 'ic-s')}Agora não</button></div>
+    <div class="dica-acoes"><button class="btn peq out" data-a="dica-cat" data-v="${c.ym}">${ic('list-checks', 'ic-s')}Ver categorias</button><button class="btn peq" data-a="dica-fora" data-v="${c.id}">${ic('x', 'ic-s')}Agora não</button></div>
   </div>`;
 }
 
@@ -106,7 +107,7 @@ function linhaDicaCategoria(c) {
 export function progConf(p) {
   if (!p || !p.total) return '';
   const n = Math.min(p.total, (+p.feitos || 0) + 1), pct = Math.round(((+p.feitos || 0) / p.total) * 100);
-  return `<div class="conf-prog" aria-live="polite"><p><span class="giro mini" aria-hidden="true"></span><span>Conferindo <b>${esc(p.atual || '')}</b> · ${n} de ${p.total}</span></p>
+  return html`<div class="conf-prog" aria-live="polite"><p><span class="giro mini" aria-hidden="true"></span><span>Conferindo <b>${p.atual || ''}</b> · ${n} de ${p.total}</span></p>
     <div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
 }
 export function cardDicas() {
@@ -115,13 +116,13 @@ export function cardDicas() {
   // os preços só são conferidos com a IA: desligada, o servidor só abre as páginas e não confere nada
   const conferindo = iaOn() && S.dicas && S.dicas.conferindo && (S.dicas.assinaturas || []).some(a => a.status === 'conferindo');
   if (!subs.length && !cat) {
-    return conferindo ? `<div class="card dicas"><div class="rot">${rotIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span></div>
+    return conferindo ? html`<div class="card dicas"><div class="rot">${rotIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span></div>
       <div class="dica-conf"><span class="giro"></span>Conferindo os preços das suas assinaturas nas páginas oficiais…</div></div>` : '';
   }
   const total = subs.reduce((s, x) => s + realDe(x).real, 0);
-  return `<div class="card dicas"><div class="rot">${rotIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span>${total ? `<b>${subs.length > 1 ? 'até ' : ''}${brl(total, 0)} por ano</b>` : ''}</div>
-    ${subs.slice(0, 3).map(linhaDicaAssinatura).join('')}${cat ? linhaDicaCategoria(cat) : ''}
-    ${subs.length > 3 ? `<button class="link" data-a="tab" data-v="mais" data-ancora="dicas">${ic('chev', 'ic-s')}Ver as ${subs.length} dicas</button>` : ''}</div>`;
+  return html`<div class="card dicas"><div class="rot">${rotIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span>${total ? html`<b>${subs.length > 1 ? 'até ' : ''}${brl(total, 0)} por ano</b>` : ''}</div>
+    ${subs.slice(0, 3).map(linhaDicaAssinatura)}${cat ? linhaDicaCategoria(cat) : ''}
+    ${subs.length > 3 ? html`<button class="link" data-a="tab" data-v="mais" data-ancora="dicas">${ic('chev', 'ic-s')}Ver as ${subs.length} dicas</button>` : ''}</div>`;
 }
 
 // Em Mais › Invest, depois das Oportunidades
@@ -130,33 +131,33 @@ export function cardDicasMais() {
   const catalogo = (st && st.catalogo) || ['Home Assistant Cloud', 'Claude', 'Spotify', 'Microsoft 365', 'Deezer'];
   const fora = (S.d.ajustes.dicas_fora || []).length;
   const subs = (st && st.assinaturas) || [];
-  let h = `<section class="card" id="dicas">${maisCab('percent', 'Dicas de economia')}
-    ${maisLead(`Assinaturas dos fixos e faturas com plano anual mais barato, pelo preço da página oficial. Reconhece ${esc(juntarE(catalogo))}.`)}`;
-  if (S.d.ajustes.dicas === false) return h + `<div class="status manual">Desligadas em Mais › Configurações › Opções.</div></section>`;
+  let h = juntar(html`${maisCab('percent', 'Dicas de economia')}
+    ${maisLead(`Assinaturas dos fixos e faturas com plano anual mais barato, pelo preço da página oficial. Reconhece ${emTexto(juntarE(catalogo))}.`)}`);
+  if (S.d.ajustes.dicas === false) return html`<section class="card" id="dicas">${h}<div class="status manual">Desligadas em Mais › Configurações › Opções.</div></section>`;
   // conferir o plano anual depende da IA; as dicas de categoria acima da média, não
-  if (!iaOn()) return h + `<div class="status manual">Com a IA desligada, os planos anuais não são conferidos.</div></section>`;
-  if (!st && FALTA.has('dicas')) return h + faltaCartao('dicas') + '</section>';
-  if (!st) h += `<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>`;
-  else if (!subs.length) h += `<div class="status manual">Nenhuma dessas assinaturas nos seus fixos ou faturas.</div>`;
+  if (!iaOn()) return html`<section class="card" id="dicas">${h}<div class="status manual">Com a IA desligada, os planos anuais não são conferidos.</div></section>`;
+  if (!st && FALTA.has('dicas')) return html`<section class="card" id="dicas">${h}${faltaCartao('dicas')}</section>`;
+  if (!st) h = juntar(h, html`<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>`);
+  else if (!subs.length) h = juntar(h, html`<div class="status manual">Nenhuma dessas assinaturas nos seus fixos ou faturas.</div>`);
   else {
-    h += subs.map(a => {
+    h = juntar(h, subs.map(a => {
       const er = a.status === 'ok' ? economiaReal(a.valor, a.preco_anual) : null;
       const txt = !er ? a.texto : er.real >= 10
         ? `No plano anual você economiza ${a.estimado ? 'cerca de ' : ''}${brl(er.real, 0)} por ano, já descontando o que o dinheiro renderia ${er.rs.onde}.`
         : `O anual tem ${brl(er.desconto, 0)} de desconto, mas o dinheiro rendendo ${er.rs.onde} daria quase o mesmo. Não vale trocar.`;
       const quando = a.conferido && !['conferindo', 'ja_anual'].includes(a.status) ? ` Conferido em ${fData(pData(a.conferido))}.` : '';
       const mesmoNome = semAcento(a.descricao) === semAcento(a.nome);
-      return `<div class="ass-row"><span class="ini" style="--c:${corCat(a)}">${esc((a.nome || '?').slice(0, 1))}</span>
-        <div class="op-t"><b>${esc(a.descricao)}</b><span>${brl(a.valor)} ${a.freq_anual ? 'por ano' : 'por mês'}${mesmoNome ? '' : ' · ' + esc(a.nome)}${a.origem === 'lancamentos' ? ' · nas faturas' : ''}</span><span class="ass-st ${a.status === 'ok' ? 'ok' : ''}">${esc(txt)}${quando}</span></div></div>`;
-    }).join('');
+      return html`<div class="ass-row"><span class="ini" style="--c:${corCat(a)}">${(a.nome || '?').slice(0, 1)}</span>
+        <div class="op-t"><b>${a.descricao}</b><span>${brl(a.valor)} ${a.freq_anual ? 'por ano' : 'por mês'}${mesmoNome ? '' : ' · ' + emTexto(a.nome)}${a.origem === 'lancamentos' ? ' · nas faturas' : ''}</span><span class="ass-st ${a.status === 'ok' ? 'ok' : ''}">${txt}${quando}</span></div></div>`;
+    }));
   }
   // quando o app procurou assinaturas e conferiu os preços pela última vez (sozinho, uma vez por dia, ou no Conferir agora)
-  if (st && st.conferindo && st.progresso) h += progConf(st.progresso);
-  else if (st) h += `<p class="dica-quando">${ic('clock', 'ic ic-s')}<span>${st.conferindo ? 'Conferindo agora…' : st.atualizado ? `Última verificação: ${quandoLongo(st.atualizado)}.` : 'Ainda não verificado. Toque em Conferir agora.'}</span></p>`;
-  h += `<div class="dica-btns"><button class="btn out" data-a="dicas-conferir"${st && st.conferindo ? ' disabled' : ''}>${ic('refresh')}${st && st.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>
-    ${fora ? `<button class="btn" data-a="dicas-voltar">${ic('eye')}Mostrar dispensadas (${fora})</button>` : ''}</div>`;
-  if (st && st.dolar && st.dolar.valor) h += `<p class="nota solta">Planos em dólar: dólar do Banco Central (${brl(st.dolar.valor)} em ${esc(st.dolar.data || '')}) mais IOF e câmbio do cartão.</p>`;
-  return h + `</section>`;
+  if (st && st.conferindo && st.progresso) h = juntar(h, progConf(st.progresso));
+  else h = juntar(h, st ? html`<p class="dica-quando">${ic('clock', 'ic ic-s')}<span>${st.conferindo ? 'Conferindo agora…' : st.atualizado ? `Última verificação: ${quandoLongo(st.atualizado)}.` : 'Ainda não verificado. Toque em Conferir agora.'}</span></p>` : '');
+  h = juntar(h, html`<div class="dica-btns"><button class="btn out" data-a="dicas-conferir" ?disabled=${st && st.conferindo}>${ic('refresh')}${st && st.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>
+    ${fora ? html`<button class="btn" data-a="dicas-voltar">${ic('eye')}Mostrar dispensadas (${fora})</button>` : ''}</div>`);
+  h = juntar(h, (st && st.dolar && st.dolar.valor) ? html`<p class="nota solta">Planos em dólar: dólar do Banco Central (${brl(st.dolar.valor)} em ${st.dolar.data || ''}) mais IOF e câmbio do cartão.</p>` : '');
+  return html`<section class="card" id="dicas">${h}</section>`;
 }
 
 // "hoje às 15:45", "ontem às 09:10", "28/10 às 14:20"
@@ -182,19 +183,19 @@ export function abrirDicaAnual(id) {
 export function ecoDA() {
   const e = economiaReal(DA.x.valor, +DA.valor || 0);
   if (e.desconto <= 0.005) return 'Com esse valor, o anual não sai mais barato.';
-  if (e.real <= 0.005) return `O desconto é de ${brl(e.desconto)}, mas deixar o dinheiro rendendo ${esc(e.rs.onde)} e pagar por mês sai melhor.`;
-  return `Você economiza <b>${brl(e.real)}</b> por ano: ${brl(e.desconto)} de desconto menos ${brl(e.rende)} que o dinheiro renderia ${esc(e.rs.onde)}, já com IR.`;
+  if (e.real <= 0.005) return `O desconto é de ${brl(e.desconto)}, mas deixar o dinheiro rendendo ${emTexto(e.rs.onde)} e pagar por mês sai melhor.`;
+  return html`Você economiza <b>${brl(e.real)}</b> por ano: ${brl(e.desconto)} de desconto menos ${brl(e.rende)} que o dinheiro renderia ${e.rs.onde}, já com IR.`;
 }
 function montarDicaAnual() {
   const { x } = DA, mes = MESES_LONGOS[+DA.data.slice(5, 7) - 1];
-  const corpo = `<p class="da-intro">Troque para o plano anual em <a href="${esc(x.fonte)}" target="_blank" rel="noopener">${esc(x.dominio)}</a> e confirme aqui: ${x.origem === 'fixo' ? 'o fixo mensal para e entra um anual.' : 'entra um fixo anual.'}</p>
+  const corpo = html`<p class="da-intro">Troque para o plano anual em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a> e confirme aqui: ${x.origem === 'fixo' ? 'o fixo mensal para e entra um anual.' : 'entra um fixo anual.'}</p>
     <div class="cmp-anual"><div><span>Hoje</span><b>${brl(x.valor)}</b><small>por mês · ${brl(12 * x.valor, 0)} por ano</small></div>
       <div><span>No anual</span><b>${fmtPreco(x.anual, x.moeda)}</b><small>por ano, na página oficial</small></div></div>
-    <div class="campo"><label for="da-valor">Valor da cobrança anual</label><div class="pref grande${DA.erro ? ' erro' : ''}"><span>R$</span><input id="da-valor" data-da="valor" aria-required="true" inputmode="numeric" value="${DA.valor ? NF2.format(DA.valor) : ''}"></div>
-      <div class="ajuda">${x.estimado ? `Estimado no câmbio de hoje: ${fmtPreco(x.anual, x.moeda)}.` : `Preço da página oficial.`}</div>${DA.erro ? `<div class="msg-erro">${DA.erro}</div>` : ''}</div>
-    ${campoData('da-data', 'Primeira cobrança anual', DA.data, 'data-da="data"', { ajuda: `Todo ano em ${mes}${x.cartao ? ', na fatura do cartão' : ''}.` })}
-    <div class="eco-linha" id="da-eco">${ecoDA()}</div>`;
-  return { titulo: `${esc(x.nome)} no plano anual`, corpo, pe: `<button class="btn pri" data-a="da-ok">${ic('calendar')}Mudar para anual</button>` };
+    <div class="campo"><label for="da-valor">Valor da cobrança anual</label><div class="pref grande" ${classes({ erro: DA.erro })}><span>R$</span><input id="da-valor" data-da="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(DA.valor ? NF2.format(DA.valor) : '')}></div>
+      <div class="ajuda">${x.estimado ? `Estimado no câmbio de hoje: ${fmtPreco(x.anual, x.moeda)}.` : `Preço da página oficial.`}</div>${DA.erro ? html`<div class="msg-erro">${DA.erro}</div>` : ''}</div>
+    ${campoData('da-data', 'Primeira cobrança anual', DA.data, { 'data-da': 'data' }, { ajuda: `Todo ano em ${mes}${x.cartao ? ', na fatura do cartão' : ''}.` })}
+    <div class="eco-linha" id="da-eco" ${renderInto(ecoDA())}></div>`;
+  return { titulo: `${emTexto(x.nome)} no plano anual`, corpo, pe: html`<button class="btn pri" data-a="da-ok">${ic('calendar')}Mudar para anual</button>` };
 }
 export function confirmarDicaAnual() {
   const { x, vistos } = DA;

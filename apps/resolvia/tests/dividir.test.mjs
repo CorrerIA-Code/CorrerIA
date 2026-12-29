@@ -96,7 +96,7 @@ function ferr({ on = {}, pessoas = CASA4, falhou = [] } = {}) {
     call: async () => {},
     changed() {},
     recurring: { rules: () => [], ruleFor: () => null, setRule() {} },
-    inventario: { state: { comodos: [], itens: [] } },
+    inventaria: { state: { comodos: [], itens: [] } },
     placar: { read: () => null, mirrored: () => null },
     on: () => ({ due: true, dividir: true, tempo: true, points: true, ...on }),
     prefs: () => store.prefs.app,

@@ -42,9 +42,9 @@ def cartoes_rel(d, aba, tem):
             "ordem": [x for x in calc.relatorio_a_mostrar(d["ajustes"], aba) if x in tem]}
 
 
-def dados_relatorio(d, agora=None, inventario=None, detalhar=False, usuario=""):
+def dados_relatorio(d, agora=None, inventaria=None, detalhar=False, usuario=""):
     """O que vai no Relatório de patrimônio, na página e no PDF: a casa toda. O patrimônio é o mesmo do Início; o dinheiro de terceiros fica
-    à parte. inventario: os itens do InventarIA, que entram em Bens junto com os daqui. detalhar: os bens um por um; sem ele, uma linha
+    à parte. inventaria: os itens do InventarIA, que entram em Bens junto com os daqui. detalhar: os bens um por um; sem ele, uma linha
     para os imóveis e outra para os outros bens. usuario: o nome de quem abriu, para os investimentos sem conta num banco com várias
     pessoas."""
     ind = d["indices"]
@@ -57,7 +57,7 @@ def dados_relatorio(d, agora=None, inventario=None, detalhar=False, usuario=""):
                    "ano1": calc.valor_em(i, ind, 1, corrigir), "ano5": calc.valor_em(i, ind, 5, corrigir)} for i in invs}
     e_bem = lambda i: i.get("tipo") == "bens"  # noqa: E731
     meu = lambda i: i.get("titular") != "terceiros"  # noqa: E731
-    nomes_cat = dict(bens.NOMES_PADRAO, **((inventario or {}).get("categorias") or {}))
+    nomes_cat = dict(bens.NOMES_PADRAO, **((inventaria or {}).get("categorias") or {}))
 
     def linha_inv(inv, data_bem=True):
         venc = calc.parse_data(inv.get("vencimento"))
@@ -90,7 +90,7 @@ def dados_relatorio(d, agora=None, inventario=None, detalhar=False, usuario=""):
     seus = [i for i in invs if meu(i) and not e_bem(i)]
     if seus:
         secoes.append(secao("Seu dinheiro", [linha_inv(i) for i in seus], COLUNAS_INVEST, "dinheiro"))
-    itens_casa = (inventario or {}).get("itens") or []
+    itens_casa = (inventaria or {}).get("itens") or []
     da_casa = [linha_casa(it) for it in itens_casa]
     meus_bens = [i for i in invs if meu(i) and e_bem(i)]
     bens_seus = [linha_inv(i) for i in meus_bens] + da_casa
@@ -148,7 +148,7 @@ def dados_relatorio(d, agora=None, inventario=None, detalhar=False, usuario=""):
             "quantidade": sum(1 for i in invs if not e_bem(i)), "n_bens": sum(1 for i in invs if e_bem(i)) + len(da_casa),
             "total": total_bancos, "resumo": resumo, "secoes": secoes, "rodape": rodape, **calc.cores(d["ajustes"]),
             "bancos": [(n, v, v / total_bancos * 100 if total_bancos else 0) for n, v in sorted(por_banco.items(), key=lambda x: -x[1])],
-            "aviso": (inventario or {}).get("aviso") or "",
+            "aviso": (inventaria or {}).get("aviso") or "",
             "detalhar": bool(detalhar), "tem_bens": bool(bens_seus), "tem_imoveis": tem_imoveis,
             "vazio": "Nenhum investimento cadastrado.",
             **cartoes_rel(d, "patrimonio", {"p_resumo", *(s["id"] for s in secoes), *(["bancos"] if por_banco else [])})}
@@ -274,13 +274,13 @@ def cartoes_html(r, por, grade=True, aviso=""):
 
 
 @common.valor_junto
-def gerar_relatorio(d, tema=None, inventario=None, detalhar=False, usuario="", parte=False):
+def gerar_relatorio(d, tema=None, inventaria=None, detalhar=False, usuario="", parte=False):
     """O relatório de patrimônio em HTML, para ver; o Baixar PDF leva ao mesmo em PDF, porque o app do Home Assistant no Android não imprime
     a página. tema: "claro" ou "escuro"; sem ele, o de Mais › Aparência e, no automático, o do Home Assistant ou do aparelho. No papel é
     sempre claro. detalhar: os bens um por um; o interruptor da página começa desligado e vai junto no Baixar PDF."""
     tema = tema if tema in ("claro", "escuro") else d["ajustes"].get("tema") if d["ajustes"].get("tema") in ("claro", "escuro") else None
     attr_tema = {"claro": ' data-theme="light"', "escuro": ' data-theme="dark"'}.get(tema, "")
-    r = dados_relatorio(d, inventario=inventario, detalhar=detalhar, usuario=usuario)
+    r = dados_relatorio(d, inventaria=inventaria, detalhar=detalhar, usuario=usuario)
     e = html.escape
 
     por = {}
@@ -366,10 +366,10 @@ main{{max-width:860px;margin:0 auto}}
 </main></body></html>""".encode("utf-8")
 
 
-def gerar_relatorio_pdf(d, inventario=None, detalhar=False, usuario=""):
+def gerar_relatorio_pdf(d, inventaria=None, detalhar=False, usuario=""):
     """O mesmo relatório em PDF (A4 deitada, sempre claro): o resumo, os investimentos e os bens (com quanto mudam por mês e o valor em 1 e
     em 5 anos) e a divisão por banco."""
-    r = dados_relatorio(d, inventario=inventario, detalhar=detalhar, usuario=usuario)
+    r = dados_relatorio(d, inventaria=inventaria, detalhar=detalhar, usuario=usuario)
     doc = pdf.Documento("Relatório · GerencIA", deitada=True)
     TXT, MUT, LIN, LIN2 = (0.08, 0.10, 0.13), (0.36, 0.40, 0.45), (0.85, 0.87, 0.90), (0.92, 0.93, 0.95)
     COR, LETRA = pdf.cor_rgb(r["cor"]), pdf.cor_rgb(r["cor_letra"])

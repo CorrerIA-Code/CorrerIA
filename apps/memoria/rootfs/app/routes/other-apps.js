@@ -10,7 +10,7 @@ import { sameName } from "../services/schedule.js";
 import { falhaDoPrograma } from "../shared/falha.js";
 import { log, sendJson } from "../shared/http.js";
 import { store, fora, historico, ai, aiOff, nbOn, compras, comprasOn, equipsOn } from "../services/context.js";
-import { correria, integracao, inventario, broadcast } from "../services/wiring.js";
+import { correria, integracao, inventaria, broadcast } from "../services/wiring.js";
 import { recursosAqui, mandarAoNotebook } from "../integrations/notebook-screen.js";
 import { dadosDaTela, invCtx } from "../integrations/inventory-screen.js";
 import { peopleSafe } from "../services/people.js";
@@ -50,8 +50,8 @@ export async function handleTools(req, res) {
       if (aiOff()) throw new Error("a IA está desligada no MemorIA (Mais › Configurações › Integrações › Usar IA).");
       return ai.extract(x);
     };
-    if (!conheceInv(invCtx(), body.argumentos)) await leAgora(inventario); // Antes de dizer que não existe
-    const vencendo = body.nome === "cardapio" ? vencendoIn(await inventario.consumiveis(), new Date()) : [];
+    if (!conheceInv(invCtx(), body.argumentos)) await leAgora(inventaria); // Antes de dizer que não existe
+    const vencendo = body.nome === "cardapio" ? vencendoIn(await inventaria.consumiveis(), new Date()) : [];
     const out =
       body.nome === "ler_arquivo"
         ? { texto: await lerArquivo(body.argumentos, body.anexo, ler, Array.isArray(body.anexos) ? body.anexos : null), events: [] }

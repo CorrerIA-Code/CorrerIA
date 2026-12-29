@@ -1,4 +1,5 @@
 /* O que abre e fecha, e as abas que rolam. */
+import { foldButton } from "../shared/fold-title.js";
 import { acrescentar, html } from "../shared/lit.js";
 import { FECHADAS_KEY, fechadas } from "./title-icons.js";
 
@@ -9,13 +10,12 @@ export function aplicaDobras(){
     var cab = p.firstElementChild;
     if (!cab || !(cab.classList.contains('set-head') || cab.classList.contains('sec-head'))) return;
     if (p.id === 'dadosAviso' || p.id === 'comecar' || p.closest('#relCorpo')) return;
-    var k = chaveSecao(p); if (!k) return;
-    var alvo = cab.classList.contains('set-head') ? cab.querySelector('h2') : cab;
+    var k = chaveSecao(p), h = cab.querySelector('h2, h3'); if (!k || !h) return;
     // Um cartão com o data-inicio-fechado (o Mais fontes de preço) começa fechado, e a chave guardada diz que a pessoa o abriu, como no ResolvIA e
     // no MemorIA; com o que se procura dentro dele, aparece aberto (buscando)
     var off = (f.indexOf(k) >= 0) !== p.hasAttribute('data-inicio-fechado') && !p.classList.contains('buscando');
     p.classList.add('dobra'); p.classList.toggle('fechada', off);
-    alvo.setAttribute('role', 'button'); alvo.tabIndex = -1; alvo.setAttribute('aria-expanded', String(!off));
+    foldButton(h).setAttribute('aria-expanded', String(!off));
   });
 }
 export function alternaDobra(alvo){
@@ -32,12 +32,12 @@ export function alternaDobra(alvo){
   aplicaDobras();
   window.semPular.acertar();
 }
+// O cabeçalho inteiro fecha e abre com o mouse e o dedo; o teclado e o leitor de tela, pelo botão de dentro do título
 function alvoDobra(e){
-  if (e.target.closest('button, a, input, select, textarea, label')) return null;
+  if (e.target.closest('button:not(.fold-btn), a, input, select, textarea, label')) return null;
   return e.target.closest('.panel.dobra > .set-head > h2, .panel.dobra > .sec-head');
 }
 document.addEventListener('click', function(e){ var a = alvoDobra(e); if (a) alternaDobra(a); });
-document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' && e.key !== ' ') return; var a = alvoDobra(e); if (a){ e.preventDefault(); alternaDobra(a); } });
 // As pontas valem para as três barras (as Configurações, as Lojas e as categorias das Ofertas)
 export function marcaAbas(){ Array.prototype.forEach.call(document.querySelectorAll('.mais-abas'), pontasDasAbas); }
 function pontasDasAbas(t){

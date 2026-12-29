@@ -246,7 +246,7 @@ def marcas_do_item(nome, cfg=None, gostos=None):
     est, msg = _estado_marcas(nome)
     out = {"item": nome, "estado": est, "msg": msg, "gostos": tastes.gostos_ligados(cfg)}
     if restock.repor_ligado(cfg, "inventario") and not out["gostos"]:  # Ligado aqui, sem o InventarIA compartilhando: diz por quê
-        out["aviso_gostos"] = inventory.INVENTARIO_NAO_COMPARTILHA
+        out["aviso_gostos"] = inventory.INVENTARIA_NAO_COMPARTILHA
     salvo = _marcas_guardadas().get(text.norm(nome))
     if not isinstance(salvo, dict):
         return out

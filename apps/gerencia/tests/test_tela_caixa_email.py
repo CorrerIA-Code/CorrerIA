@@ -1,4 +1,4 @@
-"""Na tela: a conta de e-mail das faturas sem o Home Assistant (o cartão Faturas por e-mail no site próprio). E-mails e senhas inventados."""
+"""Na tela: a conta de e-mail das faturas sem o Home Assistant (o cartão Faturas por e-mail no site do CorrerIA). E-mails e senhas inventados."""
 import os
 import unittest
 

@@ -6,7 +6,8 @@
    - A escolhida: o botão com a classe on ganha o aria-pressed (na barra de baixo, o aria-current), e os outros do mesmo campo também. O que já diz o
      estado dele fica como está.
    - A janela: o papel (role=dialog) e o nome, que é o título dela. Aberta, ela recebe o foco, também no celular (o leitor de tela começa nela; o teclado
-     não abre); fechada, ele volta para quem a abriu, se ninguém mais o pegou.
+     não abre), e de novo se ele se perder com ela aberta (o campo desenhado outra vez, o que o teclado do celular tirou); fechada, ele volta para quem a
+     abriu, se ninguém mais o pegou.
    - A linha com a alça (.grip): com o foco em qualquer coisa dela, Alt com as setas leva a linha para cima ou para baixo; quem muda a ordem é o app, que
      ouve o «row-move» na alça ({ step: -1 ou 1 }). O foco vai junto e o leitor de tela diz o lugar novo.
    - A linha com a lixeira fora do Tab: Alt com o Delete toca nela; o foco fica na linha que tomou o lugar.
@@ -110,18 +111,25 @@
   let opener = null;
   let last = null; // o último botão ou campo mexido fora de uma janela
   let frame = 0;
+  let moving = false;
+  let erasing = false; // a linha que se apaga: quem põe o foco é ela
+  const isChoosing = () => !!window.__selectSheet && window.__selectSheet.isOpen(); // a folha das caixas de seleção, por cima
   function followWindow() {
     frame = 0;
     if (!root()) return;
     const top = topWindow();
     const now = focused();
-    if (top && top !== current && !isInside(now, top)) {
+    const isLost = !now || now === root().host;
+    if (top && !isInside(now, top) && (top !== current || (isLost && !moving && !erasing && !isChoosing()))) {
       if (!top.hasAttribute("tabindex")) top.tabIndex = -1;
       top.focus({ preventScroll: true });
     }
     if (top && !current) opener = last;
-    if (!top && current && (!now || now === root().host) && isVisible(opener)) opener.focus({ preventScroll: true });
+    if (!top && current && isLost && isVisible(opener)) opener.focus({ preventScroll: true });
     current = top;
+  }
+  function followSoon() {
+    if (!frame) frame = requestAnimationFrame(followWindow);
   }
   function onTouch(e) {
     const el = e.composedPath()[0];
@@ -198,7 +206,6 @@
     return row ? gripsIn(row.parentElement).filter((g) => { const r = rowOfGrip(g); return r && r.parentElement === row.parentElement; }) : [];
   }
 
-  let moving = false;
   function moveRow({ row, grip }, step, from) {
     const label = grip.getAttribute("aria-label");
     const list = siblings(grip, label);
@@ -224,9 +231,11 @@
     const at = [...list.children].indexOf(row);
     const which = all(FOCUSABLE, row).indexOf(from);
     const before = topWindow();
+    erasing = true;
     trash.click();
     const lost = () => { const a = focused(); return !a || a === (root().host || null) || !a.isConnected; };
     wait(lost, (ok) => {
+      erasing = false;
       if (!ok || topWindow() !== before) return; // a pergunta que se abriu ou o app que já pôs o foco
       const next = list.isConnected ? list.children[at] || list.children[at - 1] : null;
       const target = (next && (all(FOCUSABLE, next).filter(isVisible)[which] || all(FOCUSABLE, next).find(isVisible))) || (before && (before.matches("[tabindex]") ? before : stopsIn(before)[0]));
@@ -292,7 +301,7 @@
     if (!root()) return;
     markChoices();
     nameWindows();
-    if (!frame) frame = requestAnimationFrame(followWindow);
+    followSoon();
     if (pending) waitQuiet();
   }
 
@@ -302,8 +311,8 @@
     groups = o.grupos || "";
     current = opener = last = null;
     frame = 0;
-    moving = hinted = false;
-    const listeners = [["keydown", onKey], ["focusin", onFocus], ["focusin", onTouch], ["pointerdown", onTouch], ["pointerover", onHover]];
+    moving = erasing = hinted = false;
+    const listeners = [["keydown", onKey], ["focusin", onFocus], ["focusin", onTouch], ["focusout", followSoon], ["pointerdown", onTouch], ["pointerover", onHover]];
     for (const [name, fn] of listeners) window.addEventListener(name, fn, true);
     const observer = typeof MutationObserver === "function" ? new MutationObserver(refresh) : null;
     const watched = root() === document ? document.documentElement : root();

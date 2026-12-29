@@ -8,9 +8,10 @@ import { $ } from "../core/constants.js";
 import { pintarFolhaDepois } from "../core/events-input.js";
 import { REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
 import { FDS, MESES_LONGOS, OUTRO_ATE, acharLanc, addYm, ajustaFds, catDe, chaveDescricao, chavePago, contaDe, contas, dataNoMes, diaExtenso, diaUtil, ehAporte, ehEstorno, feriado, maiuscula, mesesFixo, numeroOutro, recPorId, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { NF2, brl, clone, corOk, esc, fData, hoje, iso, pData, plural } from "../helpers/format.js";
+import { NF2, brl, clone, corOk, fData, hoje, iso, pData, plural } from "../helpers/format.js";
 import { bancoDe, porEscopo, valorHoje } from "../helpers/investments-math.js";
 import { camOk } from "../shared/camera.js";
+import { attrs, classes, emTexto, html, juntar, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { pessoasContas } from "./bank-form.js";
 import { dividirOn, parteRacha, rachaDe, semDesde } from "./cash-flow.js";
@@ -38,8 +39,8 @@ export function ultimaConta(tipo) {
 export function escolher({ titulo, texto, opcoes }) {
   abrirFolha(() => ({
     titulo,
-    corpo: `<p class="conf-txt">${texto}</p>`,
-    pe: `<div class="pe-col">${opcoes.map((o, i) => `<button class="btn${o.perigo ? ' perigo' : o.pri ? ' pri' : ''}" data-a="escolha" data-v="${i}">${ic(o.icone || (o.perigo ? 'trash' : o.pri ? 'check' : 'chev'), 'ic-s')}${o.rotulo}</button>`).join('')}
+    corpo: html`<p class="conf-txt">${texto}</p>`,
+    pe: html`<div class="pe-col">${opcoes.map((o, i) => html`<button class="btn${o.perigo ? ' perigo' : o.pri ? ' pri' : ''}" data-a="escolha" data-v="${i}">${ic(o.icone || (o.perigo ? 'trash' : o.pri ? 'check' : 'chev'), 'ic-s')}${o.rotulo}</button>`)}
       <button class="btn" data-a="fechar">${ic('x')}Cancelar</button></div>`,
   }), null, !!FOLHA);
   FOLHA.opcoes = opcoes;
@@ -49,7 +50,7 @@ export function escolher({ titulo, texto, opcoes }) {
 export function abrirEscolhaBen() {
   abrirFolha(() => ({
     titulo: 'Adicionar',
-    corpo: `<div class="escolhas">
+    corpo: html`<div class="escolhas">
       <button class="op" data-a="ben-novo"><span class="op-ic ok">${ic('gift')}</span><span class="op-t"><b>Benefício</b><span>Crédito, vantagem, seguro ou milhas de um plano, conta ou cartão</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="meta-nova"><span class="op-ic neutro">${ic('trend')}</span><span class="op-t"><b>Oportunidade</b><span>O que falta para ganhar mais: investindo, gastando ou mudando de plano</span></span>${ic('chev', 'chev')}</button>
     </div>`,
@@ -58,18 +59,18 @@ export function abrirEscolhaBen() {
 export function abrirEscolhaNovo() {
   abrirFolha(() => ({
     titulo: 'Adicionar',
-    corpo: `<div class="escolhas">
+    corpo: html`<div class="escolhas">
       <button class="op" data-a="lanc-novo" data-v="despesa"><span class="op-ic alerta">${ic('minus')}</span><span class="op-t"><b>Despesa</b><span>Conta, compra, gasto fixo ou parcelado</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="lanc-novo" data-v="receita"><span class="op-ic ok">${ic('plus')}</span><span class="op-t"><b>Recebimento</b><span>Salário, freelance, pix recebido</span></span>${ic('chev', 'chev')}</button>
-      ${estadoHoras().pronto ? `<button class="op" data-a="horas-nova"><span class="op-ic ok">${ic('clock')}</span><span class="op-t"><b>Horas trabalhadas</b><span>As horas de um dia, para o salário por hora</span></span>${ic('chev', 'chev')}</button>` : ''}
+      ${estadoHoras().pronto ? html`<button class="op" data-a="horas-nova"><span class="op-ic ok">${ic('clock')}</span><span class="op-t"><b>Horas trabalhadas</b><span>As horas de um dia, para o salário por hora</span></span>${ic('chev', 'chev')}</button>` : ''}
       <button class="op" data-a="aporte-novo"><span class="op-ic apo">${ic('wallet')}</span><span class="op-t"><b>Aporte</b><span>Compromisso de aplicar nos seus investimentos</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="ia" data-v="caixa"><span class="op-ic">${ic('ia')}</span><span class="op-t"><b>Ler com IA</b><span>Fatura em PDF, print, foto de papel ou texto do WhatsApp</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="extrato"><span class="op-ic neutro">${ic('sheet')}</span><span class="op-t"><b>Trazer o extrato</b><span>O arquivo OFX ou CSV que o banco deixa baixar</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="novo-inv"><span class="op-ic neutro">${ic('wallet')}</span><span class="op-t"><b>Investimento</b><span>CDB, Tesouro, poupança, ações</span></span>${ic('chev', 'chev')}</button>
-      ${S.d.investimentos.length ? `<button class="op" data-a="ia-saldos" data-v=""><span class="op-ic">${ic('ia')}</span><span class="op-t"><b>Atualizar investimentos</b><span>Lista com o valor de agora de cada investimento; a IA calcula os aportes</span></span>${ic('chev', 'chev')}</button>` : ''}
+      ${S.d.investimentos.length ? html`<button class="op" data-a="ia-saldos" data-v=""><span class="op-ic">${ic('ia')}</span><span class="op-t"><b>Atualizar investimentos</b><span>Lista com o valor de agora de cada investimento; a IA calcula os aportes</span></span>${ic('chev', 'chev')}</button>` : ''}
       <button class="op" data-a="ben-novo"><span class="op-ic ok">${ic('gift')}</span><span class="op-t"><b>Benefício</b><span>Crédito, vantagem, seguro ou milhas de um plano, conta ou cartão</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="meta-nova"><span class="op-ic neutro">${ic('trend')}</span><span class="op-t"><b>Oportunidade</b><span>O que falta para ganhar mais: investindo, gastando ou mudando de plano</span></span>${ic('chev', 'chev')}</button>
-      ${finOn() ? `<button class="op" data-a="fin-novo"><span class="op-ic alerta">${ic('hand-coins')}</span><span class="op-t"><b>Financiamento</b><span>A casa, o carro ou um empréstimo em parcelas</span></span>${ic('chev', 'chev')}</button>` : ''}
+      ${finOn() ? html`<button class="op" data-a="fin-novo"><span class="op-ic alerta">${ic('hand-coins')}</span><span class="op-t"><b>Financiamento</b><span>A casa, o carro ou um empréstimo em parcelas</span></span>${ic('chev', 'chev')}</button>` : ''}
     </div>`,
   }));
 }
@@ -124,20 +125,20 @@ export function somarAporte(d, x, tinha, inv) {
 export function ajudaDesfazAporte(f) {
   const x = f.aporte && f.pagoOrig && !f.pago ? S.d.lancamentos.find(l => l.id === f.id) : null, v = x ? aplicadoDe(x) : 0;
   const inv = v ? S.d.investimentos.find(i => i.id === x.investimento) : null;
-  return inv ? `<div class="ajuda">${esc(inv.nome)}: ${brl(valorHoje(inv))} → ${brl(Math.max(0, valorHoje(inv) - v))}.</div>` : '';
+  return inv ? html`<div class="ajuda">${inv.nome}: ${brl(valorHoje(inv))} → ${brl(Math.max(0, valorHoje(inv) - v))}.</div>` : '';
 }
 // Aporte aplicado: para onde foi o dinheiro. No cadastro do compromisso (a aplicar) não precisa;
 // para dar como aplicado, sim (se houver investimentos), e o valor soma a ele.
 export function invsDoAporte() { return porEscopo('meu'); }
 export function campoInvestimentoAporte(o, chave = 'lf-inv') {
   const lista = invsDoAporte();
-  if (!lista.length) return `<div class="campo"><div class="lbl">Em qual investimento</div><p class="ajuda" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
+  if (!lista.length) return html`<div class="campo"><div class="lbl">Em qual investimento</div><p class="ajuda" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
   if (!o.investimento && lista.length === 1) o.investimento = lista[0].id;
   const sel = lista.find(i => i.id === o.investimento);
-  return `<div class="campo"><div class="lbl">Em qual investimento</div><div class="chips" style="margin:0">
-    ${lista.map(i => `<button class="chip${o.investimento === i.id ? ' on' : ''}" data-a="${chave}" data-v="${esc(i.id)}" style="--c:${corOk(bancoDe(i.banco)?.cor) || 'var(--c0)'}"><span class="bol"></span>${esc(i.nome)}</button>`).join('')}</div>
-    ${o.erroInv ? `<div class="msg-erro">${esc(o.erroInv)}</div>` : ''}
-    ${sel ? `<div class="ajuda">${esc(sel.nome)}: ${brl(valorHoje(sel))} → ${brl(valorHoje(sel) + (+o.valor || 0))}.</div>` : ''}</div>`;
+  return html`<div class="campo"><div class="lbl">Em qual investimento</div><div class="chips" style="margin:0">
+    ${lista.map(i => html`<button class="chip${o.investimento === i.id ? ' on' : ''}" data-a="${chave}" data-v="${i.id}" style="--c:${corOk(bancoDe(i.banco)?.cor) || 'var(--c0)'}"><span class="bol"></span>${i.nome}</button>`)}</div>
+    ${o.erroInv ? html`<div class="msg-erro">${o.erroInv}</div>` : ''}
+    ${sel ? html`<div class="ajuda">${sel.nome}: ${brl(valorHoje(sel))} → ${brl(valorHoje(sel) + (+o.valor || 0))}.</div>` : ''}</div>`;
 }
 
 // Adicionar › Nova despesa e Novo investimento: trazer de mensagem, arquivo ou fala, em quadrinhos tracejados logo depois do nome, como no ResolvIA
@@ -146,13 +147,13 @@ export function campoInvestimentoAporte(o, chave = 'lf-inv') {
 export const MODOS_BEN = ['ben', 'milhas', 'metas'];
 export function tilesIA(modo) {
   // O extrato por arquivo não usa a IA: aparece também com ela desligada
-  const ext = modo === 'caixa' ? `<button type="button" class="link imp-saldos" data-a="extrato" data-sobre="1">${ic('sheet', 'ic-s')}Trazer o extrato</button>` : '';
-  if (!iaOn()) return ext && `<div class="campo imp-campo sem-ia">${ext}</div>`;
+  const ext = modo === 'caixa' ? html`<button type="button" class="link imp-saldos" data-a="extrato" data-sobre="1">${ic('sheet', 'ic-s')}Trazer o extrato</button>` : '';
+  if (!iaOn()) return ext && html`<div class="campo imp-campo sem-ia">${ext}</div>`;
   const ben = MODOS_BEN.includes(modo), pdf = modo === 'caixa' || ben, voz = !ben && vozPronta();
-  const t = (inicio, icone, txt, nota) => `<button type="button" class="imp-tile" data-a="ia-de" data-v="${modo}" data-ini="${inicio}">${ic(icone)}<span>${txt}${nota ? `<small>${nota}</small>` : ''}</span></button>`;
-  return `<div class="campo imp-campo" data-modo="${modo}"><div class="lbl">Trazer de mensagem ou imagem</div>
+  const t = (inicio, icone, txt, nota) => html`<button type="button" class="imp-tile" data-a="ia-de" data-v="${modo}" data-ini="${inicio}">${ic(icone)}<span>${txt}${nota ? html`<small>${nota}</small>` : ''}</span></button>`;
+  return html`<div class="campo imp-campo" data-modo="${modo}"><div class="lbl">Trazer de mensagem ou imagem</div>
     <div class="imp-tiles${voz ? ' quatro' : ''}">${t('texto', 'clipboard-paste', 'Colar mensagem')}${t('arquivo', modo === 'caixa' ? 'receipt' : 'image', pdf ? 'Escolher fotos ou PDF' : 'Escolher fotos')}${t('camera', 'scan', 'Digitalizar com\u00a0IA', camOk() ? '' : 'Precisa de endereço seguro')}${voz ? t('voz', 'mic', 'Falar') : ''}</div>
-    ${modo === 'invest' && S.d.investimentos.length && !(F && F.id) ? `<button type="button" class="link imp-saldos" data-a="ia-saldos" data-sobre="1" data-v="${esc(F && F.titular === 'terceiros' ? F.terceiro || '' : '')}">${ic('ia', 'ic-s')}Atualizar vários investimentos</button>` : ''}${ext}</div>`;
+    ${modo === 'invest' && S.d.investimentos.length && !(F && F.id) ? html`<button type="button" class="link imp-saldos" data-a="ia-saldos" data-sobre="1" data-v="${F && F.titular === 'terceiros' ? F.terceiro || '' : ''}">${ic('ia', 'ic-s')}Atualizar vários investimentos</button>` : ''}${ext}</div>`;
 }
 
 // Com a Conta de luz ligada, o valor deste mês do fixo dela vem do consumo e muda sozinho até ser pago (atualizar_energia): todo mês ainda não pago
@@ -169,10 +170,10 @@ export const nomesFixo = n => n === 1 ? ['deste mês', 'Salvar só este mês', '
   : ['desta vez', 'Salvar só esta vez', 'Salvar todas as vezes', 'esta vez'];
 // O Outro, com o lápis, no fim das opções; marcado, o número e, quando há mais de uma, a unidade em botões, logo abaixo. O data-diz é o escolhido em
 // palavras: o título fechado nunca diz só «Outro»
-export const btOutro = (on, attrs, diz) => `<button type="button" class="${on ? 'on' : ''}" ${on && diz != null ? `data-diz="${esc(diz || 'Nenhum')}" ` : ''}${attrs}>${ic('edit', 'ic-s')}Outro</button>`;
-export function numOutro(valor, attrs, { antes = 'A cada', depois = '', unidades = '', erro = '', ajuda = '' } = {}) {
-  const campo = `<div class="pref${erro ? ' erro' : ''}">${antes ? `<span>${antes}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(String(valor || ''))}" ${attrs}>${depois ? `<span>${depois}</span>` : ''}</div>`;
-  return `<div class="outro-n">${unidades ? `<div class="duo">${campo}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${unidades}</div></div></div>` : campo}${erro ? `<div class="msg-erro">${erro}</div>` : ''}${ajuda ? `<div class="ajuda">${ajuda}</div>` : ''}</div>`;
+export const btOutro = (on, attributes, diz) => html`<button type="button" class="${on ? 'on' : ''}" data-diz=${on && diz != null ? diz || 'Nenhum' : nothing} ${attrs(attributes)}>${ic('edit', 'ic-s')}Outro</button>`;
+export function numOutro(valor, attributes, { antes = 'A cada', depois = '', unidades = '', erro = '', ajuda = '' } = {}) {
+  const campo = html`<div class="pref" ${classes({ erro })}>${antes ? html`<span>${antes}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(String(valor || ''))} ${attrs(attributes)}>${depois ? html`<span>${depois}</span>` : ''}</div>`;
+  return html`<div class="outro-n">${unidades ? html`<div class="duo">${campo}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${unidades}</div></div></div>` : campo}${erro ? html`<div class="msg-erro">${erro}</div>` : ''}${ajuda ? html`<div class="ajuda">${ajuda}</div>` : ''}</div>`;
 }
 // numa janela: f.cada é o que foi digitado e f.cadaUn a unidade (form: o data- do campo; acao: a dos botões). cadaForm dá o
 // número como fica guardado (em minutos, dias ou meses; 0: fora da faixa) e naUnidade faz o caminho de volta (24 meses: 2 anos)
@@ -184,25 +185,25 @@ export function naUnidade(n, uns) {
   return UN_VALE[maior] && n % UN_VALE[maior] === 0 ? { cada: String(n / UN_VALE[maior]), cadaUn: maior } : { cada: String(n), cadaUn: un };
 }
 export function outroForm(f, form, acao, uns, { antes = 'A cada', erro = false, ajuda = '' } = {}) {
-  const un = u => `<button type="button" class="${f.cadaUn === u ? 'on' : ''}" role="radio" aria-checked="${f.cadaUn === u}" data-a="${acao}" data-k="cadaUn" data-v="${u}">${ic(uns[0] === 'minutos' ? 'clock' : 'calendar', 'ic-s')}${maiuscula(u)}</button>`;
-  return numOutro(f.cada, `id="${form}-cada" data-${form}="cada" aria-label="${antes ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}"`,
-    { antes, unidades: uns.map(un).join(''), erro: erro ? faixaOutro(f.cadaUn) : '', ajuda });
+  const un = u => html`<button type="button" class="${f.cadaUn === u ? 'on' : ''}" role="radio" aria-checked="${f.cadaUn === u}" data-a="${acao}" data-k="cadaUn" data-v="${u}">${ic(uns[0] === 'minutos' ? 'clock' : 'calendar', 'ic-s')}${maiuscula(u)}</button>`;
+  return numOutro(f.cada, { id: `${form}-cada`, [`data-${form}`]: 'cada', 'aria-label': `${antes ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}` },
+    { antes, unidades: pedacos(uns.map(un)), erro: erro ? faixaOutro(f.cadaUn) : '', ajuda });
 }
 export const digitarCada = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 3); pintarFolhaDepois(); };
 // nas Configurações, que gravam na hora: tocar no Outro começa em 10 dias, e o número grava ao sair dele (data-outro-dias)
 export function escolhaDias(k, acao, prontas, vale, rotulo, antes = '', cls = '', fim = '') {
   const outro = !prontas.some(([v]) => v === vale);
-  return `<div class="seg mini${cls}" data-sc-grade role="radiogroup" aria-label="${rotulo}">${prontas.map(([v, t, icone]) =>
-    `<button class="${v === vale ? 'on' : ''}" role="radio" aria-checked="${v === vale}" data-a="${acao}" data-v="${v}">${ic(icone || (v ? 'calendar' : 'x'), 'ic-s')}${t}</button>`).join('')}${
-    btOutro(outro, `role="radio" aria-checked="${outro}" data-a="${acao}" data-v="${outro ? vale : 10}"`)}</div>${
-    outro ? numOutro(vale, `data-outro-dias="${k}" aria-label="${fim ? `Quantos dias${fim}` : 'A cada quantos dias'}"`, { antes, depois: (vale === 1 ? 'dia' : 'dias') + fim }) : ''}`;
+  return html`<div class="seg mini${cls}" data-sc-grade role="radiogroup" aria-label="${rotulo}">${prontas.map(([v, t, icone]) =>
+    html`<button class="${v === vale ? 'on' : ''}" role="radio" aria-checked="${v === vale}" data-a="${acao}" data-v="${v}">${ic(icone || (v ? 'calendar' : 'x'), 'ic-s')}${t}</button>`)}${
+    btOutro(outro, { role: 'radio', 'aria-checked': outro, 'data-a': acao, 'data-v': outro ? vale : 10 })}</div>${
+    outro ? numOutro(vale, { 'data-outro-dias': k, 'aria-label': fim ? `Quantos dias${fim}` : 'A cada quantos dias' }, { antes, depois: (vale === 1 ? 'dia' : 'dias') + fim }) : ''}`;
 }
 // Se cair no fim de semana, no fixo novo (Todo mês, Todo ano, Outro) e no que já existe (vale no Salvar todos os meses). O exemplo é a próxima vez
 // que o dia cai num sábado, domingo ou feriado, a partir do mês da data.
 export function campoFds(f, r) {
   const v = FDS.includes(f.fds) ? f.fds : '', passo = r ? mesesFixo(r) : mesesForm(f);
   const dia = r ? +r.dia || 1 : +String(f.data).slice(8, 10) || 1, ym0 = ymDe(f.data);
-  const b = (k, icone, txt) => `<button class="${v === k ? 'on' : ''}" data-a="lf-set" data-k="fds" data-v="${k}">${ic(icone, 'ic-s')}${txt}</button>`;
+  const b = (k, icone, txt) => html`<button class="${v === k ? 'on' : ''}" data-a="lf-set" data-k="fds" data-v="${k}">${ic(icone, 'ic-s')}${txt}</button>`;
   let ex = '';
   for (let k = 0; v && !ex && k < (passo > 1 ? 8 : 12); k++) {
     const ym = addYm(ym0, k * passo), d0 = dataNoMes(ym, dia), w = pData(d0).getDay(), fer = feriado(d0);
@@ -211,9 +212,9 @@ export function campoFds(f, r) {
     ex = `Em ${MESES_LONGOS[+ym.slice(5) - 1]}${ano}, o dia ${+d0.slice(8)} ${fer && w !== 0 && w !== 6 ? `é feriado (${fer})` : `cai num ${DIAS_LONGOS[w]}`}: fica para ${DIAS_LONGOS[pData(d1).getDay()]}, ${+d1.slice(8)}${d1.slice(0, 7) !== d0.slice(0, 7) ? ` de ${MESES_LONGOS[+d1.slice(5, 7) - 1]}` : ''}.`;
   }
   const mudou = r && v !== (FDS.includes(r.fds) ? r.fds : '');
-  return `<div class="campo lf-fds"><div class="lbl">Se cair no fim de semana ou feriado</div><div class="seg mini" style="margin:0">
+  return html`<div class="campo lf-fds"><div class="lbl">Se cair no fim de semana ou feriado</div><div class="seg mini" style="margin:0">
     ${b('', 'calendar', 'No mesmo dia')}${b('seg', 'chev', 'No dia útil seguinte')}${b('sex', 'back', 'No dia útil anterior')}</div>
-    ${ex || mudou ? `<div class="ajuda">${ex}${ex && mudou ? ' ' : ''}${mudou ? `Vale no ${nomesFixo(passo)[2]}.` : ''}</div>` : ''}</div>`;
+    ${ex || mudou ? html`<div class="ajuda">${ex}${ex && mudou ? ' ' : ''}${mudou ? `Vale no ${nomesFixo(passo)[2]}.` : ''}</div>` : ''}</div>`;
 }
 /* O Abate no imposto, na despesa de Saúde ou de Educação. O lançamento (ou o fixo, para todos os meses dele) guarda ir {quem, doc: o CPF ou CNPJ de
    quem recebeu, volta: o que o plano devolveu}; num mês do fixo, ir null é não abater. As mesmas contas do imposto.py, que faz o cartão do
@@ -250,16 +251,16 @@ function linhasGratis(f) {
   if (!podeGratis(f)) return '';
   const h = linhaChave('lf-gratis', !!f.gratisOn, 'Teste grátis', S.d.ajustes.conta_aviso ? 'O Agora e o celular avisam 3 dias antes de a cobrança começar.' : 'O Agora avisa 3 dias antes de a cobrança começar.', 'lf-gratis');
   if (!f.gratisOn) return h;
-  return h + `<div class="campo ir-l">${rotuloCampo('external-link', 'Página para cancelar', 'lf-gratis-link')}<input id="lf-gratis-link" class="inp${f.erros.gratisLink ? ' erro' : ''}" data-lf="gratisLink" type="url" inputmode="url" value="${esc(f.gratisLink || '')}" placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? `<div class="msg-erro">${f.erros.gratisLink}</div>` : ''}</div>`;
+  return html`${h}<div class="campo ir-l">${rotuloCampo('external-link', 'Página para cancelar', 'lf-gratis-link')}<input id="lf-gratis-link" class="inp" ${classes({ erro: f.erros.gratisLink })} data-lf="gratisLink" type="url" inputmode="url" .value=${valorVivo(f.gratisLink || '')} placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? html`<div class="msg-erro">${f.erros.gratisLink}</div>` : ''}</div>`;
 }
 export const linkGratis = v => { const s = String(v || '').trim(), u = !s.includes('://') && s.split('/')[0].includes('.') ? 'https://' + s : s; return URL_OFERTAS.test(u) && u.length <= 400 ? u : ''; };
-export const opcoesLanc = f => { const h = linhasGratis(f) + linhasRacha(f) + linhasReemb(f) + linhasIR(f); return h ? campoOpcoes(h) : ''; };
+export const opcoesLanc = f => { const h = pedacos([linhasGratis(f), linhasRacha(f), linhasReemb(f), linhasIR(f)]); return h ? campoOpcoes(h) : ''; };
 // uma pessoa: os nomes que a casa já usa e o Outra pessoa, que abre o campo. sem: quem não entra (não se divide consigo)
 function escolhaPessoa(f, titulo, k, outraK, acao, ps, atual, erro) {
   const outra = !ps.length || f[outraK] || !!atual && !ps.some(p => semAcento(p) === semAcento(atual)), campo = acao;
-  const bt = ps.map(p => { const on = !outra && semAcento(p) === semAcento(atual); return `<button type="button" class="${on ? 'on' : ''}" data-a="${acao}" data-v="${esc(p)}" aria-pressed="${on}">${ic('user', 'ic-s')}${esc(p)}</button>`; }).join('');
-  return `<div class="campo ir-l">${rotuloCampo('user', titulo, ps.length ? '' : campo)}${ps.length ? `<div class="seg mini">${bt}<button type="button" class="${outra ? 'on' : ''}" data-a="${acao}" data-v="" aria-pressed="${outra}">${ic('edit', 'ic-s')}Outra pessoa</button></div>` : ''}
-    ${outra ? `<input id="${campo}" class="inp${erro ? ' erro' : ''}" data-lf="${k}" value="${esc(atual || '')}" placeholder="Nome" aria-label="${titulo}" autocomplete="off">` : ''}${erro ? `<div class="msg-erro">${erro}</div>` : ''}</div>`;
+  const bt = pedacos(ps.map(p => { const on = !outra && semAcento(p) === semAcento(atual); return html`<button type="button" class="${on ? 'on' : ''}" data-a="${acao}" data-v="${p}" aria-pressed="${on}">${ic('user', 'ic-s')}${p}</button>`; }));
+  return html`<div class="campo ir-l">${rotuloCampo('user', titulo, ps.length ? '' : campo)}${ps.length ? html`<div class="seg mini">${bt}<button type="button" class="${outra ? 'on' : ''}" data-a="${acao}" data-v="" aria-pressed="${outra}">${ic('edit', 'ic-s')}Outra pessoa</button></div>` : ''}
+    ${outra ? html`<input id="${campo}" class="inp" ${classes({ erro })} data-lf="${k}" .value=${valorVivo(atual || '')} placeholder="Nome" aria-label="${titulo}" autocomplete="off">` : ''}${erro ? html`<div class="msg-erro">${erro}</div>` : ''}</div>`;
 }
 export const pessoasRacha = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].flatMap(x => x.racha ? [x.racha.pagou, x.racha.com] : [])].filter(Boolean).map(p => [semAcento(p), p])).values()];
 const podeRacha = f => dividirOn() && f.tipo !== 'receita' && !f.aporte && !f.ajuste && !f.vinculo;
@@ -273,17 +274,17 @@ export function ligarRacha(f) {
 }
 function linhasRacha(f) {
   if (!podeRacha(f)) return '';
-  let h = linhaChave('lf-racha', !!f.rxOn, 'Dividir este gasto', 'O Acerto, no Caixa, diz quem deve a quem.', 'lf-racha');
+  let h = juntar(linhaChave('lf-racha', !!f.rxOn, 'Dividir este gasto', 'O Acerto, no Caixa, diz quem deve a quem.', 'lf-racha'));
   if (!f.rxOn) return h;
-  if (f.rxOk) return h + `<div class="ajuda">Dividido com ${esc(f.rxCom)}. Acertado em ${fData(pData(f.rxOk))}.</div><div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-racha-volta">${ic('rotate-ccw')}Voltar para o Acerto</button></div>`;
+  if (f.rxOk) return juntar(h, html`<div class="ajuda">Dividido com ${f.rxCom}. Acertado em ${fData(pData(f.rxOk))}.</div><div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-racha-volta">${ic('rotate-ccw')}Voltar para o Acerto</button></div>`);
   const ps = pessoasRacha(), pagou = pagouForm(f), outros = ps.filter(p => semAcento(p) !== semAcento(pagou)), com = f.rxCom || '';
   const parte = f.valor > 0 && f.rxQuanto !== 'valor' ? brl(parteRacha(f.valor, { quanto: f.rxQuanto })) : '';
-  h += escolhaPessoa(f, 'Quem pagou', 'rxPagou', 'rxPagouOutra', 'lf-racha-pagou', ps, pagou, f.erros.rxPagou)
-    + escolhaPessoa(f, 'Dividir com', 'rxCom', 'rxComOutra', 'lf-racha-com', outros, com, f.erros.rxCom)
-    + `<div class="campo ir-l">${rotuloCampo('wallet', com ? 'Quanto é de ' + esc(com) : 'Quanto é da outra pessoa')}<div class="seg mini">${[['metade', 'Metade', 'percent'], ['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']].map(([k, n, i]) =>
-      `<button type="button" class="${f.rxQuanto === k ? 'on' : ''}" data-a="lf-racha-quanto" data-v="${k}" aria-pressed="${f.rxQuanto === k}">${ic(i, 'ic-s')}${n}</button>`).join('')}</div>
-      ${f.rxQuanto === 'valor' ? `<div class="pref${f.erros.rxValor ? ' erro' : ''}"><span>R$</span><input id="lf-racha-valor" data-lf="rxValor" inputmode="numeric" value="${f.rxValor ? NF2.format(f.rxValor) : ''}" placeholder="0,00" aria-label="Quanto é da outra pessoa"></div>${f.erros.rxValor ? `<div class="msg-erro">${f.erros.rxValor}</div>` : ''}` : parte ? `<div class="ajuda">${parte}</div>` : ''}</div>`;
-  return h + (f.recorrencia || repeteFixo(f) ? '<div class="ajuda">Num fixo, vale deste mês em diante.</div>' : '');
+  h = juntar(h, escolhaPessoa(f, 'Quem pagou', 'rxPagou', 'rxPagouOutra', 'lf-racha-pagou', ps, pagou, f.erros.rxPagou),
+    escolhaPessoa(f, 'Dividir com', 'rxCom', 'rxComOutra', 'lf-racha-com', outros, com, f.erros.rxCom),
+    html`<div class="campo ir-l">${rotuloCampo('wallet', com ? 'Quanto é de ' + emTexto(com) : 'Quanto é da outra pessoa')}<div class="seg mini">${[['metade', 'Metade', 'percent'], ['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']].map(([k, n, i]) =>
+      html`<button type="button" class="${f.rxQuanto === k ? 'on' : ''}" data-a="lf-racha-quanto" data-v="${k}" aria-pressed="${f.rxQuanto === k}">${ic(i, 'ic-s')}${n}</button>`)}</div>
+      ${f.rxQuanto === 'valor' ? html`<div class="pref" ${classes({ erro: f.erros.rxValor })}><span>R$</span><input id="lf-racha-valor" data-lf="rxValor" inputmode="numeric" .value=${valorVivo(f.rxValor ? NF2.format(f.rxValor) : '')} placeholder="0,00" aria-label="Quanto é da outra pessoa"></div>${f.erros.rxValor ? html`<div class="msg-erro">${f.erros.rxValor}</div>` : ''}` : parte ? html`<div class="ajuda">${parte}</div>` : ''}</div>`);
+  return juntar(h, f.recorrencia || repeteFixo(f) ? html`<div class="ajuda">Num fixo, vale deste mês em diante.</div>` : '');
 }
 export function errosRacha(f) {
   if (!podeRacha(f) || !f.rxOn || f.rxOk) return;
@@ -316,24 +317,24 @@ const reembNoForm = x => ({ rbOn: true, rbA: x.a, rbNome: x.nome || '', rbQuanto
 const pessoasReemb = () => [...new Map([...pessoasContas(), ...[...S.d.lancamentos, ...S.d.recorrencias].map(x => x.reembolso && x.reembolso.a === 'pessoa' && x.reembolso.nome)].filter(Boolean).map(p => [semAcento(p), p])).values()];
 function linhasReemb(f) {
   if (!podeReemb(f)) return '';
-  let h = linhaChave('lf-reemb', !!f.rbOn, 'Vou pedir de volta', 'Mais › Reembolsos acompanha até o dinheiro cair.', 'lf-reemb');
+  let h = juntar(linhaChave('lf-reemb', !!f.rbOn, 'Vou pedir de volta', 'Mais › Reembolsos acompanha até o dinheiro cair.', 'lf-reemb'));
   if (!f.rbOn) return h;
-  if (f.rbFim) return h + `<div class="ajuda">${f.rbFim.desistiu ? `Fechado em ${diaExtenso(f.rbFim.desistiu)}: não vai voltar.` : `Voltou ${brl(f.rbFim.voltou || S.d.lancamentos.find(l => l.id === f.rbFim.entrada)?.valor)}. Fechado em ${diaExtenso(f.rbFim.ok)}.`}</div>
-    <div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-reemb-abrir">${ic('rotate-ccw')}Reabrir o reembolso</button></div>`;
-  const quem = quemForm(f), seg = (acao, ops, vale, fim = '') => `<div class="seg mini">${ops.map(([k, n, i]) => `<button type="button" class="${vale === k ? 'on' : ''}" data-a="${acao}" data-v="${k}" aria-pressed="${vale === k}">${ic(i, 'ic-s')}${n}</button>`).join('')}${fim}</div>`;
-  const erro = k => f.erros[k] ? `<div class="msg-erro">${f.erros[k]}</div>` : '';
-  h += `<div class="campo ir-l">${rotuloCampo('banknote-down', 'Quem devolve')}${seg('lf-reemb-a', QUEM_REEMB, quem)}</div>`;
-  if (quem === 'pessoa') h += escolhaPessoa(f, 'Nome', 'rbNome', 'rbNomeOutra', 'lf-reemb-nome', pessoasReemb(), f.rbNome, f.erros.rbNome);
-  if (quem === 'outro') h += `<div class="campo ir-l">${rotuloCampo('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp${f.erros.rbNome ? ' erro' : ''}" data-lf="rbNome" value="${esc(f.rbNome || '')}" placeholder="Ex.: Condomínio" maxlength="60" autocomplete="off">${erro('rbNome')}</div>`;
-  h += `<div class="campo ir-l">${rotuloCampo('wallet', 'Quanto deve voltar')}${seg('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
-    ${f.rbQuanto === 'valor' ? `<div class="pref${f.erros.rbEspera ? ' erro' : ''}"><span>R$</span><input id="lf-reemb-espera" data-lf="rbEspera" inputmode="numeric" value="${f.rbEspera ? NF2.format(f.rbEspera) : ''}" placeholder="0,00" aria-label="Quanto deve voltar"></div>${erro('rbEspera')}` : ''}</div>`;
-  if (f.rbPedido) h += campoData('lf-reemb-pedido', 'Dia do pedido', f.rbPedido, 'data-lf="rbPedido"', { tipo: 'passado', max: iso(hoje()), opcional: true });
-  if (quem === 'plano') h += `<div class="ajuda">O plano tem até ${REEMB_PRAZO} dias para pagar, contados do pedido. Depois disso, o Agora avisa.</div>`;
-  else h += `<div class="campo ir-l">${rotuloCampo('hourglass', 'Avisar se demorar mais de')}${seg('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
-      btOutro(f.rbPrazo === 'outro', `data-a="lf-reemb-prazo" data-v="outro" aria-pressed="${f.rbPrazo === 'outro'}"`, prazoForm(f) ? plural(prazoForm(f), 'dia', 'dias') : ''))}
-      ${f.rbPrazo === 'outro' ? numOutro(f.rbPrazoN, 'id="lf-reemb-prazo-n" data-lf="rbPrazoN" aria-label="Avisar se demorar mais de quantos dias"', { antes: '', depois: 'dias', erro: f.erros.rbPrazo }) : ''}
-      ${prazoForm(f) ? '<div class="ajuda">Contados do dia do pedido.</div>' : ''}</div>`;
-  return h + (f.recorrencia || repeteFixo(f) ? '<div class="ajuda">Num fixo, vale deste mês em diante.</div>' : f.grupo || f.repete === 'parcelado' ? '<div class="ajuda">Vale para a compra inteira.</div>' : '');
+  if (f.rbFim) return juntar(h, html`<div class="ajuda">${f.rbFim.desistiu ? `Fechado em ${diaExtenso(f.rbFim.desistiu)}: não vai voltar.` : `Voltou ${brl(f.rbFim.voltou || S.d.lancamentos.find(l => l.id === f.rbFim.entrada)?.valor)}. Fechado em ${diaExtenso(f.rbFim.ok)}.`}</div>
+    <div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-reemb-abrir">${ic('rotate-ccw')}Reabrir o reembolso</button></div>`);
+  const quem = quemForm(f), seg = (acao, ops, vale, fim = '') => html`<div class="seg mini">${ops.map(([k, n, i]) => html`<button type="button" class="${vale === k ? 'on' : ''}" data-a="${acao}" data-v="${k}" aria-pressed="${vale === k}">${ic(i, 'ic-s')}${n}</button>`)}${fim}</div>`;
+  const erro = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
+  h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('banknote-down', 'Quem devolve')}${seg('lf-reemb-a', QUEM_REEMB, quem)}</div>`);
+  h = juntar(h, (quem === 'pessoa') ? escolhaPessoa(f, 'Nome', 'rbNome', 'rbNomeOutra', 'lf-reemb-nome', pessoasReemb(), f.rbNome, f.erros.rbNome) : '');
+  h = juntar(h, (quem === 'outro') ? html`<div class="campo ir-l">${rotuloCampo('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp" ${classes({ erro: f.erros.rbNome })} data-lf="rbNome" .value=${valorVivo(f.rbNome || '')} placeholder="Ex.: Condomínio" maxlength="60" autocomplete="off">${erro('rbNome')}</div>` : '');
+  h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('wallet', 'Quanto deve voltar')}${seg('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
+    ${f.rbQuanto === 'valor' ? html`<div class="pref" ${classes({ erro: f.erros.rbEspera })}><span>R$</span><input id="lf-reemb-espera" data-lf="rbEspera" inputmode="numeric" .value=${valorVivo(f.rbEspera ? NF2.format(f.rbEspera) : '')} placeholder="0,00" aria-label="Quanto deve voltar"></div>${erro('rbEspera')}` : ''}</div>`);
+  h = juntar(h, f.rbPedido ? campoData('lf-reemb-pedido', 'Dia do pedido', f.rbPedido, { 'data-lf': 'rbPedido' }, { tipo: 'passado', max: iso(hoje()), opcional: true }) : '');
+  if (quem === 'plano') h = juntar(h, html`<div class="ajuda">O plano tem até ${REEMB_PRAZO} dias para pagar, contados do pedido. Depois disso, o Agora avisa.</div>`);
+  else h = juntar(h, html`<div class="campo ir-l">${rotuloCampo('hourglass', 'Avisar se demorar mais de')}${seg('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
+      btOutro(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, prazoForm(f) ? plural(prazoForm(f), 'dia', 'dias') : ''))}
+      ${f.rbPrazo === 'outro' ? numOutro(f.rbPrazoN, { id: 'lf-reemb-prazo-n', 'data-lf': 'rbPrazoN', 'aria-label': 'Avisar se demorar mais de quantos dias' }, { antes: '', depois: 'dias', erro: f.erros.rbPrazo }) : ''}
+      ${prazoForm(f) ? html`<div class="ajuda">Contados do dia do pedido.</div>` : ''}</div>`);
+  return juntar(h, f.recorrencia || repeteFixo(f) ? html`<div class="ajuda">Num fixo, vale deste mês em diante.</div>` : f.grupo || f.repete === 'parcelado' ? html`<div class="ajuda">Vale para a compra inteira.</div>` : '');
 }
 export function errosReemb(f) {
   if (!podeReemb(f) || !f.rbOn || f.rbFim) return;
@@ -366,13 +367,13 @@ export function acaoFormReemb(a, v) {
 function linhasIR(f) {
   const t = tipoIR(f.categoria, f.catsNovas);
   if (!t) return '';
-  let h = linhaChave('lf-ir', !!f.irOn, 'Abate no imposto', 'Entra no Imposto de renda do Relatório.', 'lf-ir');
+  let h = juntar(linhaChave('lf-ir', !!f.irOn, 'Abate no imposto', 'Entra no Imposto de renda do Relatório.', 'lf-ir'));
   if (f.irOn) {
-    h += escolhaPessoa(f, 'De quem é o gasto', 'irQuem', 'irOutra', 'lf-ir-quem', pessoasIR(), f.irQuem) + `
-      <div class="campo ir-l">${rotuloCampo('receipt', 'CPF ou CNPJ de quem recebeu', 'lf-ir-doc')}<input id="lf-ir-doc" class="inp${f.erros.irDoc ? ' erro' : ''}" data-lf="irDoc" value="${esc(f.irDoc || '')}" placeholder="O do recibo ou da nota" maxlength="24" autocomplete="off" spellcheck="false">${f.erros.irDoc ? `<div class="msg-erro">${f.erros.irDoc}</div>` : ''}</div>`;
-    if (t === 'saude' && f.rbOn && f.rbFim && f.rbFim.ok) h += '<div class="ajuda">O reembolso que caiu já sai da conta.</div>';
-    else if (t === 'saude') h += `<div class="campo ir-l">${rotuloCampo('rotate-ccw', 'O plano devolveu', 'lf-ir-volta')}<div class="pref"><span>R$</span><input id="lf-ir-volta" data-lf="irVolta" inputmode="numeric" value="${f.irVolta ? NF2.format(f.irVolta) : ''}" placeholder="0,00"></div></div>`;
-    h += `<div class="ajuda">${t === 'saude' ? 'Remédio e vacina de farmácia não abatem.' : 'Idiomas, material, uniforme e transporte não abatem.'}</div>`;
+    h = juntar(h, escolhaPessoa(f, 'De quem é o gasto', 'irQuem', 'irOutra', 'lf-ir-quem', pessoasIR(), f.irQuem), html`
+      <div class="campo ir-l">${rotuloCampo('receipt', 'CPF ou CNPJ de quem recebeu', 'lf-ir-doc')}<input id="lf-ir-doc" class="inp" ${classes({ erro: f.erros.irDoc })} data-lf="irDoc" .value=${valorVivo(f.irDoc || '')} placeholder="O do recibo ou da nota" maxlength="24" autocomplete="off" spellcheck="false">${f.erros.irDoc ? html`<div class="msg-erro">${f.erros.irDoc}</div>` : ''}</div>`);
+    if (t === 'saude' && f.rbOn && f.rbFim && f.rbFim.ok) h = juntar(h, html`<div class="ajuda">O reembolso que caiu já sai da conta.</div>`);
+    else h = juntar(h, (t === 'saude') ? html`<div class="campo ir-l">${rotuloCampo('rotate-ccw', 'O plano devolveu', 'lf-ir-volta')}<div class="pref"><span>R$</span><input id="lf-ir-volta" data-lf="irVolta" inputmode="numeric" .value=${valorVivo(f.irVolta ? NF2.format(f.irVolta) : '')} placeholder="0,00"></div></div>` : '');
+    h = juntar(h, html`<div class="ajuda">${t === 'saude' ? 'Remédio e vacina de farmácia não abatem.' : 'Idiomas, material, uniforme e transporte não abatem.'}</div>`);
   }
   return h;
 }

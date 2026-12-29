@@ -25,7 +25,7 @@ class Casos(Tela):
 
     def html(self, expr, arg=None):
         """O HTML que a função devolve, como texto (sem as tags)."""
-        return self.js(f"(h => {{ const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\\s+/g, ' ').trim(); }})({expr})", arg)
+        return self.js(f"(h => {{ const d = document.createElement('div'); d.innerHTML = window.__asText(h); return d.textContent.replace(/\\s+/g, ' ').trim(); }})({expr})", arg)
 
 
 # ---------------------------------------------------------------------------------------------------------------

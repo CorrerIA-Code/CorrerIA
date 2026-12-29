@@ -4,7 +4,8 @@ import { semAcento } from "../components/photos.js";
 import { dobrarRot, maisCab, maisLead } from "../components/search.js";
 import { S } from "../core/state.js";
 import { addYm, aindaVale, cadaTxt, compYm, contaDe, diasTxt, ehAporte, ehRec, lancamentosEntre, mesesFixo, numeroOutro, porTempo, ymHoje } from "../helpers/cash-math.js";
-import { NF0, NF2, OC, diasEntre, esc, fData, hoje, iso, pData } from "../helpers/format.js";
+import { NF0, NF2, OC, diasEntre, fData, hoje, iso, pData } from "../helpers/format.js";
+import { attrs, emTexto, html, juntar, pedacos } from "../shared/lit.js";
 import { RE_PAG_FATURA, ehPagamentoFatura } from "./ai-reader.js";
 import { investidoNaConta, recolhido } from "./bank-form.js";
 import { blocoLote, cardCartoesBen, ehDeCartao, pedirLoteBen, porOrigemBen } from "./benefit-cards.js";
@@ -168,30 +169,30 @@ function cartoesBen(b) {
   return q.map(x => x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : '')).join(' e ');
 }
 // O botão da linha redondo, só com o ícone (o .ia-b.so-ic do InventarIA); o nome no aria-label e no title
-export const botaoRedondo = (a, icone, nome, attrs = '', cls = '') =>
-  `<button type="button" class="btn peq out redondo${cls}" data-a="${a}" ${attrs} aria-label="${nome}" title="${nome}">${ic(icone)}<span class="bt-t">${nome}</span></button>`;
+export const botaoRedondo = (a, icone, nome, attributes = null, cls = '') =>
+  html`<button type="button" class="btn peq out redondo${cls}" data-a="${a}" ${attrs(attributes)} aria-label="${nome}" title="${nome}">${ic(icone)}<span class="bt-t">${nome}</span></button>`;
 export function linhaBeneficio(b) {
   const c = cicloBeneficio(b), conta = c.restante != null;
   const sub = [conta ? `${qtdBen(b, +b.total || 0)} ${porTempo(renovaTxt(b))}`.trim() : 'Vantagem', comGarantia(b) ? `até ${mesesTempo(garantiaMeses(b))} a mais` : '', cartoesBen(b),
     c.vencido ? `venceu em ${fData(pData(b.validade))}` : c.fim ? `renova em ${fData(pData(c.fim))}` : c.ate ? `vale até ${fData(pData(c.ate))}` : '', b.obs || ''].filter(Boolean).join(' · ');
   const pct = conta && +b.total > 0 ? Math.min(100, (c.usado / +b.total) * 100) : 0;
-  return `<div class="ben-row${c.vencido ? ' vencido' : ''}"><button class="ben-t" data-a="ben-editar" data-id="${esc(b.id)}"><b>${esc(b.nome)}</b><span>${esc(sub)}</span>${b.descricao ? `<small class="ben-desc">${esc(b.descricao)}</small>` : ''}
-      ${conta ? `<span class="ben-barra" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</button>
-    ${conta ? `<div class="ben-v"><b>${c.restante > 0 ? 'restam ' + esc(qtdBen(b, c.restante)) : 'acabou'}</b><small>de ${esc(qtdBen(b, +b.total || 0))}</small></div>
-      ${botaoRedondo('ben-usar', 'check', b.tipo === 'saldo' ? 'Usei' : 'Usei 1', `data-id="${esc(b.id)}"${c.restante > 0 && !c.vencido ? '' : ' disabled'}`, ' ben-usar')}` : ''}</div>`;
+  return html`<div class="ben-row${c.vencido ? ' vencido' : ''}"><button class="ben-t" data-a="ben-editar" data-id="${b.id}"><b>${b.nome}</b><span>${sub}</span>${b.descricao ? html`<small class="ben-desc">${b.descricao}</small>` : ''}
+      ${conta ? html`<span class="ben-barra" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</button>
+    ${conta ? html`<div class="ben-v"><b>${c.restante > 0 ? 'restam ' + emTexto(qtdBen(b, c.restante)) : 'acabou'}</b><small>de ${qtdBen(b, +b.total || 0)}</small></div>
+      ${botaoRedondo('ben-usar', 'check', b.tipo === 'saldo' ? 'Usei' : 'Usei 1', { 'data-id': b.id, ...(c.restante > 0 && !c.vencido ? null : { disabled: true }) }, ' ben-usar')}` : ''}</div>`;
 }
 // uma linha de Milhas: o programa e a pessoa, o nível, o que vence e quantas trocas já dão; o saldo e o Resgatei
 export function linhaMilhas(b) {
   const m = milhasDe(b);
   const sub = [b.nivel || '', m.vence ? `vencem ${NF0.format(m.vence.qtd)} em ${fData(pData(m.vence.data))}` : '',
     m.da.length ? (m.da.length === 1 ? 'dá para 1 troca' : `dá para ${m.da.length} trocas`) : ''].filter(Boolean).join(' · ');
-  return `<div class="ben-row mil-row"><button class="ben-t" data-a="ben-editar" data-id="${esc(b.id)}"><b>${esc(nomeMilhas(b))}</b><span>${esc(sub || 'Milhas')}</span></button>
-    <div class="ben-v"><b>${esc(NF0.format(m.saldo))}</b><small>milhas</small></div>
-    <button class="btn peq out ben-usar" data-a="ben-usar" data-id="${esc(b.id)}"${m.saldo > 0 ? '' : ' disabled'}>${ic('check', 'ic-s')}Resgatei</button></div>`;
+  return html`<div class="ben-row mil-row"><button class="ben-t" data-a="ben-editar" data-id="${b.id}"><b>${nomeMilhas(b)}</b><span>${sub || 'Milhas'}</span></button>
+    <div class="ben-v"><b>${NF0.format(m.saldo)}</b><small>milhas</small></div>
+    <button class="btn peq out ben-usar" data-a="ben-usar" data-id="${b.id}" ?disabled=${!(m.saldo > 0)}>${ic('check', 'ic-s')}Resgatei</button></div>`;
 }
 // As linhas de cada grupo no quadro recuado
-export const caixaBen = linhas => `<div class="sub-op ben-sub"><div class="sub-box ben-box">${linhas}</div></div>`;
-export const semBeneficio = fora => `<p class="vazio">Nenhum benefício${fora.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
+export const caixaBen = linhas => html`<div class="sub-op ben-sub"><div class="sub-box ben-box">${linhas}</div></div>`;
+export const semBeneficio = fora => html`<p class="vazio">Nenhum benefício${fora.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
 export function maisBeneficios() {
   pedirLoteBen();
   // os vencidos e os de um fixo que acabou ou de uma conta que saiu: no fim, recolhidos (as milhas ficam sempre em cima)
@@ -199,13 +200,13 @@ export function maisBeneficios() {
   // Os de uma conta com cartão de crédito ficam no Benefícios de Cartões
   const geral = b => !ehDeCartao(b);
   const M = S.d.beneficios.filter(ehMilhas), L = S.d.beneficios.filter(b => !ehMilhas(b) && !encerrado(b) && geral(b)), fora = S.d.beneficios.filter(b => encerrado(b) && geral(b));
-  let h = `<section class="card" id="beneficios">${maisCab('gift', 'Benefícios Gerais', '', L.length || M.length ? dobrarRot('#beneficios > .ben-grupo > .ben-grupo-cab', '#beneficios') : '')}${maisLead('O que você ganha por pagar um plano ou ter uma conta: créditos, vantagens e milhas. Toque no ✓ para descontar.')}`;
-  if (!L.length && !M.length) h += semBeneficio(fora);
+  let h = juntar(pedacos([maisCab('gift', 'Benefícios Gerais', '', L.length || M.length ? dobrarRot('#beneficios > .ben-grupo > .ben-grupo-cab', '#beneficios') : ''), maisLead('O que você ganha por pagar um plano ou ter uma conta: créditos, vantagens e milhas. Toque no ✓ para descontar.')]));
+  h = juntar(h, (!L.length && !M.length) ? semBeneficio(fora) : '');
   // Os grupos de dentro do cartão, com o Abrir tudo no título. Cada grupo (as milhas, cada conta ou fixo) fecha num toque no cabeçalho;
   // fechado, quantos ao lado
-  if (M.length) h += `<div class="ben-grupo dobra-c" data-dobra="ben-g:milhas"><div class="ben-grupo-cab">${ic('plane', 'ic-s')}<b>Milhas</b><span class="fl-val">${M.length}</span></div>${caixaBen(M.map(linhaMilhas).join(''))}</div>`;
-  h += porOrigemBen(L);
+  h = juntar(h, M.length ? html`<div class="ben-grupo dobra-c" data-dobra="ben-g:milhas"><div class="ben-grupo-cab">${ic('plane', 'ic-s')}<b>Milhas</b><span class="fl-val">${M.length}</span></div>${caixaBen(pedacos(M.map(linhaMilhas)))}</div>` : '');
+  h = juntar(h, porOrigemBen(L));
   // Sem o Novo benefício no fim (o Adicionar do alto, nesta tela, abre o Novo benefício)
-  return h + blocoLote('gerais')
-    + recolhido('ben-encerrados', 'Encerrados', fora.length, porOrigemBen(fora)) + '</section>' + cardCartoesBen(encerrado) + cardMetas();
+  return html`<section class="card" id="beneficios">${h}${blocoLote('gerais')}${
+    recolhido('ben-encerrados', 'Encerrados', fora.length, porOrigemBen(fora))}</section>${cardCartoesBen(encerrado)}${cardMetas()}`;
 }

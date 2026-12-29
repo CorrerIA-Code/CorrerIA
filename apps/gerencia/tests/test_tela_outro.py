@@ -88,7 +88,7 @@ class TestRepetir(_Outro):
     def test_a_cada_tres_meses(self):
         self.nova()
         self.assertEqual(self.textos('#folhas [data-k="repete"]'), ["Uma vez", "Todo mês", "Todo ano", "Parcelado", "Outro"])
-        self.assertTrue(self.js("""document.querySelector('#folhas [data-k="repete"][data-v="meses"] svg').innerHTML === new DOMParser().parseFromString(T.ic('edit'), 'text/html').querySelector('svg').innerHTML"""), "o lápis")
+        self.assertTrue(self.js("""document.querySelector('#folhas [data-k="repete"][data-v="meses"] svg').innerHTML.replace(/<!--.*?-->/g, '') === new DOMParser().parseFromString(T.ic('edit'), 'text/html').querySelector('svg').innerHTML"""), "o lápis")
         self.assertEqual(self.outro(), ["3", "Meses", "", "Depois desta, em 2 de fevereiro de 2027."])
         self.assertEqual(self.fechado("Repetir"), "· A cada 3 meses")
         self.numero("6")

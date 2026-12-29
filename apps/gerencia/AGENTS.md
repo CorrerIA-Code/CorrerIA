@@ -10,9 +10,12 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 ## Como é feito
 
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
-- **A tela** é JavaScript puro, em partes por assunto na `web/` (`core`, `api`, `helpers`, `components`, `screens`, `styles`), que o `tools/build.py` junta num
-  JavaScript e num CSS em `app/www/`, na ordem do `web/order.json`: não edite os gerados. Uma função só em volta de tudo (as ações por `data-a`; as janelas de baixo com `abrirFolha`, `pintarFolha` e
-  `fecharFolha`; a gravação com `persistir`).
+- **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
+  (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `web/main.js` traz todas as partes de JavaScript, e elas rodam na ordem dele: uma nova entra lá. O
+  `tools/build.py` junta tudo em `app/www/` (o CSS, pelo `web/order.json`): não edite os gerados. As ações vão por `data-a`; as janelas de baixo, com `abrirFolha`,
+  `pintarFolha` e `fecharFolha`; a gravação, com `persistir`.
+- **O que a tela ganha depois de desenhada** (o ícone e o escolhido no título de um campo, o campo que fecha) sai no `clearDecorations` antes da pintura seguinte e
+  volta depois dela: uma decoração nova entra nos dois.
 - **Cálculo novo vale nos dois lados**, com o mesmo resultado: o servidor (`services/calc.py` e o arquivo do assunto) e a tela (`web/helpers/cash-math.js` e a tela
   do assunto).
 - **Os dados** ficam no banco `/data/gerencia.db`, só por `ler()`/`salvar()` e pelo `BANCO`. Uma lista nova entra no `LISTAS` e ganha a tabela dela.

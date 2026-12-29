@@ -1,11 +1,14 @@
 """O montador dos manuais (tools/build_docs.py): os trechos de cada módulo e o índice do alto."""
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
 from shared import manual
 
-spec = importlib.util.spec_from_file_location("build_docs", Path(__file__).resolve().parents[2] / "tools" / "build_docs.py")
+TOOLS = Path(__file__).resolve().parents[2] / "tools"
+sys.path.insert(0, str(TOOLS))
+spec = importlib.util.spec_from_file_location("build_docs", TOOLS / "build_docs.py")
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 

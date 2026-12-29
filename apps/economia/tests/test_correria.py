@@ -966,7 +966,7 @@ class Ferramentas(Cenario):
 
     def _cons(self, itens=None):
         self.S._CONS_GUARDADOS.update(t=0.0, itens=None)
-        return unittest.mock.patch.object(self.S, "consumiveis_inventario", return_value={"itens": self.CONS if itens is None else itens, "aviso": ""})
+        return unittest.mock.patch.object(self.S, "consumiveis_inventaria", return_value={"itens": self.CONS if itens is None else itens, "aviso": ""})
 
     def test_1_133_0_o_agora_com_o_que_acaba_no_inventaria(self):
         S = self.S

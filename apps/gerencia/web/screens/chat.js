@@ -11,8 +11,9 @@ import { irPara } from "../core/render.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { acharLanc, addYm, catDe, ehAporte, ehRec, lancamentosEntre, saldoCaixa } from "../helpers/cash-math.js";
-import { brl, clone, esc, fData, fDataC, hoje, iso, pData, parseNum, store } from "../helpers/format.js";
+import { brl, clone, fData, fDataC, hoje, iso, pData, parseNum, store } from "../helpers/format.js";
 import { rotuloTaxa, valorHoje } from "../helpers/investments-math.js";
+import { emTexto, html, live, nothing, pedacos, trechos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
@@ -31,7 +32,7 @@ import { REL_ABAS } from "./report.js";
 // (a conferência da leitura por IA ou a de pagar) por cima da conversa, e volta para ela.
 export let CH = null, CHG = null, chTimer = null;
 export const chatPronto = () => iaOn() && (DEMO || !S.ia || S.ia.pronta !== false);
-export const botaoChat = () => chatPronto() ? `<button class="mic-top" data-a="chat" aria-label="Conversar com a IA" title="Conversar com a IA">${ic('chat')}<span class="top-lbl">Conversar</span></button>` : '';
+export const botaoChat = () => chatPronto() ? html`<button class="mic-top" data-a="chat" aria-label="Conversar com a IA" title="Conversar com a IA">${ic('chat')}<span class="top-lbl">Conversar</span></button>` : '';
 // as primeiras de cada aba (as outras vêm de perguntasDoApp)
 const CH_SUGESTOES = {
   caixa: ['Onde eu mais gastei este mês?', 'Quais contas ainda faltam pagar este mês?'],
@@ -80,20 +81,20 @@ export function edDobrar(k) {
   if (f.has(k)) f.delete(k); else f.add(k);
   store.set('perguntas-fechadas', [...f]);
 }
-const edCab = (k, icone, titulo, fechada, cls = '') => `<button type="button" class="ch-ed-h ch-ed-dobra${cls}" data-a="ch-ed-dobra" data-v="${k}" aria-expanded="${!fechada}">${ic(icone, 'ic-s')}<span>${titulo}</span><span class="ch-ed-seta" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>`;
+const edCab = (k, icone, titulo, fechada, cls = '') => html`<button type="button" class="ch-ed-h ch-ed-dobra${cls}" data-a="ch-ed-dobra" data-v="${k}" aria-expanded="${!fechada}">${ic(icone, 'ic-s')}<span>${titulo}</span><span class="ch-ed-seta" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>`;
 function blocoPerguntas() {
   const ed = CH.editando;
   const F = edFechadas();
-  if (ed) return `<div class="ch-ed">${edCab('prontas', 'edit', `Perguntas prontas (${ed.lista.length})`, F.has('prontas'))}
-      ${F.has('prontas') ? '' : `${ed.lista.map((q, i) => `<div class="ch-ed-lin"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${esc(q)}”">${esc(q)}</textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${esc(q)}”" title="Tirar">${ic('x')}</button></div>`).join('')}
-      <div class="ch-ed-nova"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" value="${esc(ed.rascunho || '')}">
+  if (ed) return html`<div class="ch-ed">${edCab('prontas', 'edit', `Perguntas prontas (${ed.lista.length})`, F.has('prontas'))}
+      ${F.has('prontas') ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-lin"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x')}</button></div>`)}
+      <div class="ch-ed-nova"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
         <button class="btn nova" data-a="ch-ed-add">${ic('plus')}Adicionar</button></div>`}
-      ${((mais) => mais.length ? `${edCab('mais', 'ia', `Mais perguntas (${mais.length})`, F.has('mais'), ' ch-ed-mais')}
-        ${F.has('mais') ? '' : mais.map(q => `<button class="ch-ed-lin ch-ed-modelo" data-a="ch-ed-por" data-v="${esc(q)}" aria-label="Pôr “${esc(q)}”"><span>${esc(q)}</span><span class="ch-ed-mais-ic">${ic('plus')}</span></button>`).join('')}` : '')(
+      ${((mais) => mais.length ? html`${edCab('mais', 'ia', `Mais perguntas (${mais.length})`, F.has('mais'), ' ch-ed-mais')}
+        ${F.has('mais') ? '' : mais.map(q => html`<button class="ch-ed-lin ch-ed-modelo" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-mais-ic">${ic('plus')}</span></button>`)}` : '')(
         perguntasModelos().filter(q => !ed.lista.includes(q)))}
       <div class="ch-ed-bts"><button class="btn" data-a="ch-ed-padrao">${ic('refresh')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check')}Pronto</button></div></div>`;
   const lista = perguntasChat();
-  return `${lista.length ? `<div class="ch-sug">${lista.map(t => `<button class="chip" data-a="ch-sug" data-v="${esc(t)}">${ic('ia', 'ic-s')}${esc(t)}</button>`).join('')}</div>` : ''}
+  return html`${lista.length ? html`<div class="ch-sug">${lista.map(t => html`<button class="chip" data-a="ch-sug" data-v="${t}">${ic('ia', 'ic-s')}${t}</button>`)}</div>` : ''}
     <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('edit', 'ic-s')}Editar perguntas</button>`;
 }
 export function perguntaNova() {
@@ -156,43 +157,44 @@ function focarChat() { requestAnimationFrame(() => { const t = $('#ch-txt'); if 
 export function ajustarAlturaChat(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 132) + 'px'; }
 // o que a IA escreve: **negrito**, listas com "- " e parágrafos; nada de HTML vindo dela
 function fmtIA(t) {
-  let html = '', lista = false;
-  for (const l of esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n')) {
+  const bold = s => trechos(s, /\*\*(.+?)\*\*/g, m => html`<b>${m[1]}</b>`), blocks = [];
+  let items = null;
+  for (const l of String(t || '').split('\n')) {
     const m = /^\s*[-•*]\s+(.*)$/.exec(l);
-    if (m) { if (!lista) { html += '<ul>'; lista = true; } html += `<li>${m[1]}</li>`; continue; }
-    if (lista) { html += '</ul>'; lista = false; }
-    if (l.trim()) html += `<p>${l}</p>`;
+    if (m) { if (!items) blocks.push(items = []); items.push(html`<li>${bold(m[1])}</li>`); continue; }
+    items = null;
+    if (l.trim()) blocks.push(html`<p>${bold(l)}</p>`);
   }
-  return html + (lista ? '</ul>' : '');
+  return pedacos(blocks.map(b => Array.isArray(b) ? html`<ul>${b}</ul>` : b));
 }
 const CH_FEITO = { lancamentos: 'Lançado', investimentos: 'Atualizado', pagar: 'Pago' };
 // feito: o cartão já confirmado não recalcula o antes → depois (o valor de hoje já mudou)
 function linhasAcaoChat(g, lista, feito) {
-  const li = (t, sub, v, cls) => `<li><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></li>`;
-  if (g === 'lancamentos') return lista.map(it => li(esc(it.descricao) + (it.parcelas_total ? ` · ${it.parcela_atual}/${it.parcelas_total}` : ''),
-    [it.data === iso(hoje()) ? 'hoje' : fData(pData(it.data)), catDe(it.categoria)?.nome, it.cartao ? (it.tipo === 'receita' ? 'estorno no cartão' : 'no cartão') : '', it.situacao === 'pendente' ? (it.tipo === 'receita' ? 'a receber' : 'a pagar') : ''].filter(Boolean).map(esc).join(' · '),
-    brl(it.valor), it.tipo === 'receita' ? 'ent' : 'sai')).join('');
-  if (g === 'investimentos') return lista.map(it => {
+  const li = (t, sub, v, cls) => html`<li><span>${t}${sub ? html`<small>${sub}</small>` : ''}</span><b class=${cls || nothing}>${v}</b></li>`;
+  if (g === 'lancamentos') return pedacos(lista.map(it => li(emTexto(it.descricao) + (it.parcelas_total ? ` · ${it.parcela_atual}/${it.parcelas_total}` : ''),
+    [it.data === iso(hoje()) ? 'hoje' : fData(pData(it.data)), catDe(it.categoria)?.nome, it.cartao ? (it.tipo === 'receita' ? 'estorno no cartão' : 'no cartão') : '', it.situacao === 'pendente' ? (it.tipo === 'receita' ? 'a receber' : 'a pagar') : ''].filter(Boolean).join(' · '),
+    brl(it.valor), it.tipo === 'receita' ? 'ent' : 'sai')));
+  if (g === 'investimentos') return pedacos(lista.map(it => {
     const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente);
-    if (ex && it.aporte > 0 && !(it.valor > 0)) return li(`Aplicar em ${esc(ex.nome)}`, feito ? '' : `${brl(valorHoje(ex))} → ${brl(valorHoje(ex) + it.aporte)}`, '+ ' + brl(it.aporte), 'ent');
-    if (ex) return li(`Saldo de ${esc(ex.nome)}`, feito ? '' : `hoje ${brl(valorHoje(ex))}`, brl(it.valor));
-    return li(`Novo: ${esc(it.nome)}`, esc([it.banco, rotuloTaxa(it)].filter(Boolean).join(' · ')), brl(it.valor || it.aporte));
-  }).join('');
-  return lista.map(it => li(esc(it.descricao), `vence ${fDataC(pData(it.vencimento))}${Math.abs(it.valor - it.valor_conta) > 0.005 ? ` · conta de ${brl(it.valor_conta)}` : ''}`, brl(it.valor), 'sai')).join('');
+    if (ex && it.aporte > 0 && !(it.valor > 0)) return li(`Aplicar em ${emTexto(ex.nome)}`, feito ? '' : `${brl(valorHoje(ex))} → ${brl(valorHoje(ex) + it.aporte)}`, '+ ' + brl(it.aporte), 'ent');
+    if (ex) return li(`Saldo de ${emTexto(ex.nome)}`, feito ? '' : `hoje ${brl(valorHoje(ex))}`, brl(it.valor));
+    return li(`Novo: ${emTexto(it.nome)}`, [it.banco, rotuloTaxa(it)].filter(Boolean).join(' · '), brl(it.valor || it.aporte));
+  }));
+  return pedacos(lista.map(it => li(it.descricao, `vence ${fDataC(pData(it.vencimento))}${Math.abs(it.valor - it.valor_conta) > 0.005 ? ` · conta de ${brl(it.valor_conta)}` : ''}`, brl(it.valor), 'sai')));
 }
 function cartaoAcaoChat(m, g, i) {
   const chave = i == null ? g : `${g}.${i}`;
   const est = (m.estado || {})[chave];
   const lista = i == null ? m.acoes[g] : [m.acoes[g][i]];
   const titulo = g === 'pagar' ? (lista[0].tipo === 'fatura' ? 'Pagar fatura' : 'Pagar conta') : g === 'lancamentos' ? (lista.length > 1 ? `Lançar ${lista.length}` : 'Lançar') : 'Investimentos';
-  const pe = est === 'feito' ? `<p class="ch-feito">${ic('check', 'ic-s')}${CH_FEITO[g]}</p>` : est === 'dispensado' ? '<p class="ch-feito off">Deixado de lado</p>'
-    : `<div class="ch-bts"><button class="btn" data-a="ch-editar" data-id="${esc(m.id)}" data-g="${chave}">${ic('edit')}Editar</button><button class="btn pri" data-a="ch-ok" data-id="${esc(m.id)}" data-g="${chave}">${ic('check')}Confirmar</button></div>`;
-  return `<div class="ch-acao${est ? ' ' + est : ''}" data-g="${chave}"><p class="ch-acao-t">${titulo}</p><ul class="ch-itens">${linhasAcaoChat(g, lista, est === 'feito')}</ul>${pe}</div>`;
+  const pe = est === 'feito' ? html`<p class="ch-feito">${ic('check', 'ic-s')}${CH_FEITO[g]}</p>` : est === 'dispensado' ? html`<p class="ch-feito off">Deixado de lado</p>`
+    : html`<div class="ch-bts"><button class="btn" data-a="ch-editar" data-id="${m.id}" data-g="${chave}">${ic('edit')}Editar</button><button class="btn pri" data-a="ch-ok" data-id="${m.id}" data-g="${chave}">${ic('check')}Confirmar</button></div>`;
+  return html`<div class="ch-acao${est ? ' ' + est : ''}" data-g="${chave}"><p class="ch-acao-t">${titulo}</p><ul class="ch-itens">${linhasAcaoChat(g, lista, est === 'feito')}</ul>${pe}</div>`;
 }
 function acoesChatHTML(m) {
   const a = m.acoes || {};
-  return [a.lancamentos?.length ? cartaoAcaoChat(m, 'lancamentos') : '', a.investimentos?.length ? cartaoAcaoChat(m, 'investimentos') : '',
-    ...(a.pagar || []).map((_, i) => cartaoAcaoChat(m, 'pagar', i))].join('');
+  return pedacos([a.lancamentos?.length ? cartaoAcaoChat(m, 'lancamentos') : '', a.investimentos?.length ? cartaoAcaoChat(m, 'investimentos') : '',
+    ...(a.pagar || []).map((_, i) => cartaoAcaoChat(m, 'pagar', i))]);
 }
 // As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 const mapaTelas = (nomes = []) => ({
@@ -207,39 +209,39 @@ const mapaTelas = (nomes = []) => ({
   raiz: () => document, fora: '#lado, #nav, #folhas, #toast, .abas-wrap.cfg', cor: 'var(--accent)' });
 window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
 export const abrirCaminho = v => { const nomes = v.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); window.abreCaminho.ir(nomes, mapaTelas(nomes)); };
-const telasDaResposta = m => (m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => `<div class="ch-tela">${rotIc('map-pin')}
-    <span class="ch-tela-t"><b>${esc(c[c.length - 1])}</b><small>${esc(c.slice(0, -1).join(' › '))}</small></span><button class="btn out" data-a="ch-abrir" data-v="${esc(c.map(encodeURIComponent).join('/'))}">${ic('chev')}Abrir</button></div>`).join('');
+const telasDaResposta = m => pedacos((m.caminhos || []).filter(c => window.abreCaminho.sabe(c, mapaTelas())).map(c => html`<div class="ch-tela">${rotIc('map-pin')}
+    <span class="ch-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button class="btn out" data-a="ch-abrir" data-v="${c.map(encodeURIComponent).join('/')}">${ic('chev')}Abrir</button></div>`));
 export function montarChat() {
-  const s = CH, on = s.rec === 'on', ocupado = on || s.rec === 'starting' || s.rec === 'transcrevendo';
+  const s = CH, on = s.rec === 'on', ocupado = chatBusy(s);
   let corpo;
-  if (!s.msgs) corpo = faltaJanela('chat') || '<div class="ia-lendo"><span class="giro"></span><p>Abrindo a conversa…</p></div>';
+  if (!s.msgs) corpo = faltaJanela('chat') || html`<div class="ia-lendo"><span class="giro"></span><p>Abrindo a conversa…</p></div>`;
   else {
-    const vazio = s.msgs.length ? '' : `<div class="ch-vazio"><p>Pergunte sobre o que está na tela, peça para lançar, pagar ou atualizar um saldo, ou converse sobre outro assunto.</p>
+    const vazio = s.msgs.length ? '' : html`<div class="ch-vazio"><p>Pergunte sobre o que está na tela, peça para lançar, pagar ou atualizar um saldo, ou converse sobre outro assunto.</p>
       ${blocoPerguntas()}</div>`;
-    const msgs = s.msgs.map(m => m.papel === 'eu'
-      ? `<div class="ch-msg eu"><div class="ch-bolha">${(m.anexos || []).map(n => `<span class="ch-anexo">${ic('file', 'ic-s')}${esc(n)}</span>`).join('')}${m.fala ? ic('mic', 'ic-s') : ''}${esc(m.texto).replace(/\n/g, '<br>')}</div></div>`
-      : `<div class="ch-msg ia"><div class="ch-bolha">${fmtIA(m.texto)}</div>${acoesChatHTML(m)}${telasDaResposta(m)}</div>`).join('');
-    corpo = `<div class="ch-lista">${vazio}${msgs}${s.enviando ? '<div class="ch-msg ia"><div class="ch-bolha ch-pensando" aria-label="Pensando"><span></span><span></span><span></span></div></div>' : ''}</div>`;
+    const msgs = pedacos(s.msgs.map(m => m.papel === 'eu'
+      ? html`<div class="ch-msg eu"><div class="ch-bolha">${(m.anexos || []).map(n => html`<span class="ch-anexo">${ic('file', 'ic-s')}${n}</span>`)}${m.fala ? ic('mic', 'ic-s') : ''}${trechos(m.texto, /\n/g, () => html`<br>`)}</div></div>`
+      : html`<div class="ch-msg ia"><div class="ch-bolha">${fmtIA(m.texto)}</div>${acoesChatHTML(m)}${telasDaResposta(m)}</div>`));
+    corpo = html`<div class="ch-lista">${vazio}${msgs}${s.enviando ? html`<div class="ch-msg ia"><div class="ch-bolha ch-pensando" aria-label="Pensando"><span></span><span></span><span></span></div></div>` : ''}</div>`;
   }
   const ph = on ? 'Ouvindo… toque no visto quando terminar' : s.rec === 'starting' ? 'Abrindo o microfone…' : s.rec === 'transcrevendo' ? 'Transcrevendo…' : 'Escreva para a IA';
   // o clipe (Tirar foto, Escolher fotos, Escolher arquivo) à esquerda; o ✨ das perguntas prontas com a conversa andando; o botão redondo da direita:
   // o microfone com a caixa vazia (ouvindo, o visto), o Enviar com texto ou arquivo; Ouvindo, o clipe dá lugar ao Cancelar (o microfone para e nada
   // é transcrito nem enviado)
   const rap = !ocupado && s.msgs && s.msgs.length && !s.anexos.length, aberto = rap && (s.rapidas || s.editando);
-  const menu = s.menu && !ocupado ? `<div class="ch-menu" role="menu">
+  const menu = s.menu && !ocupado ? html`<div class="ch-menu" role="menu">
       <button class="ch-op" role="menuitem" data-a="ch-camera">${ic('camera')}Tirar foto</button>
       <button class="ch-op" role="menuitem" data-a="ch-galeria">${ic('image')}Escolher fotos</button>
       <button class="ch-op" role="menuitem" data-a="ch-arquivo">${ic('file')}Escolher arquivo</button></div>` : '';
-  const prev = s.anexos.length ? `<div class="ch-prevs">${s.anexos.map((a, i) => `<div class="ch-prev">${a.pdf ? `<span class="ia-pdf">${ic('file')}</span>` : `<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${esc(a.nome)}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${esc(a.nome)}" tabindex="-1">${ic('x')}</button></div>`).join('')}${s.anexos.length < CH_MAX_ARQ && !ocupado ? `<button class="ch-mais" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
-  const pe = `<div class="ch-pe">${aberto ? `<div class="ch-rapidas">${blocoPerguntas()}</div>` : ''}${menu}${prev}${s.erro ? `<div class="msg-erro">${esc(s.erro)}</div>` : ''}<div class="ch-campo">
-        ${on ? `<button class="icbtn ch-cancelar" data-a="ch-mic-cancelar" aria-label="Cancelar: não enviar o que falei" title="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>` : ''}
-        ${ocupado ? '' : `<button class="icbtn ch-clip${s.menu ? ' on' : ''}" data-a="ch-menu" aria-label="Anexar" title="Anexar" aria-expanded="${s.menu ? 'true' : 'false'}"${s.enviando ? ' disabled' : ''}>${ic('clip')}<span class="cb-n">Anexar</span></button>`}
-        <textarea id="ch-txt" data-ch="texto" rows="1" data-size="off" enterkeyhint="${noCelular() ? 'enter' : 'send'}" aria-label="Mensagem para a IA" placeholder="${ph}"${ocupado ? ' disabled' : ''}>${esc(s.texto)}</textarea>
-        ${rap ? `<button class="icbtn ch-qbt${aberto ? ' on' : ''}" data-a="ch-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${aberto ? 'true' : 'false'}">${ic('ia')}<span class="cb-n">Perguntas prontas</span></button>` : ''}
+  const prev = s.anexos.length ? html`<div class="ch-prevs">${s.anexos.map((a, i) => html`<div class="ch-prev">${a.pdf ? html`<span class="ia-pdf">${ic('file')}</span>` : html`<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${a.nome}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${ic('x')}</button></div>`)}${s.anexos.length < CH_MAX_ARQ && !ocupado ? html`<button class="ch-mais" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
+  const pe = html`<div class="ch-pe">${aberto ? html`<div class="ch-rapidas">${blocoPerguntas()}</div>` : ''}${menu}${prev}${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}<div class="ch-campo">
+        ${on ? html`<button class="icbtn ch-cancelar" data-a="ch-mic-cancelar" aria-label="Cancelar: não enviar o que falei" title="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>` : ''}
+        ${ocupado ? '' : html`<button class="icbtn ch-clip${s.menu ? ' on' : ''}" data-a="ch-menu" aria-label="Anexar" title="Anexar" aria-expanded="${s.menu ? 'true' : 'false'}" ?disabled=${s.enviando}>${ic('clip')}<span class="cb-n">Anexar</span></button>`}
+        <textarea id="ch-txt" data-ch="texto" rows="1" data-size="off" enterkeyhint="${noCelular() ? 'enter' : 'send'}" aria-label="Mensagem para a IA" placeholder="${ph}" ?disabled=${ocupado} .value=${valorVivo(s.texto)}></textarea>
+        ${rap ? html`<button class="icbtn ch-qbt${aberto ? ' on' : ''}" data-a="ch-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${aberto ? 'true' : 'false'}">${ic('ia')}<span class="cb-n">Perguntas prontas</span></button>` : ''}
         ${botaoFalar2()}${botaoChat1()}</div></div>`;
   return {
     titulo: 'Conversa',
-    cab: s.msgs && s.msgs.length ? `<button class="icbtn" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('edit')}</button>` : '',
+    cab: s.msgs && s.msgs.length ? html`<button class="icbtn" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('edit')}</button>` : '',
     corpo, pe,
     depois: el => { const t = $('#ch-txt', el); if (t) ajustarAlturaChat(t); },
   };
@@ -248,13 +250,15 @@ export function montarChat() {
 export function botaoFalar2() {
   const s = CH;
   return s && vozPronta() && s.rec === 'off' && s.anexos.length && !s.texto.trim()
-    ? `<button class="icbtn ch-mic ch-falar2" data-a="ch-mic" aria-label="Falar: junto com os arquivos" title="Falar"${s.enviando ? ' disabled' : ''}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
+    ? html`<button class="icbtn ch-mic ch-falar2" data-a="ch-mic" aria-label="Falar: junto com os arquivos" title="Falar" ?disabled=${s.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
 }
-export function botaoChat1() {
-  const s = CH, on = s.rec === 'on', ocupado = on || s.rec === 'starting' || s.rec === 'transcrevendo';
-  if (vozPronta() && (ocupado || (!s.texto.trim() && !s.anexos.length)))
-    return `<button class="icbtn ch-mic ch-pri${on ? ' on' : ''}" data-a="ch-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Falar'}"${s.rec === 'transcrevendo' || s.enviando || s.rec === 'starting' ? ' disabled' : ''}>${ic(on ? 'check' : 'mic')}<span class="cb-n">${on ? 'Pronto' : 'Falar'}</span></button>`;
-  return `<button class="icbtn ch-env ch-pri" data-a="ch-enviar" aria-label="Enviar"${s.enviando || ocupado || !(s.texto.trim() || s.anexos.length) ? ' disabled' : ''}>${ic('send')}<span class="cb-n">Enviar</span></button>`;
+const chatBusy = s => ['on', 'starting', 'transcrevendo'].includes(s.rec);
+export const chatMainAction = () => vozPronta() && (chatBusy(CH) || (!CH.texto.trim() && !CH.anexos.length)) ? 'ch-mic' : 'ch-enviar';
+function botaoChat1() {
+  const s = CH, on = s.rec === 'on', ocupado = chatBusy(s);
+  if (chatMainAction() === 'ch-mic')
+    return html`<button class="icbtn ch-mic ch-pri${on ? ' on' : ''}" data-a="ch-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Falar'}" ?disabled=${s.rec === 'transcrevendo' || s.enviando || s.rec === 'starting'}>${ic(on ? 'check' : 'mic')}<span class="cb-n">${on ? 'Pronto' : 'Falar'}</span></button>`;
+  return html`<button class="icbtn ch-env ch-pri" data-a="ch-enviar" aria-label="Enviar" ?disabled=${live(!!(s.enviando || ocupado || !(s.texto.trim() || s.anexos.length)))}>${ic('send')}<span class="cb-n">Enviar</span></button>`;
 }
 // o texto da tela que a pessoa está vendo vai junto: "sobre o que está aqui" funciona
 function textoTela() {

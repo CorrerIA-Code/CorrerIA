@@ -33,6 +33,8 @@ function mandar() {
 /** O endereço mudou: o app dele no quadro (o mesmo app só recebe o resto do endereço). */
 function olhar() {
   if (janela) fechar();
+  const today = doPainel(aqui());
+  if (today) por(today, history.state, true); // um link ou um atalho de antes
   const c = daCasca(caminho());
   const app = c && D.apps.find((a) => a.id === c.id);
   if (!app) return semApp(c);

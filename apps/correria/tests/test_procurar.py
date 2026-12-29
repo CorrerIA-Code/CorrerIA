@@ -93,7 +93,7 @@ class AsLinhas(unittest.TestCase):
         self.assertTrue(r["itens"][0]["diz"].startswith("Manual da casa · Série ABC123 e mais") and r["itens"][0]["diz"].endswith("…"))
         self.assertEqual((len(r["itens"][0]["diz"]) <= 90 + len("Manual da casa · "), r["itens"][1]["diz"], r["itens"][1]["caminho"]), (True, "Receitas", "/folha/ab13"))
 
-    def test_o_inventario_diz_onde_e_ate_quando(self):
+    def test_o_inventaria_diz_onde_e_ate_quando(self):
         self.certo("inventario", "geladeira", [
             ("Geladeira Lume", "Cozinha · Pia · R$ 2.600,00 · garantia até 10/05/2027", "/i/coz-004"),
             ("Geladeira de praia", "Depósito · garantia acabou em 10/05/2026", "/i/coz-005"),

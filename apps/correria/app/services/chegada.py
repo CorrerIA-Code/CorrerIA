@@ -68,7 +68,7 @@ def limpa(v):
 
 # ---------------------------------------------------------------- o que o Home Assistant diz
 def dos_estados(estados):
-    """O mesmo do MODELO, tirado dos estados: o site próprio não responde a modelos."""
+    """O mesmo do MODELO, tirado dos estados: o site do CorrerIA não responde a modelos."""
     def quando(s):
         try:
             return datetime.fromisoformat(str(s.get("last_changed")).replace("Z", "+00:00")).timestamp()

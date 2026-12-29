@@ -13,6 +13,8 @@ node_modules/
 measures/
 screen/
 output.txt
+# o que o Chromium dos testes larga no Windows quando falta a variável SystemDrive
+%SystemDrive%/
 
 # montado por tools/build.py (a tela dos 8 apps e as prévias)
 /apps/correria/app/www/app.js
@@ -21,9 +23,9 @@ output.txt
 /apps/gerencia/app/www/app.js
 /apps/gerencia/app/www/index.html
 /apps/gerencia/app/www/styles.css
-/apps/inventario/app/web/app.js
-/apps/inventario/app/web/index.html
-/apps/inventario/app/web/style.css
+/apps/inventaria/app/web/app.js
+/apps/inventaria/app/web/index.html
+/apps/inventaria/app/web/style.css
 /apps/odisseia/app/www/app.js
 /apps/odisseia/app/www/index.html
 /apps/odisseia/app/www/styles.css

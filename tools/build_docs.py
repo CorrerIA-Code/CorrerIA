@@ -4,7 +4,8 @@
     python tools/build_docs.py [app …]     monta os DOCS.md
     python tools/build_docs.py --check     só confere; sai com 1 se algum está fora de dia
 
-docs/topics/index.json diz, para cada app, os assuntos na ordem (common/… é de mais de um app) e o valor de cada {{palavra}}.
+docs/topics/index.json diz, para cada app, os assuntos na ordem (common/… é de mais de um app) e o valor de cada {{palavra}}. O {{id}} é o
+identificador do módulo (modules.py), nas pastas de share/ e de media/.
 Num assunto, um título de seis # diz em quais manuais entra o que vem depois dele, até o próximo: `###### Só: GerencIA, EconomIA`,
 `###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `).
 
@@ -15,20 +16,21 @@ import re
 import sys
 from pathlib import Path
 
+import modules
+
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS = ROOT / "docs" / "topics"
 README = ROOT / "docs" / "README.md"
 RAW = "https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main"
 PAGE = "https://github.com/CorrerIA-Code/CorrerIA/blob/main"
 DEMO = "https://correria-code.github.io/CorrerIA/#/correria"
-COLORS = {"correria": "#d98a00", "cronologia": "#0e9aa7", "resolvia": "#d9443a", "memoria": "#8b5cf6", "gerencia": "#2f7de1", "inventario": "#b38600", "economia": "#1f9d6b",
+COLORS = {"correria": "#d98a00", "cronologia": "#0e9aa7", "resolvia": "#d9443a", "memoria": "#8b5cf6", "gerencia": "#2f7de1", "inventaria": "#b38600", "economia": "#1f9d6b",
           "odisseia": "#8b5cf6"}
 GRAY = "#768390"  # a dos assuntos de todos: aparece no claro e no escuro
 # as palavras do comentário são as que ninguém pergunta: o manual.py lê esta linha como um trecho a mais
 HEAD = "<!-- Compilado por tools/build_docs.py; origem: docs/topics -->\n\n"
 MARK = re.compile(r"###### (?:(Só|Menos): (.+)|Em todos)$")
 COLUMNS = 3  # do índice
-WIDTH = 900  # de toda tabela, em pontos: o GitHub encolhe a que não diz a largura das colunas
 NOTE = "> Este arquivo monta o manual de vários módulos."
 WORD = re.compile(r"\{\{([a-z_]+)\}\}")  # as contas do Home Assistant, «{{ states(...) }}», têm espaço e ficam como estão
 
@@ -88,9 +90,9 @@ def icon(title, folder, size=18):
 
 
 def columns(links):
-    """Os links em três colunas iguais, numa linha só; a que sobra fica vazia, para toda tabela ter a mesma largura."""
+    """Uma tabela de links em colunas, numa linha só."""
     rows = -(-len(links) // COLUMNS)
-    return "".join(f'<td width="{WIDTH // COLUMNS}" valign="top">{"<br>".join(links[i * rows:(i + 1) * rows])}</td>' for i in range(COLUMNS))
+    return "".join(f'<td width="{100 // COLUMNS}%" valign="top">{"<br>".join(links[i:i + rows])}</td>' for i in range(0, len(links), rows))
 
 
 def with_index(text, app=""):
@@ -143,6 +145,7 @@ def write_icons(apps, check):
 
 def build(app, apps):
     conf, parts = apps[app], []
+    words = {"id": modules.module_id(app), **conf["words"]}
     for topic in conf["topics"]:
         path = TOPICS / f"{topic}.md"
         if not path.is_file():
@@ -150,9 +153,9 @@ def build(app, apps):
         text = cut(path.read_text(encoding="utf-8"), app, {a: c["words"]["nome"] for a, c in apps.items()}, f"{topic}.md")
 
         def word(m, topic=topic):
-            if m[1] not in conf["words"]:
+            if m[1] not in words:
                 raise Wrong(f"{topic}.md: falta a palavra {m[1]} do {app} no index.json")
-            return conf["words"][m[1]]
+            return words[m[1]]
 
         parts.append(WORD.sub(word, text).strip())
     text = with_index(re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p)), app)
@@ -169,7 +172,7 @@ def topic_icon(topic):
 def readme(apps):
     """A parte do docs/README.md que sai dos assuntos: os 8 manuais, os assuntos de cada um e os de todos."""
     about = {a: re.search(r"<p align=\"center\">([^<]+)</p>", (ROOT / "apps" / a / "README.md").read_text(encoding="utf-8"))[1] for a in apps}
-    card = lambda a, c: (f'<td width="{WIDTH // 4}" align="center" valign="top"><a href="../apps/{a}/DOCS.md"><img src="../apps/{a}/icon.png" width="64" alt=""><br><b>{c["words"]["nome"]}</b></a><br><sub>{about[a]}</sub></td>')
+    card = lambda a, c: (f'<td width="25%" align="center" valign="top"><a href="../apps/{a}/DOCS.md"><img src="../apps/{a}/icon.png" width="64" alt=""><br><b>{c["words"]["nome"]}</b></a><br><sub>{about[a]}</sub></td>')
     cards, titles_of = [card(a, c) for a, c in apps.items()], json.loads((TOPICS / "index.json").read_text(encoding="utf-8"))["titles"]
     out = ["## Os manuais", "", "<table>", *(f"<tr>\n{chr(10).join(cards[i:i + 4])}\n</tr>" for i in range(0, len(cards), 4)), "</table>", "", "## Os assuntos de cada módulo", ""]
     link = lambda t, folder: f'<img src="{folder}/{topic_icon(t)}.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/{t}.md">{html.escape(titles_of[t])}</a>'

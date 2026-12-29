@@ -31,7 +31,7 @@ def _consumiveis_da_volta(cfg, itens, estado, hoje):
     for it in itens:
         nome = str(it.get("summary") or "").strip()[:120]
         if it.get("status") == "completed" and estado["status"].get(str(it.get("uid") or nome)) not in (None, "completed") and text.norm(nome) not in ja:
-            return inventory.consumiveis_inventario()["itens"]
+            return inventory.consumiveis_inventaria()["itens"]
     return []
 
 
@@ -168,9 +168,9 @@ def _sincronizar_lista():
             estado["enviados"] = sorted(enviados)
             data_files.gravar_json(settings.SYNC_FILE, estado)
     for con, ate in desfazer:  # O InventarIA fora da cfg_trava, e o de desfazer antes do aviso da compra
-        inventory.inventario_desfazer(con, ate)
+        inventory.inventaria_desfazer(con, ate)
     for con in dict.fromkeys(avisar):
-        inventory.inventario_comprado(con)
+        inventory.inventaria_comprado(con)
     # do EconomIA para a lista do HA
     pendentes = {text.norm(i.get("summary") or "") for i in itens if i.get("status") == "needs_action"}
     nome_ha = {text.norm(i.get("summary") or ""): i.get("uid") or i.get("summary") for i in itens if i.get("status") == "needs_action"}
@@ -244,7 +244,7 @@ def laco_sincronizacao():
             settings.log(f"sensores da lista: {e}")
         try:
             if inventory._inv_fila() and restock.repor_ligado(config.ler_config(), "inventario"):  # A compra que espera o InventarIA voltar
-                inventory.consumiveis_inventario()
+                inventory.consumiveis_inventaria()
         except Exception as e:  # noqa: BLE001
             settings.log(f"o InventarIA: {e}")
         try:
@@ -266,7 +266,7 @@ def _consumiveis_fora(a):
     """Os consumíveis do InventarIA para o comprei, lidos antes da cfg_trava (só na compra de hoje, ligado)."""
     if not restock.repor_ligado(config.ler_config(), "inventario") or str(a.get("data") or dates.hoje_br()) != dates.hoje_br():
         return []
-    return inventory.consumiveis_inventario()["itens"]
+    return inventory.consumiveis_inventaria()["itens"]
 
 
 def sync_ligado(cfg):

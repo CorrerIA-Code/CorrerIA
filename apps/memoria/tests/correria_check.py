@@ -116,7 +116,7 @@ with sync_playwright() as p:
         check(card.locator(".correria-uso").count() == 0, f"{tag}: off again: no line about the use")
 
         # Integrações › InventarIA com os nomes da família («<Dado> do <App>») e, com o InventarIA sem a área Bens, o motivo no lugar da chave
-        inv = a.locator("#inventario")
+        inv = a.locator("#inventaria")
         nomes = inv.locator("input[role=switch]").evaluate_all("(els) => els.map((e) => e.getAttribute('aria-label'))")
         check(nomes == ["Cômodos do InventarIA", "Equipamentos do InventarIA"], f"{tag}: 1.105.0: os nomes da família, desligados ({nomes})")
         inv.locator("input[aria-label='Cômodos do InventarIA']").click()
@@ -132,7 +132,7 @@ with sync_playwright() as p:
         cut = motivo.evaluate("(el) => [el.scrollWidth - el.clientWidth, el.getBoundingClientRect().right - innerWidth]")
         check(cut[0] <= 0 and cut[1] <= 0, f"{tag}: 1.105.0: o motivo inteiro, sem passar da borda ({cut})")
         motivo.scroll_into_view_if_needed()
-        pg.screenshot(path=str(SHOTS / f"inventario-motivo-{scheme}-{w}.png"))
+        pg.screenshot(path=str(SHOTS / f"inventaria-motivo-{scheme}-{w}.png"))
         inv.locator("input[aria-label='Cômodos do InventarIA']").click()
         pg.wait_for_timeout(500)
         check(not errs, f"{tag}: no page errors {errs}")

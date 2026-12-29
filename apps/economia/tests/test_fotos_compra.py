@@ -9,7 +9,7 @@ import unittest
 
 from apoio import APP
 from test_api_rotas import Rotas
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -48,7 +48,7 @@ class NoServidor(Rotas):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.inv = InventarioFalso()
+        cls.inv = InventariaFalso()
 
     @classmethod
     def tearDownClass(cls):

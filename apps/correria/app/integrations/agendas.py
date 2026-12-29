@@ -1,4 +1,4 @@
-"""As agendas do Google e do Outlook e as listas do Google Tasks no site próprio, sem o Home Assistant (que já tem as dele).
+"""As agendas do Google e do Outlook e as listas do Google Tasks no site do CorrerIA, sem o Home Assistant (que já tem as dele).
 
 Aqui ficam o login (google_conta.py e microsoft_conta.py) e as escolhas: que agendas e que listas aparecem. Quem lê e grava nelas é a
 ponte do site (site/app/lib/external.js): a cada minuto o CorrerIA leva até lá as escolhidas e o acesso de uma hora (POST

@@ -1,4 +1,4 @@
-# O site próprio (a pasta site): os testes da entrada, a tela num Chromium e a instalação inteira (o compose.yml com as imagens publicadas dos
+# O site do CorrerIA (a pasta site): os testes da entrada, a tela num Chromium e a instalação inteira (o compose.yml com as imagens publicadas dos
 # 8 apps e um Home Assistant de mentira).
 name: CorrerIA - Site
 

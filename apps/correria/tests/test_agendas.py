@@ -1,4 +1,4 @@
-"""CorrerIA 1.201.0: as agendas do Google e do Outlook e as listas do Google Tasks no site próprio: o login, as escolhas e o que vai à ponte.
+"""CorrerIA 1.201.0: as agendas do Google e do Outlook e as listas do Google Tasks no site do CorrerIA: o login, as escolhas e o que vai à ponte.
 Contra o Google de mentira (google_falso.py) e um site de mentira. A ponte de verdade tem os testes dela (site/tests/google.test.mjs)."""
 import io
 import json

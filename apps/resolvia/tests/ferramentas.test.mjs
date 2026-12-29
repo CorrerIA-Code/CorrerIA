@@ -1,5 +1,5 @@
 // ai/ferramentas.js: the tools of the CorrerIA (the WhatsApp, the Claude and the Gemini) over lists in memory,
-// with the real Store, Recurring, Placar and Inventario. The routes and the real Home Assistant (simulated) are in
+// with the real Store, Recurring, Placar and Inventaria. The routes and the real Home Assistant (simulated) are in
 // tests/integration/correria.test.mjs.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { Ferramentas, toolList, parseDate, parseTime, INSTRUCOES, ErroFerramenta
 import { Store } from "../rootfs/app/data/store.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Placar } from "../rootfs/app/integrations/placar.js";
-import { Inventario } from "../rootfs/app/integrations/inventario.js";
+import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
@@ -60,7 +60,7 @@ function setup({ on = ON, lists = baseLists(), placar = null, mangle = false, br
     fs.writeFileSync(path.join(share, "cronologia", "integracao.json"), JSON.stringify({ app: "CronologIA", versao: "1.60.0", gravado_em: new Date().toISOString(), ...placar }));
   }
   const pl = new Placar({ shareDir: share });
-  const inv = new Inventario({ shareDir: share, log });
+  const inv = new Inventaria({ shareDir: share, log });
   inv.state = {
     encontrado: true,
     comodos: [
@@ -128,7 +128,7 @@ function setup({ on = ON, lists = baseLists(), placar = null, mangle = false, br
     store,
     recurring,
     placar: pl,
-    inventario: inv,
+    inventaria: inv,
     on: () => on,
     userOf: async (p) => users[p.id] || null,
     pointsPlan: plan,
@@ -469,11 +469,11 @@ describe("ferramentas: criar_tarefa", () => {
     await s.fails("criar_tarefa", { lista: "Casa", texto: "x", equipamentos: ["Ar-condicionado"] }, /Mais de um equipamento com esse nome: Ar-condicionado \(Sala de estar\); Ar-condicionado \(Quarto\)/);
     await s.fails("criar_tarefa", { lista: "Casa", texto: "x", equipamentos: ["Fogão"] }, /Equipamento não encontrado: Fogão/);
     // Com o InventarIA fechado, a IA ouve que ele não respondeu, e não que o cômodo ou o item não existe
-    s.tools.c.inventario.state.erro = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
+    s.tools.c.inventaria.state.erro = "O InventarIA não respondeu. Espere um pouco e tente de novo.";
     await s.fails("criar_tarefa", { lista: "Casa", texto: "x", equipamentos: ["Fogão"] }, /^O InventarIA não respondeu\. Espere um pouco e tente de novo\.$/);
     await s.fails("criar_tarefa", { lista: "Casa", texto: "x", comodos: ["Garagem"] }, /^O InventarIA não respondeu\. Espere um pouco e tente de novo\.$/);
     await s.fails("criar_tarefa", { lista: "Casa", texto: "x", equipamentos: ["Ar-condicionado"] }, /Mais de um equipamento com esse nome/);
-    s.tools.c.inventario.state.erro = null;
+    s.tools.c.inventaria.state.erro = null;
     assert.equal(s.calls.length, 0);
     const off = setup({ on: OFF });
     await off.fails("criar_tarefa", { lista: "Casa", texto: "x", prazo: "hoje" }, /Controlar prazos está desligado no ResolvIA/);

@@ -93,7 +93,7 @@ class TouchQueueTest {
     fun `o que o site responde`() {
         fun reply(status: Int, title: String = "", phrase: String = "", place: String = "", nobody: Boolean = false) = TouchReply.from(status, title, phrase, place, nobody)
         assertEquals(TouchReply.Say("💊 Dipirona · Tomado: a dose das 08:00."), reply(200, "💊 Dipirona", "Tomado: a dose das 08:00."))
-        assertEquals(TouchReply.Open("/correria/inventario/comodo/sala"), reply(200, place = "/correria/inventario/comodo/sala"))
+        assertEquals(TouchReply.Open("/correria/inventaria/comodo/sala"), reply(200, place = "/correria/inventaria/comodo/sala"))
         assertEquals("só um lugar do site", TouchReply.Done, reply(200, place = "https://fora.exemplo/correria"))
         assertEquals(TouchReply.Say(TouchReply.NO_OWNER), reply(200, nobody = true))
         assertEquals("o que chegou de novo", TouchReply.Done, reply(200))

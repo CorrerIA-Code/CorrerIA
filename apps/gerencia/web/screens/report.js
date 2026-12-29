@@ -5,8 +5,8 @@ import { maisTela, tituloLinha } from "../components/search.js";
 import { $, DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
-import { esc } from "../helpers/format.js";
 import { cartoesGraf } from "../shared/card-order.js";
+import { desenhar, emTexto, html, nothing, pedacos, pronto } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { filtrosHtml } from "./cash.js";
 import { REL_IDS, botaoOrdem, grupoFil, segQuem } from "./charts.js";
@@ -25,7 +25,7 @@ const relQuery = (parte) => {
   if (parte) { q.set('parte', '1'); q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'); }
   return q.toString();
 };
-const REL_AVISO = t => `<p class="rel-aviso">${t}</p>`;
+const REL_AVISO = t => html`<p class="rel-aviso">${t}</p>`;
 function dadosDaParte(t) {
   const m = /<(?:main|div)\b[^>]*\sdata-escolhas="([^"]*)"/.exec(String(t || ''));
   if (!m) return null;
@@ -35,19 +35,19 @@ function dadosDaParte(t) {
 // Baixar PDF. Com os dados que não abriram, o PDF sairia da casa vazia: desligado, com o porquê no lugar do relatório. E com todos os
 // cartões da aba escondidos (R: a escolha e a parte da aba), como no ResolvIA
 const relTudoEscondido = R => cartoesRel(R).length > 0 && cartoesRel(R).every(id => cartoesGraf(S.d.ajustes.relatorio_ocultos, REL_IDS).includes(id));
-const botaoPdf = (href, nome, R) => S.d.dados.nao_abriu || relTudoEscondido(R) ? `<button class="btn pri" disabled>${ic('download', 'ic-s')}Baixar PDF</button>`
-  : `<a class="btn pri" data-a="rel-pdf" href="${href}" download="${esc(nome)}">${ic('download', 'ic-s')}Baixar PDF</a>`;
+const botaoPdf = (href, nome, R) => S.d.dados.nao_abriu || relTudoEscondido(R) ? html`<button class="btn pri" disabled>${ic('download', 'ic-s')}Baixar PDF</button>`
+  : html`<a class="btn pri" data-a="rel-pdf" href="${href}" download="${nome}">${ic('download', 'ic-s')}Baixar PDF</a>`;
 const temBensRel = () => bensOn() || S.d.investimentos.some(i => i.tipo === 'bens' && i.titular !== 'terceiros');
 /* Embaixo de cada aba do Relatório, o botão Ordem dos cartões (o dos Gráficos), quando há cartões (escolhas.cartoes: os que têm o que mostrar) */
-const corpoRel = R => '<div id="rel-corpo" class="rel-corpo"></div>' + (cartoesRel(R).length ? botaoOrdem('rel-ordem') : '');
+const corpoRel = R => html`<div id="rel-corpo" class="rel-corpo"></div>${cartoesRel(R).length ? botaoOrdem('rel-ordem') : ''}`;
 export const cartoesRel = R => (R.escolhas && R.escolhas.cartoes) || [];
 export function telaRelatorio() {
   const e = REL.escolhas || { tem_bens: temBensRel(), rotulo_det: 'Detalhar bens', pdf: 'patrimonio.pdf' }, q = relQuery(false);
-  const pdf = botaoPdf(`relatorio.pdf${q ? `?${esc(q)}` : ''}`, e.pdf, REL);
-  if (!e.tem_bens) return `<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL)}`;
+  const pdf = botaoPdf(`relatorio.pdf${q ? `?${emTexto(q)}` : ''}`, e.pdf, REL);
+  if (!e.tem_bens) return html`<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL)}`;
   // O Detalhar no Filtros, num cartão (o alto das listas), e o Baixar PDF ao lado, com 280 px no computador
-  const corpo = `<div class="linha-sw rel-det"><div>${tituloLinha('sofa', esc(e.rotulo_det))}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${esc(e.rotulo_det)}"></button></div>`;
-  return `<div class="rel-tools">
+  const corpo = html`<div class="linha-sw rel-det"><div>${tituloLinha('sofa', e.rotulo_det)}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${e.rotulo_det}"></button></div>`;
+  return html`<div class="rel-tools">
     <div class="card alto-lista">${filtrosHtml('relatorio', REL.detalhar ? 'Bens detalhados' : 'Bens resumidos', corpo)}</div>
     ${pdf}
   </div>${corpoRel(REL)}`;
@@ -65,9 +65,9 @@ export function telaRelatorioOB() {
   const e = REL_OB.escolhas || { mostrar: REL_OB.mostrar, pdf: 'oportunidades.pdf' };
   const corpo = grupoFil('eye', 'Mostrar', segQuem(REL_OB.mostrar, 'relob-mostrar', null, MOSTRAR_OB));
   const val = (MOSTRAR_OB.find(([k]) => k === REL_OB.mostrar) || MOSTRAR_OB[0])[1];
-  return `<div class="rel-tools">
+  return html`<div class="rel-tools">
     <div class="card alto-lista">${filtrosHtml('relob', val, corpo)}</div>
-    ${botaoPdf(`relatorio-oportunidades.pdf?${esc(relObQuery(false))}`, e.pdf, REL_OB)}
+    ${botaoPdf(`relatorio-oportunidades.pdf?${emTexto(relObQuery(false))}`, e.pdf, REL_OB)}
   </div>${corpoRel(REL_OB)}`;
 }
 // Mais › Relatório › Gráficos, os mesmos dos Gráficos (o servidor desenha pelo graficos.py): o Baixar PDF e a parte
@@ -90,17 +90,17 @@ const relGrQuery = parte => {
    dia, no fim da parte e do PDF */
 export function telaRelatorioGraf() {
   const e = REL_GR.escolhas || { pdf: 'graficos.pdf' }, h = horasCfg().ligado, q = relGrQuery(false);
-  const pdf = botaoPdf(`relatorio-graficos.pdf${q ? `?${esc(q)}` : ''}`, e.pdf, REL_GR);
+  const pdf = botaoPdf(`relatorio-graficos.pdf${q ? `?${emTexto(q)}` : ''}`, e.pdf, REL_GR);
   // O Imposto de renda com gastos de mais de um ano: qual deles aparece
   const anos = (e.anos_ir || []).length > 1 ? grupoFil('receipt', 'Ano do Imposto de renda', segQuem(String(e.ano_ir), 'relgr-ano', null, e.anos_ir.map(a => [String(a), `Gastos de ${a}`, 'calendar']))) : '';
-  if (!h && !anos) return `<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL_GR)}`;
-  const corpo = anos + (h ? `<div class="linha-sw rel-det rel-horas"><div>${tituloLinha('clock', 'Apontamento de horas')}<span>As horas lançadas, dia a dia, no relatório e no PDF.</span></div><button class="sw${REL_GR.horas ? ' on' : ''}" data-a="relgr-horas" role="switch" aria-checked="${REL_GR.horas}" aria-label="Apontamento de horas"></button></div>` : '');
-  return `<div class="rel-tools">
+  if (!h && !anos) return html`<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL_GR)}`;
+  const corpo = pedacos([anos, h ? html`<div class="linha-sw rel-det rel-horas"><div>${tituloLinha('clock', 'Apontamento de horas')}<span>As horas lançadas, dia a dia, no relatório e no PDF.</span></div><button class="sw${REL_GR.horas ? ' on' : ''}" data-a="relgr-horas" role="switch" aria-checked="${REL_GR.horas}" aria-label="Apontamento de horas"></button></div>` : '']);
+  return html`<div class="rel-tools">
     <div class="card alto-lista">${filtrosHtml('relgr', [anos && `Gastos de ${e.ano_ir}`, h && (REL_GR.horas ? 'Com as horas' : 'Sem as horas')].filter(Boolean).join(' · '), corpo)}</div>
     ${pdf}
   </div>${corpoRel(REL_GR)}`;
 }
-// depois de cada render: o #rel-corpo é novo, então a parte vai de novo para ele; pede ao servidor quando a escolha muda
+// depois de cada render: numa aba que acabou de abrir o #rel-corpo é novo, e a parte vai para ele; pede ao servidor quando a escolha muda
 export function pintarRelatorio() {
   // a tela de novo quando muda o que ela mostra (o Detalhar, o nome do PDF que o Baixar PDF dá, a Ordem dos cartões)
   const mudou = (a, b) => !a || a.pdf !== b.pdf || !!a.tem_bens !== !!b.tem_bens || (a.cartoes || []).join() !== (b.cartoes || []).join()
@@ -113,8 +113,8 @@ export function pintarRelatorio() {
 export const REL_ABAS = [['patrimonio', 'Patrimônio', 'wallet'], ['graficos', 'Financeiro', 'chart-column'], ['ob', 'Benefícios e oportunidades', 'target']];
 export const relAba = () => ['ob', 'graficos'].includes(S.ui.relAba) ? S.ui.relAba : 'patrimonio';
 // As abas da família num lugar só (as Configurações, o Relatório e o Caixa)
-export const abasHtml = (itens, atual, acao, rotulo, cls = '') => `<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="mais-abas" role="tablist" aria-label="${esc(rotulo)}">${itens.map(([k, n, i]) =>
-  `<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-a="${acao}" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`).join('')}</div>
+export const abasHtml = (itens, atual, acao, rotulo, cls = '') => html`<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="mais-abas" role="tablist" aria-label="${rotulo}">${itens.map(([k, n, i]) =>
+  html`<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-a="${acao}" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>
   <span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
 export const abasRelatorio = () => abasHtml(REL_ABAS, relAba(), 'rel-aba', 'Relatórios', 'rel-abas');
 // R: a escolha e a parte de um relatório; aba: a do Relatório; url: a página do servidor; mudou: as escolhas novas pedem a tela de novo
@@ -122,7 +122,7 @@ function pintarParteRel(R, aba, url, query, mudou) {
   const el = document.getElementById('rel-corpo'), aqui = maisTela() === 'relatorio' && relAba() === aba;
   if (!aqui || !el) { if (!aqui) { R.chave = null; R.falhou = ''; } return; }
   const raiz = el.shadowRoot || el.attachShadow({ mode: 'open' });
-  if (DEMO) { raiz.innerHTML = REL_AVISO('Na prévia, o relatório não abre.'); return; }
+  if (DEMO) { desenhar(REL_AVISO('Na prévia, o relatório não abre.'), raiz); return; }
   const q = query(true), aj = S.d.ajustes, chave = [q, aj.relatorio_ordem, aj.relatorio_ocultos].join('|');  // E a ordem da casa
   if (R.chave !== chave) {
     R.chave = chave; R.falhou = '';
@@ -142,9 +142,9 @@ function pintarParteRel(R, aba, url, query, mudou) {
     });
   }
   // O que não abriu tem onde tocar; fora do shadow, na página, para o botão ser o de sempre
-  if (R.falhou) { raiz.innerHTML = '<slot></slot>'; el.innerHTML = falhaHtml(R.falhou, 'data-a="rel-de-novo"'); return; }
-  if (el.firstChild) el.innerHTML = '';
-  if (el.parte !== R.html) { el.parte = R.html; raiz.innerHTML = R.html; }
+  if (R.falhou) { desenhar(html`<slot></slot>`, raiz); desenhar(falhaHtml(R.falhou, { 'data-a': 'rel-de-novo' }), el); return; }
+  desenhar(nothing, el);
+  if (el.parte !== R.html) { el.parte = R.html; desenhar(typeof R.html === 'string' ? pronto(R.html) : R.html, raiz); }  // a parte vem pronta do nosso servidor
 }
 export function relDeNovo() {
   for (const R of [REL, REL_OB, REL_GR]) if (R.falhou) { R.chave = null; R.falhou = ''; }

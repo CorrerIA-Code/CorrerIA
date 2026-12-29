@@ -1,6 +1,6 @@
 ---
 name: self-hosted
-description: Use ao criar ou mudar num app CorrerIA qualquer coisa que dependa do Home Assistant (pessoas, listas, agendas, avisos, localização, tempo, IA, fala, sensores, aparelhos, pasta share), um texto que cite o Home Assistant, um endereço da tela, ou as pastas site/ e android/ e a página de demonstração. Explica os apps fora do Home Assistant - o site próprio (Docker, /correria/[app]), a casa sem Home Assistant, a casa que só liga os aparelhos dele e os aplicativos de Android e de relógio.
+description: Use ao criar ou mudar num app CorrerIA qualquer coisa que dependa do Home Assistant (pessoas, listas, agendas, avisos, localização, tempo, IA, fala, sensores, aparelhos, pasta share), um texto que cite o Home Assistant, um endereço da tela, ou as pastas site/ e android/ e a página de demonstração. Explica os apps fora do Home Assistant - o site do CorrerIA (Docker, /correria/[app]), a casa sem Home Assistant, a casa que só liga os aparelhos dele e os aplicativos de Android e de relógio.
 ---
 
 # Com e sem o Home Assistant
@@ -45,7 +45,7 @@ site que deve responder igual.
 - No app: o teste da tela com `window.correriaSite` de mentira (veja o `test_appsdosite.py` ou o `textos-no-site.test.mjs`).
 - O site: os testes de `site/tests/` (os comandos, no `site/README.md`), com um Home Assistant, um Google e um Outlook de mentira.
 - Mudou uma rota que a tela do CorrerIA ou do OdisseIA lê ao abrir: ela entra no `site/demo/record.py`, senão a demonstração quebra.
-- O manual (`DOCS.md`) diz os dois jeitos; o que só existe num deles começa por «No Home Assistant» ou «No site próprio».
+- O manual (`DOCS.md`) diz os dois jeitos; o que só existe num deles começa por «No Home Assistant» ou «Sem o Home Assistant».
 
 ## Publicar o site, a demonstração e os aplicativos
 

@@ -160,7 +160,7 @@ class TestOrdemDosCartoes(_Ordem):
         """Um nome de duas linhas não encosta no de baixo."""
         self.graficos()
         self.ordem()
-        self.js("(document.querySelector('#folhas .ord-linha[data-cartao=\"sobra\"] .ord-nome').innerHTML = 'Um nome de<br>duas linhas<br>ou três', true)")
+        self.js("(document.querySelector('#folhas .ord-linha[data-cartao=\"sobra\"] .ord-nome').insertAdjacentHTML('beforeend', '<br>Um nome de<br>três linhas'), true)")
         altura = self.js("document.querySelector('#folhas .ord-linha[data-cartao=\"sobra\"]').getBoundingClientRect().height")
         g = self.pg.locator('#folhas .ord-linha[data-cartao="sobra"] .grip').bounding_box()
         a = self.pg.locator('#folhas .ord-linha[data-cartao="subiu3"]').bounding_box()

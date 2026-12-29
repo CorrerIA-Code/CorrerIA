@@ -2,9 +2,10 @@
 
 python build.py <a pasta de saída> [--gravados <pasta>] (depois do tools/build.py)
 
-A mesma pasta serve a página do GitHub, o usuário demo do site próprio e o modo de demonstração do aplicativo do Android. Nada dela entra no git.
+A mesma pasta serve a página do GitHub, o usuário demo do site do CorrerIA e o modo de demonstração do aplicativo do Android. Nada dela entra no git.
   index.html, android-app.js, shell.js, addresses.js, icons.js, receive-notices.js, site.css a página em volta dos apps (a do site, com D.solta)
-  apps/<app>/index.html o app: a prévia dele ou, no OdisseIA e no CorrerIA, o que o record.py gravou
+  apps/<id>/index.html o app: a prévia dele ou, no OdisseIA e no CorrerIA, o que o record.py gravou. O id é o do tools/modules.py: um site instalado
+  antes baixa a demonstração de hoje e procura por ele
 --gravados: onde já estão as pastas odisseia e correria do record.py (sem isto, grava agora, e pede o playwright)."""
 import json
 import os
@@ -15,8 +16,10 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(AQUI)
-sys.path.insert(0, AQUI)
-APPS = [("correria", "CorrerIA"), ("cronologia", "CronologIA"), ("resolvia", "ResolvIA"), ("memoria", "MemorIA"), ("gerencia", "GerencIA"), ("inventario", "InventarIA"),
+sys.path[:0] = [AQUI, os.path.join(os.path.dirname(SITE), "tools")]
+from modules import module_id
+
+APPS = [("correria", "CorrerIA"), ("cronologia", "CronologIA"), ("resolvia", "ResolvIA"), ("memoria", "MemorIA"), ("gerencia", "GerencIA"), ("inventaria", "InventarIA"),
         ("economia", "EconomIA"), ("odisseia", "OdisseIA")]
 PREVIAS = {"resolvia": "resolvia-preview.html", "cronologia": "cronologia-preview.html", "memoria": "memoria-preview.html", "gerencia": "gerencia-previa.html"}
 OS_APPS = os.path.join(os.path.dirname(SITE), "apps")
@@ -46,7 +49,7 @@ def trancar(pagina):
     return pagina[:m.end()] + META + pagina[m.end():]
 
 
-def inventario(repo, destino):
+def inventaria(repo, destino):
     subprocess.run([sys.executable, "-B", "-X", "utf8", os.path.join(repo, "tools", "build_preview.py"), destino], check=True, stdout=subprocess.DEVNULL)
     web = os.path.join(repo, "app", "web")
     shutil.copytree(os.path.join(web, "fonts"), os.path.join(destino, "fonts"), dirs_exist_ok=True)
@@ -57,12 +60,12 @@ def inventario(repo, destino):
 
 
 def app(ident, saida, gravados):
-    destino = os.path.join(saida, "apps", ident)
+    destino = os.path.join(saida, "apps", module_id(ident))
     os.makedirs(destino, exist_ok=True)
     if ident in PREVIAS:
         shutil.copyfile(os.path.join(OS_APPS, ident, "preview", PREVIAS[ident]), os.path.join(destino, "index.html"))
-    elif ident == "inventario":
-        inventario(os.path.join(OS_APPS, "inventario"), destino)
+    elif ident == "inventaria":
+        inventaria(os.path.join(OS_APPS, ident), destino)
     elif ident == "economia":  # a página já abre sozinha com o exemplo dela
         shutil.copytree(os.path.join(OS_APPS, "economia", "app", "www"), destino, dirs_exist_ok=True)
     elif gravados:
@@ -91,7 +94,7 @@ def em_volta(saida):
         shutil.copyfile(os.path.join(www, nome), os.path.join(saida, nome))
     shutil.copyfile(os.path.join(SITE, "app", "lib", "addresses.js"), os.path.join(saida, "addresses.js"))
     shutil.copytree(os.path.join(www, "fonts"), os.path.join(saida, "fonts"), dirs_exist_ok=True)
-    dados = {"apps": [{"id": i, "nome": n, "tela": f"apps/{i}/", "endereco": f"#{RAIZ if i == 'correria' else f'{RAIZ}/{i}'}"} for i, n in APPS],
+    dados = {"apps": [{"id": module_id(i), "nome": n, "tela": f"apps/{module_id(i)}/", "endereco": f"#{RAIZ if i == 'correria' else f'{RAIZ}/{i}'}"} for i, n in APPS],
              "pessoa": {"id": "u-ana", "nome": "Ana", "admin": True}, "ha": "", "base": "ha", "aparelhos": True, "site": ".", "demo": True, "solta": True}
     alto = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">{META}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark">

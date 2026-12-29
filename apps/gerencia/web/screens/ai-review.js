@@ -9,8 +9,9 @@ import { render } from "../core/render.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { contaDe, contas, dataCaixa, ehRec, nomeConta, nomeMes, somaMeses, ymDe } from "../helpers/cash-math.js";
-import { NF2, brl, brlFora, corOk, esc, fData, fDataC, hoje, iso, pData, plural, uid } from "../helpers/format.js";
+import { NF2, brl, brlFora, corOk, fData, fDataC, hoje, iso, pData, plural, uid } from "../helpers/format.js";
 import { bancoDe, idxDe, pessoas, rotuloTaxa, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { emTexto, html, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { abrirIA, conferirRepetidos, darBaixa, iaPegarArquivo, mesmoNome } from "./ai-reader.js";
 import { recolhido, semCartao } from "./bank-form.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro } from "./benefit-form.js";
@@ -27,19 +28,19 @@ export function revisaoIA() {
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   const achou = [nl ? plural(nl, 'lançamento', 'lançamentos') : '', ni ? plural(ni, 'investimento', 'investimentos') : ''].filter(Boolean).join(' e ');
   const ja = s.extrato ? s.itens.filter(i => i.dup && !i.desconsiderado).length : 0;
-  let corpo = `<p class="da-intro curta">Achei <b style="color:var(--text)">${s.saldos ? plural(ni, 'saldo', 'saldos') : achou}</b>${ja ? `, ${ja === nl ? (nl > 1 ? 'todos já lançados' : 'já lançado') : plural(ja, 'já lançado', 'já lançados')}` : ''}.${ja && ja === nl ? '' : ' Desmarque o que não quiser.'}</p>`;
-  if (nl) corpo += `${ni ? `<h3 class="ia-sec">${ic('fluxo', 'ic-s')}Lançamentos</h3>` : ''}${revisaoCaixa()}`;
-  if (ni) corpo += `${nl ? `<h3 class="ia-sec">${ic('wallet', 'ic-s')}Investimentos</h3>` : ''}${revisaoInvest()}`;
-  if (s.itens.some(i => i.parcelas_total > i.parcela_atual)) corpo += campoOpcoes(linhaChave('iac-futuras', s.futuras, 'Lançar as próximas parcelas', 'Aparecem nas faturas dos próximos meses.', 'iac-futuras'));
+  let corpo = juntar(html`<p class="da-intro curta">Achei <b style="color:var(--text)">${s.saldos ? plural(ni, 'saldo', 'saldos') : achou}</b>${ja ? `, ${ja === nl ? (nl > 1 ? 'todos já lançados' : 'já lançado') : plural(ja, 'já lançado', 'já lançados')}` : ''}.${ja && ja === nl ? '' : ' Desmarque o que não quiser.'}</p>`);
+  corpo = juntar(corpo, nl ? pedacos([ni ? html`<h3 class="ia-sec">${ic('fluxo', 'ic-s')}Lançamentos</h3>` : '', revisaoCaixa()]) : '');
+  corpo = juntar(corpo, ni ? pedacos([nl ? html`<h3 class="ia-sec">${ic('wallet', 'ic-s')}Investimentos</h3>` : '', revisaoInvest()]) : '');
+  corpo = juntar(corpo, s.itens.some(i => i.parcelas_total > i.parcela_atual) ? campoOpcoes(linhaChave('iac-futuras', s.futuras, 'Lançar as próximas parcelas', 'Aparecem nas faturas dos próximos meses.', 'iac-futuras')) : '');
   const total = ml.reduce((a, i) => a + (i.tipo === 'receita' ? i.valor : -i.valor), 0);
   const n = ml.length + mi.length;
   const rot = s.saldos ? `Atualizar ${n}` : nl && !ni ? `Adicionar ${n}\u00a0· ${total < 0 ? '−' : ''}${brl(Math.abs(total), 0)}` : `Adicionar ${n}`;
   return { titulo: s.saldos ? 'Conferir os saldos' : nl && ni ? 'Conferir o que a IA leu' : nl ? 'Conferir lançamentos' : 'Conferir investimentos', corpo,
     // O Adicionar e abrir outro também no que a IA leu (grava e volta para a leitura, limpa); não nos saldos (atualiza), na fatura do e-mail (tem o
     // Ignorar) nem no que veio da Conversa. Com ele, o Voltar fica só com a seta, para os dois do mesmo tamanho caberem
-    pe: s.email ? `<button class="btn" data-a="email-ignorar">${ic('x')}Ignorar</button><button class="btn pri" data-a="ia-salvar"${n ? '' : ' disabled'}>${ic(s.saldos ? 'check' : 'plus')}${rot}</button>`
-      : s.saldos || s.chat ? `<button class="btn" data-a="ia-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="ia-salvar"${n ? '' : ' disabled'}>${ic(s.saldos ? 'check' : 'plus')}${rot}</button>`
-      : `<button class="btn so-ic" data-a="ia-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${botaoOutro('ia-outro').replace('data-mais="1"', `data-mais="1"${n ? '' : ' disabled'}`)}<button class="btn pri" data-a="ia-salvar"${n ? '' : ' disabled'}>${ic('plus')}${rot}</button>` };
+    pe: s.email ? html`<button class="btn" data-a="email-ignorar">${ic('x')}Ignorar</button><button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic(s.saldos ? 'check' : 'plus')}${rot}</button>`
+      : s.saldos || s.chat ? html`<button class="btn" data-a="ia-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic(s.saldos ? 'check' : 'plus')}${rot}</button>`
+      : html`<button class="btn so-ic" data-a="ia-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${botaoOutro('ia-outro', undefined, !n)}<button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic('plus')}${rot}</button>` };
 }
 // o lançamento fica pago ou pendente: Automática segue o que a IA viu (conta a pagar, a receber) e, sem isso, a data
 function iaPago(it, data) {
@@ -59,11 +60,10 @@ function iaNoCartao(it) {
 }
 function opcoesContaIA(it) {
   const v = it.conta ? it.conta + (iaNoCartao(it) ? '|c' : '') : '';
-  const op = (val, txt) => `<option value="${val}"${val === v ? ' selected' : ''}>${esc(txt)}</option>`;
+  const op = (val, txt) => html`<option value="${val}" .selected=${live(val === v)}>${txt}</option>`;
   // O tipo primeiro («Crédito · Banco Lua · Ana»): é o que se confere aqui, e num nome comprido era o que o campo cortava
   const nome = (c, tipo) => (tipo ? tipo + ' · ' : '') + nomeConta(c);
-  return op('', 'Sem conta') + contas().map(c => op(c.id, nome(c, c.cartao && it.tipo === 'despesa' ? (c.debito === false ? 'Pix' : 'Débito') : ''))
-    + (c.cartao ? op(c.id + '|c', nome(c, it.tipo === 'despesa' ? 'Crédito' : 'Estorno')) : '')).join('');
+  return pedacos([op('', 'Sem conta'), contas().map(c => pedacos([op(c.id, nome(c, c.cartao && it.tipo === 'despesa' ? (c.debito === false ? 'Pix' : 'Débito') : '')), c.cartao ? op(c.id + '|c', nome(c, it.tipo === 'despesa' ? 'Crédito' : 'Estorno')) : '']))]);
 }
 function revisaoCaixa() {
   const s = IAS;
@@ -71,46 +71,44 @@ function revisaoCaixa() {
   const todas = [...new Set(s.itens.map(i => i.conta || ''))], uma = todas.length === 1 ? todas[0] : null;
   const conta = uma != null ? contaDe(uma) : null, desp = s.itens.filter(i => i.tipo === 'despesa');
   const todasCartao = desp.length && desp.every(iaNoCartao), nenhumaCartao = desp.every(i => !iaNoCartao(i));
-  return `<div class="campo"><div class="lbl">Lançar todos em</div><div class="chips" style="margin:0">
+  return html`<div class="campo"><div class="lbl">Lançar todos em</div><div class="chips" style="margin:0">
       <button class="chip${uma === '' ? ' on' : ''}" data-a="iac-conta" data-v="">${ic('x', 'ic-s')}Sem conta</button>
-      ${contas().map(k => `<button class="chip${uma === k.id ? ' on' : ''}" data-a="iac-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}
-      <button class="chip add" data-a="iac-banco-novo">${ic('plus', 'ic-s')}${esc(s.bancoNovo || 'Banco')}</button></div>
-      ${s.bancoNovo ? `<div class="ajuda">${esc(s.bancoNovo)} não está nos seus bancos.</div>` : ''}
-      ${conta?.cartao && desp.length ? `<div class="seg mini sob"><button class="${nenhumaCartao ? 'on' : ''}" data-a="iac-cartao" data-v="">${ic('wallet', 'ic-s')}${semCartao(conta)}</button><button class="${todasCartao ? 'on' : ''}" data-a="iac-cartao" data-v="1">${ic('card', 'ic-s')}Cartão de crédito</button></div>` : ''}</div>
-    ${s.extrato ? '' : `<div class="campo"><div class="lbl">Situação</div><div class="seg mini" style="margin:0">
+      ${contas().map(k => html`<button class="chip${uma === k.id ? ' on' : ''}" data-a="iac-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${nomeConta(k)}</button>`)}
+      <button class="chip add" data-a="iac-banco-novo">${ic('plus', 'ic-s')}${s.bancoNovo || 'Banco'}</button></div>
+      ${s.bancoNovo ? html`<div class="ajuda">${s.bancoNovo} não está nos seus bancos.</div>` : ''}
+      ${conta?.cartao && desp.length ? html`<div class="seg mini sob"><button class="${nenhumaCartao ? 'on' : ''}" data-a="iac-cartao" data-v="">${ic('wallet', 'ic-s')}${semCartao(conta)}</button><button class="${todasCartao ? 'on' : ''}" data-a="iac-cartao" data-v="1">${ic('card', 'ic-s')}Cartão de crédito</button></div>` : ''}</div>
+    ${s.extrato ? '' : html`<div class="campo"><div class="lbl">Situação</div><div class="seg mini" style="margin:0">
       <button class="${s.situacao === 'auto' ? 'on' : ''}" data-a="iac-sit" data-v="auto">${ic('auto')}Automática</button>
       <button class="${s.situacao === 'pago' ? 'on' : ''}" data-a="iac-sit" data-v="pago">${ic('check')}Tudo pago</button>
       <button class="${s.situacao === 'apagar' ? 'on' : ''}" data-a="iac-sit" data-v="apagar">${ic('clock')}Tudo pendente</button></div>
-      ${s.situacao === 'auto' ? `<div class="ajuda">Contas a pagar e a receber ficam pendentes; o resto, pela data.</div>` : ''}</div>`}
+      ${s.situacao === 'auto' ? html`<div class="ajuda">Contas a pagar e a receber ficam pendentes; o resto, pela data.</div>` : ''}</div>`}
     ${(() => {
     // os pagamentos da própria fatura (Pagamento online, pagamento recebido...) ficam no fim, desmarcados: não são recebimento
     const linha = (it, k) => {
       const cats = S.d.categorias.filter(c => c.tipo === it.tipo);
-      return `<div class="ia-item${it.marcado ? '' : ' off'}">
+      return html`<div class="ia-item${it.marcado ? '' : ' off'}">
         <button class="ia-check${it.marcado ? ' on' : ''}" data-a="ia-marca" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
-        <div class="ia-item-t"><b>${esc(it.descricao)}</b>
-          <span>${fDataC(pData(it.data))}${it.parcelas_total ? ` · parcela ${it.parcela_atual}/${it.parcelas_total}` : ''}${iaNoCartao(it) ? ' · na fatura' : iaPago(it, it.data) ? '' : ` · <b class="ia-pend">${it.tipo === 'receita' ? 'a receber' : 'a pagar'}</b>`}${it.dup ? ` · <em>${!it.ja ? 'parece já lançado' : mesmoNome(it.ja, it.descricao) ? 'já lançado' : `já lançado como ${esc(it.ja)}`}</em>` : ''}${it.confianca === 'baixa' ? ' · <em>confira</em>' : ''}</span>
-          ${it.estava ? `<button class="ia-fixo" data-a="ia-estava" data-i="${k}">${ic(it.separado ? 'plus' : 'clock', 'ic-s')}${it.separado ? 'Separado de' : ehRec(it) ? 'Estava a receber:' : 'Estava a pagar:'} ${esc(it.estava.descricao)}, ${fDataC(pData(it.estava.data))}</button>`
-            : it.fixo ? `<button class="ia-fixo" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}${it.fixo === 'novo' ? `Novo fixo · todo dia ${diaDe(it.data)}` : `Fixo ${esc(it.fixoNome)} · ${nomeMes(it.fixoMes, true)}`}</button>`
-            : it.tipo === 'despesa' && !it.parcelas_total ? `<button class="ia-fixar" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}Fixo</button>` : ''}</div>
+        <div class="ia-item-t"><b>${it.descricao}</b>
+          <span>${fDataC(pData(it.data))}${it.parcelas_total ? ` · parcela ${it.parcela_atual}/${it.parcelas_total}` : ''}${iaNoCartao(it) ? ' · na fatura' : iaPago(it, it.data) ? '' : html` · <b class="ia-pend">${it.tipo === 'receita' ? 'a receber' : 'a pagar'}</b>`}${it.dup ? html` · <em>${!it.ja ? 'parece já lançado' : mesmoNome(it.ja, it.descricao) ? 'já lançado' : `já lançado como ${emTexto(it.ja)}`}</em>` : ''}${it.confianca === 'baixa' ? html` · <em>confira</em>` : ''}</span>
+          ${it.estava ? html`<button class="ia-fixo" data-a="ia-estava" data-i="${k}">${ic(it.separado ? 'plus' : 'clock', 'ic-s')}${it.separado ? 'Separado de' : ehRec(it) ? 'Estava a receber:' : 'Estava a pagar:'} ${it.estava.descricao}, ${fDataC(pData(it.estava.data))}</button>`
+            : it.fixo ? html`<button class="ia-fixo" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}${it.fixo === 'novo' ? `Novo fixo · todo dia ${diaDe(it.data)}` : `Fixo ${emTexto(it.fixoNome)} · ${nomeMes(it.fixoMes, true)}`}</button>`
+            : it.tipo === 'despesa' && !it.parcelas_total ? html`<button class="ia-fixar" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}Fixo</button>` : ''}</div>
         <b class="${it.tipo === 'receita' ? 'ent' : 'sai'}">${it.tipo === 'receita' ? '+' : '−'} ${brl(it.valor)}</b>
         <div class="ia-item-x dois">
-          ${it.estava && it.estava._partes && !it.separado ? `<span class="ia-atualiza">Em ${it.estava._partes.length} categorias</span>` : `<select class="inp ia-cat" data-iai="categoria" data-i="${k}" aria-label="Categoria">${cats.map(c => `<option value="${c.id}"${c.id === it.categoria ? ' selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`}
+          ${it.estava && it.estava._partes && !it.separado ? html`<span class="ia-atualiza">Em ${it.estava._partes.length} categorias</span>` : html`<select class="inp ia-cat" data-iai="categoria" data-i="${k}" aria-label="Categoria">${cats.map(c => html`<option value="${c.id}" .selected=${live(c.id === it.categoria)}>${c.nome}</option>`)}</select>`}
           <select class="inp ia-cat" data-iai="contasel" data-i="${k}" aria-label="Conta">${opcoesContaIA(it)}</select></div></div>`;
     };
     const ks = s.itens.map((it, k) => k), fora = ks.filter(k => s.itens[k].desconsiderado);
     // Marcar todos e Desmarcar todos (com muitas linhas, uma por uma não dá): marcar deixa de fora os que parecem já lançados
     // e os pagamentos da fatura, que a pessoa marca um por um se quiser
     const princ = s.itens.filter(i => !i.desconsiderado), marcaveis = princ.filter(i => !i.dup);
-    const todos = princ.length > 1 ? `<div class="btns-2 ia-todos"><button class="btn out" data-a="ia-todos" data-v="1"${marcaveis.every(i => i.marcado) ? ' disabled' : ''}>${ic('check', 'ic-s')}Marcar todos</button>
-      <button class="btn out" data-a="ia-todos" data-v=""${s.itens.some(i => i.marcado) ? '' : ' disabled'}>${ic('x', 'ic-s')}Desmarcar todos</button></div>` : '';
+    const todos = princ.length > 1 ? html`<div class="btns-2 ia-todos"><button class="btn out" data-a="ia-todos" data-v="1" ?disabled=${marcaveis.every(i => i.marcado)}>${ic('check', 'ic-s')}Marcar todos</button>
+      <button class="btn out" data-a="ia-todos" data-v="" ?disabled=${!s.itens.some(i => i.marcado)}>${ic('x', 'ic-s')}Desmarcar todos</button></div>` : '';
     // no extrato, os já lançados vão para o fim, fechados: à vista fica o que é novo
     const jaLa = k => !!s.extrato && s.itens[k].dup, vista = ks.filter(k => !s.itens[k].desconsiderado && !jaLa(k)), rep = ks.filter(k => !s.itens[k].desconsiderado && jaLa(k));
-    return `${vista.length ? `${todos}<div class="ia-itens">${vista.map(k => linha(s.itens[k], k)).join('')}</div>` : ''}`
-      + recolhido('ia-rep', 'Já lançados', rep.length, () => `<div class="ia-itens">${rep.map(k => linha(s.itens[k], k)).join('')}</div>`, 'check')
-      + recolhido('ia-fora', 'Pagamentos desconsiderados', fora.length, `<div class="ajuda topo">${fora.some(k => s.itens[k].tipo === 'despesa') ? 'A fatura já conta pelas compras dela. Marque se quiser lançar também o pagamento.'
+    return pedacos([vista.length ? html`${todos}<div class="ia-itens">${vista.map(k => linha(s.itens[k], k))}</div>` : '', recolhido('ia-rep', 'Já lançados', rep.length, () => html`<div class="ia-itens">${rep.map(k => linha(s.itens[k], k))}</div>`, 'check'), recolhido('ia-fora', 'Pagamentos desconsiderados', fora.length, html`<div class="ajuda topo">${fora.some(k => s.itens[k].tipo === 'despesa') ? 'A fatura já conta pelas compras dela. Marque se quiser lançar também o pagamento.'
         : 'O pagamento da fatura não é recebimento. Marque se quiser lançar.'}</div>
-        <div class="ia-itens">${fora.map(k => linha(s.itens[k], k)).join('')}</div>`);
+        <div class="ia-itens">${fora.map(k => linha(s.itens[k], k))}</div>`)]);
     })()}`;
 }
 // salva o que estiver marcado nos dois grupos de uma vez
@@ -190,32 +188,32 @@ function difSaldo(it) {
 }
 function opcoesInvSaldo(sel) {
   const meus = S.d.investimentos.filter(i => i.titular !== 'terceiros'), grupos = [['Meus', meus], ...pessoas().map(p => [p, S.d.investimentos.filter(i => i.titular === 'terceiros' && i.terceiro === p)])];
-  const op = i => `<option value="${esc(i.id)}"${i.id === sel ? ' selected' : ''}>${esc(i.nome)}${bancoDe(i.banco) ? ' · ' + esc(bancoDe(i.banco).nome) : ''}</option>`;
-  return `<option value=""${!sel ? ' selected' : ''}>Novo investimento</option>${grupos.filter(g => g[1].length).map(([n, l]) => `<optgroup label="${esc(n)}">${l.map(op).join('')}</optgroup>`).join('')}`;
+  const op = i => html`<option value="${i.id}" .selected=${live(i.id === sel)}>${i.nome}${bancoDe(i.banco) ? ' · ' + emTexto(bancoDe(i.banco).nome) : ''}</option>`;
+  return html`<option value="" .selected=${live(!sel)}>Novo investimento</option>${grupos.filter(g => g[1].length).map(([n, l]) => html`<optgroup label="${n}">${l.map(op)}</optgroup>`)}`;
 }
 function revisaoInvest() {
   const s = IAS;
   const difs = s.invs.filter(i => i.marcado).map(difSaldo).filter(Boolean);
   const ap = difs.filter(x => x.dif > 0).reduce((a, x) => a + x.dif, 0), rs = difs.filter(x => x.dif < 0).reduce((a, x) => a - x.dif, 0);
   const donoNovo = it => s.pessoa && s.pessoa !== 'meu' ? s.pessoa : s.pessoa === 'meu' ? '' : it.dono || '';
-  return `${difs.length ? `<div class="ia-saldos-res"><span>Aportes <b class="ent">${brl(ap)}</b></span>${rs > 0.005 ? `<span>Resgates <b class="sai">${brl(rs)}</b></span>` : ''}</div>`
+  return html`${difs.length ? html`<div class="ia-saldos-res"><span>Aportes <b class="ent">${brl(ap)}</b></span>${rs > 0.005 ? html`<span>Resgates <b class="sai">${brl(rs)}</b></span>` : ''}</div>`
       : ''}
     <div class="ia-itens">${s.invs.map((it, k) => {
       const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente), df = difSaldo(it);
-      const linha = df ? (df.dif > 0.005 ? `Aporte de <b>${brl(df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : df.dif < -0.005 ? `Resgate de <b>${brl(-df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : `Sem mudança: ${brl(it.valor)}`)
-        : ex && it.aporte > 0 && !(it.valor > 0) ? `Aplica ${brl(it.aporte)} em ${esc(ex.nome)}: ${brl(valorHoje(ex))} → ${brl(valorHoje(ex) + it.aporte)}` : ex ? `Atualiza ${esc(ex.nome)}: ${brl(valorHoje(ex))} → ${brl(it.valor)}` : '';
-      const direita = df ? `<b class="${df.dif > 0.005 ? 'ent' : df.dif < -0.005 ? 'sai' : ''}">${df.dif > 0.005 ? '+ ' : df.dif < -0.005 ? '− ' : ''}${brl(Math.abs(df.dif))}</b>` : `<b>${brl(it.aporte > 0 && !(it.valor > 0) ? it.aporte : it.valor)}</b>`;
-      return `<div class="ia-item${it.marcado ? '' : ' off'}">
+      const linha = df ? (df.dif > 0.005 ? html`Aporte de <b>${brl(df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : df.dif < -0.005 ? html`Resgate de <b>${brl(-df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : `Sem mudança: ${brl(it.valor)}`)
+        : ex && it.aporte > 0 && !(it.valor > 0) ? `Aplica ${brl(it.aporte)} em ${emTexto(ex.nome)}: ${brl(valorHoje(ex))} → ${brl(valorHoje(ex) + it.aporte)}` : ex ? `Atualiza ${emTexto(ex.nome)}: ${brl(valorHoje(ex))} → ${brl(it.valor)}` : '';
+      const direita = df ? html`<b class="${df.dif > 0.005 ? 'ent' : df.dif < -0.005 ? 'sai' : ''}">${df.dif > 0.005 ? '+ ' : df.dif < -0.005 ? '− ' : ''}${brl(Math.abs(df.dif))}</b>` : html`<b>${brl(it.aporte > 0 && !(it.valor > 0) ? it.aporte : it.valor)}</b>`;
+      return html`<div class="ia-item${it.marcado ? '' : ' off'}">
         <button class="ia-check${it.marcado ? ' on' : ''}" data-a="ia-marca-inv" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
-        <div class="ia-item-t"><b>${esc(s.saldos ? [it.banco, it.banco && semAcento(it.nome) === semAcento(it.banco) ? '' : it.nome].filter(Boolean).join(' · ') || it.nome : it.nome)}</b>
-          ${s.saldos ? '' : `<span>${esc([it.banco, tipoDe(it.tipo).nome, rotuloTaxa(it), it.vencimento ? 'vence ' + fData(pData(it.vencimento)) : ''].filter(Boolean).join(' · '))}</span>`}</div>
+        <div class="ia-item-t"><b>${s.saldos ? [it.banco, it.banco && semAcento(it.nome) === semAcento(it.banco) ? '' : it.nome].filter(Boolean).join(' · ') || it.nome : it.nome}</b>
+          ${s.saldos ? '' : html`<span>${[it.banco, tipoDe(it.tipo).nome, rotuloTaxa(it), it.vencimento ? 'vence ' + fData(pData(it.vencimento)) : ''].filter(Boolean).join(' · ')}</span>`}</div>
         ${direita}
         <div class="ia-item-x">
           <select class="inp ia-cat" data-iav="existente" data-i="${k}" aria-label="Investimento">${opcoesInvSaldo(it.existente)}</select>
-          ${linha ? `<span class="ia-atualiza">${linha}</span>` : `<span class="ia-atualiza novo">Novo investimento${donoNovo(it) ? ` de ${esc(donoNovo(it))}` : ''}${s.saldos || s.soInvest ? `, com ${brl(it.valor)}` : ''}</span>`}
-          ${it.dup ? '<span><em>Já foi salvo em outro aparelho</em></span>' : it.confianca === 'baixa' ? '<span><em>Confira os números</em></span>' : ''}
+          ${linha ? html`<span class="ia-atualiza">${linha}</span>` : html`<span class="ia-atualiza novo">Novo investimento${donoNovo(it) ? ` de ${emTexto(donoNovo(it))}` : ''}${s.saldos || s.soInvest ? `, com ${brl(it.valor)}` : ''}</span>`}
+          ${it.dup ? html`<span><em>Já foi salvo em outro aparelho</em></span>` : it.confianca === 'baixa' ? html`<span><em>Confira os números</em></span>` : ''}
           <button class="link" data-a="iai-revisar" data-i="${k}">${ic('edit', 'ic-s')}Revisar antes</button></div></div>`;
-    }).join('')}</div>`;
+    })}</div>`;
 }
 const donoIA = it => IAS.pessoa && IAS.pessoa !== 'meu' ? IAS.pessoa : IAS.pessoa === 'meu' ? '' : it.dono || '';
 export function aplicarIAInvest(d, itens) {
@@ -249,20 +247,20 @@ export function revisarItemInvest(k) {
 }
 export function revisarItemHTML() {
   const r = IAS.edit.r, ex = r.existente && S.d.investimentos.find(i => i.id === r.existente), ix = idxDe(r.indexador);
-  const valor = `<div class="campo"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="pref grande"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" value="${r.valor ? NF2.format(r.valor) : ''}" placeholder="0,00"></div>
-      ${ex ? `<div class="ajuda">${esc(ex.nome)}: ${brl(valorHoje(ex))} hoje.</div>` : ''}</div>`;
+  const valor = html`<div class="campo"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="pref grande"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" .value=${valorVivo(r.valor ? NF2.format(r.valor) : '')} placeholder="0,00"></div>
+      ${ex ? html`<div class="ajuda">${ex.nome}: ${brl(valorHoje(ex))} hoje.</div>` : ''}</div>`;
   let corpo = valor;
-  if (!ex) corpo = `<div class="campo"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off">${esc(r.nome)}</textarea></div>
+  if (!ex) corpo = html`<div class="campo"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off" .value=${valorVivo(r.nome)}></textarea></div>
       ${valor}
-      <div class="campo"><label for="iae-banco">Banco</label><input id="iae-banco" class="inp" data-iae="banco" value="${esc(r.banco)}" data-sug="dl-iae-bancos" autocomplete="off">
-        <datalist id="dl-iae-bancos">${[...new Set([...S.d.bancos.map(b => b.nome), ...BANCOS_COMUNS])].map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-      <div class="campos-2"><div class="campo"><label for="iae-tipo">Tipo</label><select id="iae-tipo" class="inp" data-iae="tipo">${TIPOS.map(t => `<option value="${t.id}"${t.id === r.tipo ? ' selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>
-        <div class="campo"><label for="iae-idx">Rendimento</label><select id="iae-idx" class="inp" data-iae="indexador">${IDX.filter(x => !x.oculto || x.id === r.indexador).map(x => `<option value="${x.id}"${x.id === r.indexador ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div></div>
-      ${ix.taxa ? `<div class="campo"><label for="iae-taxa">Taxa (${esc(ix.suf)})</label><input id="iae-taxa" class="inp" data-iae="taxa" inputmode="decimal" value="${r.taxa || r.taxa === 0 ? String(r.taxa).replace('.', ',') : ''}" placeholder="${ix.ph}"></div>` : ''}
+      <div class="campo"><label for="iae-banco">Banco</label><input id="iae-banco" class="inp" data-iae="banco" .value=${valorVivo(r.banco)} data-sug="dl-iae-bancos" autocomplete="off">
+        <datalist id="dl-iae-bancos">${[...new Set([...S.d.bancos.map(b => b.nome), ...BANCOS_COMUNS])].map(n => html`<option value="${n}">`)}</datalist></div>
+      <div class="campos-2"><div class="campo"><label for="iae-tipo">Tipo</label><select id="iae-tipo" class="inp" data-iae="tipo">${TIPOS.map(t => html`<option value="${t.id}" .selected=${live(t.id === r.tipo)}>${t.nome}</option>`)}</select></div>
+        <div class="campo"><label for="iae-idx">Rendimento</label><select id="iae-idx" class="inp" data-iae="indexador">${IDX.filter(x => !x.oculto || x.id === r.indexador).map(x => html`<option value="${x.id}" .selected=${live(x.id === r.indexador)}>${x.nome}</option>`)}</select></div></div>
+      ${ix.taxa ? html`<div class="campo"><label for="iae-taxa">Taxa (${ix.suf})</label><input id="iae-taxa" class="inp" data-iae="taxa" inputmode="decimal" .value=${valorVivo(r.taxa || r.taxa === 0 ? String(r.taxa).replace('.', ',') : '')} placeholder="${ix.ph}"></div>` : ''}
       <div class="campo"><div class="lbl">Liquidez</div><div class="seg mini" style="margin:0"><button class="${r.liquidez === 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="diaria">${ic('calendar-days')}Diária</button><button class="${r.liquidez !== 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
-      ${campoData('iae-venc', 'Vencimento', r.vencimento || '', 'data-iae="vencimento"', { tipo: 'longe', opcional: true })}`;
-  return { titulo: ex ? `Revisar ${esc(ex.nome)}` : 'Revisar investimento novo', corpo,
-    pe: `<button class="btn" data-a="iae-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="iae-ok">${ic('check')}Pronto</button>` };
+      ${campoData('iae-venc', 'Vencimento', r.vencimento || '', { 'data-iae': 'vencimento' }, { tipo: 'longe', opcional: true })}`;
+  return { titulo: ex ? `Revisar ${emTexto(ex.nome)}` : 'Revisar investimento novo', corpo,
+    pe: html`<button class="btn" data-a="iae-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="iae-ok">${ic('check')}Pronto</button>` };
 }
 document.addEventListener('paste', ev => {
   if (!iaOn()) return;

@@ -27,7 +27,7 @@ import {
   DEV, PORT, TOKEN, DATA_DIR, SHARE_DIR, store, fora, historico, ha, ai, voice, sensor, usage, backups, fotos, correriaOn, notebook, nbOn,
   comprasOn, MEMORIA_ARQ, usuarioDe, acesso,
 } from "./services/context.js";
-import { olhar, correria, vozes, gravacoes, gravarTela, integracao, inventario, broadcast } from "./services/wiring.js";
+import { olhar, correria, vozes, gravacoes, gravarTela, integracao, inventaria, broadcast } from "./services/wiring.js";
 import { recursosAqui, notebookTela, notarTela } from "./integrations/notebook-screen.js";
 import { Session } from "./routes/session.js";
 import { backupSozinho } from "./services/settings.js";
@@ -109,7 +109,7 @@ correria.publish();
 integracao.publish();
 ha.start();
 sensor.start();
-inventario.start(); // Os cômodos e os equipamentos do InventarIA, com as opções ligadas
+inventaria.start(); // Os cômodos e os equipamentos do InventarIA, com as opções ligadas
 // O Gemini Notebook: o estado.json do CorrerIA olhado a cada 15 s (mudou, as telas ouvem e o correria.json diz se está conectado) e, a cada hora, o
 // «Mandar de novo quando mudar» (uma vez por semana no máximo, só se o texto mudou)
 let nbVisto = JSON.stringify(notebookTela());

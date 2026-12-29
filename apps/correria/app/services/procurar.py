@@ -86,7 +86,7 @@ def _memoria(usar, chave, hoje):
             for f in _lista(usar("buscar", {"texto": chave, "limite": 60}), "folhas")]
 
 
-def _inventario(usar, chave, hoje):
+def _inventaria(usar, chave, hoje):
     def fim(i):
         d = _dia(i.get("garantia_ate"), hoje)
         if d:
@@ -139,7 +139,7 @@ def _economia(usar, chave, hoje):
     return out
 
 
-APPS = {"cronologia": _cronologia, "resolvia": _resolvia, "memoria": _memoria, "gerencia": _gerencia, "inventario": _inventario, "economia": _economia,
+APPS = {"cronologia": _cronologia, "resolvia": _resolvia, "memoria": _memoria, "gerencia": _gerencia, "inventario": _inventaria, "economia": _economia,
         "odisseia": _odisseia}
 ORDEM = ("inventario", "gerencia", "cronologia", "resolvia", "memoria", "economia", "odisseia")  # a da tela
 PALAVRA_POR_PALAVRA = ("inventario", "memoria")

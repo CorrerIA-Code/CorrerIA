@@ -174,7 +174,7 @@ class SemAdministrar(E.TelaEmail):
                 self.pg.locator(card).screenshot(path=f"{FOTOS}/ge-so-adm-vazio-{card[1:]}.png")
 
     def test_a_recusa_do_servidor_aparece_inteira(self):
-        """Sem saber quem é (o site próprio), os campos aparecem; o servidor recusa, e a tela diz a frase dele."""
+        """Sem saber quem é (o site do CorrerIA), os campos aparecem; o servidor recusa, e a tela diz a frase dele."""
         self.como(None, None, [], "")
         self.trocar_api("cotacoesMudar", "async () => { throw Object.assign(new Error('%s'), { codigo: 'so_adm' }); }" % self.DICA)
         self.pg.fill("#brapi-token", "chave-do-beto-1234")

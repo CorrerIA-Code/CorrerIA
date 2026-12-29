@@ -4,7 +4,7 @@ Três camadas, rodando a cada push no GitHub (aba Actions):
 
 | Camada | Onde | Como rodar | O que confere |
 |---|---|---|---|
-| Unitários e servidor | `tests/test_*.py` (fora `test_tela*`) | `tests/run.sh` (o mesmo que `python3 -m unittest discover -s tests -t .`; `tests/run.sh test_calc.py` roda só um) | cada parte do servidor (`calc.py`, `bens.py`, `voz.py`, `integracao.py`, `ferramentas.py`, `assinaturas.py`, `oportunidades.py`, `beneficios.py`, `milhas.py`, `promocoes.py`, `pdf.py`, `pdfsenha.py`, `emails.py`, `avisos.py`, `chat.py`, `server.py`), a versão igual nos três lugares (`test_versao.py`), nenhuma função do app.js com o nome de outra (`test_app_js.py`), funções e rotas HTTP, com a IA, a fala, o Banco Central e o Home Assistant de mentira |
+| Unitários e servidor | `tests/test_*.py` (fora `test_tela*`) | `tests/run.sh` (o mesmo que `python3 -m unittest discover -s tests -t .`; `tests/run.sh test_calc.py` roda só um) | cada parte do servidor (`calc.py`, `bens.py`, `voz.py`, `integracao.py`, `ferramentas.py`, `assinaturas.py`, `oportunidades.py`, `beneficios.py`, `milhas.py`, `promocoes.py`, `pdf.py`, `pdfsenha.py`, `emails.py`, `avisos.py`, `chat.py`, `server.py`), a versão igual nos três lugares (`test_versao.py`), nenhuma função da tela com o nome de outra (`test_app_js.py`), funções e rotas HTTP, com a IA, a fala, o Banco Central e o Home Assistant de mentira |
 | Tela | `tests/test_tela*.py` | o mesmo comando (precisa do playwright) | o `app.js` de verdade num Chromium, sem servidor: os cálculos um a um (iguais ao `calc.py`) e o que a pessoa faz em cada área: caixa, investimentos, aplicar/transferir/gráficos, IA/câmera/fala, início/mais/navegação, chat e sistema (o caminho do servidor com um fetch falso, o microfone de verdade do Chromium, arrastar, tema, opções) |
 | Visuais | `tests/e2e/*.py` | `tests/e2e/run.sh` (ou `tests/e2e/run.sh fluxo2 bens_e2e`) | o app inteiro com o servidor de verdade: clica, digita, confere e grava capturas |
 
@@ -12,13 +12,15 @@ O GitHub instala o Chromium, o `qpdf` e o `pdftotext` e falha se algum teste for
 
 ## Testes da tela (`tests/tela_base.py`)
 
-A página abre por `file://` com `window.GERENCIA_DEMO = true` (a prévia: os dados ficam na memória) e `window.GERENCIA_TESTE = true`. Com isso, o `app.js` entrega qualquer função ou variável de dentro pelo nome: `T.totais(...)`, `T.S` (estado da tela), `T.LF` (formulário aberto), `T.api` (dá para trocar uma função por uma falsa). Fora dos testes isso não existe.
+A página abre por `file://` com `window.GERENCIA_DEMO = true` (a prévia: os dados ficam na memória) e `window.GERENCIA_TESTE = true`. Com isso, o `app.js` entrega qualquer função ou variável de dentro pelo nome: `T.totais(...)`, `T.S` (estado da tela), `T.LF` (formulário aberto), `T.api` (dá para trocar uma função por uma falsa). Fora dos testes isso não existe. A marcação do Lit que uma função devolve chega ao teste em texto, como a página a
+mostra (o `AS_TEXT` do `tela_base.py`). O teste que lê o código usa o `base.screen_source()`, com as partes da `web/`: o `app.js` é montado, com
+outras aspas e outros nomes.
 
 O relógio fica parado em 02/11/2026 10:00 (São Paulo) e a tela tem 390 px. A classe `Tela` tem os ajudantes: `abrir(dados)` (grava os dados e abre na tela Início), `ir("caixa")`, `clicar`, `digitar` (dinheiro entra em centavos: 5990 = 59,90), `preencher`, `texto`, `folha()` (título da janela de cima), `niveis()`, `voltar()` (o Voltar do celular), `dados()`, `aviso()` e `js("expressão com T")`. Cada teste começa com `abrir(...)` com só os dados de que precisa.
 
 ## Visuais (`tests/e2e`)
 
-Cada script confere com `tests/e2e/_confere.py` (`igual`, `tem`, `sim`, `perto`, `valores`...): cada verificação imprime `ok ...` ou `FALHOU ...`. O `run.sh` dá o script como falho se aparecer `FALHOU`, uma exceção ou erro de JavaScript (linha `ERROS [...]` não vazia), e mostra quantas verificações passaram. Usa as portas 8099 (GerencIA) e 8098 (InventarIA, para os testes de bens, a partir de `../inventario-ha`): não rode duas baterias ao mesmo tempo, nem junto com as dos outros apps da família (que usam as mesmas portas). Para rodar ao lado de outra, isole a rede: `unshare -n` com o loopback ligado. As capturas ficam em `$E2E_TMP/shots`. Valores que dependem do dia (juros, datas) são conferidos por relação (antes + aporte = depois) ou calculados a partir de hoje.
+Cada script confere com `tests/e2e/_confere.py` (`igual`, `tem`, `sim`, `perto`, `valores`...): cada verificação imprime `ok ...` ou `FALHOU ...`. O `run.sh` dá o script como falho se aparecer `FALHOU`, uma exceção ou erro de JavaScript (linha `ERROS [...]` não vazia), e mostra quantas verificações passaram. Usa as portas 8099 (GerencIA) e 8098 (InventarIA, para os testes de bens, a partir de `../inventaria`): não rode duas baterias ao mesmo tempo, nem junto com as dos outros apps da família (que usam as mesmas portas). Para rodar ao lado de outra, isole a rede: `unshare -n` com o loopback ligado. As capturas ficam em `$E2E_TMP/shots`. Valores que dependem do dia (juros, datas) são conferidos por relação (antes + aporte = depois) ou calculados a partir de hoje.
 
 Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` de cada página ou contexto; o padrão do Playwright é 30 s); um download espera até 30 s, com o motivo ao lado. No GitHub, os visuais rodam em 3 máquinas ao mesmo tempo: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda um script a cada n, a partir do k-ésimo.
 
@@ -31,7 +33,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 
 ## «Como faço para…?» (1.224.0)
 
-`test_appsdosite.py` (1.225.0, igual nos apps em Python): a lista de apps do site próprio, com a página do site em volta e sem ela.
+`test_appsdosite.py` (1.225.0, igual nos apps em Python): a lista de apps do site do CorrerIA, com a página do site em volta e sem ela.
 
 `test_manual.py` confere o `manual.py` (igual nos apps em Python): a pergunta de como usar, a busca no `DOCS.md`, os caminhos da tela e o que vai no pedido à IA. `test_como_usar.py`, a Conversa e a ferramenta `como_usar`. `test_tela_como_usar.py`, a resposta com o Abrir, o endereço `/ir/…` e todo caminho escrito no manual, aberto um por um: um caminho novo no `DOCS.md` com um nome que a tela não tem reprova.
 

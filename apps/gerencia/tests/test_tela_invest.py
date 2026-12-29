@@ -114,7 +114,7 @@ class _TelaInvest(Tela):
     def comps(self):
         """As linhas da Divisão: [(nome, detalhe, valor, %)]."""
         return [tuple(x) for x in self.js("[...document.querySelectorAll('#app .comp')].map(c => [c.querySelector('.nm b').textContent, "
-                                          "c.querySelector('.sub').textContent, c.querySelector('.vl').firstChild.textContent, c.querySelector('.vl small').textContent])")]
+                                          "c.querySelector('.sub').textContent, [...c.querySelector('.vl').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent, c.querySelector('.vl small').textContent])")]
 
     def modo(self, m):
         """Vai à seção (aberta)."""
@@ -664,7 +664,7 @@ class TestVencimentos(_TelaInvest):
     def lista(self):
         """As linhas: (nome, banco · tipo, valor, quando)."""
         return [tuple(x) for x in self.js("[...document.querySelectorAll('#app .venc-it')].map(c => [c.querySelector('.nm b').textContent, "
-                                          "c.querySelector('.sub').textContent, c.querySelector('.vl').firstChild.textContent, c.querySelector('.vl small').textContent])")]
+                                          "c.querySelector('.sub').textContent, [...c.querySelector('.vl').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent, c.querySelector('.vl small').textContent])")]
 
     def barras(self):
         """As colunas: (v do data-v, aria-label, apertada, desligada)."""
@@ -1474,7 +1474,7 @@ class TestVencimentosEDono(_TelaInvest):
             with self.subTest(venc):
                 self.abrir(base(bancos=BANCOS, investimentos=[dict(CDB, vencimento=venc)]))
                 n = self.pg.locator('#app .hl-row:has(.hl-k:text-is("Vence primeiro")) .hl-n')
-                self.assertEqual(n.evaluate("e => e.firstChild.textContent"), txt)
+                self.assertEqual(n.evaluate("e => [...e.childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent"), txt)
                 self.assertEqual("alerta" in n.get_attribute("class"), alerta, "em destaque até 30 dias")
 
     def test_avisos_de_vencimento(self):

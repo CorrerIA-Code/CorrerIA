@@ -6,7 +6,7 @@ import sys
 import unittest
 
 from apoio import APP, Cenario
-from test_reposicao import InventarioFalso as AppFalso  # a mesma casa de mentira: uma rota com chave, e a `resposta` que se troca
+from test_reposicao import InventariaFalso as AppFalso  # a mesma casa de mentira: uma rota com chave, e a `resposta` que se troca
 
 if APP not in sys.path:
     sys.path.insert(0, APP)

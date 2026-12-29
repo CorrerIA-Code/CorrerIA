@@ -129,21 +129,21 @@ class TestOrdemNoRelatorio(unittest.TestCase):
     def test_o_patrimonio_na_ordem_e_sem_os_escondidos(self):
         d, casa = self.casa()
         sempre = ["resumo", "Seu dinheiro", "Bens e imóveis", "De Beto", "De Carla", "Por banco"]
-        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventario=casa)), sempre)
+        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventaria=casa)), sempre)
         d, casa = self.casa(["bancos", "terceiros", "p_resumo"], ["dinheiro"])
         novo = ["Por banco", "De Beto", "De Carla", "resumo", "Bens e imóveis"]
-        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventario=casa)), novo, "as pessoas andam juntas")
-        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventario=casa, parte=True)), novo, "na tela também")
+        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventaria=casa)), novo, "as pessoas andam juntas")
+        self.assertEqual(self.na_pagina(S.gerar_relatorio(d, inventaria=casa, parte=True)), novo, "na tela também")
         nomes = [*sempre[1:], "Patrimônio"]
         self.assertEqual(self.no_pdf(S.gerar_relatorio_pdf(d, casa), nomes), ["Por banco", "De Beto", "De Carla", "Patrimônio", "Bens e imóveis"])
-        r = S.dados_relatorio(d, inventario=casa)
+        r = S.dados_relatorio(d, inventaria=casa)
         self.assertEqual(r["cartoes"], ["p_resumo", "dinheiro", "bens", "terceiros", "bancos"], "a janela tem todos, na ordem de sempre")
         self.assertEqual(r["ordem"], ["bancos", "terceiros", "p_resumo", "bens"])
-        self.assertIn("&quot;cartoes&quot;: [&quot;p_resumo&quot;, &quot;dinheiro&quot;", S.gerar_relatorio(d, inventario=casa, parte=True).decode())
+        self.assertIn("&quot;cartoes&quot;: [&quot;p_resumo&quot;, &quot;dinheiro&quot;", S.gerar_relatorio(d, inventaria=casa, parte=True).decode())
 
     def test_a_grade_do_computador_quebra_nos_numeros(self):
         d, casa = self.casa(["dinheiro", "bens", "p_resumo"])
-        h = S.gerar_relatorio(d, inventario=casa).decode()
+        h = S.gerar_relatorio(d, inventaria=casa).decode()
         h = h[h.index("</header>"):]
         self.assertEqual(h.count('<div class="secoes">'), 2, "uma grade antes e outra depois dos números")
         a, b = h.index('<div class="secoes">'), h.index('<div class="resumo">')
@@ -152,7 +152,7 @@ class TestOrdemNoRelatorio(unittest.TestCase):
 
     def test_as_notas_saem_com_o_cartao_dela(self):
         _d, casa = self.casa()
-        nota = lambda **k: S.notas_relatorio(S.dados_relatorio(self.casa(**k)[0], inventario=casa), True)  # noqa: E731
+        nota = lambda **k: S.notas_relatorio(S.dados_relatorio(self.casa(**k)[0], inventaria=casa), True)  # noqa: E731
         self.assertEqual([n.split(":")[0].split(" estimados")[0] for n in nota()], ["Por mês, em 1 ano e em 5 anos", "Bens", "Valores de hoje"])
         self.assertEqual([n.split(":")[0] for n in nota(ocultos=["bens", "p_resumo"])][:1], ["Por mês, em 1 ano e em 5 anos"])
         self.assertEqual(len(nota(ocultos=["bens", "p_resumo"])), 2, "sem os Bens, sem a nota deles")
@@ -162,10 +162,10 @@ class TestOrdemNoRelatorio(unittest.TestCase):
     def test_o_aviso_do_inventaria_fica_sem_os_numeros(self):
         d, casa = self.casa(ocultos=["p_resumo"])
         casa = dict(casa, aviso="O InventarIA não respondeu: os bens de lá ficaram de fora.")
-        h = S.gerar_relatorio(d, inventario=casa).decode()
+        h = S.gerar_relatorio(d, inventaria=casa).decode()
         self.assertLess(h.index('<p class="aviso">O InventarIA não respondeu'), h.index("<section>"), "no alto")
         self.assertEqual(self.no_pdf(S.gerar_relatorio_pdf(d, casa), [casa["aviso"], "Seu dinheiro"]), [casa["aviso"], "Seu dinheiro"])
-        com = S.gerar_relatorio(self.casa()[0], inventario=casa).decode()
+        com = S.gerar_relatorio(self.casa()[0], inventaria=casa).decode()
         self.assertLess(com.index('<div class="resumo">'), com.index('<p class="aviso">'), "com eles, embaixo, como sempre")
 
     def test_os_beneficios_e_oportunidades(self):
@@ -225,7 +225,7 @@ class TestOrdemNoRelatorio(unittest.TestCase):
         d, inv = self.casa(ocultos=calc.REL_TODOS)
         ob, ins = casa()
         ob["ajustes"]["relatorio_ocultos"] = list(calc.REL_TODOS)
-        for nome, pagina, papel in (("patrimonio", S.gerar_relatorio(d, inventario=inv), S.gerar_relatorio_pdf(d, inv)),
+        for nome, pagina, papel in (("patrimonio", S.gerar_relatorio(d, inventaria=inv), S.gerar_relatorio_pdf(d, inv)),
                                     ("ob", S.gerar_relatorio_ob(ob, insumos=ins), S.gerar_relatorio_ob_pdf(ob, insumos=ins)),
                                     ("graficos", S.gerar_relatorio_graficos(d), S.gerar_relatorio_graficos_pdf(d))):
             with self.subTest(nome):

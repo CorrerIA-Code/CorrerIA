@@ -105,8 +105,8 @@
   "rootfs/app/data/store.js",
   "rootfs/app/shared/store-base.js"
  ],
- "rootfs/app/integrations/inventario.js": [
-  "rootfs/app/integrations/inventario.js",
+ "rootfs/app/integrations/inventaria.js": [
+  "rootfs/app/integrations/inventaria.js",
   "rootfs/app/shared/inventory-link.js"
  ]
 }

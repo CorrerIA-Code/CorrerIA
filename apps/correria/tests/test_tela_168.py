@@ -197,7 +197,7 @@ class PorFazer(Base):
     AGORA = {"linhas": [{"texto": "Mercado Sol", "detalhe": "nota por lançar · 24/12/2026", "tipo": "nota"}, {"texto": "Farmácia Lua", "detalhe": "nota por lançar", "tipo": "nota"},
                         {"texto": "Televisão", "detalhe": "novidade: som novo", "tipo": "novidade"}], "total": 3, "notas_por_lancar": 2, "novidades_para_ler": 1}
 
-    def inventario(self, versao="1.215.0", **recursos):
+    def inventaria(self, versao="1.215.0", **recursos):
         publicar("inventario", "InventarIA", versao, "correria.json", url=self.app.url, chave="chave-" + "x" * 30, rota="/api/integracao/conversa", **({"recursos": recursos} if recursos else {}))
 
     def novo_quadro(self):
@@ -206,7 +206,7 @@ class PorFazer(Base):
         self.pg.wait_for_selector("#qd-editor #qd-pronto")
 
     def test_no_novo_quadro_e_nos_graficos(self):
-        self.inventario()
+        self.inventaria()
         self.abrir()
         self.novo_quadro()
         op = '#qd-pronto [data-a="qd-modelo"][data-v="por_fazer"]'
@@ -243,7 +243,7 @@ class PorFazer(Base):
 
     def test_sem_os_numeros_nao_ha_o_que_escolher(self):
         for versao, recursos in (("1.214.9", {}), ("1.222.0", {"areas": False, "consumiveis": False, "novidades": False})):
-            self.inventario(versao, **recursos)
+            self.inventaria(versao, **recursos)
             self.abrir()
             self.novo_quadro()
             self.assertEqual(self.pg.locator('#qd-pronto [data-v="por_fazer"]').count(), 0, versao)

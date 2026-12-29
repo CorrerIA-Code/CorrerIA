@@ -166,7 +166,7 @@ def ha_texto(caminho, corpo, timeout=15):
 
 
 def pelo_modelo(modelo, dos_estados):
-    """A resposta de um modelo; no site próprio, que não tem modelos (404), a mesma coisa tirada dos estados."""
+    """A resposta de um modelo; no site do CorrerIA, que não tem modelos (404), a mesma coisa tirada dos estados."""
     try:
         return ha_texto("/template", {"template": modelo})
     except urllib.error.HTTPError as e:

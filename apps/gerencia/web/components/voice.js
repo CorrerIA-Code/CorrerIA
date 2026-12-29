@@ -4,11 +4,11 @@ import { $, DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api } from "../core/save.js";
 import { S } from "../core/state.js";
-import { esc } from "../helpers/format.js";
 import { iaLer } from "../screens/ai-reader.js";
+import { html, live } from "../shared/lit.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
-import { cardUsoIAG } from "./ai-usage.js";
+import { usageChartText } from "./ai-usage.js";
 import { ic } from "./date-field.js";
 import { iaOn, maisTela } from "./search.js";
 import { FOLHA, pintarFolha } from "./sheet.js";
@@ -39,12 +39,12 @@ export function carregarIA() {
 // o Uso da IA, das Configurações e dos Gráficos: de novo depois de 30 s; nos Gráficos, desenha de novo só se o cartão mudou
 export const usoVelho = () => iaOn() && !S.usoPedido && !FALTA.has('uso') && (!S.uso || Date.now() - (S.usoEm || 0) > 30000);
 export function carregarUso() {
-  const antes = maisTela() === 'graficos' ? cardUsoIAG(S.uso) : null;
+  const antes = maisTela() === 'graficos' ? usageChartText(S.uso) : null;
   S.usoPedido = true;
   api.iaUso().then(u => { S.uso = u; }, e => { if (!S.uso) faltou('uso', e, carregarUso); })
-    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (maisTela() === 'graficos' ? cardUsoIAG(S.uso) !== antes : S.ui.tab === 'mais') render(); });
+    .then(() => { S.usoPedido = false; S.usoEm = Date.now(); if (maisTela() === 'graficos' ? usageChartText(S.uso) !== antes : S.ui.tab === 'mais') render(); });
 }
-export const botaoFalar = () => vozPronta() ? `<button class="mic-top" data-a="falar" aria-label="Falar: adicionar lançamento falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : '';
+export const botaoFalar = () => vozPronta() ? html`<button class="mic-top" data-a="falar" aria-label="Falar: adicionar lançamento falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : '';
 
 export let GRAV = null, gravTimer = null, gravNivel = 0;
 export async function comecarFala() {
@@ -94,18 +94,18 @@ export async function terminarFala() {
 }
 export function telaFala() {
   const s = IAS, on = s.rec === 'on';
-  const ex = s.dica === 'invest' ? '<i>“Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028”</i> ou <i>“Paguei a luz, 180 reais”</i>'
-    : '<i>“Gastei 45 no mercado hoje no cartão do Banco Lua”</i>, <i>“Tenho que pagar o IPVA dia 10”</i> ou <i>“Apliquei 2 mil no CDB do Banco Sol”</i>';
+  const ex = s.dica === 'invest' ? html`<i>“Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028”</i> ou <i>“Paguei a luz, 180 reais”</i>`
+    : html`<i>“Gastei 45 no mercado hoje no cartão do Banco Lua”</i>, <i>“Tenho que pagar o IPVA dia 10”</i> ou <i>“Apliquei 2 mil no CDB do Banco Sol”</i>`;
   return {
     titulo: 'Falar', falar: true,  // A janela pequena no computador (o .falar do pintarFolha)
-    corpo: `<div class="voz${on ? ' on' : ''}">
-        <button class="voz-mic" style="--lvl:0" data-a="fala-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Começar a falar'}"><span class="voz-anel"></span>${ic(on ? 'check' : 'mic')}</button>
-        <div class="voz-estado">${on ? `<b>Ouvindo…</b> <span class="voz-tempo">0:00</span>` : s.rec === 'starting' ? 'Abrindo o microfone…' : 'Toque no microfone e fale'}</div>
-        <p class="voz-dica">${on ? 'Toque de novo quando terminar.' : `Por exemplo: ${ex}.`}</p>
+    corpo: html`<div class="voz${on ? ' on' : ''}">
+        <button class="voz-mic" style=${live('--lvl:0')} data-a="fala-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Começar a falar'}"><span class="voz-anel"></span>${ic(on ? 'check' : 'mic')}</button>
+        <div class="voz-estado">${on ? html`<b>Ouvindo…</b> <span class="voz-tempo">0:00</span>` : s.rec === 'starting' ? 'Abrindo o microfone…' : 'Toque no microfone e fale'}</div>
+        <p class="voz-dica">${on ? 'Toque de novo quando terminar.' : html`Por exemplo: ${ex}.`}</p>
       </div>
-      ${s.erro ? `<div class="msg-erro">${esc(s.erro)}</div>` : ''}`,
+      ${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}`,
     // Só o Pronto; o X e o Voltar fecham
-    pe: `<button class="btn pri" data-a="fala-ok"${on ? '' : ' disabled'}>${ic('check', 'ic-s')}Pronto</button>`,
+    pe: html`<button class="btn pri" data-a="fala-ok" ?disabled=${!on}>${ic('check', 'ic-s')}Pronto</button>`,
   };
 }
-export const ouvidoHTML = s => s.ouvido ? `<div class="ouvido">${ic('mic', 'ic-s')}<span>“${esc(s.ouvido)}”</span></div>` : '';
+export const ouvidoHTML = s => s.ouvido ? html`<div class="ouvido">${ic('mic', 'ic-s')}<span>“${s.ouvido}”</span></div>` : '';

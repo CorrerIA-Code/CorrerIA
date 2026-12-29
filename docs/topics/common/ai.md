@@ -83,7 +83,7 @@ Desligada, a **Conversa** e o **Falar** somem.
 | Ollama | Roda na sua rede, sem custo e sem mandar nada para fora. Para fotos, use um modelo que entenda imagens, como `qwen2.5vl` ou `gemma3`. |
 
 ###### Menos: EconomIA
-Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/{{app}}/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
+Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/{{id}}/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
 ###### Só: OdisseIA
 Se o app não consegue gravar lá, o erro pede para conferir o espaço livre e reiniciar o OdisseIA.
 ###### Só: InventarIA

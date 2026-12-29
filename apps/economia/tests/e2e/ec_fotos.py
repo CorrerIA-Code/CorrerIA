@@ -9,7 +9,7 @@ import os
 from playwright.async_api import async_playwright
 
 from base_e2e import CEP, App, abrir_mais, categoria, check, espera, novo_item, pagina, resumo, shot
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 XAMPU, CAFE, SAL = "Xampu da Ana", "Café Serra Azul 500 g", "Sal grosso"
 OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [categoria("mercados", [("merc-solaris", "Mercado Solaris", 0.8)])],
@@ -148,7 +148,7 @@ async def tela(p, inv, largura, escuro):
 
 
 async def main():
-    inv = InventarioFalso()
+    inv = InventariaFalso()
     async with async_playwright() as p:
         inv.fotos["x1"] = await foto_gerada(p)
         inv.resposta = (200, {"ligado": True, "consumiveis": [{"id": "x1", "nome": "Xampu Lume da Ana 400 ml", "foto": True, "duracao_dias": 30, "dura_ate": "2026-12-20"},

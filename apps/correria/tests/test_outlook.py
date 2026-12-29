@@ -1,4 +1,4 @@
-"""CorrerIA 1.201.0: a conta da Microsoft para a agenda do Outlook no site próprio: o login pelo código, o acesso que se renova, as agendas e o
+"""CorrerIA 1.201.0: a conta da Microsoft para a agenda do Outlook no site do CorrerIA: o login pelo código, o acesso que se renova, as agendas e o
 que cada recusa diz. Contra a Microsoft de mentira (google_falso.py). A leitura e a gravação têm os testes da ponte (site/tests/outlook.test.mjs)."""
 import io
 import json

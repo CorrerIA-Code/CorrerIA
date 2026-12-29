@@ -4,7 +4,7 @@ import { VERSION } from "../helpers/version.js";
 import { vistos } from "./privado.js";
 import { log } from "../shared/http.js";
 import { store, historico, voice, sensorsOn, sensor, usage, backups, fotos, correriaOn, roomsOn, equipsOn, bensOn } from "./context.js";
-import { olhar, correria, integracao, inventario, broadcast } from "./wiring.js";
+import { olhar, correria, integracao, inventaria, broadcast } from "./wiring.js";
 import { recursosAqui, novosDaqui } from "../integrations/notebook-screen.js";
 
 /** Mais › Configurações (and memoria_mudar_opcoes, 1.53.0): saved, with what each one sets going. */
@@ -28,7 +28,7 @@ export function applySettings({ periods, app }) {
   } else if (correriaOn() && JSON.stringify([novosDaqui(), recursosAqui()]) !== novosAntes) correria.publish(); // As categorias ligadas ou não; O recursos
   if (`${roomsOn()}|${equipsOn()}|${bensOn()}` !== invAntes) {
     // Lê o InventarIA de novo e, com os equipamentos ligados ou não, o integracao.json leva ou não as anotacoes
-    inventario.refresh().catch(() => {});
+    inventaria.refresh().catch(() => {});
     integracao.publish();
   }
   return settings;

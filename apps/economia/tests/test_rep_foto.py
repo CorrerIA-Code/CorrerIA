@@ -5,7 +5,7 @@ import os
 import time
 
 from test_api_rotas import Rotas
-from test_reposicao import InventarioFalso
+from test_reposicao import InventariaFalso
 
 JPG = b"\xff\xd8\xff\xe0" + b"miniatura inventada " * 20
 
@@ -13,7 +13,7 @@ JPG = b"\xff\xd8\xff\xe0" + b"miniatura inventada " * 20
 class FotoReposicao(Rotas):
     def setUp(self):
         super().setUp()
-        self.inv = InventarioFalso()
+        self.inv = InventariaFalso()
         self.inv.fotos = {"c1": JPG}
         pasta = os.path.join(self.S.SHARE_CASA, "inventario")
         os.makedirs(pasta, exist_ok=True)
@@ -45,36 +45,36 @@ class FotoReposicao(Rotas):
 
     def test_a_miniatura_guardada_por_um_dia(self):
         S = self.S
-        self.assertEqual(S.foto_inventario("c1"), JPG)
+        self.assertEqual(S.foto_inventaria("c1"), JPG)
         arq = os.path.join(self.pasta, "fotos-rep", "c1.jpg")
         self.assertTrue(os.path.isfile(arq))
         self.assertEqual(self.fotos_pedidas(), [("/api/integracao/consumiveis/c1/foto", "Bearer chave-inv", "EconomIA")], "pelo endereço que responde, com a chave")
-        self.assertEqual(S.foto_inventario("c1"), JPG)
+        self.assertEqual(S.foto_inventaria("c1"), JPG)
         self.assertEqual(len(self.fotos_pedidas()), 1, "guardada: não pede de novo")
         # velha: pede de novo; com o InventarIA sem responder, a velha
         self.envelhece(arq)
         self.inv.fotos = {"c1": JPG + b"nova"}
-        self.assertEqual(S.foto_inventario("c1"), JPG + b"nova")
+        self.assertEqual(S.foto_inventaria("c1"), JPG + b"nova")
         self.envelhece(arq)
         self.inv.resposta_foto = (500, {"error": "Erro interno."})
-        self.assertEqual(S.foto_inventario("c1"), JPG + b"nova", "sem resposta, a guardada")
+        self.assertEqual(S.foto_inventaria("c1"), JPG + b"nova", "sem resposta, a guardada")
         # o que não é JPEG ou é grande demais não fica
         for ruim in (b"<html>nada</html>", b"\xff\xd8" + b"0" * S.FOTO_REP_MAX):
             self.inv.resposta_foto = (200, ruim)
-            self.assertIsNone(S.foto_inventario("c2"))
+            self.assertIsNone(S.foto_inventaria("c2"))
             self.assertFalse(os.path.exists(os.path.join(self.pasta, "fotos-rep", "c2.jpg")))
         # a foto saiu no InventarIA (404): a guardada sai
         self.inv.resposta_foto, self.inv.fotos = None, {}
         self.envelhece(arq)
-        self.assertIsNone(S.foto_inventario("c1"))
+        self.assertIsNone(S.foto_inventaria("c1"))
         self.assertFalse(os.path.exists(arq))
         # um id torto nem pergunta
         n = len(self.fotos_pedidas())
         for torto in ("", None, "../c1", "c 1", "x" * 65):
-            self.assertIsNone(S.foto_inventario(torto), torto)
+            self.assertIsNone(S.foto_inventaria(torto), torto)
         self.assertEqual(len(self.fotos_pedidas()), n)
 
-    def test_as_velhas_de_quem_saiu_e_sem_o_inventario(self):
+    def test_as_velhas_de_quem_saiu_e_sem_o_inventaria(self):
         S = self.S
         os.makedirs(os.path.join(self.pasta, "fotos-rep"))
         velha, nova = (os.path.join(self.pasta, "fotos-rep", n) for n in ("c9.jpg", "c8.jpg"))
@@ -82,11 +82,11 @@ class FotoReposicao(Rotas):
             with open(arq, "wb") as f:
                 f.write(JPG)
         self.envelhece(velha, 31 * 24)
-        self.assertEqual(S.foto_inventario("c1"), JPG)
+        self.assertEqual(S.foto_inventaria("c1"), JPG)
         self.assertEqual((os.path.exists(velha), os.path.exists(nova)), (False, True), "um mês sem ser pedida: sai")
         # sem o InventarIA na casa (ou sem a chave): nada
         os.remove(self.integracao)
-        self.assertIsNone(S.foto_inventario("c2"))
+        self.assertIsNone(S.foto_inventaria("c2"))
 
     def test_a_rota_da_pagina(self):
         st, d = self.pede("GET", "/api/reposicao/foto?id=c1")

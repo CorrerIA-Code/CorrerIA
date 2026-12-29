@@ -151,7 +151,7 @@ o `tests/llm/test_perguntas.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `e2e/ec_alergia.py` (1.163.0): o aviso de alergia na lista, na Resumida, em Opções, na mensagem colada e ao pôr um item.
 - `e2e/ec_fotos.py` (1.168.0): a foto no Comprar agora e na lista, grande com o preço pago, e a que a pessoa põe e tira.
 - `test_manual.py` (1.169.0, igual nos apps em Python): a pergunta de como usar, a busca no `DOCS.md`, os caminhos da tela e o que vai no pedido à IA. `e2e/ec_como_usar.py`: a resposta com o Abrir em 390, 320 e 1280 px, o endereço `/ir/…` e todo caminho escrito no manual aberto um por um.
-- `test_appsdosite.py` (1.170.0, igual nos apps em Python): a lista de apps do site próprio, com a página do site em volta e sem ela.
+- `test_appsdosite.py` (1.170.0, igual nos apps em Python): a lista de apps do site do CorrerIA, com a página do site em volta e sem ela.
 - `e2e/ec_em_casa.py` (1.162.0): o Já tem em casa na lista, em Opções e na lista da escola colada, com o InventarIA e a IA de mentira.
 - `e2e/ec_farmacia_popular.py` (1.157.0): o De graça no Agora, no Para repor, na Reposição e nas Ofertas, e a janela com o que levar, em
   390, 320 e 1280 px.

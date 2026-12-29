@@ -125,7 +125,7 @@ function ferramentas({ folha = true, equips = true, apagados = [], listas = LIST
     store,
     recurring: { ruleOf: () => null, setRule: (r) => regras.push(r), removeFor() {}, touched() {}, list: () => [] },
     placar: { read: () => null, mirrored: () => null, participant: () => null },
-    inventario: { state: { comodos: [], itens: [{ id: "ar1", nome: "Ar da sala", comodo: "" }] }, nameOf: () => "", itemLabel: (i) => i.nome, refresh: async () => {} },
+    inventaria: { state: { comodos: [], itens: [{ id: "ar1", nome: "Ar da sala", comodo: "" }] }, nameOf: () => "", itemLabel: (i) => i.nome, refresh: async () => {} },
     roomsFromEquips() {},
     changed() {},
     on: () => ({ due: true, repeat: true, points: false, rooms: false, equips, ext: true, tempo: true, dividir: true, folha }),

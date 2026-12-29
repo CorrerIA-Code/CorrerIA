@@ -73,7 +73,7 @@ async def num_navegador_antigo():
         check(r[0].startswith('"Filtro" volta em') and r[1] == "Adicionado. Pode adicionar o próximo." and r[2] == ["Filtro", "Pilha"], f"a reposição ({r})")
         r = await pg.evaluate("""async () => { const loja = async (n, f) => { T.irPara('mais', 'lojas'); T.abreLoja(); await dorme(60); el('novaLoja').value = n; const m = await aviso(f); if (T.JN) { T.JN.foto = null; T.fechaJanela(); } await quieto(); await dorme(60); return m; }; return [await loja('Mercado da Ana', () => T.JN.salvar()), await loja('Mercado do Beto', () => el('lojaOutro').click())]; }""")
         check(all("Mercado d" in x or "Adicionad" in x for x in r), f"a loja ({r})")
-        r = await pg.evaluate("async () => { T.irPara('lista'); T.irAoItem('vela'); await ate(() => document.querySelector('li.achada')); const a = !!document.querySelector('li.achada'); T.repAvisaInventario('Vela', 0, T.hojeSP()); await ate(() => !T.invNaFila().length); return [a, T.invNaFila().length]; }")
+        r = await pg.evaluate("async () => { T.irPara('lista'); T.irAoItem('vela'); await ate(() => document.querySelector('li.achada')); const a = !!document.querySelector('li.achada'); T.repAvisaInventaria('Vela', 0, T.hojeSP()); await ate(() => !T.invNaFila().length); return [a, T.invNaFila().length]; }")
         check(r == [True, 0], f"ir ao item e o aviso ao InventarIA ({r})")
         r = await pg.evaluate("async () => { muda('#novoItem', 'ar'); el('novoItem').focus(); T.sugAbre && T.sugAbre(el('novoItem')); await dorme(60); return true; }")
         check(r, "as sugestões sem o visualViewport")

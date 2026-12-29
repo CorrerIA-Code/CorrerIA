@@ -1,4 +1,4 @@
-"""OdisseIA: os filmes, as séries, os livros e os jogos da casa, no Home Assistant ou no site próprio, só com a biblioteca padrão do Python.
+"""OdisseIA: os filmes, as séries, os livros e os jogos da casa, no Home Assistant ou no site do CorrerIA, só com a biblioteca padrão do Python.
 
 Os dados ficam no /data/odisseia.db (banco.py; com rev: cada gravação soma 1, e a tela vê pelo /api/rev), as capas em /data/capas, as
 versões automáticas em /data/versoes, e a chave do TMDB e a conta do IGDB em /data/segredos.json (600; para a tela só volta o fim)."""

@@ -51,7 +51,7 @@ O app lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem voc�
 2. Em **Mais › Configurações › Integrações › Faturas por e-mail**, ligue **Ler as faturas do e-mail**.
 3. Em **De quem**, ponha os remetentes: o endereço (`fatura@bancoazul.com.br`) ou só o fim dele. Sem nenhum, valem os e-mails com PDF e uma palavra como fatura, boleto, recibo, cobrança, nota fiscal, assinatura ou mensalidade.
 
-**No site próprio, sem o Home Assistant**, o app abre a caixa de entrada sozinho:
+**Sem o Home Assistant**, o app abre a caixa de entrada sozinho:
 
 1. Crie uma senha de app na sua conta de e-mail. No Gmail, em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 2. No mesmo cartão, escreva o e-mail e a senha de app e toque em **Salvar e testar**. Se o app não conhece o seu provedor, ele pede o servidor IMAP.
@@ -78,7 +78,7 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 3. Na lista de permissão desse sensor, marque só os aplicativos dos bancos (e o de mensagens, se o seu avisa por SMS). Sem a lista, o celular contaria os avisos de todos.
 4. O celular aparece no cartão depois do próximo aviso. Cada um tem uma chave.
 
-**No site próprio, sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os apps usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
+**Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os apps usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
 
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
 - Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, o Pix, a propaganda e a compra em outra moeda.

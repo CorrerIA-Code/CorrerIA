@@ -46,7 +46,8 @@ Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até 
    E o teste que chama uma função de dentro da tela recebe marcação: no InventarIA, `toMarkup(T.x())` dá o texto e `fromMarkup('<b>…</b>')` faz o contrário.
 9. **`addEventListener` depois de pintar** soma um ouvinte a cada pintura, porque o elemento é o mesmo: use o clique delegado (`data-*`) ou `@click=${…}`.
 10. **O botão que se apaga com o foco** (a seta do último mês) larga o foco no `desenhar`; quem desenhou põe o foco noutro lugar. O que só espera
-    o pedido (`travar`, `markBusy`) fica com ele.
+    o pedido (`travar`, `markBusy`) fica com ele. O que sai com a tela inteira larga o foco antes (`blur()`): senão o navegador mede a
+    página pela metade, e a rolagem guardada para o Voltar muda.
 11. **O que ficava zerado por nascer de novo** agora continua: a rolagem de uma barra, a classe posta à mão (`${classes({ on })}`), o escrito de um botão depois do erro, a
     altura que o `semcorte.js` deu. Onde a tela contava com o zero, zere.
 12. **`form.reset()`** volta ao `checked` e ao `selected` do HTML, que o Lit não escreve: marque o de início à mão. O `valorVivo` já cuida do texto.

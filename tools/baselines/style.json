@@ -194,54 +194,54 @@
    "letra|25px": 1,
    "letra|min(116px,": 1
   },
-  "apps/inventario/web/components/fields.js": {
+  "apps/inventaria/web/components/fields.js": {
    "caixinha|type=\"checkbox\"": 1
   },
-  "apps/inventario/web/components/photos.js": {
+  "apps/inventaria/web/components/photos.js": {
    "caixinha|type=\"checkbox\"": 1
   },
-  "apps/inventario/web/helpers/format.js": {
+  "apps/inventaria/web/helpers/format.js": {
    "letra|10.5px": 1
   },
-  "apps/inventario/web/screens/catalog.js": {
+  "apps/inventaria/web/screens/catalog.js": {
    "caixinha|type=\"checkbox\"": 1
   },
-  "apps/inventario/web/screens/fiscal-receipt.js": {
+  "apps/inventaria/web/screens/fiscal-receipt.js": {
    "caixinha|type=\"checkbox\"": 1
   },
-  "apps/inventario/web/screens/phone-apps.js": {
+  "apps/inventaria/web/screens/phone-apps.js": {
    "caixinha|type=\"checkbox\"": 1
   },
-  "apps/inventario/web/screens/room-forms.js": {
+  "apps/inventaria/web/screens/room-forms.js": {
    "maiúsculas|uppercase": 2
   },
-  "apps/inventario/web/styles/ai-usage.css": {
+  "apps/inventaria/web/styles/ai-usage.css": {
    "letra|48px": 1
   },
-  "apps/inventario/web/styles/base.css": {
+  "apps/inventaria/web/styles/base.css": {
    "maiúsculas|uppercase": 1
   },
-  "apps/inventario/web/styles/chat.css": {
+  "apps/inventaria/web/styles/chat.css": {
    "letra|30px": 1
   },
-  "apps/inventario/web/styles/durations.css": {
+  "apps/inventaria/web/styles/durations.css": {
    "letra|26px": 1
   },
-  "apps/inventario/web/styles/goods-and-sales.css": {
+  "apps/inventaria/web/styles/goods-and-sales.css": {
    "letra|0.8em": 1,
    "letra|18px": 1
   },
-  "apps/inventario/web/styles/home.css": {
+  "apps/inventaria/web/styles/home.css": {
    "letra|18px": 1
   },
-  "apps/inventario/web/styles/item-sheet.css": {
+  "apps/inventaria/web/styles/item-sheet.css": {
    "letra|24px": 1
   },
-  "apps/inventario/web/styles/more.css": {
+  "apps/inventaria/web/styles/more.css": {
    "letra|40px": 1,
    "maiúsculas|uppercase": 1
   },
-  "apps/inventario/web/styles/report.css": {
+  "apps/inventaria/web/styles/report.css": {
    "letra|10.5px": 1,
    "letra|11pt": 1,
    "letra|24px": 1,
@@ -249,21 +249,21 @@
    "letra|clamp(44px,": 1,
    "maiúsculas|uppercase": 1
   },
-  "apps/inventario/web/styles/research.css": {
+  "apps/inventaria/web/styles/research.css": {
    "letra|18px": 1
   },
-  "apps/inventario/web/styles/rooms.css": {
+  "apps/inventaria/web/styles/rooms.css": {
    "letra|24px": 1,
    "letra|30px": 1
   },
-  "apps/inventario/web/styles/settings.css": {
+  "apps/inventaria/web/styles/settings.css": {
    "letra|30px": 1
   },
-  "apps/inventario/web/styles/viewer-and-tabs.css": {
+  "apps/inventaria/web/styles/viewer-and-tabs.css": {
    "letra|10px": 1,
    "letra|18px": 1
   },
-  "apps/inventario/web/styles/windows.css": {
+  "apps/inventaria/web/styles/windows.css": {
    "letra|26px": 1,
    "letra|40px": 1
   },

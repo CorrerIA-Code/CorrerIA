@@ -872,7 +872,7 @@ class TestGraficos(_Tela):
 
     def comps(self):
         return [tuple(x) for x in self.js("[...document.querySelectorAll('#app .comp')].map(c => [c.dataset.v, c.querySelector('.nm b').textContent, "
-                                          "c.querySelector('.sub').textContent, c.querySelector('.vl').firstChild.textContent, c.querySelector('.vl small').textContent])")]
+                                          "c.querySelector('.sub').textContent, [...c.querySelector('.vl').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent, c.querySelector('.vl small').textContent])")]
 
     def test_categorias_demais_juntam_as_menores_em_outras(self):
         cats = [("c-moradia", 1200), ("c-mercado", 800), ("c-restaurantes", 400), ("c-transporte", 300), ("c-contas", 250), ("c-saude", 200),

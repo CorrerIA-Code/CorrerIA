@@ -5,7 +5,7 @@ import { anoDaCasa } from "./ano.js";
 import { tendencias, mensal, sinais, indicadores, paradasDe } from "./tendencias.js";
 import { log } from "../shared/http.js";
 import { store, historico, placar, roomsOn, itemsOn, ownerOf, ages } from "./context.js";
-import { inventario } from "./wiring.js";
+import { inventaria } from "./wiring.js";
 import { recurring, dueLists, listasQueAparecem } from "./lists.js";
 import { montarRelatorio } from "../routes/report.js";
 
@@ -44,8 +44,8 @@ export function retratoAgora() {
   const now = Date.now();
   const listas = {};
   const pessoas = {};
-  const salas = roomsOn() && inventario.state.comodos.length ? new Set(inventario.state.comodos.map((c) => c.id)) : null;
-  const coisas = itemsOn() && inventario.state.itens.length ? new Set(inventario.state.itens.map((c) => c.id)) : null;
+  const salas = roomsOn() && inventaria.state.comodos.length ? new Set(inventaria.state.comodos.map((c) => c.id)) : null;
+  const coisas = itemsOn() && inventaria.state.itens.length ? new Set(inventaria.state.itens.map((c) => c.id)) : null;
   const conta = (m, xs, valem) => {
     for (const k of new Set(xs)) if (valem.has(k)) m[k] = (m[k] || 0) + 1;
   };

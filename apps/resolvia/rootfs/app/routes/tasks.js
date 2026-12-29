@@ -8,7 +8,7 @@ import {
   SHARE_DIR, store, PHOTO_DIR, ANEXO_TIPO, notebook, pedidos, ha, avisarDados, historico, placar, roomsOn, itemsOn, folhas, consertosTela,
   ai, correriaOn,
 } from "../services/context.js";
-import { inventario } from "../services/wiring.js";
+import { inventaria } from "../services/wiring.js";
 import { sweepPhotos } from "../services/copies.js";
 import { palpitaTempos, guardaConserto, roomsState, roomsFromEquips, pessoasDaDivisao, gravaDivisao } from "../services/house.js";
 import { sendPoints, pointsDone, pointsState } from "../services/points.js";
@@ -28,7 +28,7 @@ export const taskRoutes = {
   // ---- Recompensas: points per task, given to the CronologIA scoreboard
   // ---- Cômodos do InventarIA
   "resolvia/rooms/get"(id) {
-    if (inventario.state.erro) inventario.refresh().catch(() => {});
+    if (inventaria.state.erro) inventaria.refresh().catch(() => {});
     return this.result(id, roomsState());
   },
 
@@ -39,7 +39,7 @@ export const taskRoutes = {
   },
 
   async "resolvia/rooms/refresh"(id) {
-    await inventario.refresh();
+    await inventaria.refresh();
     return this.result(id, roomsState());
   },
 

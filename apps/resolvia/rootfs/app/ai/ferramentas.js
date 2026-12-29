@@ -550,7 +550,7 @@ export class Ferramentas {
   /**
    * ctx: {lists() → [{id, name, features, hidden, owner, unavailable, due}] in the order of the app, items(id) → the
    * items of a list (fresh), call(service, data, entityId) → a to-do action of Home Assistant, store, recurring,
-   * placar, inventario, on() → {due, repeat, points, rooms, equips, ext}, userOf(pessoa) → the user id of Home Assistant
+   * placar, inventaria, on() → {due, repeat, points, rooms, equips, ext}, userOf(pessoa) → the user id of Home Assistant
    * of that person, pointsPlan(msg) and pointsDone(msg) (the same as resolvia/points/done), roomsFromEquips(list,
    * summary), changed() (tells the CronologIA), now() → ms}.
    */
@@ -616,7 +616,7 @@ export class Ferramentas {
       if (on.rooms && a.comodos) this.roomIds(a.comodos);
       if (on.equips && a.equipamentos) this.equipIds(a.equipamentos);
     } catch {
-      await leAgora(this.c.inventario);
+      await leAgora(this.c.inventaria);
     }
   }
 
@@ -776,8 +776,8 @@ export class Ferramentas {
           dias,
           pontos: on.points ? st.pointsFor(l.id, i.summary) || 0 : 0,
           repete: rule ? intervalo(rule) : 0,
-          comodo: on.rooms ? st.roomsFor(l.id, i.summary).map((id) => this.c.inventario.nameOf(id)).filter(Boolean).join(", ") : "",
-          equipamento: on.equips ? st.equipsFor(l.id, i.summary).map((id) => (this.c.inventario.state.itens.find((x) => x.id === id) || {}).nome).filter(Boolean).join(", ") : "",
+          comodo: on.rooms ? st.roomsFor(l.id, i.summary).map((id) => this.c.inventaria.nameOf(id)).filter(Boolean).join(", ") : "",
+          equipamento: on.equips ? st.equipsFor(l.id, i.summary).map((id) => (this.c.inventaria.state.itens.find((x) => x.id === id) || {}).nome).filter(Boolean).join(", ") : "",
           externo: ext === true ? "sim" : ext || "",
           prazo: l.due && dueDay ? Math.round((dueDay.getTime() - dia(now)) / 86400000) : null,
         });
@@ -1097,11 +1097,11 @@ export class Ferramentas {
     const pts = on.points ? (mirrored ? mirrored.pontos : st.pointsFor(list.id, item.summary)) : 0;
     if (pts) out.pontos = pts;
     if (on.rooms) {
-      const rooms = st.roomsFor(list.id, item.summary).map((id) => this.c.inventario.nameOf(id)).filter(Boolean);
+      const rooms = st.roomsFor(list.id, item.summary).map((id) => this.c.inventaria.nameOf(id)).filter(Boolean);
       if (rooms.length) out.comodos = rooms;
     }
     if (on.equips) {
-      const eq = st.equipsFor(list.id, item.summary).map((id) => (this.c.inventario.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
+      const eq = st.equipsFor(list.id, item.summary).map((id) => (this.c.inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
       if (eq.length) out.equipamentos = eq;
     }
     const ext = on.ext ? st.externalFor(list.id, item.summary) : null;
@@ -1143,7 +1143,7 @@ export class Ferramentas {
 
   /** The rooms of the InventarIA from names or ids ("todos": every room). */
   roomIds(v) {
-    const all = this.c.inventario.state.comodos;
+    const all = this.c.inventaria.state.comodos;
     const names = this.asList(v);
     if (names.length === 1 && fold(names[0]) === "todos") return all.map((c) => c.id);
     return names.map((s) => {
@@ -1151,14 +1151,14 @@ export class Ferramentas {
       const c = all.find((x) => x.id === s) || all.find((x) => fold(x.nome) === n) || all.filter((x) => fold(x.nome).includes(n));
       if (c && !Array.isArray(c)) return c.id;
       if (n && c.length === 1) return c[0].id;
-      if (!c.length && this.c.inventario.state.erro) throw err(this.c.inventario.state.erro); // Fechado, o que falta aqui pode existir lá
+      if (!c.length && this.c.inventaria.state.erro) throw err(this.c.inventaria.state.erro); // Fechado, o que falta aqui pode existir lá
       throw err(`Cômodo não encontrado: ${line(s, 60)}. Os cômodos: ${all.map((x) => x.nome).join(", ") || "nenhum (veja o InventarIA)"}.`);
     });
   }
 
   /** The items of the InventarIA from names ("Geladeira" or "Geladeira (Cozinha)") or ids. */
   equipIds(v) {
-    const inv = this.c.inventario;
+    const inv = this.c.inventaria;
     const all = inv.state.itens;
     return this.asList(v).map((s) => {
       const n = fold(s);
@@ -1174,7 +1174,7 @@ export class Ferramentas {
 
   /** Com um item, o cômodo da tarefa é o dele, como na tela: outro, dito aqui, voltava sozinho na leitura seguinte do InventarIA. */
   comodoDoItem(rooms, equips) {
-    const inv = this.c.inventario;
+    const inv = this.c.inventaria;
     const itens = equips.map((id) => inv.state.itens.find((i) => i.id === id)).filter((i) => i && inv.nameOf(i.comodo));
     const deles = new Set(itens.map((i) => i.comodo));
     if (!rooms || !itens.length || (rooms.length === deles.size && rooms.every((r) => deles.has(r)))) return;
@@ -1457,7 +1457,7 @@ export class Ferramentas {
       const p = this.c.placar.read();
       out.placar = p && p.ativo ? { participantes: p.participantes, voce: await this.whoIs(pessoa) } : "desligado ou sem CronologIA: as tarefas não dão pontos agora";
     }
-    if (on.rooms) out.comodos = this.c.inventario.state.comodos.map((c) => c.nome);
+    if (on.rooms) out.comodos = this.c.inventaria.state.comodos.map((c) => c.nome);
     const s = this.sinaisTexto();
     if (s.length) out.sinais = s;
     return json(out);
@@ -1471,7 +1471,7 @@ export class Ferramentas {
     const items = new Map();
     for (const l of shown) items.set(l.id, await this.items(l));
     const st = this.c.store;
-    const inv = this.c.inventario;
+    const inv = this.c.inventaria;
     const itemName = (id) => (inv.state.itens.find((i) => i.id === id) || {}).nome || "";
     const extra = (listId, i) => ({
       rooms: on.rooms ? st.roomsFor(listId, i.summary).map((id) => inv.nameOf(id)).filter(Boolean) : [],
@@ -1571,7 +1571,7 @@ export class Ferramentas {
     if (!on.consertos) throw err(SEM_CONSERTOS);
     const hoje = ymd(this.now());
     const q = fold(line(a.texto, 80));
-    const nomes = (c) => c.itens.map((id) => (this.c.inventario.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
+    const nomes = (c) => c.itens.map((id) => (this.c.inventaria.state.itens.find((i) => i.id === id) || {}).nome).filter(Boolean);
     const lista = this.c.store.consertos
       .map((c) => ({ nome: c.nome, oque: c.oque, equipamentos: nomes(c), data: c.data, valor: c.valor, garantia_ate: c.garantia, na_garantia: !!c.garantia && c.garantia >= hoje, tem_telefone: !!c.fone }))
       .filter((c) => (!q || fold([c.nome, c.oque, ...c.equipamentos].join(" ")).includes(q)) && (a.so_na_garantia !== true || c.na_garantia));

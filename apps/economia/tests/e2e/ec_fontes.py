@@ -24,7 +24,7 @@ def antes(S):
 
 
 CARTAO = """() => { const s = document.getElementById('h-fontes').closest('section'), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
-  return {altura: Math.round(s.getBoundingClientRect().height), fechada: s.classList.contains('fechada'), abre: document.getElementById('h-fontes').getAttribute('aria-expanded'),
+  return {altura: Math.round(s.getBoundingClientRect().height), fechada: s.classList.contains('fechada'), abre: document.querySelector('#h-fontes > .fold-btn').getAttribute('aria-expanded'),
     antes: s.previousElementSibling.querySelector('h2').id, depois: s.nextElementSibling.querySelector('h2').id, titulo: t(document.getElementById('h-fontes')), frase: t(s.querySelector('.set-head .sec-meta'))}; }"""
 LINHAS = """() => [...document.querySelectorAll('#fontes > .fonte')].filter((l) => l.getClientRects().length).map((l) => { const b = l.firstElementChild, c = getComputedStyle(b), v = b.querySelector('.agrupar-val');
   return [b.children[1].textContent, v.textContent, b.getAttribute('aria-expanded'), Math.round(b.getBoundingClientRect().height), c.fontSize, c.fontWeight]; })"""

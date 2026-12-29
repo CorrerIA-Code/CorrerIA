@@ -8,7 +8,8 @@ import { $, DEMO } from "../core/constants.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { contas, porTempo } from "../helpers/cash-math.js";
-import { brlFora, esc, hoje, iso, numDinheiro, plural, uid } from "../helpers/format.js";
+import { brlFora, hoje, iso, numDinheiro, plural, uid } from "../helpers/format.js";
+import { emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { arquivoIA, campoArq, prevArquivo } from "./ai-reader.js";
 import { FB, brlCurtoFora } from "./bank-form.js";
@@ -52,7 +53,7 @@ export function botaoBen(origem, identificar = true) {
   if (!iaOn()) return '';
   const n = (S.d.beneficios || []).filter(b => b.origem === origem).length;
   // Os cadastrados abrem ali mesmo, por cima (Ver os N benefícios)
-  return `${identificar ? `<button type="button" class="btn out larga bc-ben" data-a="ben-identificar" data-v="${esc(origem)}">${ic('ia', 'ic-s')}Identificar benefícios</button>` : ''}${n ? `<button type="button" class="btn out larga bc-ben-n" data-a="ben-ver" data-v="${esc(origem)}">${ic('gift', 'ic-s')}${n === 1 ? 'Ver o benefício' : `Ver os ${n} benefícios`}</button>` : ''}`;
+  return pedacos([identificar ? html`<button type="button" class="btn out larga bc-ben" data-a="ben-identificar" data-v="${origem}">${ic('ia', 'ic-s')}Identificar benefícios</button>` : '', n ? html`<button type="button" class="btn out larga bc-ben-n" data-a="ben-ver" data-v="${origem}">${ic('gift', 'ic-s')}${n === 1 ? 'Ver o benefício' : `Ver os ${n} benefícios`}</button>` : '']);
 }
 // em Editar banco, só nas contas já salvas
 export const botaoBenConta = c => c.id && contas().some(k => k.id === c.id) ? botaoBen('conta:' + c.id) : '';
@@ -61,43 +62,43 @@ export function montarLerBeneficios() {
   const s = BLER, arq = s.arquivo;
   // Sem print, texto nem página, só a conta ou o fixo de De onde vêm: a IA usa o que sabe dele (o banco e o nível)
   const soOrigem = !arq && !s.texto.trim() && !!s.origem && s.foco !== 'milhas';
-  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: `<div class="ia-lendo"><span class="giro"></span><p>${soOrigem ? `Procurando os benefícios de ${esc(origemBeneficio({ origem: s.origem }).nome)}` : `Lendo ${arq ? (arq.pdf ? 'o PDF' : 'a imagem') : /^\S+\.\S+$/.test(s.texto.trim()) ? 'a página' : 'o texto'}`} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
+  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: html`<div class="ia-lendo"><span class="giro"></span><p>${soOrigem ? `Procurando os benefícios de ${emTexto(origemBeneficio({ origem: s.origem }).nome)}` : `Lendo ${arq ? (arq.pdf ? 'o PDF' : 'a imagem') : /^\S+\.\S+$/.test(s.texto.trim()) ? 'a página' : 'o texto'}`} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
   if (s.etapa === 'revisao') {
     const n = s.itens.filter(x => x.on).length + s.metas.filter(x => x.on).length + (s.proximo && s.proximo.on ? 1 : 0), de = s.origem ? origemBeneficio({ origem: s.origem }).nome : '';
-    const item = (acao, k, x, nome, sub) => `<button type="button" class="bler-it${x.on ? ' on' : ''}" role="checkbox" aria-checked="${x.on}" data-a="${acao}" data-v="${k}">
-          <span class="bler-ck" aria-hidden="true">${x.on ? ic('check', 'ic-s') : ''}</span><span class="bler-t"><b>${esc(nome)}</b><span>${esc(sub)}</span>${x.descricao ? `<small class="ben-desc">${esc(x.descricao)}</small>` : ''}${x.ja && !(s.troca && s.origem) ? '<em>já cadastrado</em>' : ''}</span></button>`;
+    const item = (acao, k, x, nome, sub) => html`<button type="button" class="bler-it${x.on ? ' on' : ''}" role="checkbox" aria-checked="${x.on}" data-a="${acao}" data-v="${k}">
+          <span class="bler-ck" aria-hidden="true">${x.on ? ic('check', 'ic-s') : ''}</span><span class="bler-t"><b>${nome}</b><span>${sub}</span>${x.descricao ? html`<small class="ben-desc">${x.descricao}</small>` : ''}${x.ja && !(s.troca && s.origem) ? html`<em>já cadastrado</em>` : ''}</span></button>`;
     return {
       titulo: s.itens.length ? 'Benefícios encontrados' : s.metas.length ? 'Oportunidades encontradas' : 'Próximo nível encontrado',
-      corpo: `<p class="da-intro junta">${s.memoria ? `Do que a IA achou na internet${de ? ` sobre ${esc(de)}` : ''}: confira no app ou no site antes de cadastrar. ` : de ? `De ${esc(de)}. ` : ''}Desmarque o que não quiser.${s.troca && velhosBen(s.origem) ? ` Ficam no lugar ${velhosBen(s.origem) === 1 ? 'do de agora' : `dos ${velhosBen(s.origem)} de agora`}.` : ''}</p>
-        ${s.proximo ? `${s.itens.length || s.metas.length ? '<div class="lbl bler-sec">Próximo nível da conta</div>' : ''}<div class="bler-lista">${item('bler-prox', 0, s.proximo, 'Nível ' + s.proximo.nivel, 'Pede ' + brlCurtoFora(+s.proximo.valor || 0) + ' investidos')}</div>${s.itens.length ? '<div class="lbl bler-sec">Benefícios</div>' : ''}` : ''}
-        ${s.itens.length ? `<div class="bler-lista">${s.itens.map((x, k) => item('bler-marca', k, x, x.nome, subBen(x) + deLido(x))).join('')}</div>` : ''}
-        ${s.metas.length ? `${s.itens.length ? '<div class="lbl bler-sec">Oportunidades</div>' : ''}<div class="bler-lista">${s.metas.map((x, k) => item('bler-meta', k, x, x.ganha, subMetaLida(x) + deLido(x))).join('')}</div>` : ''}`,
+      corpo: html`<p class="da-intro junta">${s.memoria ? `Do que a IA achou na internet${de ? ` sobre ${emTexto(de)}` : ''}: confira no app ou no site antes de cadastrar. ` : de ? `De ${emTexto(de)}. ` : ''}Desmarque o que não quiser.${s.troca && velhosBen(s.origem) ? ` Ficam no lugar ${velhosBen(s.origem) === 1 ? 'do de agora' : `dos ${velhosBen(s.origem)} de agora`}.` : ''}</p>
+        ${s.proximo ? html`${s.itens.length || s.metas.length ? html`<div class="lbl bler-sec">Próximo nível da conta</div>` : ''}<div class="bler-lista">${item('bler-prox', 0, s.proximo, 'Nível ' + s.proximo.nivel, 'Pede ' + brlCurtoFora(+s.proximo.valor || 0) + ' investidos')}</div>${s.itens.length ? html`<div class="lbl bler-sec">Benefícios</div>` : ''}` : ''}
+        ${s.itens.length ? html`<div class="bler-lista">${s.itens.map((x, k) => item('bler-marca', k, x, x.nome, subBen(x) + deLido(x)))}</div>` : ''}
+        ${s.metas.length ? html`${s.itens.length ? html`<div class="lbl bler-sec">Oportunidades</div>` : ''}<div class="bler-lista">${s.metas.map((x, k) => item('bler-meta', k, x, x.ganha, subMetaLida(x) + deLido(x)))}</div>` : ''}`,
       // O outro também no que a IA leu, menos no que veio do Novo benefício (fecha os dois) e no achado da busca (um só); com ele, o Voltar (volta
       // para o que foi lido) fica só com a seta, à esquerda, para os dois do mesmo tamanho caberem
       pe: s.form || s.achado
-        ? `<button class="btn" data-a="bler-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="bler-salvar"${n ? '' : ' disabled'}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`
-        : `<button class="btn so-ic" data-a="bler-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${botaoOutro('bler-outro').replace('data-mais="1"', `data-mais="1"${n ? '' : ' disabled'}`)}<button class="btn pri" data-a="bler-salvar"${n ? '' : ' disabled'}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`,
+        ? html`<button class="btn" data-a="bler-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="bler-salvar" ?disabled=${!n}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`
+        : html`<button class="btn so-ic" data-a="bler-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${botaoOutro('bler-outro', undefined, !n)}<button class="btn pri" data-a="bler-salvar" ?disabled=${!n}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`,
     };
   }
-  const aviso = S.ia && S.ia.pronta === false ? `<div class="aviso-fixo alerta">${ic('alert', 'ic-s')}<span>${esc(S.ia.motivo || 'A IA não está pronta.')} Veja em Mais › Configurações › Integrações.</span></div>` : '';
+  const aviso = S.ia && S.ia.pronta === false ? html`<div class="aviso-fixo alerta">${ic('alert', 'ic-s')}<span>${S.ia.motivo || 'A IA não está pronta.'} Veja em Mais › Configurações › Integrações.</span></div>` : '';
   const mil = s.foco === 'milhas';  // As milhas (aberto do formulário delas): o print da conta ou a página do programa
   const ph = mil ? 'Ex.: https://… (a página do programa: níveis, como trocar)' : 'Ex.: https://… (a página dos benefícios do cartão ou do plano)';
-  const erro = s.erro ? `<div class="msg-erro">${esc(s.erro)}</div>` : '';
-  const botoesArq = `<button class="btn larga" data-a="bler-arq">${ic('image')}Escolher fotos ou PDF</button><button class="btn larga em-baixo" data-a="bler-cam">${ic('scan')}Digitalizar com IA</button>`;
-  const pe = `<button class="btn pri" data-a="bler-ler"${!arq && !s.texto.trim() && !(soOrigem && !s.so) ? ' disabled' : ''}>${ic('ia', 'ic-s')}Ler com IA</button>`;
+  const erro = s.erro ? html`<div class="msg-erro">${s.erro}</div>` : '';
+  const botoesArq = html`<button class="btn larga" data-a="bler-arq">${ic('image')}Escolher fotos ou PDF</button><button class="btn larga em-baixo" data-a="bler-cam">${ic('scan')}Digitalizar com IA</button>`;
+  const pe = html`<button class="btn pri" data-a="bler-ler" ?disabled=${live(!!(!arq && !s.texto.trim() && !(soOrigem && !s.so)))}>${ic('ia', 'ic-s')}Ler com IA</button>`;
   // Aberto pelos quadrinhos de uma janela, só aquilo (como a Nova despesa); a origem vem da janela
   if (s.so === 'texto') return { titulo: 'Colar mensagem', pe,
-    corpo: `${aviso}${arq ? `<div class="ia-arq">${prevArquivo(arq, 'bler-arq-rm')}</div>` : ''}<div class="campo"><label for="bler-txt">Mensagem ou endereço da página</label>
-        <textarea id="bler-txt" class="inp" data-bler="texto" rows="8" placeholder="${ph}">${esc(s.texto)}</textarea></div>${erro}` };
+    corpo: html`${aviso}${arq ? html`<div class="ia-arq">${prevArquivo(arq, 'bler-arq-rm')}</div>` : ''}<div class="campo"><label for="bler-txt">Mensagem ou endereço da página</label>
+        <textarea id="bler-txt" class="inp" data-bler="texto" rows="8" placeholder="${ph}" .value=${valorVivo(s.texto)}></textarea></div>${erro}` };
   if (s.so === 'arquivo') return { titulo: 'Escolher fotos ou PDF', pe,
-    corpo: `${aviso}<div class="ia-arq">${arq ? prevArquivo(arq, 'bler-arq-rm') : botoesArq}</div>
+    corpo: html`${aviso}<div class="ia-arq">${arq ? prevArquivo(arq, 'bler-arq-rm') : botoesArq}</div>
       <p class="ajuda colar">Dá também para colar a imagem aqui.</p>${erro}` };
   return {
     titulo: mil ? 'Ler milhas com IA' : s.foco === 'metas' ? 'Ler oportunidades com IA' : 'Ler benefícios com IA',
-    corpo: `${aviso}${mil ? '' : escolhaOrigem(s, 'bler', 'De onde vêm')}
+    corpo: html`${aviso}${mil ? '' : escolhaOrigem(s, 'bler', 'De onde vêm')}
       ${campoArq('Fotos ou PDF', arq, arq ? prevArquivo(arq, 'bler-arq-rm') : botoesArq)}
       <div class="campo"><label for="bler-txt">Ou cole o texto ou o endereço da página</label>
-        <textarea id="bler-txt" class="inp" data-bler="texto" rows="4" placeholder="${ph}">${esc(s.texto)}</textarea></div>
+        <textarea id="bler-txt" class="inp" data-bler="texto" rows="4" placeholder="${ph}" .value=${valorVivo(s.texto)}></textarea></div>
       ${erro}`,
     pe,
   };

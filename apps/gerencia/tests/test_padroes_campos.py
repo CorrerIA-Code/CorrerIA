@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import unittest
 
+from tests.base import screen_source
+
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 WWW = os.path.join(RAIZ, "app", "www")
 
@@ -23,7 +25,7 @@ def ler(nome):
         return f.read()
 
 
-APP = ler("app.js")
+APP = screen_source()
 CSS = ler("styles.css")
 
 
@@ -48,7 +50,7 @@ class Busca(unittest.TestCase):
         self.assertGreaterEqual(len(buscas), 2)
         for b in buscas:
             self.assertIn('placeholder="Procurar"', b)
-            self.assertRegex(b, r'aria-label="(Procurar[^"]+|\$\{esc\(ph\)\})"')
+            self.assertRegex(b, r'aria-label="(Procurar[^"]+|\$\{ph\})"')
         self.assertNotRegex(APP, r'placeholder="(Buscar|Filtrar)')
         self.assertIn('aria-label="Procurar por nome, banco ou pessoa"', APP)
         self.assertIn("campoBusca('mem', 'Procurar na memória'", APP)

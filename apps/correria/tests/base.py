@@ -177,7 +177,7 @@ def esperar_quadro(pg, url, ms=10000):
 
 
 def no_site(pg, aparelhos=False, base="site"):
-    """A tela como a página do site próprio a abre (`appsdosite.js`): a base nele e o Home Assistant só com os aparelhos, ou nem isso."""
+    """A tela como a página do site do CorrerIA a abre (`appsdosite.js`): a base nele e o Home Assistant só com os aparelhos, ou nem isso."""
     pg.evaluate("([a, b]) => { window.parent = { correriaSite: { base: b, aparelhos: a, apps: [], pessoa: 'Ana', conta: '#' } }; CORRERIA_TESTE.render(); }", [aparelhos, base])
 
 

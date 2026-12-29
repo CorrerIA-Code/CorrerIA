@@ -15,7 +15,7 @@ from services import restock, spending, tastes
 import settings
 import contextlib
 
-INVENTARIO_NAO_COMPARTILHA = "O InventarIA não está compartilhando: ligue em InventarIA › Opções."
+INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está compartilhando: ligue em InventarIA › Opções."
 
 
 # ---------- Reposição: o que os outros apps da casa têm para comprar de novo ----------
@@ -65,7 +65,7 @@ def _inv_lido():
     return d["lido"] if d and _inv_vale(d.get("dia")) else None
 
 
-def consumiveis_inventario():
+def consumiveis_inventaria():
     """Os consumíveis do InventarIA: {itens, aviso, gostos?}. Sem resposta, os da última vez, com o aviso; com ele de volta, primeiro vai o que
     esperava por ele."""
     d = _consumiveis_de_la()
@@ -151,28 +151,28 @@ def _consumiveis_de_la():
                   **({"tambem": outros(c)} if outros(c) else {}),
                   # O InventarIA diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
                   **({"foto": c["id"]} if c.get("foto") is True and FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {}),
-                  # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventario)
+                  # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventaria)
                   **({"id": c["id"]} if FOTO_REP_ID.fullmatch(str(c.get("id") or "")) else {})}
                  for c in d["consumiveis"][:500] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
         return {"itens": itens, "aviso": "", "gostos": tastes._gostos_limpos(d)}
     return {"itens": [], "aviso": INV_FORA}
 
 
-def inventario_comprado(nome, dias=None, em="", k=""):
+def inventaria_comprado(nome, dias=None, em="", k=""):
     """O Comprei hoje de um item que é um consumível do InventarIA: lá, o Dura até volta a contar de hoje e, se a pessoa disse por quanto
     tempo vai ter, a Duração estimada muda. Só com a chave de Opções › Reposição ligada. Devolve {ok, dura_ate?, aviso?}. Com ele
     fechado, espera na fila. em: o dia da compra, no aviso da página que chega depois; k: o nome do aviso dela (INV_FEITOS)."""
     corpo = {"nome": " ".join(str(nome or "").split())[:120]}
     if dias is not None:
         corpo["dias"] = dias
-    return _inventario_compra("comprado", corpo, em, k)
+    return _inventaria_compra("comprado", corpo, em, k)
 
 
-def inventario_desfazer(nome, dura_ate, em="", k=""):
+def inventaria_desfazer(nome, dura_ate, em="", k=""):
     """A compra desfeita no mesmo dia (o Desfazer da tela ou o item reaberto na lista do Home Assistant): POST
     /api/integracao/consumiveis/desfazer {nome, dura_ate}, o Dura até de antes da compra (vazio, se não tinha). Um InventarIA sem essa
     rota responde 404, e lá o Dura até segue contando de hoje."""
-    return _inventario_compra("desfazer", {"nome": nome, "dura_ate": dura_ate}, em, k)
+    return _inventaria_compra("desfazer", {"nome": nome, "dura_ate": dura_ate}, em, k)
 
 
 def _aviso_da_pagina(dado):
@@ -196,7 +196,7 @@ def _inv_manda_fila():
     """Com a _INV_TRAVA: manda o que espera até o InventarIA não responder. Devolve o que sobrou."""
     fila = _inv_fila()
     while fila:
-        r = _inventario_pede(fila[0]["acao"], fila[0]["corpo"])
+        r = _inventaria_pede(fila[0]["acao"], fila[0]["corpo"])
         if r["aviso"] and (not r.get("saiu") or fila[0].get("saiu")):
             break
         fila = [dict(fila[0], saiu=True), *fila[1:]] if r["aviso"] else fila[1:]
@@ -206,7 +206,7 @@ def _inv_manda_fila():
     return fila
 
 
-def _inventario_compra(acao, corpo, em="", k=""):
+def _inventaria_compra(acao, corpo, em="", k=""):
     if not restock.repor_ligado(config.ler_config(), "inventario") or _integracao_de("inventario") is None:
         return {"ok": False, "aviso": ""}
     corpo = dict(corpo, em=min(em or dates.hoje_br(), dates.hoje_br()))  # o relógio adiantado do aparelho não põe a compra no futuro
@@ -216,7 +216,7 @@ def _inventario_compra(acao, corpo, em="", k=""):
             feitos = (data_files.ler_json(INV_FEITOS, {}) or {}) if k else {}
             if k in feitos:
                 return feitos[k]
-            r = _inventario_vai(acao, corpo)
+            r = _inventaria_vai(acao, corpo)
             if k:
                 data_files.gravar_json(INV_FEITOS, {**dict([*feitos.items()][1 - INV_FEITOS_MAX:]), k: r})
             return r
@@ -225,7 +225,7 @@ def _inventario_compra(acao, corpo, em="", k=""):
         return {"ok": False, "aviso": INV_FORA}
 
 
-def _inventario_vai(acao, corpo):
+def _inventaria_vai(acao, corpo):
     """Com a _INV_TRAVA: vai agora ou, com o InventarIA sem responder, fica na fila."""
     fila = _inv_fila()
     if acao == "desfazer":
@@ -239,7 +239,7 @@ def _inventario_vai(acao, corpo):
             return {"ok": True, "dura_ate": corpo["dura_ate"], "aviso": ""}
     if fila and not _inv_calado():
         fila = _inv_manda_fila()
-    r = _inventario_pede(acao, corpo) if not fila and not _inv_calado() else {"ok": False, "aviso": INV_FORA}
+    r = _inventaria_pede(acao, corpo) if not fila and not _inv_calado() else {"ok": False, "aviso": INV_FORA}
     if r["ok"]:
         _inv_anota(corpo, r["dura_ate"])
     elif r["aviso"]:
@@ -249,7 +249,7 @@ def _inventario_vai(acao, corpo):
     return r
 
 
-def _inventario_pede(acao, corpo):
+def _inventaria_pede(acao, corpo):
     """POST /api/integracao/consumiveis/<acao>: {ok, dura_ate?, aviso, saiu?}; o aviso só vem quando ele não respondeu, e o saiu, quando
      ele pode ter recebido. Vai o em, o dia da compra, na que chega noutro dia: o InventarIA conta dele."""
     j, saiu = _integracao_de("inventario") or {}, False
@@ -285,7 +285,7 @@ FOTO_REP_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 FOTO_REP_HORAS, FOTO_REP_DIAS_FORA, FOTO_REP_MAX = 24, 30, 600_000
 
 
-def foto_inventario(iid):
+def foto_inventaria(iid):
     """Os bytes JPEG da miniatura do consumível `iid` do InventarIA, ou None."""
     if not FOTO_REP_ID.fullmatch(str(iid or "")):
         return None
@@ -339,11 +339,11 @@ def reposicao_fontes(cfg=None):
     está ligada e, só com ela ligada, os itens. Nada fica guardado aqui: a página grava só o nome escolhido."""
     cfg = cfg if cfg is not None else config.ler_config()
     out = {}
-    for app, ler in (("cronologia", cronologia.remedios_cronologia), ("inventario", consumiveis_inventario)):
+    for app, ler in (("cronologia", cronologia.remedios_cronologia), ("inventario", consumiveis_inventaria)):
         tem, ligado = _integracao_de(app) is not None, restock.repor_ligado(cfg, app)
         f = ler() if tem and ligado else {"itens": [], "aviso": ""}
         out[app] = {"tem": tem, "ligado": ligado, "itens": f["itens"], "aviso": f["aviso"]}
-    if out["inventario"]["itens"] and (p := painel_inventario()):
+    if out["inventario"]["itens"] and (p := painel_inventaria()):
         out["inventario"]["painel"] = p
     return out
 
@@ -365,7 +365,7 @@ def fotos_da_lista(nomes=(), cfg=None):
     return dict(out, total=sum(1 for c in cons if c.get("foto")), aviso=restock._CONS_GUARDADOS.get("aviso") or "" if out["tem"] else "")
 
 
-def painel_inventario():
+def painel_inventaria():
     """O painel do InventarIA no Home Assistant (/app/<slug>), pelo nome do contêiner no `url` do integracao.json dele
     (http://a1b2c3d4-inventario:8099 -> /app/a1b2c3d4_inventario). A página abre a ficha de um consumível em <painel>/i/<id>. Fora do
     Home Assistant (um IP, localhost), None: o Acabando no InventarIA fica sem o toque."""

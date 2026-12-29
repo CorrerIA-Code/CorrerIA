@@ -10,7 +10,7 @@ Blocos de anotações que funcionam como um caderno de verdade: folhas com espir
 
 ## Primeiros passos
 
-No Home Assistant (sem ele, veja **No site próprio**):
+No Home Assistant (sem ele, veja **Sem o Home Assistant**):
 
 1. Depois de instalar, toque em **Iniciar**.
 2. Ative **Mostrar na barra lateral** (e, se quiser, **Watchdog**).

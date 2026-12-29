@@ -77,7 +77,7 @@ class Base(unittest.TestCase):
     def casa(self, consumiveis=True, comodo_no_resolvia=True):
         self.resolvia = self.ligar("resolvia", "ResolvIA", [ferr("tarefas", COM_COMODO if comodo_no_resolvia else OBJ), ferr("criar_tarefa", grava=True)],
                                    {"tarefas": "2 tarefas: Trocar a lâmpada (hoje); Regar a planta."})
-        self.inventario = self.ligar("inventario", "InventarIA", [ferr("resumo"), ferr("buscar_itens", COM_COMODO)],
+        self.inventaria = self.ligar("inventario", "InventarIA", [ferr("resumo"), ferr("buscar_itens", COM_COMODO)],
                                      {"resumo": {"comodos": [{"nome": "Sala"}, {"nome": "Cozinha"}], "opcoes": {"consumiveis": consumiveis}},
                                       "buscar_itens": "3 itens: Sofá, Mesa, Abajur."})
         self.economia = self.ligar("economia", "EconomIA", [ferr("lista"), ferr("reposicao")], {"lista": "Na lista: Café, Ração.", "reposicao": "Nada a repor."})
@@ -708,7 +708,7 @@ class TestRondas(Base):
         self.casa()
         casa = lambda r: next(x for x in r["rondas"] if x["id"] == "casa")  # noqa: E731
         self.assertEqual(casa(self.j("/api/rondas")[1])["onde"], ["Sala", "Cozinha"])
-        self.inventario.fechar()
+        self.inventaria.fechar()
         S.APPS._ferr.clear()
         r = self.j("/api/rondas")[1]
         self.assertEqual((casa(r)["onde"], casa(r)["livre"], r["sem_resposta"]), (["Sala", "Cozinha"], False, ["InventarIA"]))
@@ -856,9 +856,9 @@ class TestRondas(Base):
             self.assertEqual(r["ronda"]["ativa"]["etapa"], "Novo" if etapa == "Consumível novo" else etapa)
             self.assertTrue(r["mensagens"][-1]["texto"].endswith(f"*{fim}*"), r["mensagens"][-1]["texto"])
             if etapa == "Novo":
-                self.assertEqual(self.inventario.feitos[-1]["argumentos"], {"comodo": "Sala"})
+                self.assertEqual(self.inventaria.feitos[-1]["argumentos"], {"comodo": "Sala"})
             if etapa == "Acabando":
-                self.assertEqual(self.inventario.feitos[-1]["argumentos"], {}, "os consumíveis não têm cômodo (1.39.0: pelo acaba_em_dias, que a IA simulada não lê)")
+                self.assertEqual(self.inventaria.feitos[-1]["argumentos"], {}, "os consumíveis não têm cômodo (1.39.0: pelo acaba_em_dias, que a IA simulada não lê)")
             if etapa == "Mercado":
                 self.assertIn("Café", r["mensagens"][-1]["texto"])
         r = self.j("/api/ronda", {"acao": "proxima"})[1]  # a última: concluída, e a escolha do próximo cômodo
@@ -907,9 +907,9 @@ class TestRondas(Base):
             def __init__(self, r): self.r = r
             def usar(self, f, a, p, c): return self.r
         T = [{"id": "inventario_resumo"}]
-        self.assertEqual(rondas._resumo_inventario(F(("[1, 2]", None)), T, None), {})
-        self.assertEqual(rondas._resumo_inventario(F((None, "fora do ar")), T, None), {})
-        self.assertEqual(rondas._resumo_inventario(F((None, None)), T, None), {})
+        self.assertEqual(rondas._resumo_inventaria(F(("[1, 2]", None)), T, None), {})
+        self.assertEqual(rondas._resumo_inventaria(F((None, "fora do ar")), T, None), {})
+        self.assertEqual(rondas._resumo_inventaria(F((None, None)), T, None), {})
 
 class TestMaisRondas(Base):
     """As rotinas (CronologIA) e os consumíveis por cômodo na Ronda da casa; as rondas sem cômodo (compras, chegada das compras e do mês)."""
@@ -1032,7 +1032,7 @@ class TestMaisRondas(Base):
         """Com o InventarIA que tem os amados e os consumíveis ligados, a Ronda de compras pergunta dos amados depois do Acabando; sem a ferramenta
         ou sem os consumíveis, a etapa não entra."""
         self.casa()
-        self.inventario.fechar()
+        self.inventaria.fechar()
         inv = self.ligar("inventario", "InventarIA", [ferr("resumo"), ferr("buscar_itens", COM_COMODO), ferr("amados_e_odiados")],
                          {"resumo": {"comodos": [{"nome": "Sala"}], "opcoes": {"consumiveis": True}}, "buscar_itens": "Sabonete Aurora acaba dia 20.",
                           "amados_e_odiados": "TOTAL: 1. Amado: Sabonete Aurora (não resseca). Odiada: a marca Rex."})
@@ -1301,7 +1301,7 @@ class TestAvisoNoCelular(Base):
         self.assertIsNone(avisos.aparelhos("{"))
         self.assertEqual(avisos.aparelhos([["device_tracker.x", None, []], "lixo"]), {"device_tracker.x": None})
         self.assertEqual(aviso_celular.celulares(["device_tracker.x"], {"mobile_app_x"}, {"device_tracker.x": None}), [], "um rastreador sem aparelho não é celular")
-        # O navegador que recebe os avisos no site próprio é um rastreador que o Home Assistant não conhece
+        # O navegador que recebe os avisos no site do CorrerIA é um rastreador que o Home Assistant não conhece
         site = "device_tracker.site_a1b2c3d4"
         self.assertEqual(aviso_celular.celulares([site], {"mobile_app_site_a1b2c3d4"}, {site: None}), ["mobile_app_site_a1b2c3d4"])
         self.assertEqual(aviso_celular.slug("Relógio  do Davi"), "relogio_do_davi")

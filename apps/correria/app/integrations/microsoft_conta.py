@@ -1,4 +1,4 @@
-"""A conta da Microsoft da casa, para a agenda do Outlook no site próprio (agendas.py).
+"""A conta da Microsoft da casa, para a agenda do Outlook no site do CorrerIA (agendas.py).
 
 O login é o do código: a pessoa cola o código na página da Microsoft e aceita, e daqui se pergunta de tempos em tempos se já entrou
 (https://learn.microsoft.com/entra/identity-platform/v2-oauth2-device-code). O aplicativo é um registro da própria pessoa no Microsoft

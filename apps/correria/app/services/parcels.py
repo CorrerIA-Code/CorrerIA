@@ -22,7 +22,7 @@ def entrega_falta():
     return "" if config.ler_config()["ia_on"] else "ia"
 
 
-def _tem_inventario():
+def _tem_inventaria():
     return any(a["app"] == "inventario" for a in context.APPS.lista())
 
 
@@ -31,12 +31,12 @@ def encomendas_tela():
     hoje = context.EMAILS.hoje()
     return {"itens": [{"id": x["id"], "nome": encomendas.nome(x), "de": x["de"], "frase": encomendas.frase(x, hoje), "grupo": encomendas.grupo(x, hoje),
                        "guardado": x.get("guardado") or ""} for x in context.EMAILS.encomendas()],
-            "inventario": _tem_inventario(), "ligado": context.EMAILS.le_entregas(), "ultima": context.EMAILS.publico()["ultima"]}
+            "inventario": _tem_inventaria(), "ligado": context.EMAILS.le_entregas(), "ultima": context.EMAILS.publico()["ultima"]}
 
 
-def comodos_do_inventario(pessoa=None):
+def comodos_do_inventaria(pessoa=None):
     """[{id, nome}] para o guardar: os cômodos e, no fim, os Consumíveis, quando ligados lá."""
-    f = _do_inventario("resumo")
+    f = _do_inventaria("resumo")
     try:
         d = now._ler_json(context.APPS.usar(f["app"], "resumo", {}, pessoa, "CorrerIA", maximo=None))
     except apps.ErroApp as e:
@@ -48,10 +48,10 @@ def comodos_do_inventario(pessoa=None):
     return lista + ([{"id": "Consumíveis", "nome": "Consumíveis"}] if (d.get("opcoes") or {}).get("consumiveis") else [])
 
 
-def _do_inventario(ferramenta):
+def _do_inventaria(ferramenta):
     f = context.FERR.achar(f"inventario_{ferramenta}")
     if not f:
-        raise ValueError("O InventarIA não respondeu. Tente de novo daqui a pouco." if _tem_inventario() else "O InventarIA não está ligado ao CorrerIA.")
+        raise ValueError("O InventarIA não respondeu. Tente de novo daqui a pouco." if _tem_inventaria() else "O InventarIA não está ligado ao CorrerIA.")
     return f
 
 
@@ -64,7 +64,7 @@ def _encomenda(eid):
 
 def guardar_encomenda(eid, nome, comodo, pessoa):
     """O que chegou vira um item do InventarIA, com o dia em que chegou (de lá se contam os 7 dias para devolver)."""
-    x, f = _encomenda(eid), _do_inventario("cadastrar_itens")
+    x, f = _encomenda(eid), _do_inventaria("cadastrar_itens")
     nome, comodo = " ".join(str(nome or "").split())[:120] or x.get("produto"), str(comodo or "").strip()
     if not nome:
         raise ValueError("Escreva o nome do item.")
@@ -83,11 +83,11 @@ def guardar_encomenda(eid, nome, comodo, pessoa):
     return texto
 
 
-def tirar_do_inventario(eid, pessoa):
+def tirar_do_inventaria(eid, pessoa):
     """O Desfazer do guardar."""
     item = _encomenda(eid).get("guardado")
     if item and item != "sim":
-        texto, erro = context.FERR.usar(_do_inventario("apagar_item"), {"id": item}, pessoa, "CorrerIA")
+        texto, erro = context.FERR.usar(_do_inventaria("apagar_item"), {"id": item}, pessoa, "CorrerIA")
         if erro:
             raise ValueError(texto)
     context.EMAILS.mudar_encomenda(eid, guardado="")
@@ -99,7 +99,7 @@ def mudar_encomenda(eid, acao, pessoa, nome="", comodo=""):
     if acao == "guardar":
         return guardar_encomenda(eid, nome, comodo, pessoa)
     if acao == "nao_guardar":
-        tirar_do_inventario(eid, pessoa)
+        tirar_do_inventaria(eid, pessoa)
         return "Tirado do InventarIA."
     quais = {"chegou": ({"chegou": hoje, "sozinha": False}, "Chegou."), "nao_chegou": ({"chegou": "", "entregue": "", "sozinha": False}, "De volta às encomendas a caminho."),
              "tirar": ({"tirada": True}, "Fora da lista."), "trazer_de_volta": ({"tirada": False}, "De volta à lista.")}

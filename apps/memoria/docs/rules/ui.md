@@ -31,5 +31,5 @@ Aqui não há aviso no celular (o componente Quem recebe/Testar no meu celular n
 - A **Hora** das janelas aceita digitar um horário; a duração de um bloco aberto é qualquer valor de 5 em 5 minutos, de 5 a 1440 (`durOk`), e **Outro tempo** abre horas e minutos
 - O **Onde** do bloco (Nenhum, Casa, Bens) só existe com **Bens do InventarIA** ligado; o Cômodo e o Equipamento só com a integração do InventarIA ligada; a ordem dos blocos não tem ferramenta porque não muda na tela
 - **«Como faço para…?»**: a pergunta de como usar o app (`como`, no `shared/node/manual.js`) leva ao pedido da Conversa os trechos do `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › Nova folha**`) viram o Abrir (`abrecaminho.js`). Por isso, todo caminho do manual vai por inteiro, com os nomes da tela: o `como_usar_check.py` abre um por um.
-- **O site próprio**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
+- **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.

@@ -196,7 +196,7 @@ class Compras(Cenario):
         self.assertIn("não está na Reposição", self.S.compras_fazer({"nome": "Creme de mãos", "acao": "tirar_repor"})["texto"])
 
 
-class InventarioFalso:
+class InventariaFalso:
     """O InventarIA de mentira: /api/integracao/consumiveis e, 1.87.0 de lá, o POST.../comprado (guarda o que recebeu)."""
 
     def __init__(self, consumiveis):
@@ -246,38 +246,38 @@ class InventarioFalso:
         pasta = os.path.join(S.SHARE_CASA, "inventario")
         os.makedirs(pasta, exist_ok=True)
         with open(os.path.join(pasta, "integracao.json"), "w", encoding="utf-8") as f:
-            json.dump({"url": f"http://127.0.0.1:{self.http.server_address[1]}", "chave": "chave-do-inventario"}, f)
+            json.dump({"url": f"http://127.0.0.1:{self.http.server_address[1]}", "chave": "chave-do-inventaria"}, f)
 
     def fecha(self):
         self.http.shutdown()
         self.http.server_close()
 
 
-class ComprouAvisaOInventario(Cenario):
+class ComprouAvisaOInventaria(Cenario):
     """O Comprei hoje (da tela e do CorrerIA) recomeça a Reposição do item e avisa o InventarIA."""
 
     def setUp(self):
         super().setUp()
         self.S.hoje_br = lambda: HOJE
-        self.inv = InventarioFalso([{"id": "con-001", "nome": "Creme de mãos", "categoria": "Higiene", "duracao_dias": 180}])
+        self.inv = InventariaFalso([{"id": "con-001", "nome": "Creme de mãos", "categoria": "Higiene", "duracao_dias": 180}])
         self.inv.liga(self.S)
         self.addCleanup(self.inv.fecha)
 
-    def test_o_aviso_ao_inventario(self):
+    def test_o_aviso_ao_inventaria(self):
         self.config(**casa())
-        r = self.S.inventario_comprado("Creme de mãos", 90)
+        r = self.S.inventaria_comprado("Creme de mãos", 90)
         self.assertEqual(r, {"ok": True, "dura_ate": "2027-05-02", "aviso": ""})
         p = self.inv.pedidos[-1]
-        self.assertEqual((p["caminho"], p["corpo"], p["chave"]), ("/api/integracao/consumiveis/comprado", {"nome": "Creme de mãos", "dias": 90}, "Bearer chave-do-inventario"))
-        self.S.inventario_comprado("Creme de mãos")
+        self.assertEqual((p["caminho"], p["corpo"], p["chave"]), ("/api/integracao/consumiveis/comprado", {"nome": "Creme de mãos", "dias": 90}, "Bearer chave-do-inventaria"))
+        self.S.inventaria_comprado("Creme de mãos")
         self.assertEqual(self.inv.pedidos[-1]["corpo"], {"nome": "Creme de mãos"}, "sem os dias: só recomeça a contar")
         self.inv.status = 404
-        self.assertEqual(self.S.inventario_comprado("Leite"), {"ok": False, "aviso": ""}, "não é um consumível de lá: nada a dizer")
+        self.assertEqual(self.S.inventaria_comprado("Leite"), {"ok": False, "aviso": ""}, "não é um consumível de lá: nada a dizer")
         self.inv.status = 500
-        self.assertEqual(self.S.inventario_comprado("Creme de mãos")["aviso"], "O InventarIA não respondeu: a compra fica guardada e vai para lá depois.")
+        self.assertEqual(self.S.inventaria_comprado("Creme de mãos")["aviso"], "O InventarIA não respondeu: a compra fica guardada e vai para lá depois.")
         n = len(self.inv.pedidos)
         self.config(**dict(casa(), repor={"inventario": False}))
-        self.assertEqual(self.S.inventario_comprado("Creme de mãos"), {"ok": False, "aviso": ""})
+        self.assertEqual(self.S.inventaria_comprado("Creme de mãos"), {"ok": False, "aviso": ""})
         self.assertEqual(len(self.inv.pedidos), n, "com a chave desligada, nada é chamado")
 
     def test_a_compra_pela_correria_recomeca_a_reposicao_e_avisa(self):
@@ -301,15 +301,15 @@ class ComprouAvisaOInventario(Cenario):
         with self.assertRaises(self.S.ErroFerramenta):
             self.S._ferr_comprei({"produto": "Sabão líquido 3 L", "data": "2026-11-01", "dura_dias": 0}, cfg, {})
 
-    def test_o_inventario_e_chamado_fora_da_trava_da_configuracao(self):
+    def test_o_inventaria_e_chamado_fora_da_trava_da_configuracao(self):
         """A revisão: o InventarIA responde em até 6 s por endereço; com o comprei segurando a cfg_trava, o Salvar da tela
         esperava esse tempo todo. E a compra recusada (dura_dias errado) não anota o preço pago."""
         S = self.S
         self.config(**dict(casa(), lista=[{"produto": "Creme de mãos Lume 50 g", "compras": []}], historico=[]))
         travada = []
-        cons, avisa = S.consumiveis_inventario, S.inventario_comprado
-        S.consumiveis_inventario = lambda: (travada.append(S.cfg_trava.locked()), cons())[1]
-        S.inventario_comprado = lambda *a: (travada.append(S.cfg_trava.locked()), avisa(*a))[1]
+        cons, avisa = S.consumiveis_inventaria, S.inventaria_comprado
+        S.consumiveis_inventaria = lambda: (travada.append(S.cfg_trava.locked()), cons())[1]
+        S.inventaria_comprado = lambda *a: (travada.append(S.cfg_trava.locked()), avisa(*a))[1]
         with self.assertRaisesRegex(S.ErroFerramenta, "dura_dias"):
             S.usar_ferramenta("comprei", {"produto": "Creme de mãos Lume 50 g", "preco_pago": 32.9, "dura_dias": 0}, "CorrerIA")
         self.assertEqual(S.pagos_de("Creme de mãos Lume 50 g"), [], "recusada: nada anotado")
@@ -518,7 +518,7 @@ class NotaFiscal(Cenario):
                   opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Semanal", "padrao": True}, {"id": "men", "nome": "Mensal", "comprados": ["leite"]}],
                   reposicao=[{"id": "r1", "nome": "Café", "cada": 1, "unidade": "mes", "desde": "2026-10-01"}])
         antes, rev = S.ler_config(), S.ler_config()["rev"]
-        with unittest.mock.patch.object(S, "inventario_comprado") as avisou, unittest.mock.patch.object(S, "_sincronizar_logo") as ha:
+        with unittest.mock.patch.object(S, "inventaria_comprado") as avisou, unittest.mock.patch.object(S, "_sincronizar_logo") as ha:
             r = self.comprei(("Leite", 9.98, 2), ("Leite", 6.02, 1), ("Café", "21,90", 1), ("Pão", 5.32, 0.532), ("Arroz", 30, 1))
             self.assertEqual((r["marcados"], avisou.called, ha.called), (["Leite", "Café", "Pão"], False, False), "o Arroz não está na lista; o InventarIA já sabe")
         cfg = S.ler_config()

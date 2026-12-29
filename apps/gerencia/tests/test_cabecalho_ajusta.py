@@ -5,6 +5,8 @@ import os
 import re
 import unittest
 
+from tests.base import screen_source
+
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "www")
 
 
@@ -14,7 +16,7 @@ def ler(nome):
 
 
 CSS = ler("styles.css")
-APP = ler("app.js")
+APP = re.sub(r"\s+", " ", screen_source())
 
 
 class TestCabecalhoAjusta(unittest.TestCase):
@@ -35,7 +37,7 @@ class TestCabecalhoAjusta(unittest.TestCase):
         # O alto sem o Ler com IA; ele fica no Adicionar
         topo = APP[APP.index("function acoesTopo("):APP.index("// Placar de cotações")]
         self.assertNotIn("ia-top", topo)
-        self.assertNotIn("Ler com IA", topo[topo.index("return `"):])
+        self.assertNotIn("Ler com IA", topo[topo.index("return html`"):])
         self.assertIn('<button class="op" data-a="ia" data-v="caixa"><span class="op-ic">${ic(\'ia\')}</span><span class="op-t"><b>Ler com IA</b>', APP)
 
 

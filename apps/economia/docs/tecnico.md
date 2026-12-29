@@ -233,7 +233,7 @@ As imagens são gravadas por um instante em `/media/economia` (o add-on mapeia a
 A cada minuto (e quando o painel volta a ficar visível), o add-on lê a lista escolhida com `todo.get_items`:
 item novo pendente entra na Minha lista (`origem: "ha"`); item que passa a concluído registra a compra do dia.
 Como no Comprei hoje da tela, ele também recomeça a Reposição do item (`_comprou_la`) e avisa o InventarIA
-(`inventario_comprado`, fora da `_cfg_trava`; os consumíveis só são lidos quando há uma compra nova). O `de_la` do arquivo da
+(`inventaria_comprado`, fora da `_cfg_trava`; os consumíveis só são lidos quando há uma compra nova). O `de_la` do arquivo da
 sincronização guarda o que a compra mudou (`{dia, rep, desde, con, dura_ate}`; a 1.152.0 guardava só o dia), e o item reaberto no
 mesmo dia desfaz (`_reabriu_la`): a compra sai, a Reposição volta à data de onde contava (a que a pessoa mudou no meio fica) e o
 InventarIA recebe `POST /api/integracao/consumiveis/desfazer {nome, dura_ate}`, o Dura até de antes. O InventarIA que não tem essa
@@ -575,12 +575,12 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   (`invAcabaTxt`). Cada linha tem o mesmo `botaoPorSel` (`data-inv-por`, `porOuTira`; 1.134.0: de contorno, `ghost big`, nos
   dois estados), e o `#invAgoraTodos` põe os que faltam (os dois Pôr todos na largura do cartão também no computador).
   A foto (`.rep-foto`, o `id` em `foto`, e a que falha sai pelo `REP_FOTO_FALHOU`) e, com o `painel` do
-  `api/reposicao/fontes` (o `painel_inventario` do servidor: `/app/<slug>` pelo nome do contêiner no `url` do integracao.json
+  `api/reposicao/fontes` (o `painel_inventaria` do servidor: `/app/<slug>` pelo nome do contêiner no `url` do integracao.json
   do InventarIA) e o `id` do consumível, a parte da linha fora do botão é um `a.rep-ln` para `<painel>/i/<id>` (`target=_top`);
   o clique comum abre pelo `irNoHA` (o `pushState` e o `location-changed` na página do Home Assistant, como o CorrerIA nas
   Rondas), e o Ctrl + clique ou o botão do meio, numa aba nova. O InventarIA 1.186.0 abre a ficha em `/i/<id>` (o `haOpen`).
   Sem o painel (fora do Home Assistant, no exemplo), a linha é um `div.rep-ln`, sem o toque.
-  A compra de um consumível (`repComprou`, `repAvisaInventario`) troca o `dura_ate` do `REP_F` pelo que o InventarIA responde.
+  A compra de um consumível (`repComprou`, `repAvisaInventaria`) troca o `dura_ate` do `REP_F` pelo que o InventarIA responde.
 - **Mais › Reposição** (`#mp-reposicao`, `pintaReposicao`): o campo (`data-sug="repor"`: a lista, o histórico e os itens dos
   outros apps), **Escolher de outro app** (`#repFonte`, uma caixa do `selectsheet.js` com um grupo por app; some sem nada para
   escolher), o **A cada** e a lista `#repLista` (tocar edita, `REP_EDIT`, sem mexer no `desde`; o X apaga). O nome mudado à mão
@@ -591,8 +591,8 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   `Authorization: Bearer <chave>` do `share/inventario/integracao.json` (1.81.0; 404: "Atualize o InventarIA"; `ligado: false`:
   "Ligue Usar consumíveis no InventarIA"), sem proxy e com 6 s de espera. Com a chave de Opções desligada, nada é lido nem
   chamado. Na configuração, só o nome escolhido e a `origem`.
-- **Com o InventarIA fechado**: `consumiveis_inventario` devolve a última resposta (`INV_LIDO`, com o `aviso`), e o
-  `_inventario_compra` guarda a compra ou o Desfazer na `INV_FILA`, com o dia (`em`); o `laco_sincronizacao` pergunta a cada
+- **Com o InventarIA fechado**: `consumiveis_inventaria` devolve a última resposta (`INV_LIDO`, com o `aviso`), e o
+  `_inventaria_compra` guarda a compra ou o Desfazer na `INV_FILA`, com o dia (`em`); o `laco_sincronizacao` pergunta a cada
   minuto enquanto há fila, e ela vai antes de uma leitura nova. A página lê as fontes de novo ao voltar para o app
   (`repVoltou`, no máximo uma vez por minuto) e a cada 10 minutos.
 - **A compra anotada no InventarIA**: `repor_desde` (na página, `repDesde`) conta do `dura_ate` menos a duração, se é
@@ -1039,8 +1039,8 @@ e as Oportunidades lado a lado), `ec_roteiro` (os dois cartões e os vãos) e o 
 O EconomIA não guarda foto de produto (nem da lista, nem do
 código de barras, nem das ofertas); os remédios do CronologIA não têm foto. Do InventarIA 1.179.2: o `/api/integracao/consumiveis`
 diz `foto: true` no consumível com foto, e `GET /api/integracao/consumiveis/<id>/foto` (com a chave, só leitura) dá a miniatura
-da capa (a de `thumbs/`, JPEG). O `consumiveis_inventario` passa o id como `foto` em cada item do `/api/reposicao/fontes`; o
-`foto_inventario(id)` pede a miniatura, confere o JPEG (até 600 KB) e guarda em `/data/fotos-rep/<id>.jpg` por um dia (sem
+da capa (a de `thumbs/`, JPEG). O `consumiveis_inventaria` passa o id como `foto` em cada item do `/api/reposicao/fontes`; o
+`foto_inventaria(id)` pede a miniatura, confere o JPEG (até 600 KB) e guarda em `/data/fotos-rep/<id>.jpg` por um dia (sem
 resposta, a guardada, mesmo velha; o 404 apaga a guardada; as sem pedido há 30 dias saem). A página pede
 `/api/reposicao/foto?id=` (404 com a chave **Consumíveis do InventarIA** desligada): o navegador nunca fala com o InventarIA.
 Na linha (`pintaRepLista`, `repFotos`), o `img.rep-foto` à esquerda, como a `.thumb` do InventarIA (56 px; 48 px até 480 px;
@@ -1118,7 +1118,7 @@ produto no disco, e a CSP (`img-src 'self'`) não deixa o navegador falar com a 
 similar (o nome de antes para o Histórico, `SELL_DESFAZ` e o `toastDesfazer`) e põe o `ean`.
 
 **O Amar e o Odiar**: `POST /api/gostos {nome, tipo, gosto, porque?, at?, by?}` (`marcar_gosto`) manda ao InventarIA
-`POST /api/integracao/gostos` com a chave do `share/inventario/integracao.json` (o `url` e o `ip_url`, como o `foto_inventario`),
+`POST /api/integracao/gostos` com a chave do `share/inventario/integracao.json` (o `url` e o `ip_url`, como o `foto_inventaria`),
 só o nome, o tipo e o gosto (`porque`, `at` e `by` só no Desfazer, o que o InventarIA devolveu em `antes`). 409 com os
 Consumíveis desligados ou o InventarIA sem a rota (404: «Atualize o InventarIA»); 400 e 409 de lá passam a mensagem; o resto,
 502. Gravou, `_aplica_gosto` muda os gostos guardados (`GOSTOS`) na hora: a janela (que lê de novo e se reordena), a dica do
@@ -1132,7 +1132,7 @@ cor `--warn`. Nunca impede o Adicionar.
 
 **O CorrerIA**: `escolher_marca {produto}` (`_ferr_marcas`, só leitura): sem busca fresca, começa uma e diz para perguntar de
 novo em 1 minuto; pronta, as 12 primeiras linhas com o preço, a loja, o preço por litro, «Vocês amam» e «Vocês não gostam».
-Testes: `test_marcas` (e o `InventarioGostos` de mentira), `ec_marcas`; o `ec_resumida`, o `ec_cob_busca_itens` e o
+Testes: `test_marcas` (e o `InventariaGostos` de mentira), `ec_marcas`; o `ec_resumida`, o `ec_cob_busca_itens` e o
 `ec_cob_lojas2` foram para o `buscaPreco` (o «Arroz 5 kg» é sem marca).
 
 ### O que o Buscar item conta como o item
@@ -1206,11 +1206,11 @@ letras ou mais e `_variedade_outra` (a variedade do produto quase nunca vem com 
 
 ### Os Gráficos e o Relatório
 
-`graficos.py` é puro (sem o servidor): `dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb, lista,
+`graficos_economia.py` é puro (sem o servidor): `dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb, lista,
 hora_de_repor, para_repor=…)` faz as contas (`comparacoes`, `pago_acima`, `economia`, `gasto`, `cesta`, `reposicao`, `combustivel`), os blocos
-(`blocos`: id, título, pergunta, sinal, frase, o `vazio` (o que falta), desenho, legenda) e o `resumo`. `para_tela(d, larg,
-cheia)` desenha o SVG (`svg`, com `var(--accent)` e `var(--deal)`, as cores do tema) na largura do cartão da página (1.144.0:
-a letra fica com 12 px em qualquer tela), `gerar_pdf` faz o PDF pelo `pdf.py` (A4, o cartão do
+(`blocos`: id, título, pergunta, sinal, frase, o `vazio` (o que falta), desenho, `numbers`, legenda) e o `resumo`. `para_tela(d, larg,
+cheia)` desenha o SVG (`svg`, do `chart_drawing.py`, com o título e os números para o leitor de tela e com `var(--accent)` e
+`var(--deal)`, as cores do tema) na largura do cartão da página (1.144.0: a letra fica com 12 px em qualquer tela), `gerar_pdf` faz o PDF pelo `pdf.py` (A4, o cartão do
 app, os números, os blocos, os itens com `itens=True`, a marca CorrerIA Code no pé) e `indicadores(d, com_graficos)` o
 JSON do CorrerIA (com `graficos`, as séries em poucas linhas; menos de 6 KB).
 
@@ -1421,7 +1421,7 @@ São mais dados para o CorrerIA: o `mensal` do
 
 ## A Ordem dos cartões nos Gráficos e o mês dos preços no custo
 
-- `graficos.py`: `GRAF_CARTOES` (`pago_acima`, `economia`, `gasto`, `inflacao`, `reposicao`, `combustivel`, a ordem do `blocos`),
+- `graficos_economia.py`: `GRAF_CARTOES` (`pago_acima`, `economia`, `gasto`, `inflacao`, `reposicao`, `combustivel`, a ordem do `blocos`),
   `cartoes_graficos(lista)` (só os ids que existem, sem repetir), `ordem_graficos(salva)` (a guardada primeiro e os que
   faltam no fim: um gráfico novo entra no fim, ligado), `cartoes_a_mostrar(cfg)` (sem os `graficos_ocultos`) e
   `ordem_para_guardar(lista)` (a ordem de sempre vira `[]`). Um gráfico novo entra no `GRAF_CARTOES` e no `CARTOES` da página.

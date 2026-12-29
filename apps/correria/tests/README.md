@@ -51,12 +51,12 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 | `test_celular.py` | o Mandar do celular: o evento, o nome do que chegou, guardar e desfazer em cada app, quem vê o quê, a escuta, as rotas e a tela em 390, 320 e 1280 px (1.188.0) |
 | `test_internet.py` | abrir uma página de fora: a rede da casa, o redirecionamento e o endereço estranho são recusados (1.188.0) |
 | `test_procurar.py` | o Procurar na casa toda: as linhas de cada app, as palavras, a rota, o app fora do ar, quem não abre, e a tela em 390, 320 e 1280 px (1.187.0) |
-| `test_agendas.py` | as agendas do Google e as listas do Google Tasks no site próprio: as permissões, as escolhas, a ida à ponte de mentira, o login que venceu, a outra conta e o Começar do zero (1.201.0) |
+| `test_agendas.py` | as agendas do Google e as listas do Google Tasks no site do CorrerIA: as permissões, as escolhas, a ida à ponte de mentira, o login que venceu, a outra conta e o Começar do zero (1.201.0) |
 | `test_outlook.py` | a Conta do Outlook: o ID do aplicativo, o código, o que a Microsoft recusa, o acesso que se renova e as agendas (1.201.0) |
 | `test_tela_201.py` | a Conta do Google e a do Outlook no site: dos passos às agendas escolhidas, o que deu errado, o login vencido e o Home Assistant, onde nada aparece, em 390, 320 e 1280 px (1.201.0) |
 | `test_manual.py` | o manual (igual nos apps em Python): a pergunta de como usar, a busca no `DOCS.md`, os caminhos da tela e o que vai à IA (1.190.0) |
 | `test_como_usar.py` | o «Como faço para…?»: a `como_usar` de cada app na Conversa, o Abrir daqui e o de outro app em 390, 320 e 1280 px, e todo caminho do manual aberto um por um (1.190.0) |
-| `test_appsdosite.py` | 1.191.0, igual nos apps em Python; a lista de apps do site próprio, com a página do site em volta e sem ela. |
+| `test_appsdosite.py` | 1.191.0, igual nos apps em Python; a lista de apps do site do CorrerIA, com a página do site em volta e sem ela. |
 | `test_nota.py` | a nota de um item do InventarIA no Gmail: as palavras, as procuras, os arquivos que servem, a ordem, quem pode e as rotas (1.186.0) |
 | `test_voz.py` | Perguntar por voz: as ferramentas que a voz vê em Só ver e em Ver e mudar, a busca das outras, o aviso ao Supervisor com a chave, a porta de dentro, a versão do Home Assistant e o cartão |
 | `test_telas_ia.py` | Telas dentro do Claude: o que cada tela mostra, quem recebe, a página numa conversa de mentira (sem internet, como no Claude), marcar e desmarcar, a recusa do app, a conversa reaberta e a chave (1.183.0) |
@@ -84,7 +84,7 @@ mede (`COBERTURA_TELA`) e o `--juntar` só junta.
 
 Ajuda em `base.py`: `importar_servidor()` (o `server.py` com pastas temporárias), `ServidorFalso` (um servidor HTTP que guarda os pedidos), `MetaFalsa` (a Graph API), `AppFalso` (um app da família com as ferramentas) e `certificado()` (um certificado próprio, como o do Duck DNS). Pessoas e números inventados (Ana, Beto).
 
-O site próprio tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.
+O site do CorrerIA tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.
 
 ## À mão: o Spotify com uma conta de verdade
 

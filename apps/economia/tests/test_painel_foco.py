@@ -64,7 +64,7 @@ class Mouse(unittest.TestCase):
 class Agora(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
         p = read_screen()
-        self.assertIn('<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head" data-escopo="#v-lista" data-min="1" hidden></button></div>', p)
+        self.assertIn('<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#v-lista" data-min="1" hidden></button></div>', p)
         lista = p[p.index('<section class="view" id="v-lista"'):]
         self.assertLess(lista.index("agora-dobrar"), lista.index('id="repAgora"'), "antes dos cartões")
 

@@ -133,7 +133,7 @@ class ALista(DaTela):
         self.com_lojas()
         self.tres()
         pedidos, comodos = [], [{"id": "sala", "nome": "Sala"}, {"id": "cozinha", "nome": "Cozinha"}, {"id": "Consumíveis", "nome": "Consumíveis"}]
-        for k, v in (("_tem_inventario", lambda: True), ("comodos_do_inventario", lambda pessoa=None: comodos),
+        for k, v in (("_tem_inventaria", lambda: True), ("comodos_do_inventaria", lambda pessoa=None: comodos),
                      ("guardar_encomenda", lambda eid, nome, comodo, pessoa: pedidos.append((eid, nome, comodo)) or S.EMAILS.mudar_encomenda(eid, guardado="sal-1") and "ok")):
             p = mock.patch.object(S, k, v)
             p.start()

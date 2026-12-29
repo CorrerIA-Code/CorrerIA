@@ -23,7 +23,7 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - **«Como faço para…?»**: a pergunta de como usar o app (`como`, no `manual.py`) leva ao pedido da Conversa os trechos do
   `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › O que sai**`) viram o Abrir (`abrecaminho.js`). Por isso, todo
   caminho do manual vai por inteiro, com os nomes da tela: o `test_como_usar.py` abre um por um.
-- **O site próprio**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
+- **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.
 - **Ordenar por**: `filtrados()` não ordena; quem ordena é o `ordenarPor`, dentro de cada grupo. De início, Mídias vai pelo `criado` e Concluídos pelo `visto_em`, os mais novos primeiro; o toque no escolhido inverte, e o título sem o dado fica no fim. **Capas** no computador é a parede (`cartazTit`, a peça do Adicionar); no celular, a linha com a capa.
 - Categorias com cor (uma das 12 da paleta); sem cor, `R.cor_livre`; escolher a categoria no título fecha a janela da escolha.

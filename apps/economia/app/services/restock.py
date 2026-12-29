@@ -137,7 +137,7 @@ def falta_comprar(cfg):
 def _consumiveis_guardados():
     """Os consumíveis do InventarIA para o agora, que o CorrerIA relê a cada minuto: lidos de novo depois de 60 s."""
     if _CONS_GUARDADOS["itens"] is None or time.monotonic() - _CONS_GUARDADOS["t"] > 60:
-        r = inventory.consumiveis_inventario()
+        r = inventory.consumiveis_inventaria()
         _CONS_GUARDADOS.update(t=time.monotonic(), itens=r["itens"], aviso=r["aviso"])
     return _CONS_GUARDADOS["itens"]
 

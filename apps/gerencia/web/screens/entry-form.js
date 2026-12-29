@@ -9,8 +9,9 @@ import { $ } from "../core/constants.js";
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S, limparReembolso } from "../core/state.js";
 import { CATEGORIAS_PADRAO, FDS, MESES_LONGOS, acharLanc, addYm, andarFixo, baixaVinculados, cadaTxt, catDe, chavePago, contaDe, contas, dataCaixa, dataFixo, diaExtenso, difYm, fdsTxt, igualarCompra, maiuscula, materializar, mesesFixo, nomeConta, nomeMes, partesDaCompra, quandoFixo, realinharFixo, recMat, recPorId, recebimentosFixos, repeticao, somaMeses, somaPartes, somaValor, textoParte, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { NF2, brl, clone, corOk, esc, fData, hoje, iso, pData, uid } from "../helpers/format.js";
+import { NF2, brl, clone, corOk, fData, hoje, iso, pData, uid } from "../helpers/format.js";
 import { CAM } from "../shared/camera.js";
+import { classes, emTexto, html, juntar, live, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { semCartao } from "./bank-form.js";
 import { botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
@@ -58,111 +59,111 @@ export function montarFormLanc() {
   const dc = noCartao && f.pago && f.faturaPaga && f.faturaPaga[0] === chavePago(f) ? f.faturaPaga[1] : dataCaixa({ data: f.data, conta: f.conta, cartao: noCartao, grupo: f.grupo, parcela: f.parcela });
   if (!f.pagoMexido) f.pago = !f.id && !rec && f.aporte ? false : dc <= hj;
   const r = f.recorrencia ? S.d.recorrencias.find(x => x.id === f.recorrencia) : null;
-  const err = k => f.erros[k] ? ' erro' : '';
-  const msg = k => f.erros[k] ? `<div class="msg-erro">${f.erros[k]}</div>` : '';
+  const err = k => classes({ erro: f.erros[k] });
+  const msg = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
   const apo = !rec && !!f.aporte;
   const titulo = f.ajuste ? 'Ajuste de saldo' : f.confirmando ? 'Confirmar recebimento' : f.id ? (rec ? 'Recebimento' : apo ? 'Aporte' : 'Despesa') : (rec ? 'Novo recebimento' : apo ? 'Novo aporte' : 'Nova despesa');
   // Em toda janela, o nome (aqui, a Descrição) antes do Trazer e do resto
   const sugest = [...new Set(S.d.lancamentos.filter(l => l.tipo === f.tipo && !l.ajuste).map(l => l.descricao))].slice(-60);
-  let c = `<div class="campo"><label for="lf-desc">Descrição</label><textarea id="lf-desc" class="inp grow" rows="1" data-lf="descricao" placeholder="${rec ? 'Ex.: Salário, Pix do João' : apo ? 'Ex.: Aporte nos investimentos, Tesouro do mês' : 'Ex.: Mercado, Aluguel, iFood'}" data-sug="dl-desc" autocomplete="off">${esc(f.descricao)}</textarea>
-    <datalist id="dl-desc">${sugest.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`;
+  let c = juntar(html`<div class="campo"><label for="lf-desc">Descrição</label><textarea id="lf-desc" class="inp grow" rows="1" data-lf="descricao" placeholder="${rec ? 'Ex.: Salário, Pix do João' : apo ? 'Ex.: Aporte nos investimentos, Tesouro do mês' : 'Ex.: Mercado, Aluguel, iFood'}" data-sug="dl-desc" autocomplete="off" .value=${valorVivo(f.descricao)}></textarea>
+    <datalist id="dl-desc">${sugest.map(n => html`<option value="${n}">`)}</datalist></div>`);
   // Também no Novo aporte (a leitura do caixa já entende «apliquei 500 no CDB»: a saída como aporte e o investimento)
-  if (!f.id && !f.ajuste) c += tilesIA('caixa');
+  c = juntar(c, (!f.id && !f.ajuste) ? tilesIA('caixa') : '');
   if (!f.id) {
     // Toda escolha num campo com título
-    c += `<div class="campo"><div class="lbl">Tipo</div><div class="seg tipo-seg" style="margin:0"><button class="${!rec && !apo ? 'on sai-on' : ''}" data-a="lf-tipo" data-v="despesa">${ic('minus', 'ic-s')}Despesa</button>
+    c = juntar(c, html`<div class="campo"><div class="lbl">Tipo</div><div class="seg tipo-seg" style="margin:0"><button class="${!rec && !apo ? 'on sai-on' : ''}" data-a="lf-tipo" data-v="despesa">${ic('minus', 'ic-s')}Despesa</button>
       <button class="${rec ? 'on ent-on' : ''}" data-a="lf-tipo" data-v="receita">${ic('plus', 'ic-s')}Recebimento</button>
-      <button class="${apo ? 'on apo-on' : ''}" data-a="lf-tipo" data-v="aporte">${ic('wallet', 'ic-s')}Aporte</button></div></div>`;
-    if (apo) c += `<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>${repeteFixo(f) ? 'Entra no aporte por mês da projeção.' : 'Para entrar na projeção, escolha Todo mês.'}</span></div>`;
+      <button class="${apo ? 'on apo-on' : ''}" data-a="lf-tipo" data-v="aporte">${ic('wallet', 'ic-s')}Aporte</button></div></div>`);
+    c = juntar(c, apo ? html`<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>${repeteFixo(f) ? 'Entra no aporte por mês da projeção.' : 'Para entrar na projeção, escolha Todo mês.'}</span></div>` : '');
   }
   const nomesR = r && nomesFixo(mesesFixo(r));
-  if (r && r.aporte) c += `<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>Aporte nos seus investimentos, ${quandoFixo(r)}${fdsTxt(r)}. Valor padrão ${brl(r.valor)}; ele soma o aporte por mês da projeção na aba Invest.</span></div>`;
-  else if (r && r.vinculo && !rec) c += `<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>Gasto fixo, descontado de ${esc(recPorId().get(r.vinculo)?.descricao || 'um recebimento')} ${cadaTxt(mesesFixo(r))}. Valor padrão ${brl(r.valor)}.</span></div>`;
-  else if (r) c += `<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>${rec ? 'Recebimento' : 'Gasto'} fixo, ${quandoFixo(r)}${fdsTxt(r)}. ${!rec && r.id === S.luzFixo ? 'O valor vem do consumo de energia.' : rec && horasCfg().ligado && r.id === horasCfg().fixo ? 'O valor vem das horas que você lança.' : `Valor padrão ${brl(r.valor)}.`} ${f.virtual ? `Falta confirmar ${nomesR[3]}.` : ''}</span></div>`;
-  if (f.parcela) c += `<div class="aviso-fixo">${ic('calendar', 'ic-s')}<span>Parcela ${esc(f.parcela)}</span></div>`;
+  if (r && r.aporte) c = juntar(c, html`<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>Aporte nos seus investimentos, ${quandoFixo(r)}${fdsTxt(r)}. Valor padrão ${brl(r.valor)}; ele soma o aporte por mês da projeção na aba Invest.</span></div>`);
+  else if (r && r.vinculo && !rec) c = juntar(c, html`<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>Gasto fixo, descontado de ${recPorId().get(r.vinculo)?.descricao || 'um recebimento'} ${cadaTxt(mesesFixo(r))}. Valor padrão ${brl(r.valor)}.</span></div>`);
+  else c = juntar(c, r ? html`<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>${rec ? 'Recebimento' : 'Gasto'} fixo, ${quandoFixo(r)}${fdsTxt(r)}. ${!rec && r.id === S.luzFixo ? 'O valor vem do consumo de energia.' : rec && horasCfg().ligado && r.id === horasCfg().fixo ? 'O valor vem das horas que você lança.' : `Valor padrão ${brl(r.valor)}.`} ${f.virtual ? `Falta confirmar ${nomesR[3]}.` : ''}</span></div>` : '');
+  c = juntar(c, f.parcela ? html`<div class="aviso-fixo">${ic('calendar', 'ic-s')}<span>Parcela ${f.parcela}</span></div>` : '');
   const outras = partesDaCompra(S.d, f).filter(l => l.id !== f.id);
-  if (f.compra && outras.length) c += `<div class="aviso-fixo">${ic('receipt', 'ic-s')}<span>P${esc(textoParte(f).slice(1))}, com ${esc(juntarE(outras.map(l => `${catDe(l.categoria)?.nome || 'Sem categoria'} (${brl(+l.valor || 0)})`)))}. O dia, a conta e o pagamento mudam nas ${outras.length + 1} partes.</span></div>`;
+  c = juntar(c, (f.compra && outras.length) ? html`<div class="aviso-fixo">${ic('receipt', 'ic-s')}<span>P${textoParte(f).slice(1)}, com ${juntarE(outras.map(l => `${catDe(l.categoria)?.nome || 'Sem categoria'} (${brl(+l.valor || 0)})`))}. O dia, a conta e o pagamento mudam nas ${outras.length + 1} partes.</span></div>` : '');
   const comPartes = false;
   const brutoTxt = rec && (f.descontos.length || f.descAberto) ? 'bruto' : '';
   const rotValor = f.repete === 'parcelado' ? 'Valor total' : comPartes ? 'Bruto (soma dos créditos)'
     : ['Valor', brutoTxt, r ? nomesR[0] : ''].filter(Boolean).join(' ');
-  c += comPartes
-    ? `<div class="campo"><div class="lbl">${rotValor}</div><div class="pref grande lido"><span>R$</span><b id="lf-bruto">${NF2.format(somaPartes(f.partes))}</b></div>${msg('valor')}</div>`
+  c = juntar(c, comPartes
+    ? html`<div class="campo"><div class="lbl">${rotValor}</div><div class="pref grande lido"><span>R$</span><b id="lf-bruto" .textContent=${live(NF2.format(somaPartes(f.partes)))}></b></div>${msg('valor')}</div>`
     : luzTravada(f)
-      ? `<div class="campo lf-luz"><label for="lf-valor">${rotValor}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00">${ic('lock', 'ic-s')}</div>
+      ? html`<div class="campo lf-luz"><label for="lf-valor">${rotValor}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
         <div class="ajuda com-ic">${ic('zap', 'ic-s')}<span>${(f.competencia || '') > ymHoje() ? 'Estimativa pelo consumo deste mês. O valor entra sozinho quando o mês começar.' : 'Vem do consumo de energia e muda sozinho.'} Para pôr o valor da conta, marque como pago.</span></div></div>`
     : horaTravada(f)
-      ? `<div class="campo lf-luz lf-hora"><label for="lf-valor">${rotValor}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00">${ic('lock', 'ic-s')}</div>
+      ? html`<div class="campo lf-luz lf-hora"><label for="lf-valor">${rotValor}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
         <div class="ajuda com-ic">${ic('clock', 'ic-s')}<span>${ajudaHora(f)}</span></div></div>`
-      : `<div class="campo"><label for="lf-valor">${rotValor}</label><div class="pref grande${err('valor')}"><span>R$</span><input id="lf-valor" data-lf="valor" aria-required="true" inputmode="numeric" value="${f.valor ? NF2.format(f.valor) : ''}" placeholder="0,00"></div>${msg('valor')}</div>`;
+      : html`<div class="campo"><label for="lf-valor">${rotValor}</label><div class="pref grande" ${err('valor')}><span>R$</span><input id="lf-valor" data-lf="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${msg('valor')}</div>`);
   if (!f.ajuste && !apo) {
-    c += `<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${cats.map(k =>
-      `<button class="chip${f.categoria === k.id ? ' on' : ''}" data-a="lf-set" data-k="categoria" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(k.nome)}</button>`).join('')}</div>`;
+    let dentro = html`<div class="lbl">Categoria</div><div class="chips" style="margin:0">${cats.map(k =>
+      html`<button class="chip${f.categoria === k.id ? ' on' : ''}" data-a="lf-set" data-k="categoria" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${k.nome}</button>`)}</div>`;
     // Sem o + Categoria; a categoria nova é criada em Mais › Categorias
-    c += `</div>`;
+    c = juntar(c, html`<div class="campo">${dentro}</div>`);
   }
   // Os Descontos na fonte só valem no Salário, então vêm logo depois da Categoria
-  c += secaoDescontos(f);
-  c += campoData('lf-data', f.gratisOn && podeGratis(f) ? 'O teste acaba em' : noCartao ? (rec ? 'Data do estorno' : 'Data da compra') : 'Data', f.data, 'data-lf="data"', { tipo: 'livre' }) + msg('data') + (r && !f.ajuste ? campoFds(f, r) : '') + `
-    <div class="campo"><div class="lbl">Situação</div>${vinc ? `<p class="vinc-st">${ic('repeat', 'ic-s')}Baixa com ${esc(vinc.descricao)}</p>` : `<div class="seg mini" style="margin:0">
+  c = juntar(c, secaoDescontos(f));
+  c = juntar(c, campoData('lf-data', f.gratisOn && podeGratis(f) ? 'O teste acaba em' : noCartao ? (rec ? 'Data do estorno' : 'Data da compra') : 'Data', f.data, { 'data-lf': 'data' }, { tipo: 'livre' }), msg('data'), r && !f.ajuste ? campoFds(f, r) : '', html`
+    <div class="campo"><div class="lbl">Situação</div>${vinc ? html`<p class="vinc-st">${ic('repeat', 'ic-s')}Baixa com ${vinc.descricao}</p>` : html`<div class="seg mini" style="margin:0">
       <button class="${f.pago ? 'on' : ''}" data-a="lf-pago" data-v="1">${ic('check', 'ic-s')}${rec ? (noCartao ? 'Descontado' : 'Recebido') : apo ? 'Aplicado' : 'Pago'}</button>
-      <button class="${!f.pago ? 'on' : ''}" data-a="lf-pago" data-v="">${ic('clock', 'ic-s')}${rec ? (noCartao ? 'A descontar' : 'A receber') : apo ? 'A aplicar' : 'A pagar'}</button></div>`}${ajudaDesfazAporte(f)}</div>`;
-  if (apo && f.pago && !f.pagoOrig) c += campoInvestimentoAporte(f);
+      <button class="${!f.pago ? 'on' : ''}" data-a="lf-pago" data-v="">${ic('clock', 'ic-s')}${rec ? (noCartao ? 'A descontar' : 'A receber') : apo ? 'A aplicar' : 'A pagar'}</button></div>`}${ajudaDesfazAporte(f)}</div>`);
+  c = juntar(c, (apo && f.pago && !f.pagoOrig) ? campoInvestimentoAporte(f) : '');
   const recsFixos = rec || apo || f.ajuste ? [] : recebimentosFixos();
   if (recsFixos.length || vinc) {
-    c += `<div class="campo"><label for="lf-vinc">Descontado de</label><select id="lf-vinc" class="inp" data-lfv="1">
-      <option value="">Nenhum recebimento</option>${recsFixos.map(x => `<option value="${esc(x.id)}"${f.vinculo === x.id ? ' selected' : ''}>${esc(x.descricao)} (dia ${x.dia})</option>`).join('')}</select>
-      ${vinc ? `<div class="ajuda">Fica pago junto com ${esc(vinc.descricao)}.</div>` : ''}</div>`;
+    c = juntar(c, html`<div class="campo"><label for="lf-vinc">Descontado de</label><select id="lf-vinc" class="inp" data-lfv="1">
+      <option value="">Nenhum recebimento</option>${recsFixos.map(x => html`<option value="${x.id}" .selected=${live(f.vinculo === x.id)}>${x.descricao} (dia ${x.dia})</option>`)}</select>
+      ${vinc ? html`<div class="ajuda">Fica pago junto com ${vinc.descricao}.</div>` : ''}</div>`);
   }
   if (!vinc) {
-  c += `<div class="campo"><div class="lbl">${rec ? 'Onde entrou' : apo ? 'De onde sai' : 'Como pagou'}</div><div class="chips" style="margin:0">
+  c = juntar(c, html`<div class="campo"><div class="lbl">${rec ? 'Onde entrou' : apo ? 'De onde sai' : 'Como pagou'}</div><div class="chips" style="margin:0">
     <button class="chip${!f.conta ? ' on' : ''}" data-a="lf-conta" data-v="">${ic('x', 'ic-s')}Sem conta</button>
-    ${contas().map(k => `<button class="chip${f.conta === k.id ? ' on' : ''}" data-a="lf-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}</div></div>`;
+    ${contas().map(k => html`<button class="chip${f.conta === k.id ? ' on' : ''}" data-a="lf-conta" data-v="${k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${nomeConta(k)}</button>`)}</div></div>`);
   // O débito ou o cartão num campo à parte, com o título. No recebimento, o mesmo campo diz se entrou na conta ou se é o estorno de uma
   // compra no cartão
   if (!apo && conta?.cartao && !(rec && (f.ajuste || r))) {
-    c += `<div class="campo lf-cartao-campo"><div class="lbl">${rec ? 'Na conta ou na fatura' : 'Com qual cartão'}</div><div class="seg mini" style="margin:0"><button class="${!f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="">${ic('wallet', 'ic-s')}${rec ? 'Entrou na conta' : semCartao(conta)}</button>
-      <button class="${f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="1">${ic('card', 'ic-s')}${rec ? 'Estorno na fatura' : 'Cartão de crédito'}</button></div>`;
-    if (noCartao) c += `<div class="ajuda">${rec ? 'Desconta da' : 'Entra na'} fatura que vence em <b>${fData(pData(dc))}</b> (fecha dia ${conta.fechamento}, vence dia ${conta.vencimento}).</div>`;
-    c += `</div>`;
+    let dentro2 = juntar(html`<div class="lbl">${rec ? 'Na conta ou na fatura' : 'Com qual cartão'}</div><div class="seg mini" style="margin:0"><button class="${!f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="">${ic('wallet', 'ic-s')}${rec ? 'Entrou na conta' : semCartao(conta)}</button>
+      <button class="${f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="1">${ic('card', 'ic-s')}${rec ? 'Estorno na fatura' : 'Cartão de crédito'}</button></div>`);
+    dentro2 = juntar(dentro2, noCartao ? html`<div class="ajuda">${rec ? 'Desconta da' : 'Entra na'} fatura que vence em <b>${fData(pData(dc))}</b> (fecha dia ${conta.fechamento}, vence dia ${conta.vencimento}).</div>` : '');
+    c = juntar(c, html`<div class="campo lf-cartao-campo">${dentro2}</div>`);
   }
   }
   if (!f.id) {
     const outro = f.repete === 'meses', nCada = cadaForm(f);
-    c += `<div class="campo"><div class="lbl">Repetir</div><div class="seg mini" style="margin:0">
+    let dentro3 = juntar(html`<div class="lbl">Repetir</div><div class="seg mini" style="margin:0">
       <button class="${f.repete === 'nao' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="nao">${ic('calendar')}Uma vez</button>
       <button class="${f.repete === 'mensal' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="mensal">${ic('repeat')}Todo mês</button>
       <button class="${f.repete === 'anual' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="anual">${ic('repeat')}Todo ano</button>
       <button class="${f.repete === 'parcelado' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="parcelado">${ic('card')}Parcelado</button>
-      ${btOutro(outro, 'data-a="lf-set" data-k="repete" data-v="meses"', nCada && maiuscula(cadaTxt(nCada)))}</div>`;
-    if (f.repete === 'mensal') c += `<div class="ajuda">Todo dia ${+f.data.slice(8, 10)}, a partir de ${MESES_LONGOS[+f.data.slice(5, 7) - 1]}.</div>`;
-    if (f.repete === 'anual') c += `<div class="ajuda">Todo ano em ${+f.data.slice(8, 10)} de ${MESES_LONGOS[+f.data.slice(5, 7) - 1]}.</div>`;
-    if (outro) c += outroForm(f, 'lf', 'lf-set', ['meses', 'anos'], { erro: f.erros.cada, ajuda: nCada && pData(f.data) ? `Depois desta, em ${diaExtenso(somaMeses(f.data, nCada))}.` : '' });
+      ${btOutro(outro, { 'data-a': 'lf-set', 'data-k': 'repete', 'data-v': 'meses' }, nCada && maiuscula(cadaTxt(nCada)))}</div>`);
+    dentro3 = juntar(dentro3, (f.repete === 'mensal') ? html`<div class="ajuda">Todo dia ${+f.data.slice(8, 10)}, a partir de ${MESES_LONGOS[+f.data.slice(5, 7) - 1]}.</div>` : '');
+    dentro3 = juntar(dentro3, (f.repete === 'anual') ? html`<div class="ajuda">Todo ano em ${+f.data.slice(8, 10)} de ${MESES_LONGOS[+f.data.slice(5, 7) - 1]}.</div>` : '');
+    dentro3 = juntar(dentro3, outro ? outroForm(f, 'lf', 'lf-set', ['meses', 'anos'], { erro: f.erros.cada, ajuda: nCada && pData(f.data) ? `Depois desta, em ${diaExtenso(somaMeses(f.data, nCada))}.` : '' }) : '');
     if (f.repete === 'parcelado') {
       const n = +f.vezes || 0;
-      c += `<div class="duo duo-vezes"><div class="pref${err('vezes')}"><input data-lf="vezes" inputmode="numeric" value="${f.vezes || ''}" placeholder="10"><span>vezes</span></div>
-        <div class="ajuda" style="margin:0;align-self:center">${n >= 2 && f.valor ? `${n}x de <b>${brl(parcelaDe(f.valor, n))}</b>` : ''}</div></div>${msg('vezes')}
-        ${rec || apo ? '' : `<button class="btn out larga lf-avista" data-a="lf-avista">${ic('percent')}À vista ou parcelado?</button>`}`;
+      dentro3 = juntar(dentro3, html`<div class="duo duo-vezes"><div class="pref" ${err('vezes')}><input data-lf="vezes" inputmode="numeric" .value=${valorVivo(f.vezes || '')} placeholder="10"><span>vezes</span></div>
+        <div class="ajuda" style="margin:0;align-self:center">${n >= 2 && f.valor ? html`${n}x de <b>${brl(parcelaDe(f.valor, n))}</b>` : ''}</div></div>${msg('vezes')}
+        ${rec || apo ? '' : html`<button class="btn out larga lf-avista" data-a="lf-avista">${ic('percent')}À vista ou parcelado?</button>`}`);
     }
-    c += `</div>`;
-    if (repeteFixo(f)) c += campoFds(f, null);
+    c = juntar(c, html`<div class="campo">${dentro3}</div>`);
+    c = juntar(c, repeteFixo(f) ? campoFds(f, null) : '');
   }
-  if (!rec && !apo && !f.ajuste && !vinc && !noCartao && (!f.id || !f.pago)) c += campoCodigo(f);
-  c += `<div class="campo">${botaoObs(f, 'lf-obs')}
-    ${f.obsAberta ? `<textarea class="inp obs-txt" data-lf="obs" rows="3" placeholder="Algo para lembrar">${esc(f.obs)}</textarea>` : ''}</div>`;
-  if (!rec && !apo && !f.ajuste) c += opcoesLanc(f);
+  c = juntar(c, (!rec && !apo && !f.ajuste && !vinc && !noCartao && (!f.id || !f.pago)) ? campoCodigo(f) : '');
+  c = juntar(c, html`<div class="campo">${botaoObs(f, 'lf-obs')}
+    ${f.obsAberta ? html`<textarea class="inp obs-txt" data-lf="obs" rows="3" placeholder="Algo para lembrar" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
+  c = juntar(c, (!rec && !apo && !f.ajuste) ? opcoesLanc(f) : '');
   // um gasto fixo, como uma assinatura, também dá benefícios. O Identificar só no fixo da categoria Assinaturas; o Ver os benefícios, também noutro
   // fixo que já tem algum
   if (r && !rec && !r.aporte && iaOn()) {
     const bens = botaoBen('fixo:' + r.id, ehAssinatura(f.categoria));
-    if (bens) c += `<div class="campo">${bens}</div>`;
+    c = juntar(c, bens ? html`<div class="campo">${bens}</div>` : '');
   }
   const lix = f.id ? lixeiraPe('lf-excluir') : '';
   let pe;
   // O novo e o duplicado com o Adicionar; O Adicionar e lançar outro só no novo (no duplicado, não)
-  if (!f.id) pe = `${f.duplicando ? '' : botaoOutro('lf-salvar', 'Adicionar e lançar outro')}<button class="btn pri" data-a="lf-salvar">${ic('plus')}Adicionar</button>`;
-  else if (f.recorrencia) pe = `${lix}<button class="btn" data-a="lf-salvar" data-v="este">${ic('calendar-days')}${(nomesR || nomesFixo(1))[1]}</button><button class="btn pri" data-a="lf-salvar" data-v="todos">${ic('calendar')}${(nomesR || nomesFixo(1))[2]}</button>`;
-  else pe = `${lix}<button class="btn" data-a="lf-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="lf-salvar">${ic('check')}Salvar</button>`;
+  if (!f.id) pe = html`${f.duplicando ? '' : botaoOutro('lf-salvar', 'Adicionar e lançar outro')}<button class="btn pri" data-a="lf-salvar">${ic('plus')}Adicionar</button>`;
+  else if (f.recorrencia) pe = html`${lix}<button class="btn" data-a="lf-salvar" data-v="este">${ic('calendar-days')}${(nomesR || nomesFixo(1))[1]}</button><button class="btn pri" data-a="lf-salvar" data-v="todos">${ic('calendar')}${(nomesR || nomesFixo(1))[2]}</button>`;
+  else pe = html`${lix}<button class="btn" data-a="lf-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="lf-salvar">${ic('check')}Salvar</button>`;
   return { titulo, corpo: c, pe };
 }
 
@@ -329,7 +330,7 @@ export function excluirLanc() {
     const lancados = S.d.lancamentos.filter(x => x.recorrencia === rid && !x.pulado).length;
     const mes = passo > 1 ? nomeMes(ym) : MESES_LONGOS[+ym.slice(5) - 1];
     escolher({
-      titulo: 'Apagar fixo', texto: `<b>${esc(f.descricao)}</b> é ${f.tipo === 'receita' ? 'um recebimento' : 'um gasto'} fixo, ${cadaTxt(passo)}. O que você quer apagar?`,
+      titulo: 'Apagar fixo', texto: html`<b>${f.descricao}</b> é ${f.tipo === 'receita' ? 'um recebimento' : 'um gasto'} fixo, ${cadaTxt(passo)}. O que você quer apagar?`,
       opcoes: [
         { rotulo: anual ? `Só o de ${ym.slice(0, 4)}` : `Só o de ${mes}`, acao: () => persistir(d => {
           if (f.virtual) d.lancamentos.push(materializar(Object.assign({}, f, { recorrencia: rid, competencia: ym }), { pulado: true }));
@@ -352,11 +353,11 @@ export function excluirLanc() {
     const partes = partesDaCompra(S.d, f).length > 1, todas = partes ? S.d.lancamentos.filter(x => x.compra === f.compra) : [];
     const inteira = partes ? [{ rotulo: `A compra inteira, ${brl(somaValor(todas))}`, perigo: true, acao: () => persistir(d => { d.lancamentos = d.lancamentos.filter(x => x.compra !== f.compra); }, 'Compra apagada', true) }] : [];
     if (!f.grupo) escolher({
-      titulo: 'Apagar lançamento', texto: `<b>${esc(f.descricao)}</b>, ${esc(textoParte(f))}.`,
-      opcoes: [{ rotulo: `Só ${esc(catDe(f.categoria)?.nome || 'esta parte')}, ${brl(f.valor)}`, acao: () => persistir(d => removerReal(d, f.id), 'Lançamento apagado', true) }, ...inteira],
+      titulo: 'Apagar lançamento', texto: html`<b>${f.descricao}</b>, ${textoParte(f)}.`,
+      opcoes: [{ rotulo: `Só ${emTexto(catDe(f.categoria)?.nome || 'esta parte')}, ${brl(f.valor)}`, acao: () => persistir(d => removerReal(d, f.id), 'Lançamento apagado', true) }, ...inteira],
     });
     else escolher({
-      titulo: 'Apagar parcela', texto: `<b>${esc(f.descricao)}</b>, parcela ${esc(f.parcela || '')}.`,
+      titulo: 'Apagar parcela', texto: html`<b>${f.descricao}</b>, parcela ${f.parcela || ''}.`,
       opcoes: [
         { rotulo: 'Só esta parcela', acao: () => persistir(d => removerReal(d, f.id), 'Parcela apagada', true) },
         { rotulo: 'Esta e as próximas', perigo: true, acao: () => persistir(d => { d.lancamentos = d.lancamentos.filter(x => !(x.grupo === f.grupo && x.data >= f.data)); }, 'Parcelas apagadas', true) },
@@ -364,7 +365,7 @@ export function excluirLanc() {
       ],
     });
   } else {
-    confirmar({ titulo: 'Apagar lançamento?', texto: `<b>${esc(f.descricao)}</b>, ${brl(f.valor)}. Uma cópia fica em Versões anteriores.`, botao: 'Apagar', perigo: true,
+    confirmar({ titulo: 'Apagar lançamento?', texto: html`<b>${f.descricao}</b>, ${brl(f.valor)}. Uma cópia fica em Versões anteriores.`, botao: 'Apagar', perigo: true,
       acao: () => persistir(d => removerReal(d, f.id), 'Lançamento apagado', true) });
   }
 }

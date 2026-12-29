@@ -1,7 +1,7 @@
 /* Os pedidos ao servidor. */
 import { ic } from "../components/date-field.js";
 import { S } from "../core/state.js";
-import { esc } from "../helpers/format.js";
+import { attrs, html } from "../shared/lit.js";
 
 /* ------------------------------------------------------------------ API */
 /* Todo pedido ao servidor sai daqui. Sem rede, o fetch dá um erro do navegador, em inglês («Failed to fetch»), e com o app parado ou reiniciando o
@@ -37,8 +37,8 @@ function conferirVolta() {
 window.addEventListener('online', conferirVolta);
 document.addEventListener('visibilitychange', conferirVolta);
 // A busca que não acha nada diz o mesmo em toda tela (a frase dos 8 apps), com o Limpar embaixo (o que o X do campo faz)
-export const nadaAchado = (acao, onde = '') => `Nada com esse nome${onde}. Tente outra palavra.<br><br><button type="button" class="btn out" ${acao}>${ic('x')}Limpar</button>`;
-export const falhaHtml = (texto, acao) => `<div class="vazio">${esc(texto)}<br><br><button type="button" class="btn out" ${acao}>${ic('refresh')}Tentar de novo</button></div>`;
+export const nadaAchado = (acao, onde = '') => html`Nada com esse nome${onde}. Tente outra palavra.<br><br><button type="button" class="btn out" ${attrs(acao)}>${ic('x')}Limpar</button>`;
+export const falhaHtml = (texto, acao) => html`<div class="vazio">${texto}<br><br><button type="button" class="btn out" ${attrs(acao)}>${ic('refresh')}Tentar de novo</button></div>`;
 /* o que um cartão ou uma janela pede sozinho e não chegou fica em FALTA, com a frase. Antes, um dizia «Nenhuma senha cadastrada.», outro
    ficava em Carregando… para sempre. O lugar dele mostra a frase com o Tentar de novo, não pede de novo a cada desenho e, sem conexão,
    se completa sozinho na volta. */
@@ -53,9 +53,9 @@ export function pedirDeNovo(nome) {
   SEM_REDE.fazer.delete(nome);
   if (x) x.pedir();
 }
-const deNovo = nome => `data-a="falta-de-novo" data-v="${nome}"`;
-export const faltaCartao = nome => FALTA.has(nome) ? `<div class="status manual">${esc(FALTA.get(nome).texto)}</div>
-    <button class="btn out" ${deNovo(nome)}>${ic('refresh')}Tentar de novo</button>` : '';
+const deNovo = nome => ({ 'data-a': 'falta-de-novo', 'data-v': nome });
+export const faltaCartao = nome => FALTA.has(nome) ? html`<div class="status manual">${FALTA.get(nome).texto}</div>
+    <button class="btn out" ${attrs(deNovo(nome))}>${ic('refresh')}Tentar de novo</button>` : '';
 export const faltaJanela = nome => FALTA.has(nome) ? falhaHtml(FALTA.get(nome).texto, deNovo(nome)) : '';
 export async function jsonOk(r) {
   if (r.ok) return r.json().catch(e => { throw e && e.name === 'AbortError' ? e : foraDoAr('app'); });

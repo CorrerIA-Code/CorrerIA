@@ -341,7 +341,7 @@ class Tela(Pedido):
                 return self.enviar(502, {"erro": "O MemorIA não respondeu. Tente de novo."})
         if p == "/api/encomendas/comodos":
             try:
-                return self.enviar(200, {"comodos": parcels.comodos_do_inventario(screen_chat.pessoa_da_tela(self.headers)[0])})
+                return self.enviar(200, {"comodos": parcels.comodos_do_inventaria(screen_chat.pessoa_da_tela(self.headers)[0])})
             except ValueError as e:
                 return self.enviar(502, {"erro": str(e)})
         if p == "/api/programar":  # Só quem administra

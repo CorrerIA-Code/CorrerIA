@@ -9,7 +9,8 @@ import { api, persistir } from "../core/save.js";
 import { JAN, avisarFora, idsDasListas, nomeDoNovo } from "../core/start.js";
 import { S } from "../core/state.js";
 import { contaDe, maiuscula, numeroOutro } from "../helpers/cash-math.js";
-import { NF0, clone, esc, fData, hoje, iso, numDinheiro, pData, uid } from "../helpers/format.js";
+import { NF0, clone, fData, hoje, iso, numDinheiro, pData, uid } from "../helpers/format.js";
+import { attrs, classes, emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { pessoasContas } from "./bank-form.js";
 import { BLER } from "./benefits-reader.js";
@@ -27,28 +28,28 @@ export function fixosBen(atual) {
 }
 export function selectFixos(atual, acao, nome) {
   const o = fixosBen(atual);
-  if (!o.length) return '<p class="ajuda" style="margin:0">Sem fixos de gasto. Cadastre em Mais › Fixos.</p>';
-  return `<select class="inp" id="${acao}" data-origem-sel="${acao}" aria-label="${esc(nome)}"><option value="">Escolha</option>${o.map(([v, t]) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  if (!o.length) return html`<p class="ajuda" style="margin:0">Sem fixos de gasto. Cadastre em Mais › Fixos.</p>`;
+  return html`<select class="inp" id="${acao}" data-origem-sel="${acao}" aria-label="${nome}"><option value="">Escolha</option>${o.map(([v, t]) => html`<option value="${v}" .selected=${live(v === atual)}>${t}</option>`)}</select>`;
 }
 // De onde vem: primeiro Nenhum, Conta ou Fixo, e embaixo a escolha (o modo fica na janela enquanto nada foi escolhido)
 const modoOrigem = f => f.origemModo != null ? f.origemModo : String(f.origem || '').startsWith('conta:') ? 'conta' : String(f.origem || '').startsWith('fixo:') ? 'fixo' : '';
 export function escolhaOrigem(f, qual, titulo) {
   const m = modoOrigem(f), acao = qual + '-origem';
   const val = nomeOrigem(f.origem) || 'Nenhum';
-  return `<div class="campo"><div class="lbl" id="${acao}-l">${titulo}<span class="fl-val">· ${esc(val)}</span></div>
+  return html`<div class="campo"><div class="lbl" id="${acao}-l">${titulo}<span class="fl-val">· ${val}</span></div>
     <div class="seg mini" role="radiogroup">${[['', 'Nenhum', 'x'], ['conta', 'Conta', 'bank'], ['fixo', 'Fixo', 'repeat']].map(([v, t, i]) =>
-      `<button type="button" class="${m === v ? 'on' : ''}" role="radio" aria-checked="${m === v}" data-a="origem-modo" data-f="${qual}" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`).join('')}</div>
-    ${m === 'conta' ? `<div class="origem-esc">${chipsContas(f.origem, acao)}</div>` : m === 'fixo' ? `<div class="origem-esc">${selectFixos(f.origem, acao, titulo)}</div>` : ''}</div>`;
+      html`<button type="button" class="${m === v ? 'on' : ''}" role="radio" aria-checked="${m === v}" data-a="origem-modo" data-f="${qual}" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div>
+    ${m === 'conta' ? html`<div class="origem-esc">${chipsContas(f.origem, acao)}</div>` : m === 'fixo' ? html`<div class="origem-esc">${selectFixos(f.origem, acao, titulo)}</div>` : ''}</div>`;
 }
 export const nomeOrigem = v => { const k = String(v || '').startsWith('conta:') && contaDe(v.slice(6)); return k ? nomeContaBen(k) : v ? origemBeneficio({ origem: v }).nome : ''; };
 export const formOrigem = q => q === 'fben' ? FBEN : q === 'bler' ? BLER : q === 'fmeta' ? FMETA : null;
 // O Apagar de uma janela fica no pé, só a lixeira, à esquerda do Salvar (o nome no aria-label e no title), como nos outros apps
-export const lixeiraPe = acao => `<button class="btn perigo so-ic" data-a="${acao}" aria-label="Apagar" title="Apagar">${ic('trash')}</button>`;
+export const lixeiraPe = acao => html`<button class="btn perigo so-ic" data-a="${acao}" aria-label="Apagar" title="Apagar">${ic('trash')}</button>`;
 // No pé de toda janela que cria (o lançamento, o investimento, a categoria, o banco, a oportunidade, o benefício e as horas), com contorno, à
 // esquerda do Adicionar verde e do mesmo tamanho. Não aparece ao editar, no Duplicar nem no banco que se cadastra por cima do Conferir lançamentos
 // (volta para ele). Também na janela do CorrerIA (depoisDoOutro)
 export const ADICIONADO = 'Adicionado. Pode adicionar o próximo.';
-export const botaoOutro = (acao, nome = 'Adicionar e abrir outro') => `<button class="btn outro" data-a="${acao}" data-mais="1">${ic('plus')}${nome}</button>`;
+export const botaoOutro = (acao, nome = 'Adicionar e abrir outro', disabled = false) => html`<button class="btn outro" data-a="${acao}" data-mais="1" ?disabled=${disabled}>${ic('plus')}${nome}</button>`;
 // depois do Adicionar e abrir outro, a janela já com o próximo (limpa, com o que se repete): desenhada de novo, sem entrada
 // nova no histórico, com o cursor no primeiro campo. Na janela do CorrerIA (JANELA), a página em volta fica sabendo de cada
 // um (adicionado, com o nome) e a janela continua aberta; fechar depois só deles avisa fechou (o salvo é do Adicionar verde)
@@ -78,33 +79,33 @@ function corpoMilhas(f, seg, depoisDoNome) {
   const m = milhasDe({ saldo: numInt(f.saldo), saldo_em: numInt(f.saldo) !== numInt(f.saldo_antes) ? iso(hoje()) : f.saldo_em, usos: f.usos, resgates: f.resgates,
     proximo: { nivel: f.prox_nivel, pede: numInt(f.prox_pede), tem: numInt(f.prox_tem), unidade: f.prox_unidade } });
   const p = m.proximo, mil = v => String(v ?? '') === '' ? '' : NF0.format(numInt(v));
-  const inp = (id, k, val, ph, extra = '') => `<input id="${id}" class="inp" inputmode="numeric" data-milhar data-fben="${k}" value="${esc(mil(val))}" placeholder="${ph}"${extra}>`;
+  const inp = (id, k, val, ph, extra = null) => html`<input id="${id}" class="inp" inputmode="numeric" data-milhar data-fben="${k}" .value=${valorVivo(mil(val))} placeholder="${ph}" ${attrs(extra)}>`;
   const resg = (f.usos || []).filter(u => { const d = pData(u.data), de = pData(f.saldo_em); return d && (!de || d >= de); });
   // Fechada, a lista diz quantos tem (dizia «Nenhum»)
-  const lista = (rot, itens) => itens.length ? `<div class="campo"><div class="lbl">${rot}<span class="fl-val">· ${itens.length}</span></div><ul class="mil-lista">${itens.join('')}</ul></div>` : '';
-  return `<div class="campo"><label for="fben-nome">Nome</label><textarea id="fben-nome" rows="1" class="inp grow${f.erro === 'nome' ? ' erro' : ''}" data-fben="nome" aria-required="true" placeholder="Nome do programa" data-sug="dl-mil" autocomplete="off">${esc(f.nome)}</textarea>
-      <datalist id="dl-mil">${SUG_MILHAS.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+  const lista = (rot, itens) => itens.length ? html`<div class="campo"><div class="lbl">${rot}<span class="fl-val">· ${itens.length}</span></div><ul class="mil-lista">${itens}</ul></div>` : '';
+  return html`<div class="campo"><label for="fben-nome">Nome</label><textarea id="fben-nome" rows="1" class="inp grow" ${classes({ erro: f.erro === 'nome' })} data-fben="nome" aria-required="true" placeholder="Nome do programa" data-sug="dl-mil" autocomplete="off" .value=${valorVivo(f.nome)}></textarea>
+      <datalist id="dl-mil">${SUG_MILHAS.map(x => html`<option value="${x}">`)}</datalist></div>
     ${depoisDoNome}
-    <div class="campo"><label for="fben-pessoa">De quem</label><input id="fben-pessoa" class="inp" data-fben="pessoa" value="${esc(f.pessoa || '')}" placeholder="Ex.: Ana" data-sug="dl-mil-p" autocomplete="off">
-      <datalist id="dl-mil-p">${pessoasContas().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
-    <div class="campo" data-junta><div class="lbl">Saldo e nível</div><div class="duo"><div><label for="fben-saldo">Saldo</label><div class="pref${f.erro === 'saldo' ? ' erro' : ''}">${inp('fben-saldo', 'saldo', f.saldo, '12.300')}<span>milhas</span></div></div>
-      <div><label for="fben-nivel">Nível</label><input id="fben-nivel" class="inp" data-fben="nivel" value="${esc(f.nivel || '')}" placeholder="Ex.: Prata" autocomplete="off"></div></div>
-      ${resg.length ? `<div class="ajuda">Hoje: ${esc(NF0.format(m.saldo))} milhas, com os resgates.</div>` : ''}</div>
-    <div class="campo" data-junta><div class="lbl">Próximo nível</div><div class="duo"><div><label for="fben-prox">Nível</label><input id="fben-prox" class="inp" data-fben="prox_nivel" value="${esc(f.prox_nivel || '')}" placeholder="Ex.: Ouro" autocomplete="off"></div>
+    <div class="campo"><label for="fben-pessoa">De quem</label><input id="fben-pessoa" class="inp" data-fben="pessoa" .value=${valorVivo(f.pessoa || '')} placeholder="Ex.: Ana" data-sug="dl-mil-p" autocomplete="off">
+      <datalist id="dl-mil-p">${pessoasContas().map(x => html`<option value="${x}">`)}</datalist></div>
+    <div class="campo" data-junta><div class="lbl">Saldo e nível</div><div class="duo"><div><label for="fben-saldo">Saldo</label><div class="pref" ${classes({ erro: f.erro === 'saldo' })}>${inp('fben-saldo', 'saldo', f.saldo, '12.300')}<span>milhas</span></div></div>
+      <div><label for="fben-nivel">Nível</label><input id="fben-nivel" class="inp" data-fben="nivel" .value=${valorVivo(f.nivel || '')} placeholder="Ex.: Prata" autocomplete="off"></div></div>
+      ${resg.length ? html`<div class="ajuda">Hoje: ${NF0.format(m.saldo)} milhas, com os resgates.</div>` : ''}</div>
+    <div class="campo" data-junta><div class="lbl">Próximo nível</div><div class="duo"><div><label for="fben-prox">Nível</label><input id="fben-prox" class="inp" data-fben="prox_nivel" .value=${valorVivo(f.prox_nivel || '')} placeholder="Ex.: Ouro" autocomplete="off"></div>
       <div><div class="lbl">O que se junta</div>${seg('prox_unidade', [['milhas', 'Milhas'], ['trechos', 'Trechos']])}</div></div>
-      <div class="duo"><div><label for="fben-pede">Pede</label>${inp('fben-pede', 'prox_pede', f.prox_pede, '25.000', ' data-rot="pede"')}</div><div><label for="fben-tem">Você tem</label>${inp('fben-tem', 'prox_tem', f.prox_tem, '3.200', ' data-rot="tem"')}</div></div>
-      ${p ? `<div class="ajuda" id="fmil-st">${p.ja ? 'Já dá para o ' + esc(p.nivel) + '.' : `Faltam ${esc(NF0.format(p.falta))} ${p.unidade} qualificáveis para o ${esc(p.nivel)}.`}</div>` : ''}</div>
+      <div class="duo"><div><label for="fben-pede">Pede</label>${inp('fben-pede', 'prox_pede', f.prox_pede, '25.000', { 'data-rot': 'pede' })}</div><div><label for="fben-tem">Você tem</label>${inp('fben-tem', 'prox_tem', f.prox_tem, '3.200', { 'data-rot': 'tem' })}</div></div>
+      ${p ? html`<div class="ajuda" id="fmil-st">${p.ja ? 'Já dá para o ' + emTexto(p.nivel) + '.' : `Faltam ${emTexto(NF0.format(p.falta))} ${p.unidade} qualificáveis para o ${emTexto(p.nivel)}.`}</div>` : ''}</div>
     <div class="campo"><label for="fben-venc">Milhas que vencem</label>${inp('fben-venc', 'venc_qtd', f.venc_qtd, '2.000')}</div>
-    ${campoData('fben-venc-data', 'Vencem em', f.venc_data || '', 'data-fben="venc_data"', { tipo: 'longe', opcional: true })}
-    ${(f.vencem_mais || []).length ? `<div class="chips mil-lotes">${f.vencem_mais.map((v, k) => `<button type="button" class="chip" data-a="fmil-lote-rm" data-v="${k}" aria-label="Tirar ${esc(NF0.format(v.qtd))} em ${esc(fData(pData(v.data)))}">${esc(NF0.format(v.qtd))} em ${esc(fData(pData(v.data)))}${ic('x', 'ic-s')}</button>`).join('')}</div>` : ''}
+    ${campoData('fben-venc-data', 'Vencem em', f.venc_data || '', { 'data-fben': 'venc_data' }, { tipo: 'longe', opcional: true })}
+    ${(f.vencem_mais || []).length ? html`<div class="chips mil-lotes">${f.vencem_mais.map((v, k) => html`<button type="button" class="chip" data-a="fmil-lote-rm" data-v="${k}" aria-label="Tirar ${NF0.format(v.qtd)} em ${fData(pData(v.data))}">${NF0.format(v.qtd)} em ${fData(pData(v.data))}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
     <div class="campo"><div class="lbl">Cartão que acumula</div>${chipsContas(f.origem, 'fben-origem', k => !!k.cartao, true)}</div>
-    <div class="campo"><label for="fben-url">Página do programa</label><input id="fben-url" class="inp" type="url" inputmode="url" data-fben="url" value="${esc(f.url || '')}" placeholder="https://…" autocomplete="off"></div>
-    ${lista('Do seu nível', (f.vantagens || []).map(v => `<li>${esc(v.nome)}</li>`))}
-    ${lista('Para trocar', (f.resgates || []).toSorted((a, c) => a.milhas - c.milhas).map(r => `<li class="${r.milhas <= m.saldo ? 'da' : ''}"><span>${esc(r.nome)}</span><b>${esc(NF0.format(r.milhas))}</b>
-      <small>${r.milhas <= m.saldo ? 'já dá' : 'faltam ' + esc(NF0.format(r.milhas - m.saldo))}</small></li>`))}
-    ${lista('Como trocar', (f.como || []).map(t => `<li>${esc(t)}</li>`))}
-    <div class="campo"><label for="fben-obs">Observação</label><textarea id="fben-obs" class="inp grow" rows="1" data-fben="obs" placeholder="Ex.: 2 pontos por dólar no cartão" autocomplete="off">${esc(f.obs || '')}</textarea></div>
-    ${resg.length ? `<div class="campo"><div class="lbl">Resgates depois do saldo<span class="fl-val">· ${resg.length}</span></div>${resg.map(u => `<div class="ben-uso"><span>${fData(pData(u.data))}</span><b>${esc(NF0.format(+u.qtd || 0))}</b><button class="icbtn" data-a="fben-uso-rm" data-v="${esc(u.id)}" aria-label="Tirar este resgate">${ic('x', 'ic-s')}</button></div>`).join('')}</div>` : ''}`;
+    <div class="campo"><label for="fben-url">Página do programa</label><input id="fben-url" class="inp" type="url" inputmode="url" data-fben="url" .value=${valorVivo(f.url || '')} placeholder="https://…" autocomplete="off"></div>
+    ${lista('Do seu nível', (f.vantagens || []).map(v => html`<li>${v.nome}</li>`))}
+    ${lista('Para trocar', (f.resgates || []).toSorted((a, c) => a.milhas - c.milhas).map(r => html`<li class="${r.milhas <= m.saldo ? 'da' : ''}"><span>${r.nome}</span><b>${NF0.format(r.milhas)}</b>
+      <small>${r.milhas <= m.saldo ? 'já dá' : 'faltam ' + emTexto(NF0.format(r.milhas - m.saldo))}</small></li>`))}
+    ${lista('Como trocar', (f.como || []).map(t => html`<li>${t}</li>`))}
+    <div class="campo"><label for="fben-obs">Observação</label><textarea id="fben-obs" class="inp grow" rows="1" data-fben="obs" placeholder="Ex.: 2 pontos por dólar no cartão" autocomplete="off" .value=${valorVivo(f.obs || '')}></textarea></div>
+    ${resg.length ? html`<div class="campo"><div class="lbl">Resgates depois do saldo<span class="fl-val">· ${resg.length}</span></div>${resg.map(u => html`<div class="ben-uso"><span>${fData(pData(u.data))}</span><b>${NF0.format(+u.qtd || 0)}</b><button class="icbtn" data-a="fben-uso-rm" data-v="${u.id}" aria-label="Tirar este resgate">${ic('x', 'ic-s')}</button></div>`)}</div>` : ''}`;
 }
 // O Renova na janela: o guardado de tantos em tantos dias ou meses abre com o Outro marcado; renovaForm volta ao guardado
 function soltarRenova(f) {
@@ -134,9 +135,9 @@ export function abrirBeneficio(id, sobre = false, ini = null) {
   }
   abrirFolha(() => {
     const f = FBEN, conta = f.tipo !== 'vantagem', c = f.id && !ehMilhas(f) ? cicloBeneficio({ ...f, ...renovaForm(f) }) : null;
-    const seg = (k, opts, fim = '') => `<div class="seg mini" role="radiogroup">${opts.map(([v, t]) => `<button type="button" class="${f[k] === v ? 'on' : ''}" role="radio" aria-checked="${f[k] === v}" data-a="fben-seg" data-k="${k}" data-v="${v}">${ic(SEG_IC[v] || 'chev', 'ic-s')}${t}</button>`).join('')}${fim}</div>`;
+    const seg = (k, opts, fim = '') => html`<div class="seg mini" role="radiogroup">${opts.map(([v, t]) => html`<button type="button" class="${f[k] === v ? 'on' : ''}" role="radio" aria-checked="${f[k] === v}" data-a="fben-seg" data-k="${k}" data-v="${v}">${ic(SEG_IC[v] || 'chev', 'ic-s')}${t}</button>`)}${fim}</div>`;
     const outro = f.renova === 'outro';
-    const tipos = `<div class="campo"><div class="lbl">Tipo</div>${seg('tipo', [['contagem', 'Quantidade'], ['saldo', 'Saldo'], ['vantagem', 'Vantagem'], ['milhas', 'Milhas']])}</div>`;
+    const tipos = html`<div class="campo"><div class="lbl">Tipo</div>${seg('tipo', [['contagem', 'Quantidade'], ['saldo', 'Saldo'], ['vantagem', 'Vantagem'], ['milhas', 'Milhas']])}</div>`;
     // A leitura com IA no alto (ao criar e nas milhas, onde ela atualiza o saldo), o Explicar com IA embaixo; e o mesmo título para todo tipo, com o
     // Nome e o Tipo nos mesmos lugares: no Editar benefício também, de todo tipo; o que a IA lê vai para o formulário, para conferir e salvar (como
     // nas milhas: aplicarBen). Logo depois do Nome, que passou a ser o primeiro de toda janela
@@ -144,32 +145,33 @@ export function abrirBeneficio(id, sobre = false, ini = null) {
     if (ehMilhas(f)) {
       return { titulo,
         // O Tipo some só num programa de milhas já salvo; um benefício que virou Milhas na janela pode voltar
-        corpo: corpoMilhas(f, seg, ia + (f.era === 'milhas' ? '' : tipos)),
-        pe: `${f.id ? lixeiraPe('fben-excluir') : botaoOutro('fben-salvar')}<button class="btn pri" data-a="fben-salvar">${f.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>` };
+        corpo: corpoMilhas(f, seg, pedacos([ia, f.era === 'milhas' ? '' : tipos])),
+        pe: html`${f.id ? lixeiraPe('fben-excluir') : botaoOutro('fben-salvar')}<button class="btn pri" data-a="fben-salvar">${f.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>` };
     }
+    const amount = html`<div class="pref" ${classes({ erro: f.erro === 'total' })}>${f.tipo === 'saldo' ? html`<span>${MOEDA_BEN[f.moeda] || 'R$'}</span>` : ''}<input id="fben-total" inputmode="decimal" data-fben="total" .value=${valorVivo(String(f.total ?? '').replace('.', ','))} placeholder="${f.tipo === 'saldo' ? '100' : '6'}"></div>`;
     const usos = (f.usos || []).filter(u => { const d = pData(u.data); return c && d && d >= pData(c.inicio) && (!c.fim || d < pData(c.fim)); });
     return {
       titulo,
-      corpo: `<div class="campo"><label for="fben-nome">Nome</label><textarea id="fben-nome" rows="1" class="inp grow${f.erro === 'nome' ? ' erro' : ''}" data-fben="nome" aria-required="true" placeholder="Ex.: Sala VIP" data-sug="dl-ben" autocomplete="off">${esc(f.nome)}</textarea>
-          <datalist id="dl-ben">${SUG_BEN.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      corpo: html`<div class="campo"><label for="fben-nome">Nome</label><textarea id="fben-nome" rows="1" class="inp grow" ${classes({ erro: f.erro === 'nome' })} data-fben="nome" aria-required="true" placeholder="Ex.: Sala VIP" data-sug="dl-ben" autocomplete="off" .value=${valorVivo(f.nome)}></textarea>
+          <datalist id="dl-ben">${SUG_BEN.map(x => html`<option value="${x}">`)}</datalist></div>
         ${ia}
         ${tipos}
         ${escolhaOrigem(f, 'fben', 'De onde vem')}
         ${campoCartoesBen(f)}
         ${campoGarantia(f, seg)}
-        ${conta ? `<div class="campo"><label for="fben-total">${f.tipo === 'saldo' ? 'Valor' : 'Quantos'}</label>${f.tipo === 'saldo' ? '<div class="duo">' : ''}
-            <div class="pref${f.erro === 'total' ? ' erro' : ''}">${f.tipo === 'saldo' ? `<span>${MOEDA_BEN[f.moeda] || 'R$'}</span>` : ''}<input id="fben-total" inputmode="decimal" data-fben="total" value="${esc(String(f.total ?? '').replace('.', ','))}" placeholder="${f.tipo === 'saldo' ? '100' : '6'}"></div>
-            ${f.tipo === 'saldo' ? seg('moeda', [['BRL', 'Reais'], ['USD', 'Dólares']]) + '</div>' : ''}</div>
+        ${conta ? html`<div class="campo"><label for="fben-total">${f.tipo === 'saldo' ? 'Valor' : 'Quantos'}</label>${f.tipo === 'saldo' ? html`<div class="duo">
+            ${amount}
+            ${seg('moeda', [['BRL', 'Reais'], ['USD', 'Dólares']])}</div>` : amount}</div>
           <div class="campo"><div class="lbl">Renova</div>${seg('renova', [['mes', 'Todo mês'], ['ano', 'Todo ano'], ['nunca', 'Não renova']],
-            btOutro(outro, `role="radio" aria-checked="${outro}" data-a="fben-seg" data-k="renova" data-v="outro"`, maiuscula(renovaTxt(renovaForm(f)))))}
+            btOutro(outro, { role: 'radio', 'aria-checked': outro, 'data-a': 'fben-seg', 'data-k': 'renova', 'data-v': 'outro' }, maiuscula(renovaTxt(renovaForm(f)))))}
             ${outro ? outroForm(f, 'fben', 'fben-seg', ['dias', 'meses'], { erro: f.erro === 'cada' }) : ''}</div>` : ''}
-        ${campoData('fben-desde', conta && f.renova !== 'nunca' ? 'Renova a partir de' : 'Desde', f.desde || '', 'data-fben="desde"', { tipo: 'livre' })}
-        ${campoData('fben-validade', 'Vale até', f.validade || '', 'data-fben="validade"', { tipo: 'longe', opcional: true })}
-        <div class="campo"><label for="fben-obs">Observação</label><textarea id="fben-obs" class="inp grow" rows="1" data-fben="obs" placeholder="Ex.: com 1 acompanhante" autocomplete="off">${esc(f.obs || '')}</textarea></div>
+        ${campoData('fben-desde', conta && f.renova !== 'nunca' ? 'Renova a partir de' : 'Desde', f.desde || '', { 'data-fben': 'desde' }, { tipo: 'livre' })}
+        ${campoData('fben-validade', 'Vale até', f.validade || '', { 'data-fben': 'validade' }, { tipo: 'longe', opcional: true })}
+        <div class="campo"><label for="fben-obs">Observação</label><textarea id="fben-obs" class="inp grow" rows="1" data-fben="obs" placeholder="Ex.: com 1 acompanhante" autocomplete="off" .value=${valorVivo(f.obs || '')}></textarea></div>
         ${campoSobreBen(f)}
-        ${f.id && conta ? `<div class="campo ben-usos"${usos.length ? '' : ' data-sem-dobra'}><div class="lbl">Usos deste período<span class="fl-val fl-fixo">· ${esc(qtdBen(f, c.usado))} de ${esc(qtdBen(f, +f.total || 0))}</span></div>${usos.length ? caixaBen(usos.map(u => `<div class="ben-uso"><span>${fData(pData(u.data))}</span><b>${esc(qtdBen(f, +u.qtd || 0))}</b><button class="icbtn" data-a="fben-uso-rm" data-v="${esc(u.id)}" tabindex="-1" aria-label="Tirar este uso">${ic('x', 'ic-s')}</button></div>`).join('')) : ''}</div>` : ''}${/* Sem usos, só o título com o «· 0 de N», sem a frase e sem fechar */ ''}
+        ${f.id && conta ? html`<div class="campo ben-usos" ?data-sem-dobra=${!usos.length}><div class="lbl">Usos deste período<span class="fl-val fl-fixo">· ${qtdBen(f, c.usado)} de ${qtdBen(f, +f.total || 0)}</span></div>${usos.length ? caixaBen(pedacos(usos.map(u => html`<div class="ben-uso"><span>${fData(pData(u.data))}</span><b>${qtdBen(f, +u.qtd || 0)}</b><button class="icbtn" data-a="fben-uso-rm" data-v="${u.id}" tabindex="-1" aria-label="Tirar este uso">${ic('x', 'ic-s')}</button></div>`))) : ''}</div>` : ''}${/* Sem usos, só o título com o «· 0 de N», sem a frase e sem fechar */ ''}
         ${botaoExplicar(f)}`,
-      pe: `${f.id ? lixeiraPe('fben-excluir') : botaoOutro('fben-salvar')}<button class="btn pri" data-a="fben-salvar">${f.id ? `${ic('check')}Salvar` : `${ic('plus')}Adicionar`}</button>`,
+      pe: html`${f.id ? lixeiraPe('fben-excluir') : botaoOutro('fben-salvar')}<button class="btn pri" data-a="fben-salvar">${f.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
   }, null, sobre);
 }
@@ -178,25 +180,25 @@ export function abrirVerBeneficios(origem) {
   abrirFolha(() => {
     const l = S.d.beneficios.filter(b => b.origem === origem);
     return {
-      titulo: `Benefícios de ${esc(origemBeneficio({ origem }).nome)}`, icone: 'gift', lista: true,
-      corpo: l.length ? `<div class="ben-lista ben-ver">${l.map(b => ehMilhas(b) ? linhaMilhas(b) : linhaBeneficio(b)).join('')}</div>` : '<p class="nota" style="margin:0">Nenhum benefício. Toque em Identificar.</p>',
-      pe: `<button class="btn" data-a="ben-identificar" data-v="${esc(origem)}">${ic('ia', 'ic-s')}Identificar</button>`,  // Sem o Voltar no pé
+      titulo: `Benefícios de ${emTexto(origemBeneficio({ origem }).nome)}`, icone: 'gift', lista: true,
+      corpo: l.length ? html`<div class="ben-lista ben-ver">${l.map(b => ehMilhas(b) ? linhaMilhas(b) : linhaBeneficio(b))}</div>` : html`<p class="nota" style="margin:0">Nenhum benefício. Toque em Identificar.</p>`,
+      pe: html`<button class="btn" data-a="ben-identificar" data-v="${origem}">${ic('ia', 'ic-s')}Identificar</button>`,  // Sem o Voltar no pé
     };
   }, null, true);
 }
 // O que é o benefício (para que serve) e o site oficial; Explicar com IA (botaoExplicar) preenche os dois
 function campoSobreBen(f) {
   const site = /^https:\/\/\S+$/.test(String(f.url || '').trim()) ? String(f.url).trim() : '';
-  return `<div class="campo"><label for="fben-desc">O que é</label><textarea id="fben-desc" class="inp grow" rows="2" data-fben="descricao" placeholder="Para que serve, como usar" autocomplete="off">${esc(f.descricao || '')}</textarea></div>
-    <div class="campo"><label for="fben-site">Site</label><input id="fben-site" class="inp" data-fben="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.url || '')}" placeholder="https://…">
-      ${site ? `<a class="link ben-site" href="${esc(site)}" target="_blank" rel="noopener">${ic('external-link', 'ic-s')}Abrir ${esc(dominioUrl(site))}</a>` : ''}</div>`;
+  return html`<div class="campo"><label for="fben-desc">O que é</label><textarea id="fben-desc" class="inp grow" rows="2" data-fben="descricao" placeholder="Para que serve, como usar" autocomplete="off" .value=${valorVivo(f.descricao || '')}></textarea></div>
+    <div class="campo"><label for="fben-site">Site</label><input id="fben-site" class="inp" data-fben="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(f.url || '')} placeholder="https://…">
+      ${site ? html`<a class="link ben-site" href="${site}" target="_blank" rel="noopener">${ic('external-link', 'ic-s')}Abrir ${dominioUrl(site)}</a>` : ''}</div>`;
 }
 // O Explicar com IA no fim da janela: escolhida a conta, embaixo, os cartões dela (Quais cartões, o mesmo da oportunidade): o benefício pode ser de
 // um cartão (a sala VIP do crédito)
 export const contaBen = f => String(f.origem || '').startsWith('conta:') ? contaDe(f.origem.slice(6)) : null;
 function campoCartoesBen(f) {
   const c = contaBen(f);
-  return c && cartoesDaConta(c).length ? `<div class="campo"><div class="lbl" id="fben-cartoes-l">Quais cartões</div>${chipsCartoes(f, c, 'fben-cartao')}</div>` : '';
+  return c && cartoesDaConta(c).length ? html`<div class="campo"><div class="lbl" id="fben-cartoes-l">Quais cartões</div>${chipsCartoes(f, c, 'fben-cartao')}</div>` : '';
 }
 // A garantia que o cartão dá a mais: num benefício «Garantia estendida» de uma conta com cartão de crédito, até quanto tempo ele soma à do
 // fabricante. O InventarIA lê (cartoes_garantia do integracao.json). Igual ao garantia_meses do calc.py
@@ -213,13 +215,13 @@ const garantiaForm = f => f.gar === 'outro' ? numeroOutro(/^\d+$/.test(f.garN) ?
 function campoGarantia(f, seg) {
   if (!comGarantia(f)) return '';
   const outro = f.gar === 'outro';
-  return `<div class="campo"><div class="lbl">Garantia a mais, até</div>${seg('gar', GARANTIA_PRONTAS, btOutro(outro, `role="radio" aria-checked="${outro}" data-a="fben-seg" data-k="gar" data-v="outro"`, mesesTempo(garantiaForm(f))))}
-    ${outro ? numOutro(f.garN, 'id="fben-garn" data-fben="garN" aria-label="Quantos meses"', { antes: '', depois: f.garN === '1' ? 'mês' : 'meses', erro: f.erro === 'gar' ? faixaOutro('meses') : '' }) : ''}
+  return html`<div class="campo"><div class="lbl">Garantia a mais, até</div>${seg('gar', GARANTIA_PRONTAS, btOutro(outro, { role: 'radio', 'aria-checked': outro, 'data-a': 'fben-seg', 'data-k': 'gar', 'data-v': 'outro' }, mesesTempo(garantiaForm(f))))}
+    ${outro ? numOutro(f.garN, { id: 'fben-garn', 'data-fben': 'garN', 'aria-label': 'Quantos meses' }, { antes: '', depois: f.garN === '1' ? 'mês' : 'meses', erro: f.erro === 'gar' ? faixaOutro('meses') : '' }) : ''}
     <div class="ajuda">O cartão dobra a garantia do fabricante, até esse tempo. O InventarIA soma na garantia do item.</div></div>`;
 }
 function botaoExplicar(f) {
-  return `${iaOn() ? `<button type="button" class="btn out larga ben-explicar" data-a="fben-explicar"${f.explicando ? ' disabled' : ''}>${ic('ia', 'ic-s')}${f.explicando ? 'Perguntando à IA…' : f.descricao ? 'Explicar de novo com IA' : 'Explicar com IA'}</button>
-      ${f.erroIA && !f.explicando ? `<p class="ajuda msg-ia" role="alert">${esc(f.erroIA)}</p>` : ''}` : ''}`;
+  return iaOn() ? html`<button type="button" class="btn out larga ben-explicar" data-a="fben-explicar" ?disabled=${f.explicando}>${ic('ia', 'ic-s')}${f.explicando ? 'Perguntando à IA…' : f.descricao ? 'Explicar de novo com IA' : 'Explicar com IA'}</button>
+      ${f.erroIA && !f.explicando ? html`<p class="ajuda msg-ia" role="alert">${f.erroIA}</p>` : ''}` : '';
 }
 // O que a IA escreveu abre o campo (fechado, só aparecia ao lado do título) e vem à vista; o que deu errado fica escrito embaixo do botão, e não só
 // no aviso que some
@@ -314,18 +316,18 @@ export function usarBeneficio(id) {
     `${mil ? nomeMilhas(b) : b.nome}: ${mil ? 'ficam' : 'restam'} ${resta(qtd)}`).then(ok => { if (ok && FOLHA) pintarFolha(); return ok; });  // a lista de uma conta, aberta
   if (mil) {  // Resgatei: quantas milhas
     FBEN = { usar: id, valor: '' };
-    abrirFolha(() => ({ titulo: `Quantas milhas resgatou de ${esc(nomeMilhas(b))}?`, corpo: `<div class="campo"><label for="fben-usou">Milhas</label><div class="pref"><input id="fben-usou" inputmode="numeric" data-milhar data-fben="valor" value="${esc(FBEN.valor)}" placeholder="0"><span>milhas</span></div>
-      <div class="ajuda">Tem ${esc(NF0.format(milhasDe(b).saldo))}.</div></div>`,
-      pe: `<button class="btn pri" data-a="fben-usou">${ic('minus')}Descontar</button>` }));
+    abrirFolha(() => ({ titulo: `Quantas milhas resgatou de ${emTexto(nomeMilhas(b))}?`, corpo: html`<div class="campo"><label for="fben-usou">Milhas</label><div class="pref"><input id="fben-usou" inputmode="numeric" data-milhar data-fben="valor" .value=${valorVivo(FBEN.valor)} placeholder="0"><span>milhas</span></div>
+      <div class="ajuda">Tem ${NF0.format(milhasDe(b).saldo)}.</div></div>`,
+      pe: html`<button class="btn pri" data-a="fben-usou">${ic('minus')}Descontar</button>` }));
     setTimeout(() => { const i = $('#fben-usou'); if (i) i.focus(); }, 60);
     FBEN.lancar = lancar;
     return;
   }
   if (b.tipo !== 'saldo') { lancar(1); return; }
   FBEN = { usar: id, valor: '' };
-  abrirFolha(() => ({ titulo: `Quanto usou de ${esc(b.nome)}?`, corpo: `<div class="campo"><label for="fben-usou">Valor</label><div class="pref"><span>${MOEDA_BEN[b.moeda] || 'R$'}</span><input id="fben-usou" inputmode="decimal" data-fben="valor" value="${esc(FBEN.valor)}" placeholder="0"></div>
-      <div class="ajuda">Restam ${esc(qtdBen(b, cicloBeneficio(b).restante))}.</div></div>`,
-    pe: `<button class="btn pri" data-a="fben-usou">${ic('minus')}Descontar</button>` }));
+  abrirFolha(() => ({ titulo: `Quanto usou de ${emTexto(b.nome)}?`, corpo: html`<div class="campo"><label for="fben-usou">Valor</label><div class="pref"><span>${MOEDA_BEN[b.moeda] || 'R$'}</span><input id="fben-usou" inputmode="decimal" data-fben="valor" .value=${valorVivo(FBEN.valor)} placeholder="0"></div>
+      <div class="ajuda">Restam ${qtdBen(b, cicloBeneficio(b).restante)}.</div></div>`,
+    pe: html`<button class="btn pri" data-a="fben-usou">${ic('minus')}Descontar</button>` }));
   setTimeout(() => { const i = $('#fben-usou'); if (i) i.focus(); }, 60);
   FBEN.lancar = lancar;
 }

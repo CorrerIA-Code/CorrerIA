@@ -316,7 +316,7 @@ del Base
 
 
 class NoSiteProprio(unittest.TestCase):
-    """O site próprio não responde a modelos; as pessoas e os lugares saem dos estados."""
+    """O site do CorrerIA não responde a modelos; as pessoas e os lugares saem dos estados."""
     ESTADOS = [{"entity_id": "person.ana", "state": "home", "last_changed": "2026-11-02T10:05:00+00:00", "attributes": {"friendly_name": "Ana", "device_trackers": ["device_tracker.site_a1"]}},
                {"entity_id": "person.davi", "state": "Escola", "last_changed": None, "attributes": {"friendly_name": "Davi"}},
                {"entity_id": "zone.home", "state": "1", "attributes": {"friendly_name": "Casa", "persons": ["person.ana"]}},

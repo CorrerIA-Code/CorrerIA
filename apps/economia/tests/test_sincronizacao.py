@@ -7,7 +7,7 @@ import types
 import unittest.mock
 
 from apoio import Cenario, estraga
-from test_compras import InventarioFalso
+from test_compras import InventariaFalso
 
 
 class BaseSincronizar(Cenario):
@@ -506,7 +506,7 @@ class SincronizarAReposicao(BaseSincronizar):
         super().setUp()
         S = self.S
         S.hoje_br = lambda: self.HOJE
-        self.inv = InventarioFalso([{"id": "con-001", "nome": "Creme de mãos", "duracao_dias": 180, "dura_ate": "2026-11-05"}])
+        self.inv = InventariaFalso([{"id": "con-001", "nome": "Creme de mãos", "duracao_dias": 180, "dura_ate": "2026-11-05"}])
         self.inv.liga(S)
         self.addCleanup(self.inv.fecha)
         self.creme = self.ha.item(self.ENT, "Creme de mãos Lume 50 g")
@@ -526,7 +526,7 @@ class SincronizarAReposicao(BaseSincronizar):
     def compras(self, nome="Creme de mãos Lume 50 g"):
         return self.lista()[nome]["compras"]
 
-    def ao_inventario(self):
+    def ao_inventaria(self):
         return [(p["caminho"].rsplit("/", 1)[1], p["corpo"]) for p in self.inv.pedidos]
 
     def test_concluir_recomeca_e_avisa_e_reabrir_desfaz(self):
@@ -535,25 +535,25 @@ class SincronizarAReposicao(BaseSincronizar):
         aviso, volta = ("comprado", {"nome": "Creme de mãos"}), ("desfazer", {"nome": "Creme de mãos", "dura_ate": "2026-11-05"})
         pagina = json.loads(json.dumps(S.ler_config()))
         self.passa(self.creme, "completed")
-        self.assertEqual((self.compras(), self.desde(), self.ao_inventario()), ([self.HOJE], comprou, [aviso]))
-        self.assertEqual(self.inv.pedidos[-1]["chave"], "Bearer chave-do-inventario")
+        self.assertEqual((self.compras(), self.desde(), self.ao_inventaria()), ([self.HOJE], comprou, [aviso]))
+        self.assertEqual(self.inv.pedidos[-1]["chave"], "Bearer chave-do-inventaria")
         S.aplicar_diario(pagina, S.DIARIO[-1])
         self.assertEqual((pagina["lista"][0]["compras"], self.desde(pagina)), ([self.HOJE], comprou), "a página com a revisão velha junta")
         self.passa()
-        self.assertEqual(self.ao_inventario(), [aviso], "uma vez só")
+        self.assertEqual(self.ao_inventaria(), [aviso], "uma vez só")
         self.passa(self.creme, "needs_action")
-        self.assertEqual((self.compras(), self.desde(), self.ao_inventario()), ([], antes, [aviso, volta]))
+        self.assertEqual((self.compras(), self.desde(), self.ao_inventaria()), ([], antes, [aviso, volta]))
         S.aplicar_diario(pagina, S.DIARIO[-1])
         self.assertEqual((pagina["lista"][0]["compras"], self.desde(pagina)), ([], antes))
         self.passa()
         self.assertEqual((self.compras(), self.desde(), len(self.inv.pedidos)), ([], antes, 2), "e fica assim")
         self.passa(self.creme, "completed")
-        self.assertEqual((self.compras(), self.desde(), self.ao_inventario()[2:]), ([self.HOJE], comprou, [aviso]), "concluído outra vez: conta")
+        self.assertEqual((self.compras(), self.desde(), self.ao_inventaria()[2:]), ([self.HOJE], comprou, [aviso]), "concluído outra vez: conta")
 
-    def test_o_inventario_so_quando_ha_uma_compra_nova(self):
+    def test_o_inventaria_so_quando_ha_uma_compra_nova(self):
         """Ele responde em até 6 s por endereço: só é chamado quando há o que dizer, e fora da cfg_trava (o Salvar da tela esperava)."""
         S, vezes = self.S, []
-        for nome in ("consumiveis_inventario", "inventario_comprado", "inventario_desfazer"):
+        for nome in ("consumiveis_inventaria", "inventaria_comprado", "inventaria_desfazer"):
             def faz(*a, _nome=nome, _de=getattr(S, nome)):
                 vezes.append((_nome, S.cfg_trava.locked()))
                 return _de(*a)
@@ -562,7 +562,7 @@ class SincronizarAReposicao(BaseSincronizar):
         self.assertEqual(vezes, [])
         self.passa(self.creme, "completed")
         self.passa(self.creme, "needs_action")
-        self.assertEqual(vezes, [("consumiveis_inventario", False), ("inventario_comprado", False), ("inventario_desfazer", False)])
+        self.assertEqual(vezes, [("consumiveis_inventaria", False), ("inventaria_comprado", False), ("inventaria_desfazer", False)])
         del vezes[:]
         # o Comprei daqui já avisou: o item que o app conclui lá não avisa outra vez
         cfg = S.ler_config()
@@ -612,11 +612,11 @@ class SincronizarAReposicao(BaseSincronizar):
             del self.inv.pedidos[:]
             leites[0]["status"] = "completed"
             self.passa(leites[1], "completed")
-            self.assertEqual((self.desde(), self.ao_inventario()), ({"Leite": self.HOJE}, [("comprado", {"nome": "Leite"})]))
+            self.assertEqual((self.desde(), self.ao_inventaria()), ({"Leite": self.HOJE}, [("comprado", {"nome": "Leite"})]))
             self.passa(primeiro, "needs_action")
             self.assertEqual((self.desde(), len(self.inv.pedidos)), ({"Leite": self.HOJE}, 1), "o outro continua comprado")
             self.passa(segundo, "needs_action")
-            self.assertEqual((self.desde(), self.ao_inventario()[1:]), ({"Leite": antes}, [("desfazer", {"nome": "Leite", "dura_ate": "2026-10-06"})]))
+            self.assertEqual((self.desde(), self.ao_inventaria()[1:]), ({"Leite": antes}, [("desfazer", {"nome": "Leite", "dura_ate": "2026-10-06"})]))
 
     def test_sem_duracao_a_validade_volta(self):
         """Lá, a compra tira a validade da embalagem antiga: o Desfazer vai também com o Dura até vazio."""
@@ -625,12 +625,12 @@ class SincronizarAReposicao(BaseSincronizar):
         self.passa(self.creme, "completed")
         self.passa(self.creme, "needs_action")
         volta = ("desfazer", {"nome": "Creme de mãos", "dura_ate": ""})
-        self.assertEqual((self.compras(), self.ao_inventario(), S.SYNC["erro"]), ([], [("comprado", {"nome": "Creme de mãos"}), volta], None))
+        self.assertEqual((self.compras(), self.ao_inventaria(), S.SYNC["erro"]), ([], [("comprado", {"nome": "Creme de mãos"}), volta], None))
         # o de antes recusa o vazio, e o de agora diz que não havia nada para devolver: nenhum dos dois é «não respondeu»
         for status, resposta in ((400, None), (409, None), (200, {"ok": False, "aviso": "Ficou como estava."})):
             del self.inv.pedidos[:]
             self.inv.status, self.inv.resposta = status, resposta
-            self.assertEqual((S.inventario_desfazer("Creme de mãos", ""), len(self.inv.pedidos)), ({"ok": False, "aviso": ""}, 1), status)
+            self.assertEqual((S.inventaria_desfazer("Creme de mãos", ""), len(self.inv.pedidos)), ({"ok": False, "aviso": ""}, 1), status)
 
     def test_o_arquivo_da_1_152_0(self):
         """A 1.152.0 guardava só o dia: o item concluído antes de atualizar e reaberto depois desfaz a compra, como antes."""
@@ -644,9 +644,9 @@ class SincronizarAReposicao(BaseSincronizar):
         self.passa(self.creme, "needs_action")
         self.assertEqual((self.compras(), len(self.inv.pedidos), S.SYNC["erro"]), ([], 1, None))
 
-    def test_o_inventario_que_nao_responde(self):
+    def test_o_inventaria_que_nao_responde(self):
         S = self.S
-        with unittest.mock.patch.object(S, "consumiveis_inventario", return_value={"itens": [], "aviso": "O InventarIA não respondeu."}):
+        with unittest.mock.patch.object(S, "consumiveis_inventaria", return_value={"itens": [], "aviso": "O InventarIA não respondeu."}):
             self.passa(self.creme, "completed")
         self.assertEqual((self.compras(), self.desde()["Creme de mãos"], self.inv.pedidos), ([self.HOJE], self.HOJE, []))
         self.passa(self.creme, "needs_action")

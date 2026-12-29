@@ -34,7 +34,7 @@ function linkFora(href, corpo, cls){ return html`<a class="${cls}" href="${href}
 function cabSobre(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgSobre(ic)}</span>${t}</h2></div>`; }
 var NOVIDADES = null;
 function renderAbout(){
-  desenhar(html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
+  desenhar(html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
     class="sobre-topo"><span class="sb-raio" aria-hidden="true">${svgSobre('zap')}</span><h2
     class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>${
     NOVIDADES && NOVIDADES.length ? html`<section class="panel" id="novidades" aria-labelledby="h-novidades">${cabSobre('h-novidades', 'megafone', 'Novidades da versão')}<div

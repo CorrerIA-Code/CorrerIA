@@ -46,7 +46,7 @@ async def main():
                 cabe = await pg.evaluate("() => { const t = document.getElementById('maisAbas'); return t.scrollWidth <= t.clientWidth + 2 }")
                 check("abas-wrap" in cls and (("tem-dir" in cls) == (not cabe)), f"{tag}: a seta só quando as abas não cabem ({cls}, cabe {cabe})")
                 # contrair e expandir, guardado no aparelho
-                h = pg.locator("#h-ia")
+                h = pg.locator("#h-ia > .fold-btn")
                 check(await h.get_attribute("aria-expanded") == "true", f"{tag}: IA do Home Assistant fecha e abre, aberta de início")
                 await h.click()
                 await pg.wait_for_timeout(200)
@@ -55,7 +55,7 @@ async def main():
                 await pg.wait_for_timeout(1200)
                 await abrir_mais(pg, "integracoes")
                 await pg.wait_for_timeout(400)
-                check(await pg.locator("#h-ia").get_attribute("aria-expanded") == "false", f"{tag}: continua fechada ao abrir de novo")
+                check(await pg.locator("#h-ia > .fold-btn").get_attribute("aria-expanded") == "false", f"{tag}: continua fechada ao abrir de novo")
                 await pg.locator("#h-ia").click()
                 await pg.wait_for_timeout(200)
                 check(await pg.locator("#usarIA").is_visible() or await pg.locator("label[for=usarIA]").is_visible(), f"{tag}: abre de novo")

@@ -1746,7 +1746,7 @@ class TestBens(TelaSistema):
     def chamadas(self):
         return self.js("window.__bens.chamadas")
 
-    def test_atualizar_do_inventario_mostra_procurando_e_depois_o_novo_total(self):
+    def test_atualizar_do_inventaria_mostra_procurando_e_depois_o_novo_total(self):
         self.abrir(base(bancos=BANCOS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"}, bens=BENS)
         self.assertEqual(self.limpo("#bens .linha-sw span"), "R$ 30.000 em 12 itens do InventarIA no patrimônio.")
         self.segurar()
@@ -1768,7 +1768,7 @@ class TestBens(TelaSistema):
         self.soltar()
         self.assertEqual((self.folha(), self.limpo("#folhas .stat-duo > div b")), ("Bens da casa", "R$ 31.500"))
 
-    def test_inventario_fora_do_ar_tenta_de_novo(self):
+    def test_inventaria_fora_do_ar_tenta_de_novo(self):
         self.abrir(base(bancos=BANCOS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"}, bens={"ok": False, "motivo": "O InventarIA não respondeu."})
         self.assertEqual(self.limpo("#bens .status"), "O InventarIA não respondeu.")
         self.clicar('#bens [data-a="bens-atualizar"]')
@@ -1856,6 +1856,18 @@ class TestBens(TelaSistema):
         self.clicar('#perda-bens [data-a="bens-dir"][data-k="moveis"][data-v="1"]')
         self.esperar()
         self.assertEqual(self.dados()["ajustes"]["bens_taxas"]["moveis"], 3, "Perde de novo")
+
+    def test_the_chosen_direction_stays_at_zero_percent(self):
+        """Com 0%, o número não guarda o sinal: o Valoriza escolhido continua marcado quando a tela é desenhada de novo e vale para a % seguinte."""
+        self.abrir(base(investimentos=[CARRO, PRAIA]), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"}, bens=BENS)
+        self.perda("moveis", "0", 0)
+        self.assertEqual(self.dir_on("moveis"), "Perde")
+        self.clicar('#perda-bens [data-a="bens-dir"][data-k="moveis"][data-v="-1"]')
+        self.js("(T.render(), true)")
+        self.assertEqual((self.dir_on("moveis"), self.dir_on("veiculos")), ("Valoriza", "Perde"))
+        self.assertEqual(self.pg.get_attribute('#perda-bens [data-bens-taxa="moveis"]', "aria-label"), "Valorização por ano de Móveis, em %")
+        self.perda("moveis", "4", -4)
+        self.assertEqual(self.dir_on("moveis"), "Valoriza")
 
     def test_bens_que_valorizam_dizem_quanto_ganham(self):
         self.abrir(base(investimentos=[CARRO]), bens={**BENS, "perde_ano": -900})

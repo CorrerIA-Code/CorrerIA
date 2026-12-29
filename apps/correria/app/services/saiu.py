@@ -46,7 +46,7 @@ CHOVE = ("rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail")
 
 
 def dos_estados(estados):
-    """O mesmo do GENTE, tirado dos estados: o site próprio não responde a modelos."""
+    """O mesmo do GENTE, tirado dos estados: o site do CorrerIA não responde a modelos."""
     e = [(s, s.get("attributes") or {}) for s in estados if str(s.get("entity_id") or "").startswith("person.")]
     return [[a.get("friendly_name") or s["entity_id"], s.get("state"), len(a.get("device_trackers") or [])] for s, a in e]
 

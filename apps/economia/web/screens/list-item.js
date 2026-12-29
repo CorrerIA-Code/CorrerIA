@@ -75,7 +75,7 @@ export function blocoHistorico(x){
   var Y = function(v){ return max > min ? H - P - (v - min) / (max - min) * (H - 2 * P) : H / 2; };
   var pts = d.map(function(y){ return X(y).toFixed(1) + ',' + Y(y[1]).toFixed(1); }).join(' ');
   var dm = function(iso){ return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
-  var graf = html`<svg class="hist-graf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="O menor preço de cada dia, de ${dm(d[0][0])} a ${dm(ult[0])}"><line
+  var graf = html`<svg class="hist-graf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="O menor preço de cada dia: ${d.map(function(y){ return dm(y[0]) + ', ' + brl.format(y[1]); }).join('; ')}"><line
     class="hist-media" x1="${P}" x2="${W - P}" y1="${Y(media).toFixed(1)}" y2="${Y(media).toFixed(1)}"/><polyline
     class="hist-linha" points="${pts}"/><circle
     class="hist-ponto" cx="${X(ult).toFixed(1)}" cy="${Y(ult[1]).toFixed(1)}" r="3.5"/></svg>`;

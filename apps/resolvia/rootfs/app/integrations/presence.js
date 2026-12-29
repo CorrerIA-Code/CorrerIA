@@ -10,7 +10,7 @@ import { log } from "../shared/http.js";
 import {
   SHARE_DIR, store, todoStates, appDueIds, appDescIds, rawStates, roomsOn, itemsOn, ownersOn, consertosOn, TELA_ARQ,
 } from "../services/context.js";
-import { inventario } from "../services/wiring.js";
+import { inventaria } from "../services/wiring.js";
 import { repeatMap, voltaMap, registries, lookOfLists } from "../services/lists.js";
 
 export let lastRepeat = "";
@@ -61,10 +61,10 @@ export function publishPresence() {
     const prazos = !store.prefs.app.due_off;
     // comodos: the rooms of the InventarIA and the room of each task, so the CronologIA shows and asks for them too
     // 2.169.0: with the color of each room (the one of the InventarIA), so the CronologIA paints its buttons with it too
-    const comodos = roomsOn() && inventario.state.comodos.length ? { lista: inventario.state.comodos.map((c) => ({ id: c.id, nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), ...(c.cor ? { cor: c.cor } : {}) })), tarefas: store.rooms } : null;
+    const comodos = roomsOn() && inventaria.state.comodos.length ? { lista: inventaria.state.comodos.map((c) => ({ id: c.id, nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), ...(c.cor ? { cor: c.cor } : {}) })), tarefas: store.rooms } : null;
     // equipamentos: the items of the InventarIA (with their room) and the item of each task
     // 2.185.6: sem a resposta do InventarIA, as ligações vão mesmo sem os nomes: sem elas, ele achava Usar equipamentos desligado
-    const equipamentos = itemsOn() && (inventario.state.itens.length || inventario.state.erro) ? { lista: inventario.state.itens.map((i) => ({ id: i.id, nome: i.nome, comodo: inventario.nameOf(i.comodo) || "" })), tarefas: store.equips } : null;
+    const equipamentos = itemsOn() && (inventaria.state.itens.length || inventaria.state.erro) ? { lista: inventaria.state.itens.map((i) => ({ id: i.id, nome: i.nome, comodo: inventaria.nameOf(i.comodo) || "" })), tarefas: store.equips } : null;
     // donos: whose each list is (De quem é, 2.42.0+): the CronologIA shows it only to that person
     const donos = ownersOn() ? store.owners : {};
     // listas: the lists that take a new task, as Nova tarefa here shows them (the name and the color of the app, in its

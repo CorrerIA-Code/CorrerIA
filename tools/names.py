@@ -10,7 +10,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APPS = ("correria", "economia", "gerencia", "inventario", "odisseia")
+APPS = ("correria", "economia", "gerencia", "inventaria", "odisseia")
 
 
 def tree(path):

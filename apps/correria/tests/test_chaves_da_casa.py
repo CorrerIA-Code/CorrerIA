@@ -31,7 +31,7 @@ class NoServidorDaCasa(NoServidor, RBase):
             self.addCleanup(p.stop)
         self.como("u-ana")
         self.assertEqual(self.j("/api/config", {"planilhas_on": True, "notebook_on": True, "whatsapp": True})[0], 200)
-        self.site.base = "site"  # o Outlook só existe no site próprio
+        self.site.base = "site"  # o Outlook só existe no site do CorrerIA
         self.agendas.levar()
         self.agendas.mudar({"qual": "outlook", "on": True})
 

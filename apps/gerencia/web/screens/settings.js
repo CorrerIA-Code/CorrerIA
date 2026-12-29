@@ -10,10 +10,11 @@ import { api } from "../core/save.js";
 import { S } from "../core/state.js";
 import { corDiaOn, temaAqui } from "../core/theme.js";
 import { MESES_LONGOS, compHoje, compOn, contas, diaMes, faixaComp, fechaCfg, fimComp, maiuscula, nomeConta, numeroOutro, recebimentosFixos } from "../helpers/cash-math.js";
-import { brl, esc } from "../helpers/format.js";
+import { brl } from "../helpers/format.js";
 import { hexDaCor } from "../helpers/investments-math.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
+import { html, juntar, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { cardCompras, cardEmail, cardOpenFinance, emailOn } from "./bill-emails.js";
 import { dividirOn, mediaVariaveis } from "./cash-flow.js";
@@ -60,20 +61,20 @@ export function maisIntegracoes() {
     ...(iaOn() ? [['sensor.gerencia_ia_hoje', 'pedidos à IA hoje, com erros, limite e tokens estimados']] : []),
   ];
   // a ordem da família: os outros apps › CorrerIA › IA › Falar › Uso da IA › (as faturas por e-mail) › Sensores
-  return cardOutrosApps(a) + cardBens(a) + cardCorreria(a) + cardIA() + (iaOn() ? cardMemoria() + cardFalar() + cardUsoIA() + cardEmail() + cardSenhas() : '') + cardCompras() + cardOpenFinance() + (daCasa().aparelhos ? cardEnergia() : '') + cardSalarioHora() + cardCotacoes() + `
-    ${!daCasa().ha ? '' : `<section class="card" id="sensores">${maisCab('activity', 'Sensores no Home Assistant')}
+  return html`${cardOutrosApps(a)}${cardBens(a)}${cardCorreria(a)}${cardIA()}${iaOn() ? pedacos([cardMemoria(), cardFalar(), cardUsoIA(), cardEmail(), cardSenhas()]) : ''}${cardCompras()}${cardOpenFinance()}${daCasa().aparelhos ? cardEnergia() : ''}${cardSalarioHora()}${cardCotacoes()}
+    ${!daCasa().ha ? '' : html`<section class="card" id="sensores">${maisCab('activity', 'Sensores no Home Assistant')}
       ${linhaChave('sensores', sens, 'Criar sensores', 'O que o GerencIA acompanha aparece no Home Assistant, para usar em painéis e automações.')}
-      ${sens ? `<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([e, o]) => `<div class="sensor-row"><code>${e}</code><span>${esc(o)}</span></div>`).join('')}</div></div>` : ''}
+      ${sens ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([e, o]) => html`<div class="sensor-row"><code>${e}</code><span>${o}</span></div>`)}</div></div>` : ''}
     </section>`}`;
 }
 
 /* --------- Aparência */
 export function maisAparencia() {
   const cor = corAppAtual(), tema = temaAqui();
-  return `<section class="card" id="tema">${maisCab('contrast', 'Tema')}
+  return html`<section class="card" id="tema">${maisCab('contrast', 'Tema')}
       ${maisLead('Cada aparelho guarda a sua escolha.')}
       <div class="seg temas" role="radiogroup" aria-label="Tema">${[['auto', 'Sistema', 'smartphone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']].map(([k, n, i]) =>
-        `<button role="radio" aria-checked="${tema === k}" class="${tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`).join('')}</div></section>
+        html`<button role="radio" aria-checked="${tema === k}" class="${tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div></section>
     <section class="card" id="cor">${maisCab('palette', 'Cor do app')}
       ${maisLead('Vale para todos os aparelhos.')}
       ${linhaChave('cor_dia', corDiaOn(), 'Cor do dia', 'Muda a cor do app todo dia.')}
@@ -88,23 +89,22 @@ export const antesTxt = n => n ? `${n} dia${n === 1 ? '' : 's'} antes` : 'No dia
 function escolhaHora(k, vale) {
   const outro = !HORAS_AVISO.includes(vale), horas = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
   if (!horas.includes(vale)) horas.push(vale), horas.sort();
-  return `<div class="campo esc-hora">${rotuloCampo('clock', 'Horário')}<div class="seg mini" data-sc-grade role="radiogroup" aria-label="Horário">${HORAS_AVISO.map(h =>
-    `<button class="${h === vale ? 'on' : ''}" role="radio" aria-checked="${h === vale}" data-a="aviso-hora" data-k="${k}" data-v="${h}">${ic('clock', 'ic-s')}${h}</button>`).join('')}${
-    btOutro(outro, `role="radio" aria-checked="${outro}" data-a="aviso-hora" data-k="${k}" data-v="${outro ? vale : '20:00'}"`)}</div>${
-    outro ? `<div class="outro-n"><select class="inp" data-aviso-hora="${k}" aria-label="Outro horário">${horas.map(x => `<option value="${x}"${x === vale ? ' selected' : ''}>${x}</option>`).join('')}</select></div>` : ''}</div>`;
+  return html`<div class="campo esc-hora">${rotuloCampo('clock', 'Horário')}<div class="seg mini" data-sc-grade role="radiogroup" aria-label="Horário">${HORAS_AVISO.map(h =>
+    html`<button class="${h === vale ? 'on' : ''}" role="radio" aria-checked="${h === vale}" data-a="aviso-hora" data-k="${k}" data-v="${h}">${ic('clock', 'ic-s')}${h}</button>`)}${
+    btOutro(outro, { role: 'radio', 'aria-checked': outro, 'data-a': 'aviso-hora', 'data-k': k, 'data-v': outro ? vale : '20:00' })}</div>${
+    outro ? html`<div class="outro-n"><select class="inp" data-aviso-hora="${k}" aria-label="Outro horário">${horas.map(x => html`<option value="${x}" .selected=${live(x === vale)}>${x}</option>`)}</select></div>` : ''}</div>`;
 }
 function avisoContas() {
   const a = S.d.ajustes, on = a.conta_aviso === true;
-  return linhaChave('conta_aviso', on, 'Avisar no celular', 'As contas que vencem e as atrasadas, numa mensagem por dia.') + (on ? subOpcoes(`${escolhaHora('conta_aviso_hora', a.conta_aviso_hora || '09:00')}
+  return pedacos([linhaChave('conta_aviso', on, 'Avisar no celular', 'As contas que vencem e as atrasadas, numa mensagem por dia.'), on ? subOpcoes(html`${escolhaHora('conta_aviso_hora', a.conta_aviso_hora || '09:00')}
       <div class="campo esc-dias">${rotuloCampo('calendar', 'Quantos dias antes')}${escolhaDias('conta_aviso_dias', 'conta-dias', CONTA_DIAS, a.conta_aviso_dias ?? 1, 'Quantos dias antes', '', '', ' antes')}</div>
-      ${quemRecebe('conta_aviso_para', true, 'contas')}`) : '');
+      ${quemRecebe('conta_aviso_para', true, 'contas')}`) : '']);
 }
-const avisoInvest = () => linhaChave('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: 7 dias antes e no dia, às 9h.')
-  + (S.d.ajustes.inv_aviso === true ? subOpcoes(quemRecebe('inv_aviso_para', true, 'investimentos')) : '');
+const avisoInvest = () => pedacos([linhaChave('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: 7 dias antes e no dia, às 9h.'), S.d.ajustes.inv_aviso === true ? subOpcoes(quemRecebe('inv_aviso_para', true, 'investimentos')) : '']);
 /* --------- Opções: o jeito de o app funcionar, para a casa toda */
 export function maisOpcoes() {
   const a = S.d.ajustes;
-  return `<section class="card" id="op-inicio">${maisCab('clock', 'Agora')}
+  return html`<section class="card" id="op-inicio">${maisCab('clock', 'Agora')}
       ${linhaChave('dicas', a.dicas !== false, 'Dicas de economia', iaOn() ? 'No Agora, os planos anuais mais baratos e as categorias acima da média.'
         : 'No Agora, as categorias acima da média. Os planos anuais precisam da IA.')}</section>
     ${opcoesDicas()}
@@ -129,27 +129,27 @@ export function maisOpcoes() {
 const FECHA_OPS = [['ultimo', 'No último dia', 'calendar'], ['dia', 'Num dia fixo', 'calendar-days'], ['salario', 'No salário', 'wallet']];
 function opcoesFecha() {
   const a = S.d.ajustes, modo = ['dia', 'salario'].includes(a.mes_fecha) ? a.mes_fecha : 'ultimo';
-  const seg = `<div class="seg comp-seg" role="radiogroup" aria-label="O mês fecha">${FECHA_OPS.map(([k, n, i]) =>
-    `<button class="${k === modo ? 'on' : ''}" role="radio" aria-checked="${k === modo}" data-a="comp-modo" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`).join('')}</div>`;
-  let h = `<div class="comp-campo"><div class="linha-sw sem-sw"><div>${tituloLinha('calendar-days', 'O mês fecha')}<span>O Caixa, o Fluxo e o Fim do mês contam o mês até esse dia.</span></div></div>${seg}`;
-  if (modo === 'ultimo') return h + '</div>';
+  const seg = html`<div class="seg comp-seg" role="radiogroup" aria-label="O mês fecha">${FECHA_OPS.map(([k, n, i]) =>
+    html`<button class="${k === modo ? 'on' : ''}" role="radio" aria-checked="${k === modo}" data-a="comp-modo" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`)}</div>`;
+  let h = html`<div class="linha-sw sem-sw"><div>${tituloLinha('calendar-days', 'O mês fecha')}<span>O Caixa, o Fluxo e o Fim do mês contam o mês até esse dia.</span></div></div>${seg}`;
+  if (modo === 'ultimo') return html`<div class="comp-campo">${h}</div>`;
   let sub = '';
   if (modo === 'dia') {
     const d = fechaCfg().dia;
-    sub = `<div class="campo">${rotuloCampo('calendar', 'Dia', 'comp-dia')}<select class="inp" id="comp-dia" data-comp="dia" aria-label="Dia em que o mês fecha">${
-      Array.from({ length: 28 }, (_, k) => k + 1).map(n => `<option value="${n}"${n === d ? ' selected' : ''}>Dia ${n}</option>`).join('')}</select></div>`;
+    sub = html`<div class="campo">${rotuloCampo('calendar', 'Dia', 'comp-dia')}<select class="inp" id="comp-dia" data-comp="dia" aria-label="Dia em que o mês fecha">${
+      Array.from({ length: 28 }, (_, k) => k + 1).map(n => html`<option value="${n}" .selected=${live(n === d)}>Dia ${n}</option>`)}</select></div>`;
   } else {
     const recs = recebimentosFixos(), v = a.mes_fixo || '';
-    sub = recs.length ? `<div class="campo">${rotuloCampo('repeat', 'Recebimento', 'comp-rec')}<select class="inp" id="comp-rec" data-comp="fixo" aria-label="Recebimento do salário">
-        <option value=""${recs.some(r => r.id === v) ? '' : ' selected'}>Escolha</option>${recs.map(r => `<option value="${esc(r.id)}"${r.id === v ? ' selected' : ''}>${esc(r.descricao || 'Recebimento')} · todo dia ${+r.dia || 1}</option>`).join('')}</select></div>`
-      : `<p class="nota">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
+    sub = recs.length ? html`<div class="campo">${rotuloCampo('repeat', 'Recebimento', 'comp-rec')}<select class="inp" id="comp-rec" data-comp="fixo" aria-label="Recebimento do salário">
+        <option value="" .selected=${live(!recs.some(r => r.id === v))}>Escolha</option>${recs.map(r => html`<option value="${r.id}" .selected=${live(r.id === v)}>${r.descricao || 'Recebimento'} · todo dia ${+r.dia || 1}</option>`)}</select></div>`
+      : html`<p class="nota">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
   }
   if (compOn()) {
     const ym = compHoje(), fim = fimComp(ym), nm = MESES_LONGOS[+ym.slice(5) - 1];
-    sub += `<p class="comp-ex">${ic('info', 'ic-s')}<span>Agora: <b>${maiuscula(nm)}, de ${faixaComp(ym)}</b>. ${fechaCfg().modo === 'salario'
-      ? `O salário que entra em ${diaMes(fim)} paga o que vence até lá: entra em ${nm}.` : `O que vence até ${diaMes(fim)} entra em ${nm}.`}</span></p>`;
+    sub = juntar(sub, html`<p class="comp-ex">${ic('info', 'ic-s')}<span>Agora: <b>${maiuscula(nm)}, de ${faixaComp(ym)}</b>. ${fechaCfg().modo === 'salario'
+      ? `O salário que entra em ${diaMes(fim)} paga o que vence até lá: entra em ${nm}.` : `O que vence até ${diaMes(fim)} entra em ${nm}.`}</span></p>`);
   }
-  return h + subOpcoes(sub) + '</div>';
+  return html`<div class="comp-campo">${h}${subOpcoes(sub)}</div>`;
 }
 /* Os logins do Home Assistant que abrem o GerencIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
    acesso.py). */
@@ -158,14 +158,14 @@ function opcoesAcesso() {
   const A = S.acesso;
   if (A === undefined && !FALTA.has('acesso')) carregarAcesso();
   if (A && !A.administra) return '';
-  let h = `<section class="card" id="op-acesso">${maisCab('lock', 'Quem abre este app')}`;
-  if (!A) return h + (faltaCartao('acesso') || `<p class="nota">Procurando os logins da casa…</p>`) + '</section>';
-  h += `<div class="seg" role="radiogroup" aria-label="Quem abre este app">${[[true, 'users', 'Todos da casa'], [false, 'user', 'Só alguns']].map(([k, i, n]) =>
-    `<button class="${A.todos === k ? 'on' : ''}" role="radio" aria-checked="${A.todos === k}" data-a="acesso-todos" data-v="${k ? 1 : ''}">${ic(i, 'ic-s')}${n}</button>`).join('')}</div>`;
-  if (!A.todos) h += subOpcoes(`<div class="campo"><label>${ic('users', 'ic-s')}Quem pode abrir</label><div class="chips c2">${A.logins.map(u =>
-    `<button class="chip quem-p${u.pode ? ' on' : ''}" data-a="acesso-quem" data-v="${esc(u.id)}" aria-pressed="${u.pode}"${u.admin ? ' disabled' : ''}>${ic(u.admin ? 'lock' : 'user', 'ic-s')}<span>${esc(u.nome)}</span></button>`).join('')}</div>
-    <p class="nota">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div>`);
-  return h + '</section>';
+  let h = juntar(maisCab('lock', 'Quem abre este app'));
+  if (!A) return html`<section class="card" id="op-acesso">${h}${faltaCartao('acesso') || html`<p class="nota">Procurando os logins da casa…</p>`}</section>`;
+  h = juntar(h, html`<div class="seg" role="radiogroup" aria-label="Quem abre este app">${[[true, 'users', 'Todos da casa'], [false, 'user', 'Só alguns']].map(([k, i, n]) =>
+    html`<button class="${A.todos === k ? 'on' : ''}" role="radio" aria-checked="${A.todos === k}" data-a="acesso-todos" data-v="${k ? 1 : ''}">${ic(i, 'ic-s')}${n}</button>`)}</div>`);
+  h = juntar(h, (!A.todos) ? subOpcoes(html`<div class="campo"><label>${ic('users', 'ic-s')}Quem pode abrir</label><div class="chips c2">${A.logins.map(u =>
+    html`<button class="chip quem-p${u.pode ? ' on' : ''}" data-a="acesso-quem" data-v="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? 'lock' : 'user', 'ic-s')}<span>${u.nome}</span></button>`)}</div>
+    <p class="nota">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div>`) : '');
+  return html`<section class="card" id="op-acesso">${h}</section>`;
 }
 function carregarAcesso() {
   if (S.acessoPedido) return;
@@ -176,10 +176,10 @@ export const gravarAcesso = c => api.acesso(c);
 // que abre o app direto (Atalho fixado do app do Home Assistant no Android). Fora do Home Assistant, não aparece.
 function opcoesAtalho() {
   if (!S.atalho) return '';
-  return `<section class="card" id="op-atalho">${maisCab('smartphone', 'Atalho no celular')}
+  return html`<section class="card" id="op-atalho">${maisCab('smartphone', 'Atalho no celular')}
     ${maisLead('Um ícone na tela inicial do celular que abre o GerencIA direto.')}
     <ol class="passos"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-    <div class="campo"><label class="lbl" for="op-atalho-c">Caminho</label><div class="copiar"><input id="op-atalho-c" class="inp" readonly value="${esc(S.atalho)}"><button class="btn out" data-a="copiar" data-v="op-atalho-c">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
+    <div class="campo"><label class="lbl" for="op-atalho-c">Caminho</label><div class="copiar"><input id="op-atalho-c" class="inp" readonly .value=${valorVivo(S.atalho)}><button class="btn out" data-a="copiar" data-v="op-atalho-c">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
 }
 // Copiar um texto que não está num campo: sem a área de transferência (http), vai por um campo escondido
 export async function copiarTexto(t, msg) {
@@ -202,28 +202,28 @@ function opcoesDicas() {
   const a = S.d.ajustes;
   if (a.dicas === false || !iaOn()) return '';
   const auto = a.dicas_auto !== false, aviso = a.dicas_aviso === true, freq = DICAS_FREQ[a.dicas_freq] ? a.dicas_freq : numeroOutro(a.dicas_freq, 'dias') || 'mes';
-  let h = `<section class="card" id="op-dicas">${maisCab('percent', 'Dicas de economia')}
+  let h = juntar(html`${maisCab('percent', 'Dicas de economia')}
     ${maisLead('A IA confere as assinaturas e mostra no Agora onde dá para economizar.')}
-    ${linhaChave('dicas_auto', auto, 'Conferir sozinho', 'O app confere cada assinatura nova assim que você a põe.')}`;
+    ${linhaChave('dicas_auto', auto, 'Conferir sozinho', 'O app confere cada assinatura nova assim que você a põe.')}`);
   // de quanto em quanto tempo, como as escolhas do ResolvIA (a assinatura nova é conferida logo)
-  if (auto) h += subOpcoes(escolhaDias('dicas_freq', 'dicas-freq', Object.entries(DICAS_FREQ).map(([k, [t]]) => [k, t]), freq, 'De quanto em quanto tempo', 'A cada', ' op-freq'));
-  h += linhaChave('dicas_aviso', aviso, 'Avisar no celular', 'Avisa quando aparece uma dica nova.');
-  if (aviso) h += subOpcoes(quemRecebe());
-  return h + '</section>';
+  h = juntar(h, auto ? subOpcoes(escolhaDias('dicas_freq', 'dicas-freq', Object.entries(DICAS_FREQ).map(([k, [t]]) => [k, t]), freq, 'De quanto em quanto tempo', 'A cada', ' op-freq')) : '');
+  h = juntar(h, linhaChave('dicas_aviso', aviso, 'Avisar no celular', 'Avisa quando aparece uma dica nova.'));
+  h = juntar(h, aviso ? subOpcoes(quemRecebe()) : '');
+  return html`<section class="card" id="op-dicas">${h}</section>`;
 }
 // Faturas por e-mail: o aviso no celular quando uma fatura fica pronta para conferir (como o das dicas)
 function opcoesEmail() {
   if (!emailOn()) return '';
   const aviso = S.d.ajustes.email_aviso === true;
-  return `<section class="card" id="op-email">${maisCab('mail', 'Faturas por e-mail')}
+  return html`<section class="card" id="op-email">${maisCab('mail', 'Faturas por e-mail')}
     ${maisLead('A IA lê a fatura que chega por e-mail e deixa para você conferir no Agora.')}
     ${linhaChave('email_aviso', aviso, 'Avisar no celular', 'Avisa quando uma fatura do e-mail fica pronta para conferir.')}
     ${aviso ? subOpcoes(quemRecebe('email_para', true, 'email')) : ''}</section>`;
 }
 // o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
-export const subOpcoes = corpo => `<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
+export const subOpcoes = corpo => html`<div class="sub-op"><div class="sub-box">${corpo}</div></div>`;
 // Numa janela, a chave que não é de um campo fica no campo Opções, o último antes do pé, no quadro recuado; fechado, ele diz as que estão ligadas
-export const campoOpcoes = linhas => `<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOpcoes(linhas)}</div>`;
+export const campoOpcoes = linhas => html`<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOpcoes(linhas)}</div>`;
 const DICAS_FREQ = { semana: ['Toda semana', 7], quinzena: ['A cada 15 dias', 15], mes: ['Todo mês', 30] };
 // A frequência das dicas é uma das três ou, no Outro, os dias (os de uma das três voltam a ser ela)
 export const freqDicas = v => DICAS_FREQ[v] ? v : Object.keys(DICAS_FREQ).find(k => DICAS_FREQ[k][1] === +v) || +v;
@@ -235,18 +235,18 @@ export function quemRecebe(chave = 'dicas_para', testar = true, tipo = '') {
   const para = new Set(S.d.ajustes[chave] || []);
   const eu = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;
   const porque = !P || !P.pessoas ? (P && P.erro) || '' : semAviso(eu);
-  let h = `<div class="campo"><label>${ic('users', 'ic-s')}Quem recebe</label>`;
-  if (P === undefined) h += faltaCartao('pessoas') || `<p class="nota">Procurando as pessoas da casa…</p>`;
-  else if (!P || !P.pessoas) h += `<p class="nota">${esc((P && P.erro) || 'Não consegui ver as pessoas da casa.')}</p>`;
-  else if (!P.pessoas.length) h += `<p class="nota">${daCasa().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`;
+  let h = juntar(html`<label>${ic('users', 'ic-s')}Quem recebe</label>`);
+  if (P === undefined) h = juntar(h, faltaCartao('pessoas') || html`<p class="nota">Procurando as pessoas da casa…</p>`);
+  else if (!P || !P.pessoas) h = juntar(h, html`<p class="nota">${(P && P.erro) || 'Não consegui ver as pessoas da casa.'}</p>`);
+  else if (!P.pessoas.length) h = juntar(h, html`<p class="nota">${daCasa().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`);
   else {
     // Os botões das pessoas de todo o app (o .chip, com a cor de cada uma), o «sem celular» embaixo do nome
-    h += `<div class="chips c2">${P.pessoas.map(p => { const c = hexDaCor(p.cor), on = para.has(p.id); return `<button class="chip quem-p${on ? ' on' : ''}${c ? ' pcor' : ''}" data-a="aviso-pessoa" data-k="${chave}" data-v="${esc(p.id)}" aria-pressed="${on}"${c ? ` style="--c:${c}"` : ''}>${c ? '<span class="bol"></span>' : ic('user', 'ic-s')}<span>${esc(p.nome)}${p.celular ? '' : '<small>sem celular</small>'}</span></button>`; }).join('')}</div>`;
+    h = juntar(h, html`<div class="chips c2">${P.pessoas.map(p => { const c = hexDaCor(p.cor), on = para.has(p.id); return html`<button class="chip quem-p${on ? ' on' : ''}${c ? ' pcor' : ''}" data-a="aviso-pessoa" data-k="${chave}" data-v="${p.id}" aria-pressed="${on}" style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="bol"></span>` : ic('user', 'ic-s')}<span>${p.nome}${p.celular ? '' : html`<small>sem celular</small>`}</span></button>`; })}</div>`);
     const sem = P.pessoas.filter(p => para.has(p.id) && !p.celular).map(p => p.nome);
-    if (sem.length) h += `<p class="nota">Sem celular para ${esc(juntarE(sem))}: ${daCasa().comoLigar}</p>`;
+    h = juntar(h, sem.length ? html`<p class="nota">Sem celular para ${juntarE(sem)}: ${daCasa().comoLigar}</p>` : '');
   }
   // O porquê do Testar desligado numa nota embaixo, com os textos do CorrerIA (no celular o title não aparece)
-  return h + '</div>' + (testar ? `<button class="btn out op-testar" data-a="aviso-testar"${tipo ? ` data-v="${tipo}"` : ''}${eu && eu.celular ? '' : ' disabled'}>${ic('send')}Testar no meu celular</button>${porque ? `<p class="nota op-porque">${esc(porque)}</p>` : ''}` : '');
+  return html`<div class="campo">${h}</div>${testar ? html`<button class="btn out op-testar" data-a="aviso-testar" data-v=${tipo || nothing} ?disabled=${!(eu && eu.celular)}>${ic('send')}Testar no meu celular</button>${porque ? html`<p class="nota op-porque">${porque}</p>` : ''}` : ''}`;
 }
 export function carregarPessoasAviso() {
   if (S.avisoPedido) return S.avisoPedido;

@@ -1487,7 +1487,7 @@ class TestCategorias(Caixa):
     def comps(self, card="#cx-por-categoria"):
         """Cada categoria de um cartão: nome, valor do mês e a porcentagem (com a variação, se houver)."""
         return self.js("[...document.querySelectorAll(a + ' .comp')].map(c => [c.querySelector('.nm b').textContent, "
-                       "c.querySelector('.vl').firstChild.textContent, c.querySelector('.vl small').textContent])", card)
+                       "[...c.querySelector('.vl').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent, c.querySelector('.vl small').textContent])", card)
 
     def test_gastos_e_recebimentos_por_categoria(self):
         # Os dois cartões

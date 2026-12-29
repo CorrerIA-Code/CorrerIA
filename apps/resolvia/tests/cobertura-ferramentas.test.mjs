@@ -8,7 +8,7 @@ import { Ferramentas, ErroFerramenta } from "../rootfs/app/ai/ferramentas.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Placar } from "../rootfs/app/integrations/placar.js";
-import { Inventario } from "../rootfs/app/integrations/inventario.js";
+import { Inventaria } from "../rootfs/app/integrations/inventaria.js";
 import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
@@ -28,8 +28,8 @@ function montar({ on = TUDO, lists = listas(), extras = {} } = {}) {
   const log = fakeLog();
   const store = new Store(path.join(dir, "data"), log);
   const share = path.join(dir, "share");
-  const inventario = new Inventario({ shareDir: share, log });
-  inventario.state = { encontrado: true, comodos: [{ id: "sala", nome: "Sala" }], itens: [{ id: "lustre", nome: "Lustre", comodo: "sala" }] };
+  const inventaria = new Inventaria({ shareDir: share, log });
+  inventaria.state = { encontrado: true, comodos: [{ id: "sala", nome: "Sala" }], itens: [{ id: "lustre", nome: "Lustre", comodo: "sala" }] };
   const byId = new Map(lists.map((l) => [l.id, l]));
   const recurring = new Recurring({ ha: { ready: true, send: async () => ({}) }, store, log, states: new Map(), now: () => AGORA.getTime() });
   const calls = [];
@@ -52,7 +52,7 @@ function montar({ on = TUDO, lists = listas(), extras = {} } = {}) {
     store,
     recurring,
     placar: new Placar({ shareDir: share }),
-    inventario,
+    inventaria,
     on: () => on,
     userOf: async () => null,
     pointsPlan: () => ({ points: 0 }),

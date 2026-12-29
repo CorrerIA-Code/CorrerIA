@@ -24,19 +24,19 @@ UNIT = {
     "cronologia": {"run": NODE.format("cronologia"), "language": "JavaScript"},
     "memoria": {"run": NODE.format("memoria"), "language": "JavaScript"},
     "gerencia": {"run": PYTHON.format("gerencia"), "parts": 3, "browser": True, "apt": "qpdf poppler-utils", "screen": True},
-    "inventario": {"run": "python ../../tools/coverage.py inventario --suite $((PART - 1)) --xml coverage.xml", "parts": 2},  # tests/unit e tests/integration
+    "inventaria": {"run": "python ../../tools/coverage.py inventaria --suite $((PART - 1)) --xml coverage.xml", "parts": 2},  # tests/unit e tests/integration
     "economia": {"run": PYTHON.format("economia"), "browser": True},
     "odisseia": {"run": PYTHON.format("odisseia"), "parts": 2, "browser": True, "pip": "pyyaml", "screen": True},
     "correria": {"run": PYTHON.format("correria"), "parts": 5, "browser": True, "screen": True},
 }
 MINIMUM = {"economia": 97}  # os outros, 95: a cobertura do servidor, somando as partes
-VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventario": 3, "economia": 3}  # quantas máquinas
+VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventaria": 3, "economia": 3}  # quantas máquinas
 # o que roda também no Firefox e no WebKit (o motor do Safari): a régua, que abre toda tela com o leitor de tela e o Tab, e o pé, que abre as janelas
 BROWSERS = {"resolvia": ("visual", "rv_regua"), "cronologia": ("visual", "cr_regua cr_pe"), "memoria": ("visual", "regua_check pe_check"),
             "gerencia": ("unit", "test_tela_regua.py"), "odisseia": ("unit", "test_regua.py"), "correria": ("unit", "test_regua.py"),
-            "inventario": ("visual", "e2e_regua"), "economia": ("visual", "ec_regua")}
+            "inventaria": ("visual", "e2e_regua"), "economia": ("visual", "ec_regua")}
 BROWSER_NAMES = {"firefox": "Firefox", "webkit": "WebKit"}
-NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventario": "InventarIA",
+NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventaria": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
 # mudou um destes, mudou o jeito de testar: todos os apps
 EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/build_web.mjs", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
@@ -68,7 +68,7 @@ def tests(apps):
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
     browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "files": BROWSERS[a][1]} for a in apps for b in BROWSER_NAMES]
-    return {"unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventario", "economia")]}
+    return {"unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
 
 
 def version(app):

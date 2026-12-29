@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
-NOME = {"gerencia": "GerencIA", "inventario": "InventarIA", "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}[APP.parent.name]
+NOME = {"gerencia": "GerencIA", "inventaria": "InventarIA", "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}[APP.parent.name]
 if str(APP) not in sys.path:
     sys.path.insert(0, str(APP))
 from shared import manual  # noqa: E402

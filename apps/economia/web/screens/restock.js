@@ -477,7 +477,7 @@ function mandaInv(){
     .then(function(r){ return r.json().then(function(j){ if (!r.ok && !(j && j.erro)) throw new Error('sem o app'); return j || {}; }); })
     .then(function(j){
       guardaInv(invNaFila().filter(function(y){ return y.corpo.k !== x.corpo.k; }));
-      inventarioDisse(x, j);
+      inventariaDisse(x, j);
       return true;
     }).catch(function(){}).then(function(foi){
       clearTimeout(t); INV_VAI = false;
@@ -487,19 +487,19 @@ function mandaInv(){
 window.addEventListener('online', mandaInv);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) mandaInv(); });
 // o Dura até novo ou, no Desfazer, o de antes, sem esperar a próxima leitura. Com o aviso, ele vai depois
-function inventarioDisse(x, j){
+function inventariaDisse(x, j){
   var volta = x.rota === 'desfeito', ate = volta ? x.corpo.dura_ate : j.dura_ate;
   if (!volta && j.aviso && REP_COMP && REP_COMP.con === x.corpo.nome){ REP_COMP.aviso = j.aviso; repComprouTxt(); }
   if (!REP_F || !REP_F.inventario || !(volta ? j.ok || j.aviso : ate)) return;
   arr(REP_F.inventario.itens).forEach(function(c){ if (c && norm(c.nome) === norm(x.corpo.nome)){ if (ate) c.dura_ate = ate; else delete c.dura_ate; } });
   pintaReposicao();
 }
-function repAvisaInventario(nome, dias, em){
+function repAvisaInventaria(nome, dias, em){
   if (MODO !== 'addon' || !nome) return;
   avisaInv('comprado', dias ? {nome:nome, dias:dias, em:em} : {nome:nome, em:em});
 }
 // O Desfazer da compra: lá, o consumível volta a contar de onde estava. Na fila, vai depois do aviso da compra
-export function repDesfazInventario(x){ avisaInv('desfeito', x); }
+export function repDesfazInventaria(x){ avisaInv('desfeito', x); }
 // O item da Reposição do que foi comprado: o de nome igual ou o parecido, nunca o de outro consumível do InventarIA (a compra do Shampoo Kids
 // recomeçava a do Shampoo). A mesma escolha do _repor_do_nome do servidor. O que só se parece com o consumível não leva os parecidos dele (o
 // Sabonete Dove recomeçava o Sabonete líquido)
@@ -519,7 +519,7 @@ export function repComprou(produto){
   if (rep) rep.desde = hojeSP();
   if (con){
     if (MODO === 'addon') INV_ANTES.push({nome:con.nome, dura_ate:con.dura_ate || '', em:hojeSP()});  // para o Desfazer; Vazio, não tinha duração
-    repAvisaInventario(con.nome, 0, hojeSP());
+    repAvisaInventaria(con.nome, 0, hojeSP());
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? repDeDias(d) : null;
   REP_COMP = {produto:produto, em:hojeSP(), rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
@@ -548,7 +548,7 @@ function repEscolheDur(n, un){
     if (c.con) rep.origem = 'inventario';
     estado.reposicao.push(rep);
   } else { rep.cada = n; rep.unidade = un; rep.desde = c.em; }
-  if (c.con) repAvisaInventario(c.con, dias, c.em);
+  if (c.con) repAvisaInventaria(c.con, dias, c.em);
   REP_COMP = null;
   salvar('"' + rep.nome + '" volta ' + repQuandoTxt(rep));
   pintaRepComprou(); pintaReposicao();

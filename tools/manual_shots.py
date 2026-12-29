@@ -31,6 +31,8 @@ import sys
 import threading
 from pathlib import Path
 
+from modules import module_id
+
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT, SCALE = 390, 844, 4 / 3  # 520 px de largura: o dobro dos 260 do manual; mais do que isto só faria o repositório crescer
 TALLEST = 900  # um cartão mais alto do que isto vira a tela a partir do título dele
@@ -43,7 +45,7 @@ SWAP = {
     "resolvia": {"HACS Update Available": "Atualizações", "Problem List": "Problemas", "Shopping list": "Lista de compras", "To-do list": "Lista de tarefas",
                  "Davi Souza": "Ana Exemplo", "Davi": "Ana", "Aurora": "Beto"},
     "gerencia": {"Na prévia, a fala é simulada.": "Transcreve com Home Assistant Cloud.", "Na prévia, a leitura por IA é simulada.": "Usando a IA padrão do Home Assistant."},
-    "inventario": {"Fala simulada da prévia": "Home Assistant Cloud", "Exemplo simulado na prévia": "IA padrão do Home Assistant", "Na prévia, a leitura é simulada.": "Lê fotos e PDF.",
+    "inventaria": {"Fala simulada da prévia": "Home Assistant Cloud", "Exemplo simulado na prévia": "IA padrão do Home Assistant", "Na prévia, a leitura é simulada.": "Lê fotos e PDF.",
                    "administra() && !PREVIEW && !(ACESSO": "administra() && !(ACESSO",
                    "Exemplo da prévia: no Home Assistant, a IA pesquisa as avaliações deste produto e diz se vale a pena.": "Quem comprou gostou: rende bastante e tem o cheiro suave."},
     "economia": {"Davi": "Beto", "Os preços desta aba são ilustrativos, só para mostrar como fica.": "", "GR = GR || {em:": "GR = window.__charts || {em:"},
@@ -212,7 +214,7 @@ SHOTS = {
         "relatorio": "Mais › Relatório › @relatorio",
         "outros-apps": f"{INTEG} › [Integrações com outros apps]",
     },
-    "inventario": {
+    "inventaria": {
         "seguro": "Mais › Relatório › Filtros › Para o seguro",
         "mudancas": "Mais › Categorias › Eletrônicos › Azul › =Escape",
         "tipos": f"{OPCOES} › [Inventário]",
@@ -278,7 +280,7 @@ SHOTS = {
         "cardapio": "Blocos › Editar bloco › +Cardápio da semana › Salvar › Diário de Ana › Cardápio",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
-        "inventario": f"{INTEG} › +Cômodos do InventarIA › [InventarIA]",
+        "inventaria": f"{INTEG} › +Cômodos do InventarIA › [InventarIA]",
         "gravar": f"{INTEG} › +Gravar conversa › Agora › Adicionar › Gravar conversa",
     },
     "economia": {
@@ -394,10 +396,10 @@ class Demo(http.server.SimpleHTTPRequestHandler):
     """A pasta da demonstração, com os nomes dos exemplos trocados (SWAP)."""
 
     def do_GET(self):
-        app = next((name for name in SWAP if self.path.split("?")[0] == f"/apps/{name}/"), None)
+        app = next((name for name in SWAP if self.path.split("?")[0] == f"/apps/{module_id(name)}/"), None)
         if not app:
             return super().do_GET()
-        text = (Path(self.directory) / "apps" / app / "index.html").read_text(encoding="utf-8")
+        text = (Path(self.directory) / "apps" / module_id(app) / "index.html").read_text(encoding="utf-8")
         for old, new in SWAP[app].items():  # nos três em Lit, o esbuild escreve o ç como \xE7
             text = text.replace(old, new).replace("".join(c if ord(c) < 128 else f"\\x{ord(c):02X}" for c in old), new)
         self.send_response(200)
@@ -561,7 +563,7 @@ def open_app(b, base, app):
     c.set_default_navigation_timeout(20000)
     c.add_init_script(JS + house())
     page = c.new_page()
-    page.goto(f"{base}{app}/")
+    page.goto(f"{base}{module_id(app)}/")
     settle(page, 600)
     page.evaluate("() => window.__house()")
     settle(page, 300)

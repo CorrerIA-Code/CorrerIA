@@ -28,7 +28,7 @@ class Casa:
     def __init__(self):
         self.amados = [{"tipo": "produto", "nome": VACA}]
         self.odiados = [{"tipo": "marca", "nome": "Campo Verde"}]
-        self.inventario = True  # False: o InventarIA fora do ar
+        self.inventaria = True  # False: o InventarIA fora do ar
         self.leituras = 0
         self.vazio = False
         self.parecido = False
@@ -54,7 +54,7 @@ class Casa:
 
     def marcas(self, estado):
         d = {"item": "Leite", "estado": estado, "msg": "", "gostos": True}
-        if getattr(self, "sem_inventario", False):  # Ligado no EconomIA, sem o InventarIA compartilhando
+        if getattr(self, "sem_inventaria", False):  # Ligado no EconomIA, sem o InventarIA compartilhando
             d.update(gostos=False, aviso_gostos="O InventarIA não está compartilhando: ligue em InventarIA › Opções.")
         if estado == "pronto":
             d.update(em="2026-12-13T10:00:00-03:00", parecido=self.parecido, lojas=["Mercado Azul", "Mercado Verde"],
@@ -80,7 +80,7 @@ class Casa:
     def post_gosto(self, req):
         b = json.loads(req.post_data)
         self.marcados.append(b)
-        if not self.inventario:
+        if not self.inventaria:
             return 502, {"erro": "O InventarIA não respondeu. Tente de novo."}
         mesmo = lambda o: o["nome"] == b["nome"] and o["tipo"] == b["tipo"]  # noqa: E731
         antes = next(({"gosto": g} for g, ls in (("amei", self.amados), ("odiei", self.odiados)) for o in ls if mesmo(o)), {"gosto": ""})
@@ -183,20 +183,20 @@ async def main():
         check(casa.marcados[-1] == {"nome": VACA, "tipo": "produto", "gosto": ""}, "tirar dos amados")
         check((await pg.text_content("#toast")).startswith('"' + VACA + '" saiu dos amados'), "o aviso de tirar")
         # o Desfazer com o InventarIA fora: o aviso de erro; de novo, volta
-        casa.inventario = False
+        casa.inventaria = False
         await pg.click("#gostoDesfazer")
         await espera(pg, "() => document.getElementById('toast').textContent === 'O InventarIA não respondeu. Tente de novo.'")
-        casa.inventario = True
+        casa.inventaria = True
         await pg.locator("#jnCorpo .marca-l", has_text=VACA).locator('[data-gosto="amei"]').click()
         await espera(pg, "() => document.querySelectorAll('#jnCorpo .marca-l.amada').length === 1")
         # o InventarIA fora: o aviso de erro e tudo como estava
-        casa.inventario = False
+        casa.inventaria = False
         antes = await pg.evaluate(ORDEM)
         await pg.locator("#jnCorpo .marca-l", has_text=SERRA).locator('[data-gosto="amei"]').click()
         await espera(pg, "() => document.getElementById('toast').textContent === 'O InventarIA não respondeu. Tente de novo.'")
         check(await pg.evaluate(ORDEM) == antes and await serra.locator('[data-gosto="amei"]').get_attribute("aria-pressed") == "false"
               and await serra.locator('[data-gosto="amei"]').is_enabled(), "fora do ar: nada muda, e dá para tentar de novo")
-        casa.inventario = True
+        casa.inventaria = True
 
         # escolher: a busca guardada sumiu (o aviso, e a janela fica); depois, o item da lista vira o produto; o Desfazer volta
         api.respostas["POST api/marcas/escolher"] = (400, {"erro": "Essa marca não está mais na busca. Toque em Buscar de novo."})
@@ -223,14 +223,14 @@ async def main():
         casa.recusa, casa.vazio, casa.cai = False, True, 1  # a primeira leitura do andamento cai: a janela segue
         await pg.click('#jnCorpo [data-marcas="de-novo"]')
         await espera(pg, "() => /Não achei Leite nas lojas com busca no site \\(Mercado Azul, Mercado Verde\\)/.test(document.getElementById('jnCorpo').textContent)", 12000)
-        casa.vazio, casa.parecido, casa.sem_inventario = False, True, True
+        casa.vazio, casa.parecido, casa.sem_inventaria = False, True, True
         await pg.click('#jnCorpo [data-marcas="de-novo"]')
         # O parecido sem a frase «Parecido: as lojas não têm com esse nome»; a lista vem como as outras
         await espera(pg, "() => document.querySelectorAll('#jnCorpo .marca-l').length > 0 && /O InventarIA não está compartilhando/.test(document.getElementById('jnCorpo').textContent)", 6000)
         check(await pg.locator("#jnCorpo .marca-l").count() > 0 and "Parecido:" not in await pg.text_content("#jnCorpo"), "o não achei e o parecido, sem a frase")
         check("O InventarIA não está compartilhando: ligue em InventarIA › Opções." in await pg.text_content("#jnCorpo")
               and await pg.locator("#jnCorpo [data-gosto]").count() == 0, "sem o InventarIA: o porquê no lugar do amar e do odiar")
-        casa.sem_inventario = False
+        casa.sem_inventaria = False
         # O Buscar preço do cartão busca só o preço, sem a janela (o Buscar item abre sempre o Escolher a marca)
         await pg.click("#jnX")
         await espera(pg, "() => document.getElementById('janela').hidden")

@@ -85,7 +85,7 @@ def _open_facts(ean):
     return (nome, OPEN_FACTS.get(str(p.get("product_type") or "food"), "Open Food Facts")) if nome else None
 
 
-def _ean_inventario(ean):
+def _ean_inventaria(ean):
     """Consulta o EAN no InventarIA conectado (aproveita cache local de EAN, Open Facts e chave da SI5 Global)."""
     j = inventory._integracao_de("inventario") or {}
     chave = str(j.get("chave") or "").strip()
@@ -135,7 +135,7 @@ def produto_por_ean(ean, cfg):
         if achou:
             c = achou[0]
             return {"ok": True, "ean": ean, "nome": c["nome"], "fonte": loja["nome"], "preco": c["preco"], "link": c["link"], "na_lista": na_lista[:1]}
-    inv = _ean_inventario(ean)
+    inv = _ean_inventaria(ean)
     if inv:
         return {"ok": True, "ean": ean, "nome": inv["nome"], "fonte": inv["fonte"], "na_lista": na_lista[:1]}
     achado = _open_facts(ean)

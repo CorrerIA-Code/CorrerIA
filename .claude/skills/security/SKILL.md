@@ -5,7 +5,7 @@ description: Use antes de criar ou mudar num app CorrerIA uma rota, um importar,
 
 # Segurança
 
-Os apps abrem na internet pelo site próprio, e um arquivo de fora chega por qualquer pessoa da casa. A regra: **desconfie
+Os apps abrem na internet pelo site do CorrerIA, e um arquivo de fora chega por qualquer pessoa da casa. A regra: **desconfie
 do que entra, limite o que gasta, e quem decide é o servidor.**
 
 ## Antes de criar uma rota

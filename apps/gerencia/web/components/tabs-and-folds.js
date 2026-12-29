@@ -4,6 +4,7 @@ import { S } from "../core/state.js";
 import { desenharFluxo, desenharSaldo } from "../screens/cash-flow.js";
 import { DESENHOS } from "../screens/charts.js";
 import { desenharEvolucao } from "../screens/investments-charts.js";
+import { desenhar } from "../shared/lit.js";
 import { mosaicoG } from "./drag-row.js";
 import { maisTela } from "./search.js";
 
@@ -45,7 +46,7 @@ export function ajustarTextos() {
   });
 }
 export function desenharGraficos() {
-  for (const [k, desenhar] of DESENHOS) { const el = $(`[data-des="${k}"]`); if (el) el.innerHTML = desenhar(); }
+  for (const [k, draw] of DESENHOS) { const el = $(`[data-des="${k}"]`); if (el) desenhar(draw(), el); }
   if (S.ui.tab === 'investimentos' && $('#ch-evo')) desenharEvolucao();
   if (S.ui.tab === 'caixa' && S.ui.cxModo === 'fluxo') { desenharFluxo(); desenharSaldo(); }
   if (maisTela() === 'graficos') {  // Os gráficos e, depois deles (a altura de cada cartão), o mosaico
@@ -75,7 +76,7 @@ export function aplicarDobras(raiz = document) {
     const card = cab.parentElement, k = chaveDobra(card);
     if (!k) continue;
     // Um cartão com data-fechado começa fechado (a Tabela por mês do Fluxo); aberto, fica guardado como «+chave»
-    const off = card.hasAttribute('data-fechado') ? !f.has('+' + k) : f.has(k);
+    const off = card.hasAttribute('data-fechado') ? !f.has(`+${k}`) : f.has(k);
     card.classList.add('dobra');
     card.classList.toggle('fechada', off);
     cab.setAttribute('role', 'button');
@@ -86,7 +87,7 @@ export function aplicarDobras(raiz = document) {
 export function alternarDobra(cab) {
   const card = cab.parentElement, k0 = chaveDobra(card);
   if (!k0) return;
-  const k = card.hasAttribute('data-fechado') ? '+' + k0 : k0;
+  const k = card.hasAttribute('data-fechado') ? `+${k0}` : k0;
   const f = fechadas();
   if (f.has(k)) f.delete(k); else f.add(k);
   try { localStorage.setItem(DOBRA_KEY, JSON.stringify([...f])); } catch { /* janela anônima: só por agora */ }

@@ -35,7 +35,7 @@ testes, os perfis do Chromium do Playwright e o que os processos filhos criam) n
 | `test_tela_pe.py` | o pé de cada janela com botões (a lista `janelas()`: uma nova entra nela), o aviso que nunca cobre os botões e a tela baixa |
 | `test_manual.py` | o `manual.py` (igual nos apps em Python): a pergunta de como usar, a busca no `DOCS.md`, os caminhos da tela e o que vai no pedido à IA |
 | `test_como_usar.py` | «Como faço para…?»: a Conversa, a ferramenta `como_usar`, a tela da resposta com o Abrir, o endereço `/ir/…` e todo caminho escrito no manual aberto um por um |
-| `test_appsdosite.py` | 0.100.0, igual nos apps em Python; a lista de apps do site próprio, com a página do site em volta e sem ela. |
+| `test_appsdosite.py` | 0.100.0, igual nos apps em Python; a lista de apps do site do CorrerIA, com a página do site em volta e sem ela. |
 | `test_novidades.py` | as novidades da versão: o que sai do CHANGELOG.md (igual nos apps em Python) |
 | `test_backup_sozinho.py` | o Criar backup sozinho (um por semana, quando não cria, o disco quase cheio, o laço, as opções do CorrerIA) e a rota das novidades da versão |
 | `test_tela_versao.py` | o Novidades da versão, no Sobre, e o Criar backup sozinho, nos Dados |

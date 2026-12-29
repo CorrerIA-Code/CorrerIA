@@ -1,0 +1,55 @@
+/* O custo da IA e a área do toque. */
+/* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
+.uso-onde { margin: 10px 0 0; }
+.uso-onde .uso-nota:first-of-type { margin-top: 4px; }
+
+/* Os style="…px" da marcação viraram classes, com as medidas de antes; no fim do arquivo e com o body na frente, para ganhar das regras de contexto
+   como o style ganhava */
+.tag-rs { font-family: var(--font-c); font-weight: 700; fill: var(--tag-ink); }
+body p.muted.bk-dica { font-size: 14px; margin: 0; }
+body .ai-como { margin-top: 12px; }
+body p.muted.dlg-intro { margin: 0 0 12px; }
+body p.muted.dlg-intro:last-child { margin: 0; } /* só a pergunta, sem nenhum campo embaixo */
+body .err-acoes, body .ct-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+body .err-acoes { margin-top: 10px; }
+body div.formerr.cat-err { margin-top: 14px; }
+body .phs.phs-grande { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+body .cat-photo img.cat-prev { max-height: 220px; }
+body .ia-cru { margin-top: 10px; }
+body .ia-cru pre { white-space: pre-wrap; font-size: 13px; }
+body .cat-topo { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+body .cat-topo > img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; }
+body .cat-topo > b { font: 600 20px/1.2 var(--font-c); } /* o título de grupo (antes 21 px, fora da escala) */
+body .form.cat-form { margin: 0 0 14px; }
+body .inote.no-topo { margin: 0 0 14px; }
+body .form.cat-opcoes { margin-top: 16px; }
+body #rn-code { max-width: 140px; }
+body .rph-add.rph-env { margin: 12px 0 0; }
+body .dlg-b.dlg-opcoes { padding: 8px 12px 16px; }
+body button.rrow.rrow-op { grid-template-columns: auto 1fr; padding: 14px 8px; }
+body button.rrow.rrow-op.fim { border-bottom: 0; }
+body .rrow.rrow-op .rn small { display: block; margin: 2px 0 0; white-space: normal; } /* A frase inteira, em duas linhas se precisar */
+body p.env-nome { margin: 0 0 12px; overflow-wrap: anywhere; }
+body p.muted.env-st { margin: 10px 0 0; }
+body p.muted.env-dica { margin: 6px 0 0; font-size: 14px; }
+
+/* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+@media (max-width: 999.98px), (pointer: coarse) {
+  :where(.brand-word, .sec-h > .aside, .ia-b, .btn.icon, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary) { position: relative; }
+  :where(.brand-word, .sec-h > .aside, .ia-b, .btn.icon, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+  :where(.fold-btn) { position: relative; z-index: 0; } /* a área fica atrás do que está escrito */
+  :where(.fold-btn)::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  .field.dobravel > .lbl { padding-block: 10px; margin-block: -10px; }
+  .mh-row > .eyebrow { padding-block: 9px; margin-block: -9px; } /* a linha do nome do app esconde o que passa dela: o respiro deixa a área do toque inteira */
+}
+
+/* a janela Imprimir etiqueta: a medida embaixo do nome do tamanho, as quatro quantidades numa linha e o endereço que o QR Code abre */
+.chip.etq-tam > span { display: grid; gap: 2px; }
+.chip.etq-tam small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.chip.etq-tam:has(input:checked) small { color: inherit; }
+.chips.grid.etq-n { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chips.grid.etq-ends { grid-template-columns: minmax(0, 1fr); }
+.etq-f, .cod-alto { display: grid; gap: 8px; } /* .cod-alto: no Ler código de barras, a câmera e o que fazer com ela */
+.cod-alto > .help { margin: 0; }
+.chips.grid.etq-ends > .chip > span, .etq-end { overflow-wrap: anywhere; }
+.etq-end { margin: 0; font-weight: 600; }

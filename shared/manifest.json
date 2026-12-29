@@ -6,14 +6,14 @@
    "gerencia": "app/shared",
    "odisseia": "app/shared",
    "economia": "app/shared",
-   "inventario": "app/shared"
+   "inventaria": "app/shared"
   },
   "web": {
    "correria": "app/www",
    "gerencia": "app/www",
    "odisseia": "app/www",
    "economia": "page",
-   "inventario": "app/web",
+   "inventaria": "app/web",
    "resolvia": "frontend/src/shared",
    "cronologia": "frontend/src/shared",
    "memoria": "frontend/src/shared"
@@ -23,14 +23,14 @@
    "gerencia": "web/shared",
    "odisseia": "web/shared",
    "economia": "web/shared",
-   "inventario": "web/shared"
+   "inventaria": "web/shared"
   },
   "fonts": {
    "correria": "app/www/fonts",
    "gerencia": "app/www/fonts",
    "odisseia": "app/www/fonts",
    "economia": "app/www/fonts",
-   "inventario": "app/web/fonts",
+   "inventaria": "app/web/fonts",
    "resolvia": "frontend/fonts",
    "cronologia": "frontend/fonts",
    "memoria": "frontend/fonts"
@@ -40,7 +40,7 @@
    "gerencia": "tests",
    "odisseia": "tests",
    "economia": "tests",
-   "inventario": "tests",
+   "inventaria": "tests",
    "resolvia": "tests",
    "cronologia": "tests",
    "memoria": "tests"
@@ -55,8 +55,9 @@
    "cronologia": "frontend/vendor",
    "memoria": "frontend/vendor",
    "correria": "web/vendor",
+   "gerencia": "web/vendor",
    "odisseia": "web/vendor",
-   "inventario": "web/vendor",
+   "inventaria": "web/vendor",
    "economia": "web/vendor"
   },
   "node": {
@@ -74,7 +75,7 @@
    "gerencia": "web/shared",
    "odisseia": "web/shared",
    "economia": "web/shared",
-   "inventario": "web/shared",
+   "inventaria": "web/shared",
    "resolvia": "frontend/src/shared",
    "cronologia": "frontend/src/shared",
    "memoria": "frontend/src/shared"
@@ -95,12 +96,12 @@
    "OFL-Caveat.txt": [
     "cronologia",
     "memoria",
-    "inventario"
+    "inventaria"
    ],
    "OFL.txt": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -564,53 +565,53 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "acesso.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "administra.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "arquivos.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "aviso_celular.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "banco.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "central_ia.py": [
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "depois.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia"
    ],
    "fala.py": [
@@ -620,7 +621,7 @@
    "http_app.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -632,84 +633,84 @@
    "ligacao.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "manual.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "memoria_ia.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "mudanca.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "nfce.py": [
     "correria",
-    "inventario"
+    "inventaria"
    ],
    "novidades.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "pdf.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "pdf_partes.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "pdf_tags.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "pessoas_cor.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "qr.py": [
     "gerencia",
-    "inventario"
+    "inventaria"
    ],
    "seguranca.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "sem_ids.py": [
     "correria",
-    "inventario"
+    "inventaria"
    ],
    "uma_vez.py": [
     "correria",
@@ -722,12 +723,12 @@
    ],
    "uso_dias.py": [
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia"
    ],
    "versao.py": [
     "correria",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -738,7 +739,7 @@
    "ws_ha.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ]
@@ -993,12 +994,12 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "cobertura_tela.py": [
     "correria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1007,7 +1008,7 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "fakes.py": [
     "gerencia",
@@ -1016,14 +1017,14 @@
    ],
    "gs1.test.mjs": [
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "opening.py": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario",
+    "inventaria",
     "resolvia",
     "cronologia",
     "memoria"
@@ -1034,15 +1035,16 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "pdf_reader.py": [
     "correria",
     "gerencia",
-    "inventario",
-    "odisseia"
+    "inventaria",
+    "odisseia",
+    "economia"
    ],
    "pe.py": [
     "correria",
@@ -1050,7 +1052,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1060,7 +1062,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1069,11 +1071,11 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "test_conversa_nomes.py": [
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1082,21 +1084,21 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "test_node.py": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "test_versao_novidades.py": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ]
   },
   "vendor": {
@@ -1110,7 +1112,8 @@
     "cronologia",
     "memoria",
     "correria",
-    "inventario",
+    "gerencia",
+    "inventaria",
     "odisseia",
     "economia"
    ]
@@ -1122,7 +1125,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1132,7 +1135,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1142,7 +1145,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1152,7 +1155,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1162,12 +1165,12 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
    "gs1.js": [
-    "inventario",
+    "inventaria",
     "economia"
    ],
    "hatema.js": [
@@ -1176,7 +1179,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1186,7 +1189,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1196,7 +1199,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1207,7 +1210,7 @@
    ],
    "tag-reader.js": [
     "cronologia",
-    "inventario"
+    "inventaria"
    ],
    "teclas.js": [
     "correria",
@@ -1215,7 +1218,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ],
@@ -1225,7 +1228,7 @@
     "cronologia",
     "memoria",
     "gerencia",
-    "inventario",
+    "inventaria",
     "economia",
     "odisseia"
    ]
@@ -1236,7 +1239,7 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "access.js": [
     "correria",
@@ -1245,14 +1248,14 @@
    ],
    "ai-usage-by-kind.js": [
     "gerencia",
-    "inventario"
+    "inventaria"
    ],
    "ai-usage.js": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "camera.js": [
     "correria",
@@ -1261,18 +1264,18 @@
    "card-order.js": [
     "gerencia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "common.css": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "copy-field.js": [
     "gerencia",
-    "inventario"
+    "inventaria"
    ],
    "dictation.js": [
     "correria",
@@ -1283,7 +1286,7 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "ean-reader.js": [
     "odisseia",
@@ -1291,30 +1294,38 @@
    ],
    "fixed-lines.js": [
     "gerencia",
-    "inventario"
+    "inventaria"
+   ],
+   "fold-title.js": [
+    "economia",
+    "inventaria"
    ],
    "frame-size.js": [
     "correria",
-    "inventario"
+    "inventaria"
    ],
    "go-to-panel.js": [
     "correria",
     "economia",
-    "inventario"
+    "inventaria"
+   ],
+   "hold-place.js": [
+    "gerencia",
+    "economia"
    ],
    "home-assistant.js": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "house.js": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "keep-focus.js": [
     "correria",
@@ -1327,7 +1338,8 @@
    ],
    "lit.js": [
     "correria",
-    "inventario",
+    "gerencia",
+    "inventaria",
     "odisseia",
     "economia"
    ],
@@ -1336,44 +1348,44 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "refuse-field.js": [
     "correria",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "refused-field.js": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "side-menu.js": [
     "correria",
     "gerencia",
     "odisseia",
-    "inventario"
+    "inventaria"
    ],
    "swipe.js": [
     "correria",
     "gerencia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "tab-edges.js": [
     "correria",
     "gerencia",
-    "inventario"
+    "inventaria"
    ],
    "teclado.js": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "theme-paint.js": [
     "correria",
@@ -1394,11 +1406,11 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario"
+    "inventaria"
    ],
    "window-mode.js": [
     "gerencia",
-    "inventario"
+    "inventaria"
    ]
   },
   "opening": {
@@ -1407,7 +1419,7 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario",
+    "inventaria",
     "resolvia",
     "cronologia",
     "memoria"
@@ -1417,7 +1429,7 @@
     "gerencia",
     "odisseia",
     "economia",
-    "inventario",
+    "inventaria",
     "resolvia",
     "cronologia",
     "memoria"

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.210.1
+
+- **Janelas pelo teclado**: numa janela aberta, o teclado não vai mais parar na tela de trás.
+- **Sobre**: o link do InventarIA leva ao endereço novo dele no GitHub.
+
 ## 1.210.0
 
 - **Spotify na Tela cheia**: entre com a sua conta Premium e toque ali mesmo ou na TV, na caixa de som e no celular. O cartão mostra a capa, a música, os botões, o volume, as playlists e a busca. Vem desligado: ligue em **Mais › Configurações › Opções › Tela cheia › Spotify** e siga os passos do cartão **Spotify**, em Integrações.

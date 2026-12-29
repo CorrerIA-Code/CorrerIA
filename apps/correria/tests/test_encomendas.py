@@ -289,8 +289,8 @@ class NoInventaria(Base):
         campos = {"nome": {"type": "string"}, "chegou_em": {"type": "string"}}
         f = {"nome": "cadastrar_itens", "app": {"app": "inventario"}, "entrada": {"properties": {"itens": {"items": {"properties": campos}}}}}
         self.responde = {"cadastrar_itens": ("Cadastrado em Cozinha: Ração (COZ-001, Cozinha, id coz-001).", False), "apagar_item": ("Apagado.", False)}
-        self.troca("_tem_inventario", lambda: True)
-        self.troca("_do_inventario", lambda nome: dict(f, nome=nome))
+        self.troca("_tem_inventaria", lambda: True)
+        self.troca("_do_inventaria", lambda nome: dict(f, nome=nome))
         usar = S.FERR.usar
 
         def falso(f, args, pessoa, cliente, **k):

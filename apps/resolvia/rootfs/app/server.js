@@ -17,7 +17,7 @@ import {
   DEV, PORT, TOKEN, store, guardados, ha, todoStates, apagadas, avisarDados, feriadosApi, buscarFeriados, historico, backups, acesso, voice,
   usage, ai, MEMORIA_ARQ, correria, usuarioDe, ages, ruleWatchers,
 } from "./services/context.js";
-import { inventario, taskSensors, ferramentas } from "./services/wiring.js";
+import { inventaria, taskSensors, ferramentas } from "./services/wiring.js";
 import { sweepPhotos, limparImportar, backupSozinho } from "./services/copies.js";
 import {
   limparApagadas, recurring, dueAlert, registryState, isTodo, setTodoState, syncItemSubs, loadStates, trocarIds, conferirIds, idsState,
@@ -107,7 +107,7 @@ ha.on("ready", async () => {
     await loadStates();
     log.info(`${todoStates.size} listas de tarefas encontradas`);
     publishPresence();
-    inventario.start();
+    inventaria.start();
   } catch (err) {
     log.error(`Não consegui ler as listas: ${err.message}`);
   }

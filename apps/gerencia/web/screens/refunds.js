@@ -6,7 +6,8 @@ import { abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
 import { persistir, recusar } from "../core/save.js";
 import { REEMB_FALTA, REEMB_PRAZO, S, limparReembolso } from "../core/state.js";
 import { addYm, ativaEm, contaDe, contas, corCat, diaExtenso, feitos, materializar, memo, nomeConta, ocorrencia, recPorId } from "../helpers/cash-math.js";
-import { NF2, brl, corOk, diasEntre, esc, fDataC, hoje, iso, junta, pData, plural, uid } from "../helpers/format.js";
+import { NF2, brl, corOk, diasEntre, fDataC, hoje, iso, junta, pData, plural, uid } from "../helpers/format.js";
+import { classes, html, pedacos, valorVivo } from "../shared/lit.js";
 import { ABERTOS, recolhido } from "./bank-form.js";
 import { semDesde } from "./cash-flow.js";
 import { QUEM_REEMB, round2, ultimaConta } from "./entry-form-parts.js";
@@ -70,24 +71,24 @@ function entradasReemb(i) {
 }
 // no Agora, uma linha para cada coisa que pede ação; o número vermelho conta os reembolsos
 export function avisosReembolso() {
-  const ls = reembAbertos(), passou = ls.filter(i => i.passou), falta = ls.filter(i => i.estado === 'pedir' && i.dias >= REEMB_FALTA), ir = 'data-a="mais-tela" data-v="reembolsos"';
+  const ls = reembAbertos(), passou = ls.filter(i => i.passou), falta = ls.filter(i => i.estado === 'pedir' && i.dias >= REEMB_FALTA), ir = { 'data-a': 'mais-tela', 'data-v': 'reembolsos' };
   const um = (x, tom, icone, uma, varias, feito) => !x.length ? [] : [aviso(x.length, ir, tom, icone, x.length === 1 ? uma : varias,
-    x.length === 1 ? junta([x[0].nome, x[0].quem, `${feito} ${haDias(x[0].dias)}`]) : x.map(i => i.nome).join(', '), `<div class="op-n${tom === 'alerta' ? ' alerta' : ''}">${brl(x.reduce((s, i) => s + i.espera, 0))}</div>`)];
+    x.length === 1 ? junta([x[0].nome, x[0].quem, `${feito} ${haDias(x[0].dias)}`]) : x.map(i => i.nome).join(', '), html`<div class="op-n${tom === 'alerta' ? ' alerta' : ''}">${brl(x.reduce((s, i) => s + i.espera, 0))}</div>`)];
   return [...um(passou, 'alerta', 'hourglass', 'Um reembolso passou do prazo', `${passou.length} reembolsos passaram do prazo`, 'pedido'),
     ...um(falta, 'terc', 'banknote-down', 'Falta pedir um reembolso', `Falta pedir ${falta.length} reembolsos`, 'gasto')];
 }
 export function cardReembolsos() {
   const ls = reembolsos(), vivos = ls.filter(i => !i.fechado), fim = ls.filter(i => i.fechado);
-  const linha = i => `<button class="banco-row" data-a="lanc" data-id="${esc(i.id)}"><span class="ini" style="--c:${corCat(i.l)}">${esc((i.nome || '?').slice(0, 1).toUpperCase())}</span>
-      <div class="op-t"><b>${esc(i.nome)}</b><span>${junta([esc(i.quem), i.fechado ? '' : fDataC(pData(i.data)), i.ids.length > 1 ? `${i.ids.length} parcelas` : ''])}</span>
+  const linha = i => html`<button class="banco-row" data-a="lanc" data-id="${i.id}"><span class="ini" style="--c:${corCat(i.l)}">${(i.nome || '?').slice(0, 1).toUpperCase()}</span>
+      <div class="op-t"><b>${i.nome}</b><span>${junta([i.quem, i.fechado ? '' : fDataC(pData(i.data)), i.ids.length > 1 ? `${i.ids.length} parcelas` : ''])}</span>
         <span class="reemb-st${i.passou || i.estado === 'pedir' && i.dias >= REEMB_FALTA ? ' alerta' : i.estado === 'caiu' ? ' ok' : ''}">${i.fechado ? junta([i.estado === 'caiu' ? 'Voltou' : 'Não vai voltar', diaExtenso(i.dia)]) : estadoReemb(i) + (i.passou ? ', passou do prazo' : '')}</span></div>
       <span class="op-n${i.estado === 'caiu' ? ' ent' : ''}">${brl(i.fechado ? i.voltou : i.espera)}</span></button>`;
-  const bt = (a, icone, t, i) => `<button class="btn out" data-a="${a}" data-id="${esc(i.id)}" aria-label="${t}: ${esc(i.nome)}">${ic(icone)}${t}</button>`;
-  return `<section class="card" id="reembolsos">${maisCab('banknote-down', 'Reembolsos', vivos.length ? brl(vivos.reduce((s, i) => s + i.espera, 0)) : '')}
+  const bt = (a, icone, t, i) => html`<button class="btn out" data-a="${a}" data-id="${i.id}" aria-label="${t}: ${i.nome}">${ic(icone)}${t}</button>`;
+  return html`<section class="card" id="reembolsos">${maisCab('banknote-down', 'Reembolsos', vivos.length ? brl(vivos.reduce((s, i) => s + i.espera, 0)) : '')}
     ${maisLead(vivos.length ? 'Quanto falta cair do que você vai pedir de volta.' : 'Nada falta cair. Para pedir um gasto de volta, ligue Vou pedir de volta nas Opções da despesa.')}
-    ${vivos.length ? `<div class="reemb-lista">${vivos.map(i => `<div class="reemb">${linha(i)}${i.estado === 'pagar' ? '' : `<div class="btns-2 reemb-btns">${i.estado === 'pedir' ? bt('reemb-pedi', 'send', 'Já pedi', i) : ''}${
-      bt('reemb-caiu', 'check', 'O dinheiro caiu', i)}${bt('reemb-nao', 'x', 'Não vai voltar', i)}</div>`}</div>`).join('')}</div>` : `<button class="btn nova larga pe-banco" data-a="reemb-novo">${ic('plus')}Nova despesa</button>`}
-    ${recolhido('reemb-fim', 'Fechados', fim.length, () => fim.map(linha).join(''), 'archive')}</section>`;
+    ${vivos.length ? html`<div class="reemb-lista">${vivos.map(i => html`<div class="reemb">${linha(i)}${i.estado === 'pagar' ? '' : html`<div class="btns-2 reemb-btns">${i.estado === 'pedir' ? bt('reemb-pedi', 'send', 'Já pedi', i) : ''}${
+      bt('reemb-caiu', 'check', 'O dinheiro caiu', i)}${bt('reemb-nao', 'x', 'Não vai voltar', i)}</div>`}</div>`)}</div>` : html`<button class="btn nova larga pe-banco" data-a="reemb-novo">${ic('plus')}Nova despesa</button>`}
+    ${recolhido('reemb-fim', 'Fechados', fim.length, () => pedacos(fim.map(linha)), 'archive')}</section>`;
 }
 export let RB = null;
 const acharReemb = id => reembolsos().find(i => i.id === id);
@@ -104,10 +105,10 @@ function abrirPedi(id) {
   const i = acharReemb(id);
   if (!i) return;
   RB = { id, data: iso(hoje()) };
-  abrirFolha(() => ({ titulo: 'Já pedi', icone: 'send', corpo: `<p class="acerto-diz">${junta([`<b>${esc(i.nome)}</b>`, brl(i.espera), esc(i.quem)])}</p>
-      ${campoData('reemb-data', 'Dia do pedido', RB.data, 'data-reemb="data"', { tipo: 'passado', min: i.data, max: iso(hoje()) })}
-      ${i.prazo ? `<div class="ajuda">Se o dinheiro não cair em ${plural(i.prazo, 'dia', 'dias')}, o Agora avisa.</div>` : ''}`,
-    pe: `<button class="btn pri" data-a="reemb-pedi-ok">${ic('check')}Salvar</button>` }));
+  abrirFolha(() => ({ titulo: 'Já pedi', icone: 'send', corpo: html`<p class="acerto-diz">${junta([html`<b>${i.nome}</b>`, brl(i.espera), i.quem])}</p>
+      ${campoData('reemb-data', 'Dia do pedido', RB.data, { 'data-reemb': 'data' }, { tipo: 'passado', min: i.data, max: iso(hoje()) })}
+      ${i.prazo ? html`<div class="ajuda">Se o dinheiro não cair em ${plural(i.prazo, 'dia', 'dias')}, o Agora avisa.</div>` : ''}`,
+    pe: html`<button class="btn pri" data-a="reemb-pedi-ok">${ic('check')}Salvar</button>` }));
 }
 const ENTRADAS_REEMB = 5;
 function abrirCaiu(id) {
@@ -116,19 +117,19 @@ function abrirCaiu(id) {
   RB = { id, i, es: entradasReemb(i), entrada: '', valor: i.espera, data: iso(hoje()), conta: ultimaConta('receita').conta, erros: {} };
   if (!RB.es.length) RB.entrada = 'nova';
   abrirFolha(() => {
-    const e = RB.entrada, erro = k => RB.erros[k] ? `<div class="msg-erro">${RB.erros[k]}</div>` : '';
-    const linha = (v, nome, embaixo, valor) => `<button type="button" class="banco-row reemb-e" role="radio" aria-checked="${e === v}" data-a="reemb-entrada" data-v="${esc(v)}"><span class="lmarca${e === v ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>
+    const e = RB.entrada, erro = k => RB.erros[k] ? html`<div class="msg-erro">${RB.erros[k]}</div>` : '';
+    const linha = (v, nome, embaixo, valor) => html`<button type="button" class="banco-row reemb-e" role="radio" aria-checked="${e === v}" data-a="reemb-entrada" data-v="${v}"><span class="lmarca${e === v ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>
       <div class="op-t"><b>${nome}</b><span>${embaixo}</span></div>${valor}</button>`;
-    const uma = x => linha(x.id, esc(x.l.descricao), junta([diaExtenso(x.data), esc(nomeConta(contaDe(x.l.conta)))]), `<span class="op-n ent">${brl(x.valor)}${x.livre < x.valor ? `<small>sobram ${brl(x.livre)}</small>` : ''}</span>`);
+    const uma = x => linha(x.id, x.l.descricao, junta([diaExtenso(x.data), nomeConta(contaDe(x.l.conta))]), html`<span class="op-n ent">${brl(x.valor)}${x.livre < x.valor ? html`<small>sobram ${brl(x.livre)}</small>` : ''}</span>`);
     const outras = RB.es.slice(ENTRADAS_REEMB), aberta = outras.some(x => x.id === e);
     if (aberta) ABERTOS.add('reemb-outras');
-    return { titulo: 'O dinheiro caiu', icone: 'banknote-down', corpo: `<p class="acerto-diz">${junta([`<b>${esc(i.nome)}</b>`, brl(i.espera), esc(i.quem)])}</p>
-        ${RB.es.length ? `<div class="campo">${rotuloCampo('list-checks', 'Qual entrada é o reembolso?')}<div role="radiogroup" aria-label="Qual entrada é o reembolso?">${RB.es.slice(0, ENTRADAS_REEMB).map(uma).join('')}${
-          recolhido('reemb-outras', 'Outras entradas', outras.length, () => outras.map(uma).join(''), 'receipt')}${linha('nova', 'Lançar a entrada agora', 'Quando ela não está no Caixa', '')}</div>${erro('entrada')}</div>` : ''}
-        ${e ? `<div class="campo">${rotuloCampo('banknote-down', 'Quanto voltou', 'reemb-valor')}<div class="pref${RB.erros.valor ? ' erro' : ''}"><span>R$</span><input id="reemb-valor" data-reemb="valor" inputmode="numeric" autocomplete="off" value="${RB.valor ? NF2.format(RB.valor) : ''}" placeholder="0,00"></div>${erro('valor')}</div>` : ''}
-        ${e === 'nova' ? campoData('reemb-data', 'Dia em que caiu', RB.data, 'data-reemb="data"', { tipo: 'passado', min: i.data, max: iso(hoje()) }) + `<div class="campo">${rotuloCampo('wallet', 'Onde entrou')}<div class="chips">
-          <button type="button" class="chip${!RB.conta ? ' on' : ''}" data-a="reemb-conta" data-v="" aria-pressed="${!RB.conta}">${ic('x', 'ic-s')}Sem conta</button>${contas().map(k => `<button type="button" class="chip${RB.conta === k.id ? ' on' : ''}" data-a="reemb-conta" data-v="${esc(k.id)}" aria-pressed="${RB.conta === k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${esc(nomeConta(k))}</button>`).join('')}</div></div>` : ''}`,
-      pe: `<button class="btn pri" data-a="reemb-caiu-ok">${ic('check')}Confirmar</button>` };
+    return { titulo: 'O dinheiro caiu', icone: 'banknote-down', corpo: html`<p class="acerto-diz">${junta([html`<b>${i.nome}</b>`, brl(i.espera), i.quem])}</p>
+        ${RB.es.length ? html`<div class="campo">${rotuloCampo('list-checks', 'Qual entrada é o reembolso?')}<div role="radiogroup" aria-label="Qual entrada é o reembolso?">${RB.es.slice(0, ENTRADAS_REEMB).map(uma)}${
+          recolhido('reemb-outras', 'Outras entradas', outras.length, () => pedacos(outras.map(uma)), 'receipt')}${linha('nova', 'Lançar a entrada agora', 'Quando ela não está no Caixa', '')}</div>${erro('entrada')}</div>` : ''}
+        ${e ? html`<div class="campo">${rotuloCampo('banknote-down', 'Quanto voltou', 'reemb-valor')}<div class="pref" ${classes({ erro: RB.erros.valor })}><span>R$</span><input id="reemb-valor" data-reemb="valor" inputmode="numeric" autocomplete="off" .value=${valorVivo(RB.valor ? NF2.format(RB.valor) : '')} placeholder="0,00"></div>${erro('valor')}</div>` : ''}
+        ${e === 'nova' ? html`${campoData('reemb-data', 'Dia em que caiu', RB.data, { 'data-reemb': 'data' }, { tipo: 'passado', min: i.data, max: iso(hoje()) })}<div class="campo">${rotuloCampo('wallet', 'Onde entrou')}<div class="chips">
+          <button type="button" class="chip${!RB.conta ? ' on' : ''}" data-a="reemb-conta" data-v="" aria-pressed="${!RB.conta}">${ic('x', 'ic-s')}Sem conta</button>${contas().map(k => html`<button type="button" class="chip${RB.conta === k.id ? ' on' : ''}" data-a="reemb-conta" data-v="${k.id}" aria-pressed="${RB.conta === k.id}" style="--c:${corOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${nomeConta(k)}</button>`)}</div></div>` : ''}`,
+      pe: html`<button class="btn pri" data-a="reemb-caiu-ok">${ic('check')}Confirmar</button>` };
   });
 }
 function salvarCaiu() {

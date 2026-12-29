@@ -6,7 +6,7 @@ import { default as path } from "node:path";
 import { taskKey } from "../data/store.js";
 import { TaskSensors } from "../integrations/sensors.js";
 import { Restore } from "../data/restore.js";
-import { Inventario } from "../integrations/inventario.js";
+import { Inventaria } from "../integrations/inventaria.js";
 import { Ferramentas } from "../ai/ferramentas.js";
 import { log } from "../shared/http.js";
 import { sweepPhotos, makeBackup } from "./copies.js";
@@ -24,7 +24,7 @@ import {
 } from "./context.js";
 
 export const restore = new Restore({ ha: haApp, store, recurring, states: todoStates, log, historico });
-export const inventario = new Inventario({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: bensOn, soBens: () => bensOn() && !equipsOn(), onChange: () => {
+export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: roomsOn, items: itemsOn, bens: bensOn, soBens: () => bensOn() && !equipsOn(), onChange: () => {
     // An item that changed rooms there takes its tasks along: they stayed in the room of before
     for (const [lista, tarefas] of Object.entries(itemsOn() ? store.equips : {})) for (const chave of Object.keys(tarefas)) roomsFromEquips(lista, chave);
     publishPresence();
@@ -38,7 +38,7 @@ export const ferramentas = new Ferramentas({
   // The reading of a photo or a PDF by the AI of this app (the same of Fotos e mensagens), for resolvia_ler_arquivo
   ler: async ({ text, images, lists }) => {
     if (store.prefs.app.ai_off) throw new Error("a IA está desligada no ResolvIA (Mais › Configurações › Integrações › Usar IA).");
-    const rooms = roomsOn() ? inventario.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
+    const rooms = roomsOn() ? inventaria.state.comodos.map((c) => ({ id: c.id, name: c.nome })) : [];
     return ai.extract({ text, images, lists, rooms, equips: [], kind: "arquivo" }); // Uso da IA: Ler arquivo pelo CorrerIA
   },
   // A photo that came by the CorrerIA: kept as a file of the photos, like one sent by the screen
@@ -55,7 +55,7 @@ export const ferramentas = new Ferramentas({
   store,
   recurring,
   placar,
-  inventario,
+  inventaria,
   guardaConserto: (c) => guardaConserto(c, false),
   on: () => ({ due: store.prefs.app.due_off !== true, repeat: repeatOn(), points: !!store.prefs.app.points_on, rooms: roomsOn(), equips: itemsOn(), consertos: consertosOn(), tempo: tempoOn(), dividir: dividirOn(), folha: folhasOn(), ext: store.prefs.app.ext_off !== true, owners: ownersOn() }),
   // O Comece por aqui (a última escolha da IA) e uma lista nova no Home Assistant, para as ferramentas do CorrerIA
