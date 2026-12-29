@@ -189,7 +189,7 @@ class TestNfceParser(unittest.TestCase):
         r_sc = nfce.normalizar_destino("4226 1212 3456 7800 0190 6500 2000 0123 4510 0012 3456")
         self.assertEqual(r_sc["url"], "https://sat.sef.sc.gov.br/nfce/consulta")
         r_nfe = nfce.normalizar_destino("42261212345678000190550020000123451000123456")
-        self.assertEqual(r_nfe["url"], nfce.PORTAL_NFE_NACIONAL)
+        self.assertEqual(r_nfe["url"], nfce.receipt_portals.national())
 
         # rejeita esquemas perigosos e IPs privados
         for ruim in ("", "file:///etc/passwd", "javascript:alert(1)", "http://127.0.0.1/x", "http://192.168.1.1/nota", "texto solto"):

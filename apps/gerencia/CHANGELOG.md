@@ -1,5 +1,22 @@
 # Mudanças
 
+## 1.246.0
+
+- **Bancos pelo Open Finance**: cada banco mostra até quando está autorizado, com a data que a Pluggy informa, e o **Agora** avisa 15 dias antes de acabar.
+
+## 1.245.0
+
+- **Oportunidades**: a taxa que o GerencIA aceita numa oferta acompanha a Selic. Com o juro muito baixo ou muito alto, uma oferta de verdade não fica de fora.
+- **Cota dos fundos**: quando a CVM fica dias sem mandar a cota de um fundo, o cartão e o investimento avisam e dizem onde ver o valor de hoje. E uma mudança no arquivo da CVM não para mais a cota.
+- **CDI, Selic, IPCA e TR de partida**: numa casa que ainda não falou com o Banco Central, são os da semana, e a tela diz o mês deles.
+- **Páginas de preço e de oferta**: o GerencIA se apresenta com a versão de hoje do navegador, e mais sites respondem.
+
+## 1.244.0
+
+- **Assinaturas em promoção**: o **Ubisoft+** e o **Google Play Pass**, que mudaram de endereço, voltam a ser conferidos. As assinaturas e a página de cada uma vêm de uma tabela: uma nova chega sem versão nova.
+- **Bancos**: os mais comuns do **Novo banco** e a página de ofertas do Mercado Pago, do Nubank, do PagBank e do Inter também vêm de tabela.
+- **Tabelas**, em **Mais › Configurações › Dados**: agora também com os bancos e as assinaturas.
+
 ## 1.243.0
 
 - **Reembolsos**: o prazo do plano de saúde vem de uma tabela, com a regra da ANS. O seu contrato diz outro? Toque em **Outro**, no gasto.

@@ -2,10 +2,12 @@
 import { ic } from "../components/date-field.js";
 import { semAcento } from "../components/photos.js";
 import { maisCab, maisLead } from "../components/search.js";
-import { BANCOS_COMUNS, nomeCatBem, taxaBem } from "../core/constants.js";
+import { nomeCatBem, taxaBem } from "../core/constants.js";
+import { nomeMes } from "../helpers/cash-math.js";
 import { S } from "../core/state.js";
 import { brl, corOk, fData, pct } from "../helpers/format.js";
 import { partesHoje, valorHoje } from "../helpers/investments-math.js";
+import { bankNames } from "../helpers/known-banks.js";
 import { attrs, classes, emTexto, html, juntar, pedacos, valorVivo } from "../shared/lit.js";
 import { FB } from "./bank-form.js";
 import { cardFixos } from "./cash-categories.js";
@@ -31,7 +33,7 @@ export function maisBancos() {
 // os bancos comuns que ainda não estão cadastrados: um toque põe o nome (e o código) no Novo banco
 export function sugestoesBanco() {
   const tem = n => S.d.bancos.some(b => semAcento(b.nome || '') === semAcento(n));
-  const sug = BANCOS_COMUNS.filter(n => !tem(n)).slice(0, 10);
+  const sug = bankNames().filter(n => !tem(n)).slice(0, 10);
   return sug.length ? html`<div class="chips banco-sug" role="group" aria-label="Bancos comuns">${sug.map(n => { const on = semAcento(FB.nome || '') === semAcento(n);
     return html`<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" data-a="b-sug" data-v="${n}">${ic('bank', 'ic-s')}${n}</button>`; })}</div>` : '';
 }
@@ -49,7 +51,7 @@ export function maisInvest() {
   const st = I.erro ? ['erro', `${emTexto(I.erro)}. Usando os últimos valores.`]
     : I.fonte === 'manual' ? ['manual', `Valores digitados à mão${quando ? ' em ' + fData(quando) : ''}.`]
       : I.fonte === 'bcb' && quando ? ['', `Atualizado pelo Banco Central em ${fData(quando)} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`]
-        : ['manual', 'Valores de outubro de 2026. Toque em Atualizar agora.'];
+        : ['manual', `Valores de ${I.mes ? nomeMes(I.mes) : 'partida'}. Toque em Atualizar agora.`];
   return html`<section class="card" id="indices">${maisCab('trend', 'Índices de mercado')}
     ${maisLead('Toque num valor para mudar à mão.')}
     ${[['cdi', 'CDI', 'Taxa DI, ao ano'], ['selic', 'Selic', 'Meta do Copom, ao ano'], ['ipca', 'IPCA', 'Inflação dos últimos 12 meses'], ['tr', 'TR', 'Taxa referencial, ao mês (poupança)']].map(([k, n, s]) =>

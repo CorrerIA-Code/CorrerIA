@@ -4,13 +4,14 @@ import { DEMO_FOTOS, bancoPorNome, semAcento } from "../components/photos.js";
 import { iaOn, linhaChave } from "../components/search.js";
 import { FOLHA, fecharFolha, pintarFolha } from "../components/sheet.js";
 import { IAS, setIAS } from "../components/voice.js";
-import { $, BANCOS_COMUNS, CORES_BANCO, DEMO, IDX, TIPOS } from "../core/constants.js";
+import { $, CORES_BANCO, DEMO, IDX, TIPOS } from "../core/constants.js";
 import { render } from "../core/render.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { contaDe, contas, dataCaixa, ehRec, nomeConta, nomeMes, somaMeses, ymDe } from "../helpers/cash-math.js";
 import { NF2, brl, brlFora, corOk, fData, fDataC, hoje, iso, pData, plural, uid } from "../helpers/format.js";
 import { bancoDe, idxDe, pessoas, rotuloTaxa, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { bankNames } from "../helpers/known-banks.js";
 import { emTexto, html, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { abrirIA, conferirRepetidos, darBaixa, iaPegarArquivo, mesmoNome } from "./ai-reader.js";
 import { recolhido, semCartao } from "./bank-form.js";
@@ -253,7 +254,7 @@ export function revisarItemHTML() {
   if (!ex) corpo = html`<div class="campo"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off" .value=${valorVivo(r.nome)}></textarea></div>
       ${valor}
       <div class="campo"><label for="iae-banco">Banco</label><input id="iae-banco" class="inp" data-iae="banco" .value=${valorVivo(r.banco)} data-sug="dl-iae-bancos" autocomplete="off">
-        <datalist id="dl-iae-bancos">${[...new Set([...S.d.bancos.map(b => b.nome), ...BANCOS_COMUNS])].map(n => html`<option value="${n}">`)}</datalist></div>
+        <datalist id="dl-iae-bancos">${[...new Set([...S.d.bancos.map(b => b.nome), ...bankNames()])].map(n => html`<option value="${n}">`)}</datalist></div>
       <div class="campos-2"><div class="campo"><label for="iae-tipo">Tipo</label><select id="iae-tipo" class="inp" data-iae="tipo">${TIPOS.map(t => html`<option value="${t.id}" .selected=${live(t.id === r.tipo)}>${t.nome}</option>`)}</select></div>
         <div class="campo"><label for="iae-idx">Rendimento</label><select id="iae-idx" class="inp" data-iae="indexador">${IDX.filter(x => !x.oculto || x.id === r.indexador).map(x => html`<option value="${x.id}" .selected=${live(x.id === r.indexador)}>${x.nome}</option>`)}</select></div></div>
       ${ix.taxa ? html`<div class="campo"><label for="iae-taxa">Taxa (${ix.suf})</label><input id="iae-taxa" class="inp" data-iae="taxa" inputmode="decimal" .value=${valorVivo(r.taxa || r.taxa === 0 ? String(r.taxa).replace('.', ',') : '')} placeholder="${ix.ph}"></div>` : ''}

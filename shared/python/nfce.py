@@ -9,37 +9,8 @@ import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 
+from shared import receipt_portals
 from shared.strip_ids import sem_ids
-
-PORTAIS_UF = {
-    "12": "https://www.sefaznet.ac.gov.br/nfce/consulta",
-    "27": "https://nfce.sefaz.al.gov.br/portalNFCE/",
-    "13": "https://sistemas.sefaz.am.gov.br/nfceweb/formConsulta.do",
-    "29": "https://nfe.sefaz.ba.gov.br/servicos/nfce/default.aspx",
-    "23": "https://nfce.sefaz.ce.gov.br/pages/consultaNota.jsf",
-    "53": "https://dec.fazenda.df.gov.br/nfce/",
-    "32": "https://app.sefaz.es.gov.br/ConsultaNFCe/",
-    "52": "https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe",
-    "21": "https://www.nfce.sefaz.ma.gov.br/portal/consultarnfce.jsp",
-    "51": "https://www.sefaz.mt.gov.br/nfce/consultanfce",
-    "50": "https://www.dfe.ms.gov.br/nfce/consulta/",
-    "31": "https://portalsped.fazenda.mg.gov.br/portalnfce",
-    "15": "https://appnfc.sefa.pa.gov.br/portal/view/consultas/nfce/consultanfce.seam",
-    "25": "https://www.sefaz.pb.gov.br/nfce",
-    "41": "https://www.fazenda.pr.gov.br/nfce/consulta",
-    "26": "https://nfce.sefaz.pe.gov.br/nfce/consulta",
-    "22": "https://www.sefaz.pi.gov.br/nfce/consulta",
-    "33": "https://consultadfe.fazenda.rj.gov.br/consultaNFCe/paginas/consultaQRCode.faces",
-    "24": "https://nfce.set.rn.gov.br/consultarNFCe.aspx",
-    "43": "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx",
-    "11": "https://www.nfce.sefin.ro.gov.br/consultanfce/consulta.jsp",
-    "14": "https://www.sefaz.rr.gov.br/nfce/servlet/wp_consulta_nfce",
-    "42": "https://sat.sef.sc.gov.br/nfce/consulta",
-    "35": "https://www.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaPublica.aspx",
-    "28": "https://www.nfce.se.gov.br/portal/portalNoticias.jsp",
-    "17": "https://www.sefaz.to.gov.br/nfce/consulta",
-}
-PORTAL_NFE_NACIONAL = "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g="
 
 PALAVRAS_ITEM = (
     "pano copa", "pano de prato", "jarra", "pote", "potes", "conj.potes", "conjunto de potes",
@@ -199,8 +170,8 @@ def normalizar_destino(texto):
     if chave:
         uf, modelo = chave[:2], chave[20:22]
         if modelo == "55":
-            return {"url": PORTAL_NFE_NACIONAL, "chave": chave, "modelo": "55"}
-        return {"url": PORTAIS_UF.get(uf, PORTAL_NFE_NACIONAL), "chave": chave, "modelo": modelo}
+            return {"url": receipt_portals.national(), "chave": chave, "modelo": "55"}
+        return {"url": receipt_portals.of_state(uf), "chave": chave, "modelo": modelo}
     raise ValueError("Cole o link inteiro do QR Code (https://…) ou a chave de 44 caracteres da nota.")
 
 

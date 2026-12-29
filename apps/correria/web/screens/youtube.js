@@ -29,7 +29,7 @@ const YT_ERRO = { 100: 'Este vídeo não existe mais ou é privado.', 2: 'Este v
 export const SAIBA = {
   /* Os mesmos passos no cartão (aqui) e no Saiba mais da Tela cheia */
   // Na Tela cheia, os nomes sem o link, que abriria o navegador; a chave se cola fora dela
-  chave: aqui => { const site = aqui ? siteFora : (h, t) => html`<b>${t}</b>`; return html`<div class="yt-saiba"><p>A chave é grátis e vale até 100 buscas por dia.</p><ol>
+  chave: aqui => { const site = aqui ? siteFora : (h, t) => html`<b>${t}</b>`; return html`<div class="yt-saiba"><p>A chave é grátis, com um limite de buscas por dia.</p><ol>
       <li>Entre no ${site('https://console.cloud.google.com/projectcreate', 'Google Cloud')} com a sua conta do Google e crie um projeto (qualquer nome; pode ser o mesmo do Gemini Notebook).</li>
       <li>Ative a ${site('https://console.cloud.google.com/apis/library/youtube.googleapis.com', 'YouTube Data API v3')} nele.</li>
       <li>Em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, toque em <b>Criar credenciais › Chave de API</b>.</li>

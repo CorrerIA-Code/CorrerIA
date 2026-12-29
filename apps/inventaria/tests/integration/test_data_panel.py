@@ -31,12 +31,13 @@ class Tables(ServerCase):
     def test_the_law_and_the_google_limit(self):
         shown = self.app.ok("GET", "api/tables")["tables"]
         self.assertEqual([(t["nome"], t["fonte"]) for t in shown], [("Prazos do Código do Consumidor", "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"),
+                                                                         ("Consulta da nota em cada estado", "https://nfce.encat.org/consulte-sua-nota-qr-code-versao-2-0/"),
                                                                          ("Limites do Google", "https://cloud.google.com/vision/pricing")])
         for row in shown:
             self.assertRegex(row["conferida"], r"^\d{4}-\d{2}-\d{2}$")
         law = self.app.ok("GET", "api/data")["prazos"]
         self.assertEqual(law, {"desistir": 7, "reclamar_duravel": 90, "reclamar_nao_duravel": 30})
-        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 2, "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
+        self.assertEqual(self.app.ok("POST", "api/tables/refresh", {}), {"changed": [], "failed": 3, "tables": shown, "prazos": law}, "sem internet, fica a que veio com o módulo")
 
 
 class Exportar(ServerCase):

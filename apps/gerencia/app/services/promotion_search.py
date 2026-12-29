@@ -1,6 +1,6 @@
 """As assinaturas em promoção (Mais › Benefícios › Oportunidades).
 
-1. O catálogo: as assinaturas de vídeo, música e jogos usadas na TV, no celular e no videogame, cada uma com a página oficial e onde ela
+1. O catálogo (subscription_list.py): as assinaturas de vídeo, música e jogos usadas na TV, no celular e no videogame, cada uma com a página oficial e onde ela
 funciona.
 2. Os aparelhos da casa vêm do InventarIA: ficam as assinaturas que funcionam em algum deles (sem o InventarIA, todas). Todo celular roda
 o que tem app no Android e no iPhone.
@@ -13,65 +13,17 @@ import re
 import urllib.parse
 from datetime import date
 
+from services import subscription_list
 from services import subscription_tips
 from services import calc
 
-TVS = ("tv_samsung", "tv_lg", "android_tv", "fire_tv", "roku", "apple_tv")
-CELULAR = ("android", "ios")
-TUDO = TVS + CELULAR + ("xbox", "playstation")
+CELULAR = subscription_list.PHONES
 
 NOMES_APARELHO = {"tv_samsung": "TV Samsung", "tv_lg": "TV LG", "android_tv": "Google TV", "fire_tv": "Fire TV", "roku": "Roku",
                   "apple_tv": "Apple TV", "android": "Android", "ios": "iPhone", "xbox": "Xbox", "playstation": "PlayStation",
                   "switch": "Nintendo Switch"}
-TIPOS = {"video": "Vídeo", "musica": "Música", "jogos": "Jogos"}
-
-CATALOGO = [
-    # vídeo
-    {"id": "netflix", "nome": "Netflix", "tipo": "video", "url": "https://www.netflix.com/br/", "onde": TUDO, "padrao": r"\bnetflix\b"},
-    {"id": "prime_video", "nome": "Prime Video", "tipo": "video", "url": "https://www.amazon.com.br/amazonprime", "onde": TUDO,
-     "padrao": r"\bprime ?video\b|\bamazon prime\b|\bprime amazon\b"},
-    {"id": "disney", "nome": "Disney+", "tipo": "video", "url": "https://www.disneyplus.com/pt-br", "onde": TUDO, "padrao": r"\bdisney\b"},
-    {"id": "hbo_max", "nome": "HBO Max", "tipo": "video", "url": "https://www.hbomax.com/br/pt", "onde": TUDO, "padrao": r"\bhbo\b|^max$"},
-    {"id": "globoplay", "nome": "Globoplay", "tipo": "video", "url": "https://globoplay.globo.com/assine/", "onde": TVS + CELULAR + ("xbox",),
-     "padrao": r"\bglobo ?play\b"},
-    {"id": "paramount", "nome": "Paramount+", "tipo": "video", "url": "https://www.paramountplus.com/br/", "onde": TUDO, "padrao": r"\bparamount\b"},
-    {"id": "apple_tv", "nome": "Apple TV", "tipo": "video", "url": "https://www.apple.com/br/apple-tv-plus/", "onde": TUDO, "padrao": r"\bapple ?tv\b"},
-    {"id": "youtube", "nome": "YouTube Premium", "tipo": "video", "url": "https://www.youtube.com/premium", "onde": (*TUDO, "switch"),
-     "padrao": r"\byoutube\b|\byt premium\b"},
-    {"id": "crunchyroll", "nome": "Crunchyroll", "tipo": "video", "url": "https://www.crunchyroll.com/pt-br/premium", "onde": TUDO,
-     "padrao": r"\bcrunchyroll\b"},
-    {"id": "viki", "nome": "Rakuten Viki", "tipo": "video", "url": "https://www.viki.com/pass", "onde": TVS + CELULAR, "padrao": r"\bviki\b"},
-    {"id": "mubi", "nome": "MUBI", "tipo": "video", "url": "https://mubi.com/pt/br", "onde": TVS + CELULAR, "padrao": r"\bmubi\b"},
-    # música
-    {"id": "spotify", "nome": "Spotify", "tipo": "musica", "url": "https://www.spotify.com/br-pt/premium/", "onde": TUDO, "padrao": r"\bspotify\b"},
-    {"id": "deezer", "nome": "Deezer", "tipo": "musica", "url": "https://www.deezer.com/br/offers", "onde": TUDO, "padrao": r"\bdeezer\b"},
-    {"id": "apple_music", "nome": "Apple Music", "tipo": "musica", "url": "https://www.apple.com/br/apple-music/", "onde": TUDO,
-     "padrao": r"\bapple ?music\b"},
-    {"id": "amazon_music", "nome": "Amazon Music Unlimited", "tipo": "musica", "url": "https://www.amazon.com.br/music/unlimited",
-     "onde": TVS + CELULAR, "padrao": r"\bamazon ?music\b"},
-    # jogos
-    {"id": "game_pass", "nome": "Xbox Game Pass", "tipo": "jogos", "onde": ("xbox", "tv_samsung", "tv_lg", "fire_tv", *CELULAR),
-     "url": "https://www.xbox.com/pt-BR/games/store/xbox-game-pass-ultimate/cfq7ttc0khs0", "padrao": r"\bgame ?pass\b|\bxbox\b"},
-    {"id": "ps_plus", "nome": "PlayStation Plus", "tipo": "jogos", "url": "https://www.playstation.com/pt-br/ps-plus/", "onde": ("playstation",),
-     "padrao": r"\bps ?plus\b|\bplaystation\b|\bpsn\b"},
-    {"id": "nintendo", "nome": "Nintendo Switch Online", "tipo": "jogos", "url": "https://www.nintendo.com/pt-br/switch/online/",
-     "onde": ("switch",), "padrao": r"\bnintendo\b"},
-    {"id": "geforce_now", "nome": "GeForce NOW", "tipo": "jogos", "url": "https://abya.com/gfn/pt-BR",
-     "onde": ("tv_samsung", "tv_lg", "android_tv", *CELULAR), "padrao": r"\bgeforce\b|\bgfn\b|\babya\b"},
-    {"id": "boosteroid", "nome": "Boosteroid", "tipo": "jogos", "url": "https://boosteroid.com/",
-     "onde": ("tv_samsung", "tv_lg", "android_tv", *CELULAR), "padrao": r"\bboosteroid\b"},
-    {"id": "blacknut", "nome": "Blacknut", "tipo": "jogos", "url": "https://www.blacknut.com/pt-br",
-     "onde": ("tv_samsung", "tv_lg", "android_tv", "fire_tv", *CELULAR), "padrao": r"\bblacknut\b"},
-    {"id": "ea_play", "nome": "EA Play", "tipo": "jogos", "url": "https://www.ea.com/pt-br/ea-play", "onde": ("xbox", "playstation"),
-     "padrao": r"\bea play\b"},
-    {"id": "ubisoft_plus", "nome": "Ubisoft+", "tipo": "jogos", "url": "https://www.ubisoft.com/pt-br/ubisoft-plus", "onde": ("xbox", "playstation"),
-     "padrao": r"\bubisoft\b"},
-    {"id": "apple_arcade", "nome": "Apple Arcade", "tipo": "jogos", "url": "https://www.apple.com/br/apple-arcade/", "onde": ("ios", "apple_tv"),
-     "padrao": r"\bapple ?arcade\b"},
-    {"id": "play_pass", "nome": "Google Play Pass", "tipo": "jogos", "url": "https://play.google.com/intl/pt-BR/about/play-pass/",
-     "onde": ("android",), "padrao": r"\bplay ?pass\b"},
-]
-POR_ID = {c["id"]: c for c in CATALOGO}
+TIPOS = subscription_list.KINDS
+CATALOGO, POR_ID = subscription_list.PROMOTIONS, subscription_list.PROMOTION
 
 # ---------------------------------------------------------------- os aparelhos da casa (itens do InventarIA)
 

@@ -16,7 +16,7 @@ from ai import mcp_server, providers, screen_chat
 import context
 from data import backup, store, tables
 from integrations import home_assistant, whatsapp_account
-from services import arrivals, config, from_phone, home_alerts, notices, public_door
+from services import access_log, arrivals, config, from_phone, home_alerts, notices, public_door
 import settings
 from board import lines
 from board import feeds
@@ -235,6 +235,8 @@ def laco_sensores():
             threading.Thread(target=providers.conferir_modelos, args=(volta == 0,), daemon=True).start()
         if volta % 60 == 3:  # As tabelas que mudam por fora, uma vez por dia
             threading.Thread(target=tables.OTHERS.refresh, daemon=True).start()
+        if volta % 60 == 4 and config.ler_config()["acesso_aviso"]:  # A lista de redes da Cloudflare, uma vez por semana
+            threading.Thread(target=lambda: mcp_server._tentar(access_log.CLOUDFLARE.refresh), daemon=True).start()
         if volta % 5 == 0:  # Um app que parou de responder; um app travado segura a resposta, e o resto não espera
             threading.Thread(target=home_alerts.vigiar_apps, daemon=True).start()
         if volta % 60 == 2:  # Dois minutos depois de abrir e de hora em hora, a correção urgente do Home Assistant

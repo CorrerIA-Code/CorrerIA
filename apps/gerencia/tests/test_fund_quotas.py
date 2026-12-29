@@ -119,16 +119,71 @@ class Base(unittest.TestCase):
         return [(n[14:20], c) for n, c in self.cvm.asked if n.startswith("inf_diario")]
 
 
+class TestFinding(Base):
+    """O arquivo pela lista da pasta e as colunas pelo cabeçalho."""
+    USUAL = "/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202611.zip"
+
+    def test_the_file_of_the_month(self):
+        for files, end in (([], self.USUAL), (["inf_diario_fi_202610.zip", "inf_diario_fi_202611.zip"], self.USUAL), (["informe_classe_202611.zip", "informe_classe_202610.zip"], "/informe_classe_202611.zip"),
+                           (["a_202611.zip", "b_202611.zip"], self.USUAL), (["leia.zip"], self.USUAL), (["x_2026110.zip"], self.USUAL)):
+            self.assertTrue(cvm.daily_url("2026-11", files).endswith(end), files)
+        self.assertEqual(cvm.daily_url("2026-11", ["inf_diario_fi_202610.zip"]), "", "a pasta diz que o mês ainda não existe")
+        self.assertTrue(cvm.registry_url(["cad_fi_hist.zip", "registro_classe_novo.zip", "meta_registro_classe.zip"]).endswith("/FI/CAD/DADOS/registro_classe_novo.zip"))
+        for files in ([], ["registro_fundo_classe.zip", "outra_classe.zip"], ["a_classe.zip", "b_classe.zip"]):
+            self.assertTrue(cvm.registry_url(files).endswith("/registro_fundo_classe.zip"), files)
+
+    def test_the_folder_is_only_names(self):
+        page = b"""<a href="../">..</a> <a href="novo_202611.zip">x</a> <a href='https://outro.exemplo/mal_202611.zip'> <a href="../../x_202611.zip"> <a href=solto_202610.zip> <a href="leia.txt">"""
+        self.cvm.files[""] = (page, "p")
+        self.assertEqual(cvm.list_files(cvm.DAILY), ["novo_202611.zip", "solto_202610.zip"], "nunca outro site nem outra pasta")
+        self.cvm.status = 503
+        self.assertEqual(cvm.list_files(cvm.DAILY), [], "a pasta que não abre: vale o nome de sempre")
+
+    def test_the_addresses_come_from_the_table(self):
+        with mock.patch.object(cvm, "BASE", ""), mock.patch.object(cvm.tables, "address", lambda name: f"https://dados.cvm.gov.br/{name}"):
+            self.assertEqual((cvm.daily_url("2026-11", []), cvm.registry_url([])), ("https://dados.cvm.gov.br/cvm_daily/inf_diario_fi_202611.zip", "https://dados.cvm.gov.br/cvm_registry/registro_fundo_classe.zip"))
+
+    def read(self, header, *lines):
+        return cvm.read_quotas(io.BytesIO(zipped(outro_nome=[header, *lines])), {(LUME, ""), (LUME, "A1")}, "2026-11-16")
+
+    def test_a_column_that_changed_its_name(self):
+        self.assertEqual(self.read("CD_SUBCLASSE;CNPJ_DA_CLASSE;DT_REFERENCIA;VALOR_COTA;VL_TOTAL", f"A1;{dotted(LUME)};2026-11-12;7.5;1"), {(LUME, "A1"): {"preco": 7.5, "em": "2026-11-12"}})
+        self.assertEqual(self.read('"CNPJ_FUNDO";"CNPJ_CLASSE";DT_COMPTC;VL_QUOTA', f"x;{dotted(LUME)};2026-11-12;7.5"), {(LUME, ""): {"preco": 7.5, "em": "2026-11-12"}}, "quem tem cota é a classe")
+        for header in ("CNPJ_CLASSE;DT_COMPTC;VL_COTA_A;VL_COTA_B", "CNPJ_CLASSE;DT_COMPTC;VL_TOTAL", "CNPJ_CLASSE;VL_QUOTA"):
+            with self.subTest(header), self.assertRaisesRegex(cvm.Erro, "diferente do esperado"):
+                self.read(header, f"{dotted(LUME)};2026-11-12;1;2")
+
+    def test_subclasses_without_their_column_never_mix(self):
+        with self.assertRaisesRegex(cvm.Erro, "diferente do esperado"):
+            self.read("CNPJ_FUNDO_CLASSE;TIPO;DT_COMPTC;VL_QUOTA", f"{dotted(LUME)};A;2026-11-12;1.5", f"{dotted(LUME)};B;2026-11-12;2.5")
+        self.assertEqual(len(self.read("CNPJ_FUNDO_CLASSE;TIPO;DT_COMPTC;VL_QUOTA", f"{dotted(LUME)};A;2026-11-12;1.5", f"{dotted(LUME)};A;2026-11-12;1.5")), 1, "a linha repetida não é outra cota")
+
+
+class TestStopped(Base):
+    def test_the_quota_that_stopped_says_where_to_look(self):
+        self.on()
+        with mock.patch.object(Q.working_days, "since", lambda day, today=None: 7):
+            state = Q.update(NOW)
+            self.assertEqual((state["paradas"], state["consulta"]), ([], Q.tables.address("cvm_fund_page")))
+        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume", BRISA: "Brisa"}, date(2026, 11, 25)), [{"chave": LUME, "nome": "Lume", "em": "2026-11-12", "dias": 8}],
+                         "sem o fim de semana e os feriados; quem nunca teve cota fica no sem_cota")
+        self.assertEqual(Q._stopped({LUME: {"em": "2026-11-12"}}, {LUME: "Lume"}, date(2026, 11, 24)), [])
+        with mock.patch.object(Q.working_days, "since", lambda day, today=None: 9):
+            self.assertEqual({x["nome"] for x in Q.state()["paradas"]}, {"lume", "brisa"})
+            Q.change({"ligado": False})
+            self.assertEqual(Q.state()["paradas"], [])
+
+
 class TestRead(Base):
     def test_the_newest_quota_that_counts(self):
-        file, stamp = cvm.download(cvm.daily_path("2026-11"))
+        file, stamp = cvm.download(cvm.daily_url("2026-11", []))
         with file:
             q = cvm.read_quotas(file, {(LUME, ""), (BRISA, "ABCDE1"), (VELHO, "")}, "2026-11-16")
         self.assertEqual((stamp, q), ("n1", {(LUME, ""): {"preco": 10.5, "em": "2026-11-12"}, (BRISA, "ABCDE1"): {"preco": 3.123456789, "em": "2026-11-12"}}))
 
     def test_the_older_columns_and_a_strange_file(self):
         self.cvm.daily("202401", "v", f"FI;{dotted(LUME)};2024-01-02;1;7.5;1", header="TP_FUNDO;CNPJ_FUNDO;DT_COMPTC;VL_TOTAL;VL_QUOTA;NR_COTST")
-        file, _ = cvm.download(cvm.daily_path("2024-01"))
+        file, _ = cvm.download(cvm.daily_url("2024-01", []))
         with file:
             self.assertEqual(cvm.read_quotas(file, {(LUME, "")}, "2026-11-16"), {(LUME, ""): {"preco": 7.5, "em": "2024-01-02"}})
         for raw in (b"nada", zipped(outro=["x"]), zipped(inf_diario_fi_1=["A;B"]), zipped(inf_diario_fi_1=[])):
@@ -138,16 +193,16 @@ class TestRead(Base):
         with mock.patch.object(cvm, "MAX_READ", 10), self.assertRaises(cvm.Erro):
             cvm.read_quotas(io.BytesIO(good), {(LUME, "")}, "2026-11-16")
         with mock.patch.object(cvm, "MAX_DOWNLOAD", 10), self.assertRaises(cvm.Erro):
-            cvm.download(cvm.daily_path("2026-11"))
+            cvm.download(cvm.daily_url("2026-11", []))
 
     def test_download_not_changed_missing_and_down(self):
-        self.assertEqual(cvm.download(cvm.daily_path("2026-11"), "n1"), (None, "n1"))
-        self.assertEqual(cvm.download(cvm.daily_path("2026-10")), (None, ""))
+        self.assertEqual(cvm.download(cvm.daily_url("2026-11", []), "n1"), (None, "n1"))
+        self.assertEqual(cvm.download(cvm.daily_url("2026-10", [])), (None, ""))
         self.cvm.status = 503
         with self.assertRaisesRegex(cvm.Erro, "não respondeu"):
-            cvm.download(cvm.daily_path("2026-11"))
+            cvm.download(cvm.daily_url("2026-11", []))
         with self.assertRaisesRegex(cvm.Erro, "não respondeu"):
-            cvm.download("x", base="http://127.0.0.1:9", timeout=2)
+            cvm.download("http://127.0.0.1:9/x", timeout=2)
 
     def test_what_is_a_cnpj_and_a_subclass(self):
         self.assertEqual([cvm.clean_cnpj(x) for x in (dotted(LUME), LUME, "191", None)], [LUME, LUME, "", ""])
@@ -157,7 +212,7 @@ class TestRead(Base):
 
 class TestUpdate(Base):
     def test_off_nothing_leaves(self):
-        self.assertEqual(Q.state(), {"ligado": False, "fundos": 2, "sem_cota": [], "dia": "", "atualizado_em": "", "erro": ""})
+        self.assertEqual(Q.state(), {"ligado": False, "fundos": 2, "sem_cota": [], "dia": "", "atualizado_em": "", "erro": "", "paradas": [], "consulta": Q.tables.address("cvm_fund_page")})
         self.assertFalse(Q.is_due(NOW))
         for c in ({"atualizar": True}, {"procurar": "lume"}):
             with self.assertRaisesRegex(ValueError, "Cota dos fundos"):

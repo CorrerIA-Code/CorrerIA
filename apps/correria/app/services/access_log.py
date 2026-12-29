@@ -9,28 +9,22 @@ e nunca bloqueia.
 Tudo fica em /data/acessos.json, fora do backup."""
 import ipaddress
 import json
+import os
 import threading
 import time
 from datetime import date, datetime, timedelta
 
 from ai import central as C
+from data import tables
 from integrations import notebook
+from services import known_networks
+import settings
 
-_redes = lambda *r: tuple(ipaddress.ip_network(x) for x in r)  # noqa: E731
-# De onde o Claude chama um conector: os «Outbound IP addresses» de https://platform.claude.com/docs/en/api/ip-addresses, lidos em
-# 26/12/2026. Mudou lá, muda só aqui. O IPv6 é o das entradas da Anthropic: para as saídas, a página só dá o IPv4
-FAIXAS_CLAUDE = _redes("160.79.104.0/21", "153.61.208.0/20", "2607:6bc0::/48")
-# A Cloudflare (https://www.cloudflare.com/ips): o endereço da casa com a nuvem laranja chega por ela, e qualquer cliente dela também.
-# Sem o túnel, não dá para saber quem está por trás
-FAIXAS_CLOUDFLARE = _redes("173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
-                           "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22", "2400:cb00::/32",
-                           "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32")
 APPS_DO_HA = ipaddress.ip_network("172.30.32.0/23")  # a rede dos apps do Home Assistant: é de lá que o Cloudflared chama
-# o que não é um endereço da internet: a rede de casa, a do roteador da operadora (CGNAT), o Pseudo IPv4 da Cloudflare
-DE_DENTRO = _redes("0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/3", "::/127", "fc00::/7", "fe80::/10", "ff00::/8")
 DIAS = 7
 REPETE = 7 * 86400  # o mesmo lugar não avisa de novo antes disso
 PAUSA = 3600  # entre um aviso e outro da mesma conexão, também de outro lugar
+CLOUDFLARE = known_networks.CloudflareList(os.path.join(settings.DATA_DIR, "redes_cloudflare.json"), lambda: tables.address("cloudflare_ips"), lambda: tables.networks(known_networks.CLOUDFLARE), settings.log)
 
 
 def _ip(t):
@@ -52,11 +46,11 @@ def de_onde(par, cabecalho=None, ip_da_casa=lambda: ""):
     ip = _ip(par)
     if cabecalho is not None:
         ip = _ip(cabecalho) if ip and (ip in APPS_DO_HA or str(ip) == ip_da_casa()) else None
-    return None if not ip or _em(ip, DE_DENTRO) or _em(ip, FAIXAS_CLOUDFLARE) else ip
+    return None if not ip or _em(ip, known_networks.INSIDE) or _em(ip, CLOUDFLARE.networks()) else ip
 
 
 def do_claude(ip):
-    return _em(ip, FAIXAS_CLAUDE)
+    return _em(ip, known_networks.read(tables.networks(known_networks.CLAUDE), known_networks.CLAUDE))
 
 
 def lugar(ip):

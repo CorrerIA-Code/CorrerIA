@@ -13,7 +13,7 @@ from board import catalog, flights
 from data import tables
 from services import scam_signs
 from shared import model_lifecycle
-from shared import internet
+from shared import internet, receipt_portals
 
 AIR = [{"entity_id": "sensor.co2_sala", "state": "900", "attributes": {"device_class": "carbon_dioxide", "friendly_name": "Sala"}},
        {"entity_id": "sensor.pm_quarto", "state": "10", "attributes": {"device_class": "pm25", "friendly_name": "Quarto"}}]
@@ -39,7 +39,10 @@ class TestWeeklyTables(Base):
                                    "/service-addresses.json": answer("service-addresses", lambda: self.addresses),
                                    "/scam-signs.json": answer("scam-signs", lambda: self.scam), "/whatsapp-price.json": answer("whatsapp-price", lambda: self.price),
                                    "/amazon-app.json": answer("amazon-app", lambda: self.amazon), "/google-limits.json": lambda h, c: (200, self.google),
-                                    "/ai-models.json": lambda h, c: (200, self.models)})
+                                    "/ai-models.json": lambda h, c: (200, self.models), "/receipt-portals.json": answer("receipt-portals", lambda: self.portals)})
+        self.portals = copy.deepcopy(tables.OTHERS.data("receipt-portals"))
+        self.portals["estados"]["SC"]["consulta"] = "https://nota.sef.sc.gov.br/nova"
+        self.addCleanup(receipt_portals.use_table, copy.deepcopy(tables.OTHERS.data("receipt-portals")))
         self.models = copy.deepcopy(tables.OTHERS.table("ai-models"))
         self.scam, self.price, self.amazon = copy.deepcopy(tables.OTHERS.data("scam-signs")), {"gratis_por_mes": 500, "dolar_por_resposta": 0.01}, {**tables.amazon(), "versao": "9.9.9.0"}
         self.scam["encurtadores"].append("curtinho.ly")
@@ -74,7 +77,8 @@ class TestWeeklyTables(Base):
     def test_a_new_table_arrives_without_a_new_version(self):
         self.assertEqual(rows(board("plantas"), SOIL)[0], ("Pedem água", "1 de 1"))
         r = self.j("/api/tables/refresh", {})[1]
-        self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp", "Entrada na Amazon, para a Alexa"])
+        self.assertEqual(r["changed"], ["Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp", "Entrada na Amazon, para a Alexa", "Consulta da nota em cada estado"])
+        self.assertEqual(receipt_portals.of_state("42"), "https://nota.sef.sc.gov.br/nova")
         self.assertEqual((tables.airport_city("XYZ"), rows(board("plantas"), SOIL)[0]), ("Cidade Nova", ("Pedem água", "nenhuma")))
         self.assertIn("curtinho.ly", scam_signs.ENCURTADORES)
         self.assertEqual((self.j("/api/estado")[1]["preco_whatsapp"], tables.amazon()["versao"]), ({"gratis": 500, "dolar": 0.01}, "9.9.9.0"))
@@ -108,8 +112,9 @@ class TestWeeklyTables(Base):
                 self.limits = limits
                 self.addresses = {"nasa_photo": "https://nasa.gov.exemplo.com/fotos"}
                 self.scam["encurtadores"].append("sem ponto")
+                self.portals["estados"]["SC"]["consulta"] = "https://nota.exemplo.com/"
                 self.price, self.amazon = {"gratis_por_mes": 1000, "dolar_por_resposta": 2}, {**self.amazon, "versao": "9.9\r\nX: 1"}
-                self.assertEqual(tables.OTHERS.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits", "service-addresses", "scam-signs", "whatsapp-price", "amazon-app"]})
+                self.assertEqual(tables.OTHERS.refresh(force=True), {"changed": [], "failed": ["airports", "home-limits", "service-addresses", "scam-signs", "whatsapp-price", "amazon-app", "receipt-portals"]})
                 self.assertEqual((tables.airport_city("GRU"), tables.limits()["terra_seca"]), ("São Paulo", 25))
 
     def test_the_price_of_a_reply(self):

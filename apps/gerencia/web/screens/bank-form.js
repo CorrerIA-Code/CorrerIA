@@ -5,18 +5,19 @@ import { bancoPorNome, semAcento } from "../components/photos.js";
 import { etiquetasCor, iaOn, tituloLinha } from "../components/search.js";
 import { FOLHA, PILHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
 import { IAS } from "../components/voice.js";
-import { $, BANCOS_BR, BANCOS_COMUNS, CORES_BANCO, corNaPaleta } from "../core/constants.js";
+import { $, CORES_BANCO, corNaPaleta } from "../core/constants.js";
 import { api, persistir } from "../core/save.js";
 import { S } from "../core/state.js";
 import { NF0, OC, RS, brl, brlFora, clone, numDinheiro, plural, uid } from "../helpers/format.js";
 import { valorHoje } from "../helpers/investments-math.js";
+import { bankNames, commonBanks, paginaPronta } from "../helpers/known-banks.js";
 import { suggested } from "../helpers/outside-rules.js";
 import { classes, desenhar, emTexto, html, live, nothing, pedacos, renderInto, trechos, valorVivo } from "../shared/lit.js";
 import { contaDoBanco, montarIA } from "./ai-reader.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
 import { botaoBenConta } from "./benefits-reader.js";
 import { sugestoesBanco } from "./more-sections.js";
-import { URL_OFERTAS, carregarOport, dominioUrl, paginaPronta } from "./opportunities.js";
+import { URL_OFERTAS, carregarOport, dominioUrl } from "./opportunities.js";
 import { subOpcoes } from "./settings.js";
 
 // sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix. Os cartões globais de cada conta (débito
@@ -141,7 +142,7 @@ function bancoNovo(nome, pessoas) {
     contas: (pessoas && pessoas.length ? pessoas : [eu]).map(p => ({ id: 'k-' + uid(), pessoa: p, cartao: false, fechamento: '', vencimento: '' })) };
 }
 // A lista oficial dos bancos (a do servidor, ou a dos comuns até ela chegar), os comuns primeiro
-const bancosBr = () => S.bancosBr || BANCOS_BR;
+const bancosBr = () => S.bancosBr || commonBanks();
 const bancoBrPorCodigo = c => bancosBr().find(b => b.codigo === c) || null;
 // pelo nome igual (o amigável ou o oficial); senão o nome de um comum dentro do nome («Inter da Ana»), o mais comprido
 export function bancoBrPorNome(nome) {
@@ -166,7 +167,7 @@ function carregarBancosBr() {
 // as sugestões do nome: «Inter · 077» (escolher guarda o código) e os comuns que não têm código (Rico, Viacredi)
 function opcoesBancosBr() {
   const l = bancosBr(), nomes = new Set(l.map(b => semAcento(b.nome)));
-  return pedacos([...l.map(b => `${b.nome} · ${b.codigo}`), ...BANCOS_COMUNS.filter(x => !nomes.has(semAcento(x)))].map(x => html`<option value="${x}">`));
+  return pedacos([...l.map(b => `${b.nome} · ${b.codigo}`), ...bankNames().filter(x => !nomes.has(semAcento(x)))].map(x => html`<option value="${x}">`));
 }
 const textoCodigoBanco = f => f.codigo ? `Código ${f.codigo}${(bancoBrPorCodigo(f.codigo) || {}).oficial ? ` · ${bancoBrPorCodigo(f.codigo).oficial}` : ''}` : '';
 // o nome escrito ou escolhido: «Inter · 077» fica só Inter e guarda o código; um nome da lista também guarda

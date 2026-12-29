@@ -119,6 +119,8 @@ class TestIGDB(unittest.TestCase):
         n = G.POR_PAGINA + 10
 
         def pedir(rota, consulta):
+            if rota == "popularity_types":
+                return support.POPULARITY_TYPES
             if rota == "popularity_primitives":
                 ini = int(re.search(r"offset (\d+)", consulta)[1])
                 return [{"game_id": 1000 + i} for i in range(ini, ini + n)]

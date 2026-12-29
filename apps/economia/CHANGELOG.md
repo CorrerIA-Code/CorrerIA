@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.188.0
+
+- **Instagram**: quando a chave para de valer, o cartão e a busca dizem na hora e mostram onde pôr outra.
+
+## 1.187.0
+
+- **Lojas da internet**: as lojas da aba **Online**, com o site e a busca de cada uma, vêm de uma tabela. Uma loja nova, ou uma que mudou de endereço, chega sem versão nova. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**.
+- **Lojas**: o EconomIA se apresenta com a versão de hoje do navegador, e mais sites respondem.
+
 ## 1.186.0
 
 - **Reclame Aqui**: um selo novo aparece com o nome que o Reclame Aqui dá.

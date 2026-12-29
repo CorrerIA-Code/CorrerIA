@@ -5286,7 +5286,7 @@ def _yt_opcoes_e_chave(self):
     self.assertFalse(self.pg.eval_on_selector("#youtube .yt-como", "d => d.open"), "fechada com a chave")
     self.pg.click("#youtube .yt-como summary")
     passos = self.texto("#youtube .yt-como .yt-saiba")
-    for t in ("vale até 100 buscas por dia", "o mesmo do Gemini Notebook", "Criar credenciais › Chave de API",
+    for t in ("com um limite de buscas por dia", "o mesmo do Gemini Notebook", "Criar credenciais › Chave de API",
               "Editar chave de API › Restrições de API", "A restrição de aplicativo não precisa.", "Cole aqui e toque em Salvar e testar."):
         self.assertIn(t, passos)
     links = self.pg.eval_on_selector_all("#youtube .yt-como a", "els => els.map(a => [a.textContent, a.href, a.target])")

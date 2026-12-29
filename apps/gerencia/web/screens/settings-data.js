@@ -22,8 +22,8 @@ import { juntarE } from "./saving-tips.js";
 /* --------- Dados */
 // O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => html`<section class="card" id="tabelas">${maisCab('sheet', 'Tabelas')}
-      ${maisLead('O que muda por decisão do governo. O GerencIA busca a versão nova todo dia.')}
-      <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('percent', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. ${site(t.fonte, 'Ver a fonte')}</span></div></li>`)}</ul>
+      ${maisLead('O que muda por decisão de fora. O GerencIA busca a versão nova todo dia.')}
+      <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('sheet', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. ${site(t.fonte, 'Ver a fonte')}</span></div></li>`)}</ul>
       <button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></section>`;
 export function refreshTables() {
   S.tablesBusy = true;
@@ -34,6 +34,7 @@ export function refreshTables() {
     if (tax) useTaxTable(tax);
     if (rules) useHolidays(rules);
     useOutsideRules(state);
+    S.bancosBr = null;  // O Novo banco pede a lista de novo
     setMEMO({ d: null });  // O que já foi calculado usou a tabela de antes
     toast(failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : changed.length ? `Tabela nova: ${changed.join(', ')}` : 'As tabelas já estão em dia');
   }).catch(e => toast(e.message)).finally(() => { S.tablesBusy = false; render(); });

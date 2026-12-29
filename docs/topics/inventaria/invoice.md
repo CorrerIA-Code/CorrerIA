@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
 
-Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code, pela chave de 44 caracteres ou pelo XML, e os itens entram no inventário. A chave de uma empresa nova pode ter letras. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
+Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code, pela chave de 44 caracteres ou pelo XML, e os itens entram no inventário. A chave de uma empresa nova pode ter letras. O endereço da consulta de cada estado vem de uma tabela, que se põe em dia sozinha: veja **Mais › Configurações › Dados › Tabelas**. Cada item mostra **Consumível** e **Item** lado a lado; **Todos consumíveis** e **Todos itens** trocam todos. Tocar no círculo desmarca.
 
 - **Você já tem: renovar**: o que você já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
 - **Quando repor**, em cada consumível: vira a **Duração estimada**, de 1 dia a 10 anos.

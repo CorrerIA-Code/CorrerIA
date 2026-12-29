@@ -1,8 +1,9 @@
-"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: os prazos do Código de Defesa do Consumidor e o limite de fotos por mês do Google Cloud Vision
+"""As tabelas que mudam por fora (shared/live_tables.py), uma vez por dia: os prazos do Código de Defesa do Consumidor, a consulta da nota em cada estado e o limite de fotos por mês do Google Cloud Vision
 (shared/google_limits.py)."""
 import os
 
 import settings
+from shared import receipt_portals
 from shared.google_limits import OnlyTable
 
 LAW = "consumer-law"
@@ -16,7 +17,8 @@ def check_law(data):
 
 
 LIMITS = OnlyTable(os.path.join(os.path.dirname(os.path.abspath(settings.__file__)), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log.info, "fotos",
-                   others={LAW: check_law}, titles={LAW: "Prazos do Código do Consumidor"})
+                   others={LAW: check_law, receipt_portals.TABLE: receipt_portals.check_table}, titles={LAW: "Prazos do Código do Consumidor", receipt_portals.TABLE: receipt_portals.TITLE},
+                   uses={receipt_portals.TABLE: receipt_portals.use_table})
 
 
 def law():

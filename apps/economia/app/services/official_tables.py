@@ -1,5 +1,5 @@
 """As tabelas que mudam por decisão de fora (shared/live_tables.py): o ICMS dos remédios em cada estado, a lista da Farmácia Popular, os alimentos
-das alergias, os limites do Google, os sinais de que um site barrou, o nome do clube de cada rede e o fim de cada modelo de IA, com as medidas do sentido. Aqui fica o que confere
+das alergias, os limites do Google, os sinais de que um site barrou, o nome do clube de cada rede, as lojas da internet e o fim de cada modelo de IA, com as medidas do sentido. Aqui fica o que confere
 cada uma: a que não passa inteira não entra, e a de antes continua valendo."""
 import os
 import re
@@ -9,11 +9,13 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
+from shared import browser_agent, google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
+from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
 # como a coluna da planilha da CMED: «17», «20.5»
 RATE = re.compile(r"(?:\d|[12]\d|3[0-4])(?:\.[1-9])?|35")
+STORES = "stores"
 MAX_ROWS, MIN_MEDICINES, MAX_MEDICINES = 500, 25, 400
 FIRST_CHECK, CHECK_EVERY = 60, 3600  # a cada hora o LiveTables vê se passou um dia
 
@@ -65,15 +67,16 @@ def check_popular_pharmacy(data):
 
 
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
-                                 robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table},
+                                 robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
+                                 STORES: store_list.check_table, browser_agent.TABLE: browser_agent.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
-USE = {"allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table}
+USE = {"allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, STORES: store_list.use_table, browser_agent.TABLE: browser_agent.use_table}
 for _name, _use in USE.items():
     _use(TABLES.data(_name))
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
-TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE}
+TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet"}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
 
 

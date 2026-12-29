@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.259.0
+
+- **Nota fiscal**: onde cada estado mostra a nota pela chave vem de uma tabela, da lista das secretarias da Fazenda, e se põe em dia sem versão nova. O Amapá entra na lista, e Goiás, Rio Grande do Norte, Roraima e Tocantins, que mudaram de endereço, já estão com o de hoje. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**.
+
 ## 1.258.0
 
 - **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.

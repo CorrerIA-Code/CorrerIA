@@ -10,7 +10,7 @@ from helpers import dates, text_economia as text
 from integrations import postal_code
 from services import notices, options
 import settings
-from stores import names, routine
+from stores import names, routine, store_list
 
 # ---------- Benefícios do clube: a IA procura na web o que o clube de vantagens da loja dá (desconto, preço de
 # clube, cashback, pontos, cupons…), com a fonte; fica guardado em clubes.json (por loja) e aparece em Mais › Lojas.
@@ -94,8 +94,8 @@ def lojas_dos_beneficios(cfg, of, dias, agora_=None):
                 poe(info[l["rede"]]["nome"])
     if "online" in ativas:
         for mk in search_prompts.mkts_marcados(cfg):
-            if mk in settings.MARKETPLACES:
-                poe(settings.MARKETPLACES[mk])
+            if mk in store_list.MARKETPLACES:
+                poe(store_list.MARKETPLACES[mk])
     return nomes[:BEN_LOTE]
 
 

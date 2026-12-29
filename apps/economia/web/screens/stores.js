@@ -44,10 +44,6 @@ function instaChip(l){
   var h = instaDe(l);
   return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@${h}</a>` : '';
 }
-// site dos marketplaces (o mesmo que o teste de preço usa)
-var MKT_SITE = {ifood:'https://www.ifood.com.br', rappi:'https://www.rappi.com.br', mercadolivre:'https://www.mercadolivre.com.br', amazon:'https://www.amazon.com.br',
-  shopee:'https://shopee.com.br', magalu:'https://www.magazineluiza.com.br', americanas:'https://www.americanas.com.br', casasbahia:'https://www.casasbahia.com.br', aliexpress:'https://pt.aliexpress.com',
-  carrefour:'https://mercado.carrefour.com.br', samsclub:'https://www.samsclub.com.br'};
 export function mktDe(nome){
   var n = norm(nome);
   if (/magazine luiza/.test(n)) return 'magalu';
@@ -59,7 +55,7 @@ function siteDe(l){
   if (man && !ehInsta(man.site)) return man.site;
   if (l.site) return l.site;
   var mk = G[l.rede] && G[l.rede].cat === 'online' && !regional(l.rede) && mktDe(G[l.rede].nome);
-  if (mk) return MKT_SITE[mk];
+  if (mk) return MKT.filter(function(m){ return m.id === mk; })[0].site;
   var t = l.preco_fonte && l.preco_fonte.site;
   return t ? 'https://' + String(t).replace(/^https?:\/\//, '') : '';
 }
@@ -218,7 +214,7 @@ export function pintaLojas(){
         var sf = f ? !fonteOk(l) : !iaOn() && !pelaApi(m.nome);
         if ((SO_SEM_FONTE && !sf) || (TERMO_LOJA && !temTudo(norm(m.nome), TERMO_LOJA))) return;
         (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" class="circle" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
-          class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${chipSite(MKT_SITE[m.id], m.nome)}<span class="src">App</span><span
+          class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${chipSite(m.site, m.nome)}<span class="src">App</span><span
           class="r-preco">${on && chipMuda(m.nome) || (fonteFalta(l) ? fonteHtml(l, 'online', null, 'falta') : f ? '' : fonteOnline(m.nome))}</span>${beneficiosHtml(null, l)}${fonteDet(l, 'online')}${botoesLoja(null, l, 'online')}</span></li>`));
       });
     }

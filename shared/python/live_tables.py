@@ -40,6 +40,14 @@ def check_addresses(data, domains):
             raise ValueError(f"o endereço {name}")
 
 
+def is_page(value, domain="", schemes=("https",)):
+    """Um endereço inteiro de uma página da internet, só com o que uma tabela pode dizer: sem usuário, sem porta e sem número no lugar do nome. domain: o domínio de quem é."""
+    if not isinstance(value, str) or not value.isascii() or not value.isprintable() or " " in value or len(value) > 300:
+        return False
+    parts = urllib.parse.urlsplit(value)
+    return parts.scheme in schemes and re.fullmatch(r"(?:[a-z0-9-]+\.)+[a-z]{2,}", parts.netloc) is not None and (not domain or f".{parts.netloc}".endswith(f".{domain}"))
+
+
 class LiveTables:
     """valid: {nome: o que confere o data}. bundled: a pasta que vem com o módulo; saved: a das baixadas."""
 

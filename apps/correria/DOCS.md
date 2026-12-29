@@ -247,6 +247,8 @@ O mesmo cartão tem outras, que o CorrerIA também busca uma vez por dia:
 - **Sites oficiais, para o É golpe?**: os sites das marcas que os golpes mais imitam, e os encurtadores de link. Um site novo entra sozinho quando o Wikidata ou o Banco Central o indicam e o dono dele no [registro.br](https://registro.br/tecnologia/ferramentas/whois/) é a própria empresa.
 - **Preço do WhatsApp**: quantas respostas a Meta dá de graça por mês e quanto custa cada uma depois.
 - **Entrada na Amazon, para a Alexa**: a versão do aplicativo com que o CorrerIA entra na sua conta.
+- **Consulta da nota em cada estado**: onde a nota fiscal abre pela chave, da lista das secretarias da Fazenda.
+- **Limites do OpenRouter**: quantos pedidos grátis ele dá, para antes de a sua conta responder.
 - **Limites do Google**: quantas buscas por dia a chave do YouTube dá.
 - **Fim dos modelos de IA**: o dia em que cada modelo sai do ar e o que usar no lugar, das páginas da Anthropic, do Google e da OpenAI.
 
@@ -266,7 +268,7 @@ O OpenRouter junta os modelos de muitas empresas, e alguns são grátis. Ele res
 
 ### O que esperar do grátis
 
-- **Tem limite**: 20 pedidos por minuto e 50 por dia. Quem já comprou 10 créditos na vida, somando todas as compras, tem 1.000 por dia. O cartão mostra os de hoje e a hora em que o dia recomeça. O limite é da conta: o que você usa fora do CorrerIA também conta.
+- **Tem limite**, por minuto e por dia, e quem já comprou crédito tem mais. O cartão mostra os da sua conta, quantos você já usou hoje e a hora em que o dia recomeça. O limite é da conta: o que você usa fora do CorrerIA também conta.
 - **Uma pergunta sobre os módulos gasta 2 pedidos ou mais**: um para escolher o que consultar e outro para responder. Trocar de modelo gasta mais um, no teste.
 - **A resposta pode ser pior** que a do Claude e a do Gemini, e demorar mais. Se o modelo não consegue usar os módulos, o CorrerIA pede mais uma vez. Sem conserto, a Conversa diz.
 - **Não pesquisa na internet nem lê PDF**: os dois gastam crédito. Escolha outra IA para eles no cartão **IA**.
@@ -444,8 +446,8 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
 ### Custo e privacidade
 
-- A Meta não cobra as mensagens que as pessoas mandam. As respostas são grátis até 1.000 por mês por número; depois, cada uma custa US$ 0,0068, uns 4 centavos. É o [preço da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) para o Brasil desde outubro de 2026. O de hoje aparece embaixo de **Responder pelo WhatsApp**.
-- Sem uma forma de pagamento cadastrada na Meta, as respostas param nas 1.000 e voltam no mês seguinte.
+- A Meta não cobra as mensagens que as pessoas mandam. As respostas têm uma parte grátis por mês, para cada número; depois, cada uma custa alguns centavos. Quantas são grátis e quanto custa cada uma aparecem embaixo de **Responder pelo WhatsApp**, pelo [preço da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) para o Brasil.
+- Sem uma forma de pagamento cadastrada na Meta, as respostas param no fim das grátis e voltam no mês seguinte.
 - As perguntas e as respostas do WhatsApp passam pelos servidores da Meta.
 - As chaves, os tokens e o login das IAs conectadas ficam só no CorrerIA e entram no backup do Home Assistant. A tela mostra só o fim das chaves.
 
@@ -534,7 +536,7 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 - Cada IA tem um pedido por vez e até 6 avisos por hora. Depois de um Não, fica 5 minutos sem mandar outro.
 - No iPhone, segure o aviso para ver os botões. Depois de ligar, comece uma conversa nova na IA.
 
-**Avisar acesso estranho** (desligado de início): se a conexão do Claude for usada fora dos [endereços da Anthropic](https://platform.claude.com/docs/en/api/ip-addresses), quem administra recebe um aviso, com **Desconectar**. O CorrerIA avisa, não bloqueia. O mesmo lugar avisa uma vez por semana. O Claude Code, o Gemini e o ChatGPT não entram nessa conta. Vale para quem chega direto na porta 443 ou pelo túnel da Cloudflare; com outro proxy na frente, o CorrerIA não sabe de onde veio e não avisa.
+**Avisar acesso estranho** (desligado de início): se a conexão do Claude for usada fora dos [endereços da Anthropic](https://platform.claude.com/docs/en/api/ip-addresses), quem administra recebe um aviso, com **Desconectar**. O CorrerIA avisa, não bloqueia. A lista desses endereços vem de uma tabela, que ele busca todo dia, e a dos da Cloudflare, dela mesma, uma vez por semana. O mesmo lugar avisa uma vez por semana. O Claude Code, o Gemini e o ChatGPT não entram nessa conta. Vale para quem chega direto na porta 443 ou pelo túnel da Cloudflare; com outro proxy na frente, o CorrerIA não sabe de onde veio e não avisa.
 
 **Telas dentro do Claude** (desligado de início): peça «mostra a lista de compras», «mostra o meu dia» ou «mostra as contas dos próximos 15 dias», e aparece uma tela com o círculo para marcar ali mesmo. Em **Só ver**, sem o círculo. Se não aparecer, comece uma conversa nova ou conecte outra vez.
 
@@ -618,7 +620,7 @@ Em **Configurações › Integrações › Conta do Google** (desligada de iníc
 6. No fim, a página não abre, e tudo bem: copie o endereço inteiro da barra (começa com `http://127.0.0.1`), cole em **Endereço copiado** e toque em **Concluir**.
 
 - Já entrou para outra coisa? Faça só os passos 1, 4, 5 e 6, com a mesma conta. O cartão diz **Falta permitir o Gmail**, por exemplo.
-- **Já tem um projeto no Google Cloud?** Crie nele, em [Credenciais](https://console.cloud.google.com/apis/credentials), um **ID do cliente OAuth** do tipo **App para computador**. Em [Público-alvo](https://console.cloud.google.com/auth/audience), deixe o app **Em produção**: em **Teste**, o acesso vence em 7 dias.
+- **Já tem um projeto no Google Cloud?** Crie nele, em [Credenciais](https://console.cloud.google.com/apis/credentials), um **ID do cliente OAuth** do tipo **App para computador**. Em [Público-alvo](https://console.cloud.google.com/auth/audience), deixe o app **Em produção**, para o login não vencer.
 - **redirect_uri_mismatch**: o cliente é de outro tipo. Toque em **Apagar o ID do cliente** e crie outro.
 - O login fica só no CorrerIA, fora do backup: num backup restaurado, as suas escolhas voltam, e você entra de novo. **Sair da conta** esquece o login; as planilhas continuam no seu Drive.
 
@@ -1121,7 +1123,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
-Para procurar pelo nome, precisa de uma chave grátis, com 100 buscas por dia:
+Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas por dia:
 
 1. No [Google Cloud](https://console.cloud.google.com/projectcreate), crie um projeto (pode ser o da Conta do Google).
 2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.

@@ -12,7 +12,7 @@ O OpenRouter junta os modelos de muitas empresas, e alguns são grátis. Ele res
 
 ### O que esperar do grátis
 
-- **Tem limite**: 20 pedidos por minuto e 50 por dia. Quem já comprou 10 créditos na vida, somando todas as compras, tem 1.000 por dia. O cartão mostra os de hoje e a hora em que o dia recomeça. O limite é da conta: o que você usa fora do CorrerIA também conta.
+- **Tem limite**, por minuto e por dia, e quem já comprou crédito tem mais. O cartão mostra os da sua conta, quantos você já usou hoje e a hora em que o dia recomeça. O limite é da conta: o que você usa fora do CorrerIA também conta.
 - **Uma pergunta sobre os módulos gasta 2 pedidos ou mais**: um para escolher o que consultar e outro para responder. Trocar de modelo gasta mais um, no teste.
 - **A resposta pode ser pior** que a do Claude e a do Gemini, e demorar mais. Se o modelo não consegue usar os módulos, o CorrerIA pede mais uma vez. Sem conserto, a Conversa diz.
 - **Não pesquisa na internet nem lê PDF**: os dois gastam crédito. Escolha outra IA para eles no cartão **IA**.

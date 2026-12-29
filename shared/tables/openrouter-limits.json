@@ -1,0 +1,13 @@
+{
+ "name": "openrouter-limits",
+ "updated": "2026-12-29",
+ "source": "https://openrouter.ai/docs/api_reference/limits",
+ "about": "Quantos pedidos grátis o OpenRouter aceita: por_minuto, por_dia e, para quem já comprou tantos creditos na vida, por_dia_com_credito. Só vale até o OpenRouter dizer os números da conta da pessoa, na resposta dele. automatico: o nome do modelo que escolhe um grátis em cada pedido. O robô lê a página de limites toda semana e vê se o automatico continua na lista de modelos.",
+ "data": {
+  "por_minuto": 20,
+  "por_dia": 50,
+  "por_dia_com_credito": 1000,
+  "creditos": 10,
+  "automatico": "openrouter/free"
+ }
+}

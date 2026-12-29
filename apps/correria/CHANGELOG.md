@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.226.0
+
+- **OpenRouter**: o cartão mostra quantos pedidos grátis a sua conta tem por dia e por minuto, com o número que o OpenRouter diz. Antes da chave, mostra o que ele dá hoje.
+- **Endereço de fora**: a conferência continua quando o serviço que diz o IP da casa não responde, porque um segundo entra no lugar. O IP só aparece para quem administra.
+
+## 1.225.0
+
+- **Avisar acesso estranho**: quando a Anthropic ou a Cloudflare muda os endereços dela, o CorrerIA fica sabendo sem versão nova, e não dá alarme falso.
+- **Fotos do Google e o que chega do celular**: o CorrerIA se apresenta com a versão de hoje do navegador, e mais sites respondem.
+
+## 1.224.0
+
+- **Nota fiscal**: onde cada estado mostra a nota pela chave vem de uma tabela, da lista das secretarias da Fazenda, e se põe em dia sem versão nova. O Amapá entra na lista, e Goiás, Rio Grande do Norte, Roraima e Tocantins, que mudaram de endereço, já estão com o de hoje. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**.
+
 ## 1.223.0
 
 - **YouTube na Tela cheia**: um vídeo da busca ou dos **Recentes** abre o que você tocou, e não o seguinte da lista. A tela agora fala com o tocador pelo jeito oficial do YouTube.

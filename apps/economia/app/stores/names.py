@@ -3,8 +3,7 @@ import re
 import urllib.request
 
 from helpers import text_economia as text
-import settings
-from stores import direct as stores_direct
+from stores import direct as stores_direct, store_list
 
 # O que a IA põe depois do nome da loja («(outro vendedor)», «(online)», «- vendido por…») não é outra loja
 _SUFIXO_LOJA = re.compile(r"\s*(?:[\(\[][^)\]]*[\)\]]|[-–—|·]\s*(?:vendido|vendedor|loja oficial|online|site|app|marketplace|parceir)[^-–—|·]*)\s*$", re.I)
@@ -43,7 +42,7 @@ def site_da_loja(nome, url):
 
 def e_marketplace(nome):
     n = text.norm(nome)
-    return any(text.norm(m) in n for m in [*list(settings.MARKETPLACES.values()), "magazine luiza", "aliexpress", "temu", "shein", "submarino"])
+    return any(text.norm(m) in n for m in [*list(store_list.MARKETPLACES.values()), "magazine luiza", "aliexpress", "temu", "shein", "submarino"])
 
 
 def mkt_id(nome):
@@ -51,7 +50,7 @@ def mkt_id(nome):
     n = text.norm(nome)
     if "magazine luiza" in n:
         return "magalu"
-    return next((k for k, v in settings.MARKETPLACES.items() if text.norm(v) in n), None)
+    return next((k for k, v in store_list.MARKETPLACES.items() if text.norm(v) in n), None)
 
 
 def loja_ignorada(nome, cat, ignorar):

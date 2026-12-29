@@ -17,6 +17,7 @@ from search import brands
 from services import allergy, fuel, offers, official_tables, restock, tastes
 import settings
 import contextlib
+from shared import browser_agent
 
 # Os genéricos e o preço máximo por lei, pela tabela da CMED (cmed.py), só com a chave ligada: o app confere a página da Anvisa uma vez por
 # semana e baixa a planilha quando sai uma nova. Ela é lida num processo à parte, numa pasta que some no fim; fica a base pequena (cmed.db),
@@ -59,7 +60,7 @@ def _cmed_baixar(link, versao):
     shutil.rmtree(CMED_OBRA, ignore_errors=True)
     os.makedirs(CMED_OBRA)
     planilha, nova = os.path.join(CMED_OBRA, "planilha.xlsx"), os.path.join(CMED_OBRA, "nova.db")
-    req = urllib.request.Request(link, headers={"User-Agent": web.NAVEGADOR, "Accept": "*/*"})
+    req = urllib.request.Request(link, headers={"User-Agent": browser_agent.phone(), "Accept": "*/*"})
     total = 0
     with web._abridor_dados.open(req, timeout=60) as r, open(planilha, "wb") as f:
         while True:

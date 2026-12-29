@@ -14,7 +14,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import names
+from stores import names, store_list
 from shared import safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
@@ -325,7 +325,7 @@ def _loja_shopping(nome):
     if not s:
         return ""
     mk = names.mkt_id(s)
-    return settings.MARKETPLACES[mk] if mk else s[:60]
+    return store_list.MARKETPLACES[mk] if mk else s[:60]
 
 
 def _fisicas_shopping(cfg, cats, ja):
@@ -391,7 +391,7 @@ def busca_serpapi_shopping(cfg, cats, itens=None, ja=None):
             if mk:
                 if mk not in mkts:
                     continue
-                cid, alvo = "online", settings.MARKETPLACES[mk]
+                cid, alvo = "online", store_list.MARKETPLACES[mk]
             else:
                 par = fisicas.get(names.chave_loja(loja))
                 if not par:

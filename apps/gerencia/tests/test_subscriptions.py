@@ -1,8 +1,9 @@
 """subscription_tips.py: dicas de economia só com preços conferidos na página oficial (página e preços de exemplo)."""
 import unittest
 
-from tests.base import APP  # noqa: F401 (o caminho do app)
-from services import subscription_tips as A
+from tests.base import importar_servidor
+importar_servidor()  # com a tabela das assinaturas
+from services import subscription_tips as A  # noqa: E402
 
 PAGINA = """<html><head><title>Planos</title><style>.x{color:red}</style><script>var preco = "R$ 1,00";</script></head>
 <body><!-- R$ 2,00 escondido --><h1>Escolha seu plano</h1>

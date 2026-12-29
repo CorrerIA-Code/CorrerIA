@@ -70,7 +70,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
-Para procurar pelo nome, precisa de uma chave grátis, com 100 buscas por dia:
+Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas por dia:
 
 1. No [Google Cloud](https://console.cloud.google.com/projectcreate), crie um projeto (pode ser o da Conta do Google).
 2. Ative a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) nele.

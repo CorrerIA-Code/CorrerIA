@@ -6,6 +6,7 @@ Os cálculos (equivalente, passaAlvo, compararMeus) são conferidos contra o cal
 Dados inventados (Ana, Beto, Banco Sol, Banco Azul, taxas de exemplo)."""
 import unittest
 
+from tests.base import importar_servidor
 from tests.screen_base import base, BANCOS
 from tests.test_screen_more import TelaMais
 
@@ -212,7 +213,8 @@ class TestCartao(TelaOport):
         self.assertEqual(self.conta("#b-ofertas"), 0, "sem a IA, sem o campo")
 
     def test_igual_ao_servidor(self):
-        from services import rate_opportunities as O  # o screen_base põe app no caminho
+        importar_servidor()  # com a tabela dos bancos
+        from services import rate_opportunities as O
         nomes = ["Nubank", "Nu", "NuBank Ultravioleta", "Banco Inter", "inter", "Mercado Pago", "PagSeguro", "Pag Bank", "Interamericano", "Banco Coral", "Nuvem", ""]
         self.abrir_invest()
         self.assertEqual(self.js("a.map(n => T.paginaPronta(n))", nomes), [O.pagina_pronta(n) for n in nomes])

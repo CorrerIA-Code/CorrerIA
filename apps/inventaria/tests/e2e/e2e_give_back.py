@@ -97,7 +97,7 @@ async def body(r, p):
     await r.open(pg, "#/config/dados", "#p-tables .ot")
     law = {**r.data(), **r.api("GET", "api/tables")}
     shown = " ".join((await pg.locator("#p-tables").inner_text()).split())
-    r.check(f"Prazos do Código do Consumidor Conferida em {'/'.join(reversed(law['tables'][0]['conferida'].split('-')))}. Ver a fonte Limites do Google" in shown, f"a linha da tabela ({shown})")
+    r.check(f"Prazos do Código do Consumidor Conferida em {'/'.join(reversed(law['tables'][0]['conferida'].split('-')))}. Ver a fonte Consulta da nota em cada estado" in shown, f"a linha da tabela ({shown})")
     r.eq(await pg.locator("#p-tables a").first.get_attribute("href"), law["tables"][0]["fonte"], "a fonte")
     r.eq((await pg.evaluate(CORTES, "#p-tables"), await pg.evaluate(OVERFLOW)), ([], True), "o cartão Tabelas não corta")
     await pg.click('[data-act="tables-refresh"]')

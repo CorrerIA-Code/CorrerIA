@@ -14,23 +14,13 @@ from urllib.parse import urlparse, urlsplit
 
 from services import subscription_tips
 from services import calc
-from services import investment_tax
+from services import investment_tax, known_banks, offer_range
 
 # as famílias do Tesouro que entram nas oportunidades; Renda+ e Educa+ (para a aposentadoria e a faculdade, pagos em
 # parcelas) e IGP-M ficam de fora
 FAMILIAS = ("selic", "pre", "ipca")
 INDEXADOR_FAMILIA = {"selic": "selic_mais", "pre": "pre", "ipca": "ipca_mais", "renda": "ipca_mais", "educa": "ipca_mais"}
 PRODUTOS = {"cdb": "CDB", "rdb": "RDB", "lc": "LC", "lci": "LCI", "lca": "LCA", "conta": "Caixinha"}
-# as ofertas vêm dos bancos cadastrados (Mais › Bancos): a página pronta do banco (pública e conferida: a taxa está
-# escrita no texto da página), achada pelo nome; para outro banco, a Página de ofertas do próprio banco. Igual ao app.js.
-PAGINAS_BANCOS = [
-    {"nome": "Mercado Pago", "nomes": ("mercado pago", "mercadopago"), "url": "https://www.mercadopago.com.br/cofrinhos"},
-    {"nome": "Nubank", "nomes": ("nubank", "nu", "nu pagamentos", "nu bank"), "url": "https://nubank.com.br/nu/caixinhas"},
-    {"nome": "PagBank", "nomes": ("pagbank", "pag bank", "pagseguro", "pag seguro"), "url": "https://pagbank.com.br/cdb"},
-    {"nome": "Inter", "nomes": ("inter",), "url": "https://inter.co/pra-voce/investimentos/meu-porquinho/"},
-]
-# a taxa que faz sentido em cada indexador (fora disso, a IA leu errado)
-FAIXA = {"cdi_pct": (50, 250), "cdi_mais": (0.01, 15), "pre": (2, 40), "ipca_mais": (0.5, 20)}
 # quanto a taxa precisa subir para uma oportunidade já avisada ser avisada de novo, na unidade da família
 SUBIU = {"pos": 1.0, "pre": 0.10, "ipca": 0.10}
 MAX_PAGINAS = 10
@@ -212,17 +202,30 @@ def prompt_ofertas(url, trechos):
     return PROMPT.format(url=url, trechos=trechos)
 
 
-def _oferta(o, hoje, cmp, url, vistos):
-    """Uma oferta da IA, limpa: produto com FGC, indexador conhecido, taxa que faz sentido e o trecho escrito no texto
-    (cmp) com aquele número. Devolve (oferta, recusada); a repetida volta (None, False)."""
+def _in_range(offer, indices, log):
+    """A taxa faz sentido com a Selic de hoje? A recusada vai para o Registro: numa virada do juro, pode ser uma oferta de verdade."""
+    ranges, selic = offer_range.of(indices)
+    low, high = ranges[offer["indexador"]]
+    if low <= offer["taxa"] <= high:
+        return True
+    log(f"Ofertas: fora da faixa, {taxa_txt(offer)} em {offer['fonte']}. Vale de {num_txt(low)} a {num_txt(high)}"
+        + (f", com a Selic em {num_txt(selic)}%." if selic is not None else ", sem a Selic do Banco Central."))
+    return False
+
+
+def _oferta(o, hoje, cmp, url, vistos, indices=None, log=lambda *a: None):
+    """Uma oferta da IA, limpa: produto com FGC, indexador conhecido, o trecho escrito no texto (cmp) com aquele número e taxa
+    que faz sentido. Devolve (oferta, recusada); a repetida volta (None, False)."""
     if not isinstance(o, dict):
         return None, False
     prod = str(o.get("produto") or "").strip().lower()
     idx = str(o.get("indexador") or "").strip().lower()
     taxa = calc.num_br(o.get("taxa"), None)
-    if prod not in PRODUTOS or idx not in FAIXA or taxa is None or not FAIXA[idx][0] <= taxa <= FAIXA[idx][1]:
+    if prod not in PRODUTOS or idx not in ("cdi_pct", "cdi_mais", "pre", "ipca_mais") or taxa is None:
         return None, True
     if not subscription_tips.confere(str(o.get("trecho") or ""), taxa, cmp):
+        return None, True
+    if not _in_range({"indexador": idx, "taxa": taxa, "fonte": dominio(url)}, indices, log):
         return None, True
     emissor = re.sub(r"\s+", " ", str(o.get("emissor") or "")).strip()[:60]
     nome_prod = re.sub(r"\s+", " ", str(o.get("nome") or "")).strip()[:40]
@@ -242,15 +245,15 @@ def _oferta(o, hoje, cmp, url, vistos):
             "minimo": round(max(0.0, calc.num_br(o.get("minimo"), 0.0)), 2)}, False
 
 
-def limpar_ofertas(parsed, texto, url, hoje=None):
-    """Fica só com as ofertas que a página confirma: produto com FGC, indexador conhecido, taxa que faz sentido e o trecho
-    escrito na página com aquele número. Devolve (ofertas, quantas a página não confirmou)."""
+def limpar_ofertas(parsed, texto, url, hoje=None, **selic):
+    """Fica só com as ofertas que a página confirma: produto com FGC, indexador conhecido, o trecho escrito na página com aquele
+    número e taxa que faz sentido (selic: os indices e o log do _oferta). Devolve (ofertas, quantas ficaram de fora)."""
     hoje = hoje or date.today()
     lista = parsed.get("ofertas") if isinstance(parsed, dict) else parsed if isinstance(parsed, list) else []
     cmp = subscription_tips.para_comparar(texto)
     out, vistos, recusadas = [], set(), 0
     for o in (lista if isinstance(lista, list) else [])[:60]:
-        item, recusada = _oferta(o, hoje, cmp, url, vistos)
+        item, recusada = _oferta(o, hoje, cmp, url, vistos, **selic)
         recusadas += recusada
         if item:
             out.append(item)
@@ -304,7 +307,7 @@ def _do_banco(onde, bancos):
     return ""
 
 
-def limpar_busca(parsed, bancos, hoje=None, so_https=True):
+def limpar_busca(parsed, bancos, hoje=None, so_https=True, **selic):
     """As ofertas da busca na internet, limpas como as das páginas (o trecho com a taxa), de um dos bancos pedidos, com a
     página (https) e a data da publicação (até BUSCA_DIAS dias). Devolve (ofertas, recusadas)."""
     hoje = hoje or date.today()
@@ -322,7 +325,7 @@ def limpar_busca(parsed, bancos, hoje=None, so_https=True):
             recusadas += 1
             continue
         trecho = str(o.get("trecho") or "")
-        item, recusada = _oferta(o, hoje, subscription_tips.para_comparar(trecho), url, vistos)
+        item, recusada = _oferta(o, hoje, subscription_tips.para_comparar(trecho), url, vistos, **selic)
         recusadas += recusada
         if item:
             item.update(origem="busca", banco=banco, data=data.isoformat(), trecho=re.sub(r"\s+", " ", trecho).strip()[:200])
@@ -413,12 +416,8 @@ def _nome_banco(nome):
 
 
 def pagina_pronta(nome):
-    """A página pronta do banco com este nome ("Nubank", "Banco Inter", "Nubank Ultravioleta"), ou ""."""
-    n = _nome_banco(nome)
-    for x in PAGINAS_BANCOS:
-        if any(n == a or n.startswith(a + " ") for a in x["nomes"]):
-            return x["url"]
-    return ""
+    """A página pronta do banco com este nome ("Nubank", "Banco Inter", "Nubank Ultravioleta"), ou "". Vem da tabela dos bancos: a página pública em que a taxa está escrita."""
+    return known_banks.offers_page(_nome_banco(nome))
 
 
 def paginas_dos_bancos(d):

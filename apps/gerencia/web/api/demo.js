@@ -2,11 +2,12 @@
 import { addDias } from "../components/date-field.js";
 import { semAcento } from "../components/photos.js";
 import { iaOn } from "../components/search.js";
-import { BANCOS_BR, INDICES_PADRAO } from "../core/constants.js";
+import { INDICES_PADRAO } from "../core/constants.js";
 import { S } from "../core/state.js";
 import { carimbarPagos, mesesFixo, pagosDe, ymHoje } from "../helpers/cash-math.js";
 import { addMeses, clone, hoje, iso, uid } from "../helpers/format.js";
 import { TABLES_BUNDLED } from "../helpers/investment-tax.js";
+import { commonBanks } from "../helpers/known-banks.js";
 import { registrarHistorico, totais } from "../helpers/investments-math.js";
 import { acharInvSaldo, donoDe } from "../screens/ai-reader.js";
 import { origensLote } from "../screens/benefit-cards.js";
@@ -60,12 +61,12 @@ export function apiDemo() {
     },
     async pix() { throw new Error('Na prévia, o QR Code não aparece.'); },
     // o câmbio: na prévia, cotações de exemplo, sem buscar nada
-    async bancosLista() { return { bancos: BANCOS_BR }; },
+    async bancosLista() { return { bancos: commonBanks() }; },
     async cambio() { const data = new Date().toISOString().slice(0, 10); return { moedas: { USD: { valor: 5.04, data }, EUR: { valor: 5.52, data }, GBP: { valor: 6.41, data } }, buscado_em: data }; },
     // as cotações da B3: na prévia, a chave fica na memória da página e nada é buscado
     async cotacoes() { const t = this._brapi || ''; return { tem: !!t, fim: t ? '••••' + t.slice(-4) : '', atualizado_em: this._brapiEm || '', erro: '', papeis: (d ? d.investimentos : []).filter(i => i.ticker && +i.qtd > 0).length }; },
     // a cota dos fundos: na prévia, três fundos inventados e uma cota de exemplo
-    async fundos() { const l = (d ? d.investimentos : []).filter(i => i.cnpj && +i.qtd > 0); return { ligado: !!this._fundos, fundos: l.length, sem_cota: [], dia: l.length ? iso(addDias(hoje(), -3)) : '', atualizado_em: '', erro: '' }; },
+    async fundos() { const l = (d ? d.investimentos : []).filter(i => i.cnpj && +i.qtd > 0); return { ligado: !!this._fundos, fundos: l.length, sem_cota: [], paradas: [], consulta: 'https://www.gov.br/investidor/pt-br/ferramentas/consulta-a-fundos', dia: l.length ? iso(addDias(hoje(), -3)) : '', atualizado_em: '', erro: '' }; },
     async fundosMudar(c) {
       if ('procurar' in c) {
         const q = semAcento(c.procurar);

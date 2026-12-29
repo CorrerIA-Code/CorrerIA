@@ -8,10 +8,7 @@ import urllib.request
 from search import queue
 import settings
 from services import official_tables
-from shared import internet, robot_walls
-
-NAVEGADOR = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"
-
+from shared import browser_agent, internet, robot_walls
 
 ACEITA = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
 
@@ -33,7 +30,7 @@ def _le(r, limite=None):
 
 
 def baixar(url, limite, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": NAVEGADOR, "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
         with _abridor_dados.open(req, timeout=timeout) as r:
             tipo = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
@@ -48,7 +45,7 @@ def baixar(url, limite, timeout=25):
 
 
 def http_json(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": NAVEGADOR, "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
         with _abridor_dados.open(req, timeout=timeout) as r:  # o site da loja: só a internet
             d = _le(r, 4_000_000)
@@ -61,7 +58,7 @@ def http_json(url, timeout=15):
 
 def http_post_json(url, corpo, timeout=20):
     req = urllib.request.Request(url, data=json.dumps(corpo).encode("utf-8"), method="POST", headers={
-        "User-Agent": NAVEGADOR, "Accept": "application/json", "Content-Type": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
+        "User-Agent": browser_agent.phone(), "Accept": "application/json", "Content-Type": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
     try:
         with _abridor_dados.open(req, timeout=timeout) as r:  # o site da loja: só a internet
             d = _le(r, 4_000_000)
@@ -78,7 +75,7 @@ _abridor = internet.abridor(http.cookiejar.CookieJar())
 
 def pagina_resp(url, timeout=20):
     """(texto, código HTTP, endereço final depois dos redirecionamentos, cabeçalhos)."""
-    req = urllib.request.Request(url, headers={"User-Agent": NAVEGADOR, "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": ACEITA, "Accept-Language": "pt-BR,pt;q=0.9"})
     with _abridor.open(req, timeout=timeout) as r:
         dado = _le(r, 4 * 1024 * 1024 + 1)
         return dado.decode("utf-8", "ignore"), getattr(r, "status", 200), r.geturl(), r.headers

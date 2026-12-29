@@ -16,6 +16,7 @@ from services import options, restock, tastes
 import settings
 import state
 from stores import direct as stores_direct
+from shared import browser_agent
 from shared import safe_files
 import contextlib
 
@@ -357,7 +358,7 @@ def foto_marca(fid, grande=False):
     tentativas = [u_red, u] if u_red != u else [u]
     achou = None
     for url in tentativas:
-        req = urllib.request.Request(url, headers={"User-Agent": web.NAVEGADOR, "Accept": "image/webp,image/png,image/jpeg,*/*;q=0.8"})
+        req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "image/webp,image/png,image/jpeg,*/*;q=0.8"})
         try:
             with web._abridor_dados.open(req, timeout=10) as r:  # fora da conta das lojas que responderam (não é a busca)
                 d = web._le(r, FOTO_MARCA_BYTES + 1)

@@ -186,7 +186,7 @@ Na despesa da categoria **Saúde** ou **Educação** (ou de uma sua com um desse
 
 - O cartão **Imposto de renda** fica em **Relatório › Financeiro** e no PDF: por pessoa, o total que abate, quanto falta para o limite da educação e o que está sem o CPF ou CNPJ. Entra só o que já foi pago.
 - De janeiro a maio, o cartão mostra os gastos do ano passado; depois, os deste ano. O ano se troca nos **Filtros**.
-- As regras são as da Receita. A saúde não tem limite. A educação abate até um limite por pessoa: R$ 3.561,50 nos gastos de 2026. O limite de cada ano vem de uma tabela, que o GerencIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**. No ano em que a Receita não publicou o limite, a conta usa o do ano anterior, e o cartão avisa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. Confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
+- As regras são as da Receita. A saúde não tem limite. A educação abate até um limite por pessoa, que o cartão mostra. O de cada ano vem de uma tabela, que o GerencIA busca todo dia: veja o dia dela em **Mais › Configurações › Dados › Tabelas**. No ano em que a Receita não publicou o limite, a conta usa o do ano anterior, e o cartão avisa. Remédio e vacina de farmácia, idiomas, material, uniforme e transporte não abatem. Confira na [página da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis).
 - Num fixo, **Salvar todos os meses** marca também os já lançados. Numa compra parcelada, vale para todas as parcelas.
 - Quem escolhe o desconto simplificado não usa esses gastos. Guarde os recibos. O CPF ou CNPJ fica só na tela: a IA não vê.
 
@@ -235,7 +235,7 @@ Sem gastar a IA:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bancos.webp" width="260" alt="Os Bancos"></p>
 
-Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o nome sugere da lista oficial, com o código, que serve para a IA achar o banco num extrato ou num Pix. Um banco com conta de mais de uma pessoa aparece uma vez para cada: **Banco Azul · Ana** e **Banco Azul · Beto**. Cada pessoa tem três abas:
+Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o nome sugere da lista oficial, com o código, que serve para a IA achar o banco num extrato ou num Pix. Os mais comuns vêm primeiro, da tabela **Bancos mais comuns**, em **Mais › Configurações › Dados › Tabelas**. Um banco com conta de mais de uma pessoa aparece uma vez para cada: **Banco Azul · Ana** e **Banco Azul · Beto**. Cada pessoa tem três abas:
 
 - **Conta**: o **Nível da conta** e o **Próximo nível**, com quanto ele pede investido. O GerencIA soma o que a pessoa tem investido ali e diz quanto falta: «Você tem R$ 60.000 aqui; o Black pede R$ 100.000.»
 - **Cartões**: **Tem cartão de débito?** (desligado, a despesa aparece como **Pix**), o crédito, com o dia em que **fecha** e **vence**, o **Nível do cartão**, o **Limite** e os adicionais, cada um com o limite dele ou **Mesmo limite do principal**. Aparece quanto do limite já foi usado: as compras ainda não pagas. **Outro adicional** acrescenta mais um.
@@ -300,13 +300,15 @@ Num investimento aberto:
 
 | Tipo | Quanto paga |
 |---|---|
-| CDB, Tesouro, Caixinha, Fundo e Outro | 22,5% do que rendeu até 180 dias, 20% até 360, 17,5% até 720 e 15% depois |
-| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; 5%, a partir de 01/01/2027 |
-| Ações, com ETF e BDR | 15% do ganho na venda |
-| Fundo imobiliário | 20% do ganho na venda |
-| Ouro | 15% do ganho |
+| CDB, Tesouro, Caixinha, Fundo e Outro | uma parte do que rendeu, menor a cada faixa de tempo |
+| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; uma parte pequena do que rendeu, depois disso |
+| Ações, com ETF e BDR | uma parte do ganho na venda |
+| Fundo imobiliário | uma parte do ganho na venda, maior que a das ações |
+| Ouro | uma parte do ganho |
 | Poupança | nada |
 | Previdência | não entra na conta, porque depende do seu plano |
+
+**Quanto é**: abra o investimento e, nele, **Imposto de renda**. A linha embaixo do campo diz a alíquota de hoje daquele tipo.
 
 - **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou até 31/12/2026 fica isento até o fim. Aplicou mais em 2027? Cadastre como outro investimento.
 - **Fundo imobiliário**: antes, ele ficava no tipo **Ações/FII**. O que você já cadastrou continua em **Ações** até você trocar. Abra o investimento e, embaixo do código que termina em 11, toque em **Mudar o tipo**.
@@ -316,7 +318,7 @@ Num investimento aberto:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
+As alíquotas vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
 O mesmo cartão tem as outras: o limite da educação no Imposto de renda, as frases dos avisos dos bancos e as datas dos feriados.
 
@@ -374,6 +376,7 @@ Um fundo de investimento fica com o valor de hoje sem você digitar: a quantidad
 - O GerencIA busca uma vez por dia, depois das 7h. **Atualizar agora** busca na hora.
 - Se o fundo tem subclasses, elas aparecem na procura com o nome delas: escolha a sua.
 - Comprou ou resgatou? Mude **Quantas cotas**: a próxima cota refaz o valor. O come-cotas também muda a quantidade.
+- Quando a cota de um fundo para de chegar por mais de 7 dias úteis, o cartão e o investimento avisam, com o link para ver o fundo na CVM.
 - Ficam de fora os fundos imobiliários (veja **Cotações da B3**), os FIDC e os fundos de participações, que não têm cota diária na CVM.
 - O GerencIA baixa a lista de fundos e o arquivo do mês, os mesmos para todo mundo: os seus fundos e valores não saem da casa.
 - Pela Conversa, com o CorrerIA: «procura o fundo tal», «tenho 120,5 cotas do fundo tal».
@@ -517,7 +520,7 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 
 - Vem do começo do mês em diante, de 6 em 6 horas ou no **Atualizar agora**. Cada banco manda no ritmo dele. A conferência é a de **Trazer o extrato**.
 - O que já está pago com o mesmo nome e valor não aparece. A compra que espera em **Compras do cartão** só vem pelo extrato se você a ignorar lá. **Ignorar** tira de vez.
-- O **Client Secret vale 180 dias**, e a autorização, um ano. O Agora avisa quando vencem. Crie outra chave lá e cole aqui.
+- O **Client Secret** e a autorização de cada banco vencem. O cartão diz até quando cada banco está autorizado, e o Agora avisa antes. Quando a chave para de valer, o Agora diz: crie outra lá e cole aqui.
 - As chaves ficam só aqui, fora da exportação. O CPF ou CNPJ de quem pagou ou recebeu não fica guardado. Só quem administra mexe nas chaves e nas contas.
 
 ### Atualizar saldos
@@ -589,9 +592,9 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 - Em cada família aparecem as 3 melhores; **Ver mais** mostra todas.
 - **Alvo**: a taxa que você quer, como 120% do CDI, 15% ao ano ou IPCA + 7,5%. O que chega fica verde, com **No alvo**. Sem alvo, vale o que rende mais que o melhor dos seus na família.
-- **Como um CDB**: LCI e LCA pagam menos imposto (nada até 31/12/2026 e 5% a partir de 01/01/2027), então aparecem como o CDB que renderia o mesmo. Uma LCA de 94% do CDI, a pouco mais de um ano, valia um CDB de 113,9% em 2026 e vale um de 108,2% em 2027. O alvo compara com esse valor.
+- **Como um CDB**: LCI e LCA pagam menos imposto, então aparecem como o CDB que renderia o mesmo, que é sempre um pouco maior. O alvo compara com esse valor.
 - **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
-- **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
+- **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm, e o endereço de cada uma chega sozinho quando muda; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
 - **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.
 - **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Sem elas, entram as do dia útil anterior, dos dados abertos do governo. Com vários dias úteis sem taxa nova, o cartão avisa de que dia são as que ele mostra. Renda+ e Educa+ ficam de fora.
 - **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
@@ -600,7 +603,7 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/promocoes.webp" width="260" alt="As Assinaturas em promoção"></p>
 
-Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass.
+Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass. A lista e a página de cada uma vêm da tabela **Assinaturas**, em **Mais › Configurações › Dados › Tabelas**: uma nova chega sem atualizar o módulo.
 
 O GerencIA confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 

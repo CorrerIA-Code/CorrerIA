@@ -6,6 +6,7 @@
 /correria/app/shared/amazon_app.py
 /correria/app/shared/app_link.py
 /correria/app/shared/app_version.py
+/correria/app/shared/browser_agent.py
 /correria/app/shared/database.py
 /correria/app/shared/google_limits.py
 /correria/app/shared/http_app.py
@@ -23,6 +24,7 @@
 /correria/app/shared/pdf_tags.py
 /correria/app/shared/people_colors.py
 /correria/app/shared/phone_notice.py
+/correria/app/shared/receipt_portals.py
 /correria/app/shared/release_notes.py
 /correria/app/shared/robot_walls.py
 /correria/app/shared/robots.py
@@ -37,8 +39,12 @@
 /correria/app/tables/ai-prices.json
 /correria/app/tables/airports.json
 /correria/app/tables/amazon-app.json
+/correria/app/tables/browser.json
 /correria/app/tables/google-limits.json
 /correria/app/tables/home-limits.json
+/correria/app/tables/known-networks.json
+/correria/app/tables/openrouter-limits.json
+/correria/app/tables/receipt-portals.json
 /correria/app/tables/robot-walls.json
 /correria/app/tables/scam-signs.json
 /correria/app/tables/service-addresses.json
@@ -76,6 +82,7 @@
 /correria/tests/screen_coverage.py
 /correria/tests/screen_reader.py
 /correria/tests/screen_ruler.py
+/correria/tests/test_browser_agent.py
 /correria/tests/test_manual.py
 /correria/tests/test_misnamed_files.py
 /correria/tests/test_misnamed_memory.py
@@ -271,6 +278,7 @@
 /economia/app/shared/ai_memory.py
 /economia/app/shared/app_link.py
 /economia/app/shared/app_version.py
+/economia/app/shared/browser_agent.py
 /economia/app/shared/central_ai.py
 /economia/app/shared/database.py
 /economia/app/shared/google_limits.py
@@ -300,11 +308,13 @@
 /economia/app/shared/ws_ha.py
 /economia/app/tables/ai-models.json
 /economia/app/tables/allergens.json
+/economia/app/tables/browser.json
 /economia/app/tables/google-limits.json
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json
 /economia/app/tables/robot-walls.json
 /economia/app/tables/speech-privacy.json
+/economia/app/tables/stores.json
 /economia/app/tables/suggested-names.json
 /economia/app/www/fonts/OFL.txt
 /economia/app/www/fonts/barlow-400.woff
@@ -333,6 +343,7 @@
 /economia/tests/screen_coverage.py
 /economia/tests/screen_reader.py
 /economia/tests/screen_ruler.py
+/economia/tests/test_browser_agent.py
 /economia/tests/test_conversation_names.py
 /economia/tests/test_manual.py
 /economia/tests/test_misnamed_memory.py
@@ -370,6 +381,7 @@
 /gerencia/app/shared/admin_only.py
 /gerencia/app/shared/ai_memory.py
 /gerencia/app/shared/app_link.py
+/gerencia/app/shared/browser_agent.py
 /gerencia/app/shared/central_ai.py
 /gerencia/app/shared/database.py
 /gerencia/app/shared/http_app.py
@@ -396,6 +408,8 @@
 /gerencia/app/shared/voice_input.py
 /gerencia/app/shared/ws_ha.py
 /gerencia/app/tables/bank-notices.json
+/gerencia/app/tables/banks.json
+/gerencia/app/tables/browser.json
 /gerencia/app/tables/card-iof.json
 /gerencia/app/tables/health-plan.json
 /gerencia/app/tables/holidays.json
@@ -405,6 +419,8 @@
 /gerencia/app/tables/savings-rule.json
 /gerencia/app/tables/service-addresses.json
 /gerencia/app/tables/speech-privacy.json
+/gerencia/app/tables/starting-rates.json
+/gerencia/app/tables/subscriptions.json
 /gerencia/app/tables/suggested-names.json
 /gerencia/app/www/accessibility.js
 /gerencia/app/www/fold-all.js
@@ -437,6 +453,7 @@
 /gerencia/tests/screen_coverage.py
 /gerencia/tests/screen_reader.py
 /gerencia/tests/screen_ruler.py
+/gerencia/tests/test_browser_agent.py
 /gerencia/tests/test_conversation_names.py
 /gerencia/tests/test_manual.py
 /gerencia/tests/test_misnamed_files.py
@@ -498,6 +515,7 @@
 /inventaria/app/shared/people_colors.py
 /inventaria/app/shared/phone_notice.py
 /inventaria/app/shared/qr.py
+/inventaria/app/shared/receipt_portals.py
 /inventaria/app/shared/release_notes.py
 /inventaria/app/shared/rendered_page.py
 /inventaria/app/shared/safe_files.py
@@ -508,6 +526,7 @@
 /inventaria/app/shared/ws_ha.py
 /inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
+/inventaria/app/tables/receipt-portals.json
 /inventaria/app/tables/speech-privacy.json
 /inventaria/app/web/accessibility.js
 /inventaria/app/web/fold-all.js

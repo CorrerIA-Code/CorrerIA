@@ -132,8 +132,9 @@ class TestOfertas(unittest.TestCase):
                          "Caixinha Turbo (Banco Lua): 120% do CDI (clientes Lua Prime)")
 
     def test_paginas_prontas(self):
-        self.assertTrue(all(O.limpar_url(x["url"]) == x["url"] and x["nome"] and x["nomes"] for x in O.PAGINAS_BANCOS))
-        self.assertEqual(len({x["url"] for x in O.PAGINAS_BANCOS}), len(O.PAGINAS_BANCOS))
+        pages = [b["ofertas"] for b in O.known_banks.rows() if "ofertas" in b]
+        self.assertEqual([O.limpar_url(p) for p in pages], pages)
+        self.assertEqual(len(set(pages)), len(pages))
         casos = {"Nubank": "nubank.com.br", "Nu": "nubank.com.br", "NuBank Ultravioleta": "nubank.com.br", "Banco Inter": "inter.co", "inter": "inter.co",
                  "Mercado Pago": "mercadopago.com.br", "PagSeguro": "pagbank.com.br", "Pag Bank": "pagbank.com.br",
                  "Interamericano": "", "Banco Coral": "", "Nuvem": "", "": ""}

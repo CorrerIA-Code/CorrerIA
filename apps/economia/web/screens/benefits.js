@@ -36,11 +36,10 @@ export function clubeHtml(c, l){
 }
 function caixinha(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>${on ? svg`<path d="M8 12.5l3 3 5.5-6"/>` : ''}</svg>`; }
 // Nas lojas online, a assinatura com frete grátis (Prime, Meli+, Clube iFood) é o Sou do clube da linha, como nas outras
-var ASS_DE = {amazon:'prime', mercadolivre:'melimais', ifood:'clubeifood'};
 export function assinaturaHtml(nome){
-  var n = norm(nome || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], id = m && ASS_DE[m.id];
-  if (!id) return '';
-  var a = ASS.filter(function(x){ return x.id === id; })[0], on = estado.online.assinaturas.indexOf(id) >= 0;
+  var n = norm(nome || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], a = m && ASS.filter(function(x){ return x.loja === m.id; })[0];
+  if (!a) return '';
+  var id = a.id, on = estado.online.assinaturas.indexOf(id) >= 0;
   return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-assin="${id}" aria-pressed="${on}" aria-label="${'Sou do ' + a.nome + ': ' + nome}" title="${'Sou do ' + a.nome}">${
     caixinha(on)}Sou do clube</button>`;
 }

@@ -1,5 +1,5 @@
 """As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs (só com uma chave que gasta); a cidade de cada aeroporto, os limites do ar e da terra,
-os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp, a entrada na Amazon, para onde vai o áudio do Falar, o modelo com que uma chave nova começa e os sinais de que um
+os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp, a entrada na Amazon, a consulta da nota em cada estado, para onde vai o áudio do Falar, o modelo com que uma chave nova começa, as redes do Claude e da Cloudflare, os limites do OpenRouter e os sinais de que um
 site barrou. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte das que têm nome para a pessoa."""
 import json
 import math
@@ -7,22 +7,25 @@ import os
 import re
 
 import settings
-from ai import official_prices, starting_models
+from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
-from services import scam_lists, scam_signs
-from shared import amazon_app, google_limits, model_lifecycle, robot_walls as walls, speech_privacy
+from services import known_networks, scam_lists, scam_signs
+from shared import amazon_app, browser_agent, google_limits, model_lifecycle, receipt_portals, robot_walls as walls, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
 SCAM, WHATSAPP, AMAZON = "scam-signs", "whatsapp-price", "amazon-app"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
 OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", SCAM: "Sites oficiais, para o É golpe?", WHATSAPP: "Preço do WhatsApp",
-               AMAZON: "Entrada na Amazon, para a Alexa", speech_privacy.TABLE: speech_privacy.TITLE,
+               AMAZON: "Entrada na Amazon, para a Alexa", receipt_portals.TABLE: receipt_portals.TITLE, speech_privacy.TABLE: speech_privacy.TITLE,
+               openrouter_limits.TABLE: openrouter_limits.TITLE,
                google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
-           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info"}
+           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com"}
+OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
+OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")
 
 
 def check_airports(data):
@@ -34,8 +37,11 @@ def check_airports(data):
 
 
 def check_services(data):
-    """Os endereços usados aqui, cada um no domínio dele. Um que a tabela não tem não reprova os outros: vale o que veio com o módulo (o address)."""
+    """Os endereços usados aqui, cada um no domínio dele. Um que a tabela não tem não reprova os outros: vale o que veio com o módulo (o address). Os de OUTSIDE_IP não
+    levam chave nem nada da casa, e podem ser de qualquer um que diga o IP de quem pede."""
     check_addresses(data, {name: domain for name, domain in DOMAINS.items() if not isinstance(data, dict) or name in data})
+    if not all(OUTSIDE_URL.fullmatch(str(data[name])) for name in OUTSIDE_IP if name in data):
+        raise ValueError("o endereço que diz o IP de fora")
 
 
 def check_limits(data):
@@ -54,17 +60,18 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, starting_models.TABLE: starting_models.use_table}  # quem guarda a tabela para usar
+_USES = {browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, starting_models.TABLE: starting_models.use_table,
+         receipt_portals.TABLE: receipt_portals.use_table, openrouter_limits.TABLE: openrouter.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
 OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
-                     SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table,
-                     speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table}, _BUNDLED, _SAVED, settings.log,
+                     SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table,
+                     speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,
+                     openrouter_limits.TABLE: openrouter_limits.check_table, known_networks.TABLE: known_networks.check_table, browser_agent.TABLE: browser_agent.check_table}, _BUNDLED, _SAVED, settings.log,
                     changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
-model_lifecycle.use_table(OTHERS.data(model_lifecycle.TABLE))
-starting_models.use_table(OTHERS.data(starting_models.TABLE))
 official_prices.use_table(TABLES.data(AI_PRICES))
-scam_signs.use_table(OTHERS.data(SCAM))
+for _name, _use in _USES.items():
+    _use(OTHERS.data(_name))
 
 
 def airport_city(code):
@@ -90,6 +97,11 @@ def address(name):
         with open(os.path.join(_BUNDLED, f"{ADDRESSES}.json"), encoding="utf-8") as f:
             known = json.load(f)["data"]
     return known[name]
+
+
+def networks(company):
+    """As redes do Claude ou da Cloudflare, como a tabela traz (services/known_networks.py)."""
+    return OTHERS.data(known_networks.TABLE)[company]
 
 
 def robot_walls():

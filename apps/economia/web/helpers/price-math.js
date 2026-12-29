@@ -7,7 +7,7 @@ import { PARECIDOS, PROCURADOS } from "../components/nav.js";
 import { TZ, arr, brl } from "../core/boot.js";
 import { chipNovo, tudo } from "../core/navigation.js";
 import { acompanha, salvar } from "../core/save.js";
-import { D, G, MODO, SETORES, estado, exemplo, petsTotal } from "../core/state.js";
+import { D, G, MKT, MODO, SETORES, estado, exemplo, petsTotal } from "../core/state.js";
 import { SIM_SALVOS } from "../screens/benefits.js";
 import { itemDaLista } from "../screens/chat.js";
 import { opcoesTamanho } from "../screens/compare.js";
@@ -104,15 +104,8 @@ export function linkDoMkt(id, u){
 export function linkCompra(id, produto, link){
   if (/^https?:\/\//.test(link || '')) return {url:link, achado:true};
   var nome = (G[id] || {}).nome || '', n = norm(nome), q = String(produto || '').split(' · ')[0].trim();
-  var base = n.indexOf('mercado livre') >= 0 ? 'https://lista.mercadolivre.com.br/' + norm(q).replace(/ /g, '-')
-    : n.indexOf('amazon') >= 0 ? 'https://www.amazon.com.br/s?k=' + encodeURIComponent(q)
-    : n.indexOf('shopee') >= 0 ? 'https://shopee.com.br/search?keyword=' + encodeURIComponent(q)
-    : n.indexOf('aliexpress') >= 0 ? 'https://pt.aliexpress.com/wholesale?SearchText=' + encodeURIComponent(q)
-    : n.indexOf('magalu') >= 0 || n.indexOf('magazine') >= 0 ? 'https://www.magazineluiza.com.br/busca/' + encodeURIComponent(q) + '/'
-    : n.indexOf('americanas') === 0 ? 'https://www.americanas.com.br/busca/' + norm(q).replace(/ /g, '-')
-    : n.indexOf('casas bahia') === 0 ? 'https://www.casasbahia.com.br/' + norm(q).replace(/ /g, '-') + '/b'
-    : n.indexOf('carrefour') === 0 ? 'https://mercado.carrefour.com.br/s?q=' + encodeURIComponent(q)
-    : n.indexOf('sam') === 0 && n.indexOf('club') > 0 ? 'https://www.samsclub.com.br/s?q=' + encodeURIComponent(q)
+  var loja = MKT.filter(function(m){ return [m.nome].concat(m.apelidos || []).some(function(x){ var k = n.indexOf(norm(x)); return k === 0 || k > 0 && m.no_meio; }); })[0];
+  var base = loja && loja.busca ? loja.busca.replace('{q-}', function(){ return norm(q).replace(/ /g, '-'); }).replace('{q}', function(){ return encodeURIComponent(q); })
     : 'https://www.google.com/search?q=' + encodeURIComponent(nome.replace(/^(iFood|Rappi) · /, '') + ' ' + q);
   return {url:base, achado:false};
 }

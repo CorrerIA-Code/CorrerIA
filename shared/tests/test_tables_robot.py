@@ -255,16 +255,19 @@ def sheet(columns):
 
 
 class WatchBase(unittest.TestCase):
-    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
-               "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor"}
+    SOURCES = {"vaccines": "https://www.gov.br/vacinas-2026.pdf", "known-networks": "https://platform.claude.com/enderecos", "investment-tax": "https://exemplo.gov.br/lei", "income-tax": watch.RECEITA + "/2026", "health-plan": "https://www.gov.br/ans/reembolso", "card-iof": "https://www2.camara.leg.br/decreto", "savings-rule": "https://www2.camara.leg.br/lei", "age-ratings": "https://www.gov.br/mj/legislacao", "robot-walls": "https://developers.cloudflare.com/x/", "speech-privacy": "https://ai.google.dev/gemini-api/terms", "medicine-icms": watch.CMED, "domestic-worker": "https://www.gov.br/esocial/noticia", "peak-hours": "https://www.gov.br/aneel",
+               "allergens": "https://www.gov.br/anvisa/rotulagem", "consumer-law": "https://www2.camara.leg.br/consumidor", "receipt-portals": "https://nfce.encat.org/consulta/"}
     ANEEL = "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras"
+    ENCAT = "https://nfce.encat.org/desenvolvedor/qrcode/"
+    QUESTIONS = "Sumário\n17. Como foi definida a lista dos principais alimentos alergênicos? ... 19\n18. Como faço ... 20\n\f17. Como foi definida a lista dos principais alimentos\nalergênicos?\nSão estes: leite, ovo.\n\f18. Como faço para pedir\n"
     MANUAL = "https://www.gov.br/esocial/pt-br/empregador-domestico/manual-do-empregador-domestico"
 
     def setUp(self):
         columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
         self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
-                     "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem": '<nav>Menu</nav><main class="x"><p>O rótulo destaca: leite, ovo.</p></main><footer>Pé</footer>'.encode(),
+                     next(url for name, _, _, url, _ in watch.PAGES if name == "allergens-list"): b"%PDF alergias",
+                     self.ENCAT: "<table><tr><th>Estado</th><th>Endereço</th></tr><tr><td>Acre</td><td><a>nota.ac.gov.br</a></td></tr></table><table><tr><td>teste</td></tr></table>".encode(),
                      watch.RECEITA: f'<a href="{watch.RECEITA}/2026">'.encode(),
                      watch.RECEITA + "/2026": '<i>Rendimentos de Capital</i><div id="content-core"><p>Dedução anual por dependente: R$ 2.275,08</p><p>Limite anual de despesa com instrução: R$ 3.561,50</p><h2>Tabela de Redução Anual</h2><h2>Rendimentos de Capital</h2><p>22,5% até 180 dias.</p><p>15,0% depois.</p><h2>Participação nos Lucros</h2></div>'.encode(),
                      "https://brasilindicadores.com.br/icms/": ("<table><tr><th>UF</th></tr>" + "".join(f"<tr><td>{s}</td><td>18%</td></tr>" for s in watch.STATES) + "</table>").encode(),
@@ -272,6 +275,9 @@ class WatchBase(unittest.TestCase):
                      self.SOURCES["health-plan"]: "<main><p>A operadora deverá concluir a análise e efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário.</p></main>".encode(),
                      self.SOURCES["speech-privacy"]: ("<p>When you use Unpaid Services, Google uses the content you submit to improve its products, consistent with our <a>Policy</a>. To help, human reviewers may read your input. "
                                                       "When you use Paid Services, Google doesn't use your prompts to improve our products.</p>").encode(),
+                     self.SOURCES["known-networks"]: ("<p>Outbound IP addresses : leia. Inbound IP addresses: 160.79.200.0/23</p><h2>Outbound IP addresses</h2><p>IPv4</p><code>160.79.104.0/21</code><code>153.61.208.0/20</code>"
+                                                      "<h3>Which traffic uses which range</h3><code>153.61.216.0/21</code>").encode(),
+                     "https://www.cloudflare.com/ips-v4": b"173.245.48.0/20\n103.21.244.0/22\n", "https://www.cloudflare.com/ips-v6": b"2400:cb00::/32\n2a06:98c0::/29\n",
                      self.SOURCES["robot-walls"]: b"<p>The page will have the <code>cf-mitigated</code> header present and set to <code>challenge</code>. For the cf-mitigated header, challenge is the only valid value.</p>",
                      self.SOURCES["age-ratings"]: "<p>Atualizado em 19/01/2026</p><b>Portaria MJSP nº 1.048, de 2025</b>: baixar <b>Portaria MJ nº 502 de 2021</b> e a Portaria MJ nº 502 de 2021".encode(),
                      self.SOURCES["savings-rule"]: "<p>II - como remuneração adicional, por juros de:</p><p>a) 1% ao mês; ou</p><p>b) metade da Selic, nos demais casos. Outro artigo.</p>".encode(),
@@ -281,7 +287,7 @@ class WatchBase(unittest.TestCase):
                      self.SOURCES["consumer-law"]: ("<style>p{}</style>" + "".join(f"<p>Art. {n}. O prazo de {n} dias é o do exemplo inventado para este teste.</p>" for n in range(25, 52))).encode(),
                      self.SOURCES["vaccines"]: b"%PDF"}
         self.pdf = "Instrução de 2026\nA dose aos 2 meses.\n   1\f2\nOutra dose aos 4 meses.\nImpresso em 29/12/2026 10:22\n"
-        patch = mock.patch.object(fetch, "pdf_text", lambda data, layout: self.pdf)
+        patch = mock.patch.object(fetch, "pdf_text", lambda data, layout: self.QUESTIONS if b"alergias" in data else self.pdf)
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -305,11 +311,14 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["icms-columns"].split("\n"), ["PMC 0%", "PMC 12%", "PMC 17%", "PMC 17,5%", "PMC 20,5%"])
         self.assertEqual(len(texts["icms-states"].split("\n")), 27)
         self.assertEqual(texts["health-plan"], "efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário")
+        self.assertEqual((texts["claude-networks"], texts["cloudflare-ipv4"], texts["cloudflare-ipv6"]), ("160.79.104.0/21\n153.61.208.0/20", "173.245.48.0/20\n103.21.244.0/22", "2400:cb00::/32\n2a06:98c0::/29"))
         self.assertEqual(len(texts["gemini-terms"].split("\n")), 3, "o nível grátis, quem pode ler e o nível pago")
         self.assertEqual(texts["age-ratings"], "Portaria MJSP nº 1.048, de 2025\nPortaria MJ nº 502 de 2021")
         self.assertEqual(texts["savings-law"], "como remuneração adicional, por juros de: a) 1% ao mês; ou b) metade da Selic, nos demais casos")
         self.assertTrue(texts["card-iof"].endswith("3,5% (três e meio); (redação dada pelo Decreto nº 1)"), texts["card-iof"])
         self.assertEqual([x.split(". ")[1] for x in texts["consumer-law"].split("\n")], ["26", "49", "50"])
+        self.assertEqual(texts["allergens-list"], "17.\nComo foi definida a lista dos principais alimentos alergênicos? São estes:\nleite, ovo.", "a pergunta, e não a linha do sumário")
+        self.assertEqual(texts["receipt-portals-qr"], "Estado | Endereço\nAcre | nota.ac.gov.br", "sem a tabela de teste")
         self.assertEqual(texts["peak-hours"], "https://app.powerbi.com/view?r=abc&p=1")
         self.assertEqual(texts["domestic-worker"], "O DAE emitido dentro do prazo normal virá com a data (até dia 20 do mês seguinte, antecipado no caso de dia não útil\npresta serviços de forma contínua, por mais de 2 (dois) dias por semana")
 
@@ -320,12 +329,13 @@ class WatchTest(WatchBase):
         self.site[watch.RECEITA + "/2026"] = b'<div id="content-core">outra coisa</div>'
         self.site["https://brasilindicadores.com.br/icms/"] = b"<tr><td>AC</td><td>19%</td></tr>"
         self.site["https://www.gov.br/saude/pt-br/vacinacao/publicacoes"] = b"<html>"
-        self.site[watch.CMED] = b"<html>"
+        self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"
         self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
-        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "cloudflare-ipv4", "cloudflare-ipv6"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
         self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
+        self.assertIn("não achei a tabela", wrong["receipt-portals-qr"])
         self.assertIn("não achei «Dedução anual", wrong["tax-education"])
         for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
             with self.subTest(why), self.assertRaisesRegex(fetch.WrongPage, why):

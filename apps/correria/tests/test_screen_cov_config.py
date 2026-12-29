@@ -55,7 +55,7 @@ class EmCadaEstado(Desenhos):
             ("e.fala_tela = { sem_motor: true };", ["Sem fala para texto · Veja abaixo como ligar.", "Home Assistant Cloud"]),
             ("e.config.whatsapp = true; e.fala = { pronta: false, motivo: 'O motor não aceita o áudio do WhatsApp.' };", ["Pronto para ouvir", "Áudios do WhatsApp · O motor não aceita o áudio do WhatsApp."]),
             ("e.fala_tela = { pronta: true, escolha_sumiu: true, opcoes: [{ id: 'correria.gemini', nome: 'Gemini' }] }; e.fala_escolha = 'correria.gemini';", ["O escolhido não foi encontrado: usando o automático."], ["O áudio vai para o Google."]),
-            ("e.fala_tela = { pronta: true, opcoes: [{ id: 'correria.gemini', nome: 'Gemini' }] }; e.fala_escolha = 'correria.gemini';", ["Transcreve com a fala para texto do Home Assistant.", "O áudio vai para o Google."]),
+            ("e.fala_tela = { pronta: true, opcoes: [{ id: 'correria.gemini', nome: 'Gemini', aviso: 'O áudio vai para o Google.' }] }; e.fala_escolha = 'correria.gemini';", ["Transcreve com a fala para texto do Home Assistant.", "O áudio vai para o Google."]),
         ], "S.tela = 'opcoes'; ")
 
     def test_as_ias_conectadas(self):

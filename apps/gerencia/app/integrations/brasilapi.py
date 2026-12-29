@@ -1,6 +1,6 @@
 """BrasilAPI: os feriados nacionais e a lista oficial dos bancos (código, ISPB e nome), guardados em /data. A lista serve para escolher o
 banco no cadastro e para reconhecê-lo num extrato ou num Pix. O app nunca depende da internet para isso: sem resposta, os feriados saem
-da conta do calc.py, e os bancos, da lista pequena daqui (COMUNS)."""
+da conta do calc.py, e os bancos, da lista pequena do known_banks.py."""
 import http.client
 import json
 import os
@@ -10,32 +10,19 @@ import unicodedata
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from services import calc
+from services import calc, known_banks
 
 BASE = os.environ.get("GERENCIA_BRASILAPI", "https://brasilapi.com.br/api")  # GERENCIA_BRASILAPI: só para testes
 BANCOS_DIAS = 30        # a lista dos bancos é buscada de novo uma vez por mês
 TENTAR_HORAS = 6        # depois de uma falha, espera este tanto para tentar de novo
 MAX_BANCOS = 2000
 
-# Os bancos mais comuns, com o nome como a gente fala: valem sem internet e dão o nome amigável na lista oficial.
-COMUNS = (
-    ("001", "00000000", "Banco do Brasil"), ("004", "07237373", "Banco do Nordeste"), ("021", "28127603", "Banestes"),
-    ("033", "90400888", "Santander"), ("041", "92702067", "Banrisul"), ("070", "00000208", "BRB"),
-    ("077", "00416968", "Inter"), ("085", "05463212", "Ailos"), ("102", "02332886", "XP Investimentos"),
-    ("104", "00360305", "Caixa"), ("121", "10664513", "Agibank"), ("133", "10398952", "Cresol"),
-    ("136", "00315557", "Unicred"), ("197", "16501555", "Stone"), ("208", "30306294", "BTG Pactual"),
-    ("212", "92894922", "Banco Original"), ("237", "60746948", "Bradesco"), ("260", "18236120", "Nubank"),
-    ("290", "08561701", "PagBank"), ("323", "10573521", "Mercado Pago"), ("336", "31872495", "C6 Bank"),
-    ("341", "60701190", "Itaú"), ("348", "33264668", "Banco XP"), ("380", "22896431", "PicPay"),
-    ("403", "37880206", "Cora"), ("422", "58160789", "Safra"), ("623", "59285411", "Banco Pan"),
-    ("655", "59588111", "Banco BV"), ("748", "01181521", "Sicredi"), ("756", "02038232", "Sicoob"),
-)
-_AMIGAVEL = {c: n for c, _, n in COMUNS}
+
 def _comuns():
-    return [{"codigo": c, "ispb": i, "nome": n, "oficial": "", "comum": True} for c, i, n in COMUNS]
+    return [{"codigo": b["codigo"], "ispb": b["ispb"], "nome": b["nome"], "oficial": "", "comum": True} for b in known_banks.rows()]
 
 
-LISTA = _comuns()  # a que vale agora (carregar_bancos e atualizar_bancos trocam)
+LISTA = _comuns()  # a que vale agora (carregar_bancos, atualizar_bancos e use_table trocam)
 _trava = threading.Lock()
 
 
@@ -168,7 +155,7 @@ def _arrumar(nome):
 def bancos_da_api(**kw):
     """[{codigo, ispb, nome, oficial}] pela BrasilAPI (só os que têm código); o nome dos comuns é o amigável."""
     d = _get("/banks/v1", timeout=kw.pop("timeout", 30), **kw)
-    out, vistos = [], set()
+    out, vistos, friendly = [], set(), known_banks.friendly()
     for x in d[:MAX_BANCOS] if isinstance(d, list) else []:
         if not isinstance(x, dict) or isinstance(x.get("code"), bool) or not isinstance(x.get("code"), int) or not 0 < x["code"] < 1000:
             continue
@@ -177,7 +164,7 @@ def bancos_da_api(**kw):
         if cod in vistos or not oficial:
             continue
         vistos.add(cod)
-        out.append({"codigo": cod, "ispb": ispb, "nome": _AMIGAVEL.get(cod) or _arrumar(oficial), "oficial": oficial, "comum": cod in _AMIGAVEL})
+        out.append({"codigo": cod, "ispb": ispb, "nome": friendly.get(cod) or _arrumar(oficial), "oficial": oficial, "comum": cod in friendly})
     if len(out) < 20:
         raise Erro("A BrasilAPI não trouxe os bancos.")
     return sorted(out, key=lambda b: b["codigo"])
@@ -188,8 +175,21 @@ def carregar_bancos(arq):
     global LISTA
     ls = _ler(arq).get("bancos")
     ok = [b for b in ls if isinstance(b, dict) and re.fullmatch(r"\d{3}", str(b.get("codigo") or "")) and b.get("nome")] if isinstance(ls, list) else []
-    LISTA = ok or _comuns()
+    LISTA = _with_friendly(ok) if ok else _comuns()
     return LISTA
+
+
+def _with_friendly(banks):
+    """A lista com o nome amigável da tabela de agora: a que está guardada tem o do dia em que veio."""
+    friendly = known_banks.friendly()
+    return [{**b, "nome": friendly.get(b["codigo"]) or (_arrumar(b["oficial"]) if b.get("oficial") else b["nome"]), "comum": b["codigo"] in friendly} for b in banks]
+
+
+def use_table(data):
+    """A tabela dos bancos comuns mudou."""
+    global LISTA
+    known_banks.use_table(data)
+    LISTA = _with_friendly(LISTA) if any(b.get("oficial") for b in LISTA) else _comuns()
 
 
 def atualizar_bancos(arq, base=None):

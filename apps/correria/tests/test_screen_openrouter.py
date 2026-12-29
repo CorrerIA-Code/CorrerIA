@@ -43,7 +43,8 @@ class TestScreen(WithOpenRouter, Base):
         self.assertEqual(order[order.index("ch-chatgpt") + 1], "ch-openrouter")
         self.assertEqual(self.pg.eval_on_selector_all(CARD + " .yt-saiba a", "els => els.map(a => [a.textContent, a.href, a.target])"),
                          [["OpenRouter", "https://openrouter.ai/", "_blank"], ["API Keys", "https://openrouter.ai/keys", "_blank"]])
-        self.ve(CARD, "É grátis, com limite de pedidos por dia", "pode ser pior que a do Claude e a do Gemini", "passa pelo OpenRouter e pela empresa do modelo", "Para saúde, documentos e senhas, use outra IA")
+        self.ve(CARD, "É grátis, com limite de pedidos por dia", "pode ser pior que a do Claude e a do Gemini", "passa pelo OpenRouter e pela empresa do modelo", "Para saúde, documentos e senhas, use outra IA",
+                "Grátis, por dia: 50 pedidos, até 20 por minuto. Quem já comprou 10 créditos na vida tem 1.000 por dia.")
         self.assertEqual(self.pg.locator(CARD + " .sw, " + CARD + " select").count(), 0, "sem a chave, só os passos")
         self.fits()
         self.photo(CARD, "openrouter-sem-chave")
@@ -53,7 +54,8 @@ class TestScreen(WithOpenRouter, Base):
         self.aviso("Chave do OpenRouter funcionando")
         self.pg.wait_for_selector("#f-ch-openrouter-modelo")
         self.assertNotIn(KEY, self.pg.content())
-        self.ve(CARD, "Pedidos grátis hoje", "12 de 50 pedidos", "Restam 38", "Recomeça às ", "2 pedidos ou mais")
+        self.ve(CARD, "Pedidos grátis hoje", "12 de 50 pedidos", "Restam 38", "Recomeça às ", "Até 20 por minuto", "2 pedidos ou mais")
+        self.assertEqual(self.pg.locator("#or-limites").count(), 0, "com a chave, os números da conta")
         self.assertEqual(self.options("#f-ch-openrouter-modelo"), ["Grátis automático · lê fotos", "Google: Gemma 4 26B A4B · lê fotos", "NVIDIA: Nemotron 3.5 Super VL · lê fotos", "Z.ai: GLM 5.3"],
                          "só os grátis, e sem O mais novo")
         self.fits()

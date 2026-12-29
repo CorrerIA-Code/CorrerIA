@@ -1,0 +1,42 @@
+{
+"name": "subscriptions",
+"updated": "2026-12-29",
+"source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/subscriptions.json",
+"about": "As assinaturas que o GerencIA conhece e a página oficial de preços de cada uma. promocoes: as de vídeo, música e jogos, com o aparelho em que cada uma funciona (tvs: toda TV; celular: Android e iPhone). precos: as que têm um plano anual mais barato. palavras: como o nome aparece num fixo ou na fatura, sem acento; exatas: só quando o nome é esse, inteiro. Não há lista oficial: toda semana o robô abre cada página, e o que mudou de lugar vira issue. Endereço novo, só uma pessoa põe.",
+"data": {
+"promocoes": [
+{"id": "netflix", "nome": "Netflix", "tipo": "video", "url": "https://www.netflix.com/br/", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["netflix"]},
+{"id": "prime_video", "nome": "Prime Video", "tipo": "video", "url": "https://www.amazon.com.br/amazonprime", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["primevideo", "prime video", "amazon prime", "prime amazon"]},
+{"id": "disney", "nome": "Disney+", "tipo": "video", "url": "https://www.disneyplus.com/pt-br", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["disney"]},
+{"id": "hbo_max", "nome": "HBO Max", "tipo": "video", "url": "https://www.hbomax.com/br/pt", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["hbo"], "exatas": ["max"]},
+{"id": "globoplay", "nome": "Globoplay", "tipo": "video", "url": "https://globoplay.globo.com/assine/", "onde": ["tvs", "celular", "xbox"], "palavras": ["globoplay", "globo play"]},
+{"id": "paramount", "nome": "Paramount+", "tipo": "video", "url": "https://www.paramountplus.com/br/", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["paramount"]},
+{"id": "apple_tv", "nome": "Apple TV", "tipo": "video", "url": "https://www.apple.com/br/apple-tv-plus/", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["appletv", "apple tv"]},
+{"id": "youtube", "nome": "YouTube Premium", "tipo": "video", "url": "https://www.youtube.com/premium", "onde": ["tvs", "celular", "xbox", "playstation", "switch"], "palavras": ["youtube", "yt premium"]},
+{"id": "crunchyroll", "nome": "Crunchyroll", "tipo": "video", "url": "https://www.crunchyroll.com/pt-br/premium", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["crunchyroll"]},
+{"id": "viki", "nome": "Rakuten Viki", "tipo": "video", "url": "https://www.viki.com/pass", "onde": ["tvs", "celular"], "palavras": ["viki"]},
+{"id": "mubi", "nome": "MUBI", "tipo": "video", "url": "https://mubi.com/pt/br", "onde": ["tvs", "celular"], "palavras": ["mubi"]},
+{"id": "spotify", "nome": "Spotify", "tipo": "musica", "url": "https://www.spotify.com/br-pt/premium/", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["spotify"]},
+{"id": "deezer", "nome": "Deezer", "tipo": "musica", "url": "https://www.deezer.com/br/offers", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["deezer"]},
+{"id": "apple_music", "nome": "Apple Music", "tipo": "musica", "url": "https://www.apple.com/br/apple-music/", "onde": ["tvs", "celular", "xbox", "playstation"], "palavras": ["applemusic", "apple music"]},
+{"id": "amazon_music", "nome": "Amazon Music Unlimited", "tipo": "musica", "url": "https://www.amazon.com.br/music/unlimited", "onde": ["tvs", "celular"], "palavras": ["amazonmusic", "amazon music"]},
+{"id": "game_pass", "nome": "Xbox Game Pass", "tipo": "jogos", "url": "https://www.xbox.com/pt-BR/games/store/xbox-game-pass-ultimate/cfq7ttc0khs0", "onde": ["celular", "xbox", "tv_samsung", "tv_lg", "fire_tv"], "palavras": ["gamepass", "game pass", "xbox"]},
+{"id": "ps_plus", "nome": "PlayStation Plus", "tipo": "jogos", "url": "https://www.playstation.com/pt-br/ps-plus/", "onde": ["playstation"], "palavras": ["psplus", "ps plus", "playstation", "psn"]},
+{"id": "nintendo", "nome": "Nintendo Switch Online", "tipo": "jogos", "url": "https://www.nintendo.com/pt-br/switch/online/", "onde": ["switch"], "palavras": ["nintendo"]},
+{"id": "geforce_now", "nome": "GeForce NOW", "tipo": "jogos", "url": "https://abya.com/gfn/pt-BR", "onde": ["celular", "tv_samsung", "tv_lg", "android_tv"], "palavras": ["geforce", "gfn", "abya"]},
+{"id": "boosteroid", "nome": "Boosteroid", "tipo": "jogos", "url": "https://boosteroid.com/", "onde": ["celular", "tv_samsung", "tv_lg", "android_tv"], "palavras": ["boosteroid"]},
+{"id": "blacknut", "nome": "Blacknut", "tipo": "jogos", "url": "https://www.blacknut.com/pt-br", "onde": ["celular", "tv_samsung", "tv_lg", "android_tv", "fire_tv"], "palavras": ["blacknut"]},
+{"id": "ea_play", "nome": "EA Play", "tipo": "jogos", "url": "https://www.ea.com/pt-br/ea-play", "onde": ["xbox", "playstation"], "palavras": ["ea play"]},
+{"id": "ubisoft_plus", "nome": "Ubisoft+", "tipo": "jogos", "url": "https://store.ubisoft.com/ofertas/ubisoftplus", "onde": ["xbox", "playstation"], "palavras": ["ubisoft"]},
+{"id": "apple_arcade", "nome": "Apple Arcade", "tipo": "jogos", "url": "https://www.apple.com/br/apple-arcade/", "onde": ["ios", "apple_tv"], "palavras": ["applearcade", "apple arcade"]},
+{"id": "play_pass", "nome": "Google Play Pass", "tipo": "jogos", "url": "https://play.google.com/store/pass/getstarted/", "onde": ["android"], "palavras": ["playpass", "play pass"]}
+],
+"precos": [
+{"id": "nabucasa", "nome": "Nabu Casa (Home Assistant Cloud)", "curto": "Home Assistant Cloud", "url": "https://www.nabucasa.com/pricing/", "palavras": ["nabucasa", "nabu casa", "home assistant cloud", "ha cloud"]},
+{"id": "claude", "nome": "Claude", "curto": "Claude", "url": "https://claude.com/pricing", "palavras": ["claude", "anthropic"]},
+{"id": "spotify", "nome": "Spotify Premium", "curto": "Spotify", "url": "https://www.spotify.com/br-pt/premium/", "palavras": ["spotify"]},
+{"id": "microsoft365", "nome": "Microsoft 365", "curto": "Microsoft 365", "url": "https://www.microsoft.com/pt-br/microsoft-365/buy/compare-all-microsoft-365-products", "palavras": ["microsoft365", "microsoft 365", "office365", "office 365", "m365"]},
+{"id": "deezer", "nome": "Deezer", "curto": "Deezer", "url": "https://www.deezer.com/br/offers", "palavras": ["deezer"]}
+]
+}
+}

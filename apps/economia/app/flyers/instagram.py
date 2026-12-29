@@ -44,6 +44,9 @@ def insta_handle(u):
     return m.group(1).lower().rstrip(".")
 
 
+EXPIRED = "venceu ou foi cancelada"
+
+
 def graph_get(caminho, params, token, timeout=25):
     q = urllib.parse.urlencode(dict(params, access_token=token))
     req = urllib.request.Request(f"{GRAPH}/{caminho.lstrip('/')}?{q}", headers={"Accept": "application/json"})
@@ -57,7 +60,7 @@ def graph_get(caminho, params, token, timeout=25):
             err = {}
         c, msg = err.get("code"), str(err.get("message") or "")
         if c == 190:
-            raise settings.ErroBusca("A chave do Instagram venceu ou foi cancelada. Gere outra e cole em Mais › Configurações › Integrações › Mais fontes de preço.") from e
+            raise settings.ErroBusca(f"A chave do Instagram {EXPIRED}. Gere outra e cole em Mais › Configurações › Integrações › Mais fontes de preço.") from e
         if c in (4, 17, 32, 613):
             raise settings.ErroBusca("O Instagram pediu para esperar (limite de consultas). Tento de novo mais tarde.") from e
         if c == 110 or err.get("error_subcode") == 2207013 or "cannot find user" in msg.lower():
@@ -129,8 +132,12 @@ def insta_posts(handle, cache, forcar=False):
         d = graph_get(ig, {"fields": campos}, token)
         posts = (((d.get("business_discovery") or {}).get("media") or {}).get("data") or [])
         contas[handle] = {"em": dates.agora(), "posts": posts}
+        if keys.recusa_da_chave("instagram"):
+            keys.anota_recusa("instagram", {"ok": True})
         return posts, None
     except settings.ErroBusca as e:
+        if EXPIRED in str(e):
+            keys.anota_recusa("instagram", {"ok": False, "msg": str(e)})  # o cartão e a busca dizem, até entrar outra chave
         contas[handle] = {"em": dates.agora(), "posts": [], "erro": str(e)}
         return [], str(e)
 

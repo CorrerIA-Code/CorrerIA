@@ -18,9 +18,9 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 - Em cada família aparecem as 3 melhores; **Ver mais** mostra todas.
 - **Alvo**: a taxa que você quer, como 120% do CDI, 15% ao ano ou IPCA + 7,5%. O que chega fica verde, com **No alvo**. Sem alvo, vale o que rende mais que o melhor dos seus na família.
-- **Como um CDB**: LCI e LCA pagam menos imposto (nada até 31/12/2026 e 5% a partir de 01/01/2027), então aparecem como o CDB que renderia o mesmo. Uma LCA de 94% do CDI, a pouco mais de um ano, valia um CDB de 113,9% em 2026 e vale um de 108,2% em 2027. O alvo compara com esse valor.
+- **Como um CDB**: LCI e LCA pagam menos imposto, então aparecem como o CDB que renderia o mesmo, que é sempre um pouco maior. O alvo compara com esse valor.
 - **Quanto rende**: o valor de **Simular com** (R$ 10 mil de início) em 1 ano, já sem o IR, e a diferença para o seu melhor.
-- **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
+- **Ofertas dos seus bancos** (com a IA): o GerencIA lê a página de ofertas de cada um. **Mercado Pago**, **Nubank**, **PagBank** e **Inter** já têm, e o endereço de cada uma chega sozinho quando muda; para outro, ponha a **Página de ofertas** no banco. Entram CDB, RDB, LC, LCI, LCA e as caixinhas, com a condição de cada taxa. Fundos, debêntures, CRI e CRA, não.
 - **Busca na internet** (com a IA): para os bancos sem página, as ofertas publicadas nos últimos 15 dias, uma vez por dia.
 - **Conferir agora** busca tudo de novo. As taxas do Tesouro valem uma hora. Sem elas, entram as do dia útil anterior, dos dados abertos do governo. Com vários dias úteis sem taxa nova, o cartão avisa de que dia são as que ele mostra. Renda+ e Educa+ ficam de fora.
 - **Avisar no celular** (vem desligado): no **Horário** (10:00 de início), todo dia ou **a cada** até 30 dias. Cada oportunidade avisa uma vez; de novo, só se a taxa subir (0,10 no prefixado e no IPCA+, 1 ponto no % do CDI) ou se ela sair e voltar ao alvo.
@@ -29,7 +29,7 @@ Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/promocoes.webp" width="260" alt="As Assinaturas em promoção"></p>
 
-Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass.
+Com a IA ligada, as Oportunidades começam pelas assinaturas com preço promocional: Netflix, Prime Video, Disney+, HBO Max, Globoplay, Paramount+, Apple TV, YouTube Premium, Crunchyroll, Rakuten Viki, MUBI, Spotify, Deezer, Apple Music, Amazon Music, Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, GeForce NOW, Boosteroid, Blacknut, EA Play, Ubisoft+, Apple Arcade e Google Play Pass. A lista e a página de cada uma vêm da tabela **Assinaturas**, em **Mais › Configurações › Dados › Tabelas**: uma nova chega sem atualizar o módulo.
 
 O GerencIA confere no **Horário** e **a cada** quantos dias você escolher em **Mais › Configurações › Opções › Oportunidades**, ou no **Conferir agora**.
 

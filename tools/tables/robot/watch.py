@@ -37,18 +37,29 @@ def read_pdf(url, get):
     return sentences("\n".join(pages))
 
 
+def read_pdf_section(start, end):
+    """O texto do PDF entre dois títulos; o mesmo título no sumário não conta."""
+    def read(url, get):
+        found = re.findall(f"{start}(?:(?!{start}).)*?(?={end})", " ".join(read_pdf(url, get).split()))
+        if not found:
+            raise fetch.WrongPage(f"não achei «{start}» no documento")
+        return sentences(found[-1])
+    return read
+
+
+def read_table(url, get):
+    """A primeira tabela da página: uma linha por linha."""
+    m = re.search(r"(?s)<table.*?</table>", _page(url, get))
+    rows = [" | ".join(fetch.plain(c) for c in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", row)) for row in re.findall(r"(?s)<tr.*?</tr>", m.group() if m else "")]
+    if len(rows) < 2:
+        raise fetch.WrongPage("não achei a tabela na página")
+    return "\n".join(rows)
+
+
 def read_links(pattern):
     def read(url, get):
         return "\n".join(fetch.links(_page(url, get), url, pattern))
     return read
-
-
-def read_main(url, get):
-    """O texto do meio da página, sem o menu."""
-    m = re.search(r"(?s)<main[^>]*>(.*?)</main>", _page(url, get))
-    if not m:
-        raise fetch.WrongPage("não achei o meio da página")
-    return sentences(fetch.plain(m.group(1)))
 
 
 def read_section(start, end):
@@ -79,6 +90,19 @@ def read_matches(pattern):
     """Tudo o que casa com o padrão na página, uma vez cada, uma por linha: o resto da página pode mudar à vontade."""
     def read(url, get):
         return "\n".join(dict.fromkeys(re.findall(pattern, fetch.plain(_page(url, get)))))
+    return read
+
+
+def read_networks(start="", end=""):
+    """As redes de internet escritas na página, uma por linha; com start e end, só as que estão entre os dois títulos."""
+    def read(url, get):
+        text = fetch.plain(_page(url, get))
+        stop = text.find(end) if end else len(text)
+        begin = text.rfind(start, 0, max(stop, 0)) if start else 0
+        found = re.findall(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{1,4}:[0-9a-f:]*:)/\d{1,3}(?!\w)", text[begin:stop]) if stop >= 0 and begin >= 0 else []
+        if not found:
+            raise fetch.WrongPage(f"não achei as redes{f' em «{start}»' if start else ''} na página")
+        return "\n".join(dict.fromkeys(found))
     return read
 
 
@@ -158,12 +182,19 @@ PAGES = [
     ("card-iof", ("card-iof",), "Câmara dos Deputados: o IOF da compra no exterior com o cartão (Decreto 6.306/2007, art. 15-B, VII)", None, read_phrases(r"VII - nas operações de câmbio destinadas.{1,400}?inciso VIII: .{1,400}?(?= VIII - )")),
     ("age-ratings", ("age-ratings",), "Ministério da Justiça: as portarias da classificação indicativa (uma nova pode criar uma faixa)", None, read_matches(r"Portaria MJ(?:SP)? ?n[º°] ?[\d.]+,? de \d{4}")),
     ("cloudflare-check", ("robot-walls",), "Cloudflare: como se reconhece uma página de verificação dela", None, read_phrases(r"will have the cf-mitigated header.{1,60}", r"For the cf-mitigated header,.{1,60}? valid value")),
+    ("claude-networks", ("known-networks",), "Anthropic: os endereços de onde o Claude chama um conector (Outbound IP addresses)", None, read_networks("Outbound IP addresses", "Which traffic uses which range")),
+    ("cloudflare-ipv4", ("known-networks",), "Cloudflare: as redes dela em IPv4. As casas leem sozinhas; a tabela é a reserva", "https://www.cloudflare.com/ips-v4", read_networks()),
+    ("cloudflare-ipv6", ("known-networks",), "Cloudflare: as redes dela em IPv6. As casas leem sozinhas; a tabela é a reserva", "https://www.cloudflare.com/ips-v6", read_networks()),
     ("gemini-terms", ("speech-privacy",), "Google: o que os termos da Gemini API dizem do que ele faz com o que recebe, no nível grátis e no pago", "https://ai.google.dev/gemini-api/terms",
      read_phrases(r"When you use Unpaid Services.{1,900}?consistent with our", r"human reviewers may.{1,200}?\.", r"When you use Paid Services.{1,500}?to improve our products")),
     ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
      "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
-    ("allergens", ("allergens",), "Anvisa: o que o rótulo tem de dizer, também os alimentos que causam alergia", "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem", read_main),
+    # o texto da RDC está no Diário Oficial, que não deixa robô ler; este documento da Anvisa diz os alimentos e ganha edição nova quando a lista muda
+    ("allergens-list", ("allergens",), "Anvisa, perguntas e respostas sobre alergênicos: os alimentos que o rótulo destaca", "https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf/@@download/file",
+     read_pdf_section(r"17\. Como foi definida a lista dos principais alimentos alergênicos\?", r"18\. Como faço")),
+    # quando um estado vai mudar de endereço, esta lista diz antes, com as datas; a da consulta pela chave se põe em dia sozinha (o receipt_portals.py)
+    ("receipt-portals-qr", ("receipt-portals",), "ENCAT: o endereço do QR Code da nota em cada estado", "https://nfce.encat.org/desenvolvedor/qrcode/", read_table),
     ("icms-states", ("medicine-icms",), "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
 ]
 

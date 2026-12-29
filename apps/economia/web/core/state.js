@@ -1,4 +1,5 @@
 /* O estado da tela e o que se guarda no aparelho. */
+import stores from "../../app/tables/stores.json";
 import { diasCada } from "../components/custom-field.js";
 import { pessoasDe } from "../components/icons.js";
 import { corta, hojeSP, norm } from "../helpers/format.js";
@@ -28,9 +29,9 @@ export function petsTotal(){ var p = estado.perfil.pets; return p.cachorro + p.g
 export function descrevePets(p){
   return PETS.filter(function(x){ return p[x.id] > 0; }).map(function(x){ return p[x.id] + ' ' + (p[x.id] > 1 ? x.varios : x.um); }).join(' e ');
 }
-export var MKT = [{id:'ifood', nome:'iFood'}, {id:'rappi', nome:'Rappi'}, {id:'mercadolivre', nome:'Mercado Livre'}, {id:'amazon', nome:'Amazon'}, {id:'shopee', nome:'Shopee'}, {id:'magalu', nome:'Magalu'}, {id:'americanas', nome:'Americanas'}, {id:'casasbahia', nome:'Casas Bahia'}, {id:'aliexpress', nome:'AliExpress'},
-  {id:'carrefour', nome:'Carrefour'}, {id:'samsclub', nome:'Sam\'s Club'}];  // Desligados de início
-export var ASS = [{id:'prime', nome:'Amazon Prime'}, {id:'melimais', nome:'Meli+'}, {id:'clubeifood', nome:'Clube iFood'}];
+// As lojas da internet e as assinaturas com frete grátis, da tabela do servidor (stores/store_list.py); na prévia, a que veio com o módulo
+export var MKT = stores.data.lojas, ASS = stores.data.clubes;
+export function useStores(data){ var t = data || stores.data; MKT = t.lojas; ASS = t.clubes; }
 export var DIAS = [{id:'dom', n:'Dom'}, {id:'seg', n:'Seg'}, {id:'ter', n:'Ter'}, {id:'qua', n:'Qua'}, {id:'qui', n:'Qui'}, {id:'sex', n:'Sex'}, {id:'sab', n:'Sáb'}];
 export function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 

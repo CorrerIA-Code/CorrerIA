@@ -17,11 +17,11 @@ BANCOS = pluggy.Bancos(os.path.join(settings.DATA_DIR, "bancos.json"), lambda t:
 
 
 def bancos_parados(d):
-    """O banco que parou de mandar o extrato até a pessoa fazer algo, como um aviso com erro (a tela e o CronologIA)."""
+    """O banco que parou de mandar o extrato até a pessoa fazer algo, ou que vai parar (vence), como um aviso com erro (a tela e o CronologIA)."""
     if d["ajustes"].get("openfinance") is not True:
         return []
     return [{"id": "banco-" + k, "assunto": "", "data": "", "recebido_em": "", "arquivo": "", "estado": "erro", "erro": frase, "origem": "banco",
-             "de": de, "endereco": ""} for k, de, frase in BANCOS.parados()]
+             "de": de, "endereco": "", **({"vence": True} if soon else {})} for rows, soon in ((BANCOS.parados(), False), (BANCOS.vencendo(), True)) for k, de, frase in rows]
 
 
 def extrato_chegou(banco, conta, linhas):

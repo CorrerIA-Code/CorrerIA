@@ -5,6 +5,8 @@ import cardIof from "../../app/tables/card-iof.json";
 import healthPlan from "../../app/tables/health-plan.json";
 import holidays from "../../app/tables/holidays.json";
 import peakHours from "../../app/tables/peak-hours.json";
+import banks from "../../app/tables/banks.json";
+import subscriptions from "../../app/tables/subscriptions.json";
 import incomeTax from "../../app/tables/income-tax.json";
 import savingsRule from "../../app/tables/savings-rule.json";
 import bundled from "../../app/tables/investment-tax.json";
@@ -18,7 +20,7 @@ let table = bundled.data;
 export const useTaxTable = data => { table = data || bundled.data; };
 export const TABLES_BUNDLED = [['Imposto dos investimentos', bundled], ['Limite da educação no Imposto de renda', incomeTax],
   ['Avisos dos bancos', bankNotices], ['Feriados nacionais', holidays], ['Hora mais cara da luz', peakHours],
-  ['Reembolso do plano de saúde', healthPlan], ['IOF da compra no exterior', cardIof], ['Regra da poupança', savingsRule]].map(([nome, t]) => ({ nome, conferida: t.updated, fonte: t.source }));
+  ['Reembolso do plano de saúde', healthPlan], ['IOF da compra no exterior', cardIof], ['Regra da poupança', savingsRule], ['Bancos mais comuns', banks], ['Assinaturas', subscriptions]].map(([nome, t]) => ({ nome, conferida: t.updated, fonte: t.source }));
 
 const dayOf = value => (/^\d{4}-\d{2}-\d{2}/.exec(String(value || '')) || [''])[0];
 /* o dia que a pessoa disse ou, sem ele, o mais antigo que se sabe (o do cadastro ou o do valor); uma oferta é de hoje */

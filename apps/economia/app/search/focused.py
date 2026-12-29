@@ -7,6 +7,7 @@ from helpers import dates, money, text_economia as text
 from search import results
 from services import tastes
 import settings
+from stores import store_list
 
 MAX_FOCADA = 8
 
@@ -16,7 +17,7 @@ def instrucoes_focada(cfg, itens, cats):
     locais = [settings.CATEGORIAS[c]["o_que"] for c in cats if c != "online"]
     mkts = search_prompts.mkts_online(cfg) if "online" in cats else []
     entrega = "online" in cats and search_prompts.entrega_ligada(cfg)
-    assin = [settings.ASSINATURAS.get(a, a) for a in (on.get("assinaturas") or [])]
+    assin = [store_list.ASSINATURAS.get(a, a) for a in (on.get("assinaturas") or [])]
     numerados = [f"{k}) {n}" for k, n in enumerate(itens, 1)]
     odiados = tastes.odiados_da_busca(cfg)
     return f"""Preciso do preço atual ({dates.hoje_br()}) destes itens de uma lista de compras, para o CEP {cfg.get('cep')}, no Brasil: {'; '.join(numerados)}.
@@ -40,7 +41,7 @@ def categoria_do_preco(p, cats):
     if c in cats:
         return c
     nome = text.norm(p.get("rede") or "")
-    if c == "online" or money.frete_item(p.get("frete")) is not None or any(text.norm(m) in nome for m in [*list(settings.MARKETPLACES.values()), "shopee", "magazine"]):
+    if c == "online" or money.frete_item(p.get("frete")) is not None or any(text.norm(m) in nome for m in [*list(store_list.MARKETPLACES.values()), "shopee", "magazine"]):
         return "online" if "online" in cats else None  # um preço online, sem Online ligado: fica fora
     pistas = {"farmacias": ("drog", "farm", "raia", "pacheco", "panvel", "pague menos"),
               "petshops": ("pet", "cobasi", "petz", "agro")}

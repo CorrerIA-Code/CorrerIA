@@ -9,7 +9,7 @@ from data import files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import serpapi
 import settings
-from stores import names
+from stores import names, store_list
 
 # O Reclame Aqui: a nota de uma loja da internet, pelo SerpApi. Só quando a pessoa toca na loja no Comparar preço (ou o CorrerIA pergunta),
 # porque cada consulta conta no limite do plano. Fica guardada por 30 dias, também a que não achou. A empresa é casada pelo endereço do site
@@ -35,18 +35,21 @@ def dominio_de(u):
 
 
 # o link de um preço nem sempre é da loja dele: o Google Shopping, os comparadores e o vendedor dentro de um marketplace
-SITES_DE_OUTROS = {dominio_de(u) for u in settings.MKT_SITES.values()} | {"google.com", "google.com.br", "bing.com", "buscape.com.br", "zoom.com.br",
-                                                                "jacotei.com.br", "bondfaro.com.br"}
+SITES_DE_OUTROS = {"google.com", "google.com.br", "bing.com", "buscape.com.br", "zoom.com.br", "jacotei.com.br", "bondfaro.com.br"}
+
+
+def e_de_outro(dominio):
+    return dominio in SITES_DE_OUTROS or any(dominio == dominio_de(u) for u in store_list.MKT_SITES.values())
 
 
 def _dominio_da_loja(nome, link=None):
     """O domínio da loja, para não confundir com outra de nome parecido: o do marketplace com esse nome ou o do link, quando é dela."""
     n = "magalu" if text.norm(nome) == "magazine luiza" else text.norm(nome)
-    mk = next((k for k, v in settings.MARKETPLACES.items() if text.norm(v) == n), None)
+    mk = next((k for k, v in store_list.MARKETPLACES.items() if text.norm(v) == n), None)
     if mk:
-        return dominio_de(settings.MKT_SITES[mk])
+        return dominio_de(store_list.MKT_SITES[mk])
     d = dominio_de(link)
-    return d if d and d not in SITES_DE_OUTROS and names.site_da_loja(nome, "https://" + d) else ""
+    return d if d and not e_de_outro(d) and names.site_da_loja(nome, "https://" + d) else ""
 
 
 def _empresa_certa(empresas, nome, site):
@@ -79,7 +82,7 @@ def reclame_aqui(nome, link=None, site=None):
         raise serpapi.ErroSerpApi("Falta a chave do SerpApi em Mais › Configurações › Integrações › Mais fontes de preço.")
     nome = names.nome_da_loja(nome)[:80]
     dito = dominio_de(site)
-    site = _dominio_da_loja(nome) or (dito if dito not in SITES_DE_OUTROS else "") or _dominio_da_loja(nome, link)
+    site = _dominio_da_loja(nome) or ("" if e_de_outro(dito) else dito) or _dominio_da_loja(nome, link)
     chave = site or text.norm(nome)
     g = (data_files.ler_json(RECLAME_AQUI, {}) or {}).get(chave)
     if isinstance(g, dict) and time.time() - float(g.get("hora") or 0) < RECLAME_TTL:

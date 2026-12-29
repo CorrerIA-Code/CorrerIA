@@ -76,6 +76,22 @@ class Conta(Base):
         self.validade = {}
         self.assertTrue(S.testar_instagram()["msg"].endswith("lojas."))
 
+    def test_the_key_that_expired_in_a_search(self):
+        """A chave que venceu no meio da rotina: o cartão e a busca dizem o que parou e onde pôr outra, até uma leitura dar certo."""
+        S = self.S
+        self.chave()
+        self.erro = {"code": 4, "message": "Application request limit reached"}
+        S.insta_posts("solaris_oficial", {}, True)
+        self.assertEqual((S.recusa_da_chave("instagram"), S._aviso_mudas()), ({}, []), "o limite de consultas não é a chave")
+        self.erro = {"code": 190, "message": "Session has expired"}
+        S.insta_posts("solaris_oficial", {}, True)
+        said = S.recusa_da_chave("instagram")["recusada"]
+        self.assertIn("venceu ou foi cancelada. Gere outra e cole em Mais › Configurações › Integrações", said)
+        self.assertEqual(S._aviso_mudas(), [said])
+        self.erro = None
+        S.insta_posts("solaris_oficial", {}, True)
+        self.assertEqual((S.recusa_da_chave("instagram"), S._aviso_mudas()), ({}, []))
+
     def test_sem_conta_profissional_e_erros_da_meta(self):
         S = self.S
         self.chave(ig=False)

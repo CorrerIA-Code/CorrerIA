@@ -10,7 +10,7 @@ from integrations import google_routes, postal_code, serpapi, store_rating, tomt
 from search import silent_stores
 from services import month_limit, offers, restock
 import settings
-from stores import names, site_age
+from stores import names, site_age, store_list
 from assistant import schema
 
 
@@ -65,7 +65,7 @@ def _ferr_mudar_loja(a, cfg, of):
     achadas = acha()
     if not achadas and "online" in (cfg.get("categorias") or settings.CATEGORIAS):
         # A loja online que a última busca não trouxe: a desmarcada sai da busca, e o CorrerIA precisa achá-la para voltar
-        fora = {"onli-" + text.slug(m, 30): {"nome": m, "tipo": "Online", "cat": "online", "dist": None, "loja": False, "regional": False} for m in settings.MARKETPLACES.values()}
+        fora = {"onli-" + text.slug(m, 30): {"nome": m, "tipo": "Online", "cat": "online", "dist": None, "loja": False, "regional": False} for m in store_list.MARKETPLACES.values()}
         info.update(fora)
         achadas = acha()
     if not achadas:

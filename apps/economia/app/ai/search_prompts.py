@@ -6,7 +6,7 @@ from helpers import dates, text_economia as text
 from integrations import aliexpress, postal_code, serpapi, shopee
 from services import tastes
 import settings
-from stores import find, names, region
+from stores import find, names, region, store_list
 
 
 def descreve_casa(cfg):
@@ -92,7 +92,7 @@ def mkts_online(cfg):
         ids = [m for m in ids if m != "amazon"]
     if serpapi.serpapi_ml_ligado(cfg):
         ids = [m for m in ids if m != "mercadolivre"]
-    return [settings.MARKETPLACES.get(m, m) for m in ids]
+    return [store_list.MARKETPLACES.get(m, m) for m in ids]
 
 
 def online_pela_ia(cfg):
@@ -188,7 +188,7 @@ def instrucoes_online(cfg):
     casa, excluir, restr, interesses = descreve_casa(cfg)
     on = cfg.get("online") or {}
     mkts = mkts_online(cfg)
-    assin = [settings.ASSINATURAS.get(a, a) for a in (on.get("assinaturas") or [])]
+    assin = [store_list.ASSINATURAS.get(a, a) for a in (on.get("assinaturas") or [])]
     lista = itens_prompt(cfg)
     ex = ("Mercado Livre", "Amazon") if mkts else ("nome da loja", "nome da loja")
     return f"""Encontre preços válidos hoje ({dates.hoje_br()}) {('em ' + ', '.join(mkts)) if mkts else 'em mercados da cidade e da região com loja online própria,'} para entrega no CEP {cfg.get('cep')}, no Brasil.

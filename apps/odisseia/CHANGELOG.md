@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.118.0
+
+- **Em alta** e **Mais jogados**, nos jogos: se o IGDB mudar o jeito de contar, a lista continua a mesma. Se ele tirar uma delas, aparece um aviso no lugar.
+
 ## 0.117.0
 
 - **Jogos grátis**: uma loja nova da GamerPower aparece em **Mais › Configurações › Opções › Novidades dos jogos** sem versão nova.

@@ -2,7 +2,7 @@
  "name": "service-addresses",
  "updated": "2026-12-29",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-addresses.json",
- "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre.",
+ "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde.",
  "data": {
   "nasa_photo": "https://science.nasa.gov/wp-json/wp/v2/apod-basic",
   "itad": "https://api.isthereanydeal.com",
@@ -15,9 +15,15 @@
   "weatherapi": "https://api.weatherapi.com",
   "treasury_today": "https://www.tesourodireto.com.br/documents/d/guest/rendimento-investir-csv",
   "treasury_dataset": "https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto",
+  "cvm_daily": "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS",
+  "cvm_registry": "https://dados.cvm.gov.br/dados/FI/CAD/DADOS",
+  "cvm_fund_page": "https://www.gov.br/investidor/pt-br/ferramentas/consulta-a-fundos",
+  "cloudflare_ips": "https://www.cloudflare.com",
   "telegram": "https://api.telegram.org",
   "telegram_chat": "https://t.me",
   "radio_browser": "https://all.api.radio-browser.info",
-  "radio_browser_site": "https://www.radio-browser.info"
+  "radio_browser_site": "https://www.radio-browser.info",
+  "outside_ip": "https://1.1.1.1/cdn-cgi/trace",
+  "outside_ip_spare": "https://checkip.amazonaws.com"
  }
 }

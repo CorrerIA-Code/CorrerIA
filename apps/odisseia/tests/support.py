@@ -137,6 +137,8 @@ JOGOS = {
 }
 COLECOES_JOGOS = {501: {"id": 501, "name": "Saga da Torre"}}
 POPULARES = {1: [705, 707, 701, 702, 999], 3: [701]}
+POPULARITY_TYPES = [{"id": 1, "popularity_source": 121, "name": "Visits"}, {"id": 2, "popularity_source": 121, "name": "Want to Play"}, {"id": 3, "popularity_source": 121, "name": "Playing"},
+                    {"id": 5, "popularity_source": 1, "name": "24hr Peak Players"}]
 
 
 # a Open Library de mentira: livros, autores e ISBN inventados
@@ -312,6 +314,8 @@ class TMDBFalso:
                 rota = u.path.rsplit("/", 1)[-1]
                 limite = int((re.search(r"limit (\d+);", corpo) or [0, 10])[1])
                 desde = int((re.search(r"offset (\d+);", corpo) or [0, 0])[1])
+                if rota == "popularity_types":
+                    return self.resp(200, POPULARITY_TYPES)
                 if rota == "popularity_primitives":
                     tp = int(re.search(r"popularity_type = (\d+)", corpo)[1])
                     return self.resp(200, [{"game_id": g, "value": 1.0 / (i + 1)} for i, g in enumerate(POPULARES.get(tp, []))][desde:desde + limite])

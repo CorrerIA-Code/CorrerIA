@@ -46,4 +46,5 @@ Fixos, salário, caixa, faturas, extrato, benefícios e promoções. Cálculo no
 - **À vista ou parcelado?** só calcula: nada fica gravado
 - **O imposto dos investimentos** sai só da tabela viva (`shared/tables/investment-tax.json`, o `data/tables.py`), nunca de um número no código: a regra é a do dia da aplicação, e a tela usa a que o servidor manda no `api/state`. Uma oferta usa a regra de hoje; um aporte futuro, a do dia dele
 - O tipo `acoes` de antes podia ser um fundo imobiliário: nada troca sozinho, a ficha só pergunta quando o código termina em 11
+- **A taxa de uma oferta** precisa caber na faixa que sai da Selic do Banco Central (`offer_range.py`); a que fica de fora vai para o Registro, com a faixa
 - **As ofertas de investimento** só valem com o trecho conferido na página e com FGC

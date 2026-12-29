@@ -1,4 +1,5 @@
 """As dicas de economia nas assinaturas: conferir os preços e avisar."""
+from shared import browser_agent
 from shared import central_ai
 import json
 import os
@@ -65,7 +66,7 @@ def buscar_pagina(serv):
         with open(caminho, encoding="utf-8") as f:
             return f.read()
     req = urllib.request.Request(serv["url"], headers={
-        "User-Agent": f"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 GerencIA/{settings.VERSAO}",
+        "User-Agent": f"{browser_agent.computer()} GerencIA/{settings.VERSAO}",
         "Accept": "text/html,application/xhtml+xml", "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.6"})
     with urllib.request.urlopen(req, timeout=25) as r:
         bruto = r.read(4 * 1024 * 1024)

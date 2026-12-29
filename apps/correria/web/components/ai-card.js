@@ -110,7 +110,7 @@ export function cardChave(e, prov) {
   const ops = html`${newest}${M.map(m => html`<option value="${m.id}" .selected=${live(m.id === vale)}>${soModelo(m)}</option>`)}`;
   const dica = testa ? `Testando o ${nomeDe(testa === NOVO ? C.mais_novo : testa)}…` : C.saiu ? `O ${C.saiu.de} saiu do ar, e o ${C.saiu.para} entrou no lugar.` : C.vai_sair || (C.novo ? TROCA_SOZINHO : ''), price = testa ? '' : modelPrice(M.find(m => m.id === C.modelo));
   return html`<section class="card" id="ch-${prov}">${cab(X.ic, X.nome)}<p class="lead">${X.lead}</p>
-      ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${C.chave && X.today ? X.today(C) : ''}
+      ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${X.today ? X.today(C) : ''}
       ${soDono(html`<div class="campo">${rotulo('f-ch-' + prov, 'key', 'Chave da API')}
         <input id="f-ch-${prov}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${C.chave ? emTexto(C.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>`)}
       ${C.chave && M.length ? html`<div class="campo">${rotulo('f-ch-' + prov + '-modelo', X.ic, 'Modelo')}<select id="f-ch-${prov}-modelo" class="inp" data-ch-modelo="${prov}" aria-label="Modelo do ${X.nome}" ?disabled=${testa}>${ops}</select>${dica ? html`<span class="dica">${dica}</span>` : ''}${price ? html`<span class="dica price">${price}</span>` : ''}</div>` : ''}${C.chave && X.options ? X.options(C) : ''}

@@ -146,7 +146,7 @@ class TestBancos(Base):
     def test_sem_lista_vale_a_dos_comuns(self):
         self.assertEqual([b["nome"] for b in B.carregar_bancos(self.ban_arq)][:3], ["Banco do Brasil", "Banco do Nordeste", "Banestes"])
         B._gravar(self.ban_arq, {"bancos": [{"codigo": "1", "nome": "x"}, "x"]})
-        self.assertEqual(len(B.carregar_bancos(self.ban_arq)), len(B.COMUNS))
+        self.assertEqual(len(B.carregar_bancos(self.ban_arq)), len(B.known_banks.rows()))
 
     def test_procurar_e_achar(self):
         B.carregar_bancos(self.ban_arq)

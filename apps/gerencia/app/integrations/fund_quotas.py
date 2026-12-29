@@ -7,8 +7,9 @@ import re
 import threading
 from datetime import datetime, timedelta
 
-from data import store
+from data import store, tables
 from integrations import cvm
+from services import working_days
 import settings
 from shared import safe_files
 
@@ -19,6 +20,7 @@ LIST_FILE = os.path.join(settings.DATA_DIR, "cvm_fundos.txt")
 LIST_DAYS = 30
 FIRST_HOUR = 7  # a CVM refaz o arquivo de madrugada
 RETRY_HOURS = 3
+STOPPED_DAYS = 7  # dias úteis: em dezembro de 2026, 99 de cada 100 fundos tinham a cota dos últimos 7
 MAX_FUNDS = 40
 MAX_FOUND = 20
 OFF = "A cota dos fundos está desligada: ligue em Mais › Configurações › Integrações › Cota dos fundos."
@@ -86,13 +88,24 @@ def apply(d, quotas):
     return changed
 
 
+def _stopped(quotas, mine, today=None):
+    """[{chave, nome, em, dias}] dos fundos da casa sem cota nova há mais de STOPPED_DAYS dias úteis."""
+    out = []
+    for key, name in mine.items():
+        days = working_days.since((quotas.get(key) or {}).get("em"), today)
+        if days > STOPPED_DAYS:
+            out.append({"chave": key, "nome": name, "em": quotas[key]["em"], "dias": days})
+    return out
+
+
 def state(d=None):
-    """Para a tela: se está ligado, quantos fundos têm cota, os que a CVM não tem, quando foi e o que deu errado."""
+    """Para a tela: se está ligado, quantos fundos têm cota, os que a CVM não tem, os que pararam (e onde ver um fundo), quando foi e o que deu errado."""
     s = _read()
     mine = {_name(k): i.get("nome") or "" for i, k, _n in reversed(funds(d if d is not None else store.ler()))}
     quotas = s.get("cotas") or {}
     return {"ligado": s.get("ligado") is True, "fundos": len(mine), "sem_cota": [n for k, n in mine.items() if k in (s.get("faltam") or {}) and k not in quotas],
-            "dia": max((quotas[k]["em"] for k in mine if k in quotas), default=""), "atualizado_em": s.get("em") or "", "erro": s.get("erro") or ""}
+            "dia": max((quotas[k]["em"] for k in mine if k in quotas), default=""), "atualizado_em": s.get("em") or "", "erro": s.get("erro") or "",
+            "paradas": _stopped(quotas, mine) if s.get("ligado") is True else [], "consulta": tables.address("cvm_fund_page")}
 
 
 def _fetch(s, wanted, now):
@@ -102,13 +115,16 @@ def _fetch(s, wanted, now):
     missing = {k: m for k, m in (s.get("faltam") or {}).items() if k in {_name(w) for w in wanted}}
     new = [w for w in wanted if _name(w) not in quotas and _name(w) not in missing]
     seen = s.get("arquivo") if isinstance(s.get("arquivo"), dict) and s["arquivo"].get("mes") == month else {}
-    file, changed_at = cvm.download(cvm.daily_path(month), "" if new else str(seen.get("mudou") or ""))
+    files = cvm.list_files(cvm.DAILY)
+    address = cvm.daily_url(month, files)
+    file, changed_at = cvm.download(address, "" if new else str(seen.get("mudou") or "")) if address else (None, "")
     if file:
         with file:
             quotas.update({_name(k): q for k, q in cvm.read_quotas(file, set(wanted), today).items()})
     absent = {w for w in wanted if _name(w) not in quotas and missing.get(_name(w)) != month}
     if absent:  # no começo do mês o arquivo dele não existe ou tem poucos fundos
-        file, _ = cvm.download(cvm.daily_path((now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")))
+        address = cvm.daily_url((now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m"), files)
+        file = cvm.download(address)[0] if address else None
         if file:
             with file:
                 quotas.update({_name(k): q for k, q in cvm.read_quotas(file, absent, today).items()})
@@ -173,7 +189,7 @@ def _fund_list():
             fresh = None
         if not fresh:
             try:
-                file, _ = cvm.download(cvm.REGISTRY)
+                file, _ = cvm.download(cvm.registry_url(cvm.list_files(cvm.REGISTRY)))
                 if not file:
                     raise cvm.Erro(cvm.NO_ANSWER)
                 with file:

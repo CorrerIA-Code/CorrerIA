@@ -13,6 +13,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+from integrations.igdb_popularity import QUERY, PopularityTypes
+
 API = "https://api.igdb.com/v4"
 TOKEN = "https://id.twitch.tv/oauth2/token"
 IMG = "https://images.igdb.com/igdb/image/upload"
@@ -23,7 +25,7 @@ UA = "OdisseIA (Home Assistant)"
 # as listas prontas do Adicionar, com os mesmos ids das do TMDB (a tela troca só o nome)
 VIDEO_RE = re.compile(r"^[A-Za-z0-9_-]{6,20}$")  # o número de um vídeo do YouTube
 LISTAS = {"alta": "Em alta", "populares": "Mais jogados", "avaliados": "Mais bem avaliados", "colecoes": "Coleções", "estreias": "Lançamentos"}
-POPULARIDADE = {"alta": 1, "populares": 3}  # 1: as visitas no IGDB; 3: quem pôs o jogo em Jogando
+POPULARITY = {"alta": "visits", "populares": "playing"}  # o nome do tipo no IGDB: as visitas à página do jogo, e quem o pôs em Jogando
 POR_PAGINA = 20
 MAX_PAGINAS = 10
 CAMPOS = ("fields name,first_release_date,cover.image_id,game_type.type,category,version_parent,summary,genres.name,"
@@ -50,8 +52,13 @@ class ErroIGDB(Exception):
     """Um erro para mostrar na tela, já em português."""
 
 
+class ListGone(ErroIGDB):
+    """O IGDB não tem mais o tipo de popularidade de uma lista."""
+
+
 class IGDB:
-    def __init__(self, cliente, segredo, api=API, token=TOKEN, img=IMG, timeout=12):
+    def __init__(self, cliente, segredo, api=API, token=TOKEN, img=IMG, timeout=12, popularity=None):
+        self.popularity = popularity or PopularityTypes()
         self.cliente = str(cliente or "").strip()
         self.segredo = str(segredo or "").strip()
         self.api = api.rstrip("/")
@@ -178,6 +185,16 @@ class IGDB:
         rs = {x["id"]: x for x in self._pedir("games", f"{CAMPOS} where id = ({','.join(map(str, ids))}); limit {len(ids)};") if isinstance(x.get("id"), int)}
         return [rs[i] for i in ids if i in rs]
 
+    def _most_popular(self, nome, limit, offset):
+        """As linhas da popularidade de uma lista, da maior para a menor."""
+        def ask(again):
+            number = self.popularity.number(POPULARITY[nome], lambda: self._pedir("popularity_types", QUERY), again)
+            if number is None:
+                raise ListGone(f"O IGDB não tem mais a lista {LISTAS[nome]}.")
+            return self._pedir("popularity_primitives", f"fields game_id,value; sort value desc; limit {limit}; offset {offset}; where popularity_type = {number};")
+        # A primeira página nunca vem vazia: se veio, o número pode ter mudado hoje
+        return ask(False) or (ask(True) if not offset else [])
+
     def lista(self, nome, pagina=1):
         """Uma lista pronta: (jogos, tem_mais). Em alta e Mais jogados pela popularidade do IGDB; Mais bem avaliados pela
         nota (com muitas notas); Lançamentos: os dos últimos 90 dias que a turma mais esperava."""
@@ -187,9 +204,9 @@ class IGDB:
             pagina = max(1, min(MAX_PAGINAS, int(pagina)))
         except (TypeError, ValueError):
             pagina = 1
-        if nome in POPULARIDADE:
+        if nome in POPULARITY:
             n = POR_PAGINA + 10  # alguns saem (DLC, edições): pede um pouco mais
-            pp = self._pedir("popularity_primitives", f"fields game_id,value; sort value desc; limit {n}; offset {(pagina - 1) * n}; where popularity_type = {POPULARIDADE[nome]};")
+            pp = self._most_popular(nome, n, (pagina - 1) * n)
             ids = list(dict.fromkeys(p["game_id"] for p in pp if isinstance(p.get("game_id"), int)))
             jogos = [resumo(x) for x in self.por_ids(ids) if valido(x, NOT_IN_LISTS)]
             # todos os que ficaram (até n): cortar aqui perderia jogos, porque a página seguinte começa depois deles

@@ -1,6 +1,6 @@
 """As dicas de economia em assinaturas. Só entra o que dá para conferir na origem:
 
-1. a assinatura é reconhecida pelo nome (o catálogo abaixo, cada uma com a página oficial de preços);
+1. a assinatura é reconhecida pelo nome (o subscription_list.py, cada uma com a página oficial de preços);
 2. o app abre a página oficial, e a IA lista os planos que aparecem lá;
 3. cada preço só vale se o trecho citado pela IA estiver escrito na página, com aquele número;
 4. o valor que a pessoa paga precisa bater com o preço mensal de um único plano."""
@@ -12,25 +12,9 @@ from datetime import date
 
 from services import card_iof
 
-CATALOGO = [
-    # O nome na tela é Home Assistant Cloud; o Nabu Casa fica para a IA achar os preços
-    {"id": "nabucasa", "nome": "Nabu Casa (Home Assistant Cloud)", "curto": "Home Assistant Cloud",
-     "padrao": r"\bnabu ?casa\b|\bhome assistant cloud\b|\bha cloud\b",
-     "url": "https://www.nabucasa.com/pricing/"},
-    {"id": "claude", "nome": "Claude", "curto": "Claude",
-     "padrao": r"\bclaude\b|\banthropic\b",
-     "url": "https://claude.com/pricing"},
-    {"id": "spotify", "nome": "Spotify Premium", "curto": "Spotify",
-     "padrao": r"\bspotify\b",
-     "url": "https://www.spotify.com/br-pt/premium/"},
-    {"id": "microsoft365", "nome": "Microsoft 365", "curto": "Microsoft 365",
-     "padrao": r"\bmicrosoft ?365\b|\boffice ?365\b|\bm365\b",
-     "url": "https://www.microsoft.com/pt-br/microsoft-365/buy/compare-all-microsoft-365-products"},
-    {"id": "deezer", "nome": "Deezer", "curto": "Deezer",
-     "padrao": r"\bdeezer\b",
-     "url": "https://www.deezer.com/br/offers"},
-]
-POR_ID = {c["id"]: c for c in CATALOGO}
+from services import subscription_list
+
+CATALOGO, POR_ID = subscription_list.PRICES, subscription_list.PRICE
 
 MOEDAS = ("BRL", "USD", "EUR", "GBP")
 SIMBOLO = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}

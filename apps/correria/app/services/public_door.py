@@ -19,7 +19,7 @@ from services import coding_queue
 from integrations import whatsapp
 from ai import mcp_server
 import context
-from data import store
+from data import store, tables
 from integrations import alexa_devices, outside_mcp, sensors
 from services import coding, config, incoming
 import settings
@@ -428,7 +428,7 @@ def versao_tupla(v):
 
 # A saúde do endereço de fora. O app Duck DNS (parado, sem domínio ou com outro), se o nome existe e se leva ao IP da casa na internet. Conferida
 # numa linha à parte, a cada 10 min, para a tela não esperar
-IP_DE_FORA = os.environ.get("CORRERIA_IP_DE_FORA", "https://1.1.1.1/cdn-cgi/trace")  # devolve "ip=<o IP de quem pediu>"
+IP_DE_FORA = os.environ.get("CORRERIA_IP_DE_FORA", "")  # só para os testes: no lugar dos endereços da tabela
 DUCK_SLUG = "core_duckdns"
 SAUDE_SEG = 600
 _saude = {}
@@ -464,13 +464,26 @@ def ip_ha():
     return ip
 
 
+def _ask_outside_ip(url):
+    """O IP de quem pede, numa linha «ip=…» ou sozinho na resposta; "" no que não é um IPv4."""
+    with urllib.request.urlopen(url, timeout=4) as r:
+        lines = [line.strip() for line in r.read(4096).decode("ascii", "replace").splitlines() if line.strip()]
+    found = next((line[3:].strip() for line in lines if line.startswith("ip=")), lines[0] if len(lines) == 1 else "")
+    return found if chrome.ip_valido(found) else ""
+
+
 def ip_de_fora():
-    """O IP da casa na internet (IPv4), como os outros sites a veem; "" quando não veio."""
-    with urllib.request.urlopen(IP_DE_FORA, timeout=4) as r:
-        for linha in r.read(4096).decode("ascii", "replace").splitlines():
-            if linha.startswith("ip="):
-                ip = linha[3:].strip()
-                return ip if chrome.ip_valido(ip) else ""
+    """O IP da casa na internet (IPv4), como os outros sites a veem; "" quando não veio. O segundo serviço só é perguntado quando o primeiro não responde. O IP não vai para o
+    registro, e na tela só aparece para quem administra (o saudes)."""
+    failed = None
+    for url in [IP_DE_FORA] if IP_DE_FORA else [tables.address(name) for name in tables.OUTSIDE_IP]:
+        try:
+            if ip := _ask_outside_ip(url):
+                return ip
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
+            failed = e
+    if failed:
+        raise failed
     return ""
 
 
@@ -553,7 +566,8 @@ def _host(endereco):
 
 def saudes(c):
     """A saúde de cada endereço de fora ligado (o do webhook e o do conector), pelo nome; o que vem pelo túnel da
-    Cloudflare fica de fora (lá, o nome e o https são dela)."""
+    Cloudflare fica de fora (lá, o nome e o https são dela). Os IPs só para quem administra."""
+    admin = outside_mcp.pedido_de_admin()
     tunel = _host(c["endereco_mcp"]) if c["tunel"] else ""
     out = {}
     for ligado, end in ((config.wa_ligado(c), c["endereco"]), (c["mcp"], c["endereco_mcp"])):
@@ -561,7 +575,7 @@ def saudes(c):
         if h and h != tunel and h not in out:
             v = saude_endereco(h)
             if v:
-                out[h] = v
+                out[h] = v if admin else {k: x for k, x in v.items() if k not in ("casa", "leva")}
     return out
 
 

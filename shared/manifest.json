@@ -718,6 +718,10 @@
     "economia",
     "odisseia"
    ],
+   "receipt_portals.py": [
+    "correria",
+    "inventaria"
+   ],
    "nfce.py": [
     "correria",
     "inventaria"
@@ -813,6 +817,11 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "browser_agent.py": [
+    "correria",
+    "gerencia",
+    "economia"
    ],
    "robot_walls.py": [
     "correria",
@@ -1195,6 +1204,11 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "test_browser_agent.py": [
+    "correria",
+    "gerencia",
+    "economia"
    ],
    "test_rendered_page.py": [
     "gerencia",
@@ -1590,6 +1604,22 @@
     "odisseia",
     "gerencia"
    ],
+   "openrouter-limits.json": [
+    "correria"
+   ],
+   "banks.json": [
+    "gerencia"
+   ],
+   "subscriptions.json": [
+    "gerencia"
+   ],
+   "stores.json": [
+    "economia"
+   ],
+   "receipt-portals.json": [
+    "correria",
+    "inventaria"
+   ],
    "bank-notices.json": [
     "gerencia"
    ],
@@ -1631,6 +1661,14 @@
     "economia",
     "odisseia"
    ],
+   "browser.json": [
+    "correria",
+    "gerencia",
+    "economia"
+   ],
+   "starting-rates.json": [
+    "gerencia"
+   ],
    "robot-walls.json": [
     "correria",
     "economia"
@@ -1652,6 +1690,9 @@
     "odisseia"
    ],
    "starting-models.json": [
+    "correria"
+   ],
+   "known-networks.json": [
     "correria"
    ]
   }

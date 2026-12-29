@@ -8,7 +8,7 @@ from services import hourly_salary
 from services import emergency_fund
 from services import due_notices
 
-VERSAO = "1.243.0"
+VERSAO = "1.246.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")
@@ -51,18 +51,7 @@ VOZ_SEM_MOTOR = "Para falar, o Home Assistant precisa de um assistente de voz"
 # Sem o parêntese de código; o cartão IA mostra o Como configurar (sem_ia)
 SEM_IA = "Nenhuma IA configurada no Home Assistant."
 
-INDICES_PADRAO = {
-    # Valores de partida (out/2026). São trocados pelos do Banco Central na primeira atualização.
-    "cdi": 13.65,
-    "selic": 13.75,
-    "ipca": 4.58,
-    "tr": 0.17,
-    "auto": True,
-    "fonte": "padrao",
-    "atualizado_em": None,
-    "datas": {},
-    "erro": None,
-}
+INDICES_PADRAO = {"auto": True, "fonte": "padrao", "atualizado_em": None, "datas": {}, "erro": None}  # os números de partida entram pela tabela (services/starting_rates.py)
 
 # sensores: desligado até ligar em Mais › Configurações › Integrações; sensores_v marca os dados que já têm essa escolha
 # cor_dia: a Cor do dia (Mais › Configurações › Aparência), ligada por padrão, também para quem já tinha escolhido uma cor

@@ -25,15 +25,24 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `scam-signs.json` | na quarta, os sites oficiais das marcas e os encurtadores de link do «É golpe?»: o que duas fontes confirmam entra sozinho; o resto vira issue |
 | `amazon-app.json` | na quarta, o código e as versões do aplicativo da Alexa, dos projetos abertos aioamazondevices e ha-kindle-reading: a versão nova entra sozinha |
 | `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |
+| `browser.json` | na quarta, a versão estável do Chrome, da lista oficial do Google |
+| `starting-rates.json` | na quarta, o CDI, a Selic, o IPCA e a TR de partida, do Banco Central |
 | `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
+| `receipt-portals.json` | na quarta, onde cada estado mostra a nota do consumidor pela chave, da lista do ENCAT: o endereço que mudou entra sozinho, se é do governo do próprio estado; vigia também a lista do QR Code, que diz antes quem vai mudar |
+| `openrouter-limits.json` | na quarta, os limites grátis do OpenRouter, da página dele, e se o modelo automático continua na lista |
+| `banks.json` | na quarta, vê se cada banco continua nos dados abertos do Banco Central: o que sumiu vira issue |
+| `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
-| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 | `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
 | `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
 | `whatsapp-price.json` | nada: a Meta não deixa um robô ler as páginas dela. O preço só muda no primeiro dia de um trimestre, e é aí que abre uma issue para uma pessoa conferir |
 
 **As taxas do Tesouro Direto** não são tabela: o GerencIA baixa o arquivo dos dados abertos do Tesouro Transparente, no endereço que a ficha do conjunto diz. Na quarta, o robô confere que o arquivo
 está lá, com as colunas que o módulo lê e com menos de 10 dias. O site do Tesouro Direto pede verificação de robô: o endereço dele, em `service-addresses.json`, só uma pessoa confere.
+
+**A cota dos fundos** também não é tabela: o GerencIA acha os arquivos na lista das pastas da CVM e as colunas no cabeçalho. Na quarta, o robô confere as duas pastas e os nomes das colunas, com
+10 segundos entre um pedido e outro, como o `robots.txt` dela pede. A `/api/` dela não aceita robô: não use.
 
 **Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
 entra só se nenhuma página comum a tem.
@@ -62,6 +71,11 @@ entra quando está na lista do MISP e na do PeterDaveHello. O Wikidata é lido p
 nunca volta para trás; um código entra quando dois projetos dizem o mesmo. O código e o segredo da Epic e da GOG mudam juntos ou não mudam. O resto vira issue, também quando
 o código some do arquivo onde ficava. A exceção é a consulta de compras da PlayStation, que só o psn-api tem: entra sozinha, porque uma errada só deixa de trazer os jogos.
 Na tabela, só códigos: nunca um endereço nem nada de uma pessoa.
+
+**Os endereços** (`robot/links.py`) são abertos uma vez por semana, com o nome do robô no pedido, 4 segundos entre dois ao mesmo site e só o que o robots.txt deixa. Morto é o que responde
+404 ou 410, o domínio que não existe e a página que manda para outro site, conferido duas vezes. O site que recusa robô (403, 429, robots.txt), que não responde ou que tem um
+problema no certificado conta como «não deu para saber»: aparece no registro da rodada e nunca vira issue. A lista dos mortos fica em `tables/links.json`; quando ela muda, abre
+uma issue nova e fecha a de antes. Mais de um terço morto de uma vez é problema do robô, e conta como sem resposta.
 
 **O ICMS fica só na vigia.** Nenhuma fonte oficial junta a alíquota dos remédios de cada estado. As tabelas públicas trazem a alíquota geral, que
 em alguns estados não é a dos remédios (no Distrito Federal, 20% nelas e 17% na nossa), e em dezembro de 2026 discordavam entre si sobre Alagoas (19% e 21,5%; a

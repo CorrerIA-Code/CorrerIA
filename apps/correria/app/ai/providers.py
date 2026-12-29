@@ -311,10 +311,11 @@ def central_vistos(corpo):
 
 
 def openrouter_state(c):
-    """O que só o cartão do OpenRouter mostra: os pagos na lista, a outra IA do limite do dia (e as que podem ser) e os pedidos grátis de hoje."""
+    """O que só o cartão do OpenRouter mostra: os pagos na lista, a outra IA do limite do dia (e as que podem ser) e os pedidos grátis de hoje; sem
+    a chave, quantos o OpenRouter dá (da tabela)."""
     refresh_day_usage(c)
     others = [{"id": q, "nome": n} for q, n in settings.QUEM_RESPONDE.items() if (q != "openrouter" and c[f"{q}_chave"] if q != "ha" else home_assistant.ias_ha())]
-    return {"pagos": c["openrouter_pagos"], "reserva": c["openrouter_reserva"], "reservas": others, "hoje": openrouter.DAY.show()}
+    return {"pagos": c["openrouter_pagos"], "reserva": c["openrouter_reserva"], "reservas": others, "hoje": openrouter.DAY.show(), **({} if c["openrouter_chave"] else {"limites": dict(openrouter.LIMITS)})}
 
 
 def central_estado(c):

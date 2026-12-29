@@ -1,0 +1,26 @@
+{
+"name": "stores",
+"updated": "2026-12-29",
+"source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/stores.json",
+"about": "As lojas da internet que o EconomIA conhece, na ordem da tela, e as assinaturas com frete grátis (clubes) de cada uma. busca: o endereço da busca do produto na loja; {q} é o nome do produto e {q-} é o nome com hífens no lugar dos espaços; sem ela, o botão procura no Google. apelidos: outro jeito de escrever o nome, sem acento. no_meio: o nome da loja também vale no meio de outro («Loja da Ana na Shopee»). Não há lista oficial: toda semana o robô abre cada site, e o que mudou de lugar vira issue. Endereço novo, só uma pessoa põe.",
+"data": {
+"lojas": [
+{"id": "ifood", "nome": "iFood", "site": "https://www.ifood.com.br"},
+{"id": "rappi", "nome": "Rappi", "site": "https://www.rappi.com.br"},
+{"id": "mercadolivre", "nome": "Mercado Livre", "site": "https://www.mercadolivre.com.br", "busca": "https://lista.mercadolivre.com.br/{q-}", "no_meio": true},
+{"id": "amazon", "nome": "Amazon", "site": "https://www.amazon.com.br", "busca": "https://www.amazon.com.br/s?k={q}", "no_meio": true},
+{"id": "shopee", "nome": "Shopee", "site": "https://shopee.com.br", "busca": "https://shopee.com.br/search?keyword={q}", "no_meio": true},
+{"id": "magalu", "nome": "Magalu", "site": "https://www.magazineluiza.com.br", "busca": "https://www.magazineluiza.com.br/busca/{q}/", "no_meio": true, "apelidos": ["magazine"]},
+{"id": "americanas", "nome": "Americanas", "site": "https://www.americanas.com.br", "busca": "https://www.americanas.com.br/busca/{q-}"},
+{"id": "casasbahia", "nome": "Casas Bahia", "site": "https://www.casasbahia.com.br", "busca": "https://www.casasbahia.com.br/{q-}/b"},
+{"id": "aliexpress", "nome": "AliExpress", "site": "https://pt.aliexpress.com", "busca": "https://pt.aliexpress.com/wholesale?SearchText={q}", "no_meio": true},
+{"id": "carrefour", "nome": "Carrefour", "site": "https://mercado.carrefour.com.br", "busca": "https://mercado.carrefour.com.br/s?q={q}"},
+{"id": "samsclub", "nome": "Sam's Club", "site": "https://www.samsclub.com.br", "busca": "https://www.samsclub.com.br/s?q={q}", "apelidos": ["sams club", "sam club"]}
+],
+"clubes": [
+{"id": "prime", "nome": "Amazon Prime", "loja": "amazon"},
+{"id": "melimais", "nome": "Meli+", "loja": "mercadolivre"},
+{"id": "clubeifood", "nome": "Clube iFood", "loja": "ifood"}
+]
+}
+}

@@ -66,7 +66,7 @@ export const ativarApi = (api, nome) => site(`https://console.cloud.google.com/f
 export const passosGoogle = (antes = '') => html`<div class="yt-saiba"><p>Uma vez só, com a sua conta pessoal do Google:</p><ol>${antes}
       <li>No ${site('https://console.cloud.google.com/auth/overview/personal', 'Modo pessoal')} do Google Cloud, escolha <b>App para computador</b>, aceite os termos e toque em <b>Continuar</b>.</li>
       <li>Cole aqui o ID e a chave secreta que aparecem.</li></ol>
-      <p>Já tem um projeto? Crie nele, em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, um <b>ID do cliente OAuth</b> do tipo <b>App para computador</b>. Em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')}, deixe o app <b>Em produção</b>: em <b>Teste</b>, o acesso vence em 7 dias.</p></div>`;
+      <p>Já tem um projeto? Crie nele, em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, um <b>ID do cliente OAuth</b> do tipo <b>App para computador</b>. Em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')}, deixe o app <b>Em produção</b>, para o login não vencer.</p></div>`;
 const NB_PASSOS = () => passosGoogle(html`
       <li>Abra o ${site('https://notebook.google.com', 'notebook.google.com')} uma vez, para a conta passar a ter o Gemini Notebook.</li>`);
 export function cardNotebook(e) {

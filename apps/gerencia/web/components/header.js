@@ -1,5 +1,6 @@
 /* O alto das telas, o aviso (toast) e as peças pequenas. */
-import { DEMO } from "../core/constants.js";
+import { DEMO, INDICES_PADRAO } from "../core/constants.js";
+import { nomeMes } from "../helpers/cash-math.js";
 import { S } from "../core/state.js";
 import { fDataC, hoje, iso } from "../helpers/format.js";
 import { dono } from "../helpers/investments-math.js";
@@ -21,7 +22,7 @@ export function syncInfo() {
   if (I.fonte === 'manual') return ['manual', 'Índices digitados à mão'];
   if (I.fonte === 'bcb' && q) return ['', iso(q) === iso(hoje()) ? `Índices do Banco Central de hoje, ${hora}` : `Índices do Banco Central de ${fDataC(q)}`];
   // com Atualizar sozinho desligado, os do Banco Central não vêm: ficam os de partida
-  return ['manual', DEMO ? 'Exemplo com os índices de outubro de 2026' : I.auto === false ? 'Índices de outubro de 2026' : 'Esperando os índices do Banco Central'];
+  return ['manual', DEMO ? `Exemplo com os índices de ${nomeMes(INDICES_PADRAO.mes)}` : I.auto === false ? `Índices de ${I.mes ? nomeMes(I.mes) : 'partida'}` : 'Esperando os índices do Banco Central'];
 }
 // O ícone do app ao lado do nome (no alto e na barra lateral), na cor escolhida em Aparência, como no ResolvIA e no CronologIA:
 // as duas plaquinhas "R$" do placar.

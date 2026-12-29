@@ -61,14 +61,6 @@ CATEGORIAS = {
     "petshops": {"nome": "Pet shops", "singular": "Pet shop", "o_que": "pet shops e lojas de produtos para animais"},
     "online": {"nome": "Online", "singular": "Online", "o_que": "marketplaces com entrega no CEP"},
 }
-MARKETPLACES = {"ifood": "iFood", "rappi": "Rappi", "mercadolivre": "Mercado Livre", "amazon": "Amazon", "shopee": "Shopee", "magalu": "Magalu",
-                "americanas": "Americanas", "casasbahia": "Casas Bahia", "aliexpress": "AliExpress",
-                "carrefour": "Carrefour", "samsclub": "Sam's Club"}  # Carrefour e Sam's Club, desligados de início
-MKT_SITES = {"ifood": "https://www.ifood.com.br", "rappi": "https://www.rappi.com.br", "mercadolivre": "https://www.mercadolivre.com.br",
-             "amazon": "https://www.amazon.com.br", "shopee": "https://shopee.com.br", "magalu": "https://www.magazineluiza.com.br",
-             "americanas": "https://www.americanas.com.br", "casasbahia": "https://www.casasbahia.com.br", "aliexpress": "https://pt.aliexpress.com",
-             "carrefour": "https://mercado.carrefour.com.br", "samsclub": "https://www.samsclub.com.br"}
-ASSINATURAS = {"prime": "Amazon Prime", "melimais": "Meli+", "clubeifood": "Clube iFood"}
 TAGS = {"bebe", "pet", "gato", "cachorro", "alcool", "medicamento", "maquiagem", "geriatrico", "skincare", "suplementos",
         "cafe", "bucal", "limpeza", "carnes", "alimentos", "higiene", "lactose", "gluten", "acucar"}
 FONTES = {"Site", "App", "Encarte", "Clube", "Instagram", "WhatsApp", "Tiendeo", "Mapa"}

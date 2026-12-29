@@ -77,6 +77,13 @@ class OpenFinance(E.TelaEmail):
         self.pg.wait_for_function("() => !document.querySelector('#of-segredo')")
         self.assertIn("Chave ••••utro", self.texto("#openfinance .status"))
 
+    def test_until_when_each_bank_is_authorized(self):
+        self.com([dict(E.email(8, "erro", "Banco Lua", assunto="", origem="banco", endereco="", arquivo=""), id="banco-" + LUA, vence=True, erro="A autorização vence em 12/03/2027. Entre de novo no Meu Pluggy.")],
+                 of={"tem": True, "fim": "••••lume", "atualizado_em": "", "erro": "", "trocar": False, "bancos": [{"item": LUA, "nome": "Banco Lua", "situacao": "ok", "ate": "2027-03-12", "contas": []}]})
+        self.assertEqual(self.avisos()[0][:2], ["Banco Lua vai parar", "A autorização vence em 12/03/2027. Entre de novo no Meu Pluggy."])
+        self.clicar('[data-a="email-abrir"]')
+        self.assertIn("Autorizado até 12/03/2027", self.texto("#openfinance .of-banco"))
+
     def test_o_cartao_das_integracoes(self):
         self.com([], ui=E.INTEG, openfinance=False)
         self.assertEqual((self.texto("#openfinance h2"), self.js("document.querySelectorAll('#openfinance .linha-sw').length")), ("Bancos pelo Open Finance", 1))

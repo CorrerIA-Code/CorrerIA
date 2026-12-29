@@ -18,16 +18,22 @@ import ai_prices
 import airports
 import android_levels
 import app_codes
+import central_bank
+import cvm_funds
 import fetch
 import google_limits
 import holidays
+import links
 import official_sites
+import openrouter_limits
 import popular_pharmacy
+import receipt_portals
 import treasury
 import watch
+import weekly_numbers
 
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
-PHARMACY, AIRPORTS, HOLIDAYS, ANDROID, TREASURY = "Farmácia Popular", "Aeroportos", "Feriados", "Android", "Tesouro Direto"
+PHARMACY, AIRPORTS, HOLIDAYS, ANDROID, TREASURY, BANKS, LINKS, FUNDS = "Farmácia Popular", "Aeroportos", "Feriados", "Android", "Tesouro Direto", "Bancos em funcionamento", "Endereços dos módulos", "Fundos da CVM"
 OLD_DAYS = 365
 
 
@@ -212,6 +218,26 @@ def run_holidays(folder, today, save, download=fetch.download):
                      "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], [], ""
 
 
+def run_number(table, name, read):
+    """O leitor de uma tabela de número oficial (weekly_numbers.py): (as issues, o que não deu para ler, a frase do commit)."""
+    def run(folder, today, save):
+        try:
+            now = weekly_numbers.newer(load(folder, table), read(today), today)
+        except fetch.WrongPage as e:
+            say(f"{name}: não entrou. {e}")
+            return [{"mark": f"{table} {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{name}: não entendi a resposta",
+                     "body": f"Continua valendo o de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço do `robot/weekly_numbers.py`. Se ela mudou de forma, ele precisa aprender a nova."}], [], ""
+        except fetch.FetchError as e:
+            say(f"{name}: não li. {e}")
+            return [], [f"{name}: {e}"], ""
+        said = f"{name}: " + ", ".join(f"{k} {v}" for k, v in (now or load(folder, table))["data"].items())
+        say(said + ("" if now else ", sem mudança"))
+        if now and save:
+            write(os.path.join(folder, f"{table}.json"), json.dumps(now, ensure_ascii=False, indent=1) + "\n")
+        return [], [], said if now else ""
+    return run
+
+
 def run_android(_folder, today, _save, review=android_levels.review):
     """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque não é tabela)."""
     try:
@@ -242,6 +268,23 @@ def run_treasury(folder, today, _save, review=treasury.review):
         say(f"{TREASURY}: não conferi. {e}")
         return [], [f"{TREASURY}: {e}"], ""
     say(f"{TREASURY}: {said}")
+    return [], [], ""
+
+
+def run_funds(folder, today, _save, review=cvm_funds.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem baixa as cotas é o módulo)."""
+    addresses = {name: load(folder, "service-addresses")["data"][name] for name in (cvm_funds.DAILY, cvm_funds.REGISTRY)}
+    try:
+        said = review(addresses, today)
+    except fetch.WrongPage as e:
+        say(f"{FUNDS}: mudou. {e}")
+        return [{"mark": f"cvm-funds {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": "Cota dos fundos: os arquivos da CVM mudaram",
+                 "body": f"**Onde:** {addresses[cvm_funds.DAILY]}\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço. Se a pasta mudou de lugar, corrija `{cvm_funds.DAILY}` ou `{cvm_funds.REGISTRY}` em "
+                         "`tables/service-addresses.json` e ponha o dia de hoje em `updated`. Se as colunas mudaram, confira se o GerencIA (`cvm.py`) ainda acha a cota certa e ponha os nomes novos nele e no `robot/cvm_funds.py`."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{FUNDS}: não conferi. {e}")
+        return [], [f"{FUNDS}: {e}"], ""
+    say(f"{FUNDS}: {said}")
     return [], [], ""
 
 
@@ -281,6 +324,97 @@ def run_app_codes(folder, today, save, due=lambda name: True, update=app_codes.u
     for where, reason in failed.items():
         say(f"Projeto {where}: não li. {reason}")
     return issues, [f"Projeto {where}: {reason}" for where, reason in failed.items()], "; ".join(messages)[:300]
+
+
+def run_receipt_portals(folder, today, save, update=receipt_portals.update):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    name = receipt_portals.NAME
+    try:
+        table, changed, refused = update(load(folder, "receipt-portals"), today)
+    except fetch.WrongPage as e:
+        say(f"{name}: ficam os de antes. {e}")
+        return [{"mark": f"receipt-portals {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{name}: não entendi a lista do ENCAT",
+                 "body": f"**Onde:** {receipt_portals.SOURCE}\n\nContinuam valendo os endereços de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra a página. Se ela mudou de forma, o `robot/receipt_portals.py` precisa aprender a nova."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{name}: não li. {e}")
+        return [], [f"{name}: {e}"], ""
+    say(f"{name}: {', '.join(changed) or 'sem mudança'}")
+    if table and save:
+        write(os.path.join(folder, "receipt-portals.json"), receipt_portals.dump(table))
+    issues = [{"mark": f"receipt-portals {state} {watch.fingerprint(written)[:16]}", "title": f"{name}: o endereço novo de {state} não é do governo do estado",
+               "body": f"**Onde:** {receipt_portals.SOURCE}\n\nO ENCAT diz:\n\n{quote(written)}\n\nContinua valendo o de antes.\n\n**O que fazer:** confira no site da Fazenda do estado e corrija a `tables/receipt-portals.json`, com o texto do ENCAT em `encat`."}
+              for state, written in refused.items()]
+    return issues, [], f"{name}: {', '.join(changed)}"[:300] if table else ""
+
+
+def run_openrouter(folder, today, save, update=openrouter_limits.update):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    name, before = openrouter_limits.NAME, load(folder, "openrouter-limits")
+    try:
+        table, changed, has_automatic = update(before, today)
+    except fetch.WrongPage as e:
+        say(f"{name}: ficam os de antes. {e}")
+        return [{"mark": f"openrouter-limits {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{name}: não entendi a página",
+                 "body": f"**Onde:** {openrouter_limits.SOURCE}\n\nContinuam valendo os limites de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra a página. Se ela mudou de forma, o `robot/openrouter_limits.py` precisa aprender a nova."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{name}: não li. {e}")
+        return [], [f"{name}: {e}"], ""
+    say(f"{name}: {', '.join(changed) or 'sem mudança'}")
+    if table and save:
+        write(os.path.join(folder, "openrouter-limits.json"), json.dumps(table, ensure_ascii=False, indent=1) + "\n")
+    model = before["data"]["automatico"]
+    issues = [] if has_automatic else [{"mark": f"openrouter-limits {model}", "title": f"O OpenRouter não tem mais o {model}",
+                                       "body": f"É o modelo do **Grátis automático**, e ele saiu da lista em {openrouter_limits.MODELS}.\n\n**O que fazer:** veja no site do OpenRouter qual entrou no lugar e ponha em `automatico`, na `tables/openrouter-limits.json`, com o dia de hoje em `updated`."}]
+    return issues, [], f"{name}: {', '.join(changed)}"[:300] if table else ""
+
+
+def run_banks(folder, today, save, banks=central_bank.banks, domains=central_bank.verified_domains):
+    """Os bancos da banks.json continuam em funcionamento? (as issues, o que não deu para ler, a frase do commit)."""
+    before = load(folder, "banks")
+    try:
+        seen = {bank["cnpj"] for bank in banks()} | set(domains())
+    except fetch.FetchError as e:
+        say(f"{BANKS}: não li. {e}")
+        return [], [f"{BANKS}: {e}"], ""
+    gone = [bank for bank in before["data"]["bancos"] if bank.get("no_bc") and bank["ispb"] not in seen]
+    rows = [{**bank, "no_bc": True} if bank["ispb"] in seen else bank for bank in before["data"]["bancos"]]
+    new = [now["nome"] for now, old in zip(rows, before["data"]["bancos"], strict=True) if now != old]
+    say(f"{BANKS}: {sum(bank['ispb'] in seen for bank in rows)} de {len(rows)} nos dados de hoje; sumiram {', '.join(bank['nome'] for bank in gone) or 'nenhum'}")
+    if new and save:
+        write(os.path.join(folder, "banks.json"), links.dump({**before, "data": {**before["data"], "bancos": rows}}))
+    issues = [{"mark": f"banks {bank['ispb']}", "title": f"{bank['nome']} saiu da lista do Banco Central",
+               "body": f"O {bank['nome']} (código {bank['codigo']}, ISPB {bank['ispb']}) não está mais nos dados abertos das instituições em funcionamento.\n\n**Onde:** {central_bank.SOURCE}\n\n"
+                       "**O que fazer:** veja se ele fechou ou se juntou a outro. Se sim, tire da `tables/banks.json` ou troque pelo que ficou no lugar. Se não, tire o `no_bc` dele. Nos dois casos, ponha o dia de hoje em `updated`."} for bank in gone]
+    return issues, [], f"{BANKS}: visto {', '.join(new)}"[:300] if new else ""
+
+
+def run_links(folder, today, save, visit=links.visit):
+    """Abre cada endereço que não tem lista oficial: (as issues, o que não deu para ler, a frase do commit). Uma issue só, com todos os mortos: quando a lista muda, abre a
+    nova e fecha a de antes."""
+    path = os.path.join(folder, "links.json")
+    state = load(folder, "links") if os.path.exists(path) else {"mark": "", "dead": {}}
+    known = links.addresses({name: load(folder, name)["data"] for name in links.TABLES})
+    try:
+        found = visit(list(known))
+    except fetch.FetchError as e:
+        say(f"{LINKS}: {e}")
+        return [], [f"{LINKS}: {e}"], ""
+    dead = links.remember(state["dead"], found, today)
+    for result in (links.DEAD, links.UNKNOWN):
+        for url, (_, why) in ((u, r) for u, r in found.items() if r[0] == result):
+            say(f"{known[url][1]}: {result}, {why}. {url}")
+    say(f"{LINKS}: {sum(r[0] == links.OPENED for r in found.values())} de {len(found)} abriram")
+    mark = f"links {watch.fingerprint(' '.join(sorted(dead)))[:16]}" if dead else ""
+    issues = []
+    if dead:
+        lines = "\n".join(f"- {known[url][1]}: {url}\n  {row['porque']}, desde {show_day(row['desde'])}. `tables/{known[url][0]}.json`" for url, row in sorted(dead.items(), key=lambda x: known[x[0]]))
+        issues.append({"mark": mark, "title": f"{len(dead)} {'endereço' if len(dead) == 1 else 'endereços'} dos módulos {'não existe' if len(dead) == 1 else 'não existem'} mais", "body": f"{lines}\n\n**O que continua valendo:** o endereço de antes. O robô não troca "
+                       "nenhum sozinho.\n\n**O que fazer:** abra cada um no navegador. Se mudou mesmo, ponha o endereço novo na tabela, com o dia de hoje em `updated`. Esta issue se fecha quando todos abrirem."})
+    if state["mark"] and state["mark"] != mark:
+        issues.append({"mark": state["mark"], "close": f"A lista mudou em {show_day(today)}: a de hoje está em outra issue." if dead else f"Todos os endereços voltaram a abrir em {show_day(today)}."})
+    if save and dead != state["dead"]:
+        write(path, json.dumps({"mark": mark, "dead": dead}, ensure_ascii=False, indent=1) + "\n")
+    return issues, [], ""
 
 
 def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_all):
@@ -323,14 +457,15 @@ def sources(folder):
     for table in app_codes.NAMES:
         pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
     pages |= {name: (url or load(folder, tables[0])["source"], tables) for name, tables, _, url, _ in watch.PAGES}
+    pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
-            TREASURY: (treasury.SITE, ("service-addresses",))}
+            TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",))}
 
 
 def neglected(folder, pages):
     """As tabelas que ninguém confere: nem uma página que o robô lê ou vigia, nem a lista das conferidas à mão."""
     tables = {file.removesuffix(".json") for file in os.listdir(folder) if file.endswith(".json")}
-    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending"})
+    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending", "links"})
 
 
 def check_by_hand(folder, pages, today):
@@ -385,7 +520,9 @@ def settle(pending, failed, today, pages):
 
 
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
-WEEKLY = {PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays, ANDROID: run_android, TREASURY: run_treasury}
+CHROME, RATES = "Versão do Chrome", "Índices de partida"
+WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}), RATES: run_number("starting-rates", RATES, weekly_numbers.rates), PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays, ANDROID: run_android, TREASURY: run_treasury,
+          receipt_portals.NAME: run_receipt_portals, openrouter_limits.NAME: run_openrouter, BANKS: run_banks, LINKS: run_links, FUNDS: run_funds}
 
 
 def main(args=None):

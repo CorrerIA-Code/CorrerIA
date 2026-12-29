@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from shared import internet
+from shared import browser_agent, internet
 import contextlib
 
 MAX_FOTOS = 1000                 # as cópias guardadas de um álbum
@@ -30,7 +30,6 @@ DIA = 24 * 3600
 HORA = 3600
 LIDO_VALE = 10 * 60              # o que o Salvar acabou de ler serve para a cópia que vem logo depois
 SEGUIDAS = 8                     # tantas fotos sem resposta em seguida: o Google parou, tenta de novo depois
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 SITE = "https://photos.google.com"
 VIDEO = '"76647426":'            # a marca de um vídeo no item do álbum
 PEDIDO_RE = re.compile(r'snAcKc[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', re.S)
@@ -111,7 +110,7 @@ def itens(texto):
 
 def ler_album(link, abrir=_abrir):
     """Todas as fotos do álbum: [{id, url, em (quando entrou)}]."""
-    final, pagina = abrir(urllib.request.Request(link, headers={"User-Agent": UA}), MAX_PAGINA)
+    final, pagina = abrir(urllib.request.Request(link, headers={"User-Agent": browser_agent.computer()}), MAX_PAGINA)
     m = PEDIDO_RE.search(pagina.decode("utf-8", "replace"))
     if urllib.parse.urlsplit(final).hostname != "photos.google.com" or not m:
         raise ErroAlbum(NAO_LEU)
@@ -121,7 +120,7 @@ def ler_album(link, abrir=_abrir):
         pedido = json.dumps([[["snAcKc", json.dumps([album, prox, None, chave]), None, "generic"]]])
         _, corpo = abrir(urllib.request.Request(
             f"{SITE}/u/0/_/PhotosUi/data/batchexecute?rpcids=snAcKc&source-path=/share/{album}", data=urllib.parse.urlencode({"f.req": pedido}).encode(),
-            headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Origin": SITE, "Referer": f"{SITE}/share/{album}?key={chave}"}), MAX_PAGINA)
+            headers={"User-Agent": browser_agent.computer(), "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Origin": SITE, "Referer": f"{SITE}/share/{album}?key={chave}"}), MAX_PAGINA)
         novas, seguinte = itens(corpo.decode("utf-8", "replace"))
         fotos.update((f["id"], f) for f in novas)
         if not seguinte or seguinte == prox:
@@ -279,7 +278,7 @@ class Fotos:
             if ocupa > MAX_PASTA or shutil.disk_usage(self.pasta).free < LIVRE:
                 return SEM_ESPACO
             try:
-                dados = self.abrir(urllib.request.Request(f["url"] + TAMANHO, headers={"User-Agent": UA}), MAX_FOTO)[1]
+                dados = self.abrir(urllib.request.Request(f["url"] + TAMANHO, headers={"User-Agent": browser_agent.computer()}), MAX_FOTO)[1]
                 if not dados.startswith(b"\xff\xd8"):
                     raise ErroAlbum(NAO_LEU)
             except ErroAlbum:

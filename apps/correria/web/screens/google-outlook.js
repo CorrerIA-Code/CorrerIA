@@ -120,7 +120,7 @@ export function loginGoogle(e, falta = '') {
           <li>Ative ${intercalar(ativar.slice(0, -1), ', ')}${ativar.length > 1 ? ' e ' : ''}${ativar[ativar.length - 1]} no mesmo projeto.</li>`}
           <li>Toque em <b>Entrar com o Google</b>, escolha a ${falta ? 'mesma ' : ''}conta, marque todas as caixas e toque em <b>Continuar</b>.</li>
           <li>No fim, a página não abre, e tudo bem: copie o endereço inteiro da barra (começa com http://127.0.0.1) e cole aqui.</li></ol>${c.vencido ? html`
-          <p>Venceu em 7 dias? Em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')}, passe o app para <b>Em produção</b> antes de entrar.</p>` : c.do_notebook || falta ? '' : html`
+          <p>Para o login não vencer de novo, passe o app para <b>Em produção</b> em ${site('https://console.cloud.google.com/auth/audience', 'Público-alvo')} antes de entrar.</p>` : c.do_notebook || falta ? '' : html`
           <p>Se aparecer <b>redirect_uri_mismatch</b>: o cliente não é do tipo App para computador. Toque em <b>Apagar o ID do cliente</b> e crie outro.</p>`}</div>
         ${campo('g-end', 'link', 'Endereço copiado', 'text', 'http://127.0.0.1…')}
         <div class="dados-acoes dois"><button class="btn out" data-a="google-login">${ic('external-link', 'ic-s')}Entrar com o Google</button><button class="btn pri" data-a="google-concluir">${ic('check', 'ic-s')}Concluir</button></div>

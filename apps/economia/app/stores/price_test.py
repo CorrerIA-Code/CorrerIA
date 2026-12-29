@@ -12,7 +12,7 @@ from matching import item_name, vocabulary
 from search import merge, silent_stores
 from services import options
 import settings
-from stores import benefits, catalog, direct as stores_direct, names, offers_page, sites
+from stores import benefits, catalog, direct as stores_direct, names, offers_page, sites, store_list
 import contextlib
 
 # ---------- teste de preço de cada loja (no Encontrar lojas): o que funciona sem IA e o que não ----------
@@ -386,7 +386,7 @@ def testa_marketplace(cfg, mid, nome, memo):
                 st["passos"].append("✗ O SerpApi não trouxe produtos no teste.")
         elif not serpapi.serpapi_chave():
             st["passos"].append(f"O SerpApi traz os preços {de} sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
-    o, barrado = settings.MKT_SITES.get(mid), False
+    o, barrado = store_list.MKT_SITES.get(mid), False
     if o:
         st["site"] = o.split("://", 1)[-1].replace("www.", "")
         m = dict(stores_direct.testa_site(o, cfg.get("cep")), nome=nome, categoria="online", marketplace=True)
@@ -422,12 +422,12 @@ def sonda_loja(cfg, cat_id, rid):
         nomes = {r.get("id"): r.get("nome") for r in (cat or {}).get("redes") or [] if isinstance(r, dict)}
         l = next((x for x in (cat or {}).get("lojas") or [] if isinstance(x, dict) and x.get("rede") == rid), None)
         mid = rid[4:] if rid.startswith("mkt:") else (names.mkt_id(nomes.get(rid) or "") if cat_id == "online" else None)
-        if mid and mid not in settings.MARKETPLACES:
+        if mid and mid not in store_list.MARKETPLACES:
             mid = None
         if not mid and (not l or not nomes.get(rid)):
             SONDA["resumo"] = "Não achei essa loja."
             return
-        nome = nomes.get(rid) or settings.MARKETPLACES[mid]
+        nome = nomes.get(rid) or store_list.MARKETPLACES[mid]
         SONDA["loja"] = nome
         memo = data_files.ler_json(stores_direct.LOJAS_SITE, {}) or {}
         cache_f = data_files.ler_json(settings.FOLHETOS, {}) or {}

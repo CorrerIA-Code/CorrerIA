@@ -164,7 +164,10 @@ def lista_colecoes_jogos(pagina):
     pagina = _pagina(pagina)
     jogos = []
     for nome in ("alta", "avaliados"):
-        jogos += catalogs.igdb_fez(catalogs.cliente_igdb().lista, nome, pagina)[0]
+        try:
+            jogos += catalogs.igdb_fez(catalogs.cliente_igdb().lista, nome, pagina)[0]
+        except G.ListGone as e:  # os mais bem avaliados bastam para as coleções
+            settings.log("Coleções de jogos:", e)
     out, vistos = [], set()
     for j in jogos:
         c = j.get("colecao")

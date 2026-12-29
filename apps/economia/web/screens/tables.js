@@ -1,4 +1,5 @@
 /* Configurações › Dados › Tabelas: o que muda por decisão de fora e vem sozinho (o official_tables.py), com o Atualizar agora. */
+import stores from "../../app/tables/stores.json";
 import { recarrega } from "../api/search.js";
 import { erroMsg, toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
@@ -9,9 +10,9 @@ import { pedeGenericos } from "./settings-extras.js";
 
 var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:'2026-12-29', fonte:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos'},
   {nome:'Lista da Farmácia Popular', conferida:'2026-10-16', fonte:'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular'},
-  {nome:'Alimentos das alergias', conferida:'2026-12-29', fonte:'https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem'},
-
-  {nome:'Limites do Google', conferida:'2026-12-29', fonte:'https://developers.google.com/maps/billing-and-pricing/pricing'}];
+  {nome:'Alimentos das alergias', conferida:'2026-12-29', fonte:'https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf'},
+  {nome:'Limites do Google', conferida:'2026-12-29', fonte:'https://developers.google.com/maps/billing-and-pricing/pricing'},
+  {nome:'Lojas da internet', conferida:stores.updated, fonte:stores.source}];
 
 export function renderTables(tables){
   desenhar(html`${arr(tables || EXAMPLE).map(function(t){

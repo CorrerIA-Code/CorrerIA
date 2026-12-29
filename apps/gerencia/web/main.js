@@ -25,6 +25,7 @@ import "./core/constants.js";
 import "./helpers/format.js";
 import "./helpers/investment-tax.js";
 import "./helpers/outside-rules.js";
+import "./helpers/known-banks.js";
 import "./components/icons.js";
 import "./components/date-field.js";
 import "./core/state.js";

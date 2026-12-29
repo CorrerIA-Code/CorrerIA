@@ -4,16 +4,17 @@ import os
 import threading
 import time
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from services import subscription_tips
 from integrations import notify_gerencia as avisos
+from shared import browser_agent
 from shared import internet
 from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store, tables
 from integrations import home_assistant, page_browser
-from services import benefits, calc, due_dates, promotions, savings_tips, work_hours
+from services import benefits, calc, due_dates, promotions, savings_tips, work_hours, working_days
 import settings
 from shared import safe_files
 
@@ -52,7 +53,7 @@ def oport_gravar(c):
 def _abrir_url(url, accept="text/html,application/xhtml+xml,text/csv,*/*", timeout=25):
     """Uma página da internet: o endereço pode vir da pessoa ou da IA, então nada da rede da casa abre (internet.py)."""
     return internet.abrir(urllib.request.Request(url, headers={
-        "User-Agent": f"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 GerencIA/{settings.VERSAO}",
+        "User-Agent": f"{browser_agent.computer()} GerencIA/{settings.VERSAO}",
         "Accept": accept, "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.6"}), timeout=timeout)
 
 
@@ -80,10 +81,7 @@ def _open_data_address():
 
 def _days_without_rates(day, today=None):
     """Quantos dias úteis já passaram desde o dia das taxas, sem contar hoje; 0 até o TESOURO_PARADO."""
-    start, today = calc.parse_data(str(day or "")), today or date.today()
-    if not start or (today - start).days <= TESOURO_PARADO:
-        return 0
-    days = sum(calc.dia_util(start + timedelta(days=n)) for n in range(1, min((today - start).days, 400)))
+    days = working_days.since(day, today)
     return days if days > TESOURO_PARADO else 0
 
 
@@ -149,7 +147,7 @@ def ler_pagina_ofertas(url, d):
             dados = ((requests.ia_chamar("ofertas", payload, 0) or {}).get("service_response") or {}).get("data")
             if dados is None:
                 raise ValueError("A IA não devolveu resposta.")
-        ofertas, recusadas = rate_opportunities.limpar_ofertas(prompts.extrair_json(dados), texto, url)
+        ofertas, recusadas = rate_opportunities.limpar_ofertas(prompts.extrair_json(dados), texto, url, indices=d.get("indices"), log=settings.log)
     except (home_assistant.ErroHA, ValueError) as e:
         settings.log("Ofertas: IA em", url, e)
         return {**base, "status": "erro_ia"}
@@ -186,7 +184,7 @@ def buscar_ofertas(d, bancos, velho=None):
             raise ValueError("A IA não devolveu resposta.")
         if parsed.get("erro"):
             return {**base, "status": "sem_busca", "ofertas": []}
-        ofertas, recusadas = rate_opportunities.limpar_busca(parsed, bancos, so_https=not settings.IA_MOCK)
+        ofertas, recusadas = rate_opportunities.limpar_busca(parsed, bancos, so_https=not settings.IA_MOCK, indices=d.get("indices"), log=settings.log)
     except (home_assistant.ErroHA, ValueError) as e:
         settings.log("Ofertas na internet:", e)
         return base

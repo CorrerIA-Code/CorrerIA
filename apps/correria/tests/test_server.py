@@ -26,6 +26,9 @@ import unittest.mock as mock
 
 from tests.base import importar_servidor, AppFalso, MetaFalsa, ServidorFalso, certificado, diz_quem_administra, pasta_temp, ANA, ANA_WA, BETO, apagar_pasta, pelo_painel, remover
 S = importar_servidor()
+import settings  # noqa: E402
+from data import tables  # noqa: E402
+from services import public_door  # noqa: E402
 from integrations import apps  # noqa: E402
 from integrations import whatsapp as W  # noqa: E402
 from tests.test_whatsapp import entrega, texto  # noqa: E402
@@ -2942,6 +2945,37 @@ class TestSaudeDoEndereco(unittest.TestCase):
             self.assertIsNone(S.conferir_endereco("correria.casa-exemplo.com.br")["existe"], "sem internet: sem dizer que não existe")
         with mock.patch.object(socket, "getaddrinfo", side_effect=OSError("x")):
             self.assertIsNone(S.conferir_endereco("correria.casa-exemplo.com.br")["existe"])
+
+    def test_the_spare_service(self):
+        """O segundo serviço que diz o IP de fora só entra quando o primeiro não serve, e o IP não vai para o registro nem para quem não administra."""
+        spare = ServidorFalso({"/": (200, "203.0.113.7\n")})
+        self.addCleanup(spare.srv.shutdown)
+        first = self.fora.url + "/cdn-cgi/trace"
+        urls = {"outside_ip": first, "outside_ip_spare": spare.url + "/"}
+        with mock.patch.object(S, "IP_DE_FORA", ""), mock.patch.object(tables, "address", urls.__getitem__), mock.patch.object(settings, "log") as log:
+            self.assertEqual((S.ip_de_fora(), len(spare.pedidos)), ("203.0.113.7", 0), "o primeiro respondeu")
+            for broken in ((503, "fora"), (200, "fl=1"), (200, "ip=não")):
+                self.fora.rotas["/cdn-cgi/trace"] = broken
+                asked = len(spare.pedidos)
+                self.assertEqual((S.ip_de_fora(), len(spare.pedidos)), ("203.0.113.7", asked + 1), broken)
+            spare.rotas["/"] = (200, "<html>\n203.0.113.7\n</html>")
+            self.assertEqual(S.ip_de_fora(), "", "uma página no lugar do número não serve")
+            self.fora.rotas["/cdn-cgi/trace"] = spare.rotas["/"] = (503, "fora")
+            self.assertEqual(S.conferir_endereco("casa-exemplo.duckdns.org")["casa"], "")
+        self.assertNotIn("203.0.113.7", str(log.call_args_list))
+        c = dict(S.ler_config(), mcp=True, endereco_mcp="https://casa-exemplo.duckdns.org/mcp", tunel=False, endereco="")
+        found = {"duck": "", "existe": True, "casa": "203.0.113.7", "leva": "198.51.100.4"}
+        for admin, want in ((True, found), (False, {"duck": "", "existe": True})):
+            with mock.patch.object(S, "saude_endereco", lambda host: found), mock.patch.object(public_door.outside_mcp, "pedido_de_admin", lambda admin=admin: admin):
+                self.assertEqual(S.saudes(c), {"casa-exemplo.duckdns.org": want})
+
+    def test_the_address_of_the_service(self):
+        good = dict(tables.OTHERS.data(tables.ADDRESSES))
+        for value in ("https://ip.exemplo.org/simples", "https://1.1.1.1/cdn-cgi/trace"):
+            tables.check_services({**good, "outside_ip": value})
+        for value in ("http://ip.exemplo.org", "https://ana:1@ip.exemplo.org", "https://ip.exemplo.org?x=1", "https://ip.exemplo.org:81/", "https://localhost", None):
+            with self.subTest(value), self.assertRaises(ValueError):
+                tables.check_services({**good, "outside_ip": value})
 
     def test_o_app_duck_dns(self):
         casos = [({"state": "stopped"}, "parado"), ({"state": "error"}, "parado"),

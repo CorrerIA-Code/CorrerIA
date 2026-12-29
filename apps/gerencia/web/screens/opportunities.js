@@ -1,7 +1,7 @@
 /* As oportunidades de investimento. */
 import { FALTA, faltaCartao } from "../api/server.js";
 import { ic } from "../components/date-field.js";
-import { bancoPorNome, semAcento } from "../components/photos.js";
+import { bancoPorNome } from "../components/photos.js";
 import { dobrarRot, iaOn, linhaChave, maisCab, maisLead, maisTela, rotuloCampo, tituloLinha } from "../components/search.js";
 import { FOLHA } from "../components/sheet.js";
 import { render } from "../core/render.js";
@@ -11,6 +11,7 @@ import { diasTxt, maiuscula, numeroOutro } from "../helpers/cash-math.js";
 import { NF0, brl, diasEntre, fData, hoje, iso, pData, plural, store } from "../helpers/format.js";
 import { isSpecial, taxBands, taxRate } from "../helpers/investment-tax.js";
 import { taxaAnual } from "../helpers/investments-math.js";
+import { paginaPronta } from "../helpers/known-banks.js";
 import { site } from "../shared/ai-usage.js";
 import { classes, emTexto, html, intercalar, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { brlCurto, metaNivel } from "./bank-form.js";
@@ -93,20 +94,8 @@ const ST_BUSCA = { sem_ofertas: 'Nenhuma oferta achada.', nao_confere: 'As taxas
   sem_busca: 'A IA Para pesquisar na internet não busca na web: escolha outra em Configurações › Integrações.', erro_ia: 'A IA não respondeu.', sem_ia: 'Sem IA no Home Assistant.' };
 const ST_PAGINA = { ok: '', sem_ofertas: 'nenhuma oferta', nao_confere: 'as taxas não bateram', sem_acesso: 'a página não abriu',
   erro_ia: 'a IA não respondeu', sem_ia: 'sem IA no Home Assistant', ia_desligada: 'IA desligada', pendente: 'falta ler' };
-// as ofertas vêm dos bancos cadastrados: a página pronta do banco, achada pelo nome, ou a Página de ofertas dele
-// (igual ao rate_opportunities.py: PAGINAS_BANCOS, pagina_pronta e paginas_dos_bancos)
-const PAGINAS_BANCOS = [
-  ['Mercado Pago', ['mercado pago', 'mercadopago'], 'https://www.mercadopago.com.br/cofrinhos'],
-  ['Nubank', ['nubank', 'nu', 'nu pagamentos', 'nu bank'], 'https://nubank.com.br/nu/caixinhas'],
-  ['PagBank', ['pagbank', 'pag bank', 'pagseguro', 'pag seguro'], 'https://pagbank.com.br/cdb'],
-  ['Inter', ['inter'], 'https://inter.co/pra-voce/investimentos/meu-porquinho/'],
-];
+// as ofertas vêm dos bancos cadastrados: a página pronta do banco, achada pelo nome, ou a Página de ofertas dele (igual ao rate_opportunities.py: paginas_dos_bancos)
 export const URL_OFERTAS = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
-export function paginaPronta(nome) {
-  const n = semAcento(nome).replace(/[^a-z0-9]+/g, ' ').trim().replace(/^banco /, '');
-  const x = PAGINAS_BANCOS.find(([, nomes]) => nomes.some(a => n === a || n.startsWith(a + ' ')));
-  return x ? x[2] : '';
-}
 export function paginasDosBancos(d = S.d) {
   const paginas = [], sem = [], vistas = new Set();
   for (const b of d.bancos || []) {

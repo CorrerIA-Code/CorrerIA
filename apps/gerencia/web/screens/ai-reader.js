@@ -5,12 +5,13 @@ import { bancoPorNome, escolherArquivo, imagemJPG, lerArquivo, semAcento } from 
 import { linhaChave } from "../components/search.js";
 import { FOLHA, abrirFolha, pintarFolha } from "../components/sheet.js";
 import { IAS, comecarFala, ouvidoHTML, pararFala, setIAS, telaFala, vozPronta } from "../components/voice.js";
-import { $, BANCOS_COMUNS, DEMO } from "../core/constants.js";
+import { $, DEMO } from "../core/constants.js";
 import { api, recusar } from "../core/save.js";
 import { S, SALARIO } from "../core/state.js";
 import { addYm, baixaVinculados, categoriaAprendida, chaveDescricao, contaDe, contas, ehAporte, ehRec, faturasDe, juntarCompra, lancamentosEntre, liquidoDe, materializar, somaMeses, temDescontos, temPartes, ymDe } from "../helpers/cash-math.js";
 import { brl, diasEntre, fDataC, hoje, pData } from "../helpers/format.js";
 import { bancoDe, chipPessoa, pessoas, valorHoje } from "../helpers/investments-math.js";
+import { bankNames } from "../helpers/known-banks.js";
 import { emTexto, html, live, pedacos, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { revisaoIA, revisarItemHTML } from "./ai-review.js";
@@ -219,7 +220,7 @@ export const contaDoBanco = (b, cartao, pessoa) => { let cs = contas().filter(c 
 // o nome do banco que a IA viu, como na lista dos bancos comuns ("Banco Bradesco S.A." -> "Bradesco")
 function nomeBancoVisto(nome) {
   const n = semAcento(nome);
-  return BANCOS_COMUNS.find(x => n.includes(semAcento(x))) || String(nome || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  return bankNames().find(x => n.includes(semAcento(x))) || String(nome || '').replace(/\s+/g, ' ').trim().slice(0, 30);
 }
 // o crédito na fatura que é o pagamento dela (não é recebimento): Pagamento online, pagamento recebido, pagto, débito
 // automático; a IA marca (pagamento_fatura) ou o nome diz, num recebimento no cartão ou numa fatura de cartão (igual ao calc.py)

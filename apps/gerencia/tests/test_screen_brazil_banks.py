@@ -1,5 +1,5 @@
 """No Novo banco, o nome sugere da lista oficial (a caixa de sugestões da família) e guarda o código. Na prévia, a lista é a dos bancos comuns
-(BANCOS_BR). Dados inventados (Ana, Beto, Banco Sol)."""
+(known-banks.js). Dados inventados (Ana, Beto, Banco Sol)."""
 import unittest
 
 from tests.screen_base import BANCOS, Tela, base, sync_playwright

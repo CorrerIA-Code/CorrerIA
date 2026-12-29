@@ -1,7 +1,7 @@
 {
  "name": "allergens",
  "updated": "2026-12-29",
- "source": "https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem",
+ "source": "https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf",
  "about": "O que a pessoa marca em Alergias: os alimentos que a Anvisa manda destacar no rótulo (RDC 727/2022), mais o glúten e a lactose. etiquetas: como o Open Food Facts chama; tem, costuma e sem: as palavras do nome do produto que dizem que ele tem, que costuma ter e que não tem.",
  "data": {
   "alergias": [

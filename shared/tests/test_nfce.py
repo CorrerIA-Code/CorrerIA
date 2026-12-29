@@ -4,11 +4,15 @@ que falham, e a base local de EAN (o cache). Sem rede: a resposta é trocada por
 inventados."""
 import io
 import json
+import os
 import unittest
 import urllib.error
 
 
 from shared import nfce
+
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "receipt-portals.json"), encoding="utf-8") as _f:
+    nfce.receipt_portals.use_table(json.load(_f)["data"])
 
 EAN13 = "7891000100103"  # EAN-13 válido
 EAN13_B = "7891000053508"  # outro EAN-13 válido
@@ -75,8 +79,8 @@ class TestEnderecoEChave(unittest.TestCase):
         self.assertTrue(nfce.key_digit_ok("35080599999090910270550010000000015180051273"), "a do manual da NF-e, só com números")
         espacos = " ".join(k[i:i + 4] for i in range(0, 44, 4))
         self.assertEqual(nfce.access_key(espacos), k)
-        self.assertEqual(nfce.normalizar_destino(espacos), {"url": nfce.PORTAIS_UF["42"], "chave": k, "modelo": "65"})
-        self.assertEqual(nfce.normalizar_destino(key("55"))["url"], nfce.PORTAL_NFE_NACIONAL)
+        self.assertEqual(nfce.normalizar_destino(espacos), {"url": nfce.receipt_portals.of_state("42"), "chave": k, "modelo": "65"})
+        self.assertEqual(nfce.normalizar_destino(key("55"))["url"], nfce.receipt_portals.national())
         self.assertEqual(nfce.normalizar_destino(f"https://sat.sef.sc.gov.br/nfce/consulta?p={k}|2|1|1|{'AB12' * 10}")["chave"], k)
         errada = k[:43] + str((int(k[43]) + 1) % 10)
         self.assertEqual(nfce.access_key(errada), "", "com letras, só vale com o dígito certo")
@@ -96,11 +100,11 @@ class TestEnderecoEChave(unittest.TestCase):
         d = nfce.normalizar_destino("https://nfce.exemplo.invalid/consulta")
         self.assertEqual((d["chave"], d["modelo"]), ("", ""))
         d = nfce.normalizar_destino(" ".join(c65[i:i + 4] for i in range(0, 44, 4)))  # a chave com espaços
-        self.assertEqual(d, {"url": nfce.PORTAIS_UF["42"], "chave": c65, "modelo": "65"})
+        self.assertEqual(d, {"url": nfce.receipt_portals.of_state("42"), "chave": c65, "modelo": "65"})
         d = nfce.normalizar_destino(chave("99", "65"))  # uma UF sem portal: o nacional
-        self.assertEqual(d["url"], nfce.PORTAL_NFE_NACIONAL)
+        self.assertEqual(d["url"], nfce.receipt_portals.national())
         d = nfce.normalizar_destino(chave("35", "55"))
-        self.assertEqual((d["url"], d["modelo"]), (nfce.PORTAL_NFE_NACIONAL, "55"))
+        self.assertEqual((d["url"], d["modelo"]), (nfce.receipt_portals.national(), "55"))
         self.assertEqual(nfce.access_key("123"), "")
 
 

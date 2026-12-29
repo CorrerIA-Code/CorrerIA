@@ -279,7 +279,7 @@ O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra ta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-O ICMS dos remédios em cada estado, a lista da Farmácia Popular e os alimentos das **Alergias** mudam por decisão do governo, e os **Limites do Google**, por decisão dele. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
+O ICMS dos remédios em cada estado, a lista da Farmácia Popular e os alimentos das **Alergias** mudam por decisão do governo, os **Limites do Google**, por decisão dele, e as **Lojas da internet**, quando cada uma refaz o site. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 
@@ -363,7 +363,7 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/online.webp" width="260" alt="A aba Online"></p>
 
-A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
+A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. As lojas e o endereço de cada uma vêm da tabela **Lojas da internet**: uma nova aparece aqui sem atualizar o módulo. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
 
 - **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
 - Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o EconomIA sugere a loja.
@@ -425,12 +425,12 @@ Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API 
 
 **Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para em 90% do que é grátis e volta no dia 1º:
 
-| Pedido | Grátis no Google | O EconomIA para em |
-|---|---|---|
-| **Procurar lojas**, com o site delas | 1.000 | 900 |
-| **Achar endereços**, para a Hora de sair | 5.000 | 4.500 |
-| **Caminho de carro**: a melhor ordem e a Hora de sair | 5.000 | 4.500 |
-| **Distância até as lojas**, uma por loja | 10.000 | 9.000 |
+- **Procurar lojas**, com o site delas.
+- **Achar endereços**, para a Hora de sair.
+- **Caminho de carro**: a melhor ordem e a Hora de sair.
+- **Distância até as lojas**: cada loja conta uma.
+
+Quando um para, e como mudar:
 
 - Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
 - Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
@@ -440,7 +440,7 @@ Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API 
 **Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
 
 1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
-2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida o grátis do mês por 31: 32 por dia nas buscas de lojas, 161 nos caminhos de carro e 322 nas distâncias.
+2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida por 31 o grátis do mês, que está na fonte dos **Limites do Google**, em **Tabelas**.
 3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
 
 O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.
@@ -469,8 +469,8 @@ Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os pos
 2. **Página no Facebook ligada a ela**: crie uma página, que pode ser vazia, e conecte a conta em Contas vinculadas > Instagram.
 3. **App da Meta**: em developers.facebook.com, Meus apps > Criar app, escolha «Outro» e «Empresa». Ele fica em modo de desenvolvimento, só para você.
 4. **Chave de acesso**: em developers.facebook.com/tools/explorer, peça um token de usuário com `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_insights` e `business_management`, e marque a página e a conta.
-5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» vale 60 dias. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
-6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale.
+5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» dá uma que vale mais tempo: o teste do cartão diz até quando. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
+6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer.
 
 O @ de cada loja vem do mapa ou de você, em **Adicionar site de ofertas**. Só contas comerciais ou de criador podem ser lidas.
 

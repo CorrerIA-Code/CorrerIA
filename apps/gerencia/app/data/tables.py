@@ -1,22 +1,26 @@
 """As tabelas que mudam por fora (shared/live_tables.py): o imposto dos investimentos, o limite da educação no Imposto de renda, as frases dos avisos dos bancos, as datas dos feriados, a hora mais cara da luz,
-o prazo de reembolso do plano de saúde, o IOF da compra no exterior, a regra da poupança, os endereços das taxas do Tesouro Direto e os nomes sugeridos de milhas e de níveis de conta. O cartão Tabelas de Configurações › Dados mostra o dia das que estão em TITLES."""
+o prazo de reembolso do plano de saúde, o IOF da compra no exterior, a regra da poupança, os endereços das taxas do Tesouro Direto e das cotas da CVM, os bancos comuns, as assinaturas e os nomes sugeridos de milhas e de níveis de conta. O cartão Tabelas de Configurações › Dados mostra o dia das que estão em TITLES."""
 import os
 
 import settings
-from services import card_iof, holidays, income_tax, investment_tax, peak_hours, purchase_notices, refund, savings_rule, unread_notices
-from shared import suggested_names
+from integrations import brasilapi
+from services import card_iof, holidays, income_tax, investment_tax, known_banks, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
+from shared import browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 
-TAX, INCOME_TAX, NOTICES, HOLIDAYS, PEAK_HOURS, HEALTH_PLAN = "investment-tax", "income-tax", "bank-notices", "holidays", "peak-hours", "health-plan"
-ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.br", "treasury_dataset": "tesourotransparente.gov.br"}
+TAX, INCOME_TAX, NOTICES, HOLIDAYS, PEAK_HOURS, HEALTH_PLAN, BANKS, SUBSCRIPTIONS = "investment-tax", "income-tax", "bank-notices", "holidays", "peak-hours", "health-plan", "banks", "subscriptions"
+ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.br", "treasury_dataset": "tesourotransparente.gov.br",
+                                             "cvm_daily": "cvm.gov.br", "cvm_registry": "cvm.gov.br", "cvm_fund_page": "gov.br"}
 TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no Imposto de renda", NOTICES: "Avisos dos bancos", HOLIDAYS: "Feriados nacionais", PEAK_HOURS: "Hora mais cara da luz",
           HEALTH_PLAN: "Reembolso do plano de saúde", card_iof.TABLE: "IOF da compra no exterior",
-          savings_rule.TABLE: "Regra da poupança"}  # O nome de cada uma para a pessoa
+          savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida"}  # O nome de cada uma para a pessoa
 CHECK = {TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
          HEALTH_PLAN: refund.check_table, card_iof.TABLE: card_iof.check_table, savings_rule.TABLE: savings_rule.check_table, suggested_names.TABLE: suggested_names.check_table,
-         ADDRESSES: lambda data: check_addresses(data, DOMAINS)}
+         BANKS: known_banks.check_table, SUBSCRIPTIONS: subscription_list.check_table, starting_rates.TABLE: starting_rates.check_table, browser_agent.TABLE: browser_agent.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS)}
 USE = {TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
-       HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table}
+       HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table,
+       BANKS: brasilapi.use_table, SUBSCRIPTIONS: subscription_list.use_table,
+       starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table}
 
 TABLES = LiveTables(CHECK, os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, changed=lambda name: name in USE and USE[name](TABLES.data(name)))
 for _name, _use in USE.items():
@@ -30,7 +34,8 @@ def address(name):
 
 def for_screen():
     """O que a tela recebe com os dados: a lista do cartão e as tabelas com que ela faz a mesma conta."""
-    return {"tables": TABLES.list(TITLES), "investment_tax": TABLES.data(TAX), "holiday_rules": TABLES.data(HOLIDAYS), "health_plan": TABLES.data(HEALTH_PLAN), "savings_rule": TABLES.data(savings_rule.TABLE), "suggested_names": TABLES.data(suggested_names.TABLE)}
+    return {"tables": TABLES.list(TITLES), "investment_tax": TABLES.data(TAX), "holiday_rules": TABLES.data(HOLIDAYS), "health_plan": TABLES.data(HEALTH_PLAN), "savings_rule": TABLES.data(savings_rule.TABLE), "suggested_names": TABLES.data(suggested_names.TABLE),
+            "common_banks": TABLES.data(BANKS)}
 
 
 def refresh_now():

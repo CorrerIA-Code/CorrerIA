@@ -45,7 +45,7 @@ class SiteMudo(Exception):
 def site_do_link(link):
     """O domínio da loja de um link; "" quando ele é de um buscador, de um marketplace ou de uma plataforma de lojas."""
     d = store_rating.dominio_de(link)
-    return "" if d in store_rating.SITES_DE_OUTROS or d in PLATAFORMAS else d
+    return "" if store_rating.e_de_outro(d) or d in PLATAFORMAS else d
 
 
 def site_novo(desde, hoje=None):

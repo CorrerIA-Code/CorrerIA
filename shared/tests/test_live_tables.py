@@ -119,13 +119,24 @@ class LiveTablesTest(unittest.TestCase):
 
 
 # As que não vêm do governo; as frases dos bancos não estão em página nenhuma: a fonte é a própria tabela, no GitHub
-SOURCES = {"starting-models.json": r"^https://github\.com/CorrerIA-Code/\.github/", "streamings.json": r"^https://github\.com/CorrerIA-Code/\.github/", "savings-rule.json": r"^https://www2\.camara\.leg\.br/", "card-iof.json": r"^https://www2\.camara\.leg\.br/",
+SOURCES = {"known-networks.json": r"^https://platform\.claude\.com/docs/en/api/ip-addresses$", "starting-models.json": r"^https://github\.com/CorrerIA-Code/\.github/", "streamings.json": r"^https://github\.com/CorrerIA-Code/\.github/", "savings-rule.json": r"^https://www2\.camara\.leg\.br/", "card-iof.json": r"^https://www2\.camara\.leg\.br/",
            "suggested-names.json": r"^https://github\.com/CorrerIA-Code/\.github/", "speech-privacy.json": r"^https://ai\.google\.dev/gemini-api/terms$", "robot-walls.json": r"^https://developers\.cloudflare\.com/",
            "ai-prices.json": r"^https://platform\.claude\.com/", "airports.json": r"^https://ourairports\.com/", "home-limits.json": r"^https://www\.epa\.gov/",
            "holidays.json": r"^https://brasilapi\.com\.br/", "service-addresses.json": r"^https://github\.com/CorrerIA-Code/\.github/", "google-limits.json": r"^https://developers\.google\.com/",
            "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/", "scam-signs.json": r"^https://registro\.br/", "whatsapp-price.json": r"^https://developers\.facebook\.com/",
            "consumer-law.json": r"^https://www2\.camara\.leg\.br/", "amazon-app.json": r"^https://github\.com/chemelli74/aioamazondevices$", "store-codes.json": r"^https://github\.com/lutris/lutris$",
-           "ai-models.json": r"^https://ai\.google\.dev/"}
+           "ai-models.json": r"^https://ai\.google\.dev/", "browser.json": r"^https://versionhistory\.googleapis\.com/", "openrouter-limits.json": r"^https://openrouter\.ai/docs/", "receipt-portals.json": r"^https://nfce\.encat\.org/",
+           **dict.fromkeys(("stores.json", "subscriptions.json"), r"^https://github\.com/CorrerIA-Code/\.github/")}
+
+
+class PageTest(unittest.TestCase):
+    def test_what_is_the_address_of_a_page(self):
+        for url, domain, good in (("https://www.loja.com.br/a?b=c", "", True), ("https://nota.sc.gov.br/x", "sc.gov.br", True), ("https://sc.gov.br", "sc.gov.br", True), ("https://nota.sc.gov.br.exemplo.com/", "sc.gov.br", False),
+                                  ("https://outrosc.gov.br/", "sc.gov.br", False), ("http://www.loja.com.br/", "", False), ("https://127.0.0.1/", "", False), ("https://localhost/", "", False), ("https://ana:1@loja.com.br/", "", False),
+                                  ("https://loja.com.br:8080/", "", False), ("https://loja.com.br/a b", "", False), ("https://loja.com.br/é", "", False), ("javascript:alert(1)", "", False), (None, "", False), ("https://loja.com.br/" + "a" * 300, "", False)):
+            with self.subTest(url=url):
+                self.assertIs(live_tables.is_page(url, domain), good)
+        self.assertTrue(live_tables.is_page("http://nota.sc.gov.br/", "sc.gov.br", ("https", "http")))
 
 
 class BundledTest(unittest.TestCase):

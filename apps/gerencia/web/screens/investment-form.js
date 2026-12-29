@@ -3,13 +3,14 @@ import { campoData, ic } from "../components/date-field.js";
 import { botaoObs, fotosFormHTML, rendTexto } from "../components/photos.js";
 import { etiquetasCor, rotuloCampo } from "../components/search.js";
 import { FOLHA, abrirFolha, fecharFolha, pintarFolha } from "../components/sheet.js";
-import { $, BANCOS_COMUNS, IDX, PAPER_KINDS, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBem, taxaBem } from "../core/constants.js";
+import { $, IDX, PAPER_KINDS, TIPOS, TIPO_IC, catsBens, corNaPaleta, nomeCatBem, taxaBem } from "../core/constants.js";
 import { INV_SUMIU, persistir, recusar } from "../core/save.js";
 import { S } from "../core/state.js";
 import { CATEGORIAS_PADRAO, MESES_LONGOS, addYm, contaDe, contas, ehAporte, lancamentosEntre, materializar, nomeConta, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { NF2, brl, clone, corOk, diasEntre, fData, hoje, iso, pData, parseNum, pct, uid } from "../helpers/format.js";
 import { MAX_RATE, appliedOn, dateDecides, ownRate, rulesText, taxBands, taxLabel } from "../helpers/investment-tax.js";
 import { bancoDe, corrige, idxDe, partesHoje, pessoas, rendeMes, savingsMonth, taxaAnual, taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { bankNames } from "../helpers/known-banks.js";
 import { attrs, classes, desenhar, emTexto, html, juntar, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { contaDoInvest, opcoesBanco } from "./bank-form.js";
@@ -290,7 +291,7 @@ export function montarFormInv() {
   if (f.novoBanco) {
     dentro2 = juntar(dentro2, html`<div class="novo-banco">
       <input class="inp" ${err('nb')} data-f="nb-nome" aria-required="true" .value=${valorVivo(f.novoBanco.nome)} placeholder="Nome do banco ou corretora" data-sug="dl-bancos" autocomplete="off">${msg('nb')}
-      <datalist id="dl-bancos">${BANCOS_COMUNS.map(n => html`<option value="${n}">`)}</datalist>
+      <datalist id="dl-bancos">${bankNames().map(n => html`<option value="${n}">`)}</datalist>
       ${etiquetasCor(corNaPaleta(f.novoBanco.cor), 'f-nbcor', 'Cor do banco')}
       <button class="btn out" data-a="f-nbok">${ic('check')}Usar este banco</button></div>`);
   }

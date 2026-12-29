@@ -71,10 +71,13 @@ def row_for_screen(table, *services):
 
 class OnlyTable:
     """As tabelas de um módulo com um limite do Google no cartão Tabelas de Configurações › Dados. services: os que ele usa; others: as que ele busca junto; titles: o nome,
-    para a pessoa, das outras que também aparecem no cartão."""
+    para a pessoa, das outras que também aparecem no cartão; uses: quem guarda cada uma para usar."""
 
-    def __init__(self, bundled, saved, log, *services, others=None, titles=None):
-        self.tables, self.services, self.log, self.titles = live_tables.LiveTables({TABLE: check_table, **(others or {})}, bundled, saved, log), services, log, titles or {}
+    def __init__(self, bundled, saved, log, *services, others=None, titles=None, uses=None):
+        self.services, self.log, self.titles, self.uses = services, log, titles or {}, uses or {}
+        self.tables = live_tables.LiveTables({TABLE: check_table, **(others or {})}, bundled, saved, log, changed=lambda name: self.uses[name](self.tables.data(name)) if name in self.uses else None)
+        for name, use in self.uses.items():
+            use(self.tables.data(name))
 
     def quota(self, used, own):
         return quota(self.tables.data(TABLE), used, own, *self.services)

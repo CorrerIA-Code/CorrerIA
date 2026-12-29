@@ -4,7 +4,8 @@ pagos, só com a opção do cartão ligada. Conferido em openrouter.ai/docs, dez
 - Todo pedido leva data_collection: deny: só vai para a empresa que não guarda nem treina com o que a pessoa escreve. O modelo grátis que só
 existe em troca disso responde 404.
 - Nada que gasta crédito num modelo grátis é pedido: nem a pesquisa na internet, nem a leitura de PDF.
-- Os grátis têm limite: 20 por minuto e 50 por dia (1.000 para quem já comprou 10 créditos na vida). O dia vira à meia-noite de Londres.
+- Os grátis têm limite por minuto e por dia: os da conta vêm na resposta dele (o GET /key e o cabeçalho da recusa). Sem ela, valem os da tabela (openrouter_limits.py).
+  O dia vira à meia-noite de Londres.
 - O limite do dia é o único erro que passa para outra IA, e só se a pessoa deixou (fallback).
 
 A conversa com as ferramentas dos apps é do openrouter_chat.py. O provider_apis.py acha este arquivo pelo OTHERS."""
@@ -20,11 +21,12 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime
 
-from ai import provider_apis as P
+from ai import openrouter_limits, provider_apis as P
 
 API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/v1"  # os testes trocam por um OpenRouter de mentira
-FREE = "openrouter/free"  # ele escolhe um grátis para cada pedido, e só cai em outro grátis
-MODELS = ((FREE, "Grátis automático"),)
+LIMITS = openrouter_limits.LIMITS
+FREE = ""  # o que escolhe um grátis para cada pedido, e só cai em outro grátis: vem da tabela (use_table)
+MODELS = []  # [(FREE, "Grátis automático")]
 PRIVACY = {"data_collection": "deny"}
 EFFORT = "low"  # os grátis pensam no máximo, se ninguém diz nada, e a resposta demora
 DAY_WAIT = 120  # segundos: o limite que só volta depois disso é o do dia, não o do minuto
@@ -38,12 +40,22 @@ BAD_FORMAT = "O modelo do OpenRouter respondeu fora do formato pedido, também n
 
 class OpenRouterError(P.ErroProvedor):
     """plain: a frase vai para a pessoa como está. limit: "day" (o dos grátis acabou), "minute", "model" (a empresa dele está cheia) ou
-    "credit"."""
+    "credit". cap: quantos pedidos o limite dá, quando ele diz."""
     plain = True
 
-    def __init__(self, status, msg, limit="", **kw):
+    def __init__(self, status, msg, limit="", cap=0, **kw):
         super().__init__(status, msg, **kw)
-        self.limit = limit
+        self.limit, self.cap = limit, cap
+
+
+def use_table(data):
+    global FREE
+    LIMITS.update(data)
+    FREE = data["automatico"]
+    MODELS[:] = [(FREE, "Grátis automático")]
+
+
+use_table(openrouter_limits.bundled())
 
 
 def is_free(model):
@@ -69,7 +81,7 @@ class DayUsage:
         self.clear()
 
     def clear(self):
-        self.used, self.limit, self.day, self.asked_at = 0, 0, 0, None  # limit 0: não há o que mostrar
+        self.used, self.limit, self.day, self.asked_at, self.per_minute = 0, 0, 0, None, 0  # limit 0: não há o que mostrar
 
     def _today(self):
         return int(self.now()) // 86400
@@ -78,17 +90,21 @@ class DayUsage:
         return self.used if self.day == self._today() else 0
 
     def save(self, info):
-        """O que veio do GET /key. A conta sem esse limite não o manda."""
+        """O que veio do GET /key. Sem o número, a conta que nunca comprou crédito fica com o da tabela e com o que se contou aqui; as outras, sem nenhum."""
         d = info.get("free_model_daily_requests")
         good = isinstance(d, dict) and all(isinstance(d.get(k), int) for k in ("used", "limit"))
         with self.lock:
-            self.used, self.limit, self.day = (max(0, d["used"]), max(0, d["limit"]), self._today()) if good else (0, 0, 0)
+            if good:
+                self.used, self.limit, self.day = max(0, d["used"]), max(0, d["limit"]), self._today()
+            else:
+                self.used, self.limit, self.day = (self._used_today(), LIMITS["por_dia"], self._today()) if info.get("is_free_tier") is True else (0, 0, 0)
             self.asked_at = self.now()
 
-    def add(self, full=False):
-        """Mais um pedido grátis saiu; full: o OpenRouter respondeu que o limite de hoje acabou."""
+    def add(self, full=False, cap=0):
+        """Mais um pedido grátis saiu; full: o OpenRouter respondeu que o limite de hoje acabou, e cap é ele, quando veio na resposta."""
         with self.lock:
             used = self._used_today() + 1
+            self.limit = cap if full and cap else self.limit
             self.used, self.day = max(used, self.limit) if full else used, self._today()
 
     def ask(self, seconds):
@@ -100,11 +116,11 @@ class DayUsage:
             return due
 
     def show(self):
-        """{usados, limite, vira: a hora em que recomeça}; None: não veio, ou a conta não tem esse limite."""
+        """{usados, limite, vira: a hora em que recomeça, minuto: quantos por minuto}; None: não veio, ou a conta não tem esse limite."""
         with self.lock:
             if not self.limit:
                 return None
-            return {"usados": min(self._used_today(), self.limit), "limite": self.limit, "vira": f"{datetime.fromtimestamp(next_utc_day(self.now())):%H:%M}"}
+            return {"usados": min(self._used_today(), self.limit), "limite": self.limit, "vira": f"{datetime.fromtimestamp(next_utc_day(self.now())):%H:%M}", "minuto": self.per_minute or LIMITS["por_minuto"]}
 
 
 DAY = DayUsage()
@@ -120,14 +136,17 @@ def _number(v):
 
 def _limit_error(message, headers, meta, detail, code, free):
     """O 429. O do OpenRouter diz quando volta (X-RateLimit-Reset, em milésimos de segundo); sem isso, quem está cheia é a empresa do modelo."""
-    reset, now = _number(headers.get("x-ratelimit-reset") or (meta.get("headers") or {}).get("X-RateLimit-Reset")), time.time()
+    inside = meta["headers"] if isinstance(meta.get("headers"), dict) else {}
+    reset, now = _number(headers.get("x-ratelimit-reset") or inside.get("X-RateLimit-Reset")), time.time()
+    cap = max(0, int(_number(headers.get("x-ratelimit-limit") or inside.get("X-RateLimit-Limit")) or 0))
     wait = max(1, math.ceil(reset / 1000 - now)) if reset else 0
     if wait > DAY_WAIT or not reset and "per-day" in message:
         end = now + wait if wait else next_utc_day(now)
-        return OpenRouterError(429, f"O limite de pedidos grátis do OpenRouter acabou. Recomeça {reset_text(end, now)}.", "day", espera=math.ceil(end - now), tecnico=detail, codigo=code)
+        return OpenRouterError(429, f"O limite de pedidos grátis do OpenRouter acabou. Recomeça {reset_text(end, now)}.", "day", cap, espera=math.ceil(end - now), tecnico=detail, codigo=code)
     if reset or "per-min" in message:
-        text = "O OpenRouter aceita 20 pedidos grátis por minuto." if free else "O OpenRouter recebeu pedidos demais de uma vez."
-        return OpenRouterError(429, text + " Espere um minuto e tente de novo.", "minute", espera=wait or 60, tecnico=detail, codigo=code)
+        DAY.per_minute = cap if free and cap else DAY.per_minute
+        text = f"O OpenRouter aceita {cap or LIMITS['por_minuto']} pedidos grátis por minuto." if free else "O OpenRouter recebeu pedidos demais de uma vez."
+        return OpenRouterError(429, text + " Espere um minuto e tente de novo.", "minute", cap, espera=wait or 60, tecnico=detail, codigo=code)
     return OpenRouterError(429, "Esse modelo está cheio agora. Tente de novo daqui a pouco ou escolha outro no cartão OpenRouter.", "model",
                            espera=math.ceil(_number(headers.get("retry-after")) or 60), tecnico=detail, codigo=code)
 
@@ -214,7 +233,7 @@ def chat(key, model, messages, tools=None, timeout=150, retries=1, testing=False
             answer = request(key, "POST", "/chat/completions", body, timeout, model)
         except OpenRouterError as e:
             if is_free(model) and e.codigo:
-                DAY.add(full=e.limit == "day")
+                DAY.add(full=e.limit == "day", cap=e.cap)
             again = e.limit == "model" or e.codigo in RETRY or e.codigo == 404 and model == FREE
             if again and attempt < retries:
                 P.dormir(min(30, max(2, e.espera if e.espera < 60 else 2)))

@@ -30,7 +30,7 @@ As IAs só conectam na porta **443**, a do https, sem porta no fim do endereço.
 - Cada IA tem um pedido por vez e até 6 avisos por hora. Depois de um Não, fica 5 minutos sem mandar outro.
 - No iPhone, segure o aviso para ver os botões. Depois de ligar, comece uma conversa nova na IA.
 
-**Avisar acesso estranho** (desligado de início): se a conexão do Claude for usada fora dos [endereços da Anthropic](https://platform.claude.com/docs/en/api/ip-addresses), quem administra recebe um aviso, com **Desconectar**. O CorrerIA avisa, não bloqueia. O mesmo lugar avisa uma vez por semana. O Claude Code, o Gemini e o ChatGPT não entram nessa conta. Vale para quem chega direto na porta 443 ou pelo túnel da Cloudflare; com outro proxy na frente, o CorrerIA não sabe de onde veio e não avisa.
+**Avisar acesso estranho** (desligado de início): se a conexão do Claude for usada fora dos [endereços da Anthropic](https://platform.claude.com/docs/en/api/ip-addresses), quem administra recebe um aviso, com **Desconectar**. O CorrerIA avisa, não bloqueia. A lista desses endereços vem de uma tabela, que ele busca todo dia, e a dos da Cloudflare, dela mesma, uma vez por semana. O mesmo lugar avisa uma vez por semana. O Claude Code, o Gemini e o ChatGPT não entram nessa conta. Vale para quem chega direto na porta 443 ou pelo túnel da Cloudflare; com outro proxy na frente, o CorrerIA não sabe de onde veio e não avisa.
 
 **Telas dentro do Claude** (desligado de início): peça «mostra a lista de compras», «mostra o meu dia» ou «mostra as contas dos próximos 15 dias», e aparece uma tela com o círculo para marcar ali mesmo. Em **Só ver**, sem o círculo. Se não aparecer, comece uma conversa nova ou conecte outra vez.
 

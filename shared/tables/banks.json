@@ -1,0 +1,41 @@
+{
+"name": "banks",
+"updated": "2026-12-29",
+"source": "https://dadosabertos.bcb.gov.br/dataset/relacao-de-instituicoes-em-funcionamento-no-pais",
+"about": "Os bancos mais comuns, com o código, o ISPB (o começo do CNPJ) e o nome como a gente fala; a lista inteira vem da BrasilAPI. ofertas: a página em que o banco escreve a taxa das aplicações, e apelidos: os nomes por que ela é achada, sem acento e sem o «banco» do começo. sugestoes: os nomes que aparecem no Novo banco, na ordem. no_bc: o robô já viu o banco nos dados do Banco Central; se ele sumir de lá, abre uma issue. Toda semana o robô abre as páginas de ofertas. Endereço novo, só uma pessoa põe.",
+"data": {
+"bancos": [
+{"codigo": "001", "ispb": "00000000", "nome": "Banco do Brasil", "no_bc": true},
+{"codigo": "004", "ispb": "07237373", "nome": "Banco do Nordeste", "no_bc": true},
+{"codigo": "021", "ispb": "28127603", "nome": "Banestes", "no_bc": true},
+{"codigo": "033", "ispb": "90400888", "nome": "Santander", "no_bc": true},
+{"codigo": "041", "ispb": "92702067", "nome": "Banrisul", "no_bc": true},
+{"codigo": "070", "ispb": "00000208", "nome": "BRB", "no_bc": true},
+{"codigo": "077", "ispb": "00416968", "nome": "Inter", "apelidos": ["inter"], "ofertas": "https://inter.co/pra-voce/investimentos/meu-porquinho/", "no_bc": true},
+{"codigo": "085", "ispb": "05463212", "nome": "Ailos", "no_bc": true},
+{"codigo": "102", "ispb": "02332886", "nome": "XP Investimentos", "no_bc": true},
+{"codigo": "104", "ispb": "00360305", "nome": "Caixa", "no_bc": true},
+{"codigo": "121", "ispb": "10664513", "nome": "Agibank", "no_bc": true},
+{"codigo": "133", "ispb": "10398952", "nome": "Cresol", "no_bc": true},
+{"codigo": "136", "ispb": "00315557", "nome": "Unicred", "no_bc": true},
+{"codigo": "197", "ispb": "16501555", "nome": "Stone", "no_bc": true},
+{"codigo": "208", "ispb": "30306294", "nome": "BTG Pactual", "no_bc": true},
+{"codigo": "212", "ispb": "92894922", "nome": "Banco Original", "no_bc": true},
+{"codigo": "237", "ispb": "60746948", "nome": "Bradesco", "no_bc": true},
+{"codigo": "260", "ispb": "18236120", "nome": "Nubank", "apelidos": ["nubank", "nu", "nu pagamentos", "nu bank"], "ofertas": "https://nubank.com.br/nu/caixinhas", "no_bc": true},
+{"codigo": "290", "ispb": "08561701", "nome": "PagBank", "apelidos": ["pagbank", "pag bank", "pagseguro", "pag seguro"], "ofertas": "https://pagbank.com.br/cdb"},
+{"codigo": "323", "ispb": "10573521", "nome": "Mercado Pago", "apelidos": ["mercado pago", "mercadopago"], "ofertas": "https://www.mercadopago.com.br/cofrinhos", "no_bc": true},
+{"codigo": "336", "ispb": "31872495", "nome": "C6 Bank", "no_bc": true},
+{"codigo": "341", "ispb": "60701190", "nome": "Itaú", "no_bc": true},
+{"codigo": "348", "ispb": "33264668", "nome": "Banco XP", "no_bc": true},
+{"codigo": "380", "ispb": "22896431", "nome": "PicPay"},
+{"codigo": "403", "ispb": "37880206", "nome": "Cora"},
+{"codigo": "422", "ispb": "58160789", "nome": "Safra", "no_bc": true},
+{"codigo": "623", "ispb": "59285411", "nome": "Banco Pan", "no_bc": true},
+{"codigo": "655", "ispb": "59588111", "nome": "Banco BV", "no_bc": true},
+{"codigo": "748", "ispb": "01181521", "nome": "Sicredi", "no_bc": true},
+{"codigo": "756", "ispb": "02038232", "nome": "Sicoob", "no_bc": true}
+],
+"sugestoes": ["Nubank", "Itaú", "Bradesco", "Banco do Brasil", "Caixa", "Santander", "Inter", "BTG Pactual", "XP", "C6 Bank", "Sicredi", "Sicoob", "Mercado Pago", "PicPay", "Rico", "Banrisul", "Safra", "Viacredi"]
+}
+}

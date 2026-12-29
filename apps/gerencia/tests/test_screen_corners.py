@@ -531,7 +531,7 @@ class TestSemAJanela(Cantos):
     def test_o_banco_pelo_nome(self):
         for nome in ("", "  ", "!!!", None):
             self.assertIsNone(self.js("T.bancoBrPorNome(a)", nome))
-        comum = self.js("T.BANCOS_BR.find(b => b.comum).nome")
+        comum = self.js("T.commonBanks()[0].nome")
         self.assertEqual(self.js("T.bancoBrPorNome(a).nome", comum.upper()), comum)
         self.assertEqual(self.js("T.bancoBrPorNome(a).nome", comum + " da Ana"), comum)
         self.assertIsNone(self.js("T.bancoBrPorNome('Banco que ninguém conhece')"))

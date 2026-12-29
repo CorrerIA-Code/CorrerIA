@@ -171,6 +171,13 @@ def tearDownModule():
         _NAV.pop("pw").stop()
 
 
+def starting_month():
+    """O mês dos índices de partida, por extenso."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "tables", "starting-rates.json"), encoding="utf-8") as f:
+        year, month = json.load(f)["data"]["mes"].split("-")
+    return f"{'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split()[int(month) - 1]} de {year}"
+
+
 class TelaSistema(Tela):
     """A página da prévia (DEMO = True) ou com o servidor de mentira (DEMO = False), sem animação de janelas (reduzir movimento)."""
     DEMO = True
@@ -820,7 +827,7 @@ class TestTelaComServidor(TelaServidor):
         del d["indices"]  # sem mexer nos índices do servidor
         self.js("(Object.assign(window.__srv.d.indices, { fonte: 'padrao', atualizado_em: null, erro: null }), true)")
         self.abrir(d, ui={"tab": "mais", "maisTela": "invest"})
-        self.assertEqual(self.limpo("#indices .status"), "Valores de outubro de 2026. Toque em Atualizar agora.")
+        self.assertEqual(self.limpo("#indices .status"), f"Valores de {starting_month()}. Toque em Atualizar agora.")
         self.clicar('#indices [data-a="indice"][data-v="cdi"]')
         self.preencher("#i-v", "14,4")
         self.clicar('#folhas [data-a="i-salvar"]')
@@ -842,7 +849,7 @@ class TestTelaComServidor(TelaServidor):
         self.assertEqual(self.js("T.S.d.indices.auto"), False)
         self.assertEqual(self.conta("#app .sync"), 0)
         self.js("(T.S.ui.maisTela = 'invest', T.render(), true)")
-        self.assertEqual(self.limpo("#indices .status"), "Valores de outubro de 2026. Toque em Atualizar agora.")
+        self.assertEqual(self.limpo("#indices .status"), f"Valores de {starting_month()}. Toque em Atualizar agora.")
         self.ir("inicio")
         self.assertEqual(self.conta("#app .sync"), 0, "nas outras telas também")
 

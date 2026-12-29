@@ -1,0 +1,13 @@
+{
+ "name": "starting-rates",
+ "updated": "2026-12-29",
+ "source": "https://www3.bcb.gov.br/sgspub/",
+ "about": "O CDI, a Selic, o IPCA de 12 meses e a TR de partida, até a casa falar com o Banco Central pela primeira vez.",
+ "data": {
+  "mes": "2026-12",
+  "cdi": 13.65,
+  "selic": 13.75,
+  "ipca": 4.82,
+  "tr": 0.1705
+ }
+}

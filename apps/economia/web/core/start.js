@@ -25,7 +25,7 @@ import { $, EX, NOVO, TOQUE_CEDO, arr, setTOQUE_CEDO } from "./boot.js";
 import { irPara, tudo } from "./navigation.js";
 import { abreNovo } from "./new-from-correria.js";
 import { guardaPend, pintaDados, pintaPorSalvar, setSEM_BANCO, tentaSalvar } from "./save.js";
-import { D, KEY, MODO, estado, indexa, lerLocal, normaliza, pintaAtalho, setD, setEstado, setExemplo, setMODO, setUsuario, ui, usuario } from "./state.js";
+import { D, KEY, MODO, estado, indexa, lerLocal, normaliza, pintaAtalho, setD, setEstado, setExemplo, setMODO, setUsuario, ui, useStores, usuario } from "./state.js";
 
 function iniciar(){
   telaCarga('');
@@ -96,6 +96,7 @@ function carrega(){
 function chegou(api){
     setMODO('addon'); setUsuario(api.usuario || null); setCOMP(api.comparacoes || {}); setLOJAS_CARRINHO(arr(api.carrinho)); setCLUBES_BEN(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setBUSCAS_SITE(api.buscas || {}); setSIM_SALVOS(api.similares || {}); setPARECIDOS(api.parecidos || {}); setPROCURADOS(api.procurados || {}); setPRECOS_DIA(api.precos_dia || {}); setBAIXAS(api.baixas || {}); setAMADOS(api.amados || {}); guardaGratis(api.farmacia_popular); setCORRERIA_ST(api.correria || null); setRECLAME_ON(!!api.reclame_aqui); setSEM_RESPOSTA(api.sem_resposta || {}); setPELA_API(arr(api.pela_api));
     pintaAtalho(api.atalho);
+    useStores(api.lojas_online);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setExemplo(D === EX); indexa();
     setSEM_BANCO(!!api.sem_banco); pintaDados(api.dados); renderTables(arr(api.tabelas));

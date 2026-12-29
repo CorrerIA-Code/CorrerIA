@@ -5,6 +5,7 @@ import urllib.request
 from datetime import date, timedelta
 
 from data import store
+from services import starting_rates
 import settings
 
 # ---------------------------------------------------------------- Banco Central
@@ -55,11 +56,14 @@ def atualizar_indices():
         d = store.ler()
         ind = d["indices"]
         if novos:
+            ind.pop("mes", None)
             ind.pop("poupanca", None)  # o de outro dia não acompanha a Selic de hoje
             ind.update(novos)
             ind["datas"] = {**ind.get("datas", {}), **datas}
             ind["fonte"] = "bcb"
             ind["atualizado_em"] = settings.agora_iso()
+        else:
+            starting_rates.renew(ind)
         ind["erro"] = (
             None if not falhas else
             ("Sem resposta do Banco Central" if not novos else "Faltou: " + ", ".join(falhas))

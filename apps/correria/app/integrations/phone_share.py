@@ -14,7 +14,7 @@ import urllib.request
 from urllib.parse import unquote, urlsplit
 
 from data import tables
-from shared import internet, robot_walls
+from shared import browser_agent, internet, robot_walls
 
 EVENTO = "mobile_app.share"
 TITULO = "Mandar do celular"
@@ -26,7 +26,6 @@ MAX_GUARDADOS = 60
 POR_HORA = 30            # de cada login: um celular com defeito não enche a lista
 DESFAZ_ATE = 86400       # segundos: quanto o Desfazer do aviso vale
 URL_RE = re.compile(r"https?://[^\s<>\"“”«»]+", re.I)
-NAVEGADOR = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
 
 
 def _limpo(t, maximo):
@@ -135,7 +134,7 @@ def da_pagina(texto):
 
 def abrir(url, abre=internet.abrir):
     """O que a página diz de si, ou {} quando ela não abre, não é uma página ou não deixa um programa ler."""
-    req = urllib.request.Request(url, headers={"User-Agent": NAVEGADOR, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "pt-BR,pt;q=0.9", "Accept-Encoding": "identity"})
+    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "text/html,application/xhtml+xml", "Accept-Language": "pt-BR,pt;q=0.9", "Accept-Encoding": "identity"})
     try:
         with abre(req, timeout=PRAZO) as r:
             if "html" not in (r.headers.get("Content-Type") or "").lower():

@@ -12,7 +12,7 @@ import { api, persistir } from "../core/save.js";
 import { S, normalizar } from "../core/state.js";
 import { SO_CHAVES, onlyAdminNote } from "../core/theme.js";
 import { contaDe, materializar, ymDe, ymHoje } from "../helpers/cash-math.js";
-import { brl, clone, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
+import { brl, clone, fData, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
@@ -78,7 +78,7 @@ export function avisosEmail() {
     const cls = it.estado === 'erro' ? ' alerta' : it.estado === 'senha' ? ' neutro' : ' terc';
     return { n: it.estado === 'lendo' ? 0 : 1, html: html`<button class="op" data-a="email-abrir" data-v="${it.id}" ?disabled=${it.estado === 'lendo'}><div class="op-ic${cls}">${ic(it.estado === 'senha' ? 'lock' : it.estado === 'erro' ? 'alert' : doCelular(it) ? 'card' : doExtrato(it) ? 'bank' : doEmail(it) ? 'mail' : 'chat')}</div>
       <div class="op-t">${doCelular(it) ? html`<b>Compras do cartão</b><span>Para conferir · ${resumoEmail(it)}</span>`
-        : doExtrato(it) ? (it.estado === 'erro' ? html`<b>${it.de} parou</b><span>${it.erro}</span>` : html`<b>Extrato ${it.de}</b><span>${it.assunto || 'Para conferir'} · ${resumoEmail(it)}</span>`)
+        : doExtrato(it) ? (it.estado === 'erro' ? html`<b>${it.de} ${it.vence ? 'vai parar' : 'parou'}</b><span>${it.erro}</span>` : html`<b>Extrato ${it.de}</b><span>${it.assunto || 'Para conferir'} · ${resumoEmail(it)}</span>`)
         : doEmail(it) ? html`<b>Fatura ${it.de || it.endereco}</b><span>Por e-mail · ${resumoEmail(it)}</span>`
         : html`<b>Enviado por ${it.de}</b><span>Pelo WhatsApp · ${resumoEmail(it)}</span>`}</div>
       ${t > 0 ? html`<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? html`<span class="giro peq"></span>` : ic('chev', 'chev')}</button>` };
@@ -182,7 +182,7 @@ export function cardOpenFinance() {
   const quando = B.atualizado_em ? quandoCurto(B.atualizado_em) : '';
   h = juntar(h, html`<div class="status${B.erro || B.bancos.some(b => b.situacao !== 'ok') ? ' manual' : ''}">Chave ${B.fim}${quando ? ` · atualizado ${quando}` : ''}${B.erro ? html`<br>${B.erro}` : ''}</div>`);
   h = juntar(h, (B.trocar && dono) ? html`${campoOF('segredo', 'lock', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>` : '');
-  h = juntar(h, (B.bancos || []).map(b => html`<div class="of-banco"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? '' : html`<small class="of-parou">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${meu}.` : html`Saiu do ${meu}.${dono ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${dono ? html`
+  h = juntar(h, (B.bancos || []).map(b => html`<div class="of-banco"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? (b.ate ? html`<small>Autorizado até ${fData(pData(b.ate))}</small>` : '') : html`<small class="of-parou">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${meu}.` : html`Saiu do ${meu}.${dono ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${dono ? html`
       <button class="icbtn" data-a="of-tirar" data-v="${b.item}" tabindex="-1" aria-label="Tirar ${b.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>
     <div class="sub-op">${pedacos(b.contas.map(c => { const nome = c.nome + (c.final ? ' final ' + c.final : ''); return html`<div class="linha-sw"><div>${tituloLinha(c.cartao ? 'card' : 'wallet', nome)}</div>
       <button class="sw${c.on ? ' on' : ''}" data-a="of-conta" data-k="${c.id}" role="switch" aria-checked="${!!c.on}" aria-label="${b.nome + ', ' + nome}"></button></div>`; })) || html`<div class="ajuda">Nenhuma conta nesse banco.</div>`}</div></div>`));

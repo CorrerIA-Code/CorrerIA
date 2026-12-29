@@ -1,12 +1,13 @@
-/* O que só o cartão do OpenRouter tem: os pedidos grátis de hoje, os modelos pagos e a outra IA de quando o limite do dia acaba. */
+/* O que só o cartão do OpenRouter tem: os pedidos grátis de hoje (sem a chave, quantos ele dá), os modelos pagos e a outra IA de quando o limite do dia acaba. */
 import { rotulo, tituloLinha } from "../core/theme.js";
 import { html, live } from "../shared/lit.js";
 import { faixaCota } from "./quota.js";
 
 export function openRouterToday(card) {
-  const today = card.hoje;
+  const today = card.hoje, cap = card.limites, n = x => x.toLocaleString('pt-BR');
+  if (cap) return html`<p class="dica" id="or-limites">Grátis, por dia: ${n(cap.por_dia)} pedidos, até ${n(cap.por_minuto)} por minuto. Quem já comprou ${n(cap.creditos)} créditos na vida tem ${n(cap.por_dia_com_credito)} por dia.</p>`;
   return today ? html`<div class="campo" id="or-hoje">${faixaCota('Pedidos grátis hoje', today.usados, today.limite, 'pedidos')}
-      <span class="dica">Recomeça às ${today.vira}. Uma pergunta sobre os módulos gasta 2 pedidos ou mais.</span></div>` : '';
+      <span class="dica">Recomeça às ${today.vira}. Até ${today.minuto} por minuto. Uma pergunta sobre os módulos gasta 2 pedidos ou mais.</span></div>` : '';
 }
 
 export function openRouterOptions(card) {

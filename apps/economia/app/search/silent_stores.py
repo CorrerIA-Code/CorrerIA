@@ -4,10 +4,10 @@ from datetime import datetime, timedelta
 
 from data import files as data_files
 from helpers import dates, text_economia as text
-from integrations import serpapi
+from integrations import keys, serpapi
 from search import queue
 import settings
-from stores import direct as stores_direct
+from stores import direct as stores_direct, store_list
 
 # Onde o Buscar item procurou cada item, para a página dizer «Procurado em: …» (as lojas que acharam, as que não acharam nada, as que não responderam
 # e a IA no online)
@@ -71,7 +71,7 @@ def sem_resposta():
     """{nome normalizado da loja: o dia desde quando ela não responde}, a partir da segunda busca seguida. Sem a do marketplace que não
     vem mais pela API (a chave tirada ou a opção desligada) nem tem a busca do site: quem procura nela é a IA, que não passa por
     esta conta."""
-    fora = {text.norm(settings.MARKETPLACES[m]) for m in ("shopee", "aliexpress", "amazon", "mercadolivre") if m not in serpapi.pela_api()}
+    fora = {text.norm(store_list.MARKETPLACES[m]) for m in ("shopee", "aliexpress", "amazon", "mercadolivre") if m not in serpapi.pela_api()}
     fora -= {text.norm(m.get("nome") or "") for m in (data_files.ler_json(stores_direct.LOJAS_SITE, {}) or {}).values() if isinstance(m, dict) and m.get("busca")}
     return {l: v["desde"] for l, v in (data_files.ler_json(MUDAS_FILE, {}) or {}).items() if v.get("vezes", 0) >= MUDAS_VEZES and l not in fora}
 
@@ -105,11 +105,12 @@ def _ninguem_respondeu(resultado):
 
 
 def _aviso_mudas(antes=True):
-    """[o aviso das lojas que não responderam] ou []. antes: havia preços de antes."""
+    """[o aviso das lojas que não responderam, o da chave do Instagram que parou de valer]. antes: havia preços de antes."""
+    refused = list(keys.recusa_da_chave("instagram").values())
     if not MUDAS:
-        return []
+        return refused
     quem = MUDAS[0] if len(MUDAS) == 1 else ", ".join(MUDAS[:-1]) + " e " + MUDAS[-1]
-    return [quem + (" não respondeu." if len(MUDAS) == 1 else " não responderam.") + (" Os preços de antes continuam." if antes else "")]
+    return [quem + (" não respondeu." if len(MUDAS) == 1 else " não responderam.") + (" Os preços de antes continuam." if antes else ""), *refused]
 
 
 def _procurou(item, fonte, como):

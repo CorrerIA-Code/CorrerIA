@@ -203,8 +203,8 @@ class ComIAs(Base):
         self.f = TC.Falsos()
         self.addCleanup(self.f.fechar)
         dia = no_dia(2026, 12, 25)
-        dia.start()
-        self.addCleanup(dia.stop)
+        dia.__enter__()
+        self.addCleanup(dia.__exit__, None, None, None)
         for k, v in (("GEMINI_API", self.f.google.url), ("CLAUDE_API", self.f.claude.url), ("dormir", lambda s: None)):
             p = mock.patch.object(P, k, v)
             p.start()

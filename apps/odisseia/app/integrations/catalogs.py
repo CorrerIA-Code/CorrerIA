@@ -6,6 +6,7 @@ import threading
 import time
 
 from integrations import igdb as G
+from integrations import igdb_popularity
 from integrations import book_search as L
 from services import title_rules as R
 from integrations import tmdb as T
@@ -77,8 +78,11 @@ def guardar_igdb(cid, segredo):
     safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
 
 
+POPULARITY_TYPES = igdb_popularity.PopularityTypes(os.path.join(settings.DATA_DIR, "igdb_popularidade.json"), settings.log)
+
+
 def cliente_igdb():
-    return G.IGDB(*conta_igdb(), settings.IGDB_API, settings.IGDB_TOKEN, settings.IGDB_IMG)
+    return G.IGDB(*conta_igdb(), settings.IGDB_API, settings.IGDB_TOKEN, settings.IGDB_IMG, popularity=POPULARITY_TYPES)
 
 
 ESTADO_IGDB = {"erro": "", "em": ""}

@@ -7,6 +7,12 @@ import threading
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "shared", "tables")
 
 
+def every_name():
+    """As tabelas que o app baixa: as que vêm com ele."""
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "tables")
+    return sorted(file.removesuffix(".json") for file in os.listdir(folder) if file.endswith(".json"))
+
+
 def bundled(name):
     """Uma cópia da tabela que vem com o app, para mudar no teste."""
     with open(os.path.join(FOLDER, f"{name}.json"), encoding="utf-8") as f:

@@ -195,7 +195,7 @@ class Google(DaTela):
         self.abrir()
         self.ve(".aviso-topo", "As agendas do Google e as listas do Google Tasks pararam: entre com o Google de novo.")
         self.pg.click('[data-a="ir-google"]')
-        self.ve("#google .sub-box", "O login do Google venceu. Entre com o Google de novo.", "Venceu em 7 dias? Em Público-alvo, passe o app para Em produção antes de entrar.")
+        self.ve("#google .sub-box", "O login do Google venceu. Entre com o Google de novo.", "Para o login não vencer de novo, passe o app para Em produção em Público-alvo antes de entrar.")
         self.foto("6-venceu")
         self.consente()
         self.assertEqual([x for x in self.chips("Quais agendas") if x[1]], [["Família", True]], "as escolhas continuam")

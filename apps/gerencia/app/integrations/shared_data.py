@@ -186,7 +186,7 @@ def _aviso_email(it):
         return {"id": f"compra:{it.get('id')}", "tipo": "compra", "titulo": "Compras do cartão", "texto": f"Para conferir · {resumo}",
                 "valor": round(total, 2) if total > 0 else None, "caminho": "/agora"}
     if it.get("origem") == "banco":
-        return {"id": f"banco:{it.get('id')}", "tipo": "erro" if estado == "erro" else "banco", "titulo": f"{it.get('de')} parou" if estado == "erro" else f"Extrato {it.get('de')}",
+        return {"id": f"banco:{it.get('id')}", "tipo": "erro" if estado == "erro" else "banco", "titulo": f"{it.get('de')} {'vai parar' if it.get('vence') else 'parou'}" if estado == "erro" else f"Extrato {it.get('de')}",
                 "texto": resumo if estado == "erro" else f"{it.get('assunto') or 'Para conferir'} · {resumo}", "valor": round(total, 2) if total > 0 else None, "caminho": "/agora"}
     return {"id": f"email:{it.get('id')}", "tipo": "erro" if estado == "erro" else "senha" if estado == "senha" else "whatsapp" if zap else "email",
             "titulo": f"Enviado por {it.get('de')}" if zap else f"Fatura {it.get('de') or it.get('endereco')}",

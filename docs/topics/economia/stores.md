@@ -33,7 +33,7 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/online.webp" width="260" alt="A aba Online"></p>
 
-A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
+A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que você marcar. As lojas e o endereço de cada uma vêm da tabela **Lojas da internet**: uma nova aparece aqui sem atualizar o módulo. Ela aparece com **Online** marcado em **Mais › Configurações › Casa**. Vale o preço **mais o frete** para o seu CEP; quando ele só aparece no carrinho, vem «+ frete».
 
 - **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
 - Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o EconomIA sugere a loja.

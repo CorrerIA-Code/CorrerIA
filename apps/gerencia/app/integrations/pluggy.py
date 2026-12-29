@@ -25,6 +25,7 @@ from services import bank_statement
 API = os.environ.get("GERENCIA_PLUGGY") or "https://api.pluggy.ai"
 RE_CODIGO = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 HORAS = 6           # de quanto em quanto tempo o app olha
+WARNS_BEFORE = 15  # dias: quanto antes de a autorização de um banco acabar o Agora avisa
 DIAS = 30           # quantos dias para trás cada olhada relê: o banco põe coisa com a data de antes
 MAX_CONEXOES = 20
 PAGINAS = 20
@@ -244,7 +245,7 @@ class Bancos:
         b = self.ler()
         return {"tem": bool(b.get("id") and b.get("segredo")), "fim": "••••" + str(b.get("segredo") or "")[-4:] if b.get("segredo") else "",
                 "atualizado_em": b.get("em") or "", "erro": b.get("erro") or "", "trocar": b.get("tipo") == "chaves",
-                "bancos": [{"item": i["item"], "nome": i["nome"], "situacao": i.get("situacao") or "ok",
+                "bancos": [{"item": i["item"], "nome": i["nome"], "situacao": i.get("situacao") or "ok", "ate": i.get("ate") or "",
                             "contas": [{k: c.get(k) for k in ("id", "nome", "final", "cartao", "on")} for c in i.get("contas") or []]} for i in b.get("itens") or []]}
 
     def parados(self):
@@ -254,6 +255,12 @@ class Bancos:
             return [("chaves", "Open Finance", b.get("erro") or "Troque as chaves da Pluggy")]
         return [(i["item"], i["nome"], "Entre de novo no Meu Pluggy" if i["situacao"] == "entrar" else "A conexão saiu do Meu Pluggy")
                 for i in b.get("itens") or [] if i.get("situacao") in ("entrar", "sumiu")]
+
+    def vencendo(self):
+        """[(chave, de quem, o que fazer)]: os bancos com a autorização perto do fim, pela data que a Pluggy informa."""
+        today, soon = self.agora().date().isoformat(), (self.agora().date() + timedelta(days=WARNS_BEFORE)).isoformat()
+        return [(i["item"], i["nome"], f"A autorização vence em {'/'.join(reversed(i['ate'].split('-')))}. Entre de novo no Meu Pluggy.")
+                for i in self.ler().get("itens") or [] if (i.get("situacao") or "ok") == "ok" and today <= (i.get("ate") or "") <= soon]
 
     def na_hora(self):
         b = self.ler()
@@ -269,7 +276,7 @@ class Bancos:
         desde = self.agora().date().replace(day=1).isoformat()
         lidas = [ler_conta(c) for c in contas]
         entrar = precisa_entrar(x, self.agora())
-        return {"item": item, "nome": (antes or {}).get("nome") or nome_banco(x, contas), "situacao": "entrar" if entrar else "ok",
+        return {"item": item, "ate": dia(x.get("consentExpiresAt")), "nome": (antes or {}).get("nome") or nome_banco(x, contas), "situacao": "entrar" if entrar else "ok",
                 # sem a autorização, a Pluggy devolve a lista vazia: as contas de antes ficam
                 "contas": [{**c, "on": tinha.get(c["id"], {}).get("on", True), "desde": tinha.get(c["id"], {}).get("desde", desde)} for c in lidas]
                 or list(tinha.values())}

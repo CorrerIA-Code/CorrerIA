@@ -42,13 +42,15 @@ Num investimento aberto:
 
 | Tipo | Quanto paga |
 |---|---|
-| CDB, Tesouro, Caixinha, Fundo e Outro | 22,5% do que rendeu até 180 dias, 20% até 360, 17,5% até 720 e 15% depois |
-| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; 5%, a partir de 01/01/2027 |
-| Ações, com ETF e BDR | 15% do ganho na venda |
-| Fundo imobiliário | 20% do ganho na venda |
-| Ouro | 15% do ganho |
+| CDB, Tesouro, Caixinha, Fundo e Outro | uma parte do que rendeu, menor a cada faixa de tempo |
+| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; uma parte pequena do que rendeu, depois disso |
+| Ações, com ETF e BDR | uma parte do ganho na venda |
+| Fundo imobiliário | uma parte do ganho na venda, maior que a das ações |
+| Ouro | uma parte do ganho |
 | Poupança | nada |
 | Previdência | não entra na conta, porque depende do seu plano |
+
+**Quanto é**: abra o investimento e, nele, **Imposto de renda**. A linha embaixo do campo diz a alíquota de hoje daquele tipo.
 
 - **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou até 31/12/2026 fica isento até o fim. Aplicou mais em 2027? Cadastre como outro investimento.
 - **Fundo imobiliário**: antes, ele ficava no tipo **Ações/FII**. O que você já cadastrou continua em **Ações** até você trocar. Abra o investimento e, embaixo do código que termina em 11, toque em **Mudar o tipo**.
@@ -58,7 +60,7 @@ Num investimento aberto:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Os números acima vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
+As alíquotas vêm de uma tabela, que muda quando a lei muda. O GerencIA busca a versão nova todo dia. Em **Mais › Configurações › Dados › Tabelas** ficam o dia em que ela foi conferida e a fonte, e **Atualizar agora** busca na hora. Sem internet, vale a que já está no GerencIA.
 
 O mesmo cartão tem as outras: o limite da educação no Imposto de renda, as frases dos avisos dos bancos e as datas dos feriados.
 
@@ -116,6 +118,7 @@ Um fundo de investimento fica com o valor de hoje sem você digitar: a quantidad
 - O GerencIA busca uma vez por dia, depois das 7h. **Atualizar agora** busca na hora.
 - Se o fundo tem subclasses, elas aparecem na procura com o nome delas: escolha a sua.
 - Comprou ou resgatou? Mude **Quantas cotas**: a próxima cota refaz o valor. O come-cotas também muda a quantidade.
+- Quando a cota de um fundo para de chegar por mais de 7 dias úteis, o cartão e o investimento avisam, com o link para ver o fundo na CVM.
 - Ficam de fora os fundos imobiliários (veja **Cotações da B3**), os FIDC e os fundos de participações, que não têm cota diária na CVM.
 - O GerencIA baixa a lista de fundos e o arquivo do mês, os mesmos para todo mundo: os seus fundos e valores não saem da casa.
 - Pela Conversa, com o CorrerIA: «procura o fundo tal», «tenho 120,5 cotas do fundo tal».

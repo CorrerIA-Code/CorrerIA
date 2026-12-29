@@ -204,6 +204,20 @@ class Servidor(PluggyFalsa):
     def fila(self):
         return [(x["de"], x["assunto"], [(y["descricao"], y["valor"], y["tipo"]) for y in x["resultado"]["lancamentos"]]) for x in S.emails_ler()["itens"] if x["estado"] == "conferir"]
 
+    def test_until_when_each_bank_is_authorized(self):
+        self.itens[LUA]["consentExpiresAt"] = "2099-03-12T15:00:00.000Z"
+        self.assertEqual(self.ligar()["bancos"]["bancos"][0]["ate"], "2099-03-12", "a data de verdade, que a Pluggy diz")
+        for days, warns in ((40, False), (P.WARNS_BEFORE, True), (1, True)):
+            day = (S.BANCOS.agora() + timedelta(days=days)).date()
+            self.itens[LUA]["consentExpiresAt"] = f"{day}T15:00:00.000Z"
+            S.bancos_mudar({"atualizar": True})
+            found = S.bancos_parados({"ajustes": {"openfinance": True}})
+            with self.subTest(days):
+                self.assertEqual([(x["de"], x["erro"], x["vence"]) for x in found], [("Banco Lua", f"A autorização vence em {day:%d/%m/%Y}. Entre de novo no Meu Pluggy.", True)] if warns else [])
+        self.itens[LUA]["consentExpiresAt"] = None
+        S.bancos_mudar({"atualizar": True})
+        self.assertEqual(S.BANCOS.estado()["bancos"][0]["ate"], "", "a que não vence não tem data")
+
     def test_ligar_um_banco(self):
         # do dia 1 em diante, para o teste valer em qualquer dia do mês
         self.tx = {CONTA: [tx(1, "Padaria Lume", -25.9, 0), tx(2, "Salário Aurora", 3000, 0)], CARTAO: [tx(3, "Farmácia Sol", 40, 0), tx(4, "Pagamento recebido", -500, 0)]}

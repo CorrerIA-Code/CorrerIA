@@ -39,7 +39,7 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 
 ### Custo e privacidade
 
-- A Meta não cobra as mensagens que as pessoas mandam. As respostas são grátis até 1.000 por mês por número; depois, cada uma custa US$ 0,0068, uns 4 centavos. É o [preço da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) para o Brasil desde outubro de 2026. O de hoje aparece embaixo de **Responder pelo WhatsApp**.
-- Sem uma forma de pagamento cadastrada na Meta, as respostas param nas 1.000 e voltam no mês seguinte.
+- A Meta não cobra as mensagens que as pessoas mandam. As respostas têm uma parte grátis por mês, para cada número; depois, cada uma custa alguns centavos. Quantas são grátis e quanto custa cada uma aparecem embaixo de **Responder pelo WhatsApp**, pelo [preço da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) para o Brasil.
+- Sem uma forma de pagamento cadastrada na Meta, as respostas param no fim das grátis e voltam no mês seguinte.
 - As perguntas e as respostas do WhatsApp passam pelos servidores da Meta.
 - As chaves, os tokens e o login das IAs conectadas ficam só no CorrerIA e entram no backup do Home Assistant. A tela mostra só o fim das chaves.

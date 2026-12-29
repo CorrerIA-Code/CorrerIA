@@ -14,6 +14,7 @@ from tests.test_central import CLAUDE, GEMINI, Base
 S = importar_servidor()
 from ai import direct as D  # noqa: E402
 from ai import model_list as MD  # noqa: E402
+from ai import openrouter_limits as L  # noqa: E402
 from ai import openrouter as O  # noqa: E402
 from ai import openrouter_chat as OC  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
@@ -156,7 +157,10 @@ class TestRequests(WithOpenRouter, unittest.TestCase):
         self.assertAlmostEqual(e.espera, 5 * 3600, delta=5)
         e = self.errors([error(429, "Rate limit exceeded", {"X-RateLimit-Reset": str(int((time.time() + 40) * 1000))})])
         self.assertEqual((e.limit, self.slept), ("minute", []), "esperar aqui prenderia a conversa")
-        self.assertIn("20 pedidos grátis por minuto", str(e))
+        self.assertIn(f"{O.LIMITS['por_minuto']} pedidos grátis por minuto", str(e), "sem o número, o da tabela")
+        e = self.errors([error(429, "Rate limit exceeded: free-models-per-min", {"X-RateLimit-Limit": "35", "X-RateLimit-Reset": str(int((time.time() + 40) * 1000))})])
+        self.assertIn("35 pedidos grátis por minuto", str(e), "o que ele disse na recusa")
+        self.assertEqual(O.DAY.per_minute, 35)
         e = self.errors([error(429, "Rate limit reached: new accounts are limited to", {"X-RateLimit-Reset": str(int((time.time() + 40) * 1000))})], PAID)
         self.assertEqual((e.limit, str(e)), ("minute", "O OpenRouter recebeu pedidos demais de uma vez. Espere um minuto e tente de novo."), "o pago não tem o limite dos grátis")
         busy = error(429, "Provider returned error", {"Retry-After": "7"}, provider_code="rate_limited")
@@ -199,6 +203,25 @@ class TestRequests(WithOpenRouter, unittest.TestCase):
             self.assertEqual(P.gerar("openrouter", KEY, O.FREE, "x")[0], "Outro modelo.", "no automático, a segunda tentativa vai para outro")
             gone.assert_not_called()
 
+    def test_the_cap_of_the_answer_wins(self):
+        self.openrouter(error(429, "Rate limit exceeded", {"X-RateLimit-Limit": "80", "X-RateLimit-Reset": str(int((time.time() + 5 * 3600) * 1000))}))
+        O.check_key(KEY)
+        with self.assertRaises(O.OpenRouterError):
+            P.gerar("openrouter", KEY, O.FREE, "x")
+        self.assertEqual({k: O.DAY.show()[k] for k in ("usados", "limite")}, {"usados": 80, "limite": 80})
+
+    def test_the_table(self):
+        good = L.bundled()
+        self.addCleanup(O.use_table, good)
+        L.check_table(good)
+        for change in ({"por_minuto": 0}, {"por_dia": True}, {"por_dia": 2000}, {"creditos": "10"}, {"automatico": "gemini-helium"}, {"automatico": "openrouter/../x"}):
+            with self.subTest(change), self.assertRaises(ValueError):
+                L.check_table({**good, **change})
+        with self.assertRaises(ValueError):
+            L.check_table([])
+        O.use_table({**good, "automatico": "openrouter/novo-gratis", "por_minuto": 40})
+        self.assertEqual((O.FREE, O.is_free("openrouter/novo-gratis"), O.is_free("openrouter/free"), O.name_from_id("openrouter/novo-gratis"), O.LIMITS["por_minuto"]), ("openrouter/novo-gratis", True, False, "Grátis automático", 40))
+
     def test_the_day_usage(self):
         fake = self.openrouter(answer("a"), answer("b", who=PAID), day_limit())
         self.assertIsNone(O.DAY.show())
@@ -213,6 +236,9 @@ class TestRequests(WithOpenRouter, unittest.TestCase):
         self.assertEqual(O.DAY.show()["usados"], 50, "o OpenRouter disse que acabou")
         with mock.patch.object(O.DAY, "now", lambda: time.time() + 86400):
             self.assertEqual(O.DAY.show()["usados"], 0, "o dia de Londres virou")
+        fake.key_info = {"is_free_tier": True}
+        O.check_key(KEY)
+        self.assertEqual(O.DAY.show()["limite"], O.LIMITS["por_dia"], "sem o número, quem nunca comprou crédito fica com o da tabela")
         fake.key_info = {"is_free_tier": False}
         O.check_key(KEY)
         self.assertIsNone(O.DAY.show(), "a conta sem esse limite não tem o que mostrar")

@@ -1,0 +1,9 @@
+{
+ "name": "browser",
+ "updated": "2026-12-29",
+ "source": "https://versionhistory.googleapis.com/v1/chrome/platforms/linux/channels/stable/versions",
+ "about": "A versão do Chrome de hoje, para os módulos lerem uma página que recusa navegador velho.",
+ "data": {
+  "chrome": "159"
+ }
+}
