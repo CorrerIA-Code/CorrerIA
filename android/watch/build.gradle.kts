@@ -38,7 +38,7 @@ android {
 
 dependencies {
     implementation("com.google.android.gms:play-services-wearable:20.0.1") // o celular e o relógio
-    debugImplementation("androidx.core:core:1.13.1") // a conferência de acessibilidade, nos testes, pede um core mais novo que o dos outros
+    debugImplementation("androidx.core:core:1.20.0") // a conferência de acessibilidade, nos testes, pede um core mais novo que o dos outros
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20261213") // o do Android não roda fora dele
     androidTestImplementation("androidx.test:runner:1.7.0")
