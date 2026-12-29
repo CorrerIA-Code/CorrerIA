@@ -9,7 +9,7 @@ from ai import ai_correria as ia
 from services import rounds
 from ai import answer, mcp_server, providers, screen_chat
 import context
-from data import store
+from data import store, tables
 from integrations import alexa_devices, home_assistant, sensors
 from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, parcel_tracking, public_door, round_steps
 import settings
@@ -115,6 +115,7 @@ def estado(chave=None):
         # O Quadro da Tela cheia (disponivel: dentro do Home Assistant, ou no computador, com os sensores de exemplo)
         "quadro": dict(c["quadro"], disponivel=bool(settings.TOKEN or settings.DEV), usar=c["quadros_on"], tempos=list(catalog.SEGUNDOS), max_sensores=catalog.MAX_SENSORES,
                        max_listas=catalog.MAX_LISTAS, max_pronta=catalog.MAX_PRONTA, some_visita=sorted(catalog.SOME_VISITA), modelos=screen.quadro_modelos(),
+                       limites=tables.for_boards(),  # os campos dos quadros que avisam a partir de um número
                        placar_off=screen.quadro_desligado("placar"),  # As Recompensas desligadas na CronologIA
                        nasa=nasa.status(),
                        fotos=screen.ALBUM_FOTOS.estado(),  # Quantas cópias do álbum há, se está copiando e o último erro

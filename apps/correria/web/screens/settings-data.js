@@ -38,10 +38,10 @@ export function listaZips(origem, lista) {
         ${S.confirma === chave ? confirma('dados-restaurar', `${origem === 'backup' ? 'Restaurar este backup' : 'Restaurar esta versão'}? Troca tudo o que há agora${menosIas()}.`, 'archive-restore', 'Restaurar', { 'data-origem': origem, 'data-nome': x.nome }) : ''}</li>`;
   })}</ul>`;
 }
-// Os preços oficiais das IAs, que o servidor busca sozinho (o data/tables.py)
+// O que muda por decisão de fora, que o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => html`<section class="card" id="tabelas">${cab('sheet', 'Tabelas')}
-        <p class="lead">Os preços oficiais das IAs, para a conta do Uso da IA. O CorrerIA busca a versão nova todo dia.</p>
-        ${((S.dados || {}).tables || []).map(t => html`<div class="exp-linha"><span class="exp-ic">${ic('sheet', 'ic-s')}</span><div><b>${t.nome}</b><small>Conferidos em ${t.conferida.split('-').reverse().join('/')}. <a href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></small></div></div>`)}
+        <p class="lead">O que muda por decisão de fora. O CorrerIA busca a versão nova sozinho.</p>
+        ${((S.dados || {}).tables || []).map(t => html`<div class="exp-linha"><span class="exp-ic">${ic('sheet', 'ic-s')}</span><div><b>${t.nome}</b><small>Conferida em ${t.conferida.split('-').reverse().join('/')}. <a href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></small></div></div>`)}
         <div class="dados-acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div></section>`;
 export function refreshTables() {
   S.tablesBusy = true;

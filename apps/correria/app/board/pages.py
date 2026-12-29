@@ -12,8 +12,8 @@ from board import flights
 from board import apps as board_apps
 
 
-def linhas_modelo(tipo, estados, mapa=None, apps=None):
-    """As linhas de um quadro pronto (MODELOS)."""
+def linhas_modelo(tipo, estados, mapa=None, apps=None, limites=None):
+    """As linhas de um quadro pronto (MODELOS). limites: os que a pessoa pôs nele (catalog.LIMITES)."""
     mapa = mapa or {}
     if tipo == "clima":
         return house._clima(estados, mapa)
@@ -35,6 +35,8 @@ def linhas_modelo(tipo, estados, mapa=None, apps=None):
         return house._energia_hoje((apps or {}).get("casa:energia_hoje"))
     casa179 = {"alertas": house._alertas, "ar_casa": house._ar_casa, "internet": house._internet, "celulares": house._celulares, "plantas": house._plantas,
                "campainha": house._campainha, "sol": house._sol}
+    if tipo in catalog.LIMITES:
+        return casa179[tipo](estados, mapa, limites)
     if tipo in casa179:
         return casa179[tipo](estados, mapa)
     if tipo == "agua_hoje":
@@ -126,7 +128,7 @@ def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None, ar=No
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "nasa": apps["correria:nasa"]})
             continue
         if l.get("pronta") in catalog.MODELO:  # Os quadros prontos (apps: o agora de cada app, {app: {linhas, total}})
-            linhas = linhas_modelo(l["pronta"], estados, mapa, apps)
+            linhas = linhas_modelo(l["pronta"], estados, mapa, apps, l.get("limites"))
             if linhas:
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "linhas": linhas, **_forma(l)})
             continue

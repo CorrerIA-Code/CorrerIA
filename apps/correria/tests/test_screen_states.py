@@ -1394,7 +1394,7 @@ addEventListener('location-changed', () => __rotas.push(location.pathname));</sc
 class SoQuemAdministra(Base):
     """Quem não administra o Home Assistant não vê o Importar, as Versões anteriores, o Começar do zero nem o Ver backups; sem saber quem é, tudo
     aparece (o servidor confere)."""
-    TODOS = ["exportar", "backup", "importar", "versoes", "onde", "zerar"]
+    TODOS = ["exportar", "backup", "tabelas", "importar", "versoes", "onde", "zerar"]
 
     def na_casa(self, usuario, largura=390, estado=None):
         """O CorrerIA dentro do Home Assistant, com essa pessoa; devolve o quadro do app já nas Configurações › Dados."""
@@ -1420,8 +1420,8 @@ class SoQuemAdministra(Base):
         for largura in (320, 390, 1280):
             with self.subTest(largura=largura):
                 fr, app = self.na_casa({"id": "u-beto", "is_admin": False}, largura)
-                self.assertEqual(self.cartoes(app), ["exportar", "backup", "onde"])
-                self.assertEqual([t.strip() for t in fr.locator("#app section.card .btn").all_inner_texts()], ["Baixar ZIP", "Criar backup"])
+                self.assertEqual(self.cartoes(app), ["exportar", "backup", "tabelas", "onde"])
+                self.assertEqual([t.strip() for t in fr.locator("#app section.card .btn").all_inner_texts()], ["Baixar ZIP", "Criar backup", "Atualizar agora"])
                 bt, cartao = (app.evaluate(f"(() => {{ const r = document.querySelector('{s}').getBoundingClientRect(); return [r.left, r.width]; }})()") for s in ("[data-a=dados-backup]", "#backup"))
                 self.assertAlmostEqual(bt[1], 280 if largura == 1280 else cartao[1] - 2 * (bt[0] - cartao[0]), delta=1.5, msg="sozinho, como os outros botões do cartão")
                 self.assertTrue(app.evaluate("document.documentElement.scrollWidth <= innerWidth"))

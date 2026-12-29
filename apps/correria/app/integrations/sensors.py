@@ -14,7 +14,7 @@ from ai import house_voice
 from integrations import whatsapp
 from ai import mcp_server, providers, screen_chat
 import context
-from data import backup, store
+from data import backup, store, tables
 from integrations import home_assistant, whatsapp_account
 from services import arrivals, config, from_phone, home_alerts, notices, public_door
 import settings
@@ -233,6 +233,8 @@ def laco_sensores():
                 settings.log("Criar backup sozinho:", e)
         if volta % 60 == 0:  # Ao ligar e de hora em hora, a lista de modelos do Google e da Anthropic, sem segurar o resto
             threading.Thread(target=providers.conferir_modelos, args=(volta == 0,), daemon=True).start()
+        if volta % 60 == 3:  # As tabelas que mudam por fora, uma vez por semana
+            threading.Thread(target=tables.WEEKLY.refresh, daemon=True).start()
         if volta % 5 == 0:  # Um app que parou de responder; um app travado segura a resposta, e o resto não espera
             threading.Thread(target=home_alerts.vigiar_apps, daemon=True).start()
         if volta % 60 == 2:  # Dois minutos depois de abrir e de hora em hora, a correção urgente do Home Assistant

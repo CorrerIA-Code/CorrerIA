@@ -6,6 +6,7 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 | Tabela | O que o robô faz |
 |---|---|
 | `ai-prices.json` | lê as páginas de preço da Anthropic, do Google e da OpenAI, confere e faz o commit sozinho, todo dia |
+| `airports.json` | na quarta, a cidade de cada aeroporto com voo comercial, da lista aberta do OurAirports |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
 | `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 

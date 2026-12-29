@@ -414,6 +414,7 @@ SHOTS = {
         "tela-cheia": "@largo › Tela cheia › ~2500",
         "tela-cheia-ajustes": f"{OPCOES} › ^Tela cheia",
         "quadros": "Mais › Quadros",
+        "quadro-limites": 'Mais › Quadros › css:[data-aqui="qd-nova"] › css:#qd-pronto [data-v="ar_casa"] › ~400',
         "youtube": f"{INTEG} › [YouTube]",
         "spotify": "@largo › Tela cheia › ~2500 › js:document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector('[title=Spotify]').click() › ~1200",
         "spotify-ajustes": f"{INTEG} › js:window.abaNova.endereco = (path) => 'https://casa.exemplo' + path › Apagar o Client ID › ~400 › [Spotify]",

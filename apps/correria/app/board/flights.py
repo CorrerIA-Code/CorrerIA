@@ -2,27 +2,10 @@
 
 import datetime
 import re
+from data import tables
 from integrations.house_assist import dobrar
 from board import house
 from board import lines
-
-
-# Cidades dos códigos IATA mais comuns, para o quadro Próximo voo mostrar «GRU · São Paulo»
-AEROPORTOS = {
-    "JOI": "Joinville", "FLN": "Florianópolis", "NVT": "Navegantes", "CWB": "Curitiba", "POA": "Porto Alegre",
-    "GRU": "São Paulo", "CGH": "São Paulo", "VCP": "Campinas", "GIG": "Rio de Janeiro", "SDU": "Rio de Janeiro",
-    "BSB": "Brasília", "CNF": "Belo Horizonte", "SSA": "Salvador", "REC": "Recife", "FOR": "Fortaleza",
-    "MCZ": "Maceió", "NAT": "Natal", "BPS": "Porto Seguro", "IGU": "Foz do Iguaçu", "BEL": "Belém",
-    "MAO": "Manaus", "GYN": "Goiânia", "VIX": "Vitória", "CGB": "Cuiabá", "CGR": "Campo Grande",
-    "JPA": "João Pessoa", "AJU": "Aracaju", "SLZ": "São Luís", "THE": "Teresina", "XAP": "Chapecó",
-    "MCO": "Orlando", "MIA": "Miami", "FLL": "Fort Lauderdale", "JFK": "Nova York", "EWR": "Nova York",
-    "LAX": "Los Angeles", "ORD": "Chicago", "ATL": "Atlanta", "IAH": "Houston", "DFW": "Dallas",
-    "LIS": "Lisboa", "OPO": "Porto", "MAD": "Madri", "BCN": "Barcelona", "CDG": "Paris",
-    "ORY": "Paris", "LHR": "Londres", "FCO": "Roma", "MXP": "Milão", "AMS": "Amsterdã", "FRA": "Frankfurt",
-    "ZRH": "Zurique", "EZE": "Buenos Aires", "AEP": "Buenos Aires", "SCL": "Santiago", "MVD": "Montevidéu",
-    "BOG": "Bogotá", "LIM": "Lima", "CUN": "Cancún", "MEX": "Cidade do México", "PTY": "Panamá",
-    "DXB": "Dubai", "DOH": "Doha", "HND": "Tóquio", "NRT": "Tóquio",
-}
 
 
 def _cotas(itens):
@@ -146,8 +129,8 @@ def _voo(texto, agora=None):
         sit_txt = str(st.get("situacao_txt") or "")
         orig = str(st.get("origem") or "").upper()
         dest = str(st.get("destino") or "").upper()
-        orig_nome = AEROPORTOS.get(orig, "")
-        dest_nome = AEROPORTOS.get(dest, "")
+        orig_nome = tables.airport_city(orig)
+        dest_nome = tables.airport_city(dest)
         atraso = int(st.get("atraso_min") or 0)
         part_s = st.get("partida_est") or st.get("partida_prev") or ""
         cheg_s = st.get("chegada_est") or st.get("chegada_prev") or ""

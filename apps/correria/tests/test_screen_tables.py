@@ -18,7 +18,7 @@ class TestTables(Base):
         self.pg.wait_for_selector("#tabelas .exp-linha")
 
     def test_what_it_shows(self):
-        shown = [[t["nome"], f"Conferidos em {'/'.join(reversed(t['conferida'].split('-')))}. Ver a fonte", t["fonte"]] for t in tables.for_screen()]
+        shown = [[t["nome"], f"Conferida em {'/'.join(reversed(t['conferida'].split('-')))}. Ver a fonte", t["fonte"]] for t in tables.for_screen()]
         self.card()
         for width in (390, 320, 1280):
             with self.subTest(width):
@@ -26,7 +26,7 @@ class TestTables(Base):
                 self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
                 self.assertEqual(self.pg.evaluate(ROWS), shown)
                 self.assertEqual(self.pg.evaluate(BUTTON), {"gaps": [14, 18], "same": True, "inside": True, "wide": False})
-        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT"])
+        self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra"])
 
     def test_update_now(self):
         self.card()
@@ -36,7 +36,7 @@ class TestTables(Base):
                 self.pg.click('[data-a="tables-refresh"]')
                 self.viu(said)
                 self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")
-        self.assertIn("Conferidos em 02/01/2027.", self.pg.inner_text("#tabelas"))
+        self.assertIn("Conferida em 02/01/2027.", self.pg.inner_text("#tabelas"))
 
 
 if __name__ == "__main__":

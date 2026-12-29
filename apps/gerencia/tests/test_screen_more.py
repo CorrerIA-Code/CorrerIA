@@ -2972,8 +2972,9 @@ class TestComputador(TelaMais):
         self.assertEqual(self.js("[T.S.ui.tab, document.activeElement.id]"), ["investimentos", "q"], "sem um Procurar na tela, os Investimentos")
         dica = "getComputedStyle(document.querySelector('#app .busca kbd')).display !== 'none'"
         self.pg.set_viewport_size({"width": 1280, "height": 900})
-        self.js("(Object.assign(T.S.ui, { tab: 'investimentos' }), T.render(), document.activeElement.blur(), true)")
-        self.esperar()
+        self.js("(Object.assign(T.S.ui, { tab: 'investimentos' }), T.render(), true)")
+        self.esperar()  # no computador, a tela abre com o cursor no Procurar
+        self.js("(document.activeElement.blur(), true)")
         antes = self.js(dica)
         self.pg.keyboard.press("/")
         self.assertEqual([antes, self.js("document.activeElement.id"), self.js("document.activeElement.value"), self.js(dica)], [True, "q", "", False])

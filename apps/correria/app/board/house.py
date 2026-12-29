@@ -3,6 +3,7 @@
 import datetime
 import json
 import re
+from data import tables
 from integrations import air_quality
 from integrations import ha_alerts
 from integrations import backup_ha
@@ -531,19 +532,19 @@ def _alertas(estados, mapa):
         [{"nome": mapa.get(s["entity_id"]) or settings._nome_de(s), "valor": PERIGO[s["attributes"]["device_class"]], "tom": "atrasado"} for s in on[:catalog.MAX_SENSORES - 1]]
 
 
-AR_LIM = {"carbon_dioxide": ("CO₂", "ppm", 800, 1200), "pm25": ("PM2,5", "µg/m³", 12, 35)}
+AR_CASA = {"carbon_dioxide": ("CO₂", "ppm", "co2"), "pm25": ("PM2,5", "µg/m³", "pm25")}
 
 
-def _ar_casa(estados, mapa):
-    """Ar da casa: o CO₂ e a poeira fina (PM2,5) de cada sensor, com bom, médio ou ruim (o ruim primeiro, em vermelho)."""
-    out = []
+def _ar_casa(estados, mapa, limites=None):
+    """Ar da casa: o CO₂ e a poeira fina (PM2,5) de cada sensor, com bom, médio ou ruim (o ruim primeiro, em vermelho). limites: os que a pessoa pôs no quadro."""
+    out, lim = [], tables.limits(limites)
     for s in estados:
         dc = (s.get("attributes") or {}).get("device_class")
         v = _num(s.get("state"))
-        if not str(s.get("entity_id") or "").startswith("sensor.") or dc not in AR_LIM or v is None:
+        if not str(s.get("entity_id") or "").startswith("sensor.") or dc not in AR_CASA or v is None:
             continue
-        rot, un, bom, medio = AR_LIM[dc]
-        nivel = "bom" if v < bom else "médio" if v < medio else "ruim"
+        rot, un, k = AR_CASA[dc]
+        nivel = "bom" if v < lim[f"{k}_bom"] else "médio" if v < lim[f"{k}_medio"] else "ruim"
         out.append((nivel != "ruim", dobrar(mapa.get(s["entity_id"]) or settings._nome_de(s)),
                     {"nome": mapa.get(s["entity_id"]) or settings._nome_de(s), "valor": f"{rot} {_br(v, 0)} {un} · {nivel}", **({"tom": "atrasado"} if nivel == "ruim" else {})}))
     return [x[2] for x in sorted(out, key=lambda x: x[:2])][:catalog.MAX_SENSORES]
@@ -595,21 +596,19 @@ def _celulares(estados, mapa):
     return out[:catalog.MAX_SENSORES]
 
 
-SECA = 25  # a umidade da terra (%) abaixo da qual a planta pede água
-
-
-def _plantas(estados, mapa):
-    """Plantas: os sensores de umidade da terra (sensor moisture); as abaixo de SECA pedem água (primeiro, em vermelho)."""
+def _plantas(estados, mapa, limites=None):
+    """Plantas: os sensores de umidade da terra (sensor moisture); as abaixo do limite (o do quadro ou o da tabela) pedem água (primeiro, em vermelho)."""
+    seca = tables.limits(limites)["terra_seca"]
     sens = [s for s in estados if str(s.get("entity_id") or "").startswith("sensor.") and (s.get("attributes") or {}).get("device_class") == "moisture"
             and _num(s.get("state")) is not None]
     if not sens:
         return []
-    secas = [s for s in sens if _num(s["state"]) < SECA]
+    secas = [s for s in sens if _num(s["state"]) < seca]
     linhas = [{"nome": "Pedem água", "valor": f"{len(secas)} de {len(sens)}" if secas else "nenhuma", "destaque": True}]
     for s in sorted(sens, key=lambda s: _num(s["state"])):
         v = _num(s["state"])
-        linhas.append({"nome": settings._nome_de(s), "valor": f"{_br(v, 0)}%" + (" · regar" if v < SECA else ""), "n": round(v, 1), "de": 100,
-                       **({"tom": "atrasado"} if v < SECA else {})})
+        linhas.append({"nome": settings._nome_de(s), "valor": f"{_br(v, 0)}%" + (" · regar" if v < seca else ""), "n": round(v, 1), "de": 100,
+                       **({"tom": "atrasado"} if v < seca else {})})
     return linhas[:catalog.MAX_SENSORES]
 
 

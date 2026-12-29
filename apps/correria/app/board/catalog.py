@@ -219,6 +219,35 @@ EXTRAS = {
     "baterias": (("inventario", "pilhas", {}),),
 }
 BATERIA_FRACA = 20
+# Os limites que a pessoa muda em cada quadro: {quadro: {campo: (o nome na tela, o menor, o maior)}}. O número de início vem da tabela home-limits
+LIMITES = {
+    "ar_casa": {"co2_bom": ("CO₂ bom até (ppm)", 300, 9999), "co2_medio": ("CO₂ médio até (ppm)", 300, 9999),
+                "pm25_bom": ("Poeira fina boa até (µg/m³)", 1, 999), "pm25_medio": ("Poeira fina média até (µg/m³)", 1, 999)},
+    "plantas": {"terra_seca": ("Pede água abaixo de (%)", 1, 99)},
+}
+
+
+def valid_limits(board, values):
+    """Só os limites que valem neste quadro, cada um no intervalo dele."""
+    fields = LIMITES.get(board, {}) if isinstance(values, dict) else {}
+    return {k: values[k] for k, (_, low, high) in fields.items() if isinstance(values.get(k), int) and not isinstance(values[k], bool) and low <= values[k] <= high}
+
+
+def check_limits(values, table=None):
+    """ValueError diz o limite que não vale. table: os da tabela, para o bom ficar abaixo do médio quando a pessoa muda só um."""
+    fields = {k: f for board in LIMITES.values() for k, f in board.items()}
+    if not isinstance(values, dict) or any(k not in fields for k in values):
+        raise ValueError("Esse limite não existe.")
+    for k, v in values.items():
+        name, low, high = fields[k]
+        if not isinstance(v, int) or isinstance(v, bool) or not low <= v <= high:
+            raise ValueError(f"«{name}»: um número inteiro de {low} a {high}.")
+    both = {**(table or {}), **values}
+    for good, fair in (("co2_bom", "co2_medio"), ("pm25_bom", "pm25_medio")):
+        if good in both and fair in both and both[good] >= both[fair]:
+            raise ValueError(f"«{fields[good][0]}» precisa ser menor que «{fields[fair][0]}».")
+
+
 # os sensores de temperatura que não são do cômodo (o do processador de um roteador, o de uma bateria)
 NAO_E_CLIMA = re.compile(r"cpu|processador|processor|chip|soc\b|bateria|battery|nvme|disco|disk|core|placa|board|gpu", re.I)
 

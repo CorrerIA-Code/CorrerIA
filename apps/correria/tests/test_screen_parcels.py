@@ -143,7 +143,7 @@ class ALista(DaTela):
                 self.vai(larg, alt, tema)
                 self.pg.click('[data-enc="b"] [data-a="enc-chegou"]')
                 self.pg.wait_for_selector("#enc-comodos .chip")
-                self.assertNotEqual(self.pg.evaluate("document.activeElement.id"), "f-enc-nome", "nada abre o teclado sozinho")
+                self.assertEqual(self.pg.evaluate("document.activeElement.id"), "f-enc-nome", "com o mouse, o cursor já está no campo")
                 self.assertEqual(self.pg.input_value("#f-enc-nome"), "Tênis da Ana")
                 self.pg.click('[data-a="enc-guardar-ok"]')
                 self.aviso("Escolha o cômodo.")

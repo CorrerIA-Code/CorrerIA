@@ -144,6 +144,7 @@ document.addEventListener('click', async ev => {
     S.qd = l ? { id: l.id, nome: l.nome, pronta: l.pronta || '', bloco: blocoDe(l.bloco), modo: l.sensores.length ? 'escolher' : 'auto', ligada: l.ligada, sensores: l.sensores.map(s => ({ ...s })) }
       : { id: '', nome: '', pronta: '', bloco: 'esq_baixo', ligada: true, sensores: [], lista: true };
     S.qd.album = (l && l.album) || '';
+    S.qd.limites = { ...(l && l.limites) };
     [S.qd.estilo, S.qd.colunas] = estiloDe(l || {});
     S.qd.tamanho = l && l.tamanho === 'compacto' ? 'compacto' : '';
     S.qd.visita = someVisita(l || {});
@@ -154,7 +155,7 @@ document.addEventListener('click', async ev => {
   } else if (a === 'qd-modelo' || (a === 'qd-ver' && el.dataset.v !== undefined && S.qd && el.dataset.v !== (S.qd.pronta || ''))) {  // No Novo quadro, um quadro pronto ou Meus sensores
     const m = modeloDe(el.dataset.v);
     if (S.qd) {
-      S.qd.pronta = m ? m.tipo : ''; S.qd.nome = m ? m.nome : ''; [S.qd.estilo, S.qd.colunas] = estiloDe({ pronta: S.qd.pronta }); S.qd.visita = someVisita({ pronta: S.qd.pronta }); S.qd.falta = false;
+      S.qd.pronta = m ? m.tipo : ''; S.qd.nome = m ? m.nome : ''; [S.qd.estilo, S.qd.colunas] = estiloDe({ pronta: S.qd.pronta }); S.qd.visita = someVisita({ pronta: S.qd.pronta }); S.qd.limites = {}; S.qd.falta = false;
       if (a === 'qd-ver') { S.qdVer = true; render(); }
       else {  // Escolhido, a lista fecha e a janela volta ao alto; no computador, o Tab segue pelo resto dela
         S.qd.lista = false; delete S.busca.modelos;

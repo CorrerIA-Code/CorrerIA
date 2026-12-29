@@ -94,6 +94,9 @@ class TestRefresh(Base):
             patch = mock.patch.object(target, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+        weekly = mock.patch.object(tables.WEEKLY, "refresh", lambda force=False: {"changed": [], "failed": []})  # as semanais, no test_weekly_tables
+        weekly.start()
+        self.addCleanup(weekly.stop)
         self.addCleanup(self.restore)
         self.restore()
 
@@ -105,9 +108,9 @@ class TestRefresh(Base):
         OP.use_table(tables.TABLES.data(tables.AI_PRICES))
 
     def test_update_now(self):
-        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT"])
+        self.assertEqual([t["nome"] for t in self.j("/api/dados")[1]["tables"]], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra"])
         st, r = self.j("/api/tables/refresh", {})
-        self.assertEqual((st, r["changed"], r["failed"], {t["conferida"] for t in r["tables"]}), (200, [], 0, {TODAY.isoformat()}), "só o dia da leitura andou")
+        self.assertEqual((st, r["changed"], r["failed"], {t["conferida"] for t in r["tables"][:3]}), (200, [], 0, {TODAY.isoformat()}), "só o dia da leitura andou")
         self.updated = (TODAY + timedelta(days=2)).isoformat()
         self.new["modelos"]["claude-opus-5-6"] = [{"desde": TODAY.isoformat(), "entrada": 3, "saida": 15, "cache_lido": 0.15, "cache_gravado": 3.75}]
         r = self.j("/api/tables/refresh", {})[1]

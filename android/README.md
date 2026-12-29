@@ -100,7 +100,7 @@ O registro do Android nunca diz o endereço, a sessão, a posição, uma medida 
 
 ## Testes
 
-A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo num Android 12 e num Android 15, contra o site
+A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo no Android 12, no 13, no 15 e no 16, contra o site
 de verdade com uma casa inventada (`tests/house.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução, e em cada tela fotografada, também as do relógio, roda a conferência de acessibilidade do Google (`shared/androidTest`). Um push num ramo `test-android…` roda tudo sem publicar nada.
 
 O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de

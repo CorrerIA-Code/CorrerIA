@@ -1475,6 +1475,12 @@
    ],
    "ai-prices.json": [
     "correria"
+   ],
+   "airports.json": [
+    "correria"
+   ],
+   "home-limits.json": [
+    "correria"
    ]
   }
  }

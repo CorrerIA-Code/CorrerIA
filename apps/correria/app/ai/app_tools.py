@@ -68,6 +68,8 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                       "tamanho": {"type": "string", "enum": list(catalog.TAMANHOS), "description": "Só no Placar: compacto (cabe num quadro menor) ou conforto (o de sempre)."},
                       "some_com_visita": {"type": "boolean"},
                       "album": {"type": "string", "description": "Só no quadro Fotos: o link compartilhado do álbum do Google Fotos."},
+                      "limites": {"type": "object", "description": "No Ar da casa (co2_bom e co2_medio em ppm, pm25_bom e pm25_medio em µg/m³) e no Plantas (terra_seca, em %): a partir de quanto avisa. null volta ao número de início.",
+                                  "properties": {k: {"type": ["integer", "null"]} for fields in catalog.LIMITES.values() for k in fields}, "additionalProperties": False},
                       "novo_nome": {"type": "string"}, "ligada": {"type": "boolean"}, "apagar": {"type": "boolean"}}, "additionalProperties": False}}
 RONDAS_F = {"nome": "rondas", "titulo": "Rondas da casa", "grava": False, "apaga": False,
             "descricao": "As rondas do CorrerIA (os roteiros pelos módulos: a da casa, por cômodo, a da semana, a das finanças…): quando foi a "

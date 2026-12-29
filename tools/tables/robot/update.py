@@ -11,6 +11,7 @@ import os
 import re
 
 import ai_prices
+import airports
 import fetch
 import popular_pharmacy
 import watch
@@ -89,6 +90,23 @@ def run_popular_pharmacy(folder, today, save, update=popular_pharmacy.update):
     return [], [], f"Farmácia Popular: {said}" if table else ""
 
 
+def run_airports(folder, today, save, update=airports.update):
+    """(as issues, o que não deu para ler, a frase do commit)."""
+    try:
+        table, said = update(load(folder, "airports"), today)
+    except airports.WrongList as e:
+        say(f"Aeroportos: a lista nova não entrou. {e}")
+        return [{"mark": f"airports {watch.fingerprint(str(e))[:16]}", "title": "Aeroportos: a lista nova não passou na conferência",
+                 "body": f"A lista está em {airports.SOURCE}, e continua valendo a de antes.\n\n{quote(str(e))}"}], [], ""
+    except fetch.FetchError as e:
+        say(f"Aeroportos: não li. {e}")
+        return [], [f"Aeroportos: {e}"], ""
+    say(f"Aeroportos: {'mudou' if table else 'em dia'}, {said}")
+    if table and save:
+        write(os.path.join(folder, "airports.json"), airports.dump(table))
+    return [], [], f"Aeroportos: {said}" if table else ""
+
+
 def run_watch(folder, today, save, read_all=watch.read_all):
     """(as issues, o que não deu para ler)."""
     path, texts_folder = os.path.join(folder, "watch.json"), os.path.join(folder, "watch")
@@ -129,8 +147,9 @@ def main(args=None):
     messages = [message]
     if not options.only:
         found, unread, message = run_popular_pharmacy(options.tables, today, save)
+        flown, unflown, flights = run_airports(options.tables, today, save)
         more, unseen = run_watch(options.tables, today, save)
-        issues, failed, messages = issues + found + more, failed + unread + unseen, [message, *messages]
+        issues, failed, messages = issues + found + flown + more, failed + unread + unflown + unseen, [message, flights, *messages]
     if save:
         write(os.path.join(options.out, "issues.json"), json.dumps(issues, ensure_ascii=False))
         write(os.path.join(options.out, "failed.txt"), "".join(f"- {x}\n" for x in failed))

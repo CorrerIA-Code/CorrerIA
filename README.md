@@ -30,8 +30,6 @@
 
 Instale só o que quiser. Os módulos se acham sozinhos, e o que um usa do outro se escolhe em **Mais › Configurações › Integrações**.
 
-Um extra, à parte: o **[MCP Brasil](extras/mcp-brasil/DOCS.md)**, para a Conversa responder com dados públicos, como CEP, dólar, feriados, UPA, dengue e marés.
-
 ## Instalar
 
 ### No Home Assistant

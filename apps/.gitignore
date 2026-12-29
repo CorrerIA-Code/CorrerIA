@@ -27,6 +27,8 @@
 /correria/app/shared/usage_estimate.py
 /correria/app/shared/ws_ha.py
 /correria/app/tables/ai-prices.json
+/correria/app/tables/airports.json
+/correria/app/tables/home-limits.json
 /correria/app/www/accessibility.js
 /correria/app/www/fold-all.js
 /correria/app/www/fonts/OFL.txt

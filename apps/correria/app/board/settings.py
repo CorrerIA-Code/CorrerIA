@@ -2,6 +2,7 @@
 
 import re
 import secrets
+from data import tables
 from integrations import photo_album
 from integrations.house_assist import dobrar
 from board import catalog
@@ -44,7 +45,8 @@ def limpar(q):
             forma["tamanho"] = "compacto"
         if catalog.some_visita(l) != (pronta in catalog.SOME_VISITA):  # Só o que a pessoa mudou
             forma["some_visita"] = catalog.some_visita(l)
-        listas.append({"id": lid, "nome": nome, **({"pronta": pronta} if pronta else {}), "bloco": bloco, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **forma})
+        limites = catalog.valid_limits(pronta, l.get("limites"))
+        listas.append({"id": lid, "nome": nome, **({"pronta": pronta} if pronta else {}), "bloco": bloco, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **({"limites": limites} if limites else {}), **forma})
     novo = not isinstance(q.get("listas"), list)
     for p, n in catalog.PRONTAS:
         if p not in vistos:  # A pronta nova chega desligada numa casa que já tinha o quadro
@@ -85,6 +87,8 @@ def conferir(q):
             raise ValueError("Esse quadro pronto não existe.")
         if l.get("pronta") == "fotos":
             photo_album.limpar_link(l.get("album"))
+        if "limites" in l:
+            catalog.check_limits(l["limites"], tables.limits())
         if l.get("pronta") in catalog.MODELO:  # Um quadro pronto não tem sensores
             continue
         if l.get("pronta"):
@@ -258,10 +262,18 @@ def mudar(q, args, estados):
                     raise ValueError("album vale só no quadro Fotos.")
                 atual["album"] = photo_album.limpar_link(args["album"])
                 feito.append(f"«{atual['nome']}» com o álbum do link")
+            if "limites" in args:  # null num limite volta ao da tabela
+                fields = catalog.LIMITES.get(atual.get("pronta"))
+                if not fields or not isinstance(args["limites"], dict) or any(k not in fields for k in args["limites"]):
+                    raise ValueError("limites vale só no Ar da casa (co2_bom, co2_medio, pm25_bom, pm25_medio) e no Plantas (terra_seca).")
+                own = {k: v for k, v in {**atual.get("limites", {}), **args["limites"]}.items() if v is not None}
+                catalog.check_limits(own, tables.limits())
+                atual["limites"] = own
+                feito.append(f"«{atual['nome']}»: " + ", ".join(f"{fields[k][0]} {tables.limits(own)[k]}" for k in args["limites"]))
             if "some_com_visita" in args:
                 atual["some_visita"] = args["some_com_visita"] is True
                 feito.append(f"«{atual['nome']}» {'sai' if atual['some_visita'] else 'fica'} com a visita")
-    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
+    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "limites", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
         raise ValueError("Falta a lista (o nome dela).")
     if not feito:
         raise ValueError("Nada a mudar: mande ligado, segundos (com o bloco) ou uma lista (com sensores, automatico, bloco, novo_nome, ligada ou apagar).")

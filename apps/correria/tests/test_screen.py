@@ -2447,13 +2447,13 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         self.pg.locator("[data-a='mais']").first.click()
         self.pg.locator("[data-a='opcoes']").click()
         self.pg.wait_for_selector("#zerar")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app section.card')].map(s => s.id)"), ["exportar", "backup", "importar", "versoes", "onde", "zerar"])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app section.card')].map(s => s.id)"), ["exportar", "backup", "tabelas", "importar", "versoes", "onde", "zerar"])
         self.assertEqual([t.strip() for t in self.pg.locator("#app section.card h2").all_inner_texts()],
-                         ["Exportar", "Backup na pasta share", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"])
+                         ["Exportar", "Backup na pasta share", "Tabelas", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"])
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app section.card .btn')].filter(b => !b.querySelector('svg')).length"), 0, "todo botão com ícone")
         # Os nomes da família e a cor só no botão principal; o Apagar tudo em vermelho
         botoes = self.pg.evaluate("[...document.querySelectorAll('#app section.card .btn')].map(b => [b.textContent.trim(), b.className.replace('btn ', '')])")
-        self.assertEqual(botoes, [["Baixar ZIP", "out"], ["Baixar banco", "out"], ["Criar backup", "pri"], ["Ver backups", "out"], ["Escolher arquivo", "out"], ["Ver versões", "out"], ["Apagar tudo", "perigo"]])
+        self.assertEqual(botoes, [["Baixar ZIP", "out"], ["Baixar banco", "out"], ["Criar backup", "pri"], ["Ver backups", "out"], ["Atualizar agora", "out"], ["Escolher arquivo", "out"], ["Ver versões", "out"], ["Apagar tudo", "perigo"]])
         cor = self.pg.evaluate("getComputedStyle(document.querySelector('#importar .btn')).color === getComputedStyle(document.body).color")
         self.assertTrue(cor, "o contorno sem a cor do app")
         baixar = self.pg.evaluate("[...document.querySelectorAll('#exportar a.btn')].map(a => [a.getAttribute('href'), a.hasAttribute('download')])")

@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.217.0
+
+- **Próximo voo**: mostra a cidade de qualquer aeroporto com voo comercial, do Brasil e de fora. Antes eram só os 65 mais comuns.
+- **Ar da casa** e **Plantas**: o quadro avisa a partir do número que você escolher, para o CO₂, a poeira fina e a umidade da terra. Toque no quadro, em **Mais › Quadros**.
+- **Ar da casa**: a poeira fina deixa de ser boa a partir de 9 µg/m³, e não 12, como no índice oficial de hoje.
+- **Tabelas**, em **Mais › Configurações › Dados**: agora também com as cidades dos aeroportos e os limites do ar e da terra. Quando um número muda, chega sem versão nova.
+
 ## 1.216.0
 
 - **Preço das IAs**: vem das páginas oficiais do Claude, do Gemini e do ChatGPT, lidas todo dia. Um aumento com dia marcado entra no dia certo.

@@ -17,6 +17,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROBOT = os.path.join(ROOT, "tools", "tables", "robot")
 sys.path.insert(0, ROBOT)
+import airports  # noqa: E402
 import fetch  # noqa: E402
 import issues  # noqa: E402
 import popular_pharmacy as pharmacy  # noqa: E402
@@ -372,7 +373,7 @@ class UpdateTest(WatchBase):
             return {n: open(os.path.join(self.out, n), encoding="utf-8").read() for n in sorted(os.listdir(self.out))}  # noqa: SIM115
         daily = ([{"mark": "p"}], ["um preço"], "Preços das IAs: lidos", "resumo\n")
         with mock.patch.object(update, "run_popular_pharmacy", lambda *a: ([{"mark": "a"}], ["uma página"], "")), mock.patch.object(update, "run_watch", lambda *a: ([], [])), \
-             mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
+             mock.patch.object(update, "run_airports", lambda *a: ([], [], "")), mock.patch.object(update, "run_ai_prices", lambda *a: daily), contextlib.redirect_stdout(io.StringIO()):
             update.main(["--tables", self.tables])
             self.assertFalse(os.path.exists(self.out))
             update.main(["--tables", self.tables, "--out", self.out])
@@ -424,6 +425,48 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(set(re.findall(r"\$\{\{(.+?)\}\}", text)), {" github.token "}, "nada de fora entra no texto de um comando")
         for script in re.findall(r"python3 robot/(\S+)", text):
             self.assertTrue(os.path.exists(os.path.join(ROBOT, script)), script)
+
+
+class TestAirports(unittest.TestCase):
+    HEAD = "iata_code,municipality,scheduled_service,iso_country\n"
+
+    def setUp(self):
+        self.enough = mock.patch.object(airports, "FEWEST", 3)
+        self.enough.start()
+        self.addCleanup(self.enough.stop)
+        self.table = {"name": "airports", "updated": "2026-10-01", "source": airports.SOURCE, "about": "Exemplo", "data": {}}
+
+    def csv(self, *rows):
+        return (self.HEAD + "".join(row + "\n" for row in rows)).encode()
+
+    def test_a_cidade_em_portugues_e_sem_o_bairro(self):
+        raw = self.csv("GIG,Rio De Janeiro,yes,BR", 'QAA,"Paris (Orly, Val-de-Marne)",yes,FR', "QAB,London,yes,GB", "QAC,London,yes,CA", "EWR,Newark,yes,US", "QAD,Sem Voo,no,BR", "QAE,,yes,BR", "1AB,Outra,yes,BR")
+        self.assertEqual(airports.read(raw), {"EWR": "Nova York", "GIG": "Rio de Janeiro", "QAA": "Paris", "QAB": "Londres", "QAC": "London"})
+
+    def test_a_lista_pela_metade_ou_diferente_nao_entra(self):
+        for raw, said in ((self.csv("QAB,London,yes,GB"), "só 1"), (b"code,city\nGRU,Outra\n", "colunas")):
+            with self.subTest(said), self.assertRaisesRegex(airports.WrongList, said):
+                airports.read(raw)
+        self.table["data"] = {f"QA{c}": "Exemplo" for c in "ABCDEFGHIJ"}
+        with self.assertRaisesRegex(airports.WrongList, "sumiram"):
+            airports.update(self.table, "2026-12-30", lambda *a: self.csv("QAA,Um,yes,BR", "QAB,Dois,yes,BR", "QAC,Tres,yes,BR"))
+
+    def test_uma_rodada(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            path = os.path.join(folder, "airports.json")
+            update.write(path, airports.dump(self.table))
+            rows = [f"QA{c},Exemplo {c},yes,BR" for c in "ABC"]
+            run = lambda day, answer: update.run_airports(folder, day, True, lambda table, today: airports.update(table, today, answer))  # noqa: E731
+            self.assertEqual(run("2026-12-30", lambda *a: self.csv(*rows)), ([], [], "Aeroportos: 3 aeroportos, 3 novos, 0 a menos"))
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(json.load(f), {**self.table, "updated": "2026-12-30", "data": {"QAA": "Exemplo A", "QAB": "Exemplo B", "QAC": "Exemplo C"}})
+            self.assertEqual(run("2026-12-31", lambda *a: self.csv(*rows)), ([], [], ""), "igual: nada a publicar")
+            found, failed, message = run("2026-12-31", lambda *a: self.csv(*rows[:2]))
+            self.assertEqual((found[0]["title"], failed, message), ("Aeroportos: a lista nova não passou na conferência", [], ""))
+
+            def offline(*a):
+                raise fetch.FetchError("sem resposta (TimeoutError)")
+            self.assertEqual(run("2026-12-31", offline), ([], ["Aeroportos: sem resposta (TimeoutError)"], ""))
 
 
 if __name__ == "__main__":

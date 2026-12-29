@@ -158,7 +158,7 @@ class TheList(ScreenBase):
                 self.assertEqual(self.pg.evaluate("getComputedStyle(document.querySelector('[data-a=\"trk-new\"]')).backgroundColor"), "rgb(200, 60, 10)", "a cor do Adicionar")
                 self.pg.click('[data-a="trk-new"]')
                 self.pg.wait_for_selector("#trk-code")
-                self.assertNotEqual(self.pg.evaluate("document.activeElement.id"), "trk-code", "nada abre o teclado sozinho")
+                self.assertEqual(self.pg.evaluate("document.activeElement.id"), "trk-code", "com o mouse, o cursor já está no campo")
                 self.pg.click('[data-a="trk-add"]')
                 self.toast("Escreva o código de rastreio.")
                 self.assertEqual(self.pg.get_attribute("#trk-code", "aria-invalid"), "true")

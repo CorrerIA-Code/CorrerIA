@@ -6,7 +6,7 @@ import { dobrarCampo } from "../components/fields.js";
 import { $ } from "../components/icons.js";
 import { dobrar } from "../components/search.js";
 import { fecharJanela } from "../components/window.js";
-import { agendarPrevia, buscarSensores, pintarPrevia } from "../screens/board-editor.js";
+import { agendarPrevia, buscarSensores, pintarPrevia, setBoardLimit } from "../screens/board-editor.js";
 import { perguntaNova } from "../screens/chat.js";
 import { buscaMudou } from "../screens/conversations.js";
 import { YT, botaoFalar2, cheia, mainAction } from "../screens/full-screen.js";
@@ -45,7 +45,7 @@ document.addEventListener('input', ev => {
     if (v !== el.value) el.value = v;
     S.num[el.id] = v; return;
   }
-  if (el.hasAttribute && el.hasAttribute('data-digitos')) { const v = el.value.replace(/\D/g, ''); if (v !== el.value) el.value = v; S.num[el.id] = v; return; }
+  if (el.hasAttribute && el.hasAttribute('data-digitos')) { const v = el.value.replace(/\D/g, ''); if (v !== el.value) el.value = v; S.num[el.id] = v; if (S.qd && el.dataset.qdLimit) setBoardLimit(el.dataset.qdLimit, v); return; }
   if (el.hasAttribute && el.hasAttribute('data-escrito')) { S.num[el.id] = el.value; return; }  // Um campo de texto de janela
   if (el.dataset.busca) { buscaMudou(el); return; }
   if (el.id === 'yt-q') {  // O link ou a busca do YouTube

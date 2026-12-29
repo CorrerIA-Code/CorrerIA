@@ -24,12 +24,18 @@ const PREVIA_MS = 300;
 // Com a janela aberta e sem mudança, a Prévia pede de novo de tempos em tempos (os sensores e os apps mudam com o tempo)
 const PREVIA_VIVA_MS = window.CORRERIA_PREVIA_VIVA || 30000;
 let previaViva = 0;
+const limitsOf = pronta => (S.e.quadro.limites || {})[pronta] || [];  // os quadros que avisam a partir de um número
 export const listaDoEditor = qd => ({ nome: String(qd.nome || '').trim(), ...(qd.pronta ? { pronta: qd.pronta } : {}),
   sensores: qd.pronta && qd.modo !== 'escolher' ? [] : qd.sensores.map(s => ({ id: s.id, ...(s.nome ? { nome: s.nome } : {}) })),
   ...(SEM_ESTILO.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // o servidor guarda só o que não é o de início
   ...(qd.pronta === 'placar' && qd.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}),
   ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim() } : {}),
+  ...(limitsOf(qd.pronta).length ? { limites: Object.fromEntries(Object.entries(qd.limites || {}).filter(([, v]) => String(v).trim()).map(([k, v]) => [k, Number(v)])) } : {}),
   ...(!!qd.visita === someVisita({ pronta: qd.pronta }) ? {} : { some_visita: !!qd.visita }) });  // Só o que não é o de início
+export function setBoardLimit(k, v) {  // Em branco, vale o da tabela
+  S.qd.limites = { ...S.qd.limites, [k]: v };
+  if (S.qdVer) { agendarPrevia(); pintarPrevia(); }
+}
 export const someVisita = l => typeof l.some_visita === 'boolean' ? l.some_visita : ((S.e.quadro || {}).some_visita || []).includes(l.pronta);
 let previaEspera = null;
 export function agendarPrevia() {
@@ -135,6 +141,7 @@ export function editorQuadro(e) {
         ${escolha}${escolha && qd.lista ? '' : html`<div class="campo qd-ver-linha"><button class="btn out" data-a="qd-ver">${ic('eye', 'ic-s')}Ver prévia</button></div>`}
         ${pronta === 'fotos' ? html`<div class="campo">${rotulo('qd-album', 'image', 'Link do álbum')}<input id="qd-album" class="inp" inputmode="url" maxlength="700" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://photos.app.goo.gl/…" .value=${valorVivo(qd.album || '')}>
           <span class="dica">No Google Fotos, abra o álbum, toque em Compartilhar e em Criar link. Copie o link e cole aqui.</span></div>` : ''}
+        ${limitsOf(pronta).map(f => html`<div class="campo">${rotulo('qd-lim-' + f.k, 'gauge', f.nome)}<input id="qd-lim-${f.k}" class="inp" type="text" inputmode="numeric" data-digitos data-qd-limit="${f.k}" maxlength="4" autocomplete="off" placeholder="${f.valor}" .value=${valorVivo((qd.limites || {})[f.k] ?? '')}></div>`)}
         ${blocos ? html`<div class="campo" id="qd-onde">${tituloLinha('colunas', 'Bloco na Tela cheia')}
           <div class="sub-op"><div class="sub-box"><div class="qd-grade" role="radiogroup" aria-label="Bloco na Tela cheia">${[['cima', 'Em cima'], ['meio', 'No meio'], ['baixo', 'Embaixo']].map(([r, rn]) => html`<span class="qd-grade-l">${rn}</span>
             <div class="chips-tempo tres">${['esq', 'meio', 'dir'].map((c, k) => { const b = `${c}_${r}`, on = blocoDe(qd.bloco) === b; return html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="qd-bloco" data-v="${b}" aria-label="${BLOCOS_Q.find(x => x[0] === b)[1]}">${ic('lugar_' + b, 'ic-s')}${['Esquerda', 'Meio', 'Direita'][k]}</button>`; })}</div>`)}</div></div></div></div>` : ''}
