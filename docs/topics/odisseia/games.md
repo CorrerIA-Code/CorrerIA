@@ -11,6 +11,18 @@ Em **Configurações › Opções › Novidades dos jogos** (desligada de iníci
 
 Desligar tira tudo isso da tela e não chama mais a IA. O que foi achado continua guardado.
 
+### Jogos grátis
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/free-games.webp" width="260" alt="Os Jogos grátis no Agora"></p>
+
+Em **Configurações › Opções › Novidades dos jogos › Jogos grátis** (desligado de início; não usa a IA), marque as lojas: Steam, Epic, GOG, itch.io, PlayStation, Xbox, Switch, Android ou iPhone. Os jogos completos que estão de graça nelas aparecem no Agora, com a loja e o último dia. O toque abre a página do jogo.
+
+- Entram só os jogos completos. Itens de jogo, DLC e testes ficam de fora.
+- O OdisseIA olha de 6 em 6 horas. O que o **Grátis na Epic** já mostra não aparece de novo.
+- Com o **Avisar no celular** das Novidades ligado, um jogo grátis novo avisa as mesmas pessoas.
+- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. Só as lojas marcadas saem da casa.
+- Pela Conversa, com o CorrerIA: «tem jogo grátis hoje?», «liga os jogos grátis da Steam e da GOG».
+
 ## As lojas de jogos e o Menor preço
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/lojas-jogos.webp" width="260" alt="As Lojas de jogos"></p>

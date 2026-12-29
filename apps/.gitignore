@@ -252,6 +252,7 @@
 /economia/app/shared/memoria_ia.py
 /economia/app/shared/mudanca.py
 /economia/app/shared/novidades.py
+/economia/app/shared/open_facts.py
 /economia/app/shared/pdf.py
 /economia/app/shared/pdf_partes.py
 /economia/app/shared/pdf_tags.py
@@ -295,6 +296,7 @@
 /economia/tests/test_conversa_nomes.py
 /economia/tests/test_manual.py
 /economia/tests/test_node.py
+/economia/tests/test_open_facts.py
 /economia/tests/test_versao_novidades.py
 /economia/web/shared/about.js
 /economia/web/shared/ai-usage.js
@@ -426,6 +428,7 @@
 /inventaria/app/shared/mudanca.py
 /inventaria/app/shared/nfce.py
 /inventaria/app/shared/novidades.py
+/inventaria/app/shared/open_facts.py
 /inventaria/app/shared/pdf.py
 /inventaria/app/shared/pdf_partes.py
 /inventaria/app/shared/pdf_tags.py
@@ -463,6 +466,7 @@
 /inventaria/tests/test_conversa_nomes.py
 /inventaria/tests/test_manual.py
 /inventaria/tests/test_node.py
+/inventaria/tests/test_open_facts.py
 /inventaria/tests/test_versao_novidades.py
 /inventaria/web/shared/about.js
 /inventaria/web/shared/ai-usage-by-kind.js

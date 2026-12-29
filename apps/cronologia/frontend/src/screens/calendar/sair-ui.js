@@ -1,5 +1,5 @@
 // A Hora de sair: a escolha embaixo do Local na janela de um compromisso (fica nos dados do app, como o Avisar antes: services/hora-de-sair.js), o
-// lugar que o Google achou, a linha da ficha e o cartão das Integrações.
+// lugar achado, a linha da ficha e o cartão das Integrações.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { antesDe, antesMin, tempoAntes } from "../../../../rootfs/app/services/avisar.js";
@@ -36,7 +36,7 @@ export const SairMixin = (Base) =>
       return v === era ? {} : { sair: v };
     }
 
-    /** O lugar que o Google acha para o que está escrito no Local: uma pergunta para cada texto. */
+    /** O lugar que o EconomIA acha para o que está escrito no Local: uma pergunta para cada texto. */
     async _sairProcura(local) {
       const k = String(local || "").trim();
       this._sairLugares = this._sairLugares || new Map();
@@ -46,13 +46,13 @@ export const SairMixin = (Base) =>
       try {
         this._sairLugares.set(k, await this.api.lugarDoLocal(k));
       } catch (err) {
-        this._sairLugares.set(k, { erro: err.message || "O Google não respondeu." });
+        this._sairLugares.set(k, { erro: err.message || "Não consegui procurar o lugar." });
         setTimeout(() => this._sairLugares.delete(k), 30000); // o mesmo Local pode perguntar de novo
       }
       this.requestUpdate();
     }
 
-    /** Saiu do Local com o aviso escolhido: o Google acha o lugar novo. */
+    /** Saiu do Local com o aviso escolhido: procura o lugar novo. */
     _sairMudouLocal() {
       const f = this._form || {};
       if (this._sairOn() && podeSair(f) && (f.sair != null || f.sairOutro)) this._sairProcura(f.location);
@@ -78,7 +78,7 @@ export const SairMixin = (Base) =>
           ${outroBotao({ on: !!outro, dito: outro && dito != null ? `${tempoAntes(dito)} antes` : "", abre: () => !outro && muda({ sairOutro: antesDe(f.sair || 30) }) })}
         </div>
         ${outro ? outroLinha({ e: outro, max: CHEGAR_MAX, depois: "antes", rotulo: "Quanto antes chegar", muda: (e) => this._setForm({ sairOutro: e }) }) : nothing}
-        ${dito == null && !outro ? nothing : html`<div class="field-hint" data-lugar>${icon(lugar && lugar.erro ? "info" : "map-pin")}<span>${!lugar ? "O CronologIA acha o lugar pelo Local." : lugar.busca ? "Procurando o lugar…" : lugar.erro || [lugar.lugar, lugar.endereco].filter(Boolean).join(" · ")}</span></div>
+        ${dito == null && !outro ? nothing : html`<div class="field-hint" data-lugar>${icon(lugar && lugar.erro ? "info" : "map-pin")}<span>${!lugar ? "O CronologIA acha o lugar pelo Local." : lugar.busca ? "Procurando o lugar…" : lugar.erro || [lugar.lugar, lugar.endereco, lugar.credito].filter(Boolean).join(" · ")}</span></div>
               <div class="field-hint">${icon("bell")}<span>${this._avisarQuem({ cal: f.cal })}</span></div>`}
       </div>`;
     }
@@ -88,7 +88,7 @@ export const SairMixin = (Base) =>
       const min = this._sairOn() && !e.allDay ? this._sairDe(e) : null;
       if (min == null || !podeSair(e)) return nothing;
       const a = ((this._ix().sair || {}).agora || {})[e.key];
-      return html`<div class="fact">${icon("car")}<span>${a && a.sai > this._now ? `Saia às ${hm(new Date(a.sai))} · ${tempoAntes(a.min)} de carro` : `Avisa a hora de sair, para chegar ${chegarTexto(min)}`}</span></div>`;
+      return html`<div class="fact">${icon("car")}<span>${a && a.sai > this._now ? `Saia às ${hm(new Date(a.sai))} · ${tempoAntes(a.min)} de carro${a.credito ? ` · ${a.credito}` : ""}` : `Avisa a hora de sair, para chegar ${chegarTexto(min)}`}</span></div>`;
     }
 
     /** Configurações › Integrações › Hora de sair. */
@@ -101,7 +101,7 @@ export const SairMixin = (Base) =>
               <div class="grow"><div class="label">Avisar a hora de sair</div><div class="hint">Você escolhe em cada compromisso com Local.</div></div>
               <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(ev) => this._saveAppPrefs({ sair_on: ev.target.checked ? true : null })} aria-label="Avisar a hora de sair" /><span class="track"></span></label>
             </div>`
-          : html`<div class="field-hint">${icon("info")}<span>O trânsito vem do EconomIA. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › Google Places › Hora de sair do CronologIA.</span></div>`}
+          : html`<div class="field-hint">${icon("info")}<span>O trânsito vem do EconomIA. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA.</span></div>`}
       </div>`;
     }
   };

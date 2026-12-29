@@ -18,6 +18,7 @@ import { campoCategoria } from "./draw-title.js";
 import { curta, deNovo } from "./home.js";
 import { campoPreco } from "./prices.js";
 import { campoNovidades } from "./research.js";
+import { ratingsField } from "./title-ratings.js";
 
 // A página em que parou, com o anel do «quantos de quantos» (o quanto já foi lido). O total também se muda (a fonte diz o de outra edição)
 function campoPagina(t) {
@@ -173,12 +174,13 @@ export function folhaTitulo(t) {
     C.onde = html`<div class="campo" data-resumo="${t.plataforma || [...new Set(partes.flatMap(([k]) => o[k]))].join(', ') || 'nada no Brasil'}">${lbl('tv', 'Onde assistir')}${partes.length ? html`<dl class="onde">${partes.map(([k, n]) => html`<div><dt>${n}</dt><dd>${o[k].join(', ')}</dd></div>`)}</dl>` : html`<p class="vazio">Nada no Brasil, pelo que a JustWatch sabe.</p>`}${escolhasOnde(t)}${credito(html`Dados da ${o.link ? site(o.link, 'JustWatch') : 'JustWatch'}${t.tmdb_em ? `, de ${emTexto(dia(t.tmdb_em.slice(0, 10)))}` : ''}.`)}</div>`;
   }
   if (jg) C.tempo = campoTempo(t);
+  C.rate = ratingsField(t);
   C.nov = campoNovidades(t);  // No jogo, com as Novidades dos jogos ligadas
   C.preco = campoPreco(t);  // O Menor preço, num jogo em Quero jogar
   if (t.sinopse && !lado) C.sin = html`<div class="campo" data-resumo="${t.sinopse.slice(0, 60)}">${lbl('texto', 'Sinopse')}<p class="sinopse">${t.sinopse}</p></div>`;
   C.notas = campoNotas(t);
   // No computador, a sinopse ao lado da capa e os campos em pares, lado a lado; no celular, um embaixo do outro, como sempre
-  const pares = lado ? [...(C.visto ? [['sit', 'visto'], ['anda']] : [['sit', 'anda']]), ['fim'], ['cat'], ['quem'], ['tempo'], ['col', 'onde'], ['preco', 'nov'], ['notas']] : [['sit'], ['visto'], ['anda'], ['fim'], ['tempo'], ['col'], ['cat'], ['quem'], ['onde'], ['nov'], ['preco'], ['sin'], ['notas']];
+  const pares = lado ? [...(C.visto ? [['sit', 'visto'], ['anda']] : [['sit', 'anda']]), ['fim'], ['cat'], ['quem'], ['tempo'], ['col', 'onde'], ['rate'], ['preco', 'nov'], ['notas']] : [['sit'], ['visto'], ['anda'], ['fim'], ['tempo'], ['col'], ['cat'], ['quem'], ['onde'], ['rate'], ['nov'], ['preco'], ['sin'], ['notas']];
   const corpo = pedacos(pares.map(p => p.map(k => C[k]).filter(Boolean)).map(p => p.length > 1 ? html`<div class="campos-par">${p}</div>` : p));
   const pe = S.conf === 'apagar:' + t.id ? html`<p class="conf">${guarda() ? `Apagar «${emTexto(t.nome)}» da lista?` : `Terminou «${emTexto(t.nome)}»? Sai da lista.`}</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="apagar" data-id="${t.id}">${ic('trash', 'ic-s')}Apagar</button>`
     : pedacos([apagarPe('apagar:' + t.id), ref(t) ? html`<button class="btn out" data-a="atualizar" data-id="${t.id}">${ic('refresh', 'ic-s')}Atualizar</button>` : html`<button class="btn out" data-a="mao-editar" data-id="${t.id}">${ic('nota', 'ic-s')}Editar</button>`]);

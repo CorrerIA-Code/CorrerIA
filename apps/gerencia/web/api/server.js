@@ -73,6 +73,8 @@ export const apiServidor = {
   energiaMudar: c => pedir('api/energia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
   cotacoes: () => pedir('api/cotacoes', { cache: 'no-store', priority: 'low' }).then(jsonOk),
   cotacoesMudar: c => pedir('api/cotacoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
+  fundos: () => pedir('api/fundos', { cache: 'no-store', priority: 'low' }).then(jsonOk),
+  fundosMudar: c => pedir('api/fundos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
   bancosMudar: c => pedir('api/bancos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) }).then(jsonOk),
   async save(corpo) {
     const r = await pedir('api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });

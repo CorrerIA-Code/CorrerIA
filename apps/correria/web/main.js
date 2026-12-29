@@ -50,6 +50,7 @@ import "./screens/alexa.js";
 import "./screens/program.js";
 import "./screens/arrival.js";
 import "./screens/settings-screen.js";
+import "./screens/settings-services.js";
 import "./screens/google-outlook.js";
 import "./screens/gov-emails.js";
 import "./screens/find-things.js";

@@ -1,7 +1,7 @@
 // O que muda quando uma opção do app muda.
 import { log } from "../shared/http.js";
 import { store, ha, usage, prefWatchers, memoria } from "./context.js";
-import { gerencia, odisseia, noites, home, mirror, buscarFeriados, refreshTables, correria, awayCal } from "./wiring.js";
+import { gerencia, odisseia, football, noites, home, mirror, buscarFeriados, refreshTables, correria, awayCal } from "./wiring.js";
 import { correriaSync } from "../integrations/correria-file.js";
 import { backupSozinho } from "./copies.js";
 import { nextSensor } from "./alerts.js";
@@ -14,6 +14,7 @@ export function applyApp(p) {
   if (p && "backup_auto" in p) backupSozinho(); // ligou: já olha se falta um
   if (p && "memoria_on" in p) memoria.forget();
   if (p && "odisseia_on" in p) odisseia.refresh();
+  if (p && ("football_on" in p || "football_team" in p)) football.changed();
   if (p && ("sono_on" in p || "sono_de" in p)) noites.ler().then(() => home.changed());
   // CorrerIA: on writes share/cronologia/correria.json, off removes it (and the key stops working)
   if (p && "correria_on" in p) {

@@ -19,6 +19,7 @@ from ai import answer, providers
 from integrations import home_assistant
 from services import config
 import settings
+import context
 import contextlib
 
 
@@ -136,7 +137,11 @@ def pesquisar_direto(c, prov, pesquisa):
 
 def pesquisar_internet(pesquisa):
     """A pesquisa na internet da conversa da tela, pela IA "Para pesquisar na internet" (vazia: a de conversar), que
-    precisa ter a busca na web ligada no Home Assistant. Devolve o texto do que achou (levanta ia.ErroIA)."""
+    precisa ter a busca na web ligada no Home Assistant. Com o Tavily ligado e com créditos, ele vem antes, e ela só entra se ele não achar. Devolve o
+    texto do que achou (levanta ia.ErroIA)."""
+    found = context.TAVILY.search(provedores.limpar(pesquisa))
+    if found:
+        return found
     c = config.ler_config()
     prov, ent = answer.ia_de(c, "pesquisa")
     if prov != "ha":  # Por uma das chaves daqui

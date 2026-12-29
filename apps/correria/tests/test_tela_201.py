@@ -88,7 +88,7 @@ class Google(DaTela):
         self.pg.wait_for_selector("#fora-google_agenda")
         self.assertEqual(self.pg.evaluate(nomes), ["Listas em planilhas", "E-mails do governo", "Google Agenda", "Google Tasks"])
         self.assertEqual(self.pg.locator("#google .sub-op, #outlook .sub-op").count(), 0, "tudo desligado de início")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app .card')].map(c => c.id).slice(-2)"), ["google", "outlook"], "logo depois da Conta do Google")
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app .card')].map(c => c.id).slice(-3)"), ["google", "outlook", "tracking"], "logo depois da Conta do Google")
         self.foto("1-desligado")
 
     def test_sem_o_home_assistant_nada_dele_aparece(self):

@@ -33,7 +33,7 @@ FORA = """() => { const W = innerWidth, ruins = [];
   if (document.documentElement.scrollWidth > W) ruins.push('página ' + document.documentElement.scrollWidth);
   return ruins.slice(0, 4); }"""
 GUARDADO = "() => JSON.parse(localStorage.getItem('economia.fechadas') || '[]').includes('h-fontes')"
-NOMES = ["SerpApi", "Brave Search", "Shopee", "AliExpress", "Google Places", "Instagram"]
+NOMES = ["SerpApi", "Brave Search", "Shopee", "AliExpress", "TomTom", "Google Places", "Instagram"]
 
 
 async def uma_largura(app, p, largura, escuro):
@@ -51,7 +51,7 @@ async def uma_largura(app, p, largura, escuro):
     check(await pg.evaluate(GUARDADO) and (await pg.evaluate(CARTAO))["abre"] == "true", f"{largura} px: aberto, e o aparelho guarda")
     ls = await pg.evaluate(LINHAS)
     check([x[0] for x in ls] == NOMES, f"{largura} px: as ligadas no alto; sem o Mercado Livre, que ninguém tem ({[x[0] for x in ls]})")
-    check([x[1] for x in ls] == ["· Ligado", "· Ligado"] + ["· Desligado"] * 4, f"{largura} px: o estado de cada uma ({[x[1] for x in ls]})")
+    check([x[1] for x in ls] == ["· Ligado", "· Ligado"] + ["· Desligado"] * 5, f"{largura} px: o estado de cada uma ({[x[1] for x in ls]})")
     check(all(x[2:] == ["false", 40, "15px", "500"] for x in ls), f"{largura} px: linhas que dobram, de 40 px ({ls[0]})")
     cinza = await pg.evaluate("""() => { const v = document.querySelector('#fontes .agrupar-val'), r = document.createElement('i'); r.style.color = 'var(--muted)'; v.append(r); const m = getComputedStyle(r).color; r.remove();
       return getComputedStyle(v).color === m; }""")
@@ -146,7 +146,7 @@ async def liga_e_desliga(app, pg):
     await abrir_mais(pg, "dados")
     await pg.click("#aba-integracoes")
     await espera(pg, "() => document.querySelector('#fontes > .fonte:not([hidden]) .agrupar-l').textContent.includes('Brave')")
-    check([x[0] for x in await pg.evaluate(LINHAS)] == ["Brave Search", "Shopee", "AliExpress", "SerpApi", "Google Places", "Instagram"], "ao voltar para a aba, a desligada vai para o lugar dela")
+    check([x[0] for x in await pg.evaluate(LINHAS)] == ["Brave Search", "Shopee", "AliExpress", "SerpApi", "TomTom", "Google Places", "Instagram"], "ao voltar para a aba, a desligada vai para o lugar dela")
 
 
 async def buscando(app, pg):
@@ -168,13 +168,13 @@ async def buscando(app, pg):
     cs, aberto, ls = await procura(pg, "fontes de preco")
     check("h-fontes" in cs and not aberto, f"procurando o nome do cartão: ele, fechado como estava ({cs})")
     await pg.click("#h-fontes")
-    check(len(await pg.evaluate(LINHAS)) == 6 and await pg.evaluate(GUARDADO), "aberto, com todas as linhas")
+    check(len(await pg.evaluate(LINHAS)) == 7 and await pg.evaluate(GUARDADO), "aberto, com todas as linhas")
     cs, aberto, ls = await procura(pg, "zzz")
     check(cs == [] and await pg.locator("#cfgBuscaNada").is_visible(), "nada achado: a frase")
     await procura(pg, "brave")
     await pg.click("#cfgBuscaX")
     ls = await pg.evaluate(LINHAS)
-    check(len(ls) == 6 and all(x[2] == "false" for x in ls) and (await pg.evaluate(CARTAO))["abre"] == "true", f"limpando a busca, tudo volta a como estava ({ls})")
+    check(len(ls) == 7 and all(x[2] == "false" for x in ls) and (await pg.evaluate(CARTAO))["abre"] == "true", f"limpando a busca, tudo volta a como estava ({ls})")
     await procura(pg, "brave")
     await pg.click("#h-fontes")
     check((await pg.evaluate(CARTAO))["abre"] == "false" and not await pg.evaluate(GUARDADO), "o cartão que a pessoa deixou aberto fecha no primeiro toque, também procurando")

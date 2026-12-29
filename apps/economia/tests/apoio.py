@@ -186,7 +186,7 @@ class LojasFalsas:
     def env(self):
         return {"OFERTAS_VTEX_TESTE": self.base, "OFERTAS_ML_API": self.base + "/ml", "OFERTAS_ML_AUTH": self.base + "/ml-auth",
                 "OFERTAS_OFF": self.base + "/off", "OFERTAS_BRASILAPI": self.base + "/brasilapi",
-                "OFERTAS_ROTAS_MATRIZ": self.base + "/rotas/matriz", "OFERTAS_ROTAS_ROTA": self.base + "/rotas/rota",
+                "OFERTAS_ROTAS_MATRIZ": self.base + "/rotas/matriz", "OFERTAS_ROTAS_ROTA": self.base + "/rotas/rota", "OFERTAS_TOMTOM": self.base + "/tomtom",
                 "OFERTAS_RDAP_BR": self.base + "/registro", "OFERTAS_RDAP_COM": self.base + "/registro"}
 
     def env_servicos(self):
@@ -318,7 +318,7 @@ SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
 assistant.store_tools data.backup data.config data.documents data.export data.files data.journal data.versions flyers.aggregators
 flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia
-integrations.cronologia integrations.google_routes integrations.home_assistant integrations.inventory integrations.keys
+integrations.cronologia integrations.google_routes integrations.tomtom integrations.home_assistant integrations.inventory integrations.keys
 integrations.mercado_livre integrations.postal_code integrations.purchases integrations.quotas
 integrations.sensors integrations.serpapi integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
 matching.match matching.sections matching.size matching.suggestions matching.vocabulary search.brands search.compare search.direct
@@ -344,7 +344,7 @@ def servidor(env=None):
               "OFERTAS_GOOGLE_PLACES", "OFERTAS_GOOGLE_TEXTO", "OFERTAS_BRAVE", "OFERTAS_GRAPH", "OFERTAS_FOLHETOS_TESTE",
               "OFERTAS_CASA", "OFERTAS_ANP", "OFERTAS_ITENS", "OFERTAS_VOZ_SIMULADA", "OFERTAS_ESPERA_COTA", "OFERTAS_SYNC_SEG", "OFERTAS_AUTO_ENCARTES",
               "OFERTAS_BRASILAPI", "SUPERVISOR_TOKEN", "HASSIO_TOKEN", "SENTIDO_GEMINI",
-              "OFERTAS_ROTAS_MATRIZ", "OFERTAS_ROTAS_ROTA", "OFERTAS_RDAP_BR", "OFERTAS_RDAP_COM", "OFERTAS_CMED"):
+              "OFERTAS_ROTAS_MATRIZ", "OFERTAS_ROTAS_ROTA", "OFERTAS_TOMTOM", "OFERTAS_RDAP_BR", "OFERTAS_RDAP_COM", "OFERTAS_CMED"):
         os.environ.pop(k, None)
     os.environ.update(env or {})
     if APP not in sys.path:

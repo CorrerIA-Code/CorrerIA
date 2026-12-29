@@ -138,7 +138,7 @@ export const PainelMixin = (Base) =>
         ${shown.map((e) => {
           const last = addDays(new Date(e.end), e.allDay ? -1 : 0);
           const until = e.end - e.start > 86400000 && dayDiff(last, now) >= 1 ? ` · até ${dateShort(last, now)}` : "";
-          return html`<button class="pn-chip" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
+          return html`<button class="pn-chip" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia || e.football ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
         })}
         ${shown.length < list.length ? html`<span class="pn-chip more">+${list.length - shown.length}</span>` : nothing}
       </div>`;

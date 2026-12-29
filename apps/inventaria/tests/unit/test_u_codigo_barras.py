@@ -10,6 +10,7 @@ import unittest.mock as mock
 
 
 from integrations import codigo_barras
+from shared import open_facts
 
 EAN13 = "7891000100103"  # EAN-13 válido
 EAN13_B = "7891000053508"  # outro EAN-13 válido
@@ -99,6 +100,11 @@ class TestSi5(unittest.TestCase):
 
 
 class TestBasesAbertas(unittest.TestCase):
+    def setUp(self):
+        p = mock.patch.object(codigo_barras, "FACTS", open_facts.OpenFacts("InventarIA", per_minute=1000))
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_nome_montado(self):
         self.assertEqual(codigo_barras._montar_nome_ean({"brands": "X"}), "")
         self.assertEqual(codigo_barras._montar_nome_ean({"product_name": "Leite Exemplo", "brands": "Exemplo, Outra", "quantity": "1 L"}),
@@ -107,14 +113,14 @@ class TestBasesAbertas(unittest.TestCase):
 
     def test_consultar_ean_passa_pelas_bases_e_pela_si5(self):
         self.assertIsNone(codigo_barras.consultar_ean("123"))
-        # Um pedido só, na v3 (product_type=all); o 429 ganha mais uma tentativa
+        # Um pedido só, na v3 (product_type=all). O 429 não insiste (o limite é por minuto): nada fica guardado, e a próxima vez pergunta de novo
         prod = {"status": "success", "product": {"product_type": "beauty", "product_name": "Shampoo Exemplo", "brands": "Marca Exemplo", "quantity": "300 ml"}}
-        abrir = _abrir_que(_erro_http(429), prod)
-        with mock.patch.object(codigo_barras.time, "sleep") as dorme:
-            r = codigo_barras.consultar_ean(EAN13, abrir=abrir)
-        dorme.assert_called_once()
+        with self.assertRaises(open_facts.NoAnswer):
+            codigo_barras.consultar_ean(EAN13, abrir=_abrir_que(_erro_http(429)))
+        abrir = _abrir_que(prod)
+        r = codigo_barras.consultar_ean(EAN13, abrir=abrir)
         self.assertEqual((r["fonte"], r["categoria"], r["nome"]), ("Open Beauty Facts", "c-higiene", "Shampoo Exemplo Marca Exemplo 300 ml"))
-        self.assertEqual(len(abrir.chamadas), 2)
+        self.assertEqual(len(abrir.chamadas), 1)
         self.assertTrue(abrir.chamadas[0].startswith(f"https://world.openfoodfacts.org/api/v3.6/product/{EAN13}?product_type=all&fields=product_type,"))
         for tipo, fonte in (("petfood", "Open Pet Food Facts"), ("product", "Open Products Facts"), ("food", "Open Food Facts"), ("novo", "Open Food Facts"), (None, "Open Food Facts")):
             p = {"status": "success_with_warnings", "product": {"product_type": tipo, "product_name": "Produto Exemplo"}}
@@ -128,13 +134,23 @@ class TestBasesAbertas(unittest.TestCase):
             self.assertEqual(codigo_barras.consultar_ean(EAN13, abrir=abrir, si5_fn=si5), achou)
             self.assertEqual(len(abrir.chamadas), 1)
             si5.assert_called_once_with(EAN13)
-        with mock.patch.object(codigo_barras.time, "sleep"):
-            abrir = _abrir_que(_erro_http(503), _erro_http(503))
-            self.assertIsNone(codigo_barras.consultar_ean(EAN13, abrir=abrir), "duas vezes fora do ar: para")
-        self.assertEqual(len(abrir.chamadas), 2)
         self.assertIsNone(codigo_barras.consultar_ean(EAN13, abrir=_abrir_que(), si5_fn=mock.Mock(side_effect=codigo_barras.SI5Error(429, "cota"))))
         self.assertIsNone(codigo_barras.consultar_ean(EAN13, abrir=_abrir_que(), si5_fn=lambda c: {"nome": ""}))
         self.assertIsNone(codigo_barras.consultar_ean(EAN13, abrir=_abrir_que()))
+
+
+class TestLimiteDoMinuto(unittest.TestCase):
+    def test_o_que_nao_deu_para_perguntar_fica_para_a_proxima_vez(self):
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(codigo_barras, "FACTS", open_facts.OpenFacts("InventarIA", per_minute=1)):
+            arq, itens, faltaram = os.path.join(pasta, "ean_cache.json"), [{"ean": EAN13}, {"ean": EAN13_B}], []
+            abrir = _abrir_que({"status": "success", "product": {"product_type": "food", "product_name": "Café Exemplo"}})
+            self.assertEqual(codigo_barras.enriquecer_por_ean(itens, arq, abrir=abrir, faltaram=faltaram), 1)
+            with open(arq, encoding="utf-8") as f:
+                guardados = json.load(f)
+            self.assertEqual((len(abrir.chamadas), len(faltaram), faltaram[0] in guardados), (1, 1, False), "sem resposta não é «não está lá»")
+            self.assertIsNone(codigo_barras.buscar_ean_com_cache(faltaram[0], arq, abrir=abrir))
+            with open(arq, encoding="utf-8") as f:
+                self.assertEqual(json.load(f), guardados)
 
 
 class TestBaseLocal(unittest.TestCase):

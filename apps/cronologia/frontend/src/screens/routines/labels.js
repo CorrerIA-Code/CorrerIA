@@ -23,6 +23,10 @@ export const KIND_UI = {
 
 // O que sai no OdisseIA (só para ler): o nome e o ícone de cada tipo
 export const SAI_UI = { serie: ["tv", "Episódio"], filme: ["clapperboard", "Estreia do filme"], jogo: ["gamepad-2", "Lançamento do jogo"] };
+/** «Brasileirão · Jogando agora» de um jogo do time. */
+export const footballInfo = (m) => [m.campeonato, { adiado: "Adiado", agora: "Jogando agora", acabou: "Fim de jogo" }[m.situacao] || (m.hora ? "" : "Sem horário")].filter(Boolean).join(" · ");
+/** O que aparece na agenda só para ver: o que sai no OdisseIA e os jogos do time. */
+export const isShowOnly = (e) => !!(e.odisseia || e.football);
 export const saiNome = (x) => `${SAI_UI[x.tipo][1]}${x.episodio ? ` ${x.episodio}` : ""}`;
 
 // The plural of each type (Alterar 3 rotinas, Apagar 2 manutenções)

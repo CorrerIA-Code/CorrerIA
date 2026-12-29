@@ -96,6 +96,8 @@ body.com-novo { overflow: hidden; }
 .qp-frase { margin: 0; display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
 .qp-frase b { color: var(--text-2); font-weight: 600; }
 .qp-foto { display: block; width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; } /* A Prévia do quadro Fotos */
+.qp-legenda { margin: 10px 0 0; }
+.qp-legenda small { display: block; color: var(--muted); }
 .qd-previa .qp-exemplo { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }  /* O «Exemplo.» dos quadros que só a Tela cheia desenha */
 .qd-previa .qp-exemplo .ic-s { color: var(--accent-text); }
 @media (prefers-reduced-motion: reduce) { .qd-previa .qp-corpo { transition: none; } }

@@ -1,4 +1,6 @@
 /* O servidor de mentira da demonstração. */
+import { addDias } from "../components/date-field.js";
+import { semAcento } from "../components/photos.js";
 import { iaOn } from "../components/search.js";
 import { BANCOS_BR, INDICES_PADRAO } from "../core/constants.js";
 import { S } from "../core/state.js";
@@ -60,6 +62,17 @@ export function apiDemo() {
     async cambio() { const data = new Date().toISOString().slice(0, 10); return { moedas: { USD: { valor: 5.04, data }, EUR: { valor: 5.52, data }, GBP: { valor: 6.41, data } }, buscado_em: data }; },
     // as cotações da B3: na prévia, a chave fica na memória da página e nada é buscado
     async cotacoes() { const t = this._brapi || ''; return { tem: !!t, fim: t ? '••••' + t.slice(-4) : '', atualizado_em: this._brapiEm || '', erro: '', papeis: (d ? d.investimentos : []).filter(i => i.ticker && +i.qtd > 0).length }; },
+    // a cota dos fundos: na prévia, três fundos inventados e uma cota de exemplo
+    async fundos() { const l = (d ? d.investimentos : []).filter(i => i.cnpj && +i.qtd > 0); return { ligado: !!this._fundos, fundos: l.length, sem_cota: [], dia: l.length ? iso(addDias(hoje(), -3)) : '', atualizado_em: '', erro: '' }; },
+    async fundosMudar(c) {
+      if ('procurar' in c) {
+        const q = semAcento(c.procurar);
+        return { itens: ['LUME RENDA FIXA FIF RESP LIMITADA', 'LUME AÇÕES FIF RESP LIMITADA', 'BRISA MULTIMERCADO FIF RESP LIMITADA'].map((nome, k) => ({ cnpj: '0000000000019' + k, subclasse: '', nome })).filter(x => semAcento(x.nome).includes(q) || x.cnpj.startsWith(q)), mais: false };
+      }
+      if ('ligado' in c) this._fundos = c.ligado;
+      for (const i of d.investimentos) if (this._fundos && i.cnpj && +i.qtd > 0) Object.assign(i, { valor: Math.round(i.qtd * 1234.56) / 100, data_valor: iso(addDias(hoje(), -3)), cotacao: { preco: 12.3456, em: iso(addDias(hoje(), -3)) } });
+      return this.fundos();
+    },
     async cotacoesMudar(c) {
       if (c.apagar) { this._brapi = ''; this._brapiEm = ''; }
       else if (c.atualizar) this._brapiEm = new Date().toISOString();

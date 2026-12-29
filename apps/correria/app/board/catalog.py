@@ -140,6 +140,7 @@ MODELOS_DO_QUADRO = (
     ("voo", "Próximo voo", "Quanto tempo falta para o voo, destino, horário e portão.", "cronologia"),
     # Painel único de atrasados + lista rápida de itens amados e odiados. As cópias de um álbum do Google Fotos (fotos.py); só na Tela cheia
     ("fotos", "Fotos", "As fotos de um álbum do Google Fotos, em ordem aleatória, na Tela cheia.", ""),
+    ("nasa", "Foto da NASA do dia", "A foto de astronomia que a NASA escolhe a cada dia, com o nome de quem fez, na Tela cheia.", ""),
     ("atencao", "Atenção agora", "Só o que está atrasado agora: remédios, rotinas, contas e tarefas.", ""),
     ("amados", "Amados e odiados", "Os itens amados e odiados do InventarIA, para acertar nas compras.", "inventario"),
     # Os dois números vêm do agora do InventarIA
@@ -264,7 +265,7 @@ COLUNAS = (1, 2, 3)
 # Os que só têm o que mostrar com os aparelhos do Home Assistant (no site sem ele, nem aparecem)
 DOS_APARELHOS = frozenset(("energia", "comodos", "clima", "luzes", "aberturas", "baterias", "tocando", "ar", "seguranca", "sem_resposta", "casa_em_dia", "movimento", "ligados",
                            "energia_hoje", "aspirador", "alertas", "ar_casa", "agua_hoje", "energia_mes", "internet", "plantas", "campainha", "sol", "gas_hoje", "solar"))
-SEM_ESTILO = ("placar", "tempo", "energia", "aseguir", "depois", "tarefasdia", "folha", "agora", "fotos")  # desenhadas do jeito delas (o placar, a previsão, a rosca, a CronologIA)
+SEM_ESTILO = ("placar", "tempo", "energia", "aseguir", "depois", "tarefasdia", "folha", "agora", "fotos", "nasa")  # desenhadas do jeito delas (o placar, a previsão, a rosca, a CronologIA)
 # O tamanho do Placar; só o compacto fica guardado
 TAMANHOS = ("conforto", "compacto")
 # O ícone de cada quadro nos cartões (quem desenha escolhe o desenho); uma linha pode trazer o dela (cartao.ic)

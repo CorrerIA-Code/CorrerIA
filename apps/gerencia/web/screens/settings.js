@@ -24,6 +24,7 @@ import { cardBens, cardCorreria, cardOutrosApps } from "./house-goods.js";
 import { cardPerdaBens } from "./more-sections.js";
 import { linhaChaveIdx, opcoesBen, opcoesOport } from "./opportunities.js";
 import { finOn } from "./purchase-simulator.js";
+import { cardFundos } from "./fund-quotas.js";
 import { cardCotacoes, cardSenhas } from "./quotes-and-passwords.js";
 import { reembOn } from "./refunds.js";
 import { cardSalarioHora } from "./salary-hours.js";
@@ -61,7 +62,7 @@ export function maisIntegracoes() {
     ...(iaOn() ? [['sensor.gerencia_ia_hoje', 'pedidos à IA hoje, com erros, limite e tokens estimados']] : []),
   ];
   // a ordem da família: os outros apps › CorrerIA › IA › Falar › Uso da IA › (as faturas por e-mail) › Sensores
-  return html`${cardOutrosApps(a)}${cardBens(a)}${cardCorreria(a)}${cardIA()}${iaOn() ? pedacos([cardMemoria(), cardFalar(), cardUsoIA(), cardEmail(), cardSenhas()]) : ''}${cardCompras()}${cardOpenFinance()}${daCasa().aparelhos ? cardEnergia() : ''}${cardSalarioHora()}${cardCotacoes()}
+  return html`${cardOutrosApps(a)}${cardBens(a)}${cardCorreria(a)}${cardIA()}${iaOn() ? pedacos([cardMemoria(), cardFalar(), cardUsoIA(), cardEmail(), cardSenhas()]) : ''}${cardCompras()}${cardOpenFinance()}${daCasa().aparelhos ? cardEnergia() : ''}${cardSalarioHora()}${cardCotacoes()}${cardFundos()}
     ${!daCasa().ha ? '' : html`<section class="card" id="sensores">${maisCab('activity', 'Sensores no Home Assistant')}
       ${linhaChave('sensores', sens, 'Criar sensores', 'O que o GerencIA acompanha aparece no Home Assistant, para usar em painéis e automações.')}
       ${sens ? html`<div class="sub-op"><div class="sub-box sensor-list">${lista.map(([e, o]) => html`<div class="sensor-row"><code>${e}</code><span>${o}</span></div>`)}</div></div>` : ''}

@@ -32,7 +32,8 @@ SEM_APP = f"Nenhum módulo ligado. {LIGAR_APPS}"
 CASA = casa.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
                  recado=depois(notices, "mandar_recado"),
                  preco_kwh=depois(config, "kwh_do_gerencia"), expostos=depois(states, "assist_expostos"),
-                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), sem_aparelhos=lambda: context.AGENDAS.base == "site")
+                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), sem_aparelhos=lambda: context.AGENDAS.base == "site",
+                 ar=lambda: context.AIR.now(wait=True))
 # A casa do Home Assistant (o Assist) entra como mais um app, ligada de início (Configurações › Integrações › Casa): as rondas também pela IA («tem
 # ronda atrasada?»): o Quadro da Tela cheia também pela IA
 QUADRO_F = {"nome": "quadro", "titulo": "Quadro (Gráficos e Tela cheia)", "grava": False, "apaga": False,
@@ -233,9 +234,9 @@ TRATAR_EMAIL_F = {"nome": "tratar_email_do_governo", "titulo": "Tratar um e-mail
                       "acao": {"type": "string", "enum": ["por_nas_contas", "tirar_das_contas", "por_no_calendario", "tirar_do_calendario", "por_na_agenda", "tirar_da_agenda", "dispensar", "trazer_de_volta"]}},
                       "required": ["id", "acao"], "additionalProperties": False}}
 COTAS_F = {"nome": "cotas", "titulo": "Cotas das integrações", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
-           "descricao": "Quanto da cota gratuita das APIs configuradas em todos os módulos já foi usado (YouTube, Gemini Notebook, PacoteVício e Chaves para "
-                        "os módulos no CorrerIA, AirLabs no CronologIA, SerpApi, Brave Search e Google no EconomIA, Google Cloud Vision e "
-                        "SerpApi no InventarIA, Google Books no OdisseIA e brapi.dev no GerencIA). "
+           "descricao": "Quanto da cota gratuita das APIs configuradas em todos os módulos já foi usado (YouTube, Tavily, Gemini Notebook, PacoteVício e Chaves para "
+                        "os módulos no CorrerIA, AirLabs no CronologIA, SerpApi, Brave Search, TomTom e Google no EconomIA, Google Cloud Vision e "
+                        "SerpApi no InventarIA, Google Books e OMDb no OdisseIA e brapi.dev no GerencIA). "
                         "Use quando a pessoa perguntar quanto falta de cota, limite ou saldo das integrações."}
 
 
@@ -246,6 +247,8 @@ def texto_cotas(forcar=False) -> str:
     if cfg.get("youtube_chave"):
         c = context.YT.cota_hoje(settings.agora_iso()[:10])
         apis_correria.append({"nome": "YouTube", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
+    if cfg.get("tavily_key"):
+        apis_correria.append(dict(context.TAVILY.quota(), nome="Tavily", periodo="mes", real=True))
     if day := openrouter.DAY.show() if cfg.get("openrouter_chave") else None:
         apis_correria.append({"nome": "OpenRouter grátis", "periodo": "dia", "usadas": day["usados"], "limite": day["limite"], "restam": day["limite"] - day["usados"], "real": True})
     if cfg.get("notebook_on") and context.NB.pronto():

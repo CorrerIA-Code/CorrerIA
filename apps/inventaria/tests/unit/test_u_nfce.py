@@ -345,8 +345,8 @@ class TestNfceServidor(UnitBase):
         self.assertTrue(h_ab4.data["nota"]["itens"][0]["ean_achado"])
 
     def test_si5_global_e_open_products_pet_facts(self):
-        # Open Products Facts e Open Pet Food Facts estao em EAN_BASES
-        nomes_fontes = list(codigo_barras.EAN_BASES.values())
+        # Open Products Facts e Open Pet Food Facts estao nas bases abertas
+        nomes_fontes = list(codigo_barras.open_facts.BASES.values())
         self.assertIn("Open Products Facts", nomes_fontes)
         self.assertIn("Open Pet Food Facts", nomes_fontes)
         self.assertEqual(codigo_barras._categoria_off([], "Open Pet Food Facts"), "c-pets")

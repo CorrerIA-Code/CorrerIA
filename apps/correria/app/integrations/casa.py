@@ -7,6 +7,7 @@ import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta, time as hora_do_dia
 
+from integrations import air_quality
 from integrations import alertas_ha
 from integrations import backup_ha
 
@@ -115,8 +116,8 @@ FERRAMENTAS = [
      "grava": False, "apaga": False},
     # A previsão do tempo, a casa em dia e um recado
     {"nome": "tempo", "titulo": "Previsão do tempo",
-     "descricao": "O tempo de agora e a previsão dos próximos dias (a máxima, a mínima e a chuva), pela previsão do tempo do Home "
-                  "Assistant. Não mexe em nada.",
+     "descricao": "O tempo de agora, a qualidade do ar (se a casa ligou) e a previsão dos próximos dias (a máxima, a mínima e a chuva), pela "
+                  "previsão do tempo da casa. Use também em «como está o ar?» e «dá para correr lá fora?». Não mexe em nada.",
      "entrada": {"type": "object", "properties": {"dias": {"type": "integer", "minimum": 1, "maximum": 7, "description": "Quantos dias (padrão 3)."}},
                  "additionalProperties": False},
      "grava": False, "apaga": False},
@@ -206,7 +207,7 @@ def agora(casa):
 
 
 class Casa:
-    def __init__(self, get, post, log, texto=None, recado=None, preco_kwh=None, expostos=None, backup=None, urgente=None, sem_aparelhos=None):
+    def __init__(self, get, post, log, texto=None, recado=None, preco_kwh=None, expostos=None, backup=None, urgente=None, sem_aparelhos=None, ar=None):
         self.get, self.post, self.log = get, post, log  # get(caminho) e post(caminho, corpo): a API do Home Assistant
         # Expostos -> os ids expostos ao Assist (o que a IA pode ler), ou None: sem filtro (fora do Home Assistant)
         self.expostos = expostos
@@ -216,6 +217,7 @@ class Casa:
         self.recado = recado  # Recado(para, mensagem, de) -> texto (o servidor sabe os celulares de cada pessoa)
         self.backup = backup  # Backup(estados) -> onde está o último backup (backup_ha.py), ou None
         self.sem_aparelhos = sem_aparelhos or (lambda: False)  # O site sem o Home Assistant: ficam o tempo e os recados
+        self.ar = ar or (lambda: None)  # Ar -> a leitura da qualidade do ar (air_quality.py), ou None: desligada
         self.urgente = urgente  # Urgente -> a correção grave que falta no Home Assistant (alertas_ha.py), ou None
 
     def _preco(self):
@@ -306,6 +308,10 @@ class Casa:
             raise ErroCasa("dias: de 1 a 7.") from None
         w = sorted((s for s in self._estados(todos=True) if str(s.get("entity_id", "")).startswith("weather.") and s.get("state") not in ("unavailable", "unknown")),
                    key=lambda s: s["entity_id"])
+        ar = self.ar()
+        do_ar = [f"Qualidade do ar: {air_quality.text(ar)}"] if ar else []
+        if not w and do_ar:
+            return do_ar[0]
         if not w:
             raise ErroCasa("Não há previsão do tempo. No Home Assistant, ela vem de uma integração de tempo (Configurações › Dispositivos e serviços). No site, de Administrar o site › Lugares e tempo.")
         s = w[0]
@@ -316,7 +322,7 @@ class Casa:
             agora += f", {_br(_num(a['temperature']))} {un}"
         if _num(a.get("humidity")) is not None:
             agora += f", umidade {_br(_num(a['humidity']), 0)}%"
-        linhas = [agora + "."]
+        linhas = [agora + ".", *do_ar]
         try:
             r = self.post("/services/weather/get_forecasts?return_response", {"entity_id": s["entity_id"], "type": "daily"})
             prev = (((r or {}).get("service_response") or {}).get(s["entity_id"]) or {}).get("forecast") or []
@@ -336,7 +342,7 @@ class Casa:
             if _num(d.get("precipitation")):
                 t += f" ({_br(_num(d['precipitation']))} mm)"
             linhas.append(t + ".")
-        if len(linhas) == 1:
+        if len(linhas) == 1 + len(do_ar):
             linhas.append("Essa previsão do tempo não dá os próximos dias.")
         return "\n".join(linhas)
 

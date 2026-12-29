@@ -9,7 +9,7 @@ from services import financia
 from services import reembolso
 from ai import reading, usage, whatsapp
 from data import store
-from integrations import energy, quotes
+from integrations import energy, fund_quotas, quotes
 from services import investment_offers, promotions, work_hours
 import settings
 from shared import arquivos
@@ -103,7 +103,7 @@ def recursos(d):
     aj = d.get("ajustes", {})
     return {"horas": aj.get("hora_on") is True, "beneficios": True, "oportunidades": investment_offers.oport_on(d), "promocoes": promotions.promos_on(d),
             "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": aj.get("dicas") is not False, "integracao": integracao_ligada(d),
-            "ia": usage.ia_ligada(d), "financiamentos": financia.ligado(d), "reembolsos": reembolso.ligado(d)}
+            "ia": usage.ia_ligada(d), "financiamentos": financia.ligado(d), "reembolsos": reembolso.ligado(d), "fundos": fund_quotas.is_on()}
 
 
 # As chaves de Mais › Configurações, com o nome da tela e o ajuste de cada uma
@@ -120,7 +120,7 @@ def o_que_esta_ligado(d):
     """Em JSON, o que está ligado agora, para a resposta dizer onde se liga o que está desligado."""
     aj = d["ajustes"]
     liga = {nome: aj.get(k, True) is not False for nome, k in CHAVES_DA_TELA}  # o Prever o dia a dia começa ligado, sem o ajuste
-    liga.update({"Conta de luz": energy._energia_ler().get("ligado") is True, "Cotações da B3": bool(quotes._brapi_ler().get("token"))})
+    liga.update({"Conta de luz": energy._energia_ler().get("ligado") is True, "Cotações da B3": bool(quotes._brapi_ler().get("token")), "Cota dos fundos": fund_quotas.is_on()})
     return json.dumps(liga, ensure_ascii=False, separators=(",", ":"))
 
 

@@ -31,7 +31,7 @@ O aparelho lembra:
 
 No Novo item, toque em **Código de barras** e em **Tirar foto**: a câmera lê sozinha. Dá também para digitar os números. A câmera precisa de https ou do app do celular. No Android, vale também o QR Code e o DataMatrix das embalagens novas; no iPhone, use o código de barras.
 
-O EconomIA procura o produto nas lojas e, depois, no Open Food Facts. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
+O EconomIA procura o produto nas lojas, no InventarIA e, depois, nas quatro bases abertas: comida ([Open Food Facts](https://world.openfoodfacts.org)), cosmético ([Open Beauty Facts](https://world.openbeautyfacts.org)), ração ([Open Pet Food Facts](https://world.openpetfoodfacts.org)) e o resto ([Open Products Facts](https://world.openproductsfacts.org)). Os dados delas são de quem colabora, com a licença [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), e só o código sai da casa. O código ajuda a achar exatamente o mesmo produto em outra loja. O código de balança ou da própria loja (os que começam com 2) só vale naquela loja.
 
 ### Sugestões ao digitar
 

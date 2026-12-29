@@ -275,7 +275,7 @@ def motor_conversa(canal, c=None):
     Assistant)."""
     c = c or config.ler_config()
     tipo = ("whatsapp" if canal == "whatsapp" else "resumo" if canal == "resumo" else "conversa") + ":"
-    q, pq = quem_responde(c), ia_de(c, "pesquisa")[0]
+    q, pq = quem_responde(c), "tavily" if context.TAVILY.ready() else ia_de(c, "pesquisa")[0]
     if q in ("claude", "chatgpt"):
         m = (direto.Claude if q == "claude" else direto.ChatGPT)(c[f"{q}_chave"], c[f"{q}_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
         if pq != q:  # Outra IA pesquisa (a internet_pesquisar), não a busca na web desta

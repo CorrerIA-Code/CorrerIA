@@ -393,6 +393,18 @@ export class Api extends ApiBase {
     return this.meu("estoque/lista", payload);
   }
 
+  footballState() {
+    return this.meu("football/state");
+  }
+
+  footballKey(key) {
+    return this.meu("football/key", { key });
+  }
+
+  footballTeams(league) {
+    return this.meu("football/teams", { league });
+  }
+
   voosEstado() {
     return this.meu("voos/estado");
   }

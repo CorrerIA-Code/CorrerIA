@@ -152,7 +152,7 @@ class SairPelaAPI(Servidor):
         liga(sair=True)
         self.assertIsNone(self.arquivo(), "sem a chave do Google, nada é oferecido")
         st, r = self.sair({"local": "Clínica Aurora"})
-        self.assertEqual((st, r["erro"]), (401, "O EconomIA recusou. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › Google Places › Hora de sair do CronologIA."))
+        self.assertEqual((st, r["erro"]), (401, "O EconomIA recusou. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA."))
         self.assertNotIn("sair", self.pede("GET", "/api/integracoes")[1]["google"])
         self.assertEqual(self.pede("PUT", "/api/integracoes", {"google": {"key": "chave-google"}})[0], 200)
         a = self.arquivo()

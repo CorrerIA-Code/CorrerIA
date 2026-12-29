@@ -54,7 +54,7 @@ async def main():
 
         # without the EconomIA sharing: the way there, no switch, no choice
         await vai("/config/integracoes"); await cartao.wait_for()
-        check("O trânsito vem do EconomIA. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › Google Places › Hora de sair do CronologIA." in await txt(cartao) and await cartao.locator("input").count() == 0, "without the EconomIA: the way there")
+        check("O trânsito vem do EconomIA. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA." in await txt(cartao) and await cartao.locator("input").count() == 0, "without the EconomIA: the way there")
         await foto("sem-economia", cartao)
         economia(); await A.reload(); await A.wait_for_timeout(1500)
         st.create(P, {"summary": "Mercado", "dtstart": f"{em(300):%Y-%m-%dT%H:%M:%S}", "dtend": f"{em(330):%Y-%m-%dT%H:%M:%S}"})  # the index is made again

@@ -3,6 +3,7 @@
 import re
 from integrations.casa import _num
 from integrations.casa import dobrar
+from integrations import nasa_photo
 from board import catalog
 from board import settings
 from board import house
@@ -94,7 +95,7 @@ def linhas_modelo(tipo, estados, mapa=None, apps=None):
     return board_apps._do_app(catalog.MODELO[tipo][3], apps) if tipo in catalog.MODELO else []
 
 
-def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None):
+def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None, ar=None):
     """O que o painel mostra: [{id, titulo, bloco, linhas: [{nome, valor, n?, destaque?}]}], uma por lista ligada que tem o que mostrar, na
     ordem das listas. energia: os aparelhos da Energia do Home Assistant. previsao: os dias da previsão do tempo. O Placar vai como {id,
     titulo, bloco, placar: true}: a CronologIA desenha o dela."""
@@ -120,14 +121,18 @@ def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None):
             if (apps or {}).get("correria:fotos"):
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "fotos": apps["correria:fotos"]})
             continue
+        if l.get("pronta") == "nasa":  # A cópia da foto, com o título, o crédito e a explicação
+            if (apps or {}).get("correria:nasa"):
+                out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "nasa": apps["correria:nasa"]})
+            continue
         if l.get("pronta") in catalog.MODELO:  # Os quadros prontos (apps: o agora de cada app, {app: {linhas, total}})
             linhas = linhas_modelo(l["pronta"], estados, mapa, apps)
             if linhas:
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "linhas": linhas, **_forma(l)})
             continue
         if l.get("pronta") == "tempo":
-            linhas = house.linhas_tempo(estados, previsao)
-            info = house.tempo_info(estados, previsao)
+            linhas = house.linhas_tempo(estados, previsao, ar=ar)
+            info = house.tempo_info(estados, previsao, ar=ar)
             if linhas and info:  # O tempo para desenhar a previsão; as linhas ficam para quem lê texto
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "linhas": linhas, "tempo": info})
                 continue
@@ -214,10 +219,10 @@ def modelos_texto(q, apps_ligados=None, desligados=()):
     return "Quadros prontos para adicionar (correria_mudar_quadro com lista = o nome): " +"; ".join(f"{m[1]} ({m[2]})" for m in livres) if livres else ""
 
 
-def texto(q, estados, mapa=None, energia=None, previsao=None, apps=None, apps_ligados=None, desligados=()):
+def texto(q, estados, mapa=None, energia=None, previsao=None, apps=None, apps_ligados=None, desligados=(), ar=None):
     """Para a IA (correria_quadro): as listas, ligadas ou não, com os sensores e os valores de agora."""
     q = settings.limpar(q)
-    pags = {p["id"]: p for p in paginas(dict(q, ligado=True, listas=[dict(l, ligada=True) for l in q["listas"]]), estados, mapa, energia, previsao, apps)}
+    pags = {p["id"]: p for p in paginas(dict(q, ligado=True, listas=[dict(l, ligada=True) for l in q["listas"]]), estados, mapa, energia, previsao, apps, ar)}
     auto = "os aparelhos da Energia do Home Assistant" if house.automatico(energia)[0] else "todos os sensores de potência"
     tempo, mudos = catalog.tempo_txt, (apps or {}).get("correria:mudos") or {}
     out = [f"Quadro (as listas dos Gráficos do CorrerIA e da Tela cheia). Na Tela cheia: {'ligado' if q['ligado'] else 'desligado'}; "
@@ -239,6 +244,8 @@ def texto(q, estados, mapa=None, energia=None, previsao=None, apps=None, apps_li
                 "o CronologIA desenha, só na Tela cheia" if l.get("pronta") in catalog.FIXOS else \
                 f"{p['fotos']['n']} fotos do álbum, uma de cada vez, só na Tela cheia" if p and p.get("fotos") else \
                 "nenhuma foto copiada do álbum" if l.get("pronta") == "fotos" else \
+                nasa_photo.describe(p["nasa"]) if p and p.get("nasa") else \
+                "a foto de hoje não chegou" if l.get("pronta") == "nasa" else \
                 "; ".join(f"{x['nome']} {x['valor']}".rstrip() for x in p["linhas"]) if p else \
                 "desligado no módulo" if l.get("pronta") in desligados else \
                 lines.nao_respondeu([mudo]) if mudo else "o valor aparece só na tela" if l.get("pronta") in catalog.SO_NA_TELA else "nada para mostrar agora"

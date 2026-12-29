@@ -16,13 +16,14 @@ import { scoreRoutes, taskRoutes } from "./score.js";
 import { dataRoutes } from "./data.js";
 import { aiRoutes } from "./ai.js";
 import { alertRoutes, healthRoutes, flightRoutes } from "./health.js";
+import { footballRoutes } from "./football.js";
 
 // ------------------------------------------------------------------ browser side
 
 const NOVIDADES = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
 
-/** O que só quem administra o Home Assistant faz (shared/administra.js): Restaurar, Começar do zero e, 1.264.0, a chave dos voos (o Importar é no /api/import). */
-const SO_QUEM_ADMINISTRA = { "cronologia/versions/restore": "restaurar", "cronologia/backups/restore": "restaurar", "cronologia/data/reset": "zerar", "cronologia/voos/chave": "chaves" };
+/** O que só quem administra o Home Assistant faz (shared/administra.js): Restaurar, Começar do zero e, a chave dos voos e a do futebol (o Importar é no /api/import). */
+const SO_QUEM_ADMINISTRA = { "cronologia/versions/restore": "restaurar", "cronologia/backups/restore": "restaurar", "cronologia/data/reset": "zerar", "cronologia/voos/chave": "chaves", "cronologia/football/key": "chaves" };
 
 export class Session extends SessionBase {
   constructor(ws, headers) {
@@ -118,4 +119,4 @@ export const sessionRoutes = {
   },
 };
 
-export const ROTAS = { ...sessionRoutes, ...checkRoutes, ...eventRoutes, ...scoreRoutes, ...taskRoutes, ...dataRoutes, ...aiRoutes, ...alertRoutes, ...healthRoutes, ...flightRoutes, ...calendarRoutes };
+export const ROTAS = { ...sessionRoutes, ...checkRoutes, ...eventRoutes, ...scoreRoutes, ...taskRoutes, ...dataRoutes, ...aiRoutes, ...alertRoutes, ...healthRoutes, ...flightRoutes, ...footballRoutes, ...calendarRoutes };

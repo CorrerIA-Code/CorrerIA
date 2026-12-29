@@ -104,8 +104,8 @@ MEDE = r"""(cfg) => {
   const so = cfg.so;
   // a tela mais larga que o celular
   // o que está dentro de uma barra que rola para o lado não alarga a página
-  const rola = (x) => { for (let p = x.parentElement; p && p !== document.body; p = p.parentElement) if (est(p).overflowX !== 'visible') return true; return false; };
-  if (!so && document.documentElement.scrollWidth > W + 1) { const e = usa.filter((x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 1 && est(x).position !== 'fixed' && !rola(x); }).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px' + (e ? ' · «' + limpo(e.innerText).slice(0, 30) + '»' : '')); }
+  const rola = (x) => { let solto = est(x).position === 'absolute'; for (let p = x.parentElement; p && p !== document.body; p = p.parentElement) { if (solto && est(p).position === 'static') continue; if (est(p).overflowX !== 'visible') return true; solto = est(p).position === 'absolute'; } return false; };
+  if (!so && document.documentElement.scrollWidth > W + 1) { const passa = (x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 0 && est(x).position !== 'fixed' && !rola(x); }; const e = usa.filter(passa).pop() || [...document.querySelectorAll('body *')].filter(passa).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px' + (e && e.innerText ? ' · «' + limpo(e.innerText).slice(0, 30) + '»' : '')); }
 
   const BOTAO = 'button, a[href], [role=button], [role=tab], [role=switch], summary, select, input[type=checkbox], input[type=radio]';
   for (const e of usa) {

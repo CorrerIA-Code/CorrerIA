@@ -4,12 +4,28 @@
 
 O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no EconomIA; as outras pessoas veem, testam e mudam as opções.
 
+### TomTom
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tomtom.webp" width="260" alt="O TomTom nas Mais fontes de preço"></p>
+
+O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
+
+1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/user/register).
+2. No painel da conta, copie a chave.
+3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
+4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
+
+- O plano grátis dá 20.000 consultas por mês para achar endereços e 20.000 para os caminhos. O EconomIA conta as suas e para nas 18.000 de cada, até o dia 1º.
+- O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
+- Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
+- Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
+
 ### Google Places
 
 Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês; o uso normal cabe nela.
 
 - **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
-- **Hora de sair do CronologIA** (desligada de início): o CronologIA avisa a hora de sair para um compromisso, com o trânsito. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o EconomIA para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
+- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa. O Google dá 5.000 consultas grátis por mês de cada tipo, e o EconomIA para nas 4.500, até o dia 1º. Se outro programa usa a mesma chave, as dele não aparecem na conta.
 
 ### SerpApi
 

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.111.0
+
+- **Notas**: a ficha mostra as notas do IMDb, do Rotten Tomatoes e do Metacritic. Ligue em **Mais › Configurações › Integrações › OMDb**.
+- **Jogos grátis**: os jogos completos de graça nas lojas que você marcar aparecem no **Agora**. Ligue em **Mais › Configurações › Opções › Novidades dos jogos**.
+
 ## 0.110.1
 
 - **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.

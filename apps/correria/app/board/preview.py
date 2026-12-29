@@ -13,6 +13,7 @@ from board import pages
 from board import states
 from board import energy
 from board import feeds
+from board import nasa
 from board import now
 from board import screen
 
@@ -120,6 +121,10 @@ def quadro_previa(lista, pessoa):
         ids = screen.ALBUM_FOTOS.ids()
         ex = {} if ids else {"exemplo": True}
         return {"pagina": {"id": "fotos", "titulo": "Fotos", "fotos": {"n": len(ids), "uma": secrets.choice(ids) if ids else ""}, **ex}, **ex}
+    if pronta == "nasa":  # A de hoje, sem perguntar nada à NASA; sem ela, a paisagem desenhada
+        page = nasa.PHOTO.page()
+        ex = {} if page else {"exemplo": True}
+        return {"pagina": {"id": "nasa", "titulo": catalog.MODELO["nasa"][1], "nasa": page or {}, **ex}, **ex}
     lid = pronta or "previa"
     l = {**lista, "id": lid, "ligada": True}
     if not pronta:  # o Novo quadro ainda sem nome ou sem sensores: a prévia já aparece

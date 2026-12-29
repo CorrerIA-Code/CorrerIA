@@ -524,6 +524,9 @@ export const awayStyles = css`
     border: 1px solid color-mix(in srgb, var(--c) 32%, var(--rv-line));
   }
   .airlabs-cota.aviso { --c: var(--rv-warn, #c27803); }
+  .football-steps {
+    margin-bottom: 18px;
+  }
   .airlabs-cota.erro { --c: var(--rv-late, #dc2626); }
   .airlabs-cota-top {
     display: flex;

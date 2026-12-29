@@ -3,6 +3,7 @@
 import datetime
 import json
 import re
+from integrations import air_quality
 from integrations import alertas_ha
 from integrations import backup_ha
 from integrations.casa import TEMPO
@@ -94,10 +95,10 @@ def tempo_de(estados):
     return w[0] if w else None
 
 
-def tempo_info(estados, previsao=None, hoje=None):
+def tempo_info(estados, previsao=None, hoje=None, ar=None):
     """O tempo para desenhar, ou None sem a entidade:
     {un, agora: {cond, texto, temp?, sensacao?, umidade?, vento?}, dias: [{nome, curto, cond, texto, max?, min?, chuva?}]}.
-    cond é a condição do Home Assistant (sunny, rainy…), de onde a tela tira o ícone."""
+    cond é a condição do Home Assistant (sunny, rainy…), de onde a tela tira o ícone. ar: a leitura do air_quality, que vai junto."""
     s = tempo_de(estados)
     if not s:
         return None
@@ -125,10 +126,10 @@ def tempo_info(estados, previsao=None, hoje=None):
             if n is not None:
                 x[k] = round(n)
         dias.append(x)
-    return {"un": str(a.get("temperature_unit") or "°C")[:4], "agora": agora, "dias": dias}
+    return {"un": str(a.get("temperature_unit") or "°C")[:4], "agora": agora, "dias": dias, **({"ar": ar} if ar else {})}
 
 
-def linhas_tempo(estados, previsao=None, hoje=None):
+def linhas_tempo(estados, previsao=None, hoje=None, ar=None):
     """A pronta Tempo: agora (a condição e a temperatura) e a previsão de hoje e dos próximos dias
     (weather.get_forecasts, que o servidor busca), com a mínima, a máxima e a chance de chuva."""
     s = tempo_de(estados)
@@ -139,6 +140,8 @@ def linhas_tempo(estados, previsao=None, hoje=None):
     t = _num(a.get("temperature"))
     cond = lambda c: TEMPO.get(c, str(c or "sem previsão")).capitalize()  # noqa: E731
     linhas = [{"nome": "Agora", "valor": cond(s.get("state")) + (f" · {_br(t, 0)} {un}" if t is not None else ""), "destaque": True}]
+    if ar:
+        linhas.append({"nome": "Qualidade do ar", "valor": air_quality.text(ar)})
     hoje = hoje or datetime.date.today()
     for i, d in enumerate([x for x in previsao or [] if isinstance(x, dict)][:catalog.DIAS_TEMPO]):
         try:

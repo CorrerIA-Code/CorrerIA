@@ -34,6 +34,7 @@ import { acabaTexto, quantoTexto, numeroDe, TEM_MAX, SAI_MAX } from "../services
 import { pagarCom } from "../integrations/gerencia.js";
 import { Manual } from "../shared/manual.js";
 import { argumentoDesconhecido } from "../shared/correria.js";
+import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
 import { ALERGIAS, limpaAlergias, nomesDe } from "../services/alergias.js";
 
 const DAY = 86400000;
@@ -441,9 +442,10 @@ export const FERRAMENTAS = [
       gerencia: { type: "boolean" },
       memoria: { type: "boolean" },
       odisseia: { type: "boolean", description: "O que sai no OdisseIA (episódios, filmes e jogos), na agenda." },
+      futebol: { type: "boolean", description: "Os jogos do time na agenda. O time e a chave se escolhem só na tela." },
       google_health: { type: "boolean", description: "Quanto cada pessoa dormiu, no Agora, pela integração Google Health do Home Assistant." },
       tempo: { type: "boolean", description: "A chuva e a temperatura na hora de cada compromisso, pela previsão do Home Assistant." },
-      hora_de_sair: { type: "boolean", description: "O celular pode avisar a hora de sair para os compromissos com local, com o trânsito que o EconomIA pergunta ao Google." },
+      hora_de_sair: { type: "boolean", description: "O celular pode avisar a hora de sair para os compromissos com local, com o trânsito que o EconomIA pergunta ao TomTom ou ao Google." },
       // Opções › Dia da diarista
       dia_da_diarista: { type: "boolean", description: "Na véspera do compromisso da diarista, a mensagem para o WhatsApp já sai pronta: por onde começar e o que falta comprar." },
       diarista_nome: { type: "string", description: `O nome que o compromisso dela tem na agenda. De início, ${PALAVRA}.` },
@@ -688,13 +690,8 @@ export const FERRAMENTAS = [
       ["acao"],
     ),
   },
-  {
-    nome: "cotas",
-    titulo: "Cotas das integrações",
-    grava: false,
-    descricao: "Quanto da cota gratuita das APIs configuradas no CronologIA já foi usado (AirLabs).",
-    entrada: obj({}),
-  },
+  FOOTBALL_TOOL,
+  QUOTAS_TOOL,
   {
     nome: "vacinas",
     titulo: "Vacinas da família",
@@ -849,7 +846,7 @@ const POR_NOME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
  * ResolvIA desligado: sem o levar e o trazer, nem as opções das listas. Feriados desligado: sem a ferramenta e sem o pular_feriados. Usar IA
  * desligado: sem o ler_arquivo (quem lê é a IA daqui).
  */
-const SO_COM = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"] };
+const SO_COM = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"], futebol: ["jogos_do_time"] };
 const CAMPOS_COM = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"] };
 export function lista(on = {}) {
   const off = Object.keys({ ...SO_COM, ...CAMPOS_COM }).filter((k) => on[k] === false);
@@ -1053,7 +1050,7 @@ export class Ferramentas {
   /** O que está ligado agora (a lista de ferramentas e o recursos do correria.json). */
   ligados() {
     const app = this.store.data.app || {};
-    return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0 };
+    return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on };
   }
 
   /** A lista do GET de /api/integracao/ferramentas, só com o que está ligado. */
@@ -1111,7 +1108,7 @@ export class Ferramentas {
         ...(app.documentos && app.documentos.on ? { documentos_avisar: !!app.documentos.avisar } : {}),
         ...(di.on ? { diarista: { nome: di.palavra, whatsapp: foneBonito(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0 } } : {}),
       },
-      integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, usar_ia: !app.ai_off },
+      integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, futebol: app.football_on === true, usar_ia: !app.ai_off },
       recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([pessoa, v]) => ({ pessoa, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
       avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
       pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && nomesDe(people[n]).length ? { nao_pode_comer: nomesDe(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
@@ -1155,6 +1152,7 @@ export class Ferramentas {
     chave("gerencia", "gerencia_on", "integração com o GerencIA ligada", "integração com o GerencIA desligada");
     chave("memoria", "memoria_on", "trechos do MemorIA no Agora", "sem os trechos do MemorIA no Agora");
     chave("odisseia", "odisseia_on", "o que sai no OdisseIA aparece na agenda", "a agenda fica sem o que sai no OdisseIA");
+    chave("futebol", "football_on", "os jogos do time aparecem na agenda", "a agenda fica sem os jogos do time");
     chave("google_health", "sono_on", "a noite de cada pessoa aparece no Agora", "sem a noite de cada pessoa no Agora");
     chave("tempo", "tempo_on", "o tempo aparece nos compromissos", "sem o tempo nos compromissos");
     chave("hora_de_sair", "sair_on", "a hora de sair ligada", "a hora de sair desligada");
@@ -3502,12 +3500,11 @@ export class Ferramentas {
     return `${feito.length ? `${feito.join(". ").replace(/\.$/, "")}. ` : ""}${dito(r)}: ${casa || "o CronologIA não conta quanto há em casa. Mande tem com o número"}.`;
   }
 
+  _jogos_do_time(a) {
+    return footballText(this.football && this.football.index(), a);
+  }
+
   async _cotas(_a, _ctx, now) {
-    const apis = [];
-    if (this.voos && this.voos.chave()) {
-      const c = this.voos.cota(now);
-      if (c) apis.push({ nome: "AirLabs", periodo: "mes", usadas: c.usadas, limite: c.limite, restam: c.restam, real: false });
-    }
-    return json({ app: "CronologIA", apis });
+    return quotasText(this.voos, now);
   }
 }

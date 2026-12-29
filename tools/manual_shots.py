@@ -87,6 +87,17 @@ COMMON = {
     "atalho": f"{OPCOES} › [Atalho no celular]",
 }
 
+# a Foto da NASA do dia num bloco da Tela cheia: o céu é desenhado aqui, e nada é pedido à NASA
+NASA_BOARD = """() => {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1200; c.height = 800;
+  const g = x.createRadialGradient(560, 380, 30, 600, 400, 640);
+  [[0, '#ffe0b0'], [.22, '#d9607f'], [.55, '#3b2a78'], [1, '#060818']].forEach(([at, color]) => g.addColorStop(at, color));
+  x.fillStyle = g; x.fillRect(0, 0, 1200, 800); x.fillStyle = '#fff';
+  for (let i = 0; i < 320; i++) { x.globalAlpha = (i * 37 % 10) / 10; x.fillRect(i * 613 % 1200, i * 389 % 800, 2 + i % 2, 2 + i % 2); }
+  const app = document.querySelector('#painel').contentDocument.querySelector('cronologia-app');
+  app._blocos = { ...app._blocos, nove: true, dir_meio: { foto: c.toDataURL('image/jpeg'), titulo: 'Foto da NASA do dia', n: 1, de: 1, legenda: { titulo: 'A nebulosa do Farol',
+    texto: 'Uma nuvem de gás e poeira a 4 mil anos-luz daqui. A estrela do meio está no fim da vida e ilumina o que ela mesma soltou.', credito: 'Beto Exemplo' } } };
+}"""
 SHOTS = {
     "resolvia": {
         "comece": "[Comece por aqui]",
@@ -145,6 +156,7 @@ SHOTS = {
         "familia": "Mais › Família",
         "ferias": "Mais › Família › +Ninguém em casa › [Dias fora]",
         "voos": f"{INTEG} › [Voos (AirLabs)]",
+        "football": f"{INTEG} › js:document.querySelector('cronologia-app')._saveFootballKey('0123456789abcdef') › js:document.querySelector('cronologia-app')._pickFootballTeam('10') › ~4500 › [Futebol]",
         "vacinas": f"{OPCOES} › +Vacinas › Mais › Família › [Vacinas]",
         "medidas": f"{OPCOES} › +Peso, pressão e febre › Mais › Família › [Peso, pressão e febre]",
         "noite": f"{INTEG} › +Mostrar no Agora quanto › [Google Health]",
@@ -197,6 +209,7 @@ SHOTS = {
         "reserva": "Invest › [Reserva]",
         "financiamentos": f"{OPCOES} › +Financiamentos › Mais › Financiamentos",
         "b3": f"{INTEG} › [Cotações da B3]",
+        "funds": f"{INTEG} › +Acompanhar a cota › js:(Object.assign(GERENCIA_TESTE.S.fundos, {{ fundos: 2, dia: '2026-12-24' }}), GERENCIA_TESTE.render(), 1) › [Cota dos fundos]",
         "bens": f"{INTEG} › [Bens no InventarIA]",
         "ler-com-ia": "Adicionar › Ler com IA",
         "colar": "Caixa › Adicionar › Colar mensagem",
@@ -321,6 +334,7 @@ SHOTS = {
         "loja-acoes": "Mais › Lojas › Ações › ^Drogaria independente",
         "busca-precos": f"{OPCOES} › [Busca de preços]",
         "fontes": f"{INTEG} › Mais fontes de preço › ^Mais fontes de preço",
+        "tomtom": f"{INTEG} › Mais fontes de preço › TomTom › js:document.getElementById('tSt').textContent = 'Desligado.' › ~300 › [Mais fontes de preço]",
         "casa": "Mais › Configurações › Casa",
         "combustiveis": "Mais › Combustíveis › Ver preços dos postos › ~900",
         "graficos": "Mais › Gráficos",
@@ -330,6 +344,7 @@ SHOTS = {
         "mudancas": "Mais › Categorias › Clássicos › Azul › =Escape",
         "tmdb": f"{INTEG} › [Filmes e séries (TMDB)]",
         "igdb": f"{INTEG} › [Jogos (IGDB)]",
+        "omdb": f"{INTEG} › [Notas dos filmes e das séries (OMDb)]",
         "controlar": f"{OPCOES} › [O que controlar]",
         "guardar": f"{OPCOES} › [Concluídos]",
         "sorteio": "O que ver hoje",
@@ -345,6 +360,7 @@ SHOTS = {
         "movie-night": f"{INTEG} › [O que vai sair do streaming]",
         "o-que-sai": f"{OPCOES} › [O que sai]",
         "novidades-jogos": f"{OPCOES} › +Novidades dos jogos › [Novidades dos jogos]",
+        "free-games": f"{OPCOES} › +Jogos grátis › Steam › GOG › itch.io › ~2700 › Agora › [Jogos grátis]",
         "lojas-jogos": f"{INTEG} › ^Lojas de jogos",
         "biblioteca": "Mais › Biblioteca",
         "precos-jogos": f"{INTEG} › [Preços dos jogos]",
@@ -381,6 +397,9 @@ SHOTS = {
         "avisos": f"{OPCOES} › ^Avisos",
         "voz": f"{INTEG} › [Perguntar por voz]",
         "caixas": f"{INTEG} › [Caixas de som]",
+        "air-quality": f"{INTEG} › +Mostrar a qualidade do ar › [Qualidade do ar]",
+        "safe-browsing": f"{INTEG} › [Google Safe Browsing]",
+        "tavily": f"{INTEG} › [Tavily]",
         "alexa": "Mais › Alexa",
         "alexa-ajustes": f"{INTEG} › [Alexa]",
         "do-celular": f"{INTEG} › [Mandar do celular]",
@@ -397,6 +416,7 @@ SHOTS = {
         "youtube": f"{INTEG} › [YouTube]",
         "spotify": "@largo › Tela cheia › ~2500 › js:document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector('[title=Spotify]').click() › ~1200",
         "spotify-ajustes": f"{INTEG} › js:window.abaNova.endereco = (path) => 'https://casa.exemplo' + path › Apagar o Client ID › ~400 › [Spotify]",
+        "nasa": "@largo › Tela cheia › ~2500 › js:(" + NASA_BOARD + ")() › ~900",
         "conversas-ajustes": f"{OPCOES} › [Conversas]",
     },
 }

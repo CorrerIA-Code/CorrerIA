@@ -221,7 +221,9 @@ class FakeHA:
                     for a in body.get("attachments") or []:  # a foto precisa existir em /media enquanto a IA lê
                         cid = a.get("media_content_id", "")
                         rel = cid.split("media-source://media_source/local/", 1)[-1]
-                        seen.append(bool(fake.media_root) and os.path.exists(os.path.join(fake.media_root, rel)))
+                        root = os.path.normpath(fake.media_root) if fake.media_root else ""
+                        photo = os.path.normpath(os.path.join(root, rel))
+                        seen.append(bool(root) and photo.startswith(root + os.sep) and os.path.exists(photo))
                     self.pedido["attachments_present"] = seen  # neste pedido, e não no último: outro pode ter chegado no meio
                     data = fake.ai_reply(kind, body)
                     return self._send(200, {"changed_states": [], "service_response": {"data": data}})

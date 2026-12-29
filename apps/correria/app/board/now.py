@@ -166,7 +166,7 @@ def agora_dados(pessoa, forcar=False):
     c = config.ler_config()
     q = c["quadro"]
     est, mapa = states.quadro_estados() if c["quadros_on"] else ([], {})
-    pags = [p for p in screen._quadro_de(q, est, mapa, todas=True) if not p.get("fixo") and not p.get("fotos")] if c["quadros_on"] else []  # Os Quadros desligados, nenhum; Os da CronologIA só na Tela cheia
+    pags = [p for p in screen._quadro_de(q, est, mapa, todas=True) if not p.get("fixo") and not p.get("fotos") and not p.get("nasa")] if c["quadros_on"] else []  # Os Quadros desligados, nenhum; Os da CronologIA só na Tela cheia
     mudos = {}
     lista_apps, placar = agora_apps(pessoa, placar=any(p.get("placar") for p in pags), mudos=mudos)
     if not nao:

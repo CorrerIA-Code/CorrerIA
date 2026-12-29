@@ -106,7 +106,7 @@ export const ChatMixin = (Base) =>
       const agenda = agendaAll
         .sort((a, b) => a.start - b.start)
         .slice(0, 150)
-        .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), calendario: cal(e.cal),
+        .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), calendario: e.football ? "Futebol" : cal(e.cal),
           de: owner.get(e.cal) || "", local: clip(e.location || "", 120), notas: clip(String(e.description || "").replace(/\s+/g, " ").trim(), 200) }));
       // Quanto há em casa de cada remédio que a pessoa conta
       const resta = (nome, quem) => {

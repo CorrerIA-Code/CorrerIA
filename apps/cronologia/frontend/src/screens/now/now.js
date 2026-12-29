@@ -7,6 +7,7 @@ import { filaDoAgora } from "./agora-resumo.js";
 import { ordemJanela, semCartoes } from "../../components/ordem-cartoes.js";
 import { colorVars, plural, cap, hm, startOfDay, addDays, dayDiff, dateLong, dateShort, untilLabel, durationLabel } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
+import { isShowOnly } from "../routines/labels.js";
 import { NowOrderBase } from "../../shared/now-order.js";
 
 export const NowScreen = (Base) => class extends NowOrderBase(Base) {
@@ -53,11 +54,11 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       ])}</section>`;
     }
     // the ones marked Feito don't count: "1 evento hoje" is what is still to do
-    // 1.228.0: nem o que sai no OdisseIA (aparece no dia todo, para ver)
-    const openToday = todays.filter((e) => !this._checkOf(e) && !e.odisseia);
-    const openTimed = timed.filter((e) => !this._checkOf(e));
+    // nem o que é só para ver (o que sai no OdisseIA e os jogos do time)
+    const openToday = todays.filter((e) => !this._checkOf(e) && !isShowOnly(e));
+    const openTimed = timed.filter((e) => !this._checkOf(e) && !isShowOnly(e));
     const left = openTimed.filter((e) => e.end > now).length;
-    const dayText = this._awayNow() ? "de férias" : !todays.some((e) => !e.odisseia) ? "nada hoje" : !openToday.length ? "tudo feito hoje" : `${plural(openToday.length, "evento", "eventos")} hoje${left && left < openTimed.length ? ` · ${left} pela frente` : ""}`;
+    const dayText = this._awayNow() ? "de férias" : !todays.some((e) => !isShowOnly(e)) ? "nada hoje" : !openToday.length ? "tudo feito hoje" : `${plural(openToday.length, "evento", "eventos")} hoje${left && left < openTimed.length ? ` · ${left} pela frente` : ""}`;
     const status = lateMeds.length
       ? { text: `${cap(dateLong(now))} · ${lateMeds.length === 1 ? `${lateMeds[0].summary} atrasado` : `${lateMeds.length} remédios atrasados`}`, tone: "late" }
       : { text: `${cap(dateLong(now))} · ${dayText}` };

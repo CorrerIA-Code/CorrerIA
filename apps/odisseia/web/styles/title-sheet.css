@@ -98,6 +98,7 @@
 @media (min-width: 1000px) { .streams-l { grid-template-columns: 1fr 1fr; column-gap: 24px; } .streams-l > .linha:nth-child(2) { border-top: 0; } }
 .onde { display: grid; gap: 8px; margin: 0; }
 .onde div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 15px; }
+.onde.rates div { grid-template-columns: 124px 1fr; }
 .onde dt { color: var(--muted); }
 .onde dd { margin: 0; overflow-wrap: anywhere; }
 .credito { color: var(--muted); font-size: 13px; margin: 12px 0 0; }

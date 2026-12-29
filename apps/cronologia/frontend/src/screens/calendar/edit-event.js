@@ -52,6 +52,10 @@ export const EditEvent = (Base) => class extends Base {
       this._openSheet("estreia", { x: e.odisseia });
       return;
     }
+    if (e.football) {
+      this._openSheet("match", { e });
+      return;
+    }
     this._medErr = "";
     this._openSheet("event", { ev: e });
   }

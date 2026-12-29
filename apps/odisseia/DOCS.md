@@ -24,7 +24,7 @@ Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themo
 2. Em [Configurações > API](https://www.themoviedb.org/settings/api), peça uma chave de **uso pessoal** (Developer).
 3. No OdisseIA, em **Mais › Configurações › Integrações › Filmes e séries (TMDB)**, cole a **Chave da API** ou o **Token de leitura da API** e toque em **Salvar e testar**.
 
-As chaves ficam só no OdisseIA, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
+As chaves ficam só no OdisseIA, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, OMDb, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
 
 ### Os jogos: a conta do IGDB
 
@@ -66,7 +66,7 @@ O **ingresso** do alto mostra quantos episódios, filmes e jogos saem hoje. Sem 
 - **Novidades para ler** (com as Novidades dos jogos ligadas): os jogos com novidade que ninguém leu. A novidade conta como lida quando aparece na tela, em todos os aparelhos.
 - **Novos episódios**: as séries com episódio saindo nos próximos 30 dias.
 - **Vão sair**: os filmes em Quero ver e os jogos em Quero jogar que ainda não saíram. A data do filme é a da estreia no Brasil, nos cinemas ou no streaming; sem ela, a principal do TMDB.
-- **Grátis na Epic** e **Em promoção**, com cada um ligado.
+- **Grátis na Epic**, **Jogos grátis** e **Em promoção**, com cada um ligado.
 - **Quero ver**, **Quero jogar** e **Quero ler**: os mais recentes; **Ver todos** abre as **Mídias**. No fim da linha, um toque começa: **Jogando**, **Lendo**, o próximo episódio ou **Visto**, com **Desfazer**.
 
 ### O que ver hoje
@@ -161,9 +161,26 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 - **Onde assistir**: no Brasil, por assinatura, grátis, para alugar ou comprar. Num jogo, **Onde jogar**. Toque no serviço ou na plataforma que você usa: o Relatório conta por ela. Sem nenhuma, o título conta em **Sem serviço** ou **Sem plataforma**.
 - **Menor preço** (num jogo em Quero jogar, com o Menor preço ligado): o melhor preço de agora, a loja, o desconto e o menor preço de todos.
 - **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto já se jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
+- **Notas do público e da crítica** (num filme ou numa série, com a OMDb ligada): as notas do IMDb, do Rotten Tomatoes e do Metacritic, com o link de cada um.
 - **Notas**: o que vocês acharam, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
 - **Atualizar** busca de novo os dados. O OdisseIA já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
 - **Apagar** tira da lista. O **Desfazer** põe de volta, com as notas e o episódio.
+
+### Notas do IMDb, do Rotten Tomatoes e do Metacritic
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/omdb.webp" width="260" alt="O cartão das notas dos filmes e das séries"></p>
+
+Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consultas por dia, para uso não comercial:
+
+1. Em [omdbapi.com › API Key](https://www.omdbapi.com/apikey.aspx), escolha **FREE** e escreva o seu e-mail.
+2. Abra o e-mail deles e toque no link que ativa a chave.
+3. Em **Mais › Configurações › Integrações › Notas dos filmes e das séries (OMDb)**, cole a chave e toque em **Salvar e testar**.
+
+- As notas aparecem na ficha do filme e da série. Na Conversa, pergunte «qual a nota de…» de um título da lista.
+- Cada nota fica guardada por 7 dias. Abrir a mesma ficha de novo não gasta outra consulta.
+- O link do IMDb abre o título. Os do Rotten Tomatoes e do Metacritic abrem a busca deles pelo nome original.
+- Quando as consultas do dia acabam, as notas guardadas continuam, e as novas voltam no outro dia.
+- **Apagar**, no mesmo cartão, tira a chave e as notas.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/library.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mídias e Concluídos
 
@@ -286,6 +303,18 @@ Em **Configurações › Opções › Novidades dos jogos** (desligada de iníci
 - **Avisar no celular** (desligado de início): depois de cada conferência sozinha, um aviso só, com uma linha de cada jogo. **Avisar de**: **Grandes** (temporada nova, expansão e fim dos servidores; de início) ou **Todas**. **Quem recebe** começa sem ninguém, e sem ninguém não há aviso.
 
 Desligar tira tudo isso da tela e não chama mais a IA. O que foi achado continua guardado.
+
+### Jogos grátis
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/free-games.webp" width="260" alt="Os Jogos grátis no Agora"></p>
+
+Em **Configurações › Opções › Novidades dos jogos › Jogos grátis** (desligado de início; não usa a IA), marque as lojas: Steam, Epic, GOG, itch.io, PlayStation, Xbox, Switch, Android ou iPhone. Os jogos completos que estão de graça nelas aparecem no Agora, com a loja e o último dia. O toque abre a página do jogo.
+
+- Entram só os jogos completos. Itens de jogo, DLC e testes ficam de fora.
+- O OdisseIA olha de 6 em 6 horas. O que o **Grátis na Epic** já mostra não aparece de novo.
+- Com o **Avisar no celular** das Novidades ligado, um jogo grátis novo avisa as mesmas pessoas.
+- A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. Só as lojas marcadas saem da casa.
+- Pela Conversa, com o CorrerIA: «tem jogo grátis hoje?», «liga os jogos grátis da Steam e da GOG».
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/gamepad.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;As lojas de jogos e o Menor preço
 
@@ -762,8 +791,15 @@ O passo a passo do site está no manual do CorrerIA.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Créditos
 
-O OdisseIA usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da [JustWatch](https://www.justwatch.com/br). O que vai sair do streaming: [Movie of the Night](https://www.movieofthenight.com). Os jogos: dados do [IGDB](https://www.igdb.com/). Os livros: dados do [Google Books](https://books.google.com), da [BrasilAPI](https://brasilapi.com.br) e da [Open Library](https://openlibrary.org). Os preços: [IsThereAnyDeal](https://isthereanydeal.com) e [CheapShark](https://www.cheapshark.com). Os jogos das lojas: a Steam Web API (powered by Steam).
+O OdisseIA usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da [JustWatch](https://www.justwatch.com/br). As notas do público e da crítica: [OMDb](https://www.omdbapi.com/), com a licença [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). O que vai sair do streaming: [Movie of the Night](https://www.movieofthenight.com). Os jogos: dados do [IGDB](https://www.igdb.com/). Os livros: dados do [Google Books](https://books.google.com), da [BrasilAPI](https://brasilapi.com.br) e da [Open Library](https://openlibrary.org). Os preços: [IsThereAnyDeal](https://isthereanydeal.com) e [CheapShark](https://www.cheapshark.com). Os jogos das lojas: a Steam Web API (powered by Steam).
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o OdisseIA abrir as pastas dele (`/data`, `share/odisseia` e `media/odisseia`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do OdisseIA.
+
+### Os serviços de fora
+
+O que sai para cada serviço grátis, só com ele ligado:
+
+- **OMDb** (`www.omdbapi.com`): a sua chave e o código do IMDb do título. O nome da casa, as pessoas e a lista não vão.
+- **GamerPower** (`www.gamerpower.com`), sem chave, com os Jogos grátis ligados: só as lojas marcadas.

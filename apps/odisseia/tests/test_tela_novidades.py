@@ -374,7 +374,7 @@ class Novidades(unittest.TestCase):
         S.salvar_titulos(d)
         pg = self.abrir()
         self.opcoes(pg)
-        self.assertEqual(pg.locator("#novidades").count(), 0, "sem a IA, sem o cartão")
+        self.assertEqual(pg.locator("#novidades [data-k=novidades]").count(), 0, "sem a IA, só os Jogos grátis")
         pg.click("#nav [data-v=mais]")
         self.assertEqual(pg.locator("[data-a=ir-pesquisas]").count(), 0)
 

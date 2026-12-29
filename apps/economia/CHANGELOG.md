@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.180.0
+
+- **TomTom**: o tempo de carro da Hora de sair e a ordem do Roteiro funcionam sem o Google e sem cartão. Ligue em **Mais › Configurações › Integrações › Mais fontes de preço**.
+- **Código de barras**: a busca nas bases abertas respeita o limite de pedidos delas.
+- **Lojas**: no iPhone, a tela não passa mais da largura.
+
 ## 1.179.0
 
 - **Tabelas**, em **Mais › Configurações › Dados**: o ICMS dos remédios e a lista da Farmácia Popular se atualizam sozinhos, uma vez por semana. O **Atualizar agora** busca na hora.

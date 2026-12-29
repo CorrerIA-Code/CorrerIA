@@ -6,11 +6,11 @@ from ai import search_prompts
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from integrations import google_routes, postal_code, serpapi, store_rating
+from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
 from search import silent_stores
 from services import month_limit, offers, restock
 import settings
-from stores import map as map_mod, names, site_age
+from stores import names, site_age
 from assistant import schema
 
 
@@ -121,18 +121,20 @@ def _ferr_roteiro(a, cfg, of):
     lim = month_limit.limite_mercado(cfg)
     if lim.get("limite"):  # Quanto sobra do limite do mês
         linhas.append(limite.texto(lim, lim["ate"], money.br_preco))
-    # De carro, pelo Routes do Google (a mesma chave do Places): a ida de cada loja e a melhor ordem das de menor total
+    # De carro, pelo TomTom ou pelo Routes do Google: a ida de cada loja e a melhor ordem das de menor total
     rl = google_routes.rotas_lojas(cfg, of)
     if rl:
         linhas.append("De carro, da casa até a loja (só a ida), pelo Google: "
                       + "; ".join(f'{info[r]["nome"]} {names._km_txt(rl[r]["km"])} km, {names._min_txt(rl[r]["min"])}' for r in lojas if r in rl) + ".")
-        top = [r for r, _ in ordem[:3] if r in rl]
+    if google_routes.tem_rotas():
+        top = [r for r, _ in ordem[:3] if r in rl or tomtom.key()]
         ro = google_routes.rota_roteiro(cfg, of, top) if len(top) > 1 else None
         if ro:
+            top = ro["ordem"]
             linhas.append(f"Para passar nas {len(top)} de menor total, a melhor ordem: " + " › ".join(info[r]["nome"] for r in ro["ordem"])
-                          + f', {names._km_txt(ro["km"])} km e {names._min_txt(ro["min"])}, ida e volta, de carro.')
-    if google_routes._ROTAS["erro"] and map_mod.google_chave():
-        linhas.append(google_routes._ROTAS["erro"])
+                          + f', {names._km_txt(ro["km"])} km e {names._min_txt(ro["min"])}, ida e volta, de carro' + (f' ({ro["credito"]}).' if ro.get("credito") else '.'))
+    if google_routes.erro_das_rotas():
+        linhas.append(google_routes.erro_das_rotas())
     return "\n".join(linhas)
 
 

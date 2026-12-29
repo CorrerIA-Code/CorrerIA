@@ -67,7 +67,10 @@ export function cleanQuadro(q) {
   if (q.placar === true) return { placar: true, titulo: titulo || "Placar", n, de, ...(q.tamanho === "compacto" ? { compacto: true } : {}) };
   // What was fixed in this panel is a list of the CorrerIA 1.76.0 too ({fixo}): this app draws it, where the CorrerIA says
   if (FIXOS.includes(q.fixo)) return { fixo: q.fixo, titulo: titulo || q.fixo, n, de };
-  if (cleanFoto(q.foto)) return { foto: q.foto, titulo: titulo || "Fotos", n, de };
+  if (cleanFoto(q.foto)) {
+    const c = q.legenda && typeof q.legenda === "object" ? { titulo: txt(q.legenda.titulo, 120), texto: txt(q.legenda.texto, 600), credito: txt(q.legenda.credito, 160) } : null; // a Foto da NASA do dia
+    return { foto: q.foto, titulo: titulo || "Fotos", n, de, ...(c && c.titulo ? { legenda: c } : {}) };
+  }
   if (!Array.isArray(q.linhas)) return null;
   const tempo = cleanTempo(q.tempo);
   const linhas = q.linhas
@@ -144,7 +147,7 @@ function cleanVoo(v, txt) {
 
 /**
  * The weather of the CorrerIA 1.53.0
- * ({un, agora: {cond, texto, temp?}, dias: [{curto, cond, texto, max?, min?, chuva?}]}), only text and whole numbers;
+ * ({un, agora: {cond, texto, temp?}, dias: [{curto, cond, texto, max?, min?, chuva?}], ar?: {indice, nivel, palavra, evitar}}), only text and whole numbers;
  * cond is the condition of the Home Assistant (sunny, rainy…), the icon here. null when it is not that.
  */
 export const TEMPO_IC = { sunny: "sun", "clear-night": "moon", partlycloudy: "cloud-sun", cloudy: "cloud", fog: "cloud-fog", rainy: "cloud-rain", pouring: "cloud-rain", "lightning-rainy": "cloud-lightning", lightning: "cloud-lightning", snowy: "cloud-snow", "snowy-rainy": "cloud-snow", hail: "cloud-snow", windy: "wind", "windy-variant": "wind", exceptional: "triangle-alert" };
@@ -159,7 +162,8 @@ export function cleanTempo(t) {
     .slice(0, 5)
     .map((d) => ({ curto: txt(d.curto, 8), cond: cond(d.cond), texto: txt(d.texto, 40), max: num(d.max), min: num(d.min), chuva: num(d.chuva) }));
   if (!agora.texto && agora.temp == null) return null;
-  return { un: txt(t.un, 4) || "°C", agora, dias };
+  const ar = t.ar && typeof t.ar === "object" && num(t.ar.indice) != null && txt(t.ar.palavra, 40) ? { indice: num(t.ar.indice), palavra: txt(t.ar.palavra, 40), evitar: txt(t.ar.evitar, 160), bad: !["good", "moderate"].includes(t.ar.nivel) } : null;
+  return { un: txt(t.un, 4) || "°C", agora, dias, ...(ar ? { ar } : {}) };
 }
 
 /**

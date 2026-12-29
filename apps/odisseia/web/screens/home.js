@@ -8,6 +8,7 @@ import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { emTexto, html, juntar, nothing, pedacos } from "../shared/lit.js";
 import { agoraGratis, agoraSagas, sagasOn } from "./categories.js";
+import { agoraFree, freeOn } from "./free-games.js";
 import { botaoOrdem, cartoesDe } from "./charts.js";
 import { cardJuntos, estreou } from "./draw-title.js";
 import { novOn, novasLer } from "./more.js";
@@ -62,6 +63,7 @@ export function listaAgora() {
   });
   if (sagasOn()) cartao('sagas', 'layers', 'Continuações', agoraSagas);
   if (graOn()) cartao('gratis', 'gift', 'Grátis na Epic', agoraGratis);
+  if (freeOn()) cartao('free', 'gift', 'Jogos grátis', agoraFree);
   if (preOn()) cartao('promo', 'zap', 'Em promoção', agoraPromo);
   // No computador, estes três na largura toda, com os títulos em duas colunas (o .largo do styles.css)
   for (const [id, dom, nome, icone, so, vt] of [['quero', 'quero', 'Quero ver', 'bookmark', t => ehTV(t.tipo), ''], ['quero_jogar', 'quero-jogar', 'Quero jogar', 'gamepad', t => t.tipo === 'jogo', 'jogo'], ['quero_ler', 'quero-ler', 'Quero ler', 'book-open', t => t.tipo === 'livro', 'livro']]) {

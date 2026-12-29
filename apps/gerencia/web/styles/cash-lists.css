@@ -162,6 +162,13 @@
 @media (max-width: 999px) { #energia .btn.out { width: 100%; } }  /* No computador, os 280 px à direita dos outros cartões */
 .papel-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; align-items: end; }
 #f-ticker { text-transform: uppercase; }
+.fundo-atual { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fundo-atual b, .fundo-op b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.fundo-atual small, .fundo-op small { color: var(--muted); font-size: 13px; }
+.fundo-atual .link { flex: none; }
+.fundo-ops { max-height: 320px; overflow-y: auto; }
+.fundo-op { text-align: left; padding: 11px 14px; color: var(--text); border-top: 1px solid var(--line); min-height: 44px; }
+.fundo-op:first-child { border-top: 0; }
 
 /* o Apagar de uma frase da Memória da IA */
 .icbtn[data-a="mem-del"] { color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.236.0
+
+- **Cota dos fundos**: um fundo de investimento fica com o valor da cota publicada pela CVM, com o dia dela. Ligue em **Mais › Configurações › Integrações › Cota dos fundos** e escolha o fundo no investimento.
+
 ## 1.235.0
 
 - **LCI e LCA**: as aplicadas a partir de 01/01/2027 entram na conta com 5% de imposto. As de antes continuam isentas: confira o **Aplicado em** no investimento.

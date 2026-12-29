@@ -83,7 +83,7 @@ from flyers import instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
     aliexpress, correria_economia as correria, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
-    purchases, quotas, sensors, serpapi, shopee, store_rating,
+    purchases, quotas, sensors, serpapi, shopee, store_rating, tomtom,
 )
 from matching import barcodes, item_name, loose, suggestions, vocabulary
 from search import brands, compare, focused, queue, results, run as search_run, silent_stores
@@ -369,7 +369,7 @@ class Painel(Pedido):
         elif rota == "/api/rotas":  # De carro, pelo Routes (a ida de cada loja acompanhada)
             cfg_r = config.ler_config()
             lojas_r = google_routes.rotas_lojas(cfg_r, data_files.ler_json(settings.OFERTAS, {}) or {})
-            self.enviar(200, {"ligado": bool(map_mod.google_chave()), "lojas": lojas_r, "erro": google_routes._ROTAS["erro"] if map_mod.google_chave() else None})
+            self.enviar(200, {"ligado": google_routes.tem_rotas(), "lojas": lojas_r, "erro": google_routes.erro_das_rotas(), "tomtom": bool(tomtom.key())})
         elif rota == "/api/integracoes":
             ch = keys.segredos().get("shopee") or {}
             al = keys.segredos().get("aliexpress") or {}
@@ -381,6 +381,7 @@ class Painel(Pedido):
                              "serpapi": serpapi.serpapi_estado(), "google": dict({"tem_chave": bool(map_mod.google_chave())}, **({"cota": gc} if gc else {}), **keys.recusa_da_chave("google"),
                                                                        **({"sair": quotas.cota_ler("google_transito") or {"usadas": 0, "limite": google_routes.SAIR_LIMITE, "restam": google_routes.SAIR_LIMITE}} if map_mod.google_chave() else {})),
                              "instagram": {"tem_chave": bool(ig.get("token")), "usuario": ig.get("usuario"), **keys.recusa_da_chave("instagram")},
+                             "tomtom": tomtom.status(),
                              "brave": dict({"tem_chave": bool(sites.brave_chave())}, **({"cota": bc} if bc else {}), **keys.recusa_da_chave("brave")),
                              "sentido": meaning.sentido_estado(config.ler_config()), "preco_bom": fair_price.preco_bom_estado(config.ler_config()),
                              "ml": {"app_id": str(ml.get("app_id") or ""), "tem_senha": bool(ml.get("secret")), "url_retorno": str(ml.get("url_retorno") or ""),
@@ -592,6 +593,8 @@ class Painel(Pedido):
                     seg["brave"] = {"key": chave}
                 elif not novo:
                     seg.pop("brave", None)
+            if "tomtom" in dado:
+                tomtom.keep_key(seg, dado["tomtom"])
             if "ml" in dado:
                 novo = dado.get("ml")
                 if not novo:
@@ -631,7 +634,7 @@ class Painel(Pedido):
                 elif not novo:
                     seg.pop("instagram", None)
             keys.grava_segredos(seg)
-            purchases.integracao_conferir(config.ler_config())  # A Hora de sair do CronologIA só vale com a chave do Google
+            purchases.integracao_conferir(config.ler_config())  # A Hora de sair do CronologIA só vale com a chave do TomTom ou do Google
             correria.correria_conferir(config.ler_config())  # O que depende de uma chave daqui (a Shopee, o Reclame Aqui) aparece ou sai na hora
             ch, al = seg.get("shopee") or {}, seg.get("aliexpress") or {}
             self.enviar(200, {"ok": True, "shopee": {"app_id": str(ch.get("app_id") or ""), "tem_senha": bool(ch.get("secret"))},
@@ -753,12 +756,12 @@ class Painel(Pedido):
         if urllib.parse.urlsplit(self.path).path == "/api/rotas/roteiro":  # A melhor ordem das lojas do Roteiro
             ids = self._corpo_pequeno(10000).get("ids")
             ro = google_routes.rota_roteiro(config.ler_config(), data_files.ler_json(settings.OFERTAS, {}) or {}, [str(x) for x in ids][:25] if isinstance(ids, list) else [])
-            return self.enviar(200, ro or {"erro": google_routes._ROTAS["erro"]})
+            return self.enviar(200, ro or {"erro": google_routes.erro_das_rotas()})
         if urllib.parse.urlsplit(self.path).path == "/api/integracoes/testar":
             serv = self._corpo_pequeno(10000).get("servico")
             if serv == "sentido":  # O Pelo CorrerIA (a chave própria, «gemini», saiu)
                 return self.enviar(200, meaning.testar_sentido())
-            testes = {"google": google_routes.testar_google, "instagram": instagram.testar_instagram, "brave": sites.testar_brave, "ml": mercado_livre.testar_ml, "serpapi": serpapi.testar_serpapi,
+            testes = {"google": google_routes.testar_google, "tomtom": google_routes.testar_tomtom, "instagram": instagram.testar_instagram, "brave": sites.testar_brave, "ml": mercado_livre.testar_ml, "serpapi": serpapi.testar_serpapi,
                       "aliexpress": aliexpress.testar_aliexpress, "shopee": shopee.testar_shopee}
             serv = serv if isinstance(serv, str) and serv in testes else "shopee"
             r = testes[serv]()

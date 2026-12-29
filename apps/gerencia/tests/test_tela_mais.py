@@ -2282,7 +2282,7 @@ class TestMenuMais(TelaMais):
               ("Configurações", "Integrações, dados, aparência e opções."), ("Sobre", "CorrerIA Code, os módulos e o GitHub.")]
     # tela: (título, os quadros que ela tem)
     TELAS = {"bancos": ("Bancos", ["bancos"]), "caixa": ("Fixos", ["fixos"]), "categorias": ("Categorias", ["categorias", "categorias-rec"]),
-             "invest": ("Índices e oportunidades", ["indices", "oportunidades", "avista", "dicas"]), "beneficios": ("Benefícios", ["beneficios", "ben-cartoes", "metas"]), "config": ("Configurações", ["outros-apps", "bens", "correria", "ia", "memoria-ia", "falar", "uso-ia", "email", "senhas-pdf", "compras", "openfinance", "energia", "salario-hora", "cotacoes", "sensores"]),
+             "invest": ("Índices e oportunidades", ["indices", "oportunidades", "avista", "dicas"]), "beneficios": ("Benefícios", ["beneficios", "ben-cartoes", "metas"]), "config": ("Configurações", ["outros-apps", "bens", "correria", "ia", "memoria-ia", "falar", "uso-ia", "email", "senhas-pdf", "compras", "openfinance", "energia", "salario-hora", "cotacoes", "fundos", "sensores"]),
              "sobre": ("Sobre", ["por-que", "os-apps"])}
 
     def no_menu(self):

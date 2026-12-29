@@ -27,12 +27,12 @@ function guardado(id, sim){
   var el = $(id); el.value = sim ? OCULTO : ''; el.placeholder = sim ? '' : 'Cole aqui';
   $(id + 'Ok').hidden = !sim;
 }
-['shSenha', 'alSenha', 'spKey', 'gKey', 'iKey', 'bKey', 'mlSenha'].forEach(function(id){
+['shSenha', 'alSenha', 'spKey', 'tKey', 'gKey', 'iKey', 'bKey', 'mlSenha'].forEach(function(id){
   $(id).addEventListener('focus', function(){ if (this.value === OCULTO) this.value = ''; });
   $(id).addEventListener('blur', function(){ if (!this.value && !$(id + 'Ok').hidden) this.value = OCULTO; });
 });
 // ----- O Mais fontes de preço: uma linha por serviço, com o estado em cinza, pela chave guardada -----
-var FONTE_CHAVE = {shopee:'shSenha', ali:'alSenha', serp:'spKey', google:'gKey', brave:'bKey', ml:'mlSenha', insta:'iKey'}, FONTES_LIDAS = false;
+var FONTE_CHAVE = {shopee:'shSenha', ali:'alSenha', serp:'spKey', tomtom:'tKey', google:'gKey', brave:'bKey', ml:'mlSenha', insta:'iKey'}, FONTES_LIDAS = false;
 function fonteLigada(l){ return !$(FONTE_CHAVE[l.dataset.fonte] + 'Ok').hidden; }
 function pintaFontes(){
   [].forEach.call($('fontes').children, function(l){
@@ -58,11 +58,11 @@ $('fontes').addEventListener('click', function(e){
    os campos, os passos e os botões de mexer não aparecem, e a dica diz por quê */
 function pintaQuemMexe(j){
   var dono = administra(), tem = {sh:(j.shopee || {}).app_id, al:(j.aliexpress || {}).app_key, ml:(j.ml || {}).app_id};
-  [['sp', 'serpapi'], ['g', 'google'], ['b', 'brave'], ['i', 'instagram']].forEach(function(x){ tem[x[0]] = (j[x[1]] || {}).tem_chave; });
+  [['sp', 'serpapi'], ['t', 'tomtom'], ['g', 'google'], ['b', 'brave'], ['i', 'instagram']].forEach(function(x){ tem[x[0]] = (j[x[1]] || {}).tem_chave; });
   Object.keys(tem).forEach(function(p){
     $(p + 'Salvar').hidden = !dono; $(p + 'Apagar').hidden = !dono || !tem[p]; $(p + 'Testar').hidden = !dono && !tem[p];
   });
-  document.querySelectorAll('#fontes .sh-row, #gComo, #mlComo').forEach(function(e){ e.hidden = !dono; });
+  document.querySelectorAll('#fontes .sh-row, #tComo, #gComo, #mlComo').forEach(function(e){ e.hidden = !dono; });
   $('fontesAdm').hidden = dono;
 }
 // o estado de um serviço: o texto dentro da linha e o cinza ao lado do nome
@@ -158,6 +158,7 @@ export function carregaShopee(forcar){
     guardado('bKey', br.tem_chave);
     bSt(br.tem_chave ? 'Ligado.' : 'Desligado.', br.tem_chave ? true : null);
     pintaCota('bCota', br.tem_chave ? br.cota : null, 'buscas');
+    pintaTomTom(j.tomtom || {});
     guardado('iKey', ig.tem_chave);
     guardado('gKey', g.tem_chave); $('gComo').open = !g.tem_chave;
     gSt(g.tem_chave ? 'Ligada: as lojas vêm do OpenStreetMap e do Google Maps.' : 'Desligada: as lojas vêm só do OpenStreetMap.', g.tem_chave ? true : null);
@@ -211,7 +212,7 @@ export function pintaIntegSt(){
   spSt(spMsg, sp.tem_chave && spVem.length ? true : null);
   pintaCota('spCota', sp.tem_chave && sp.cota && sp.cota.mes ? {usadas:sp.cota.usadas || 0, limite:sp.cota.mes, restam:sp.cota.restam} : null, 'buscas');
   // A recusada no último teste, até passar em outro ou mudar
-  [['shopee', shSt], ['aliexpress', alSt], ['serpapi', spSt], ['google', gSt], ['brave', bSt], ['instagram', iSt], ['ml', mlSt]].forEach(function(x){
+  [['shopee', shSt], ['aliexpress', alSt], ['serpapi', spSt], ['tomtom', tSt], ['google', gSt], ['brave', bSt], ['instagram', iSt], ['ml', mlSt]].forEach(function(x){
     var r = (INTEG[x[0]] || {}).recusada; if (r) x[1](r, false);
   });
 }
@@ -260,7 +261,7 @@ $('spMl').addEventListener('change', salvaSerpOpts);
 ligaApagar('spApagar', 'serpapi', 'Chave do SerpApi apagada');
 // ----- Cotas das integrações nos Gráficos (padrão de barras do CorrerIA) e faixa colorida nos cartões -----
 function restaTxt(n){ return (n === 1 ? 'resta ' : 'restam ') + n.toLocaleString('pt-BR'); }
-export function hasQuotas(){ return !!INTEG && ['serpapi', 'brave', 'google'].some(function(k){ return (INTEG[k] || {}).tem_chave; }); }
+export function hasQuotas(){ return !!INTEG && ['serpapi', 'brave', 'tomtom', 'google'].some(function(k){ return (INTEG[k] || {}).tem_chave; }); }
 // so: sozinho na última linha de dois
 export function cotasGraficoHtml(so){
   if (!hasQuotas()) return '';
@@ -281,6 +282,11 @@ export function cotasGraficoHtml(so){
       var bpct = Math.min(100, Math.round((bu * 100) / bl));
       rows.push({nome:'Brave Search', val:bu.toLocaleString('pt-BR') + '/' + bl.toLocaleString('pt-BR'), pct:bpct, sub:restaTxt(brr) + (brr === 1 ? ' busca' : ' buscas') + ' no mês', alerta:bpct >= 80 || brr === 0});
     } else rows.push({nome:'Brave Search', val:bu.toLocaleString('pt-BR'), pct:0, sub:'buscas feitas neste mês', alerta:false});  // o plano com crédito não tem limite de buscas
+  }
+  var tt = INTEG.tomtom || {};
+  if (tt.tem_chave && tt.cota){
+    var tpct = Math.min(100, Math.round((tt.cota.usadas * 100) / tt.cota.limite));
+    rows.push({nome:'TomTom', val:tt.cota.usadas.toLocaleString('pt-BR') + '/' + tt.cota.limite.toLocaleString('pt-BR'), pct:tpct, sub:restaTxt(tt.cota.restam) + (tt.cota.restam === 1 ? ' consulta' : ' consultas') + ' no mês', alerta:tpct >= 80});
   }
   if (g.tem_chave){
     var gc = g.cota || {usadas:0};
@@ -379,16 +385,30 @@ function gSt(msg, ok){ fonteSt('gSt', msg, ok); }
 function testaGoogle(){ testaComCota('google', 'o Google', gSt, 'gCota', 'pedidos'); }
 ligaChave('g', gSt, 'Cole a chave do Google.', testaGoogle, gravaChave('g', gSt, 'google', 'key', testaGoogle));
 ligaApagar('gApagar', 'google', 'Chave do Google apagada', carregaRotas);
-// A Hora de sair do CronologIA: só com a chave do Google; ligada, as consultas do mês
+// ----- TomTom: o caminho de carro com o trânsito, sem o Google -----
+function tSt(msg, ok){ fonteSt('tSt', msg, ok); }
+function pintaTomTom(t){
+  guardado('tKey', t.tem_chave); $('tComo').open = !t.tem_chave;
+  tSt(t.tem_chave ? 'Ligado: o tempo de carro vem do TomTom.' : 'Desligado.', t.tem_chave ? true : null);
+  pintaCota('tCota', t.tem_chave ? t.cota : null, 'consultas');
+  $('tSair').hidden = !t.tem_chave;
+  $('opSairT').checked = estado.repor.sair;
+}
+function testaTomTom(){ testaComCota('tomtom', 'o TomTom', tSt, 'tCota', 'consultas'); $('tSair').hidden = false; carregaRotas(); }
+ligaChave('t', tSt, 'Cole a chave do TomTom.', testaTomTom, gravaChave('t', tSt, 'tomtom', 'key', testaTomTom));
+ligaApagar('tApagar', 'tomtom', 'Chave do TomTom apagada', carregaRotas);
+// A Hora de sair do CronologIA: com a chave do TomTom ou a do Google; na do Google, ligada, as consultas do mês
 function pintaSair(g){
   $('gSair').hidden = !g.tem_chave;
-  $('opSair').checked = estado.repor.sair;
+  $('opSair').checked = $('opSairT').checked = estado.repor.sair;
   pintaCota('gSairCota', g.tem_chave && estado.repor.sair ? g.sair : null, 'consultas');
 }
-$('opSair').addEventListener('change', function(){
-  estado.repor.sair = this.checked;
-  salvar('Hora de sair do CronologIA' + (this.checked ? ': ligado' : ': desligado'));
-  pintaSair((INTEG && INTEG.google) || {tem_chave:true});
+['opSair', 'opSairT'].forEach(function(id){
+  $(id).addEventListener('change', function(){
+    estado.repor.sair = this.checked;
+    salvar('Hora de sair do CronologIA' + (this.checked ? ': ligado' : ': desligado'));
+    pintaSair((INTEG && INTEG.google) || {});
+  });
 });
 // ----- «Esse preço está bom?» -----: a IA de pesquisar na internet, com o Usar IA; o cartão e a chave saíram. PB_ON (o botão nas ofertas) vem do
 // servidor (o preco_bom.modo do api/integracoes)

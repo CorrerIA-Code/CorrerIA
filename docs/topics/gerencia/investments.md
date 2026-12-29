@@ -100,6 +100,24 @@ Para ações, fundos imobiliários, ETFs e BDRs. No investimento do tipo **Açõ
 
 Crie uma conta grátis na [brapi](https://brapi.dev), copie a chave e cole em **Mais › Configurações › Integrações › Cotações da B3 › Salvar e testar**. O GerencIA busca de 6 em 6 horas nos dias de semana, até 40 códigos; o plano grátis dá 15 mil consultas por mês. **Atualizar agora** busca na hora. A chave fica só no seu Home Assistant. As cotações têm atraso: servem para acompanhar, não para negociar.
 
+### Cota dos fundos
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/funds.webp" width="260" alt="O cartão Cota dos fundos"></p>
+
+Um fundo de investimento fica com o valor de hoje sem você digitar: a quantidade de cotas vezes a cota que a [CVM](https://dados.cvm.gov.br/dataset/fi-doc-inf_diario) publica. É grátis e sem chave. Vem desligado.
+
+1. Ligue **Acompanhar a cota** em **Mais › Configurações › Integrações › Cota dos fundos**. Só quem administra liga e desliga.
+2. Abra ou crie um investimento do tipo **Fundo**. Em **Fundo na CVM**, procure pelo nome ou pelo CNPJ, como no extrato, e toque no seu.
+3. Preencha **Quantas cotas** e salve.
+
+- A cota chega com alguns dias de atraso. O investimento mostra o dia dela («valor de 24/12»), e dali até hoje conta o **Rendimento** que você escolheu.
+- O GerencIA busca uma vez por dia, depois das 7h. **Atualizar agora** busca na hora.
+- Se o fundo tem subclasses, elas aparecem na procura com o nome delas: escolha a sua.
+- Comprou ou resgatou? Mude **Quantas cotas**: a próxima cota refaz o valor. O come-cotas também muda a quantidade.
+- Ficam de fora os fundos imobiliários (veja **Cotações da B3**), os FIDC e os fundos de participações, que não têm cota diária na CVM.
+- O GerencIA baixa a lista de fundos e o arquivo do mês, os mesmos para todo mundo: os seus fundos e valores não saem da casa.
+- Pela Conversa, com o CorrerIA: «procura o fundo tal», «tenho 120,5 cotas do fundo tal».
+
 ### Bens no InventarIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bens.webp" width="260" alt="O cartão Bens no InventarIA"></p>

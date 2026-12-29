@@ -4,6 +4,7 @@ erro (400) com a frase do que vale, para a IA tentar de novo."""
 import json
 from datetime import date, datetime, timedelta
 
+from integrations import gamerpower
 from integrations import igdb as G
 from shared import manual
 from services import regras as R
@@ -89,7 +90,8 @@ FERRAMENTAS = [
         "idade_ate": _IDADE,
         "limite": {"type": "integer", "minimum": 1, "maximum": 50}}),
     _f("ver", "Ver um título", "Tudo de um título: a sinopse, os gêneros, a idade indicada, as temporadas, o episódio, a categoria, as notas, "
-       "onde assistir no Brasil, o trailer no YouTube, em quantos dias acaba no ritmo da casa e, num jogo, as plataformas.", {"titulo": _TIT}, ["titulo"]),
+       "onde assistir no Brasil, o trailer no YouTube, as notas do público e da crítica (IMDb, Rotten Tomatoes e Metacritic, com a OMDb ligada), em quantos dias "
+       "acaba no ritmo da casa e, num jogo, as plataformas.", {"titulo": _TIT}, ["titulo"]),
     _f("lista_pronta", "Lista pronta", "Uma lista pronta (filmes e séries do TMDB, jogos do IGDB): em alta, mais populares "
        "(num jogo, os mais jogados), mais bem avaliados, coleções ou estreias (os filmes nos cinemas do Brasil, as séries "
        "no ar, os jogos lançados nos últimos 90 dias), com o que já está na lista da casa. Para sugerir o que ver ou jogar.",
@@ -167,7 +169,7 @@ FERRAMENTAS = [
        "ligar de novo), novidades_dos_jogos (a IA procura na internet as novidades dos jogos acompanhados; precisa do Usar IA e "
        "dos jogos), menor_preco (o menor preço dos jogos que a casa quer, com o aviso de promoção), novidades_a_cada e "
        "menor_preco_a_cada (de quantos em quantos dias o OdisseIA confere sozinho, de 1 a 365; 0: só quando pedir), gratis_na_epic (os jogos "
-       "grátis da Epic), avisar_o_que_sai (um aviso no celular no dia em que sai um episódio, um filme ou um jogo da lista; Quem recebe se "
+       "grátis da Epic), jogos_gratis (os jogos completos de graça nas lojas marcadas, pela GamerPower) e lojas_dos_gratis (a lista inteira delas), avisar_o_que_sai (um aviso no celular no dia em que sai um episódio, um filme ou um jogo da lista; Quem recebe se "
        "escolhe na tela), marcar_streamings e desmarcar_streamings (os serviços que a casa assina: o sugerir usa só o que está neles), "
        "avisar_quando_entra (um aviso no celular quando um título do Quero ver entra num deles; Quem recebe se escolhe na tela), avisar_antes_de_sair (uma vez por semana, o que vai sair deles; precisa da chave do Movie of the Night, que se cola na tela), "
        "continuacao_das_sagas (a parte nova dos filmes e jogos que a casa já viu; as de agora em odisseia_continuacoes), parar_saga e voltar_saga (o nome de uma saga "
@@ -175,7 +177,8 @@ FERRAMENTAS = [
        "por dia, a mesma em todos os módulos). As lojas (Steam e as outras) só "
        "se conectam pela tela.",
        {**{k: {"type": "boolean"} for k in ("filmes", "series", "jogos", "livros", "categorias_unicas", "marcar_quem_ve", "sensores", "guardar_concluidos",
-                                            "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")},
+                                            "novidades_dos_jogos", "menor_preco", "gratis_na_epic", "jogos_gratis", "avisar_o_que_sai", "avisar_quando_entra", "avisar_antes_de_sair", "continuacao_das_sagas", "backup_sozinho", "cor_do_dia")},
+         "lojas_dos_gratis": {"type": "array", "items": {"type": "string", "enum": list(gamerpower.STORES)}},
          **{k: {"type": "string", "description": "O nome da coleção, como em odisseia_continuacoes."} for k in ("parar_saga", "voltar_saga")},
          **{k: {"type": "array", "items": {"type": "string"}, "description": "Os nomes: Netflix, Prime Video, Max…"} for k in ("marcar_streamings", "desmarcar_streamings")},
          **{k: {"type": "integer", "minimum": 0, "maximum": R.CADA_MAX} for k in ("novidades_a_cada", "menor_preco_a_cada")},
@@ -200,7 +203,7 @@ FERRAMENTAS = [
        "graficos: true, também os números de cada gráfico da tela Gráficos, para escrever a análise.",
        {"graficos": {"type": "boolean", "description": "true: junta os números de cada gráfico (para uma análise)."},
         "ano": {"type": "integer", "description": "Só o resumo daquele ano, como 2026."}}),
-    _f("cotas", "Cotas das integrações", "Quanto da cota gratuita das APIs configuradas no OdisseIA já foi usado (Google Books)."),
+    _f("cotas", "Cotas das integrações", "Quanto da cota gratuita das APIs configuradas no OdisseIA já foi usado (Google Books e OMDb)."),
     # Só lê (e, pedindo, busca um jogo)
     _f("novidades", "Novidades dos jogos", "As novidades dos jogos acompanhados que a IA achou na internet (atualizações, "
        "temporadas, expansões, eventos, fim dos servidores, anúncios), com a data, a fonte e as novas desde a última olhada, e as "
@@ -218,7 +221,7 @@ FERRAMENTAS = [
         "loja": {"type": "string", "enum": list(R.LOJAS), "description": "Só os jogos desta loja."}}),
     _f("precos", "Menor preço e grátis", "O menor preço de agora e o menor de todos dos jogos em Quero jogar e na lista de "
        "desejos da Steam (pelo IsThereAnyDeal, no Brasil, ou pela CheapShark, em dólar), os em promoção primeiro (com desconto "
-       "e até 10% acima do menor de todos), e os jogos grátis agora na Epic, com a data de fim. Com jogo, só os com o nome.",
+       "e até 10% acima do menor de todos), e os jogos grátis agora na Epic e nas lojas marcadas em Jogos grátis, com a data de fim e o link. Com jogo, só os com o nome.",
        {"jogo": {"type": "string", "description": "Um pedaço do nome do jogo."}}),
     _f("continuacoes", "Continuações", "A parte nova das sagas de filmes e das séries de jogos que a casa já viu e que não está na lista: o que vai sair, com a data, "
        "e o que saiu há até um ano. Para pôr na lista, odisseia_adicionar. Para não acompanhar mais uma saga, odisseia_mudar_opcoes com parar_saga."),
@@ -252,7 +255,7 @@ def ligada(nome, d):
     if nome == "biblioteca":  # Com uma loja ligada
         return bool(R.lojas_ligadas(d))
     if nome == "precos":  # Com o Menor preço ou o Grátis na Epic ligado
-        return R.precos_ligados(d) or R.gratis_ligado(d)
+        return R.precos_ligados(d) or R.gratis_ligado(d) or gamerpower.is_on(d["ajustes"])
     if nome == "continuacoes":
         return d["ajustes"]["sagas"] and R.guarda_concluidos(d) and any(t in R.tipos_ligados(d) for t in ("filme", "jogo"))
     so = SO_COM_TIPO.get(nome)
@@ -266,7 +269,7 @@ def desligada(nome):
     if nome == "biblioteca":
         return "Nenhuma loja ligada no OdisseIA (Configurações › Integrações: Steam e as outras; conecta-se pela tela)."
     if nome == "precos":
-        return "O Menor preço e o Grátis na Epic estão desligados no OdisseIA (ligue com odisseia_mudar_opcoes)."
+        return "O Menor preço, o Grátis na Epic e os Jogos grátis estão desligados no OdisseIA (ligue com odisseia_mudar_opcoes)."
     if nome == "continuacoes":
         return "As Continuações estão desligadas no OdisseIA (Opções › O que sai; ligue com odisseia_mudar_opcoes, continuacao_das_sagas)."
     tipos = " ou ".join(R.PLURAIS[t] for t in SO_COM_TIPO[nome])

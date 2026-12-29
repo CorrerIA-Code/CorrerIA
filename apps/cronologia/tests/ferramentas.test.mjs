@@ -165,7 +165,7 @@ describe("the list of tools (the contract with the CorrerIA)", () => {
       assert.equal(typeof t.apaga, "boolean");
     }
     assert.deepEqual(l.filter((t) => t.apaga).map((t) => t.nome), ["apagar_compromisso", "copias_antigas", "mudar_extrato", "demeritos", "pessoas", "apagar_preparativos", "gerenciar_voo", "guardar_documento"]);
-    assert.deepEqual(l.filter((t) => !t.grava).map((t) => t.nome), ["resumo", "agenda", "cadastros", "placar", "apagados", "ler_arquivo", "calendarios", "opcoes", "horario_livre", "mandar_compromisso", "remedios_da_viagem", "preparativos", "anexos", "indicadores", "feriados", "agora", "rotinas_esquecidas", "diarista", "voos", "cotas", "vacinas", "documentos", "carros", "medidas", "informacoes_medicas", "como_usar"]); // Os anexos (só lista); Os indicadores; Voos e cotas; Informacoes_medicas; Apagados
+    assert.deepEqual(l.filter((t) => !t.grava).map((t) => t.nome), ["resumo", "agenda", "cadastros", "placar", "apagados", "ler_arquivo", "calendarios", "opcoes", "horario_livre", "mandar_compromisso", "remedios_da_viagem", "preparativos", "anexos", "indicadores", "feriados", "agora", "rotinas_esquecidas", "diarista", "voos", "jogos_do_time", "cotas", "vacinas", "documentos", "carros", "medidas", "informacoes_medicas", "como_usar"]); // Os anexos (só lista); Os indicadores; Voos e cotas; Informacoes_medicas; Apagados
     assert.equal(FERRAMENTAS[0].nome, "resumo");
     assert.match(INSTRUCOES, /cronologia_resumo/);
     assert.match(INSTRUCOES, /AAAA-MM-DD/);
@@ -192,10 +192,10 @@ describe("the list of tools (the contract with the CorrerIA)", () => {
     assert.deepEqual(nomes().filter((n) => !nomes({ ia: false }).includes(n)), ["ler_arquivo"]);
     // the list of the app: by its switches (the placar on in setup; the ResolvIA off)
     const { f, store } = setup();
-    assert.deepEqual(f.ligados(), { placar: true, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false });
-    assert.deepEqual(f.listar().map((t) => t.nome), nomes({ carros: false, resolvia: false, copias: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false }));
+    assert.deepEqual(f.ligados(), { placar: true, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false });
+    assert.deepEqual(f.listar().map((t) => t.nome), nomes({ carros: false, resolvia: false, copias: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, futebol: false }));
     store.setApp({ score: { enabled: false, participants: ["Ana"] }, feriados: false, ai_off: true, resolvia_on: true });
-    assert.deepEqual(f.ligados(), { placar: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false });
+    assert.deepEqual(f.ligados(), { placar: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false });
     assert.ok(!f.listar().some((t) => ["placar", "feriados", "ler_arquivo"].includes(t.nome)));
   });
   it("1.192.0: Opções › Feriados by the tools: opcoes shows it, mudar_opcoes turns it off and on, the tool refuses while off", async () => {
@@ -2723,7 +2723,7 @@ describe("1.243.0 (CR-S01): as vacinas", () => {
   it("vacinas: o que falta, as próximas e as tomadas, de todos ou de um", async () => {
     const { read, refused } = setupVac({ Beto: {} });
     const r = await read("vacinas");
-    assert.equal(r.calendario, "SUS 2026");
+    assert.equal(r.calendario, "SUS, outubro de 2026");
     const de = (n) => r.pessoas.find((p) => p.nome === n);
     assert.equal(de("Beto").falta, "a data de nascimento");
     assert.equal(de("Ana").nascimento, "1986-02-10");

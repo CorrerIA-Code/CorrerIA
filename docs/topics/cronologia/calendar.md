@@ -17,3 +17,19 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/calendarios.webp" width="260" alt="Os calendários"></p>
 
 **Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o CronologIA mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
+
+### Jogos do time
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/football.webp" width="260" alt="O cartão Futebol"></p>
+
+Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. Vem desligado.
+
+1. Crie uma chave grátis em [football-data.org](https://www.football-data.org/client/register). Ela chega por e-mail.
+2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.
+3. Escolha o **Campeonato** e o **Time**.
+
+- O plano grátis tem o Brasileirão, a Champions League, a Copa do Mundo, a Eurocopa e os campeonatos da Inglaterra (duas divisões), da Espanha, da Itália, da Alemanha, da França, de Portugal e da Holanda. A Libertadores, a Copa do Brasil e os estaduais ficam de fora.
+- Aparecem os jogos das últimas 2 semanas e dos próximos 90 dias. O jogo sem horário certo e o adiado ficam no dia todo.
+- O CronologIA pergunta de 6 em 6 horas e, durante um jogo, de 10 em 10 minutos. No plano grátis, o placar chega com atraso.
+- Os jogos não vão para os seus calendários, não contam como algo a fazer e não avisam no celular. **Mostrar os jogos na agenda** desliga sem apagar a chave.
+- Pela Conversa, com o CorrerIA: «quando é o próximo jogo?», «quanto foi o jogo de ontem?».

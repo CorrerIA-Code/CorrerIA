@@ -1,0 +1,172 @@
+"""Os jogos grátis das lojas, pela GamerPower: o que vem, as lojas marcadas, o que o Grátis na Epic já mostra, de quanto em quanto se olha, o aviso e a
+ferramenta. A GamerPower é de mentira, com a forma da resposta de verdade; os jogos são inventados."""
+import json
+import unittest
+import unittest.mock as mock
+
+from tests import apoio
+from tests.apoio import S, pedir
+from tests.fakes import ServidorFalso, porta_fechada
+
+from integrations import gamerpower as G  # noqa: E402
+from services import free_games as F  # noqa: E402
+from services import prices, stores  # noqa: E402
+from datetime import datetime  # noqa: E402
+
+
+def game(i, title, platforms="PC, Steam", end="2026-11-30 23:59:00", **more):
+    page = f"https://www.gamerpower.com/open/jogo-{i}"
+    return dict({"id": i, "title": title, "worth": "$9.99", "thumbnail": "https://www.gamerpower.com/offers/1/a.jpg", "image": "x", "description": "x", "instructions": "x", "open_giveaway_url": page,
+                 "published_date": "2026-11-20 10:00:00", "type": "Game", "platforms": platforms, "end_date": end, "users": 10, "status": "Active", "gamerpower_url": page.replace("/open", ""), "open_giveaway": page}, **more)
+
+
+class FakeGamerPower(ServidorFalso):
+    def __init__(self):
+        self.reply = (200, [game(1, "Rio Lua (Steam) Key Giveaway"), game(2, "Casa Sol (Epic Games) Giveaway", "PC, Epic Games Store", "2026-11-26 23:59:00"), game(3, "Vento (GOG) Giveaway", "PC, GOG, DRM-Free", "N/A")])
+        super().__init__({"/filter": lambda h, body: self.reply})
+
+    @property
+    def asked(self):
+        return [path for _, path, _, _ in self.pedidos]
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        apoio.limpar()
+        apoio.fixar_hoje(self)  # 2026-11-24, 10:00
+        self.api = FakeGamerPower()
+        self.addCleanup(self.api.fechar)
+        self.put(S, "GAMERPOWER_API", self.api.url)
+        stores._gravar_json(F.STATE_FILE, {})
+
+    def put(self, target, name, value):
+        p = mock.patch.object(target, name, value)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def options(self, **o):
+        d = S.ler()
+        d["ajustes"].update(o)
+        S.salvar_titulos(d)
+
+    def on(self, *chosen, **o):
+        self.options(free_games=True, free_stores=list(chosen), **o)
+
+    def names(self):
+        return [(g["nome"], g["onde"]) for g in F.state(S.ler())["itens"]]
+
+
+class TestRead(Base):
+    def test_full_games_with_store_and_deadline(self):
+        games = G.fetch(["steam", "epic", "gog"], self.api.url)
+        self.assertEqual(self.api.asked, ["/filter?platform=steam+epic-games-store+gog&type=game"])
+        self.assertEqual([(g["nome"], g["lojas"], g["ate"]) for g in games], [("Casa Sol", ["epic"], "2026-11-26"), ("Rio Lua", ["steam"], "2026-11-30"), ("Vento", ["gog"], "")])
+        self.assertEqual(games[0]["link"], "https://www.gamerpower.com/open/jogo-2")
+
+    def test_what_does_not_count(self):
+        self.api.reply = (200, [game(1, "Moedas", type="DLC"), game(2, "Acabou", status="Expired"), game(3, "Outra loja", "PC"), game(4, "Link", open_giveaway_url="http://x", gamerpower_url="javascript:x"), "x", None,
+                                game("5", "Número"), game(6, " (Steam) Giveaway"), game(7, "Jogo Giveaway Simulator", "PC, Steam, Playstation 5")])
+        self.assertEqual([(g["nome"], g["lojas"]) for g in G.fetch(["steam", "playstation"], self.api.url)], [("Jogo Giveaway Simulator", ["steam", "playstation"])])
+        self.assertIn("steam+ps4+ps5", self.api.asked[0])
+
+    def test_none_now_and_down(self):
+        self.api.reply = (201, {"status": 0, "status_message": "No active giveaways available at the moment, please try again later."})
+        self.assertEqual(G.fetch(["gog"], self.api.url), [])
+        for reply in ((500, {}), (404, {"status": 0}), (200, {"x": 1}), (200, "torto")):
+            self.api.reply = reply
+            with self.assertRaisesRegex(G.GamerPowerError, "não respondeu"):
+                G.fetch(["gog"], self.api.url)
+        with self.assertRaises(G.GamerPowerError):
+            G.fetch(["gog"], f"http://127.0.0.1:{porta_fechada()}", timeout=2)
+
+
+class TestService(Base):
+    def test_off_or_no_store_nothing_leaves(self):
+        for o in ({}, {"free_games": True}, {"free_stores": ["steam"]}, {"free_games": True, "free_stores": ["steam"], "tipos": {"filme": True, "serie": True, "jogo": False, "livro": True}}):
+            self.options(**{"free_games": False, "free_stores": [], **o})
+            F.refresh()
+            self.assertFalse(F.is_due(datetime(2026, 11, 24, 10), S.ler()))
+        self.assertEqual((self.api.asked, F.state(S.ler())), ([], {"itens": [], "erro": ""}))
+
+    def test_every_six_hours_and_after_an_error(self):
+        self.on("steam", "gog")
+        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.ler()))
+        F.refresh()
+        self.assertEqual(self.names(), [("Rio Lua", "Steam, até 30/11"), ("Vento", "GOG")])
+        self.assertEqual([F.is_due(datetime(2026, 11, 24, h), S.ler()) for h in (15, 16)], [False, True])
+        self.options(free_stores=["steam"])
+        self.assertEqual(self.names(), [("Rio Lua", "Steam, até 30/11")], "a loja desmarcada some já")
+        self.assertTrue(F.is_due(datetime(2026, 11, 24, 10), S.ler()), "outra escolha: olha já")
+        self.api.reply = (500, {})
+        F.refresh()
+        st = F.state(S.ler())
+        self.assertEqual((len(st["itens"]), st["erro"]), (1, G.SILENT), "ficam os de antes")
+        self.assertEqual([F.is_due(datetime(2026, 11, 24, 10, m), S.ler()) for m in (30, 59)] + [F.is_due(datetime(2026, 11, 24, 11), S.ler())], [False, False, True])
+        self.put(S, "agora_iso", lambda: "2026-12-01T10:00:00")
+        self.assertEqual(self.names(), [], "o prazo passou")
+
+    def test_not_twice_with_the_epic_list(self):
+        self.on("epic", "steam")
+        F.refresh()
+        self.assertEqual([n for n, _ in self.names()], ["Casa Sol", "Rio Lua"])
+        p = stores.precos_ler()
+        p["gratis"] = {"itens": [{"id": "1", "nome": "Casa Sol", "ate": "2026-11-26T16:00", "link": "https://store.epicgames.com/x"}]}
+        stores._gravar_json(stores.PRECOS_ARQ, p)
+        self.addCleanup(lambda: stores._gravar_json(stores.PRECOS_ARQ, {}))
+        self.assertEqual(len(self.names()), 2, "com o Grátis na Epic desligado, aparece aqui")
+        self.options(gratis=True)
+        self.assertEqual([n for n, _ in self.names()], ["Rio Lua"])
+
+    def test_the_notice_follows_the_news_one(self):
+        self.on("steam", novidades=True, nov_aviso=True, nov_para=["person.ana"])
+        with mock.patch.object(prices, "avisar_para") as send:
+            F.refresh()
+            send.assert_not_called()  # a primeira olhada não avisa de tudo
+            self.api.reply = (200, [*self.api.reply[1], game(9, "Mar (Steam) Giveaway")])
+            F.refresh()
+            self.assertEqual(send.call_args.args[:3], ("nov_para", "nov_aviso", {"title": "Jogo grátis", "message": "• Mar: Steam, até 30/11"}))
+            F.refresh()
+            self.assertIsNone(send.call_args.args[2], "o mesmo jogo, uma vez só")
+            send.reset_mock()
+            self.options(free_stores=["steam", "epic"])
+            F.refresh()
+            send.assert_not_called()  # marcou outra loja
+            self.options(novidades=False)
+            F.refresh()
+            send.assert_not_called()
+        self.assertEqual(G.notice([{"nome": str(i), "lojas": ["gog"], "ate": ""} for i in range(7)], ["gog"])["message"].split("\n")[-1], "• e mais 2")
+
+    def test_the_loop_looks(self):
+        self.on("steam")
+        with mock.patch.object(F, "refresh") as refresh:
+            stores.lojas_volta(datetime(2026, 11, 24, 10))
+        refresh.assert_called_once()
+
+
+class TestScreenAndTool(Base):
+    def test_the_options(self):
+        base = apoio.Servidor.subir()
+        with mock.patch.object(F, "refresh"):
+            self.assertEqual(pedir(base, "POST", "/api/ajustes", {"free_games": True, "free_stores": ["steam", "gog"]})[0], 200)
+            for bad in (["gog", "steam"], ["x"], "steam"):
+                self.assertEqual(pedir(base, "POST", "/api/ajustes", {"free_stores": bad})[0], 400)
+        F.refresh()
+        self.assertEqual([g["nome"] for g in pedir(base, "GET", "/api/estado")[1]["free"]["itens"]], ["Rio Lua", "Vento"])
+
+    def tool(self, name, **args):
+        return S.usar_ferramenta({"nome": name, "argumentos": args, "cliente": "Claude"})["texto"]
+
+    def test_the_tool(self):
+        with mock.patch.object(F, "refresh"):
+            self.assertIn("lojas dos jogos grátis: Steam, GOG", self.tool("mudar_opcoes", jogos_gratis=True, lojas_dos_gratis=["gog", "steam"]))
+        op = json.loads(self.tool("opcoes"))
+        self.assertEqual((op["jogos_gratis"], op["lojas_dos_gratis"]), (True, ["steam", "gog"]))
+        F.refresh()
+        self.assertEqual(self.tool("precos"), "Jogos grátis nas lojas marcadas (GamerPower.com): Rio Lua (Steam, até 30/11) https://www.gamerpower.com/open/jogo-1; Vento (GOG) https://www.gamerpower.com/open/jogo-3")
+        self.options(free_stores=[])
+        with self.assertRaisesRegex(Exception, "Jogos grátis estão desligados"):
+            self.tool("precos")
+
+
+if __name__ == "__main__":
+    unittest.main()

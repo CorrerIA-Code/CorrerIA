@@ -45,7 +45,7 @@ Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp, encaminhe ao c
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
 - **O texto**: pressa, prêmio, pedido de senha, de código ou de dinheiro, número novo, programa para instalar.
 
-O CorrerIA nunca abre o link: só o nome do site sai da casa. **Sem sinal nenhum, isso não prova que é verdade.** A mensagem suspeita não entra nas próximas perguntas à IA.
+O CorrerIA nunca abre o link: só o nome do site sai da casa. Com o **Google Safe Browsing** ligado, a resposta diz também se o link está na lista de sites suspeitos do Google. **Sem sinal nenhum, isso não prova que é verdade.** A mensagem suspeita não entra nas próximas perguntas à IA.
 
 ### O que vai para a IA em cada pergunta
 

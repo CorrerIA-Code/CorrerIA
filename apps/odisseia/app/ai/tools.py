@@ -15,11 +15,13 @@ from data import backup
 from data import progress
 from data import store
 from integrations import catalogs
+from integrations import gamerpower
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from services import covers
 from services import news
 from services import options
+from services import ratings
 from services import search
 from services import stats
 from services import stores
@@ -80,6 +82,9 @@ def ferramenta_do_servidor(nome, args):
         if gb.get("tem"):
             c = gb.get("cota") or catalogs.gb_cota()
             apis.append({"nome": "Google Books", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
+        omdb_card = ratings.card()
+        if omdb_card["chave"]:
+            apis.append(dict(omdb_card["cota"], nome="OMDb", periodo="dia", real=False))
         return json.dumps({"app": "OdisseIA", "apis": apis}, ensure_ascii=False, separators=(",", ":"))
     if nome == "como_usar":  # O que o manual diz, com o que está ligado
         pergunta = str(a.get("pergunta") or "").strip()[:500]
@@ -96,7 +101,7 @@ def ferramenta_do_servidor(nome, args):
                            "guardar_concluidos": R.guarda_concluidos(d), "novidades_dos_jogos": aj.get("novidades") is True,
                            "novidades_a_cada": aj["nov_cada"], "menor_preco_a_cada": aj["pre_cada"],  # Em dias (0: só quando pedir)
                            "lojas": {x["id"]: {"ligada": x["ligada"], "conectada": x["conectada"]} for x in stores.estado_lojas(d)["lojas"]},
-                           "menor_preco": aj.get("precos") is True, "gratis_na_epic": aj.get("gratis") is True, "avisar_o_que_sai": aj["sai_aviso"],
+                           "menor_preco": aj.get("precos") is True, "gratis_na_epic": aj.get("gratis") is True, "jogos_gratis": aj["free_games"], "lojas_dos_gratis": aj["free_stores"], "avisar_o_que_sai": aj["sai_aviso"],
                            "streamings_da_casa": ST.da_casa(aj), "streamings_do_gerencia": aj["servicos_gerencia"], "avisar_quando_entra": aj["ser_aviso"], "avisar_antes_de_sair": aj["ser_saida"], "continuacao_das_sagas": aj["sagas"], "sagas_sem_acompanhar": [x["nome"] for x in aj["sagas_fora"]],
                            "backup_sozinho": aj["backup_auto"], "cor": aj["cor"], "cor_do_dia": aj.get("cor_dia") is not False,
                            "tmdb": catalogs.estado_tmdb()["chave"], "igdb": catalogs.estado_igdb()["chave"]}, ensure_ascii=False)
@@ -108,11 +113,14 @@ def ferramenta_do_servidor(nome, args):
             mud += [f"{R.PLURAIS[t].lower()} {'ligados' if v else 'desligados'}" for t, v in tipos.items()]
         for k, c, rot in (("categorias_unicas", "cat_unicas", "categorias únicas"), ("marcar_quem_ve", "quem", "marcar quem vê"), ("sensores", "sensores", "sensores"),
                           ("guardar_concluidos", "historico", "guardar o que foi concluído"), ("novidades_dos_jogos", "novidades", "novidades dos jogos"),
-                          ("menor_preco", "precos", "menor preço"), ("gratis_na_epic", "gratis", "grátis na Epic"),
+                          ("menor_preco", "precos", "menor preço"), ("gratis_na_epic", "gratis", "grátis na Epic"), ("jogos_gratis", "free_games", "jogos grátis"),
                           ("avisar_o_que_sai", "sai_aviso", "aviso do que sai"), ("avisar_quando_entra", "ser_aviso", "aviso de quando entra num streaming da casa"), ("avisar_antes_de_sair", "ser_saida", "aviso do que vai sair dos streamings da casa"), ("continuacao_das_sagas", "sagas", "continuação de uma saga"), ("backup_sozinho", "backup_auto", "backup sozinho")):
             if k in a:
                 corpo[c] = a[k]
                 mud.append(f"{rot} {'ligado' if a[k] else 'desligado'}")
+        if "lojas_dos_gratis" in a:
+            corpo["free_stores"] = gamerpower.chosen_stores(a["lojas_dos_gratis"])
+            mud.append("lojas dos jogos grátis: " + (", ".join(gamerpower.STORES[k][0] for k in corpo["free_stores"]) or "nenhuma"))
         for k, c, rot in (("novidades_a_cada", "nov_cada", "as novidades dos jogos"), ("menor_preco_a_cada", "pre_cada", "os preços")):
             if k in a:
                 corpo[c] = a[k]
@@ -279,6 +287,8 @@ def usar_ferramenta(corpo):
                 APAGADOS.update(em=time.time(), titulos=[dict(t) for t in saem])  # Para o desfazer_apagar
                 titles.capas_para_o_lixo(saem, d)  # como no Apagar do Selecionar: o desfazer traz a capa de volta
             store.salvar_titulos(d)
+    if nome == "ver":  # fora da trava: pode esperar a internet
+        texto = "\n".join(filter(None, (texto, ratings.for_ai(R.achar(d, args.get("titulo"))))))
     if de_fora:
         correria.CORRERIA.ultimo = {"app": str(corpo.get("cliente") or "CorrerIA")[:40], "em": settings.agora_iso(), "nome": nome}
     if mudou:

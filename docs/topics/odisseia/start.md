@@ -18,7 +18,7 @@ Os filmes, as séries, as capas e onde assistir vêm do [TMDB](https://www.themo
 2. Em [Configurações > API](https://www.themoviedb.org/settings/api), peça uma chave de **uso pessoal** (Developer).
 3. No OdisseIA, em **Mais › Configurações › Integrações › Filmes e séries (TMDB)**, cole a **Chave da API** ou o **Token de leitura da API** e toque em **Salvar e testar**.
 
-As chaves ficam só no OdisseIA, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
+As chaves ficam só no OdisseIA, e a tela mostra só o fim delas. Elas não vão no Exportar nem no backup. Só quem administra põe, troca e apaga as chaves (TMDB, OMDb, IGDB, Google Books, Movie of the Night e IsThereAnyDeal); as outras pessoas veem o que está ligado e usam.
 
 ### Os jogos: a conta do IGDB
 

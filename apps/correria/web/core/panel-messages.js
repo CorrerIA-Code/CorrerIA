@@ -176,6 +176,7 @@ window.addEventListener('message', ev => {
   else if (d.painel === 'pronto') {
     q.dataset.pronto = '1'; semPainel(false);
     if (d.blocos >= 2) { QD.blocos2 = true; QD.blocos9 = d.blocos >= 9; QD.placar = d.placar !== false; QD.tem = d.tem && typeof d.tem === 'object' ? d.tem : {}; }
+    if (d.legenda === true && !QD.legenda) { QD.legenda = true; pedirQuadro(); }  // E o nome de quem fez, embaixo dela
     if (d.fotos === true && !QD.fotos) { QD.fotos = true; pedirQuadro(); }  // A CronologIA desenha uma foto
     contarAoPainel(); mandarQuadro();
     if (SPOTIFY_PANEL.button !== (d.spotify === true)) { SPOTIFY_PANEL.button = d.spotify === true; render(); }

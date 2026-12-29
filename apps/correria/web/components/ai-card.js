@@ -47,7 +47,8 @@ export function cardIA(e) {
   // Com «Igual à de conversar», o que a de conversar não faz fica dito aqui, antes de a pessoa pedir
   const reader = diretas.find(o => o.id === (fotos || conv)) || {};
   const photosNote = reader.id !== 'openrouter' ? '' : reader.imagens === false ? 'O modelo escolhido no OpenRouter só lê texto. Escolha outra IA para as fotos.' : 'O OpenRouter lê fotos, mas não lê PDF.';
-  const searchNote = !pesq && conv === 'openrouter' ? 'O OpenRouter não pesquisa na internet. Escolha outra IA.' : '';
+  const tavilyOn = !!(e.tavily || {}).on, noSearch = !pesq && conv === 'openrouter';
+  const searchNote = noSearch ? (tavilyOn ? 'O Tavily pesquisa. Quando os créditos dele acabam, falta quem pesquise: o OpenRouter não faz isso. Escolha outra IA.' : 'O OpenRouter não pesquisa na internet. Escolha outra IA.') : '';
   // como nos outros apps: a pesquisa pela IA do Home Assistant precisa da busca na web ligada lá
   const pesqHA = pesq ? pesq.startsWith('ai_task.') : !quem;
   // A chave Usar IA; desligada, some o resto deste cartão, a Memória da IA, o Falar, o Uso da IA, o Resumo, as Rondas e a Conversa
@@ -57,7 +58,7 @@ export function cardIA(e) {
         <button class="sw${on ? ' on' : ''}" data-a="ia-ligar" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
   if (!on) return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}</section>`;
   return html`<section class="card" id="ia">${cab('sparkles', 'IA')}${chave}<div class="sub-op"><div class="sub-box">${stQuem || st}
-      ${L.length || diretas.length ? pedacos([caixa('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swSentido, caixa('f-ia-fotos', 'image', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', fotos, { soImagem: true, note: photosNote }), caixa('f-ia-pesquisa', 'globe', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', pesq, { soPesquisa: true, note: searchNote }), pesqHA && daCasa().ha ? html`<small class="ia-nota">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '']) : swSentido}
+      ${L.length || diretas.length ? pedacos([caixa('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swSentido, caixa('f-ia-fotos', 'image', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', fotos, { soImagem: true, note: photosNote }), caixa('f-ia-pesquisa', 'globe', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', pesq, { soPesquisa: true, note: searchNote }), pesqHA && daCasa().ha ? html`<small class="ia-nota">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '', tavilyOn && !noSearch ? html`<small class="ia-nota">Com o Tavily ligado, esta IA só pesquisa quando os créditos dele acabam.</small>` : '']) : swSentido}
       </div></div>
       <div class="dados-acoes"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div></section>`;
 }

@@ -175,7 +175,7 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
       "styles.js > .tag",
       "styles.js > span",
       "styles.js > span",
-    ]);
+    ].sort());
   });
 
   it("o valor ao lado (os pontos, a contagem, os botões do título) desce quando a palavra mais comprida do nome não cabe com ele", () => {

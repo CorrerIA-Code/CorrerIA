@@ -171,6 +171,10 @@ ul.qd-esc > li:first-child { border-top: 0; }
 .tp-hoje .mn { color: var(--text-2); }
 .tp-hoje .ch, .tp-dias .tp-ch { color: var(--chuva); }
 .tp-extra { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.tp-air { display: flex; gap: 8px; margin: 10px 0 0; color: var(--text-2); font-size: 14px; }
+.tp-air .ic { flex: none; margin-top: 1px; }
+.tp-air small { display: block; margin-top: 2px; font-size: 14px; color: var(--text); }
+.tp-air.bad > .ic, .tp-air.bad b { color: var(--danger); }
 ul.tp-dias { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 2px; }
 ul.tp-dias > li { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; font-variant-numeric: tabular-nums; }
 ul.tp-dias > li:first-child { background: color-mix(in srgb, var(--accent) 12%, transparent); }

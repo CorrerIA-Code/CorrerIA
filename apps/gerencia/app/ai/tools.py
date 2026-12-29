@@ -8,7 +8,7 @@ from services import beneficios
 from services import calc
 from integrations import cambio
 from ai import chat
-from integrations import cotacoes
+from integrations import cotacoes, cvm
 from integrations import emails
 from ai import ferramentas_gerencia as ferramentas
 from services import graficos_gerencia as graficos
@@ -17,7 +17,7 @@ from services import oportunidades
 from ai import conversation, usage, whatsapp
 from data import backup, store
 from helpers import pdf_passwords
-from integrations import apps, bill_emails, energy, open_finance, quotes
+from integrations import apps, bill_emails, energy, fund_quotas, open_finance, quotes
 from services import benefits, card_limit, investment_offers, promotions, savings_tips
 import settings
 from assistant import definitions_gerencia as definitions
@@ -41,6 +41,13 @@ def conferir_agora(o_que):
             raise ValueError("Nenhum investimento tem código da bolsa.")
         threading.Thread(target=quotes.cotacoes_sem_erro, daemon=True).start()
         return "Buscando as cotações agora. Em instantes, veja em gerencia_investimentos."
+    if o_que == "fundos":
+        if not fund_quotas.is_on():
+            raise ValueError(fund_quotas.OFF)
+        if not fund_quotas.funds(d):
+            raise ValueError("Nenhum investimento tem o CNPJ do fundo e a quantidade de cotas.")
+        threading.Thread(target=fund_quotas.quietly, daemon=True).start()
+        return "Buscando a cota dos fundos agora. Em instantes, veja em gerencia_investimentos."
     if o_que == "bancos":
         if d["ajustes"].get("openfinance") is not True or not open_finance.BANCOS.estado()["bancos"]:
             raise ValueError("Nenhum banco ligado: ponha as chaves em Mais › Configurações › Integrações › Bancos pelo Open Finance.")
@@ -64,7 +71,7 @@ def conferir_agora(o_que):
             raise ValueError("As assinaturas em promoção estão desligadas no GerencIA.")
         ok = promotions.iniciar_promos(forcar=True)
         return ("Conferindo as promoções das assinaturas agora." if ok is not False else "Já está conferindo as promoções.") + " Depois, veja em gerencia_oportunidades."
-    raise ValueError("o_que: dicas, oportunidades, promocoes, cotacoes, bancos ou faturas.")
+    raise ValueError("o_que: dicas, oportunidades, promocoes, cotacoes, fundos, bancos ou faturas.")
 
 
 def usar_ferramenta(corpo):
@@ -97,6 +104,13 @@ def usar_ferramenta(corpo):
             c = est.get("cota") or quotes._brapi_cota(quotes._brapi_ler())
             apis.append({"nome": "Cotações da B3 (brapi.dev)", "periodo": "mes", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
         return {"texto": json.dumps({"app": "GerencIA", "apis": apis}, ensure_ascii=False, separators=(",", ":"))}
+    if nome == "procurar_fundo":
+        a = corpo.get("argumentos") if isinstance(corpo.get("argumentos"), dict) else {}
+        try:
+            r = fund_quotas.search(a.get("nome"))
+        except (ValueError, cvm.Erro) as e:
+            raise definitions.ErroFerramenta(str(e)) from None
+        return {"texto": json.dumps(r, ensure_ascii=False, separators=(",", ":"))}
     if nome == "como_usar":  # O que o manual diz, com o que está ligado
         a = corpo.get("argumentos") if isinstance(corpo.get("argumentos"), dict) else {}
         pergunta = str(a.get("pergunta") or "").strip()[:500]
@@ -261,6 +275,8 @@ def usar_ferramenta(corpo):
         apps.publicar_se_mudou(antes, d)
     if mudou and nome in ("novo_investimento", "atualizar_investimento") and quotes._brapi_ler().get("token") and cotacoes.papeis(d):
         threading.Thread(target=quotes.cotacoes_sem_erro, daemon=True).start()  # O papel novo já fica com o valor do dia
+    if mudou and nome in ("novo_investimento", "atualizar_investimento") and fund_quotas.is_due():
+        threading.Thread(target=fund_quotas.quietly, daemon=True).start()
     if mudou:
         quem = str(pessoa.get("nome") or "")[:40]
         settings.log("CorrerIA:", cliente + (f" ({quem})" if quem else ""), nome, "→", texto.split("\n")[0][:160])

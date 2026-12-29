@@ -115,7 +115,7 @@ a.rep-ln{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .foto-box .hint,.cod-box .hint{margin:0}
 #fotoMsg:empty,#fotoItens:empty,#fotoPrev:empty,#codMsg:empty{display:none}
 .foto-box > .row-form:has(> #fotoLer[hidden]){display:none}
-.arq{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.arq{position:absolute;left:0;width:1px;height:1px;opacity:0;pointer-events:none} /* sem o left, ele fica depois do último botão da fileira e alarga a página no Safari */
 label:has(> .arq:focus-visible){outline:2px solid var(--accent-text);outline-offset:2px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
 .foto-th{position:relative;aspect-ratio:1}

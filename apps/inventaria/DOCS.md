@@ -335,7 +335,8 @@ Em **Adicionar**, a **Nota fiscal** lê a nota da compra pelo QR Code, pela chav
 - **Você já tem: renovar**: o que você já tem não entra repetido. O **Adicionar** faz nele o mesmo que o **Comprei hoje**. Desligue para criar outro.
 - **Quando repor**, em cada consumível: vira a **Duração estimada**, de 1 dia a 10 anos.
 - **Já entrou**: a nota repetida avisa o dia em que entrou, e os itens vêm desmarcados.
-- A foto do produto vem do código de barras, quando ele está nas bases abertas (Open Food Facts e as irmãs) ou na SI5 Global.
+- A foto do produto vem do código de barras, quando ele está nas bases abertas ou na SI5 Global. As abertas são quatro: comida ([Open Food Facts](https://world.openfoodfacts.org)), cosmético ([Open Beauty Facts](https://world.openbeautyfacts.org)), ração ([Open Pet Food Facts](https://world.openpetfoodfacts.org)) e o resto ([Open Products Facts](https://world.openproductsfacts.org)).
+- Os dados das bases abertas são de quem colabora, com a licença [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), e as fotos, com a [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Elas aceitam poucas perguntas por minuto: numa nota grande, o InventarIA diz quantos códigos faltam, para você tentar de novo em um minuto. Só o código sai da casa.
 - Se a câmera ler o código de barras de um produto, em vez do QR Code da nota, o InventarIA abre o consumível dele.
 
 ### Nunca controlar
@@ -1049,3 +1050,9 @@ O passo a passo do site está no manual do CorrerIA.
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o InventarIA abrir as pastas dele (`/data`, `share/inventario` e `media/inventario`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do InventarIA.
+
+### Os serviços de fora
+
+O que sai para cada serviço grátis, só com ele ligado:
+
+- **Open Food Facts** e as outras três bases abertas (`world.openfoodfacts.org`, `world.openbeautyfacts.org`, `world.openpetfoodfacts.org` e `world.openproductsfacts.org`), sem chave: só o código de barras.

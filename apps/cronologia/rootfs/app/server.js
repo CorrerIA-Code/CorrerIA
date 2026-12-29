@@ -25,7 +25,7 @@ import {
   homeWatchers, mandaHome, arquivos, feriadosApi, feriadosOn, tables, TABLE_TITLES, vaccinesOn,
 } from "./services/context.js";
 import {
-  gerencia, odisseia, noites, compras, todos, home, mirror, buscarFeriados, refreshTables, correria, awayCal, apagados, ferramentas, voos,
+  gerencia, odisseia, noites, compras, todos, home, mirror, buscarFeriados, refreshTables, correria, awayCal, apagados, ferramentas, voos, football,
 } from "./services/wiring.js";
 import { telaPath, publishPresence } from "./integrations/presence.js";
 import {
@@ -210,6 +210,9 @@ setInterval(() => correria.ensure(), 60 * 1000);
 // the events have been read)
 setTimeout(() => awayCal.sync(), 90 * 1000);
 setInterval(() => awayCal.sync(), 30 * 60 * 1000);
+home.football = ferramentas.football = football;
+setTimeout(() => football.tick(), 10 * 1000);
+setInterval(() => football.tick(), 60 * 1000);
 ferramentas.voos = voos;
 home.sair.voos = () => voos.listar();
 setTimeout(() => voos.atualizarTodos({ soAtivos: true }).catch(() => {}), 120 * 1000);

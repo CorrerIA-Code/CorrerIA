@@ -259,6 +259,7 @@ class CodigoDeBarras(Base):
             S._integracao_de = orig_int
 
         # Sem InventarIA: um pedido só às bases abertas (a v3); o product_type diz qual delas tem o produto
+        S.FACTS = S.open_facts.OpenFacts("EconomIA", per_minute=1000)
         for tipo, fonte in (("beauty", "Open Beauty Facts"), ("product", "Open Products Facts"), ("petfood", "Open Pet Food Facts"),
                             ("food", "Open Food Facts"), ("novo", "Open Food Facts"), (None, "Open Food Facts")):
             lj.off["7891000100103"] = {"product_type": tipo, "product_name_pt": "Shampoo Suave", "brands": "Marca Exemplo", "quantity": "400 ml"}

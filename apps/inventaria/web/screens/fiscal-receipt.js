@@ -298,6 +298,7 @@ export function openCupomFiscal(opts = {}) {
       if (r.ean_achados) partes.push(`${r.ean_achados} pelo código de barras`);
       if (r.ia_achados) partes.push(`${r.ia_achados} pela IA`);
       st.info = partes.length ? `Nomes completos identificados: ${partes.join(" e ")}.` : "Nenhum nome novo encontrado para completar.";
+      if (r.ean_faltam && st.itens.some((i) => !i.ean_achado && !i.ia_achado)) st.info += r.ean_faltam === 1 ? " Falta 1 código de barras: tente de novo em um minuto." : ` Faltam ${r.ean_faltam} códigos de barras: tente de novo em um minuto.`;
       st.ocupado = "";
     } catch (e) { st.ocupado = ""; st.erro = e.message || "Não consegui completar os nomes."; }
     pintar();

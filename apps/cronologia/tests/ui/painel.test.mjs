@@ -864,6 +864,18 @@ describe("the panel on the screen", () => {
     assert.match(h, /class="pn-ft entra"[^>]*>\s*<img[^>]*class="fundo"[^>]*src="\/correria/, "only the new one comes in");
     assert.equal((h.match(/alt="Foto do álbum"/g) || []).length, 1);
   });
+  it("a Foto da NASA do dia: o título, a explicação e o nome de quem fez, embaixo da foto", () => {
+    const foto = "/correria/api/fotos/0123456789abcdef";
+    const legenda = { titulo: "Nebulosa da Ana", texto: "Uma nuvem de gás.", credito: "Beto Exemplo" };
+    assert.deepEqual(cleanQuadro({ foto, titulo: "Foto da NASA do dia", legenda: { ...legenda, x: 1 } }), { foto, titulo: "Foto da NASA do dia", n: 1, de: 1, legenda });
+    for (const bad of [null, "x", {}, { texto: "sem título" }]) assert.equal("legenda" in cleanQuadro({ foto, legenda: bad }), false);
+    const app = new App();
+    app._embedChat = true;
+    app._blocos = cleanBlocos({ meio_meio: { foto, titulo: "Foto da NASA do dia", legenda } });
+    const h = render(app._renderPainel({ head: nothing, events: EVENTS, memo: nothing, placar: nothing })).html;
+    assert.match(h, /<div class="pn-ft-leg"><b>Nebulosa da Ana<\/b><p>Uma nuvem de gás\.<\/p><small>Crédito: Beto Exemplo<\/small><\/div>/);
+    assert.match(h, /alt="Nebulosa da Ana"/);
+  });
   it("1.148.0: the Acontecendo agora alone in a block (the CorrerIA 1.84.0); the A seguir with it only when it is not in view", () => {
     assert.deepEqual(cleanQuadro({ fixo: "agora", titulo: "Acontecendo agora" }), { fixo: "agora", titulo: "Acontecendo agora", n: 1, de: 1 });
     const app = new App();
@@ -949,6 +961,22 @@ describe("the panel on the screen", () => {
     assert.match(h, /class="pn-tp-dias" style="--n:5"/);
     assert.match(h, /<li class="chove"><span class="d"[^>]*>Hoje/, "80% of rain: blue");
     assert.match(text(v), /Hoje\s*26°\s*18°\s*80%/);
+  });
+  it("o Tempo leva a qualidade do ar, com o que evitar quando ela está ruim", () => {
+    const T = { agora: { cond: "sunny", texto: "Sol", temp: 25 }, dias: [] };
+    const air = { indice: 180.2, nivel: "bad", palavra: "Ruim", evitar: "Evite exercício ao ar livre." };
+    assert.deepEqual(cleanTempo({ ...T, ar: air }).ar, { indice: 180, palavra: "Ruim", evitar: "Evite exercício ao ar livre.", bad: true });
+    assert.equal(cleanTempo({ ...T, ar: { indice: 40, nivel: "good", palavra: "Boa" } }).ar.bad, false);
+    for (const ar of [undefined, "x", { palavra: "Boa" }, { indice: 40 }]) assert.equal(cleanTempo({ ...T, ar }).ar, undefined, "o CorrerIA de antes não manda");
+    const app = new App();
+    app._embedChat = true;
+    const draw = (ar) => {
+      app._blocos = cleanBlocos({ esquerda: { titulo: "Tempo", n: 1, de: 1, linhas: [{ nome: "Agora", valor: "x" }], tempo: { ...T, ar } }, meio: null });
+      return app._renderPainel({ head: nothing, events: EVENTS, memo: nothing });
+    };
+    assert.match(text(draw(air)), /Ar:\s*Ruim · 180\s*Evite exercício ao ar livre\./);
+    assert.match(render(draw(air)).html, /class="pn-tp-air bad"/);
+    assert.doesNotMatch(render(draw(undefined)).html, /pn-tp-air/);
   });
   it("cleanQuadro: only text, a few lines; nothing to show is null (1.121.0)", () => {
     assert.equal(cleanQuadro(null), null);

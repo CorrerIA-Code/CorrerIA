@@ -27,7 +27,7 @@ const hora = (h, m = 0) => at(2026, 11, 2, h, m).getTime();
 const dentista = (extra = {}) => ({ uid: "dent", summary: "Dentista", start: as(15), end: as(16), location: "Clínica Boa Vista", ...extra });
 
 /** O EconomIA de mentira: responde os minutos da vez (o último vale para as seguintes); um texto é o erro. */
-function casa({ eventos = [dentista()], minutos = [35], voos = [], app = {}, tem = true } = {}) {
+function casa({ eventos = [dentista()], minutos = [35], voos = [], app = {}, tem = true, credito } = {}) {
   const store = new Store(dir, makeLog());
   store.setApp({ sair_on: true, ...app });
   const sent = [];
@@ -49,7 +49,7 @@ function casa({ eventos = [dentista()], minutos = [35], voos = [], app = {}, tem
       pedidos.push([local, quando]);
       const m = minutos.length > 1 ? minutos.shift() : minutos[0];
       if (typeof m === "string") throw new Error(m);
-      return { lugar: "Clínica Boa Vista", endereco: "Rua das Flores, 120", lat: 1, lon: 2, minutos: m, sem_transito: 20, km: 12 };
+      return { lugar: "Clínica Boa Vista", endereco: "Rua das Flores, 120", lat: 1, lon: 2, minutos: m, sem_transito: 20, km: 12, ...(credito ? { credito } : {}) };
     },
   };
   home.rebuild();
@@ -131,6 +131,14 @@ describe("a hora de sair", () => {
     await ate(hora(14, 12));
     const a = avisos().at(-1);
     assert.deepEqual([titulo(a), a.data.silent], ["🚗 Saia às 14:17: Dentista", undefined]);
+  });
+
+  it("pelo TomTom, o crédito que ele pede vai no aviso e na tela", async () => {
+    const { sair, avisos, ate } = casa({ credito: "© TomTom" });
+    sair.guarda(ANA, "dent", 0);
+    await ate(hora(13, 56));
+    assert.match(avisos().at(-1).message, /^35 minutos até Clínica Boa Vista \(© TomTom\)/);
+    assert.equal(Object.values(sair.indice().agora)[0].credito, "© TomTom");
   });
 
   it("sem o trânsito até uma hora antes, um aviso diz; e o registro, uma vez", async () => {

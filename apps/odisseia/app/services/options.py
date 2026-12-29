@@ -3,6 +3,7 @@ import re
 import threading
 from datetime import date
 
+from integrations import gamerpower
 from integrations import igdb as G
 from services import regras as R
 from services import ritmo as RT
@@ -16,8 +17,10 @@ from integrations import catalogs
 from integrations import correria_odisseia as correria
 from integrations import home_assistant
 from integrations import sensors
+from services import free_games
 from services import news
 from services import prices
+from services import ratings
 from services import stores
 from services import streaming
 from services import together
@@ -31,7 +34,7 @@ def estado(usuario=""):
             "categorias": d["categorias"], "ajustes": d["ajustes"], "hoje": settings.agora_iso()[:10],
             "pessoas": home_assistant.pessoas_tela(), "eu": home_assistant.eu(usuario), "tmdb": catalogs.estado_tmdb(), "igdb": catalogs.estado_igdb(), "gb": catalogs.estado_gb(),
             "correria": {"ligado": d["ajustes"]["correria"], "ultimo": correria.CORRERIA.ultimo}, "lojas": stores.estado_lojas(d), "novas": news.nov_novas(d), "jogado": stores.bib_jogado(d), "juntos": together.juntos_tela(d, usuario),
-            "ritmo": RT.medir(progress.prog_ler(), date.fromisoformat(settings.agora_iso()[:10])), "saidas": streaming.estado_saidas(), "saem": streaming.saidas_da_lista(d), "sagas": streaming.sagas_novas(d)}
+            "ritmo": RT.medir(progress.prog_ler(), date.fromisoformat(settings.agora_iso()[:10])), "saidas": streaming.estado_saidas(), "omdb": ratings.card(), "free": free_games.state(d), "saem": streaming.saidas_da_lista(d), "sagas": streaming.sagas_novas(d)}
 
 
 def mudar_ajustes(corpo):
@@ -43,7 +46,7 @@ def mudar_ajustes(corpo):
                 raise ValueError("Cor desconhecida.")
             a["cor"], a["cor_dia"] = corpo["cor"], False
         for k in ("cor_dia", "quem", "correria", "ia", "sensores", "historico", "novidades", "nov_aviso", "nov_grandes", "sai_aviso", "ser_aviso", "ser_saida", "sagas", "backup_auto",
-                  *("loja_" + x for x in R.LOJAS), "precos", "pre_aviso", "gratis", "gra_aviso"):
+                  *("loja_" + x for x in R.LOJAS), "precos", "pre_aviso", "gratis", "gra_aviso", "free_games"):
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError(f"{k}: ligado ou desligado.")
@@ -65,6 +68,10 @@ def mudar_ajustes(corpo):
                 if not isinstance(p, list) or R.pessoas_validas(p) != list(dict.fromkeys(p)):
                     raise ValueError(f"{k}: as pessoas do Home Assistant (person.…).")
                 a[k] = R.pessoas_validas(p)
+        if "free_stores" in corpo:  # As lojas dos Jogos grátis
+            if gamerpower.chosen_stores(corpo["free_stores"]) != corpo["free_stores"]:
+                raise ValueError("free_stores: as lojas da tela, na ordem dela.")
+            a["free_stores"] = corpo["free_stores"]
         if "servicos" in corpo:  # Só o que a pessoa tocou; igual ao que o GerencIA diz, a decisão sai (a assinatura cancelada lá sai daqui)
             p = corpo["servicos"]
             if not isinstance(p, dict) or not p or any(not isinstance(v, bool) or not str(k).strip() for k, v in p.items()):
@@ -104,7 +111,7 @@ def mudar_ajustes(corpo):
                 a[k] = corpo[k]
         store.salvar_titulos(d)
     # O que o + cria (os novos do correria.json) segue os tipos ligados; O recursos, também o histórico e a IA
-    if any(k in corpo for k in ("correria", "tipos", "historico", "ia", "novidades", "precos", "gratis", "sagas", *("loja_" + x for x in R.LOJAS))):
+    if any(k in corpo for k in ("correria", "tipos", "historico", "ia", "novidades", "precos", "gratis", "free_games", "free_stores", "sagas", *("loja_" + x for x in R.LOJAS))):
         correria.publicar_correria()
     # Ligou uma loja já conectada, lê de novo; ligou o Grátis na Epic, olha já
     for x in R.LOJAS:
@@ -114,6 +121,8 @@ def mudar_ajustes(corpo):
         threading.Thread(target=streaming.sagas_ja, daemon=True).start()
     if corpo.get("gratis") is True:
         threading.Thread(target=prices.gratis_atualizar, daemon=True).start()
+    if corpo.get("free_games") is True or corpo.get("free_stores"):
+        threading.Thread(target=free_games.refresh, daemon=True).start()
     if corpo.get("backup_auto") is True:  # Ligou, olha já se falta um
         threading.Thread(target=backup.backup_sozinho, daemon=True).start()
     if "sensores" in corpo:  # Ligou, publica já; desligou, tira do Home Assistant

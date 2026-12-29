@@ -33,6 +33,7 @@ from services import calc
 from integrations import cambio
 from services import cofrinho
 from integrations import cotacoes
+from integrations import cvm
 from services import graficos_gerencia as graficos
 from services import horas
 from integrations import integracao
@@ -41,7 +42,7 @@ from services import vencimentos
 from ai import conversation, reading, requests_gerencia as requests, speech, tools, usage, whatsapp
 from data import backup, exports, house, imports, store, tables
 from helpers import pdf_passwords
-from integrations import apps, bill_emails, card_purchases, central_bank, energy, home_assistant, open_finance, quotes, sensors
+from integrations import apps, bill_emails, card_purchases, central_bank, energy, fund_quotas, home_assistant, open_finance, quotes, sensors
 from reports import charts, opportunities, wealth
 from services import benefits, card_limit, investment_offers, promotions, savings_tips, work_hours
 from shared import ws_ha
@@ -59,7 +60,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # o erro que o app não previu: o texto do programa, em inglês, fica no Registro, e a tela diz o que fazer
 NAO_DEU = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do GerencIA."
 DISCO_CHEIO = "O disco do Home Assistant está cheio. Nada foi salvo."
-COM_FRASE = (home_assistant.ErroHA, voz.ErroVoz, bens.ErroBens, central_ia.Erro, cotacoes.Erro, cambio.Erro, brasilapi.Erro)
+COM_FRASE = (home_assistant.ErroHA, voz.ErroVoz, bens.ErroBens, central_ia.Erro, cotacoes.Erro, cvm.Erro, cambio.Erro, brasilapi.Erro)
 
 
 def frase_do_erro(e):
@@ -71,7 +72,7 @@ def frase_do_erro(e):
 
 # Gravar, trocar, apagar, ligar ou tirar uma chave ou conta da casa é só de quem administra. As rotas que mexem nelas e, em cada uma, o que continua
 # de todos: usar o que já está guardado e escolher as contas do extrato
-DAS_CHAVES = {"/api/emails/conta": set(), "/api/cotacoes": {"atualizar"}, "/api/bancos": {"atualizar", "conta", "on"}}
+DAS_CHAVES = {"/api/emails/conta": set(), "/api/cotacoes": {"atualizar"}, "/api/fundos": {"atualizar", "procurar"}, "/api/bancos": {"atualizar", "conta", "on"}}
 
 
 def mexe_nas_chaves(p, corpo):
@@ -196,6 +197,8 @@ class Handler(Pedido):
                                                        for b in brasilapi.LISTA]})
             if p == "/api/cotacoes":  # As cotações da B3 (a chave da brapi, só o fim)
                 return self.enviar(200, quotes.cotacoes_estado())
+            if p == "/api/fundos":  # A cota dos fundos, pela CVM
+                return self.enviar(200, fund_quotas.state())
             if p == "/api/previsao":  # A previsão de gastos do mês (o cartão do Agora)
                 return self.enviar(200, calc.previsao_mes(store.ler()))
             if p == "/api/memoria-ia":  # A Memória da IA, de todos os apps
@@ -350,11 +353,11 @@ class Handler(Pedido):
                 c = self.corpo_json()
                 bill_emails.email_resto(str(c.get("id") or ""), c.get("lancamentos"), c.get("investimentos"), c.get("sem_fixo") is True, c.get("vistas"))
                 return self.enviar(200, bill_emails.emails_estado())
-            if p in DAS_CHAVES:  # a conta de e-mail sem o Home Assistant, a chave da brapi e os bancos pelo Open Finance
+            if p in DAS_CHAVES:  # a conta de e-mail sem o Home Assistant, a chave da brapi, a cota dos fundos e os bancos pelo Open Finance
                 c = self.corpo_json()
                 if mexe_nas_chaves(p, c) and self.recusado("chaves", corpo_lido=True):
                     return None
-                return self.enviar(200, {"/api/emails/conta": bill_emails.caixa_mudar, "/api/cotacoes": quotes.cotacoes_mudar, "/api/bancos": open_finance.bancos_mudar}[p](c))
+                return self.enviar(200, {"/api/emails/conta": bill_emails.caixa_mudar, "/api/cotacoes": quotes.cotacoes_mudar, "/api/fundos": fund_quotas.change, "/api/bancos": open_finance.bancos_mudar}[p](c))
             if p == "/api/emails/procurar":
                 return self.enviar(200, bill_emails.email_procurar())
             if p == "/api/emails/simular":
@@ -562,6 +565,9 @@ def rotina():
                 d = store.ler()
             if quotes.cotacoes_na_hora():
                 quotes.atualizar_cotacoes()
+                d = store.ler()
+            if fund_quotas.is_due():
+                fund_quotas.quietly()
                 d = store.ler()
             hoje = date.today().isoformat()
             if d.get("investimentos") and not any(h.get("d") == hoje for h in d.get("historico", [])):

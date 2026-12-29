@@ -5,13 +5,14 @@ from shared import administra
 from shared import ws_ha
 from integrations import whatsapp
 from services import config
+from services import outside_keys
 import settings
 
 # O que troca ou apaga os dados de todos. Exportar e Criar backup continuam de qualquer pessoa da casa
 SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
             # As chaves das IAs e do YouTube e as contas do Google, do Gemini Notebook e do Outlook são uma só, da casa toda. Escolher o que fazer
             # com elas (listas, agendas, notebook, modelo) e testar continuam de todos
-            **dict.fromkeys(("/api/central/chave", "/api/youtube/chave", *("/api/google/" + r for r in ("cliente", "outro", "esquecer", "login", "concluir", "sair")),
+            **dict.fromkeys(("/api/central/chave", "/api/youtube/chave", "/api/services/key", *("/api/google/" + r for r in ("cliente", "outro", "esquecer", "login", "concluir", "sair")),
                              *("/api/notebook/" + r for r in ("cliente", "esquecer", "login", "concluir", "desconectar")),
                              *("/api/outlook/" + r for r in ("cliente", "esquecer", "login", "cancelar", "sair")),
                              "/api/spotify/client", "/api/spotify/forget", "/api/rastreio/chave", "/api/rastreio/documento"), "chaves")}  # O login do Spotify é de cada pessoa
@@ -40,7 +41,7 @@ def recusa_dados(caminho, user_id):
 def mexe_em_chave(corpo):
     """Este pedido ao /api/config grava, troca ou apaga uma chave ou a conta do WhatsApp? O token e a chave secreta vazios
     não mudam nada, e o ID do número igual ao de agora também não; as outras chaves, vazias, apagam."""
-    return (any(str(corpo.get(k) or "").strip() for k in ("token", "segredo")) or any(k in corpo for k in ("youtube_chave", *(f"{p}_chave" for p in settings.CHAVE_RE)))
+    return (any(str(corpo.get(k) or "").strip() for k in ("token", "segredo")) or any(k in corpo for k in ("youtube_chave", *outside_keys.FIELDS, *(f"{p}_chave" for p in settings.CHAVE_RE)))
             or ("numero_id" in corpo and whatsapp.so_digitos(corpo.get("numero_id")) != config.ler_config()["numero_id"]))
 
 

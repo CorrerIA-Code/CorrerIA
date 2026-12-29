@@ -28,6 +28,7 @@ import { AnexosMixin } from "../screens/routines/anexos-ui.js";
 import { MedInfoMixin } from "../screens/routines/medinfo-ui.js";
 import { AvisarMixin } from "../screens/calendar/avisar-ui.js"; // O Avisar antes
 import { TempoMixin } from "../screens/calendar/tempo-ui.js"; // A chuva nos compromissos e os avisos do INMET
+import { FootballMixin } from "../screens/settings/football.js";
 import { SairMixin } from "../screens/calendar/sair-ui.js"; // A hora de sair para o compromisso
 import { DiaristaMixin } from "../screens/now/diarista-ui.js"; // O dia da diarista
 import { VacinasMixin } from "../screens/family/vacinas-ui.js"; // Vacinas em dia
@@ -88,7 +89,7 @@ const JANELA = typeof location !== "undefined" ? janelaDe(location.search) : nul
 // O histórico da janela na memória (a caixa de seleção e a de horário também não tocam no do navegador)
 if (JANELA && typeof window !== "undefined") historicoNaMemoria(window);
 
-class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))) {
+class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement)))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
     _busca: { state: true }, // A busca rápida ({chave: texto})
@@ -249,7 +250,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     window.addEventListener("resize", this._onSlotResize);
     // the CorrerIA tells back whether its Conversa is open; This panel has the two blocks, and whether the Placar shows 1.145.0: the nine blocks
     // (the CorrerIA 1.76.0), and which of the fixed ones have something to show (tem)
-    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._placarAqui(), tem: this._fixosTem(), youtube: true, spotify: true, fotos: true });
+    if (EMBED_CHAT) this._tellParent("pronto", { blocos: 9, placar: this._placarAqui(), tem: this._fixosTem(), youtube: true, spotify: true, fotos: true, legenda: true });
     // /app/<slug>/mais/rotinas (the link of a round of the CorrerIA): the panel of the Home Assistant passes the rest of the address by message,
     // also to a screen that was already open
     if (!EMBED && !this._janela) {
@@ -444,6 +445,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
         this._refreshAi(false);
         this._loadUsage();
         this._loadVoos();
+        this._loadFootball();
         if (this._memoriaOn()) this._loadMemoria(true);
         this._loadFolhas(); // Se há um MemorIA que conta as folhas
         // O servidor lê o registro de novo: o Google Health que acabou de entrar no Home Assistant aparece aqui

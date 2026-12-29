@@ -11,7 +11,7 @@ O **ingresso** do alto mostra quantos episódios, filmes e jogos saem hoje. Sem 
 - **Novidades para ler** (com as Novidades dos jogos ligadas): os jogos com novidade que ninguém leu. A novidade conta como lida quando aparece na tela, em todos os aparelhos.
 - **Novos episódios**: as séries com episódio saindo nos próximos 30 dias.
 - **Vão sair**: os filmes em Quero ver e os jogos em Quero jogar que ainda não saíram. A data do filme é a da estreia no Brasil, nos cinemas ou no streaming; sem ela, a principal do TMDB.
-- **Grátis na Epic** e **Em promoção**, com cada um ligado.
+- **Grátis na Epic**, **Jogos grátis** e **Em promoção**, com cada um ligado.
 - **Quero ver**, **Quero jogar** e **Quero ler**: os mais recentes; **Ver todos** abre as **Mídias**. No fim da linha, um toque começa: **Jogando**, **Lendo**, o próximo episódio ou **Visto**, com **Desfazer**.
 
 ### O que ver hoje

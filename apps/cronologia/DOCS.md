@@ -104,6 +104,7 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 - **Anotações** abre a folha no lugar da Conversa: a de agora; sem ela, a última aberta neste aparelho; sem nenhuma, a próxima. Ela fecha sozinha no tempo do **Recolher** da Conversa, até 120 minutos, e o **Fixar** deixa aberta. Com uma das duas fixada, ficam as duas.
 - **Visita**, com a **Visita em casa** ligada lá: tira do painel e do **Procurar** os remédios, as contas e o valor que falta no cofrinho do Placar. Volta com outro toque ou à meia-noite.
 - **Os quadros**: são nove blocos, três em cada coluna, para as listas de sensores do Home Assistant, os quadros prontos, as fotos de um álbum do Google Fotos e as partes do painel (o A seguir, o Depois, as Tarefas do dia, o Acontecendo agora, a folha do MemorIA e o Placar). As setas **‹ ›** de um bloco passam de lista.
+- **Qualidade do ar**: com ela ligada no CorrerIA, o quadro **Tempo** diz se o ar está bom e, quando está ruim, o que evitar.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Calendário
 
@@ -124,6 +125,22 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/calendarios.webp" width="260" alt="Os calendários"></p>
 
 **Mais › Calendários** traz os calendários por integração. Em cada um: o nome, a cor, **De quem** e mostrar ou esconder. Com uma pessoa em De quem, o CronologIA mostra o nome dela no lugar do calendário. Ali ficam também o calendário padrão para eventos novos e os atalhos para adicionar calendários.
+
+### Jogos do time
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/football.webp" width="260" alt="O cartão Futebol"></p>
+
+Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. Vem desligado.
+
+1. Crie uma chave grátis em [football-data.org](https://www.football-data.org/client/register). Ela chega por e-mail.
+2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.
+3. Escolha o **Campeonato** e o **Time**.
+
+- O plano grátis tem o Brasileirão, a Champions League, a Copa do Mundo, a Eurocopa e os campeonatos da Inglaterra (duas divisões), da Espanha, da Itália, da Alemanha, da França, de Portugal e da Holanda. A Libertadores, a Copa do Brasil e os estaduais ficam de fora.
+- Aparecem os jogos das últimas 2 semanas e dos próximos 90 dias. O jogo sem horário certo e o adiado ficam no dia todo.
+- O CronologIA pergunta de 6 em 6 horas e, durante um jogo, de 10 em 10 minutos. No plano grátis, o placar chega com atraso.
+- Os jogos não vão para os seus calendários, não contam como algo a fazer e não avisam no celular. **Mostrar os jogos na agenda** desliga sem apagar a chave.
+- Pela Conversa, com o CorrerIA: «quando é o próximo jogo?», «quanto foi o jogo de ontem?».
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Criar, editar e apagar
 
@@ -654,18 +671,18 @@ O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manuten�
 
 O celular avisa a hora de sair de casa para um compromisso com **Local**, com o trânsito daquele momento. Começa desligado.
 
-1. No **EconomIA**, em **Google Places**, ligue **Hora de sair do CronologIA**. É a mesma chave do Google que ele usa no mapa das lojas.
+1. No **EconomIA**, em **Mais › Configurações › Integrações › Mais fontes de preço**, ponha a chave grátis do **TomTom**, sem cartão, e ligue **Hora de sair do CronologIA**. Quem já tem a chave do **Google Places** pode usar a dela: a mesma opção está lá.
 2. Aqui, ligue **Mais › Configurações › Integrações › Hora de sair**.
 3. No compromisso, preencha o **Local** e escolha em **Avisar a hora de sair, para chegar**: **Na hora**, **10 min antes**, **2 h antes** ou, em **Outro**, até 12 horas antes.
 
-- Embaixo da escolha aparece o lugar que o Google achou. Se for outro, escreva no **Local** a rua, o número e a cidade.
+- Embaixo da escolha aparece o lugar achado. O TomTom acha pelo endereço; o Google, também pelo nome do lugar. Se for outro, escreva no **Local** a rua, o número e a cidade.
 - Meia hora antes de sair, a contagem aparece na tela bloqueada, no iPhone com iOS 17.2 e no Android 16 ou mais novos. Nos outros, chega um aviso comum. Se o trânsito muda, ela muda calada; se piora 5 minutos ou mais, toca de novo.
 - Na hora de sair, o aviso toca, com o botão **Abrir o mapa**. Com um voo acompanhado no mesmo dia, que sai até 8 horas depois do começo do compromisso, traz o horário, o terminal e o portão.
 - Recebe a pessoa do calendário; num calendário sem dono, todos. Vale também nos calendários do Google e do Outlook.
 - A conta sai de casa, de carro: nos dias marcados em **Dias fora**, não avisa. O compromisso de dia todo e a reunião pela internet também não têm o aviso.
-- Se o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu.
+- Se o endereço não for achado, ou o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu, sem inventar uma hora.
 
-**O que vai para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
+**O que vai para o TomTom ou para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
 
 ### O tempo na agenda
 
@@ -1380,6 +1397,13 @@ O passo a passo do site está no manual do CorrerIA.
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o CronologIA abrir as pastas dele (`/data`, `share/cronologia` e `media/cronologia`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do CronologIA.
+
+### Os serviços de fora
+
+O que sai para cada serviço grátis, só com ele ligado:
+
+- **football-data.org** (`api.football-data.org`): a sua chave, o campeonato, o número do time e as datas. A agenda e as pessoas não vão.
+- **TomTom** (`api.tomtom.com`), pelo EconomIA, com a Hora de sair: o texto do **Local** e onde fica a casa.
 
 O CronologIA só faz isto no Home Assistant:
 

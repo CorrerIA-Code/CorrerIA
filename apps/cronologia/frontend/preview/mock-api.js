@@ -1,6 +1,8 @@
 // In-memory stand-in for the CronologIA server, used by the preview page.
 import { createCalendars, createTodos } from "./fake-calendars.js";
 import { MockApagados } from "./mock-apagados.js";
+import { withFootball } from "./mock-football.js";
+import { withVoice } from "./mock-voice.js";
 import { mockPlaces } from "./mock-places.js";
 import { Todos } from "../../rootfs/app/integrations/todos.js";
 import { junta, ultimas } from "../../rootfs/app/services/medidas-regras.js";
@@ -22,8 +24,9 @@ import { turnosDe, depoisDe, aVez } from "../../rootfs/app/services/reveza.js";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
-export class MockApi {
+export class MockApi extends withFootball(withVoice(Object)) {
   constructor() {
+    super();
     this.model = createCalendars();
     this.fora = new MockApagados(this.model); // 1.231.0: Dados › Apagados
     this.prefs = { calendars: {}, app: { resolvia_on: true, gerencia_on: true, memoria_on: true, todo_hidden: ["todo.problem_list"], week_start: 1, score: { enabled: true, participants: ["Aurora", "Davi"], period: "semana", anchor: null, notify: true, manual: true }, demerits: [{ id: "toalha01", title: "Toalha molhada na cama", points: 5 }, { id: "louca001", title: "Louça suja na pia", points: 5 }, { id: "luzacesa", title: "Luz acesa sem ninguém", points: 2 }] } };
@@ -259,6 +262,7 @@ export class MockApi {
       contagens: (this.contagem.sync(), this.contagem.indice()), // 1.253.0: os dias que faltam
       malas: (this.malas.arruma(), this.malas.indice()), // 1.255.0: os remédios da viagem
       folhas: this.prefs.app.folhas_on ? this.folhasDe || {} : {}, // 1.254.0: o Como se faz
+      football: this.football.index(),
       tempo: this.tempo || { tem: true }, // 1.237.0: a previsão e os avisos do INMET
       diarista: this._diarista(), // 1.242.0: o dia da diarista
       // 1.244.0: a última medida de cada um
@@ -1087,21 +1091,6 @@ export class MockApi {
   // In the preview nothing leaves the page.
   exportUrl() {
     return null;
-  }
-
-  async voiceStatus() {
-    const sel = (this.prefs.app && this.prefs.app.voice_engine) || "";
-    const options = [
-      { id: "stt.home_assistant_cloud", name: "Home Assistant Cloud" },
-      { id: "stt.faster_whisper", name: "faster-whisper" },
-    ];
-    const e = options.find((o) => o.id === sel) || options[0];
-    return { ready: true, engine: e.id, language: "pt-BR", name: e.name, chosen: !!sel, selected: sel, missing: false, options, auto: { engine: options[0].id, name: options[0].name } };
-  }
-
-  async voiceText() {
-    await wait(700);
-    return { text: "Dentista quinta às 15 horas na Clínica Sorriso", engine: "stt.home_assistant_cloud" };
   }
 
   async extract({ text, images, tipo }) {

@@ -66,6 +66,7 @@ import "./components/ai-card.js";
 import "./screens/bill-emails.js";
 import "./screens/energy.js";
 import "./screens/quotes-and-passwords.js";
+import "./screens/fund-quotas.js";
 import "./screens/bank-form.js";
 import "./components/suggestions.js";
 import "./components/search.js";

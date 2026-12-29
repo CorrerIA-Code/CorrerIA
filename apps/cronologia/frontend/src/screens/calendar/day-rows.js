@@ -1,6 +1,6 @@
 // As linhas de um dia: o cabeçalho, os feriados e cada compromisso, em todas as telas que as mostram. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { partLeft, saiNome } from "../routines/labels.js";
+import { partLeft, saiNome, footballInfo } from "../routines/labels.js";
 import { everyLabel, cadaLabel, periodInfo } from "../../../../rootfs/app/services/kinds.js";
 import { colorVars, plural, WEEKDAYS_SHORT, hm, startOfDay, sameDay, dayDiff, dayLabel, rruleLabel } from "../../helpers/util.js";
 import { feriado, icon } from "../../core/keys.js";
@@ -79,11 +79,11 @@ export const DayRows = (Base) => class extends Base {
     const live = !done && e.start.getTime() <= now && e.end.getTime() > now && !e.allDay;
     // a dose of a day that is over, not taken: an X where the check would be
     const missed = !done && k && k.kind === "remedio" && startOfDay(e.start) < startOfDay(new Date(now));
-    const extra = e.odisseia ? [saiNome(e.odisseia), e.odisseia.quem.join(", ")] : k ? (k.kind === "remedio" ? [k.dose, k.who] : k.kind === "conta" && k.value != null ? [this._money(k.value)] : [this._quemDe(e)]) : [];
+    const extra = e.odisseia ? [saiNome(e.odisseia), e.odisseia.quem.join(", ")] : e.football ? [footballInfo(e.football)] : k ? (k.kind === "remedio" ? [k.dose, k.who] : k.kind === "conta" && k.value != null ? [this._money(k.value)] : [this._quemDe(e)]) : [];
     const sub = [...extra, e.location].filter(Boolean).join(" · ");
     const tempo = this._renderTempo(e);
     // the calendar: smaller and in italics, apart from the rest of the line
-    const calName = showCal ? (cal ? this._calLabel(cal) : e.gerencia ? "GerencIA" : e.odisseia ? "OdisseIA" : e.todo ? `${e.todo.listName} · ResolvIA` : "") : "";
+    const calName = showCal ? (cal ? this._calLabel(cal) : e.gerencia ? "GerencIA" : e.odisseia ? "OdisseIA" : e.football ? "Futebol" : e.todo ? `${e.todo.listName} · ResolvIA` : "") : "";
     // Marcar por outras pessoas: the initials on the right, one tap marks it done by that person
     const mk = (k || e.todo) && this._pickWho() ? this._markerOf(e, day) : null;
     // Feito em parte: the rest of a routine (on the day it went to): what was done and the points left

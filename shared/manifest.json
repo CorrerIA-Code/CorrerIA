@@ -674,6 +674,10 @@
     "correria",
     "inventaria"
    ],
+   "open_facts.py": [
+    "economia",
+    "inventaria"
+   ],
    "novidades.py": [
     "correria",
     "gerencia",
@@ -1102,6 +1106,10 @@
     "correria",
     "gerencia",
     "odisseia",
+    "economia",
+    "inventaria"
+   ],
+   "test_open_facts.py": [
     "economia",
     "inventaria"
    ],

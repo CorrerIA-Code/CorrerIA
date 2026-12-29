@@ -1,4 +1,4 @@
-"""O caminho de carro pelo Google, e a Hora de sair."""
+"""O caminho de carro, pelo TomTom ou pelo Google, e a Hora de sair."""
 import hashlib
 import json
 import math
@@ -9,12 +9,14 @@ from datetime import datetime, timezone
 
 from data import export, files as data_files
 from helpers import dates, text_economia as text
-from integrations import quotas, web
+from integrations import quotas, tomtom, web
 from services import restock
 import settings
 from stores import map as map_mod, names
 from assistant import schema
 
+# Com a chave do TomTom, a Hora de sair e a ordem do Roteiro são dele, sem o Google; com as duas chaves, o Google entra no que faltar. O TomTom não
+# deixa guardar as respostas: a distância até cada loja, que fica 30 dias, é só do Google.
 # De carro, pelo Routes do Google (a mesma chave do Google Places): a distância e o tempo da casa a cada loja (computeRouteMatrix) e a ordem
 # das lojas do Roteiro (computeRoutes com optimizeWaypointOrder). Cada loja é pedida uma vez a cada 30 dias; a casa entra só como um resumo
 # (sha256) no arquivo, nunca no registro. Sem a chave ou com o Routes desligado, a linha reta.
@@ -94,6 +96,16 @@ def _ponto(la, lo):
     return {"location": {"latLng": {"latitude": la, "longitude": lo}}}
 
 
+def tem_rotas():
+    """Alguém dá o caminho de carro: o TomTom ou o Google."""
+    return bool(tomtom.key() or map_mod.google_chave())
+
+
+def erro_das_rotas():
+    """A linha na tela quando a chave que responde foi recusada; None quando está tudo certo."""
+    return tomtom.error() if tomtom.key() else _ROTAS["erro"] if map_mod.google_chave() else None
+
+
 def rotas_lojas(cfg, of):
     """{rede: {"km", "min"}} de carro, da casa a cada loja acompanhada (só a ida): o que tem menos de 30 dias e, o que falta,
     por um computeRouteMatrix. Sem a chave do Google ou sem a casa: {}."""
@@ -124,11 +136,49 @@ def rotas_lojas(cfg, of):
             if r in lugares and _rotas_fresco(x) and not x.get("sem")}
 
 
+def _roteiro_tomtom(c, paradas):
+    """{"ordem": [índices], "m", "s"} da casa pelas paradas e de volta, ou None."""
+    if not tomtom.key():
+        return None
+    try:
+        r = tomtom.drive([c, *paradas, c], best_order=len(paradas) > 1)
+    except settings.ErroBusca as e:
+        settings.log(f"TomTom: {e}")
+        return None
+    return {"ordem": r["order"] or list(range(len(paradas))), "m": r["meters"], "s": r["seconds"]}
+
+
+def _roteiro_google(c, paradas):
+    if not map_mod.google_chave():
+        return None
+    corpo = {"origin": _ponto(*c), "destination": _ponto(*c), "intermediates": [_ponto(*p) for p in paradas],
+             "travelMode": "DRIVE", "optimizeWaypointOrder": len(paradas) > 1}
+    try:
+        j = _routes_post(ROTAS_ROTA, corpo, map_mod.google_chave(), "routes.distanceMeters,routes.duration,routes.optimizedIntermediateWaypointIndex")
+    except settings.ErroBusca as e:
+        settings.log(f"Routes: {e}")
+        return None
+    rt = ((j or {}).get("routes") or [None])[0] if isinstance(j, dict) else None
+    if not isinstance(rt, dict) or not rt.get("distanceMeters"):
+        return None
+    _ROTAS["erro"] = None
+    return {"ordem": rt.get("optimizedIntermediateWaypointIndex") or list(range(len(paradas))), "m": int(rt["distanceMeters"]), "s": _segundos(rt.get("duration"))}
+
+
+def _na_ordem(ids, indices):
+    ordem = [ids[i] for i in indices if isinstance(i, int) and 0 <= i < len(ids)]
+    return ordem if sorted(ordem) == sorted(ids) else list(ids)
+
+
+def _roteiro_pronto(ids, r):
+    return {"ordem": _na_ordem(ids, r["ordem"]), "km": round(r["m"] / 1000, 1), "min": max(1, round(r["s"] / 60))}
+
+
 def rota_roteiro(cfg, of, ids):
-    """{"ordem": [rede], "km", "min"}: da casa pelas lojas e de volta, na melhor ordem (computeRoutes com
-    optimizeWaypointOrder), guardado por 30 dias; None sem dar (sem a chave, sem o lugar das lojas ou o Routes recusou)."""
-    ch = map_mod.google_chave()
-    lugares = _lojas_com_lugar(cfg, of) if ch else {}
+    """{"ordem": [rede], "km", "min", "credito"?}: da casa pelas lojas e de volta, na melhor ordem (computeRoutes com
+    optimizeWaypointOrder, guardado por 30 dias, ou o computeBestOrder do TomTom, sempre de agora); None sem dar (sem a chave, sem o lugar das lojas ou com
+    a chave recusada)."""
+    lugares = _lojas_com_lugar(cfg, of) if tem_rotas() else {}
     ids = [r for r in dict.fromkeys(ids or []) if r in lugares][:25]
     if not ids:
         return None
@@ -136,29 +186,23 @@ def rota_roteiro(cfg, of, ids):
         c = map_mod.casa(cfg)
     except Exception:  # noqa: BLE001
         return None
+    paradas = [lugares[r] for r in ids]
+    do_tomtom = _roteiro_tomtom(c, paradas)
+    if do_tomtom:
+        return dict(_roteiro_pronto(ids, do_tomtom), credito=tomtom.CREDIT)
     d = _rotas_ler(c)
     k = "|".join(sorted(ids))
     x = d["roteiros"].get(k)
     if not _rotas_fresco(x):
-        corpo = {"origin": _ponto(*c), "destination": _ponto(*c), "intermediates": [_ponto(*lugares[r]) for r in ids],
-                 "travelMode": "DRIVE", "optimizeWaypointOrder": len(ids) > 1}
-        try:
-            j = _routes_post(ROTAS_ROTA, corpo, ch, "routes.distanceMeters,routes.duration,routes.optimizedIntermediateWaypointIndex")
-        except settings.ErroBusca as e:
-            settings.log(f"Routes: {e}")
+        r = _roteiro_google(c, paradas)
+        if not r:
             return None
-        rt = ((j or {}).get("routes") or [None])[0] if isinstance(j, dict) else None
-        if not isinstance(rt, dict) or not rt.get("distanceMeters"):
-            return None
-        idx = rt.get("optimizedIntermediateWaypointIndex") or list(range(len(ids)))
-        ordem = [ids[i] for i in idx if isinstance(i, int) and 0 <= i < len(ids)]
-        x = {"ordem": ordem if sorted(ordem) == sorted(ids) else ids, "m": int(rt["distanceMeters"]), "s": _segundos(rt.get("duration")), "em": dates.hoje_br()}
+        x = {"ordem": _na_ordem(ids, r["ordem"]), "m": r["m"], "s": r["s"], "em": dates.hoje_br()}
         d["roteiros"][k] = x
         for velho in list(d["roteiros"])[:-40]:
             del d["roteiros"][velho]
         data_files.gravar_json(ROTAS_ARQ, d, modo=0o600)
-        _ROTAS["erro"] = None
-    return {"ordem": x["ordem"], "km": round(x["m"] / 1000, 1), "min": max(1, round(x["s"] / 60))}
+    return _roteiro_pronto(x["ordem"], dict(x, ordem=range(len(x["ordem"]))))
 
 
 # A Hora de sair do CronologIA. Ele manda só o Local de um compromisso; daqui sai o lugar achado (Text Search) e o tempo de carro da casa
@@ -167,12 +211,12 @@ def rota_roteiro(cfg, of, ids):
 LUGARES_ARQ = os.path.join(settings.DATA, "lugares.json")  # {local: {nome, endereco, lat, lon, em}}, por 30 dias (600)
 LUGARES_MAX = 200
 SAIR_LIMITE = 4500
-SAIR_ONDE = "Mais › Configurações › Integrações › Mais fontes de preço › Google Places › Hora de sair do CronologIA"
+SAIR_ONDE = "Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA"
 SAIR_CHEIO = "As consultas grátis do Google deste mês acabaram. A Hora de sair volta no dia 1º."
 
 
 def sair_ligado(cfg):
-    return restock.repor_ligado(cfg, "sair") and bool(map_mod.google_chave())
+    return restock.repor_ligado(cfg, "sair") and tem_rotas()
 
 
 def _sair_gasta(servico):
@@ -191,15 +235,7 @@ def lugar_do_local(local, perto):
     d = d if isinstance(d, dict) else {}
     if _rotas_fresco(d.get(k)):
         return d[k]
-    _sair_gasta("google_lugar")
-    corpo = {"textQuery": local, "pageSize": 1, "languageCode": "pt-BR", "regionCode": "BR",
-             "locationBias": {"circle": {"center": {"latitude": perto[0], "longitude": perto[1]}, "radius": 50000.0}}}
-    pl = next(iter(map_mod.google_post(map_mod.GOOGLE_TEXTO, corpo, map_mod.google_chave(), "places.id,places.displayName,places.formattedAddress,places.location").get("places") or []), {})
-    loc = pl.get("location") or {}
-    if loc.get("latitude") is None or loc.get("longitude") is None:
-        raise schema.ErroFerramenta("O Google não achou este lugar. Escreva o Local com a rua, o número e a cidade.")
-    achado = {"nome": text.texto((pl.get("displayName") or {}).get("text"), 80), "endereco": text.texto(pl.get("formattedAddress"), 160),
-              "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6), "em": dates.hoje_br()}
+    achado = dict(_lugar_google(local, perto), em=dates.hoje_br())
     d = {x: v for x, v in d.items() if _rotas_fresco(v)}
     d[k] = achado
     for velho in sorted(d, key=lambda x: d[x]["em"])[:-LUGARES_MAX]:
@@ -208,23 +244,71 @@ def lugar_do_local(local, perto):
     return achado
 
 
+def _lugar_google(local, perto):
+    _sair_gasta("google_lugar")
+    corpo = {"textQuery": local, "pageSize": 1, "languageCode": "pt-BR", "regionCode": "BR",
+             "locationBias": {"circle": {"center": {"latitude": perto[0], "longitude": perto[1]}, "radius": 50000.0}}}
+    pl = next(iter(map_mod.google_post(map_mod.GOOGLE_TEXTO, corpo, map_mod.google_chave(), "places.id,places.displayName,places.formattedAddress,places.location").get("places") or []), {})
+    loc = pl.get("location") or {}
+    if loc.get("latitude") is None or loc.get("longitude") is None:
+        raise schema.ErroFerramenta("O Google não achou este lugar. Escreva o Local com a rua, o número e a cidade.")
+    return {"nome": text.texto((pl.get("displayName") or {}).get("text"), 80), "endereco": text.texto(pl.get("formattedAddress"), 160),
+            "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6)}
+
+
 def hora_de_sair(dado):
     """{local, sair_em?, so_lugar?} -> {lugar, endereco, lat, lon} e, sem o so_lugar, {minutos, sem_transito, km}. O sair_em (segundos do
-    relógio) é quando a pessoa deve sair: o Google prevê o trânsito daquela hora."""
+    relógio) é quando a pessoa deve sair: vem o trânsito previsto para aquela hora. Com as duas chaves, o Google entra no que o TomTom não deu."""
     try:
         c = map_mod.casa()
     except Exception as e:  # noqa: BLE001
         settings.log(f"hora de sair: sem a localização da casa ({type(e).__name__})")
         raise schema.ErroFerramenta("O Home Assistant não disse onde fica a casa. Confira em Configurações › Áreas, etiquetas e zonas › Zonas.") from e
+    if tomtom.key():
+        try:
+            return _sair_pelo_tomtom(dado, c)
+        except settings.ErroBusca as e:
+            if not map_mod.google_chave():
+                raise schema.ErroFerramenta(str(e)) from e
+            settings.log(f"hora de sair: {e} Vai pelo Google.")
+    return _sair_pelo_google(dado, c)
+
+
+def _do_lugar(dado, c, achar):
+    local = text.texto(dado.get("local"), 200) or ""
+    if len(text.norm(local)) < 3:
+        raise schema.ErroFerramenta("Mande o local.")
+    lugar = achar(local, c)
+    return {"lugar": lugar["nome"], "endereco": lugar["endereco"], "lat": lugar["lat"], "lon": lugar["lon"]}
+
+
+def _sair_quando(dado):
+    """A hora de sair, se é entre daqui a pouco e um dia; None: agora."""
+    em = dado.get("sair_em")
+    return em if isinstance(em, (int, float)) and not isinstance(em, bool) and time.time() + 60 < em < time.time() + 86400 else None
+
+
+def _minutos(segundos):
+    return max(1, math.ceil(segundos / 60))
+
+
+def _sair_pelo_tomtom(dado, c):
+    out = dict(_do_lugar(dado, c, tomtom.find_place), credito=tomtom.CREDIT)
+    if dado.get("so_lugar") is True:
+        return out
+    r = tomtom.drive([c, (out["lat"], out["lon"])], leave_at=_sair_quando(dado))
+    return dict(out, minutos=_minutos(r["seconds"]), sem_transito=_minutos(r["seconds_free"]), km=round(r["meters"] / 1000, 1))
+
+
+def _sair_pelo_google(dado, c):
     try:
-        lugar = lugar_do_local(text.texto(dado.get("local"), 200) or "", c)
-        out = {"lugar": lugar["nome"], "endereco": lugar["endereco"], "lat": lugar["lat"], "lon": lugar["lon"]}
+        out = _do_lugar(dado, c, lugar_do_local)
         if dado.get("so_lugar") is True:
             return out
         _sair_gasta("google_transito")
-        corpo = {"origin": _ponto(*c), "destination": _ponto(lugar["lat"], lugar["lon"]), "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE"}
-        em = dado.get("sair_em")
-        if isinstance(em, (int, float)) and not isinstance(em, bool) and time.time() + 60 < em < time.time() + 86400:
+        corpo = {"origin": _ponto(*c), "destination": _ponto(out["lat"], out["lon"]), "travelMode": "DRIVE", "routingPreference": "TRAFFIC_AWARE"}
+        em = _sair_quando(dado)
+        if em:
             corpo["departureTime"] = datetime.fromtimestamp(em, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         j = _routes_post(ROTAS_ROTA, corpo, map_mod.google_chave(), "routes.duration,routes.staticDuration,routes.distanceMeters")
     except settings.ErroBusca as e:
@@ -235,7 +319,7 @@ def hora_de_sair(dado):
     r = next(iter((j or {}).get("routes") or []), None)
     if not r:
         raise schema.ErroFerramenta("O Google não achou um caminho de carro até este lugar.")
-    return dict(out, minutos=max(1, math.ceil(_segundos(r.get("duration")) / 60)), sem_transito=max(1, math.ceil(_segundos(r.get("staticDuration")) / 60)),
+    return dict(out, minutos=_minutos(_segundos(r.get("duration"))), sem_transito=_minutos(_segundos(r.get("staticDuration"))),
                 km=round(int(r.get("distanceMeters") or 0) / 1000, 1))
 
 
@@ -255,6 +339,13 @@ def _testar_rotas(c, loja, chave):
         return ""
     _ROTAS["erro"] = None
     return f" De carro até ela, pelo Routes: {names._km_txt(round(int(e.get('distanceMeters') or 0) / 1000, 1))} km, {names._min_txt(max(1, round(_segundos(e.get('duration')) / 60)))}."
+
+
+def testar_tomtom():
+    try:
+        return tomtom.test_key(map_mod.casa())
+    except Exception as e:  # noqa: BLE001 (sem a zona Casa)
+        return {"ok": False, "msg": settings.com_motivo("Falta dizer onde fica a casa: sem isso, o EconomIA não testa a chave.", f"TomTom: {type(e).__name__}")}
 
 
 def testar_google():

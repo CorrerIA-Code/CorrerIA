@@ -12,7 +12,7 @@ import { guardada, ic } from "./icons.js";
    apps: Hoje, 7 dias e Este mês; uma barra por dia (tocar mostra o dia); os tipos; Últimas chamadas recolhidas */
 // O WhatsApp é o responder no WhatsApp; o Resumo, o do dia e o da semana no celular. Um nome por tipo; quando o pedido foi por uma chave
 // daqui, a IA vem no fim («conversa:claude»: Conversa por chat (Claude API))
-const TIPO_USO = { whatsapp: 'Responder no WhatsApp', conversa: 'Conversa por chat', pesquisa: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana',
+const TIPO_USO = { whatsapp: 'Responder no WhatsApp', conversa: 'Conversa por chat', pesquisa: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana', quadro: 'Foto da NASA em português',
   arquivo: 'Ler fotos e PDFs', teste: 'Testar o modelo escolhido', golpe: 'Procurar sinais de golpe numa mensagem', encomenda: 'Ler e-mail de encomenda',
   compromisso: 'Procurar compromisso nos e-mails', email: 'Resumir os e-mails do governo', 'ferramentas:sentido': 'Entender de qual módulo é cada pergunta (Gemini API)' };
 // Os apps que usam a central daqui (nas palavras de quem usa): «EconomIA: achar parecidos», «InventarIA: pesquisa na internet», «GerencIA: perguntas
@@ -34,7 +34,7 @@ function nomeUso(k) {
 }
 // O custo do mês por app e tipo (uma linha cada, como antes), só por app (quem gasta), por IA ou só pelo tipo (o que gasta)
 const AGRUPAR_USO = [['linha', 'Módulo e tipo', 'list-checks'], ['app', 'Módulo', 'package'], ['ia', 'IA', 'sparkles'], ['tipo', 'Tipo', 'tag']];
-const TIPO_GRUPO = { conversa: 'Conversa por chat', whatsapp: 'Responder no WhatsApp', pesquisa: 'Pesquisa na internet', busca: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana',
+const TIPO_GRUPO = { conversa: 'Conversa por chat', whatsapp: 'Responder no WhatsApp', pesquisa: 'Pesquisa na internet', busca: 'Pesquisa na internet', resumo: 'Resumo do dia e da semana', quadro: 'Foto da NASA em português',
   arquivo: 'Ler fotos e PDFs', teste: 'Testar o modelo escolhido', ferramentas: 'Entender de qual módulo é cada pergunta', sentido: 'Reconhecer o mesmo produto', fala: 'Passar a fala para texto', direta: 'Pedidos antigos sem descrição', email: 'Resumir os e-mails do governo', golpe: 'Procurar sinais de golpe numa mensagem', compromisso: 'Procurar compromisso nos e-mails', encomenda: 'Ler e-mail de encomenda' };
 export const maiuscula = t => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 export function grupoUso(k, por, ia) {

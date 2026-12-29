@@ -41,6 +41,7 @@ from services import covers
 from services import news
 from services import options
 from services import prices
+from services import ratings
 from services import releases
 from services import search
 from services import stats
@@ -53,7 +54,7 @@ from services import watched
 
 SO_ADMIN = {"/api/dados/importar": "importar", "/api/dados/restaurar": "restaurar", "/api/dados/zerar": "zerar", "/api/dados/banco": "banco",
             # As chaves da casa (a dos preços vai pelo /api/lojas, com a acao itad); a conta de cada loja de jogos é de quem liga
-            **dict.fromkeys(("/api/tmdb", "/api/igdb", "/api/googlebooks", "/api/saidas", "/api/lojas:itad"), "chaves")}
+            **dict.fromkeys(("/api/tmdb", "/api/igdb", "/api/googlebooks", "/api/saidas", "/api/omdb", "/api/lojas:itad"), "chaves")}
 
 
 def recusa_dados(caminho, user_id):
@@ -143,6 +144,8 @@ class Handler(Pedido):
                 except ValueError:
                     raise ValueError("Escolha uma coleção da busca.") from None
                 return self.enviar(200, {"colecao": search.colecao(n, "jogo" if (q.get("tipo") or [""])[0] == "jogo" else "filme")})
+            if c == "/api/ratings":  # As notas do IMDb, do Rotten Tomatoes e do Metacritic, com a ficha aberta
+                return self.enviar(200, ratings.for_screen((q.get("id") or [""])[0]))
             if c == "/api/dados":
                 return self.enviar(200, {"backups": backup.backups(), "versoes": store.versoes(), "sem_espaco": backup.sem_espaco()})
             if c == "/api/assistidos":
@@ -279,6 +282,8 @@ class Handler(Pedido):
                 return self.enviar(200, streaming.sagas_mudar(corpo))
             if c == "/api/saidas":
                 return self.enviar(200, {"saidas": streaming.salvar_saidas(corpo)})
+            if c == "/api/omdb":
+                return self.enviar(200, {"omdb": ratings.save_key(corpo)})
             if c == "/api/juntos":
                 return self.enviar(200, together.juntos_agir(corpo, self.usuario()))
             if c == "/api/conversa/sim":

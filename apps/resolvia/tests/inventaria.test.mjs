@@ -30,7 +30,7 @@ let routes;
 before(async () => {
   srv = await httpServer((req, res) => {
     if (req.headers.authorization !== `Bearer ${KEY}`) return json(res, 401, { error: "Chave inválida" });
-    const r = routes[req.url];
+    const r = new Map(Object.entries(routes)).get(req.url);
     if (!r) return json(res, 404, { error: "não existe" });
     const [status, body] = typeof r === "function" ? r() : r;
     if (typeof body === "string") {

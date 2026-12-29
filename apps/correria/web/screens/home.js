@@ -11,6 +11,7 @@ import { cab, dobrarTudoBt } from "../core/theme.js";
 import { PRODUTOS, marcaNome } from "../shared/about.js";
 import { emTexto, html, nothing, pedacos, svg } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
+import { airText, isAirBad } from "./settings-services.js";
 import { toast } from "../shared/toast.js";
 import { botaoAdicionar, botaoProcurar } from "./add-menu.js";
 import { IC_FIXO, IC_MODELO } from "./boards.js";
@@ -98,6 +99,7 @@ function cardTempo(p) {
         <div class="tp-num"><b>${a.temp != null ? html`${a.temp}<small>${T.un}</small>` : '–'}</b><span>${a.texto}</span></div>
         ${hoje && (hoje.max != null || hoje.min != null) ? html`<div class="tp-hoje"><span aria-label="Máxima">${ic('seta-cima', 'ic-s')}${grau(hoje.max)}</span><span class="mn" aria-label="Mínima">${ic('seta-baixo', 'ic-s')}${grau(hoje.min)}</span>${hoje.chuva ? html`<span class="ch">${ic('droplet', 'ic-s')}${hoje.chuva}%</span>` : ''}</div>` : ''}</div>
       ${extra.length ? html`<p class="tp-extra">${extra.join(' · ')}</p>` : ''}
+      ${T.ar ? html`<p class="tp-air${isAirBad(T.ar) ? ' bad' : ''}">${ic('wind', 'ic-s')}<span>Ar: <b>${airText(T.ar)}</b>${T.ar.evitar ? html`<small>${T.ar.evitar}</small>` : ''}</span></p>` : ''}
       ${T.dias.length > 1 ? html`<ul class="tp-dias" style="--n:${T.dias.length}">${T.dias.map(dia)}</ul>` : ''}</section>`;
 }
 /* A rosca com o total no meio e, ao lado (embaixo no celular), cada parte com a cor, os watts e a porcentagem do total. O que não coube nas linhas
@@ -139,6 +141,7 @@ export const urlFoto = id => new URL('api/fotos/' + id, location.href).pathname;
 const FOTO_EXEMPLO = html`<svg class="qp-foto" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#8fc7e8"/><circle cx="246" cy="46" r="20" fill="#ffd76a"/><path d="M0 132 78 62l54 50 44-36 144 84v20H0z" fill="#5c8f7b"/><path d="M0 150c70-22 150-18 320 6v24H0z" fill="#3f6f57"/></svg>`;
 export function cardPagina(p) {
   if (p.fotos) return html`<section class="card ag-pag" id="ag-${p.id}">${cab('image', p.titulo)}${p.fotos.uma ? html`<img class="qp-foto" src="${urlFoto(p.fotos.uma)}" alt="Uma foto do álbum">` : FOTO_EXEMPLO}</section>`;  // Só a Prévia
+  if (p.nasa) return html`<section class="card ag-pag" id="ag-${p.id}">${cab('image', p.titulo)}${p.nasa.id ? html`<img class="qp-foto" src="${urlFoto(p.nasa.id)}" alt="${p.nasa.titulo}"><p class="qp-legenda"><b>${p.nasa.titulo}</b>${p.nasa.credito ? html`<small>Crédito: ${p.nasa.credito}</small>` : ''}</p>` : FOTO_EXEMPLO}</section>`;
   if (p.tempo && p.tempo.agora) return cardTempo(p);
   if (p.energia && p.linhas.some(l => l.n > 0)) return cardEnergia(p);
   const ns = p.linhas.filter(l => l.n != null).map(l => l.n), max = ns.length ? Math.max(...ns) : 0;

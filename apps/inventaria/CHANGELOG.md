@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.252.0
+
+- **Nota fiscal grande**: o InventarIA diz quantos códigos de barras faltam procurar, para você tentar de novo em um minuto.
+
 ## 1.251.1
 
 - **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.

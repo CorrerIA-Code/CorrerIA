@@ -11,9 +11,10 @@ from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, house_search, messages, notices, parcel_tracking, public_door, round_steps
+from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, parcel_tracking, public_door, round_steps
 import settings
 from board import catalog
+from board import nasa
 from board import screen
 
 # ---------------------------------------------------------------- a tela (porta 8099, pelo painel)
@@ -97,7 +98,7 @@ def estado(chave=None):
         # O YouTube da Tela cheia (ligado) e a chave da busca (só o fim, ••••1234)
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._fim(c["youtube_chave"])},
                         **({"cota": context.YT.cota_hoje(settings.agora_iso()[:10])} if c["youtube_chave"] else {})),
-        "spotify": {"on": c["spotify_on"]},
+        "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c), "tavily": context.TAVILY.card(),
         "graficos": {"ordem": c["graficos_ordem"], "ocultos": c["graficos_ocultos"]},
         "relatorio": {"ordem": c["relatorio_ordem"], "ocultos": c["relatorio_ocultos"]},
         # O Chrome virtual (disponivel: só no amd64; motivo: o porquê, fora dele)
@@ -115,6 +116,7 @@ def estado(chave=None):
         "quadro": dict(c["quadro"], disponivel=bool(settings.TOKEN or settings.DEV), usar=c["quadros_on"], tempos=list(catalog.SEGUNDOS), max_sensores=catalog.MAX_SENSORES,
                        max_listas=catalog.MAX_LISTAS, max_pronta=catalog.MAX_PRONTA, some_visita=sorted(catalog.SOME_VISITA), modelos=screen.quadro_modelos(),
                        placar_off=screen.quadro_desligado("placar"),  # As Recompensas desligadas na CronologIA
+                       nasa=nasa.status(),
                        fotos=screen.ALBUM_FOTOS.estado(),  # Quantas cópias do álbum há, se está copiando e o último erro
                        escondidos=sorted(catalog.DOS_APARELHOS) if context.AGENDAS.base == "site" else [],
                        proprios=sorted(catalog.VIS)),  # Os quadros com desenho próprio

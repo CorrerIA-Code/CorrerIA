@@ -105,10 +105,10 @@ export const eventRoutes = {
     return this.result(id, await memoria.agora({ usuario, pessoa: casa ? "" : home.personOfUser(this.user.id, this.user.name) || "", hora, dia, proximos: casa ? 8 : 0 }, { fresh: !!msg.fresh }));
   },
 
-  // O lugar que o Google acha para o Local, para a pessoa conferir
+  // O lugar que o TomTom ou o Google acha para o Local, para a pessoa conferir
   async "cronologia/sair/lugar"(id, type, msg) {
-    const { lugar, endereco } = await home.sair.rotas.viagem(msg.local, { soLugar: true });
-    return this.result(id, { lugar, endereco });
+    const { lugar, endereco, credito } = await home.sair.rotas.viagem(msg.local, { soLugar: true });
+    return this.result(id, { lugar, endereco, ...(credito ? { credito } : {}) });
   },
 
   // As cidades da região escolhida, para os alertas da Defesa Civil

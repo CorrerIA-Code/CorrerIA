@@ -1,0 +1,86 @@
+/* Configurações › Integrações: os serviços grátis de fora, cada um desligado de início. */
+import { acao } from "../api/server.js";
+import { $, ic } from "../components/icons.js";
+import { faixaCota } from "../components/quota.js";
+import { site } from "../shared/ai-usage.js";
+import { S } from "../core/state.js";
+import { cab, rotulo, soDono, tituloLinha } from "../core/theme.js";
+import { noSite } from "../shared/house.js";
+import { html, live, travar, valorVivo } from "../shared/lit.js";
+import { toast } from "../shared/toast.js";
+
+const SWITCHES = { air: ['air_on', 'Qualidade do ar', 'a'], tavily: ['tavily_on', 'Pesquisa pelo Tavily', 'a'] };  // a chave no config.json, o nome no aviso e o fim de «ligada»
+
+function toggleRow(id, on, icon, name, hint) {
+  return html`<div class="linha-sw"><div>${tituloLinha(icon, name)}<span>${hint}</span></div>
+        <button class="sw${on ? ' on' : ''}" data-a="service-toggle" data-v="${id}" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>`;
+}
+
+const LEVEL_CLASS = { good: '', moderate: '', sensitive: ' manual' };  // os outros são os ruins
+export const airText = air => `${air.palavra} · ${air.indice}`;
+export const isAirBad = air => !['good', 'moderate'].includes(air.nivel);
+
+export function airCard(e) {
+  const A = e.air || {}, air = A.agora;
+  const place = noSite() ? 'Diga onde fica a casa em Administrar o site › Lugares e tempo.' : 'No Home Assistant, ponha o endereço em Configurações › Sistema › Geral.';
+  const status = !A.on ? '' : air ? html`<div class="status${LEVEL_CLASS[air.nivel] ?? ' erro'}"><span><b>${airText(air)}</b>${air.evitar ? ` · ${air.evitar}` : ''}</span></div>`
+    : html`<div class="status manual"><span>${A.erro ? `${A.erro}${/onde fica/.test(A.erro) ? ` ${place}` : ''}` : 'Buscando a qualidade do ar…'}</span></div>`;
+  return html`<section class="card" id="air">${cab('wind', 'Qualidade do ar')}
+      ${toggleRow('air', !!A.on, 'wind', 'Mostrar a qualidade do ar', 'Junto da previsão do tempo, com o que evitar quando o ar está ruim.')}
+      ${status}
+      ${A.on ? html`<p class="dica">Dados da ${site('https://open-meteo.com/en/docs/air-quality-api', 'Open-Meteo')} e do ${site('https://atmosphere.copernicus.eu/', 'CAMS')}.</p>` : ''}</section>`;
+}
+
+// Os serviços com chave: o nome no cartão e nos avisos, o ícone, para que serve e os passos com os links
+const KEYS = {
+  safe_browsing: {
+    name: 'Google Safe Browsing', icon: 'shield',
+    lead: 'O «É golpe?» confere cada link na lista de sites suspeitos do Google. A lista não é perfeita: pode faltar um site ruim ou aparecer um bom.',
+    steps: () => html`<li>No ${site('https://console.cloud.google.com/projectcreate', 'Google Cloud')}, crie um projeto ou escolha um que você já tem.</li>
+        <li>Ative a ${site('https://console.cloud.google.com/apis/library/safebrowsing.googleapis.com', 'Safe Browsing API')} nele. É grátis e não pede cartão.</li>
+        <li>Em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, toque em <b>Criar credenciais › Chave de API</b>.</li>
+        <li>Copie a chave, cole aqui e toque em <b>Salvar e testar</b>.</li>`,
+  },
+  tavily: {
+    name: 'Tavily', icon: 'globe',
+    lead: 'Pesquisa na internet para a Conversa, sem gastar a busca da IA. São 1.000 pesquisas grátis por mês.',
+    steps: () => html`<li>Crie uma conta grátis em ${site('https://app.tavily.com/', 'app.tavily.com')}. Não pede cartão.</li>
+        <li>Copie a chave, que começa com tvly-, cole aqui e toque em <b>Salvar e testar</b>.</li>`,
+  },
+};
+
+/** O cartão de um serviço com chave. extra: o que entra embaixo do estado, com a chave. */
+export function keyCard(e, id, extra = '') {
+  const X = KEYS[id], key = (((e.services || {})[id]) || {}).key || '', steps = html`<div class="yt-saiba"><ol>${X.steps()}</ol></div>`;
+  return html`<section class="card" id="service-${id}">${cab(X.icon, X.name)}<p class="lead">${X.lead}</p>
+      ${key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
+      ${soDono(html`<div class="campo">${rotulo('f-key-' + id, 'key', 'Chave da API')}
+        <input id="f-key-${id}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${key ? `${key} · cole outra para trocar` : 'Cole aqui'}" .value=${valorVivo('')}></div>
+      ${key ? html`<details class="uso-ult ch-como" data-v="${id}" ?open=${live(!!((S.chComo || {})[id]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${steps}</details>` : steps}
+      <div class="dados-acoes${key ? ' dois' : ''}">${key ? html`<button class="btn perigo" data-a="service-key-delete" data-v="${id}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="service-key-save" data-v="${id}">${ic('check', 'ic-s')}Salvar e testar</button></div>`)}</section>`;
+}
+
+/** O Tavily: com a chave, a pessoa liga e desliga, vê os créditos do mês e o que acontece quando eles acabam. */
+export function tavilyCard(e) {
+  const T = e.tavily;
+  return keyCard(e, 'tavily', !T ? '' : html`${toggleRow('tavily', T.on, 'globe', 'Pesquisar pelo Tavily', 'Quando os créditos do mês acabam, a IA de sempre pesquisa.')}
+      ${T.on ? faixaCota('Usado neste mês', T.cota.usadas, T.cota.limite, 'créditos', T.acabou) : ''}
+      ${T.on && T.erro ? html`<div class="status manual">${T.erro}</div>` : ''}`);
+}
+
+async function saveKey(id, el) {
+  const { name } = KEYS[id], key = (($('#f-key-' + id) || {}).value || '').trim();
+  if (!key) { toast(`Cole a chave do ${name}.`); return; }
+  travar(el);
+  if (!(await acao('services/key', { service: id, key }, `Chave do ${name} funcionando`))) el.disabled = false;
+}
+
+/** O toque num botão destes cartões; false: não é daqui. */
+export async function clickServices(action, el) {
+  if (action === 'service-key-save') { await saveKey(el.dataset.v, el); return true; }
+  if (action === 'service-key-delete') { await acao('services/key', { service: el.dataset.v, key: '' }, `Chave do ${KEYS[el.dataset.v].name} apagada`); return true; }
+  if (action !== 'service-toggle') return false;
+  const [key, name, ending] = SWITCHES[el.dataset.v], on = el.classList.contains('on');
+  if (S.e) await acao('config', { [key]: !on }, `${name} ${on ? 'desligad' : 'ligad'}${ending}`);
+  return true;
+}

@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.269.0
+
+- **Futebol**: os jogos do seu time entram na agenda, com o placar depois. Ligue em **Mais › Configurações › Integrações › Futebol**.
+- **Hora de sair**: funciona também com o TomTom, sem o Google. A chave fica no EconomIA.
+- **Tela cheia**: mostra a qualidade do ar e a Foto da NASA do dia, quando ligadas no CorrerIA.
+
 ## 1.268.1
 
 - **OpenRouter pelo CorrerIA**: as IAs grátis do OpenRouter entram na lista de IAs quando a chave está no CorrerIA.

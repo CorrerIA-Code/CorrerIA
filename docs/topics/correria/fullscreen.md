@@ -20,7 +20,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas (abaixo de 25% pedem água), Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas e o Placar (CronologIA); Anotações, Lembretes de hoje e Diário e blocos parados (MemorIA); Contas, Saldo e mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
-- **Do CorrerIA**: Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Rondas para fazer, Encomendas e Fotos.
+- **Do CorrerIA**: Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
 
 **Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece.
 
@@ -43,6 +43,20 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
 - As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
 - **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
 - Não é um caminho oficial do Google e pode parar. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
+
+### Foto da NASA do dia
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/nasa.webp" width="620" alt="A Foto da NASA do dia na Tela cheia"></p>
+
+O quadro **Foto da NASA do dia** mostra a foto de astronomia que a [NASA escolhe a cada dia](https://science.nasa.gov/apod/), com o título e o nome de quem fez. É grátis e sem chave.
+
+1. No **Novo quadro**, escolha **Foto da NASA do dia** e o lugar.
+2. Abra a **Tela cheia**. Ela precisa do CronologIA atualizado.
+
+- O título vem em inglês. Com uma IA ligada, o CorrerIA traduz o título e a explicação, uma vez por foto.
+- No dia de vídeo, fica a última foto.
+- O CorrerIA copia a foto uma vez por dia, depois das 3h, e a tela mostra a cópia. Sem o quadro, a cópia sai e nada é pedido.
+- Pela Conversa: «põe a Foto da NASA do dia na Tela cheia», «o que é a foto da NASA de hoje?».
 
 ### YouTube na Tela cheia
 

@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.213.0
+
+- **Qualidade do ar**: aparece junto do tempo, com o que evitar quando está ruim. Não precisa de chave. Ligue em **Mais › Configurações › Integrações › Qualidade do ar**.
+- **É golpe?**: confere cada link da mensagem na lista de sites suspeitos do Google. Ligue em **Mais › Configurações › Integrações › Google Safe Browsing**.
+- **Pesquisa na internet**: a Conversa pesquisa pelo Tavily, com 1.000 pesquisas grátis por mês. Ligue em **Mais › Configurações › Integrações › Tavily**.
+- **Foto da NASA do dia**: um quadro novo para a Tela cheia, em **Mais › Quadros › Novo quadro**. Precisa do CronologIA 1.269.0.
+
 ## 1.212.0
 
 - **Rastreio de encomendas**: cole o código de uma compra em **Mais › Encomendas** e veja onde ela está, com o histórico e um aviso no celular a cada mudança. Vale para Correios, Shopee, AliExpress, J&T, Total Express, Jadlog e Anjun, sem precisar dos e-mails. Ligue em **Mais › Configurações › Integrações › Rastreio de encomendas**.

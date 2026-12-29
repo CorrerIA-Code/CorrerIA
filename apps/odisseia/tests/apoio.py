@@ -187,6 +187,7 @@ class TMDBFalso:
         self.falha_ol = 0  # o código que a Open Library de mentira responde (0: funciona)
         self.falha_gb = 0  # O do Google Books (429: a cota sem chave acabou) e o da BrasilAPI
         self.falha_brasilapi = 0
+        self.imdb = {}  # {o número do TMDB: o código do IMDb}
         dono = self
 
         class H(BaseHTTPRequestHandler):
@@ -254,6 +255,9 @@ class TMDBFalso:
                     return self.resp(401, {"success": False, "status_message": "Invalid API key"})
                 if u.path == "/3/authentication":
                     return self.resp(200, {"success": q.get("api_key") != CHAVE_RECUSADA})
+                if u.path.endswith("/external_ids"):
+                    n = u.path.split("/")[3]
+                    return self.resp(200, {"id": int(n), "imdb_id": dono.imdb.get(n), "wikidata_id": None})
                 if u.path in ("/3/movie/429", "/3/movie/500"):
                     return self.resp(int(u.path[-3:]), {})
                 m = u.path.split("/")
@@ -422,7 +426,7 @@ import server as S  # noqa: E402
 
 facade.install(S, """settings shared.arquivos data.store data.progress integrations.catalogs integrations.home_assistant services.covers services.titles
 services.search integrations.sensors data.backup services.watched integrations.correria_odisseia ai.tools ai.requests_odisseia services.news
-services.stores services.prices services.releases services.streaming ai.conversation services.stats services.together services.options shared.ligacao shared.http_app""")
+services.stores services.free_games services.prices services.releases services.streaming ai.conversation services.stats services.together services.options shared.ligacao shared.http_app""")
 ESPACO_LIVRE = S.espaco_livre  # O de verdade; nos testes, o disco de quem roda não conta
 S.espaco_livre = lambda: 50_000_000_000
 

@@ -8,6 +8,7 @@ from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import inventory, web
 from matching import size, vocabulary
+from shared import open_facts
 from stores import direct as stores_direct
 
 
@@ -49,25 +50,15 @@ def ean_valido(e):
 
 
 OFF_API = os.environ.get("OFERTAS_OFF", "https://world.openfoodfacts.org")
-# A API v3 (a v2 está marcada como antiga). Com product_type=all, um pedido só procura nas quatro bases: o Open Food Facts responde ou manda para a
-# base certa, e o product_type diz qual foi. A versão fica presa na 3.6.
-OPEN_FACTS = {"food": "Open Food Facts", "beauty": "Open Beauty Facts", "product": "Open Products Facts", "petfood": "Open Pet Food Facts"}
+FACTS = open_facts.OpenFacts("EconomIA", per_minute=5)  # o InventarIA, na mesma casa, fica com as outras 10
 
 
 def _open_facts_le(ean, campos):
     """O produto de um código nas bases abertas, só com os campos pedidos: o dicionário, {} (o código não está lá) ou None (sem resposta)."""
-    req = urllib.request.Request(
-        f"{str(OFF_API).rstrip('/')}/api/v3.6/product/{ean}?product_type=all&fields=product_type,{campos}",
-        headers={"User-Agent": "EconomIA (Home Assistant; +https://github.com/CorrerIA-Code/CorrerIA)", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
-            d = json.loads(web._le(r, 500_000).decode("utf-8") or "{}")
-    except urllib.error.HTTPError as e:  # o código que não existe vem como 404
-        return {} if e.code == 404 else None
-    except Exception:  # noqa: BLE001
+        return FACTS.read(ean, campos, api=str(OFF_API))
+    except open_facts.NoAnswer:
         return None
-    p = d.get("product") if isinstance(d, dict) and str(d.get("status") or "").startswith("success") else None
-    return p if isinstance(p, dict) else {}
 
 
 def _open_facts(ean):
@@ -82,7 +73,7 @@ def _open_facts(ean):
         nome = (nome + " " + marca).strip()
     if qtd and not size.tamanho_nome(nome):
         nome = (nome + " " + qtd).strip()
-    return (nome, OPEN_FACTS.get(str(p.get("product_type") or "food"), "Open Food Facts")) if nome else None
+    return (nome, open_facts.base_name(p)) if nome else None
 
 
 def _ean_inventaria(ean):

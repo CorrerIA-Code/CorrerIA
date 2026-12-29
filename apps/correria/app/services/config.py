@@ -19,6 +19,7 @@ from ai import openrouter
 from services import programar
 from services import rondas
 from services import saiu
+from services import outside_keys
 from ai import voz
 from integrations import whatsapp
 from integrations import youtube
@@ -31,6 +32,7 @@ import settings
 from board import catalog
 from board import settings as board_settings
 from board import now
+from board import nasa
 from board import screen
 import contextlib
 
@@ -104,6 +106,9 @@ def _config_de(c):
            # O YouTube da Tela cheia, desligado de início; a chave grátis da YouTube Data API v3 (a busca pelo nome) só aqui, nunca na tela
            "youtube_on": c.get("youtube_on") is True,
            "spotify_on": c.get("spotify_on") is True,  # O Spotify da Tela cheia; o acesso fica no spotify.json (/data, 600), fora do config e do backup
+           **outside_keys.saved(c),  # As chaves dos serviços grátis de fora, só aqui; na tela, só o fim
+           "tavily_on": c.get("tavily_on") is not False,  # Só vale com a chave: a pessoa desliga sem apagar
+           "air_on": c.get("air_on") is True,  # A qualidade do ar junto da previsão do tempo; desligada de início
            # O botão Visita da Tela cheia, desligado de início, e o dia em que alguém o tocou (vale até a meia-noite): a voz do Home Assistant
            # pergunta aos apps: desligada; ligada, só vê, e o voz_fora são os apps de fora
            "voz_on": c.get("voz_on") is True, "voz_muda": c.get("voz_muda") is True,
@@ -311,7 +316,7 @@ def salvar_config(corpo):
             c["quadro"] = board_settings.conferir(corpo.get("quadro"))
         if "quadro_mudar" in corpo:  # Só o que mudou (a tela manda assim), na lista de agora
             c["quadro"] = board_settings.aplicar(c["quadro"], corpo["quadro_mudar"])
-        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
+        for k in ("cheia", "rondas_on", "ia_on", "quadros_on", "procurar_on", "mandar_on", "youtube_on", "spotify_on", "visita_on", "voz_on", "voz_muda", "mcp_telas", "chrome_on", "notebook_on", "backup_auto", "avisa_parado", "modelo_aviso", "urgente_aviso", "acesso_aviso", "saiu_aviso", "desp_on", "falar_on", "falar_sino", "gemini_novo", "claude_novo", "chatgpt_novo", "planilhas_on", "air_on", "tavily_on", "openrouter_pagos"):  # Os Quadros; O YouTube; O Chrome virtual; O Gemini Notebook; O Criar backup sozinho
             if k in corpo:
                 if not isinstance(corpo[k], bool):
                     raise ValueError("Ligado ou desligado.")
@@ -444,6 +449,7 @@ def salvar_config(corpo):
             if v and not youtube.CHAVE_RE.match(v):
                 raise ValueError("Essa chave parece incompleta.")
             c["youtube_chave"] = v
+        c.update(outside_keys.changes(corpo))
         # As chaves das IAs (já testadas: central_chave), o modelo de cada uma e a central dos apps
         for prov, rx in settings.CHAVE_RE.items():
             if f"{prov}_chave" in corpo:
@@ -492,6 +498,12 @@ def salvar_config(corpo):
         gravar_config(c)
     if any(k in corpo for k in ("numero_id", "token")):
         settings.ESTADO.update(conta=None, conta_em=None)
+    if "tavily_key" in corpo:  # Outra chave, outra conta do mês
+        context.TAVILY.reset()
+        if c["tavily_key"]:
+            context.TAVILY.sync()
+    if corpo.get("air_on"):
+        context.AIR.turned_on()
     if "voz_on" in corpo:  # Apresenta o CorrerIA ao Home Assistant, ou tira, na hora
         mcp_server.VOZ_ACORDA.set()
     if "sensores" in corpo:  # cria ou tira os sensores na hora
@@ -525,6 +537,7 @@ def salvar_config(corpo):
         alexa_devices.ALEXA.acorda.set()
     if "quadro" in corpo or "quadro_mudar" in corpo:  # O quadro Fotos entrou, saiu ou trocou de álbum
         screen.ALBUM_FOTOS.acorda.set()
+        nasa.PHOTO.wake.set()
     if "saiu_aviso" in corpo:  # Ligado, já olha quem está em casa; desligado, o aviso aberto sai dos celulares
         threading.Thread(target=home_alerts.SAIDA.volta, args=(True,), daemon=True).start()
     return c

@@ -71,7 +71,7 @@ export const IC_MODELO = { clima: 'casa', luzes: 'luz', aberturas: 'lock', bater
   cotas: 'gauge', voo: 'plane', atencao: 'alert', amados: 'heart',
   por_fazer: 'list-checks',
   encomendas: 'package', celular: 'inbox',
-  fotos: 'image' };
+  fotos: 'image', nasa: 'image' };
 export const modeloDe = p => ((S.e && S.e.quadro && S.e.quadro.modelos) || []).find(m => m.tipo === p);
 export const IC_FIXO = { aseguir: 'clock', depois: 'calendar-days', tarefasdia: 'list-checks', folha: 'book', agora: 'activity' };
 export const SUB_FIXO = { aseguir: 'O próximo compromisso do CronologIA.', depois: 'O resto do dia, do CronologIA.', tarefasdia: 'As rotinas e tarefas de hoje, do CronologIA.', folha: 'A folha de agora do MemorIA.',
@@ -99,7 +99,8 @@ function subFotos() {
     : F.erro ? `${F.erro}${F.n ? ` ${uma ? 'A foto guardada continua' : `As ${F.n} fotos guardadas continuam`} na Tela cheia.` : ''}`
       : uma ? '1 foto do álbum.' : `${F.n} fotos do álbum, em ordem aleatória.`;
 }
-export const subLista = (l, n = nSens) => (l.pronta === 'fotos' && l.id ? subFotos() : modeloDe(l.pronta) ? modeloDe(l.pronta).sub : SUB_FIXO[l.pronta] || (l.pronta === 'placar' ? 'O do CronologIA.' : l.pronta === 'tempo' ? 'A previsão dos próximos dias.'
+const subNasa = l => { const n = (S.e.quadro || {}).nasa || {}; return l.id && n.erro && !n.dia ? n.erro : modeloDe('nasa').sub; };
+export const subLista = (l, n = nSens) => (l.pronta === 'fotos' && l.id ? subFotos() : l.pronta === 'nasa' && modeloDe('nasa') ? subNasa(l) : modeloDe(l.pronta) ? modeloDe(l.pronta).sub : SUB_FIXO[l.pronta] || (l.pronta === 'placar' ? 'O do CronologIA.' : l.pronta === 'tempo' ? 'A previsão dos próximos dias.'
   : l.pronta ? (l.sensores.length ? `${n(l.sensores.length)} ${l.sensores.length === 1 ? 'escolhido' : 'escolhidos'}.` : 'Automático: a Energia do Home Assistant.')
     : `${n(l.sensores.length)}.`));
 // A lista de um app desligado aqui, ou do que está desligado no app (as Recompensas da CronologIA, os Jogos do OdisseIA…), fica no quadro e diz por

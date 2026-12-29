@@ -16,7 +16,7 @@ export const TempoMixin = (Base) =>
     /** O tempo na hora de um compromisso; null: desligado, sem previsão, de outro tipo, pela internet ou com ninguém em casa. */
     _tempoDe(e) {
       const t = this._ix().tempo;
-      if (!t || !t.horas || this._app("tempo_on", false) !== true || e.kind || e.todo || e.gerencia || e.odisseia || pelaInternet(e.location)) return null;
+      if (!t || !t.horas || this._app("tempo_on", false) !== true || e.kind || e.todo || e.gerencia || e.odisseia || e.football || pelaInternet(e.location)) return null;
       const fora = this._away();
       const dia = ymd(e.start);
       if (fora && dia >= fora.from && dia <= fora.to) return null;

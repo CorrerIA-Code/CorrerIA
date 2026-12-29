@@ -149,6 +149,10 @@ FERRAMENTAS = [
      "descricao": "Cada investimento (e bem) com o valor de hoje, o rendimento, o vencimento, a liquidez, o imposto de renda e de quem é; os "
                   "totais do patrimônio; e a regra do imposto de cada tipo.",
      "entrada": _obj({})},
+    {"nome": "procurar_fundo", "titulo": "Procurar um fundo de investimento", "grava": False,
+     "descricao": "Acha um fundo de investimento pelo nome ou pelo CNPJ, na lista da CVM: o CNPJ e, se tiver, a subclasse, para cadastrar com "
+                  "gerencia_novo_investimento. Só a lista vem da internet: o que a pessoa tem não sai.",
+     "entrada": _obj({"nome": {"type": "string", "description": "Palavras do nome ou o CNPJ, com 3 letras ou números no mínimo."}}, ["nome"])},
     {"nome": "cadastros", "titulo": "Cadastros", "grava": False,
      "descricao": "Contas de banco (com o cartão de crédito: dia de fechamento e de vencimento), categorias, bancos (com o código "
                   "oficial), fixos (o fim_de_semana: no sábado, domingo ou feriado nacional, o dia útil seguinte ou o anterior), as "
@@ -267,7 +271,7 @@ FERRAMENTAS = [
      "descricao": "Manda o GerencIA conferir de novo, agora, em segundo plano (os botões Conferir e Atualizar da tela): o_que dicas (os preços "
                   "das assinaturas), oportunidades (as taxas e as ofertas de investimento), promocoes (as assinaturas em promoção), cotacoes "
                   "(os papéis da bolsa) ou faturas (procurar faturas no e-mail). O resultado aparece depois, na ferramenta de leitura de cada um.",
-     "entrada": _obj({"o_que": {"type": "string", "enum": ["dicas", "oportunidades", "promocoes", "cotacoes", "faturas"]}}, ["o_que"])},
+     "entrada": _obj({"o_que": {"type": "string", "enum": ["dicas", "oportunidades", "promocoes", "cotacoes", "fundos", "faturas"]}}, ["o_que"])},
     # O Procurar de todos de Mais › Benefícios (Benefícios de Cartões e Benefícios Gerais)
     {"nome": "procurar_beneficios", "titulo": "Procurar os benefícios de todos", "grava": True,
      "descricao": "Manda a IA daqui procurar, em segundo plano, os benefícios de vários de uma vez, como o Identificar de cada um: "
@@ -338,12 +342,12 @@ FERRAMENTAS = [
                                                                         "sempre desse fixo ou o único da pessoa."}}, ["id"])},
     {"nome": "atualizar_investimento", "titulo": "Atualizar investimento", "grava": True,
      "descricao": "Muda o valor de um investimento: o saldo de agora, ou um aporte (soma ao valor de hoje), ou um resgate "
-                  "(tira), ou, num papel da bolsa, a quantidade de agora. Um só. Muda também o tipo, a data da aplicação e a alíquota do imposto, "
+                  "(tira), ou, num papel da bolsa ou num fundo com CNPJ, a quantidade de agora. Um só. Muda também o tipo, a data da aplicação e a alíquota do imposto, "
                   "junto com o valor ou sozinhos.",
      "entrada": _obj({"id": {"type": "string", "description": "O id do investimento."},
                       "saldo": {"type": "number", "minimum": 0}, "aporte": {"type": "number", "exclusiveMinimum": 0},
                       "resgate": {"type": "number", "exclusiveMinimum": 0},
-                      "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Num papel da bolsa (com código): quantas ações ou cotas a "
+                      "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Num papel da bolsa (com código) ou num fundo (com cnpj): quantas ações ou cotas a "
                                                                                            "pessoa tem agora. O valor é a quantidade vezes a cotação."},
                       "tipo": {"type": "string", "enum": [k for k in TIPOS_INV if k != "dinheiro"]}, **_TAX,
                       "aliquota_da_tabela": {"type": "boolean", "description": "true: volta a valer a alíquota da tabela."}}, ["id"])},
@@ -370,7 +374,10 @@ FERRAMENTAS = [
                       "de_quem": {"type": "string"}, **_TAX,
                       "codigo": {"type": "string", "description": "Numa ação, fundo imobiliário, ETF ou BDR: o código na bolsa (PETR4, MXRF11). Com a "
                                                                   "quantidade, o valor se atualiza sozinho pela cotação (com a chave da brapi posta no GerencIA)."},
-                      "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Quantas ações ou cotas, junto com o codigo."}}, ["nome", "tipo"])},
+                      "cnpj": {"type": "string", "description": "Num fundo de investimento: o CNPJ que veio de gerencia_procurar_fundo. Com a quantidade de "
+                                                                "cotas, o valor segue a cota da CVM (com a Cota dos fundos ligada no GerencIA)."},
+                      "subclasse": {"type": "string", "description": "O código da subclasse do fundo, quando gerencia_procurar_fundo trouxer um."},
+                      "quantidade": {"type": "number", "exclusiveMinimum": 0, "description": "Quantas ações ou cotas, junto com o codigo ou o cnpj."}}, ["nome", "tipo"])},
     {"nome": "ajustar_saldo", "titulo": "Ajustar o saldo do caixa", "grava": True,
      "descricao": "Acerta o saldo do caixa com o que a pessoa diz que tem de verdade (o saldo de hoje está em gerencia_resumo). "
                   "A diferença entra como um lançamento \"Ajuste de saldo\", fora das entradas, das saídas e das categorias, como o "
@@ -624,11 +631,12 @@ DO_RECURSO = {"horas": "horas", "lancar_horas": "horas", "apagar_horas": "horas"
               "oportunidades": "oportunidades", "regra_remetente": "email", "faturas_do_email": "ia",
               "lancar_fatura_do_email": "ia", "ignorar_fatura_do_email": "ia", "ler_arquivo": "ia",
               "identificar_beneficios": "ia", "procurar_beneficios": "ia", "financiamentos": "financiamentos", "mudar_financiamento": "financiamentos",
-              "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos"}
+              "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos", "procurar_fundo": "fundos"}
 # o que o conferir_agora confere e o que cada um precisa ligado
 CONFERIR = {"dicas": ("os preços das assinaturas", ("ia", "dicas")),
             "oportunidades": ("as taxas e as ofertas de investimento", ("ia", "oportunidades")),
             "promocoes": ("as assinaturas em promoção", ("promocoes",)), "cotacoes": ("os papéis da bolsa", ()),
+            "fundos": ("a cota dos fundos de investimento, pela CVM", ("fundos",)),
             "bancos": ("o extrato dos bancos, pelo Open Finance", ("openfinance",)),
             "faturas": ("procurar faturas no e-mail", ("email",))}
 _INSTR_FATURAS = ("As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "

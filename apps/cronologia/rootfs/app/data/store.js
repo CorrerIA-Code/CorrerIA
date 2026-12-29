@@ -16,6 +16,7 @@ import { cleanEstoque, tira, soma } from "../services/estoque.js";
 import { limpaVez } from "../services/reveza.js";
 import { limpaAvisar } from "../services/agenda-avisa.js";
 import { cleanChegar } from "../services/sair.js";
+import { cleanShowOnly } from "../integrations/football.js";
 import { limpaDiarista, limpaFaxina } from "../services/diarista-regras.js";
 import { limpaVacinas } from "../services/vacinas-regras.js";
 import { limpaDocs } from "../services/documentos-regras.js";
@@ -90,8 +91,7 @@ function cleanApp(raw) {
   // Mais › Configurações › Integrações: each integration is off until turned on (true = on)
   if ("resolvia_on" in raw) out.resolvia_on = raw.resolvia_on ? true : null;
   if ("gerencia_on" in raw) out.gerencia_on = raw.gerencia_on ? true : null;
-  // OdisseIA: the episodes, the films and the games coming out, in the agenda, only to read (off by default)
-  if ("odisseia_on" in raw) out.odisseia_on = raw.odisseia_on ? true : null;
+  Object.assign(out, cleanShowOnly(raw)); // o que aparece na agenda só para ver: o que sai no OdisseIA e os jogos do time
   // Google Health: a noite de cada pessoa no Agora (desligado de início) e o aparelho de cada uma: o id dele, ou false para não mostrar; sem
   // escolha, o que tem o nome da pessoa (integrations/sono.js)
   if ("sono_on" in raw) out.sono_on = raw.sono_on ? true : null;

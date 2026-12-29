@@ -14,6 +14,7 @@ from services import regras as R
 from data import store
 from integrations import catalogs
 from integrations import home_assistant
+from services import free_games
 from services import news
 from services import prices
 from services import search
@@ -306,6 +307,8 @@ def lojas_volta(agora=None):
         ult = max(str(g.get("em") or ""), str(g.get("tentativa") or ""))
         if not ult or agora - (_quando_iso(ult) or datetime.min) >= GRATIS_CADA:
             prices.gratis_atualizar()
+    if free_games.is_due(agora, d):
+        free_games.refresh()
     if R.precos_ligados(d) and not PRECOS_JOB["ativo"]:
         p = precos_ler()
         if NV.devido({"nov_cada": d["ajustes"]["pre_cada"], "nov_hora": d["ajustes"]["pre_hora"]}, {"ultima": p["ultima"], "tentativa": p.get("tentativa")}, agora):
@@ -360,7 +363,7 @@ def precos_texto(a):
     if st["gratis_ligado"]:
         g = st["gratis"]["itens"]
         linhas.append("Grátis na Epic agora: " + ("; ".join(f"{x['nome']} ({PR.ate_txt(x['ate'])})" for x in g) if g else "nenhum no momento."))
-    return "\n".join(linhas)
+    return "\n".join(linhas + free_games.text(d))
 
 
 def biblioteca_texto(a):

@@ -8,6 +8,7 @@ from ai import ia_correria as ia
 from ai import provedores
 from ai import answer, home_ai
 from services import config, government_emails
+import context
 import settings
 
 # ----------------------------------------------------------------
@@ -24,7 +25,7 @@ def sinais_de_golpe(texto, do_print=False):
             achados = golpe.confere(government_emails.ia_dos_emails(golpe.instrucoes(texto), golpe.ESTRUTURA, "golpe", "é golpe?"), texto)
         except (ia.ErroIA, provedores.ErroProvedor, OSError, ValueError) as e:
             settings.log("É golpe?: a IA não leu a mensagem:", e)
-    return golpe.conferir(texto, da_ia=achados, do_print=do_print)["texto"]
+    return golpe.conferir(texto, da_ia=achados, do_print=do_print, da_lista=context.SAFE_BROWSING.lines(texto))["texto"]
 
 
 def e_golpe(chave, texto, fotos=(), antes="", encaminhada=False):

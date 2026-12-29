@@ -286,7 +286,7 @@ class Tela(unittest.TestCase):
 
     def markup_of(self, sel):
         """O que há dentro do primeiro que casa, em HTML, sem os comentários que o Lit deixa."""
-        return re.sub(r"<!--.*?-->", "", self.pg.locator(sel).first.inner_html())
+        return re.sub(r"<!--.*?-->", "", self.pg.locator(sel).first.inner_html(), flags=re.S)
 
     def textos(self, sel):
         return espacos(self.pg.locator(sel).all_inner_texts())

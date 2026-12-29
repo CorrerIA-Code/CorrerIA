@@ -1,0 +1,73 @@
+"""Os Jogos grátis das Novidades dos jogos (integrations/gamerpower.py): de 6 em 6 horas, só as lojas marcadas, sem os que o Grátis na Epic já mostra. O
+aviso no celular segue o das Novidades."""
+import os
+import threading
+from datetime import datetime, timedelta
+
+from data import store
+from integrations import gamerpower
+from integrations import precos
+from services import prices
+from services import regras as R
+from services import stores
+import settings
+
+STATE_FILE = os.path.join(settings.DATA_DIR, "free_games.json")
+EVERY = timedelta(hours=6)
+AFTER_ERROR = timedelta(hours=1)
+_lock = threading.Lock()
+
+
+def _shown(d, games):
+    """Os das lojas marcadas que valem hoje; o que o Grátis na Epic mostra fica só lá."""
+    chosen, today = set(d["ajustes"]["free_stores"]), settings.agora_iso()[:10]
+    epic = {precos.norm(g["nome"]) for g in stores.precos_ler()["gratis"].get("itens") or []} if R.gratis_ligado(d) else set()
+    return [g for g in games if chosen & set(g["lojas"]) and (not g["ate"] or g["ate"] >= today) and not ("epic" in g["lojas"] and precos.norm(g["nome"]) in epic)]
+
+
+def state(d):
+    """Para a tela: os jogos de agora, com as lojas e o prazo, e o erro da última olhada."""
+    if not gamerpower.is_on(d["ajustes"]):
+        return {"itens": [], "erro": ""}
+    s = stores._ler_json(STATE_FILE)
+    return {"itens": [dict(g, onde=gamerpower.label(g, d["ajustes"]["free_stores"])) for g in _shown(d, s.get("itens") or [])], "erro": s.get("erro") or ""}
+
+
+def refresh():
+    """Olha os grátis de agora; os que apareceram desde a última olhada, nas mesmas lojas, vão no aviso."""
+    with _lock:
+        d = store.ler()
+        if not gamerpower.is_on(d["ajustes"]):
+            return
+        chosen, s = d["ajustes"]["free_stores"], stores._ler_json(STATE_FILE)
+        s["tentou"] = settings.agora_iso()
+        try:
+            games = gamerpower.fetch(chosen, settings.GAMERPOWER_API)
+        except gamerpower.GamerPowerError as e:
+            s["erro"] = str(e)
+            stores._gravar_json(STATE_FILE, s)
+            settings.log("Jogos grátis:", e)
+            return
+        seen, quiet = s.get("vistos") or [], s.get("lojas") != chosen  # outra escolha de lojas: tudo é novo, nada é novidade
+        s.update(itens=games, lojas=chosen, erro="", em=s["tentou"], vistos=list(dict.fromkeys([*seen, *(g["id"] for g in games)]))[-300:])
+        stores._gravar_json(STATE_FILE, s)
+    if not quiet and d["ajustes"]["novidades"]:
+        new = [g for g in _shown(d, games) if g["id"] not in seen]
+        prices.avisar_para("nov_para", "nov_aviso", gamerpower.notice(new, chosen), "odisseia-jogos-gratis", "/", "Novidades dos jogos")
+
+
+def is_due(now, d):
+    s = stores._ler_json(STATE_FILE)
+    try:
+        tried = datetime.fromisoformat(str(s.get("tentou") or "")).replace(tzinfo=None)
+    except ValueError:
+        return gamerpower.is_on(d["ajustes"])
+    return gamerpower.is_on(d["ajustes"]) and (s.get("lojas") != d["ajustes"]["free_stores"] and not s.get("erro") or now - tried >= (AFTER_ERROR if s.get("erro") else EVERY))
+
+
+def text(d):
+    """As linhas da ferramenta precos."""
+    if not gamerpower.is_on(d["ajustes"]):
+        return []
+    st = state(d)
+    return ["Jogos grátis nas lojas marcadas (GamerPower.com): " + ("; ".join(f"{g['nome']} ({g['onde']}) {g['link']}" for g in st["itens"]) or "nenhum no momento.")] + ([f"Erro na última olhada: {st['erro']}"] if st["erro"] else [])

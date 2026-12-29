@@ -92,6 +92,27 @@ export const panelWideStyles = css`
   .pn-tp-dias .ch {
     color: var(--pn-chuva);
   }
+  .pn-tp-air {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--rv-muted);
+  }
+  .pn-tp-air .i {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  .pn-tp-air small {
+    display: block;
+    font-size: 14px;
+    color: var(--rv-ink);
+  }
+  .pn-tp-air.bad b,
+  .pn-tp-air.bad .i {
+    color: var(--rv-late);
+  }
   .pn-tp-dias {
     list-style: none;
     margin: 12px 0 0;

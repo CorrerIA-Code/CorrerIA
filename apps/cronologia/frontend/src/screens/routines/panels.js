@@ -15,7 +15,7 @@ export const RoutinePanels = (Base) =>
     /** The icon of the kind before the name; a plain event gets the Evento one (the calendar), like in Novo. */
     _kindIcon(e) {
       const ui = KIND_UI[e.kind ? e.kind.kind : ""] || KIND_UI[""];
-      return html`<span class="kind-ic">${icon(e.odisseia ? SAI_UI[e.odisseia.tipo][0] : ui.icon)}</span>`;
+      return html`<span class="kind-ic">${icon(e.odisseia ? SAI_UI[e.odisseia.tipo][0] : e.football ? "soccer-ball" : ui.icon)}</span>`;
     }
 
     // ------------------------------------------------------------ Agora panels

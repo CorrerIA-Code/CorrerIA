@@ -61,7 +61,7 @@ async def body(r, p):
     hold = socket.socket()
     try:
         hold.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        hold.bind(("0.0.0.0", port))
+        hold.bind(("127.0.0.1", port))
         await r.open(pg, "#/", "#view .empty")
         r.eq([txt(await pg.text_content("#view .empty h2")), await pg.locator("#view .empty p").count()], ["Sem conexão com o Home Assistant.", 0], "servidor fora do ar: a tela diz o que houve")
         retry = pg.locator('#view [data-act="retry"]')

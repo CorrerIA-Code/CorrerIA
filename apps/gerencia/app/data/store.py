@@ -57,7 +57,7 @@ VISOES = {
     "v_investimentos": _colunas("investimentos", [
         ("id", "id"), ("nome", "$.nome"), ("tipo", "$.tipo"), ("banco", _nome_de("bancos", "$.banco")), ("de_quem", "$.titular"), ("terceiro", "$.terceiro"),
         ("indexador", "$.indexador"), ("taxa", "$.taxa"), ("valor", "$.valor"), ("data_do_valor", "$.data_valor"), ("liquidez", "$.liquidez"),
-        ("vencimento", "$.vencimento"), ("codigo_na_bolsa", "$.ticker"), ("quantidade", "$.qtd"),
+        ("vencimento", "$.vencimento"), ("codigo_na_bolsa", "$.ticker"), ("cnpj_do_fundo", "$.cnpj"), ("quantidade", "$.qtd"),
         ("aplicado_em", "$.aplicado_em"), ("imposto_informado", "$.aliquota"), ("observacao", "$.obs")]),
     "v_contas": "SELECT json_extract(c.value, '$.id') AS id, json_extract(b.dados, '$.nome') AS banco, json_extract(c.value, '$.pessoa') AS pessoa, "
                 "json_extract(c.value, '$.cartao') AS tem_cartao, json_extract(c.value, '$.limite') AS limite, json_extract(c.value, '$.fechamento') AS fecha_dia, "

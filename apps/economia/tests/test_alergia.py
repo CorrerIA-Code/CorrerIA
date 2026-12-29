@@ -75,6 +75,7 @@ class NaLista(Rotas):
         super().setUp()
         self.S.ALERGENOS_ARQ = os.path.join(self.S.DATA, "alergenos.json")
         self.S._ALERG["mudo"] = 0.0
+        self.S.FACTS = self.S.open_facts.OpenFacts("EconomIA", per_minute=1000)
         self.pasta = os.path.join(self.S.SHARE_CASA, "cronologia")
         os.makedirs(self.pasta, exist_ok=True)
         self.casa(alergias=[DAVI])
@@ -135,6 +136,17 @@ class NaLista(Rotas):
         self.S.alergenos(["888888888888"])
         self.assertEqual(self.lidos, [], "sem resposta: não insiste por 5 minutos")
         self.assertEqual(self.S.alergenos(["888888888888"], 0)[0], {"888888888888": {}})
+
+    def test_o_limite_do_minuto(self):
+        """A base publica 15 leituras por minuto para cada casa, e a parte daqui são 5: a página para de pedir, e o resto vem na próxima vez."""
+        self.liga([])
+        agora, eans = [0], [f"{i:012d}" for i in range(100, 107)]
+        self.S.FACTS = facts = self.S.open_facts.OpenFacts("EconomIA", per_minute=5, clock=lambda: agora[0])
+        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (2, 5))
+        facts.asked = [0] * 5  # as leituras de mentira não passam por ele
+        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (0, 5), "no limite: nem pergunta nem diz que falta")
+        agora[0] = 61
+        self.assertEqual((self.S.alergenos(eans)[1], len(self.lidos)), (0, 7))
 
     def test_as_ferramentas(self):
         self.liga([{"produto": "Doce Lume", "ean": "7891000100103"}, {"produto": "Arroz"}])

@@ -63,6 +63,7 @@ export const SheetsMixin = (Base) => class extends Base {
     else if (this._sheet === "prize") body = this._renderPrizeSheet();
     else if (this._sheet === "bill") body = this._renderBillSheet();
     else if (this._sheet === "estreia") body = this._renderEstreiaSheet();
+    else if (this._sheet === "match") body = this._renderMatchSheet();
     else if (this._sheet === "noite") body = this._renderNoiteSheet();
     else if (this._sheet === "comprei") body = this._renderCompreiSheet();
     let style = "";

@@ -3,7 +3,7 @@
 import math
 from datetime import datetime
 from services import calc
-from integrations import cotacoes
+from integrations import cotacoes, cvm, fund_quotas
 from services import bens as bens_mod
 from services import cofrinho
 from services import financia
@@ -33,6 +33,10 @@ def _investimentos(d, hoje, bens=None):
             it.update(codigo=i["ticker"], quantidade=cotacoes.quantidade(i.get("qtd")))
             if isinstance(i.get("cotacao"), dict) and i["cotacao"].get("preco"):
                 it["cotacao"] = i["cotacao"]["preco"]
+        elif i.get("tipo") == "fundo" and cvm.clean_cnpj(i.get("cnpj")):
+            it.update(cnpj=i["cnpj"], quantidade=fund_quotas.quantity(i.get("qtd")))
+            if isinstance(i.get("cotacao"), dict) and i["cotacao"].get("preco"):
+                it.update(cota=i["cotacao"]["preco"], cota_do_dia=i["cotacao"].get("em") or "")
         out.append(it)
     # O patrimônio da tela (o placar do Agora): o seu, investido mais os bens (os do InventarIA, com o valor de hoje)
     casa = bens.get("hoje") or 0 if isinstance(bens, dict) and bens.get("ok") and bens.get("n") and d.get("ajustes", {}).get("bens") is not False else 0
@@ -204,13 +208,20 @@ def _set_value(d, inv, a, hoje):
     ind, corrigir = d.get("indices", {}), calc.corrige_valores(d)
     antes = round(calc.valor_hoje(inv, ind, corrigir, hoje), 2)
     if dados[0] == "quantidade":  # Um papel da bolsa: a quantidade de agora; o valor é ela vezes a última cotação
-        q = cotacoes.quantidade(a["quantidade"])
-        if not cotacoes.limpar_ticker(inv.get("ticker")):
-            raise definitions.ErroFerramenta("Esse investimento não tem código da bolsa: mande saldo, aporte ou resgate.")
+        fundo = inv.get("tipo") == "fundo" and cvm.clean_cnpj(inv.get("cnpj"))
+        q = fund_quotas.quantity(a["quantidade"]) if fundo else cotacoes.quantidade(a["quantidade"])
+        if not fundo and not cotacoes.limpar_ticker(inv.get("ticker")):
+            raise definitions.ErroFerramenta("Esse investimento não tem código da bolsa nem CNPJ de fundo: mande saldo, aporte ou resgate.")
         if not q:
             raise definitions.ErroFerramenta("quantidade: quantas ações ou cotas, um número maior que zero.")
         inv["qtd"] = q
-        preco = (inv.get("cotacao") or {}).get("preco")
+        cota = inv.get("cotacao") or {}
+        preco = cota.get("preco")
+        if fundo and preco:  # o valor é do dia da cota
+            inv.update(valor=round(q * preco, 2), data_valor=cota["em"])
+            return f"{_cotas(q)} a {values._brl(preco)} = {values._brl(inv['valor'])}, com a cota de {values._dm(cota['em'])} (antes {values._brl(antes)})."
+        if fundo:
+            return f"{_cotas(q)}. O valor entra quando a cota da CVM chegar."
         if preco:
             calc.definir_valor(inv, round(q * preco, 2), hoje, ind, corrigir, hoje)
             return f"{q:g} de {inv['ticker']} a {values._brl(preco)} = {values._brl(round(q * preco, 2))} (antes {values._brl(antes)})."
@@ -283,6 +294,24 @@ def _ajustar_saldo(d, a, hoje):
     return f"Saldo ajustado: {values._brl(antes)} → {values._brl(round(float(v), 2))} (ajuste de {'+' if dif > 0 else '-'}{values._brl(abs(dif))})."
 
 
+def _cotas(n):
+    return (f"{n:.8f}".rstrip("0").rstrip(".").replace(".", ",")) + (" cota" if n == 1 else " cotas")
+
+
+def _fundo(a, tipo):
+    """Os campos de um fundo com a cota da CVM ({} sem o cnpj)."""
+    if not a.get("cnpj"):
+        return {}
+    cnpj, qtd = cvm.clean_cnpj(a["cnpj"]), fund_quotas.quantity(a.get("quantidade"))
+    if tipo != "fundo" or not cnpj:
+        raise definitions.ErroFerramenta("cnpj: só no tipo fundo, com os 14 números. Procure em gerencia_procurar_fundo.")
+    if not fund_quotas.is_on():
+        raise definitions.ErroFerramenta(fund_quotas.OFF)
+    if not qtd:
+        raise definitions.ErroFerramenta("Num fundo com CNPJ, mande também a quantidade de cotas.")
+    return {"cnpj": cnpj, "subclasse": cvm.clean_subclass(a.get("subclasse")), "qtd": qtd}
+
+
 def _novo_inv(d, a, hoje):
     nome = values._texto(a.get("nome"), 80)
     if not nome:
@@ -300,11 +329,12 @@ def _novo_inv(d, a, hoje):
     # Um papel da bolsa: o código e a quantidade (o valor vem da cotação; sem ela ainda, o que a pessoa disse ou zero)
     ticker = cotacoes.limpar_ticker(a.get("codigo")) if a.get("codigo") else ""
     qtd = cotacoes.quantidade(a.get("quantidade")) if a.get("quantidade") is not None else 0
+    fundo = _fundo(a, tipo)
     if a.get("codigo") and not ticker:
         raise definitions.ErroFerramenta("codigo: o código na bolsa, como PETR4 ou MXRF11.")
-    if bool(ticker) != bool(qtd):
+    if not fundo and bool(ticker) != bool(qtd):
         raise definitions.ErroFerramenta("Num papel da bolsa, mande o codigo e a quantidade juntos.")
-    if a.get("valor") is None and not ticker:
+    if a.get("valor") is None and not ticker and not fundo:
         raise definitions.ErroFerramenta("Falta o valor de hoje.")
     valor = values._valor(a.get("valor"), zero=True) if a.get("valor") is not None else 0
     banco_nome = values._texto(a.get("banco"), 60)
@@ -328,9 +358,11 @@ def _novo_inv(d, a, hoje):
     if ticker:
         inv.update(ticker=ticker, qtd=qtd)
     tax = _set_details(inv, {k: a.get(k) for k in ("aplicado_em", "aliquota")}, hoje)
+    inv.update(fundo)
     d["investimentos"].append(inv)
     return (f"Cadastrado: {nome}{' · ' + b['nome'] if b else ''} · {definitions.TIPOS_INV[tipo][0]} · {calc.rotulo_taxa(inv)} · {values._brl(valor)}"
             + (f" · {qtd:g} de {ticker} (o valor acompanha a cotação, com a chave da brapi posta no GerencIA)" if ticker else "")
+            + (f" · {_cotas(fundo['qtd'])} (o valor acompanha a cota da CVM, que chega com uns dias de atraso)" if fundo else "")
             + (f" · vence {values._dm(venc)}" if venc else "") + (f" · de {dono}" if dono else "") + (f" · {tax}" if tax else "") + f". id: {inv['id']}")
 
 

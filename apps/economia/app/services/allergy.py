@@ -30,6 +30,10 @@ def alergenos(eans, vez=ALERG_VEZ):
         lidos = data_files.ler_json(ALERGENOS_ARQ)
         lidos = lidos if isinstance(lidos, dict) else {}
         novos = [] if time.time() - _ALERG["mudo"] < 300 else [e for e in dict.fromkeys(eans) if not _alerg_vale(lidos.get(e))]
+        cabem = min(vez, barcodes.FACTS.room())
+        if vez and not cabem:  # o limite do minuto: os que faltam ficam para a próxima vez que a lista for aberta
+            novos = []
+        vez = cabem
         if novos[:vez]:
             from concurrent.futures import ThreadPoolExecutor
             with ThreadPoolExecutor(max_workers=4) as tp:

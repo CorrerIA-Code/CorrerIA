@@ -11,6 +11,7 @@ import { daCasa } from "../shared/house.js";
 import { attrs, html, juntar, live, pedacos, valorVivo } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
 import { toast } from "../shared/toast.js";
+import { freeOptions } from "./free-games.js";
 import { FALTA, faltaHtml, faltou } from "./home.js";
 import { NOV_HORAS } from "./more.js";
 import { streamOn, temStream } from "./search.js";
@@ -106,17 +107,18 @@ function cardStreamings() {
 }
 function cardNovidades() {
   const a = S.e.ajustes;
-  if (!a.ia || !a.tipos.jogo) return '';
+  if (!a.tipos.jogo) return '';
   const opt = (v, n, atual) => html`<option value="${v}" .selected=${live(String(v) === String(atual))}>${n}</option>`;
   const sw = (k, nome, txt, icone) => html`<div class="linha-sw"><div><b>${ic(icone, 'ic-s')}${nome}</b><span>${txt}</span></div>
       <button class="sw${a[k] ? ' on' : ''}" data-a="aj" data-k="${k}" role="switch" aria-checked="${!!a[k]}" aria-label="${nome}"></button></div>`;
-  let h = juntar(sw('novidades', 'Novidades dos jogos', 'A IA acha as atualizações, temporadas, expansões, eventos e o fim dos servidores dos jogos que vocês acompanham.', 'sparkles'));
-  if (a.novidades) {
+  let h = !a.ia ? '' : juntar(sw('novidades', 'Novidades dos jogos', 'A IA acha as atualizações, temporadas, expansões, eventos e o fim dos servidores dos jogos que vocês acompanham.', 'sparkles'));
+  if (a.ia && a.novidades) {
     h = juntar(h, html`<div class="sub-box">${campoCada('nov_cada')}
         ${a.nov_cada ? html`<div class="campo">${lbl('clock', 'Horário', 'nov-hora')}<select class="inp select" id="nov-hora" data-ic="clock">${NOV_HORAS.map(x => opt(x, x, a.nov_hora))}</select></div>` : ''}
         ${a.nov_cada ? sw('nov_aviso', 'Avisar no celular', 'Um aviso com os jogos que tiveram novidade, depois de cada conferência.', 'send') : ''}
         ${a.nov_cada && a.nov_aviso ? html`<div class="sub-box">${quemRecebe()}</div>` : ''}</div>`);
   }
+  h = juntar(h, freeOptions(a));
   return card('novidades', 'sparkles', 'Novidades dos jogos', h);
 }
 // O mesmo Quem recebe no Menor preço (pre) e no Grátis na Epic (gra); o Avisar de é só das Novidades: o que são as grandes, em cima dos botões

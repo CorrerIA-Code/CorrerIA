@@ -125,7 +125,8 @@ def r_nfce_identificar(h, query):
     if not isinstance(itens_in, list) or not itens_in:
         raise settings.ApiError(400, "Nenhum item para identificar.")
     itens = [dict(x) for x in itens_in[:100] if isinstance(x, dict)]
-    ean_achados = codigo_barras.enriquecer_por_ean(itens, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None)
+    faltaram = []
+    ean_achados = codigo_barras.enriquecer_por_ean(itens, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None, faltaram=faltaram)
     pendentes = [(i, it) for i, it in enumerate(itens) if not it.get("ean_achado") and str(it.get("nome_original") or it.get("nome") or "").strip()]
     ia_achados = 0
     if pendentes and requests.ai_enabled():
@@ -174,7 +175,7 @@ def r_nfce_identificar(h, query):
     if chave_n:
         services_receipts._nfce_cache_mesclar_itens(chave_n, body.get("indices"), itens)
     nfce.marcar_ignorados(itens, nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))  # Com o nome completo e o NCM
-    h.send_json({"itens": itens, "ean_achados": ean_achados, "ia_achados": ia_achados})
+    h.send_json({"itens": itens, "ean_achados": ean_achados, "ia_achados": ia_achados, "ean_faltam": len(faltaram)})
 
 
 def r_nfce_foto(h, query):

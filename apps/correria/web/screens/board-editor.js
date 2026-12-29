@@ -177,9 +177,9 @@ export function buscarSensores(q) {
 // Os nove blocos só com a CronologIA que diz {blocos: 9} (blocos9; os fixos dela, A seguir, Depois, Tarefas do dia e a folha, entram só quando ela
 // diz que têm o que mostrar, tem); com uma de antes ({blocos: 2}), o de baixo da esquerda e o do meio
 const zeros = v => Object.fromEntries(BLOCOS_IDS.map(b => [b, v]));
-export const QD = { paginas: [], ligado: false, i: zeros(0), seg: zeros(60), pede: null, troca: {}, blocos2: false, blocos9: false, placar: true, fotos: false, tem: {} };
+export const QD = { paginas: [], ligado: false, i: zeros(0), seg: zeros(60), pede: null, troca: {}, blocos2: false, blocos9: false, placar: true, fotos: false, legenda: false, tem: {} };
 // O Acontecendo agora só com a CronologIA dizendo que há algo (tem.agora; uma de antes não diz, e o bloco ficaria vazio)
-const doBloco = b => QD.paginas.filter(p => blocoDe(p.bloco) === b && (!p.placar || (QD.blocos2 && QD.placar)) && (!p.fotos || (QD.blocos9 && QD.fotos && FT.agora))
+const doBloco = b => QD.paginas.filter(p => blocoDe(p.bloco) === b && (!p.placar || (QD.blocos2 && QD.placar)) && (!p.fotos || (QD.blocos9 && QD.fotos && FT.agora)) && (!p.nasa || (QD.blocos9 && QD.legenda && NASA.ready === p.nasa.id))
   && (!p.fixo || (QD.blocos9 && (p.fixo === 'agora' ? QD.tem.agora === true : QD.tem[p.fixo] !== false))));
 /* O quadro Fotos. O servidor diz os códigos das cópias (GET /api/fotos) quando elas mudam (o v da página); aqui elas são embaralhadas como um
    baralho: nenhuma volta antes de todas passarem. A próxima fica carregada antes da vez dela, e uma que não abre é pulada: o painel nunca mostra um
@@ -219,6 +219,16 @@ async function lerFotos(v) {
   } catch { /* a próxima leitura do quadro tenta de novo */ }
   FT.lendo = false;
 }
+/* A Foto da NASA do dia só entra na roda depois de carregada, e só num painel que mostra o nome de quem fez. */
+const NASA = { ready: '', asked: '' };
+function loadNasa(id) {
+  if (NASA.asked === id) return;
+  NASA.asked = id;
+  const im = new Image();
+  im.onload = () => { if (NASA.asked === id) { NASA.ready = id; mandarQuadro(); } };
+  im.onerror = () => { if (NASA.asked === id) NASA.asked = ''; };  // a próxima leitura do quadro tenta de novo
+  im.src = urlFoto(id);
+}
 // a vez de um bloco mudou (o tempo ou as setas): se caiu nas Fotos, entra a próxima
 function virouBloco(b) {
   const ps = doBloco(b), p = ps[((QD.i[b] % ps.length) + ps.length) % ps.length];
@@ -230,6 +240,7 @@ function paginaDe(b) {
   if (!ps.length) return null;
   const k = ((QD.i[b] % ps.length) + ps.length) % ps.length, p = ps[k];
   if (p.fotos) return { titulo: p.titulo, foto: urlFoto(FT.agora), n: k + 1, de: ps.length };
+  if (p.nasa) return { titulo: p.titulo, foto: urlFoto(p.nasa.id), legenda: { titulo: p.nasa.titulo, texto: p.nasa.texto, credito: p.nasa.credito }, n: k + 1, de: ps.length };
   return { titulo: p.titulo, ...(p.fixo ? { fixo: p.fixo } : p.placar ? { placar: true, ...(p.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}) } : { linhas: p.linhas }), ...(p.tempo ? { tempo: p.tempo } : {}), n: k + 1, de: ps.length,
     ...(p.estilo ? { estilo: p.estilo, ic: p.ic, ...(p.vis ? { vis: p.vis } : {}) } : {}), ...(p.colunas ? { colunas: p.colunas } : {}) };  // O desenho próprio (vis). O modo e as colunas, para a CronologIA
 }
@@ -252,6 +263,8 @@ export async function pedirQuadro() {
     QD.ligado = !!r.ligado; QD.paginas = r.ligado ? r.paginas || [] : [];
     const ft = QD.paginas.find(p => p.fotos);
     if (ft && QD.fotos) lerFotos(ft.fotos.v);
+    const np = QD.paginas.find(p => p.nasa);
+    if (np && QD.legenda) loadNasa(np.nasa.id);
     if (S.e.visita) S.e.visita.agora = !!r.visita;
     if (visitaDoPainel() !== visitaDita) contarAoPainel();  // Outra tela tocou, ou deu meia-noite
     const seg = Object.fromEntries(BLOCOS_IDS.map(b => [b, (r.trocas || {})[b] || 60]));
@@ -273,7 +286,7 @@ export function passarQuadro(b, passo) {  // as setas ‹ › do painel: a lista
 export function quadroNaCheia(on) {
   clearInterval(QD.pede); Object.values(QD.troca).forEach(clearInterval);
   QD.pede = null; QD.troca = {}; QD.i = zeros(0);
-  if (!on) { QD.blocos2 = false; QD.blocos9 = false; QD.fotos = false; QD.tem = {}; clearTimeout(FT.espera); return; }
+  if (!on) { QD.blocos2 = false; QD.blocos9 = false; QD.fotos = false; QD.legenda = false; QD.tem = {}; clearTimeout(FT.espera); return; }
   QD.pede = setInterval(pedirQuadro, 20000);
   armarQuadro(); pedirQuadro();
 }

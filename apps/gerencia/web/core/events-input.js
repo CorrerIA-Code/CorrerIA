@@ -20,6 +20,7 @@ import { CONHECIDOS, FREM, emailDeAdicionar } from "../screens/bill-emails.js";
 import { FCOF, PIX } from "../screens/cash-flow.js";
 import { CH, ajustarAlturaChat, botaoFalar2, chatMainAction, enviarChat, perguntaNova } from "../screens/chat.js";
 import { energiaAcao, setEnT } from "../screens/energy.js";
+import { fundTyped } from "../screens/fund-quotas.js";
 import { LF, digitarCada, docEscrito, lerDoc, round2 } from "../screens/entry-form-parts.js";
 import { FMETA, origemMeta, textoProgMeta } from "../screens/goals.js";
 import { carregarBens } from "../screens/house-goods.js";
@@ -80,6 +81,7 @@ document.addEventListener('input', ev => {
     const ps = $('#partes-soma'); if (ps) desenhar(partsTotal(F.valor), ps);
     return;
   }
+  if (el.dataset.fundoq != null && F) { fundTyped(el.value); return; }
   if (el.dataset.f && F) {
     const k = el.dataset.f;
     if (k === 'valor') {

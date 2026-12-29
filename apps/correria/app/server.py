@@ -43,9 +43,10 @@ from integrations import (
 )
 from services import (
     access, arrivals, coding, config, from_phone, government_emails, home_alerts,
-    house_search, messages, notices, parcel_tracking, parcels, public_door, round_steps, state,
+    house_search, messages, notices, outside_keys, parcel_tracking, parcels, public_door, round_steps, state,
 )
 from board import house
+from board import nasa
 from board import pages
 from board import states
 from board import now
@@ -383,7 +384,8 @@ class Tela(Pedido):
             return self.enviar(200, screen.ALBUM_FOTOS.lista())
         if p.startswith("/api/fotos/"):  # o código é da própria foto: a cópia nunca muda, e o navegador guarda
             foto = screen.ALBUM_FOTOS.ler(p[len("/api/fotos/"):])
-            return self.enviar(200, foto, "image/jpeg", {"Cache-Control": "private, max-age=31536000, immutable"}) if foto else self.enviar(404, {"erro": "não encontrado"})
+            foto, kind = (foto, "image/jpeg") if foto else nasa.PHOTO.image(p[len("/api/fotos/"):]) or (None, "")
+            return self.enviar(200, foto, kind, {"Cache-Control": "private, max-age=31536000, immutable"}) if foto else self.enviar(404, {"erro": "não encontrado"})
         if p == "/api/agora":  # A tela Agora (?novo=1 lê de novo)
             novo = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
             return self.enviar(200, now.agora_dados(screen_chat.pessoa_da_tela(self.headers)[0], forcar=novo))
@@ -541,6 +543,9 @@ class Tela(Pedido):
                 if isinstance(c.get("quadro_mudar"), dict):
                     screen.conferir_album(c["quadro_mudar"].get("lista"))
                 config.salvar_config(c)
+                return self.enviar(200, state.estado())
+            if p == "/api/services/key":  # A chave de um serviço grátis de fora: confere e guarda (vazia, apaga)
+                config.salvar_config(outside_keys.tested(c))
                 return self.enviar(200, state.estado())
             if p.startswith("/api/youtube/"):
                 return self.enviar(200, youtube_player.youtube_post(p, c))
@@ -730,6 +735,7 @@ def main():
     threading.Thread(target=mcp_server.laco_voz, daemon=True).start()
     threading.Thread(target=access.ACESSO.laco, daemon=True).start()
     threading.Thread(target=screen.ALBUM_FOTOS.laco, daemon=True).start()
+    threading.Thread(target=nasa.PHOTO.loop, daemon=True).start()
     threading.Thread(target=outside_mcp.MCPS.laco, daemon=True).start()
     threading.Thread(target=alexa_devices.ALEXA.laco, daemon=True).start()
     cc = public_door.certificado()

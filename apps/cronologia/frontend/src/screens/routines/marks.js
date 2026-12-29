@@ -4,7 +4,7 @@ import { dizQuem, idDaVez, vezNoDia } from "../../../../rootfs/app/services/reve
 import { toEvent } from "../../core/events.js";
 import { plural, clip, ymd, fromYmd, startOfDay, addDays, dayLabel, naoDeu } from "../../helpers/util.js";
 import { calLabel } from "../family/donos.js";
-import { KIND_UI, pagarTxt, anel, agoraAtencao } from "./labels.js";
+import { KIND_UI, pagarTxt, anel, agoraAtencao, isShowOnly } from "./labels.js";
 
 export const MarksMixin = (Base) =>
   class extends Base {
@@ -104,7 +104,7 @@ export const MarksMixin = (Base) =>
         return (r && r.done) || null;
       }
       if (e.gerencia) return e.gerencia.pago ? { at: null, by: "" } : null;
-      if (e.odisseia) return null;
+      if (isShowOnly(e)) return null;
       if (e.todo) return e.todo.done ? { at: null, by: "" } : null;
       const c = this._ix().checks[e.key];
       const k = typeof e.kind === "string" ? e : e.kind; // (a line of the catalog says it on itself)
@@ -166,6 +166,23 @@ export const MarksMixin = (Base) =>
         };
       }
       return this._oEvCache.list.filter((e) => e.start < end && e.end > start);
+    }
+
+    /** Os jogos do time (integrations/football.js), só para ver: com hora, duas horas; sem horário certo ou adiado, no dia todo. */
+    _footballEvents(start, end) {
+      const f = this._home && this._home.football;
+      if (!f || !f.on) return [];
+      if (!this._footballCache || this._footballCache.f !== f) {
+        this._footballCache = {
+          f,
+          list: f.jogos.map((m) => {
+            const s = m.hora ? new Date(m.quando) : startOfDay(new Date(m.quando));
+            const summary = m.placar ? `${m.casa} ${m.placar[0]} x ${m.placar[1]} ${m.fora}` : `${m.casa} x ${m.fora}`;
+            return { key: `football|${m.id}`, cal: "football", uid: null, rid: null, rrule: null, summary, description: "", location: "", allDay: !m.hora, start: s, end: m.hora ? new Date(m.quando + 7200000) : addDays(s, 1), raw: {}, football: m };
+          }),
+        };
+      }
+      return this._footballCache.list.filter((e) => e.start < end && e.end > start);
     }
 
     /**

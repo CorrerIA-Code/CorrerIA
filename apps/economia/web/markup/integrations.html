@@ -136,6 +136,28 @@
             <div class="row-form"><button type="button" class="btn" id="spSalvar">Salvar e testar</button><button type="button" class="ghost big" id="spTestar">Testar</button><button type="button" class="ghost big perigo" id="spApagar" hidden>Apagar</button></div>
           </div>
         </div>
+        <!-- O caminho de carro com o trânsito sem o Google: a Hora de sair do CronologIA e a ordem do Roteiro -->
+        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-tomtom" data-fonte="tomtom">
+          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17v2M18 17v2M4 17v-4l2-5.5A2 2 0 0 1 7.9 6h8.2A2 2 0 0 1 18 7.5l2 5.5v4M4.5 12.5h15"/></svg><span id="h-tomtom">TomTom</span><span class="agrupar-val"></span></button>
+          <div class="fonte-c">
+            <p class="sec-meta">O tempo de carro com o trânsito, sem o Google e sem cartão: a hora de sair do CronologIA e a melhor ordem do Roteiro.</p>
+            <p class="ia-st" id="tSt"></p>
+            <div id="tCota" hidden></div>
+            <div class="sh-row"><label for="tKey"><span>Chave <span class="chip selo" id="tKeyOk" hidden>Guardada</span></span><input class="field" id="tKey" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="tSalvar">Salvar e testar</button><button type="button" class="ghost big" id="tTestar">Testar</button><button type="button" class="ghost big perigo" id="tApagar" hidden>Apagar</button></div>
+            <div class="set-row" id="tSair" hidden>
+              <div><h3 class="set-t"><label for="opSairT">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito. O EconomIA para antes do limite grátis do mês.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="opSairT">
+            </div>
+            <details class="ml-como" id="tComo"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></svg>Como conseguir a chave do TomTom</summary>
+              <ol class="passos">
+                <li>Crie uma conta grátis em <b><a class="site" href="https://developer.tomtom.com/user/register" target="_blank" rel="noopener noreferrer">developer.tomtom.com</a></b>.</li>
+                <li>Abra o painel da conta e copie a chave.</li>
+                <li>Cole aqui e toque em <b>Salvar e testar</b>.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
         <div class="agrupar fonte fechado" role="group" aria-labelledby="h-google" data-fonte="google">
           <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="h-google">Google Places</span><span class="agrupar-val"></span></button>
           <div class="fonte-c">

@@ -4,6 +4,7 @@ import { parentHass } from "../api/api.js";
 import { personCalendar, ondeDe, esperaAparelho } from "../../../rootfs/app/services/kinds.js";
 import { plataforma, ordemCalendarios } from "../../../rootfs/app/helpers/cores.js";
 import { TODO_COLOR } from "../screens/routines/tasks.js";
+import { isShowOnly } from "../screens/routines/labels.js";
 import { calLabel, emCal, calOpcoes } from "../screens/family/donos.js";
 import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, naoDeu } from "../helpers/util.js";
 import { feriado } from "./keys.js";
@@ -167,7 +168,7 @@ export const CalendarsCore = (Base) => class extends Base {
     // And on the day it is due again (Agora's "venceu ontem"), to do 1.101.0: from the window this range already has (it holds BACK_DAYS before it),
     // never a window of its own
     const due = this._afterDueEvents(start, end, (a, b) => this._store.query(a, b).filter((e) => !copias.has(e.key))).filter((e) => !moved.some((m) => m.key === e.key && ymd(m.start) === ymd(e.start)));
-    const bills = [...this._gerenciaEvents(start, end), ...this._odisseiaEvents(start, end), ...this._todoEvents(start, end), ...moved, ...due];
+    const bills = [...this._gerenciaEvents(start, end), ...this._odisseiaEvents(start, end), ...this._footballEvents(start, end), ...this._todoEvents(start, end), ...moved, ...due];
     return bills.length ? [...list, ...bills].sort((a, b) => a.start - b.start || Number(b.allDay) - Number(a.allDay) || a.summary.localeCompare(b.summary, "pt-BR")) : list;
   }
 
@@ -210,6 +211,7 @@ export const CalendarsCore = (Base) => class extends Base {
   _colorOfEvent(e) {
     if (e.gerencia) return colorById("ouro");
     if (e.odisseia) return colorById("coral");
+    if (e.football) return colorById("verde");
     if (e.todo) return colorById(TODO_COLOR);
     const c = this._cal(e.cal);
     return (c && c.color) || this._accent();
@@ -227,7 +229,7 @@ export const CalendarsCore = (Base) => class extends Base {
    */
   _dayState(list, d, now) {
     const today = startOfDay(now);
-    list = list.filter((e) => !e.odisseia); // O que sai no OdisseIA não é algo a fazer
+    list = list.filter((e) => !isShowOnly(e)); // O que é só para ver não é algo a fazer
     // Num feriado, a rotina que pula os feriados não conta
     if (feriado(d)) list = list.filter((e) => !(e.kind && e.kind.kind === "rotina" && e.kind.skipHolidays && !this._checkOf(e)));
     // Nem a que espera um aparelho, no dia em que ele não terminou

@@ -8,7 +8,7 @@ from services import horas
 from services import reserva
 from services import vencimentos
 
-VERSAO = "1.235.0"
+VERSAO = "1.236.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")

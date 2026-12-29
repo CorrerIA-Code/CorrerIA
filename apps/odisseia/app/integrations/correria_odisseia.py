@@ -4,6 +4,7 @@ import os
 from services import regras as R
 from ai import tools
 from data import store
+from integrations import gamerpower
 import settings
 from shared import arquivos
 from shared import ligacao
@@ -30,7 +31,7 @@ def recursos(d):
     lig = R.tipos_ligados(d)
     return {"filmes": "filme" in lig, "series": "serie" in lig, "jogos": "jogo" in lig, "livros": "livro" in lig,
             "historico": R.guarda_concluidos(d), "ia": d["ajustes"].get("ia") is not False, "novidades": R.novidades_ligadas(d),
-            "biblioteca": bool(R.lojas_ligadas(d)), "precos": R.precos_ligados(d) or R.gratis_ligado(d)}
+            "biblioteca": bool(R.lojas_ligadas(d)), "precos": R.precos_ligados(d) or R.gratis_ligado(d) or gamerpower.is_on(d["ajustes"])}
 
 
 def correria_ligada():

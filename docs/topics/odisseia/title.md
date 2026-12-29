@@ -17,6 +17,23 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 - **Onde assistir**: no Brasil, por assinatura, grátis, para alugar ou comprar. Num jogo, **Onde jogar**. Toque no serviço ou na plataforma que você usa: o Relatório conta por ela. Sem nenhuma, o título conta em **Sem serviço** ou **Sem plataforma**.
 - **Menor preço** (num jogo em Quero jogar, com o Menor preço ligado): o melhor preço de agora, a loja, o desconto e o menor preço de todos.
 - **Quanto tempo leva** (num jogo): a média de horas de quem jogou, pelo IGDB: só a história, com extras e com tudo. Se o jogo está na **Biblioteca de jogos**, também quanto já se jogou e quanto falta. Jogo pouco conhecido pode vir sem o tempo.
+- **Notas do público e da crítica** (num filme ou numa série, com a OMDb ligada): as notas do IMDb, do Rotten Tomatoes e do Metacritic, com o link de cada um.
 - **Notas**: o que vocês acharam, quem indicou (até 2.000 letras). Sem conexão, o que você escreveu fica no aparelho e vai quando ela volta. Se duas pessoas escrevem na mesma nota, ficam os dois textos.
 - **Atualizar** busca de novo os dados. O OdisseIA já faz isso sozinho: uma vez por dia nas séries da lista e nos jogos que vão sair; uma vez por semana no resto.
 - **Apagar** tira da lista. O **Desfazer** põe de volta, com as notas e o episódio.
+
+### Notas do IMDb, do Rotten Tomatoes e do Metacritic
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/omdb.webp" width="260" alt="O cartão das notas dos filmes e das séries"></p>
+
+Vêm da [OMDb](https://www.omdbapi.com/), com uma chave grátis de 1.000 consultas por dia, para uso não comercial:
+
+1. Em [omdbapi.com › API Key](https://www.omdbapi.com/apikey.aspx), escolha **FREE** e escreva o seu e-mail.
+2. Abra o e-mail deles e toque no link que ativa a chave.
+3. Em **Mais › Configurações › Integrações › Notas dos filmes e das séries (OMDb)**, cole a chave e toque em **Salvar e testar**.
+
+- As notas aparecem na ficha do filme e da série. Na Conversa, pergunte «qual a nota de…» de um título da lista.
+- Cada nota fica guardada por 7 dias. Abrir a mesma ficha de novo não gasta outra consulta.
+- O link do IMDb abre o título. Os do Rotten Tomatoes e do Metacritic abrem a busca deles pelo nome original.
+- Quando as consultas do dia acabam, as notas guardadas continuam, e as novas voltam no outro dia.
+- **Apagar**, no mesmo cartão, tira a chave e as notas.

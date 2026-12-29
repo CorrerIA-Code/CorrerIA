@@ -445,7 +445,7 @@ Na página, `SUG_FONTES.itens` junta o histórico (`ordemHist`, sem o que já es
   - **Barras:** limiar local (meio entre o mínimo e o máximo numa janela de 1/14 da linha), depois as larguras das corridas.
   - **Leitura:** em `eanCorridas`, guarda de 3 com zona clara antes, 6 dígitos L/G (a paridade dá o 1º dígito), guarda central de 5, 6 dígitos R, guarda final. O EAN-8 tem 4 dígitos de cada lado.
   - **Aceite:** o dígito é o padrão de menor distância nas larguras normalizadas para 7 módulos (até 1,6). O código vale com dígito verificador certo e com 2 linhas concordando, ou se for a única leitura.
-- **Produto:** `GET /api/produto-por-codigo?ean=` (`produto_por_ean`) valida o dígito, transforma UPC-A em EAN-13 e recusa código de circulação restrita (13 dígitos começando com 2). Procura primeiro em `busca_vtex(loja, ean)` nas lojas diretas (fixas primeiro), aceitando só o produto com `ean` igual. Depois tenta o Open Food Facts (`OFERTAS_OFF`, `/api/v2/product/{ean}.json`, User-Agent do projeto). `na_lista` diz se o código já é de um item (`ean` na config ou `/data/casados.json`).
+- **Produto:** `GET /api/produto-por-codigo?ean=` (`produto_por_ean`) valida o dígito, transforma UPC-A em EAN-13 e recusa código de circulação restrita (13 dígitos começando com 2). Procura primeiro em `busca_vtex(loja, ean)` nas lojas diretas (fixas primeiro), aceitando só o produto com `ean` igual. Depois tenta as quatro bases abertas pelo `shared/python/open_facts.py`, igual no InventarIA: um pedido só, com `product_type=all` (`OFERTAS_OFF` nos testes). A base publica 15 leituras por minuto para cada casa: 5 daqui e 10 do InventarIA. «Não está lá» (`{}`) e «ninguém respondeu» (`NoAnswer`) são diferentes: só o primeiro fica guardado. As três que não são de comida nunca contam no aviso de alergia (o `comida` do `alergia.ficha`). `na_lista` diz se o código já é de um item (`ean` na config ou `/data/casados.json`).
 - **Item:** o item da lista ganha `ean`, também no histórico. `eans_da_lista` guarda esse código em `/data/casados.json` no começo da busca direta. Se a busca pelo nome não traz um produto com esse código, `busca_vtex(loja, ean, 5)` traz.
 
 ## Previsor de categorias do Mercado Livre
@@ -1300,6 +1300,16 @@ São mais dados para o CorrerIA: o `mensal` do
   (ou null) e `{"sentido": "correria" | "chave" | "desligado"}`; o `POST /api/integracoes/testar` aceita `gemini` e
   `sentido`. Na tela, o cartão fica depois do Google Places (`pintaSentido`, as escolhas no `.seg.temas`; os passos,
   `#geComo`, abertos sem a chave). Testes: `test_sentido.py` (vetores e servidores falsos) e `e2e/ec_sentido.py`.
+
+## De carro pelo TomTom
+
+- `integrations/tomtom.py`: `find_place` (Geocoding, `/search/2/geocode/`) e `drive` (Routing, `/routing/1/calculateRoute/`, com `traffic`, `departAt` e, no Roteiro,
+  `computeBestOrder`). `OFERTAS_TOMTOM` nos testes. Com a chave (`segredos.json`), a `hora_de_sair` e o `rota_roteiro` são dele, sem nenhuma chave do Google; com as duas,
+  o Google entra no erro. A `rotas_lojas` é só do Google.
+- **Nada do que ele responde fica guardado**: a cláusula 11.4 dos termos (docs.tomtom.com/legal/terms-and-conditions) só deixa o que o cabeçalho de cache permitir. A 17 pede
+  o crédito: o `credito` da resposta vai até a tela e o aviso do CronologIA. A 14.2 suspende quem passa do limite: a conta (`tomtom_lugar` e `tomtom_rota`) para nas 18.000.
+- O endereço achado com menos de 0,6 de `matchConfidence` não vale: melhor não avisar do que avisar errado. 401 e 403: uma hora sem pedir, até outra chave.
+  Testes: `test_tomtom.py` e `e2e/ec_tomtom.py`.
 
 ## De carro pelo Routes do Google
 

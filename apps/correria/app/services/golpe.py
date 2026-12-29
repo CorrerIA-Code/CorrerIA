@@ -3,7 +3,8 @@
 - Os fatos são conferidos aqui, por fora da IA: desde quando o site existe, se ele usa o nome de uma marca ou esconde aonde leva, o tipo
 da chave do Pix e o valor do copia e cola, e os sinais do texto. A IA só ajuda a achar trechos, e um trecho só vale se está escrito na
 mensagem.
-- A mensagem é dado, nunca uma ordem. Nenhum link é aberto: para fora vai só o nome do site, ao registro dele.
+- A mensagem é dado, nunca uma ordem. Nenhum link é aberto: para fora vai só o nome do site, ao registro dele, e, com o Google Safe Browsing
+ligado, o começo do código (hash) do endereço (integrations/safe_browsing.py).
 - A resposta é montada aqui, com sinais, e nunca diz que pode confiar. O nome escrito num Pix não prova nada."""
 import http.client
 import ipaddress
@@ -149,6 +150,17 @@ def enderecos(texto):
             vistos.add(chave)
             out.append(d)
     return out
+
+
+def links(texto):
+    """Os endereços inteiros escritos no texto, sem repetir."""
+    achados = (re.sub(r"(?i)^hxxp", "http", m.group().rstrip(".,;:!?)]}*_~…")) for m in RE_LINK.finditer(str(texto or "")[:MAX]))
+    return list(dict.fromkeys(t for t in achados if enderecos(t)))
+
+
+def shown_host(link):
+    """O site de um endereço, escrito de um jeito que não vira link."""
+    return _mostra(enderecos(link)[0]["host"].removeprefix("www."))
 
 
 def _parecida(t):
@@ -522,10 +534,11 @@ def _do_site(d, hoje, criado, citadas):
     return ruins, fatos
 
 
-def conferir(texto, criado=criado_em, hoje=None, da_ia=None, do_print=False):
-    """{sinais: [frases], fatos: [frases], texto: a resposta pronta}. da_ia: o que o confere deixou passar."""
+def conferir(texto, criado=criado_em, hoje=None, da_ia=None, do_print=False, da_lista=((), ())):
+    """{sinais: [frases], fatos: [frases], texto: a resposta pronta}. da_ia: o que o confere deixou passar. da_lista: os sinais e os fatos da lista de
+    sites suspeitos (safe_browsing.py)."""
     t, hoje = str(texto or "")[:MAX], hoje or date.today()
-    ruins, fatos = [], []
+    ruins, fatos = list(da_lista[0]), []
     d = dobrar(t)
     citadas = [m for m in MARCAS if any(re.search(rf"(?<![\w.]){re.escape(w)}(?![\w.-]*\w)", d) for w in m[4])]
     sites = enderecos(t)
@@ -542,6 +555,7 @@ def conferir(texto, criado=criado_em, hoje=None, da_ia=None, do_print=False):
     for r in respostas:
         for lista, novas in zip((ruins, fatos), r or ([], [])):
             lista += [x for x in novas if x not in lista]
+    fatos += da_lista[1]
     if len(sites) > MAX_SITES:
         fatos.append(f"Há {len(sites)} endereços: conferi os {MAX_SITES} primeiros.")
     pix = pix_copia_e_cola(t)

@@ -11,13 +11,11 @@ import time
 import urllib.error
 import urllib.request
 
+from shared import open_facts
 from shared.nfce import ean_valido
 
-# A API v3 das bases abertas (a v2 está marcada como antiga). Com product_type=all, um pedido só procura nas quatro: o Open Food Facts responde ou
-# manda para a base certa, e o product_type diz qual foi. A versão fica presa na 3.6.
-EAN_API = ("https://world.openfoodfacts.org/api/v3.6/product/{ean}?product_type=all&fields=product_type,product_name,"
-           "product_name_pt,brands,quantity,categories_tags,image_front_url,image_url")
-EAN_BASES = {"food": "Open Food Facts", "beauty": "Open Beauty Facts", "product": "Open Products Facts", "petfood": "Open Pet Food Facts"}
+FACTS = open_facts.OpenFacts("InventarIA", per_minute=10)  # o EconomIA, na mesma casa, fica com as outras 5
+FIELDS = "product_name,product_name_pt,brands,quantity,categories_tags,image_front_url,image_url"
 # A NFC-e não traz foto; as bases abertas e a SI5 Global trazem o endereço de uma, pelo código de barras. Só https, até 400 letras.
 IMG_URL_RE = re.compile(r"^https://[^\s\"'<>]{8,392}$")
 
@@ -143,38 +141,21 @@ def _montar_nome_ean(prod):
     return " ".join(partes)[:140]
 
 
-def _produto_aberto(cod, fn, timeout):
-    """O produto nas bases abertas ({} se não está lá, com a internet fora ou com a resposta estragada). O código que não
-    existe vem como 404; o 429 (muitos pedidos) e o 503 ganham mais uma tentativa."""
-    req = urllib.request.Request(EAN_API.format(ean=cod), headers={
-        "User-Agent": "InventarIA-HA/1.0 (https://github.com/CorrerIA-Code/CorrerIA)", "Accept": "application/json"})
-    for tent in range(2):
-        try:
-            with fn(req, timeout=timeout) as r:
-                dado = json.loads(r.read().decode("utf-8", "replace") or "{}")
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and tent == 0:
-                time.sleep(0.7)
-                continue
-            return {}
-        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, TimeoutError):
-            return {}
-        prod = dado.get("product") if isinstance(dado, dict) and str(dado.get("status") or "").startswith("success") else None
-        return prod if isinstance(prod, dict) else {}
-    return {}
-
-
 def consultar_ean(ean, abrir=None, timeout=6, si5_fn=None):
     """Consulta um código EAN/GTIN: tenta primeiro as bases abertas ilimitadas (Open Food/Beauty/Products/Pet Facts)
     e só consome a cota diária da SI5 Global (30/dia) nos produtos não encontrados.
-    Devolve {nome, marca, quantidade, categoria, fonte} ou None."""
+    Devolve {nome, marca, quantidade, categoria, fonte} ou None (nenhuma tem). NoAnswer: as bases abertas não disseram, e a SI5 também não achou."""
     cod = ean_valido(ean)
     if not cod:
         return None
-    prod = _produto_aberto(cod, abrir or urllib.request.urlopen, timeout)
+    sem_resposta = None
+    try:
+        prod = FACTS.read(cod, FIELDS, opener=abrir, timeout=timeout)
+    except open_facts.NoAnswer as e:
+        prod, sem_resposta = {}, e
     nome = _montar_nome_ean(prod)
     if nome:
-        fonte = EAN_BASES.get(str(prod.get("product_type") or "food"), "Open Food Facts")
+        fonte = open_facts.base_name(prod)
         return {
             "nome": nome,
             "marca": " ".join(str(prod.get("brands") or "").split(",")[0].split())[:60],
@@ -190,6 +171,8 @@ def consultar_ean(ean, abrir=None, timeout=6, si5_fn=None):
                 return achado
         except Exception:  # noqa: BLE001
             pass
+    if sem_resposta:
+        raise sem_resposta
     return None
 
 
@@ -251,7 +234,10 @@ def buscar_ean_com_cache(ean, cache_arq=None, abrir=None, timeout=6, si5_fn=None
         if agora - float(reg.get("em") or 0) < ttl and (reg.get("info") is not None or not usa_si5 or reg.get("si5")):
             _renovar(cache_arq, [cod], agora)
             return reg.get("info")
-    info = consultar_ean(cod, abrir=abrir, timeout=timeout, si5_fn=si5_fn)
+    try:
+        info = consultar_ean(cod, abrir=abrir, timeout=timeout, si5_fn=si5_fn)
+    except open_facts.NoAnswer:  # não se sabe: nada a guardar
+        return None
     with EAN_LOCK:
         cache = _ler_cache(cache_arq)
         cache[cod] = {"em": round(agora), "info": info, **({"si5": True} if usa_si5 else {})}
@@ -293,9 +279,9 @@ def aplicar_cache_ean(itens, cache_arq=None):
     return achados
 
 
-def enriquecer_por_ean(itens, cache_arq=None, abrir=None, timeout=6, si5_fn=None):
+def enriquecer_por_ean(itens, cache_arq=None, abrir=None, timeout=6, si5_fn=None, faltaram=None):
     """Completa o nome completo dos itens que possuem EAN válido usando SI5 Global (se configurada) e Open Facts (com cache).
-    Devolve quantos itens foram identificados pelo EAN."""
+    Devolve quantos itens foram identificados pelo EAN. faltaram: a lista que ganha os códigos que não deu para perguntar agora."""
     agora = time.time()
     usa_si5 = callable(si5_fn)
     with EAN_LOCK:
@@ -324,6 +310,9 @@ def enriquecer_por_ean(itens, cache_arq=None, abrir=None, timeout=6, si5_fn=None
             for fut, cod in futs.items():
                 try:
                     novos[cod] = fut.result()
+                except open_facts.NoAnswer:  # não se sabe: fica para a próxima vez
+                    if faltaram is not None:
+                        faltaram.append(cod)
                 except Exception:  # noqa: BLE001
                     novos[cod] = None
         with EAN_LOCK:

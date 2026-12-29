@@ -1,4 +1,4 @@
-// O celular avisa a hora de sair de casa para um compromisso com Local, com o trânsito daquele momento. Quem pergunta ao Google é o EconomIA, com a
+// O celular avisa a hora de sair de casa para um compromisso com Local, com o trânsito daquele momento. Quem pergunta ao TomTom ou ao Google é o EconomIA, com a
 // chave dele: daqui vai só o Local. Meia hora antes de sair, a contagem na tela bloqueada; na hora, um aviso que toca, com o caminho no mapa. No dia
 // de um voo acompanhado, também o portão.
 import { AgendaAvisa, hashDe } from "./agenda-avisa.js";
@@ -17,7 +17,7 @@ const soDia = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const pad = (n) => String(n).padStart(2, "0");
 const hm = (ms) => `${pad(new Date(ms).getHours())}:${pad(new Date(ms).getMinutes())}`;
 const minutosDe = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-export const NAO_SAIR = "O EconomIA não está compartilhando o trânsito. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › Google Places › Hora de sair do CronologIA.";
+export const NAO_SAIR = "O EconomIA não está compartilhando o trânsito. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA.";
 
 /** 35 -> «35 minutos»; 95 -> «1 h 35 min». */
 export const duracao = (min) => (min < 60 ? `${min} ${min === 1 ? "minuto" : "minutos"}` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ""}`);
@@ -37,7 +37,7 @@ export class Rotas extends Compras {
     return info.sair;
   }
 
-  /** {lugar, endereco, lat, lon} e, sem o soLugar, {minutos, sem_transito, km}. sair: quando a pessoa deve sair (ms). */
+  /** {lugar, endereco, lat, lon, credito?} e, sem o soLugar, {minutos, sem_transito, km}. credito: o que o serviço pede para mostrar («© TomTom»). sair: quando a pessoa deve sair (ms). */
   viagem(local, { soLugar = false, sair = null } = {}) {
     return this.pedir("POST", "", { local: String(local || "").replace(/\s+/g, " ").trim().slice(0, 200), ...(soLugar ? { so_lugar: true } : {}), ...(sair ? { sair_em: Math.round(sair / 1000) } : {}) });
   }
@@ -67,7 +67,7 @@ export class HoraDeSair extends AgendaAvisa {
 
   /** Para a tela: se o EconomIA dá o trânsito, os escolhidos e a hora de sair que já se sabe. */
   indice() {
-    const agora = [...this.viagens].filter(([, v]) => v.sai).map(([k, v]) => [k, { sai: v.sai, min: v.r.minutos }]);
+    const agora = [...this.viagens].filter(([, v]) => v.sai).map(([k, v]) => [k, { sai: v.sai, min: v.r.minutos, ...(v.r.credito ? { credito: v.r.credito } : {}) }]);
     return { tem: this.tem(), de: super.indice(), ...(agora.length ? { agora: Object.fromEntries(agora) } : {}) };
   }
 
@@ -121,12 +121,12 @@ export class HoraDeSair extends AgendaAvisa {
     if (agora >= v.pedir && v.vezes < VEZES) await this.pergunta(v, o, agora);
     const feito = (tag) => (this.store.markSent(`sair|${key}|${inicio}`, "on", celulares), `cronologia-${tag}-${hashDe(key)}`);
     if (!v.sai) {
-      // o Google não disse nada até uma hora antes: a pessoa fica sabendo que não virá a hora de sair
+      // ninguém disse nada até uma hora antes: a pessoa fica sabendo que não virá a hora de sair
       if (agora < chega - HORA) return;
       await this.envia(celulares, `📅 ${raw.summary}`, `Não consegui ver o trânsito até lá. ${this.texto(raw, agora)}`, feito("sair"));
       return;
     }
-    const caminho = `${duracao(v.r.minutos)} até ${v.r.lugar || String(raw.location).trim().slice(0, 80)}`;
+    const caminho = `${duracao(v.r.minutos)} até ${v.r.lugar || String(raw.location).trim().slice(0, 80)}${v.r.credito ? ` (${v.r.credito})` : ""}`;
     const voo = this.vooDe(raw);
     if (agora >= v.sai) {
       await this.envia(celulares, `🚗 Hora de sair: ${raw.summary}`, `${caminho}, para chegar às ${hm(chega)}.${voo ? ` ${voo}.` : ""}`, feito("sair"), { actions: [{ action: "URI", title: "Abrir o mapa", uri: this.mapa(v.r, raw) }] });

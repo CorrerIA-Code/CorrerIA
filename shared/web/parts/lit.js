@@ -38,7 +38,12 @@ export function buildElement(template) {
   return fragment.firstElementChild;
 }
 /** O mesmo pedaço em texto, para o arquivo solto que não tem o Lit: o ícone que o selectsheet.js recebe. */
-export const renderToText = template => buildElement(template).outerHTML.replace(/<!--.*?-->/g, '');
+export function renderToText(template) {
+  const element = buildElement(template), walker = document.createTreeWalker(element, NodeFilter.SHOW_COMMENT), marks = [];
+  while (walker.nextNode()) marks.push(walker.currentNode); // as marcas do Lit
+  marks.forEach(mark => mark.remove());
+  return element.outerHTML;
+}
 /** Desenha no fim de um elemento, sem mexer no que já está nele; chamado de novo, só atualiza o que pôs. */
 export const acrescentar = (marca, el) => render(marca, el);
 /** Desenha logo depois de um elemento da página, ao lado dele. */

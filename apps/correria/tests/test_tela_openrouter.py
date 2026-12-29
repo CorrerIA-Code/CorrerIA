@@ -2,12 +2,15 @@
 outra IA do limite do dia, o que ele não faz e o Uso da IA. Dados inventados."""
 import os
 import unittest
+import unittest.mock as mock
 from datetime import datetime
 
 from tests import test_central as TC
+from tests.fakes import porta_fechada
 from tests.test_openrouter import GLM, KEY, NEMOTRON, WithOpenRouter, answer, error
 from tests.test_tela_167 import Base
 from tests.test_tela_estados import S
+from integrations import tavily
 
 PHOTOS = os.environ.get("CORRERIA_FOTOS")
 CARD = "#ch-openrouter"
@@ -96,6 +99,15 @@ class TestScreen(WithOpenRouter, Base):
         self.assertNotIn("OpenRouter API", self.options("#f-ia-pesquisa"))
         self.fits()
         self.photo("#ia", "openrouter-ia")
+        p = mock.patch.object(tavily, "API", f"http://127.0.0.1:{porta_fechada()}")  # salvar a chave pede a conta do mês
+        p.start()
+        self.addCleanup(p.stop)
+        S.salvar_config({"tavily_key": "tvly-chaveInventadaDoTavily1234"})  # com o Tavily, há quem pesquise
+        self.pg.evaluate("CORRERIA_TESTE.carregar()")
+        self.ve("#ia", "O Tavily pesquisa. Quando os créditos dele acabam, falta quem pesquise")
+        self.assertNotIn("esta IA só pesquisa quando", self.pg.inner_text("#ia"))
+        S.salvar_config({"tavily_key": ""})
+        self.pg.evaluate("CORRERIA_TESTE.carregar()")
         self.pg.select_option("#f-ch-openrouter-modelo", GLM)
         self.aviso("Modelo: Z.ai: GLM 5.3")
         self.ve("#ia", "O modelo escolhido no OpenRouter só lê texto. Escolha outra IA para as fotos.")

@@ -18,6 +18,7 @@ from board import pages
 from board import states
 from board import energy
 from board import feeds
+from board import nasa
 from board import now
 from board import preview
 
@@ -35,6 +36,8 @@ def _leituras_do_quadro(usa):
         apps_ = {**(apps_ or {}), "correria:encomendas": parcels.board_lines()}
     if usa("fotos"):
         apps_ = {**(apps_ or {}), "correria:fotos": ALBUM_FOTOS.resumo()}
+    if usa("nasa"):
+        apps_ = {**(apps_ or {}), "correria:nasa": nasa.PHOTO.page()}
     if usa("saude"):
         apps_ = {**(apps_ or {}), "correria:saude": now.quadro_saude()}
     if usa("cotas"):  # Cotas das integrações de todos os apps
@@ -68,7 +71,7 @@ def _quadro_de(q, est, mapa, todas=False, visita=False):
     if usa("solar"):
         apps_ = {**(apps_ or {}), "casa:solar": energy.quadro_solar()}
     return pages.paginas(dict(q, ligado=True) if todas else q, est, mapa, states.quadro_energia(est) if usa("energia", "comodos") else [],
-                          states.tempo_previsao(est) if usa("tempo") else None, apps_)
+                          states.tempo_previsao(est) if usa("tempo") else None, apps_, context.AIR.now() if usa("tempo") else None)
 
 
 def _app_do_quadro(tipo):
@@ -171,7 +174,7 @@ def quadro_texto():
     prontas = {l.get("pronta") for l in q["listas"]} - fora
     dos_apps = any(p == "atencao" or p in catalog.MODELO and catalog.MODELO[p][3] for p in prontas)
     lidas = {**((feeds.quadro_apps() or {}) if dos_apps else {}), **(_leituras_do_quadro(lambda *ps: any(p in prontas for p in ps)) or {})}
-    return pages.texto(q, est, mapa, states.quadro_energia(est), states.tempo_previsao(est), lidas or None, {a["app"] for a in context.APPS.lista()}, fora)
+    return pages.texto(q, est, mapa, states.quadro_energia(est), states.tempo_previsao(est), lidas or None, {a["app"] for a in context.APPS.lista()}, fora, context.AIR.now(wait="tempo" in prontas))
 
 
 def _previa_ou_nada(l, lid):
@@ -192,4 +195,5 @@ def quadro_mudar(args):
         c["quadro"], txt = board_settings.mudar(c["quadro"], args if isinstance(args, dict) else {}, est)
         config.gravar_config(c)
     ALBUM_FOTOS.acorda.set()
+    nasa.PHOTO.wake.set()
     return txt

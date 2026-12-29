@@ -99,7 +99,7 @@ FERRAMENTAS_CORRERIA = [
      "entrada": schema._obj({})},
     {"nome": "roteiro", "titulo": "Roteiro de compras", "grava": False, "apaga": False,
      "descricao": "As lojas acompanhadas (com a distância) e o total do que falta comprar da lista em cada loja física (o que já foi "
-                  "comprado hoje não conta): quantos itens têm preço nela e quanto dá, da que tem mais itens e o menor total. Com a chave do Google Places e a Routes API, também os km "
+                  "comprado hoje não conta): quantos itens têm preço nela e quanto dá, da que tem mais itens e o menor total. Com a chave do TomTom, ou a do Google Places com a Routes API, também os km "
                   "e o tempo de carro até cada loja e a melhor ordem para passar nas de menor total (ida e volta). Serve para "
                   "\"onde compro tudo de uma vez?\" e \"em que ordem eu passo?\".",
      "entrada": schema._obj({})},
@@ -222,7 +222,7 @@ FERRAMENTAS_CORRERIA = [
      "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 30), tipos (as categorias de loja), a casa (adultos, criancas, "
                   "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
                   "Instagram das lojas), remedios_do_cronologia e "
-                  "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito do Google até os compromissos, com a chave do Google Places), receitas_do_memoria (os ingredientes de uma folha "
+                  "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito até os compromissos, com a chave do TomTom ou do Google Places), receitas_do_memoria (os ingredientes de uma folha "
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "

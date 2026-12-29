@@ -15,6 +15,7 @@ import { toast } from "../shared/toast.js";
 import { contaDoInvest, opcoesBanco } from "./bank-form.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro, lixeiraPe } from "./benefit-form.js";
 import { round2, tilesIA, ultimaConta } from "./entry-form-parts.js";
+import { fundField, fundToSave, fundosAcao, quotaToast } from "./fund-quotas.js";
 import { conferirAporte } from "./pay.js";
 
 /* --------- investimento */
@@ -301,6 +302,7 @@ export function montarFormInv() {
         ${msg('valor')}<div class="ajuda" id="aj-valor"></div></div>
     ${campoData('f-data', 'Valor em', f.data_valor, { 'data-f': 'data_valor' }, { tipo: 'passado', max: iso(hoje()) })}
     ${PAPER_KINDS.includes(f.tipo) ? camposPapel(f, msg('ticker')) : ''}
+    ${f.tipo === 'fundo' ? fundField(f, msg('fundo')) : ''}
     ${f.tipo === 'bens' ? camposBens(f) : ''}
     <div class="campo dobra-c" data-dobra="inv-rend" ${attrs(oculto)}><div class="lbl">Rendimento${ix.nome ? html`<span class="fl-val">· ${rendTexto(ix, f.taxa)}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
       html`<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`)}</div>
@@ -364,7 +366,9 @@ export function salvarInvestimento(eOutro) {
   const ticker = PAPER_KINDS.includes(f.tipo) ? limparTicker(f.ticker) : '', qtd = ticker ? qtdPapel(f.qtd) : 0;
   if (PAPER_KINDS.includes(f.tipo) && String(f.ticker || '').trim() && !ticker) f.erros.ticker = 'O código é como PETR4 ou MXRF11.';
   else if (ticker && !qtd) f.erros.ticker = 'Coloque a quantidade.';
-  if (!(f.valor > 0) && !(ticker && qtd)) f.erros.valor = 'Coloque o valor.';
+  const fund = fundToSave(f);
+  if (fund.error) f.erros.fundo = fund.error;
+  if (!(f.valor > 0) && !(ticker && qtd) && !fund.search && !fund.error && !fund.fields.valor) f.erros.valor = 'Coloque o valor.';
   if (ix.taxa && (f.taxa === '' || f.taxa == null || isNaN(f.taxa))) f.erros.taxa = 'Coloque a taxa.';
   const rate = ['dinheiro', 'bens'].includes(f.tipo) || typeof f.aliquota !== 'number' ? null : f.aliquota;
   if (rate != null && ownRate(f) == null) f.erros.aliquota = `De 0 a ${MAX_RATE}%.`;
@@ -388,6 +392,7 @@ export function salvarInvestimento(eOutro) {
     titular: f.titular === 'terceiros' ? 'terceiros' : 'meu', terceiro: f.titular === 'terceiros' ? String(f.terceiro).trim() : '',
     ...(ticker && qtd ? { ticker, qtd, ...(f.original?.cotacao && limparTicker(f.original.ticker) === ticker ? { cotacao: f.original.cotacao } : {}) } : {}),
     ...(applied ? { aplicado_em: applied } : {}), ...(rate != null ? { aliquota: rate } : {}),
+    ...fund.fields,
     obs: (f.obs || '').trim(), fotos: (f.fotos || []).slice(), criado_em: f.original?.criado_em || new Date().toISOString(), atualizado_em: new Date().toISOString(),
   };
   const novosBancos = f.bancosNovos.filter(b => b.id === inv.banco || S.d.investimentos.some(i => i.banco === b.id));
@@ -398,6 +403,7 @@ export function salvarInvestimento(eOutro) {
     if (k >= 0) d.investimentos[k] = inv; else d.investimentos.push(inv);
   }, editando ? 'Investimento salvo' : (eOutro ? ADICIONADO : 'Investimento cadastrado')).then(ok => {
     if (!ok) return;
+    if (fund.search) fundosAcao({ atualizar: true }, quotaToast);
     if (eOutro) {
       F = novoForm({ banco: inv.banco, tipo: inv.tipo, titular: inv.titular, terceiro: inv.terceiro, indexador: inv.indexador, taxa: inv.taxa, liquidez: inv.liquidez });
       depoisDoOutro('#f-nome');

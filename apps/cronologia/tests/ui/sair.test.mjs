@@ -107,6 +107,8 @@ describe("a hora de sair na janela", () => {
     app._now = new Date(2026, 11, 20, 13).getTime();
     app._home.sair.agora = { [e.key]: { sai: new Date(2026, 11, 20, 13, 40).getTime(), min: 35 } };
     assert.equal(text(app._renderSairFato(e)), "Saia às 13:40 · 35 minutos de carro");
+    app._home.sair.agora[e.key].credito = "© TomTom";
+    assert.equal(text(app._renderSairFato(e)), "Saia às 13:40 · 35 minutos de carro · © TomTom");
     assert.equal(text(app._renderSairFato({ ...e, location: "" })), "");
     assert.equal(text(app._renderSairFato({ ...e, allDay: true })), "");
     assert.equal(app._sairDe({ ...e, kind: { kind: "remedio" } }), null);

@@ -27,6 +27,7 @@ import { LT, alternarAlto, lselAlterar, lselApagar, lselComecar, lselFim, lselSa
 import { abrirOrdemGraficos, mostrarGrafico, voltarOrdem } from "../screens/charts.js";
 import { CH, abrirCaminho, abrirChat, anexoDe, chatPronto, comecarDitado, confirmarAcaoChat, edDobrar, editarAcaoChat, enviarChat, guardarPerguntas, pararDitado, perguntaNova, perguntasChat, perguntasPadrao, terminarDitado } from "../screens/chat.js";
 import { energiaAcao } from "../screens/energy.js";
+import { changeFund, fundosAcao, pickFund, quotaToast } from "../screens/fund-quotas.js";
 import { LF, MODOS_BEN, REEMB_NOVO, abrirEscolhaBen, abrirEscolhaNovo, abrirLancamento, acaoFormReemb, ligarIR, ligarRacha, luzTravada, pessoasRacha, repeteFixo, round2, setLF, ultimaConta } from "../screens/entry-form-parts.js";
 import { excluirLanc, lerComCamera, salvarLanc } from "../screens/entry-form.js";
 import { FMETA, abrirMeta, origemMeta, salvarMeta } from "../screens/goals.js";
@@ -284,6 +285,8 @@ document.addEventListener('click', ev => {
     case 'of-apagar': confirmar({ titulo: 'Tirar as chaves?', texto: 'O extrato dos bancos para de chegar. O que já foi lançado continua.', botao: 'Tirar', perigo: true, acao: () => openFinanceAcao({ apagar: true }, 'Chaves tiradas') }); break;
     case 'cot-salvar': cotacoesAcao({ token: ($('#brapi-token') || {}).value || '' }, 'Chave guardada'); break;
     case 'cot-atualizar': toast('Buscando as cotações…'); cotacoesAcao({ atualizar: true }, 'Cotações atualizadas'); break;
+    case 'fun-on': { const on = !(S.fundos && S.fundos.ligado); fundosAcao({ ligado: on }, () => on ? 'Ligado' : 'Desligado'); break; }
+    case 'fun-atualizar': toast('Buscando a cota…'); fundosAcao({ atualizar: true }, quotaToast); break;
     case 'cot-apagar': cotacoesAcao({ apagar: true }, 'Chave tirada'); break;
     case 'en-ligar': { const v = id => ($(id) || {}).value, on = !!(S.energia && S.energia.ligado);  // o que está escrito vai junto: o campo pode ainda não ter sido guardado
       energiaAcao(on ? { ligado: false } : { fixo: v('#en-fixo') || '', sensor: v('#en-sensor') || '', preco: v('#en-preco') || '', extra: v('#en-extra') || '', ligado: true }, on ? 'Desligado' : 'Ligado'); break; }
@@ -629,6 +632,8 @@ document.addEventListener('click', ev => {
       else { const nb = { id: 'b-' + uid(), nome, cor: F.novoBanco.cor }; F.bancosNovos.push(nb); F.banco = nb.id; }
       F.novoBanco = null; delete F.erros.nb; pintarFolha(); break;
     }
+    case 'f-fundo': pickFund(+v); break;
+    case 'f-fundo-trocar': changeFund(); break;
     case 'f-usar-est': {
       F.valor = Math.round(valorHoje({ valor: F.valor, data_valor: F.data_valor, indexador: F.indexador, taxa: F.taxa }) * 100) / 100;
       F.data_valor = iso(hoje()); pintarFolha(); break;

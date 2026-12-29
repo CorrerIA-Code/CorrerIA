@@ -78,7 +78,7 @@ describe("integrations/inventaria.js", () => {
     let calls = 0;
     globalThis.fetch = async (u) => {
       calls++;
-      if (u.startsWith("http://fail.local")) throw new Error("network");
+      if (new URL(u).hostname === "fail.local") throw new Error("network");
       if (u.endsWith("/comodos")) return { ok: true, status: 200, async json() { return { comodos: [{ id: "coz", nome: "Cozinha" }] }; } };
       return { ok: false, status: 404, async json() { return {}; } };
     };

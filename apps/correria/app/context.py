@@ -5,6 +5,7 @@ import json
 import os
 
 from integrations import agendas
+from integrations import air_quality
 from services import ano_correria as ano
 from integrations import apps
 from ai import central
@@ -21,6 +22,8 @@ from ai import prices
 from integrations import notebook
 from integrations import planilhas
 from integrations import relogio
+from integrations import safe_browsing
+from integrations import tavily
 from integrations import tracked_parcels
 from ai import telas_ia
 from services import vendido
@@ -41,6 +44,10 @@ YT = youtube.YouTube(os.path.join(settings.DATA_DIR, "youtube.json"), depois(sto
 # O Spotify da Tela cheia (o acesso de cada pessoa, no /data, 600, e os pedidos). Nada dele vai para as ferramentas da IA, aqui embaixo
 SPOTIFY = spotify_account.SpotifyAccounts(os.path.join(settings.DATA_DIR, "spotify.json"), settings.log)
 SPOTIFY_PLAYER = spotify_player.SpotifyPlayer(SPOTIFY)
+SAFE_BROWSING = safe_browsing.Checker(lambda: config.ler_config()["safe_browsing_key"], settings.log)  # A lista de sites suspeitos, para o «É golpe?»
+# A pesquisa na internet da Conversa pelo Tavily; a conta do mês, no tavily.json
+TAVILY = tavily.Tavily(os.path.join(settings.DATA_DIR, "tavily.json"), depois(store, "ler_json"), depois(store, "gravar_arquivo"), depois(config, "ler_config"), settings.log)
+AIR = air_quality.AirQuality(depois(home_assistant, "ha_get"), lambda: config.ler_config()["air_on"], settings.log, simulated=settings.DEV and not settings.TOKEN)
 # O Chrome virtual (o neko na imagem do amd64), ligado só quando a Tela cheia pede, com a opção ligada
 CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", ligado=lambda: config.ler_config()["chrome_on"])
 NB = notebook.Notebook(os.path.join(settings.DATA_DIR, "notebook.json"), settings.SHARE_DIR, settings.log, ligado=lambda: config.ler_config()["notebook_on"])  # O Gemini Notebook (só mandar)

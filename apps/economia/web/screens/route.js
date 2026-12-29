@@ -21,21 +21,21 @@ import { abreCompra, comprasSoltas } from "./shopping.js";
 // ===== Roteiro de compras: em até N lojas, onde comprar cada item =====
 export var rotVer = null;
 export function setRotVer(v) { return (rotVer = v); }  // plano que a pessoa tocou para ver (null = o recomendado)
-// De carro, pelo Routes do Google (a chave do Google Places): a ida da casa a cada loja e a melhor ordem do Roteiro
+// De carro: a ida da casa a cada loja, pelo Google, e a melhor ordem do Roteiro, pelo TomTom ou pelo Google
 export var ROTAS = {}, ROTAS_LIGADO = false, ROTAS_ERRO = '', ROTA_ROT = {};
 export function carregaRotas(){
   if (MODO !== 'addon' || exemplo) return;
   fetch('api/rotas').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) return;
     ROTAS = j.lojas || {}; ROTAS_LIGADO = !!j.ligado; ROTAS_ERRO = j.erro || ''; ROTA_ROT = {};
-    var st = $('gRotasSt'); st.textContent = ROTAS_ERRO; st.hidden = !ROTAS_ERRO;
+    var st = $('gRotasSt'); st.textContent = ROTAS_ERRO; st.hidden = !ROTAS_ERRO || !!j.tomtom;
     pintaRoteiro(); pintaDeals();
   }).catch(function(){});
 }
 function minTxt(m){ return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
 function carroTxt(id){ var r = ROTAS[id]; return r ? km(r.km) + ' · ' + minTxt(r.min) + ' de carro' : ''; }
 export function distLoja(id){ var r = ROTAS[id], l = LOJA[id]; return r ? r.km : l && l.distancia_km != null ? l.distancia_km : 5; }
-// a melhor ordem pelo Google (um pedido por conjunto de lojas; o servidor guarda por 30 dias); sem ela, da mais perto
+// a melhor ordem pelo TomTom ou pelo Google (um pedido por conjunto de lojas; o servidor guarda por 30 dias); sem ela, da mais perto
 function ordemGoogle(ids){
   if (ids.length < 2 || !ROTAS_LIGADO || ROTAS_ERRO || MODO !== 'addon' || exemplo) return null;
   var k = ids.toSorted().join('|'), r = ROTA_ROT[k];
@@ -242,7 +242,7 @@ export function pintaRoteiro(){
       >${its.map(function(z){ return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${vistoHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.carrinho ? ' + frete' : z.y.frete ? ' c/ frete' : ''}</span></li>`; })}</ul></li>`);
   });
   h = juntar(h, html`<ol class="paradas">${lis}</ol>`);
-  h = juntar(h, n ? [og ? html`<p class="hint">Ordem pelo Google, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.</p>` : '',
+  h = juntar(h, n ? [og ? html`<p class="hint">Ordem pelo ${og.credito ? 'TomTom' : 'Google'}, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.${og.credito ? ` ${og.credito}` : ''}</p>` : '',
     ROTAS_ERRO ? html`<p class="hint">${ROTAS_ERRO}</p>` : '',
     html`<div class="row-form rota-row"><a class="ghost big" href="${linkRota(ids)}" target="_blank" rel="noopener">${IC_MAPA}<span>Abrir rota no Maps</span></a></div>`] : '');
   function blocoSemPreco(titulo, itens){

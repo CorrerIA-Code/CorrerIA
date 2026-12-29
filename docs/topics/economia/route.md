@@ -5,7 +5,7 @@
 Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O EconomIA testa as combinações e mostra:
 
 - o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
-- o que comprar em cada parada, com o link da rota no Maps. Com o **Routes** do Google, também os km, o tempo e a melhor ordem;
+- o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 

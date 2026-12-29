@@ -6,6 +6,7 @@ import secrets
 import unicodedata
 from datetime import date, datetime
 
+from integrations import gamerpower
 from integrations import streamings as ST
 
 # Duas situações; o Vendo e o Abandonado de antes viram Quero ver (a série continua com o episódio em que parou)
@@ -403,7 +404,7 @@ def limpar_dados(d):
                "pre_para": pessoas_validas(aj.get("pre_para")),
                "gratis": aj.get("gratis") is True,
                "gra_aviso": aj.get("gra_aviso") is True,
-               "gra_para": pessoas_validas(aj.get("gra_para")),
+               "gra_para": pessoas_validas(aj.get("gra_para")), **gamerpower.settings_of(aj),
                # A Ordem dos cartões dos Gráficos (a ordem e os escondidos, para a casa toda; vazias, a de sempre)
                "graficos_ordem": cartoes(aj.get("graficos_ordem")), "graficos_ocultos": cartoes(aj.get("graficos_ocultos")),
                "agora_ordem": cartoes(aj.get("agora_ordem")), "agora_ocultos": cartoes(aj.get("agora_ocultos")),

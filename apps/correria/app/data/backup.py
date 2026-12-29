@@ -13,6 +13,7 @@ from integrations import alexa_devices, browser_bridge, outside_mcp
 from services import config, from_phone, home_alerts, public_door, round_steps
 import settings
 from shared import arquivos
+from board import nasa
 from board import screen
 
 # Configurações › Dados. O .zip leva tudo de /data (o token da Meta, a chave secreta e as conversas inclusive); os backups ficam em
@@ -143,6 +144,7 @@ def _dados_trocados():
     for d in (answer.FOTOS, answer.FEITOS, answer.PASSOS):
         d.clear()
     screen.ALBUM_FOTOS.acorda.set()  # O quadro que voltou pode ser de outro álbum
+    nasa.PHOTO.wake.set()
     outside_mcp.MCPS.acorda.set()
     alexa_devices.ALEXA.acorda.set()
     home_ai.SEM_ESTRUTURA.clear()

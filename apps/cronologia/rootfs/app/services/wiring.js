@@ -7,6 +7,7 @@ import { Voos } from "../integrations/voos.js";
 import { AwayCal } from "../integrations/awaycal.js";
 import { Gerencia } from "../integrations/gerencia.js";
 import { Odisseia } from "../integrations/odisseia.js";
+import { Football } from "../integrations/football.js";
 import { Noites } from "../integrations/sono.js";
 import { Compras } from "../integrations/compras.js";
 import { Todos } from "../integrations/todos.js";
@@ -42,6 +43,8 @@ const pushHome = (index) => {
 };
 export const gerencia = new Gerencia({ shareDir: SHARE_DIR, log, onChange: () => home.changed(), enabled: gerenciaOn });
 export const odisseia = new Odisseia({ shareDir: SHARE_DIR, log, onChange: () => home.changed(), enabled: odisseiaOn });
+// Integrações › Futebol: os jogos do time na agenda (desligado de início)
+export const football = new Football({ dir: DATA_DIR, log, onChange: () => home.changed(), settings: () => ({ on: store.data.app.football_on === true, team: store.data.app.football_team || null }) });
 // Integrações › Google Health: a noite de cada pessoa no Agora (desligado de início)
 export const noites = new Noites({ ha, log, onChange: () => home.changed(), enabled: () => store.data.app.sono_on === true, escolhas: () => store.data.app.sono_de });
 // A lista de compras do EconomIA, para o Pôr na lista do remédio que está acabando

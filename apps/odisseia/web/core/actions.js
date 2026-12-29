@@ -14,6 +14,7 @@ import { MANTER, categorias } from "../screens/categories.js";
 import { ORDEM, REL_ITENS, anoMes, calAgora, carregarGr, focar, grFiltro, guardarPer, pintarMes, relItens, salvarGr } from "../screens/charts.js";
 import { PERG, abrirConversa, abrirPerguntas, carregarIA, convMandar, enviarConversa, fecharPerguntas, haAndroid, mapaTelas, perguntas } from "../screens/chat.js";
 import { juntosDe, juntosPede, juntosPodem, juntosTitulos, sorteMudou, sorteVale, sortear, sorteaveis } from "../screens/draw-title.js";
+import { lookFreeGames, toggledStores } from "../screens/free-games.js";
 import { pedirDeNovo } from "../screens/home.js";
 import { novDe, novNovas, porNov } from "../screens/more.js";
 import { BIB_SIT, NOME_LOJA, carregarBib, carregarPre, vigiarLojas } from "../screens/prices.js";
@@ -466,6 +467,9 @@ export const ACOES = {
     const n = el.dataset.v;
     try { S.e.ajustes = (await api.post('ajustes', { servicos: { [n]: !streamOn(n) } })).ajustes; render(); } catch (err) { toast(err.message); }
   },
+  'free-store': async el => {
+    try { S.e.ajustes = (await api.post('ajustes', { free_stores: toggledStores(el.dataset.v) })).ajustes; render(); lookFreeGames(); } catch (err) { toast(err.message); }
+  },
   'nov-testar': async el => {
     travar(el);
     const q = el.dataset.p || 'nov';
@@ -597,6 +601,7 @@ export const ACOES = {
       if (k === 'ia') { if (!S.e.ajustes.ia && S.folha && S.folha.tipo === 'conversa') { pararFala(); fecharFolha(); } carregarIA(); }
       if (k === 'historico') await carregar();  // O que foi concluído some (ou volta) da lista
       if (k === 'novidades' || k === 'historico') S.nov = null;  // A lista das novidades de novo
+      if (k === 'free_games') lookFreeGames();
       if (k === 'sagas') {  // O servidor lê as coleções na hora; o que ele achou chega sem esperar a próxima conferida
         await carregar();
         if (S.e.ajustes.sagas) for (const ms of [1500, 6000]) setTimeout(() => conferirRev().catch(() => {}), ms);
@@ -672,6 +677,15 @@ export const ACOES = {
   'saidas-trocar': () => { S.trocarSaidas = true; render(); },
   'saidas-cancelar': () => { S.trocarSaidas = false; render(); },
   'saidas-apagar': async () => { try { S.e.saidas = (await api.post('saidas', { chave: '' })).saidas; S.e.saem = {}; render(); } catch (err) { toast(err.message); } },
+  'omdb-save': async el => {
+    const v = $('#f-omdb').value;
+    if (!v.trim()) { toast('Cole a chave da OMDb.'); return; }
+    travar(el);
+    try { S.e.omdb = (await api.post('omdb', { chave: v })).omdb; S.changeOmdb = false; S.ratings = {}; toast('Chave da OMDb funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
+  },
+  'omdb-change': () => { S.changeOmdb = true; render(); },
+  'omdb-cancel': () => { S.changeOmdb = false; render(); },
+  'omdb-delete': async () => { try { S.e.omdb = (await api.post('omdb', { chave: '' })).omdb; S.ratings = {}; render(); } catch (err) { toast(err.message); } },
   'gb-salvar': async el => {
     const v = $('#f-gb').value;  // o Salvar e testar só aparece com o campo
     if (!v.trim()) { toast('Cole a chave do Google Books.'); return; }

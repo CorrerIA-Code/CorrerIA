@@ -15,7 +15,7 @@ import { html, pedacos } from "../shared/lit.js";
 import { juntosPede1 } from "./draw-title.js";
 import { bibOn, cardsLojas } from "./prices.js";
 import { abaDados } from "./settings-data.js";
-import { cardCorrerIA, cardGB, cardIGDB, cardKindle, cardSaidas, cardSensores, cardTMDB } from "./settings-integrations.js";
+import { cardCorrerIA, cardGB, cardIGDB, cardKindle, cardSaidas, cardSensores, cardTMDB, omdbCard } from "./settings-integrations.js";
 import { abaAparencia, abaOpcoes } from "./settings-options.js";
 
 // Primeiro as telas do app, depois os Gráficos e o Relatório, como nos outros apps
@@ -59,7 +59,7 @@ export function telaConfig() {
   const abas = barraAbas(pedacos(ABAS.map(([k, n, i]) => html`<button role="tab" aria-selected="${S.aba === k}" class="${S.aba === k ? 'on' : ''}" data-a="aba" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`)), 'cfg');
   const l = ligados();
   // CorrerIA › IA › Memória da IA › Falar › Uso da IA › as integrações próprias do app (o TMDB e o IGDB) › Sensores
-  const integracoes = () => pedacos([cardCorrerIA(), cardIA(), S.e.ajustes.ia ? pedacos([cardMemoria(), cardFalar(), cardUso()]) : '', l.some(ehTV) ? pedacos([cardTMDB(), cardSaidas()]) : '', l.includes('jogo') ? cardIGDB() : '', l.includes('livro') ? pedacos([cardGB(), cardKindle()]) : '', cardsLojas(), cardSensores()]);
+  const integracoes = () => pedacos([cardCorrerIA(), cardIA(), S.e.ajustes.ia ? pedacos([cardMemoria(), cardFalar(), cardUso()]) : '', l.some(ehTV) ? pedacos([cardTMDB(), omdbCard(), cardSaidas()]) : '', l.includes('jogo') ? cardIGDB() : '', l.includes('livro') ? pedacos([cardGB(), cardKindle()]) : '', cardsLojas(), cardSensores()]);
   const todas = semAcento(bq('config')) || S.cfgTodas;  // Procurando, os cartões de todas as abas (e no Abrir tudo e no Fechar tudo)
   const corpo = todas ? [integracoes(), abaDados(), abaAparencia(), abaOpcoes()] : S.aba === 'dados' ? abaDados() : S.aba === 'aparencia' ? abaAparencia() : S.aba === 'opcoes' ? abaOpcoes() : integracoes();
   return html`${topo('Configurações', 'Mais')}${campoBusca('config', 'Procurar nas configurações', DOBRAR_TUDO)}${todas ? '' : abas}<div class="cfg-grade">${corpo}</div>`;

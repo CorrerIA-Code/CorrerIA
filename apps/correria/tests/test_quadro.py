@@ -1652,7 +1652,7 @@ class TestPrevia183(Base):
                 st, r = self.previa({"nome": "X", **({"pronta": t} if t else {}), "sensores": []})
                 self.assertEqual((st, r.get("exemplo")), (200, True), t)
                 self.assertTrue(r["pagina"]["exemplo"], t)
-                if t not in Q.FIXOS and t not in ("tempo", "fotos"):  # As Fotos, uma paisagem desenhada
+                if t not in Q.FIXOS and t not in ("tempo", "fotos", "nasa"):  # As Fotos, uma paisagem desenhada
                     self.assertTrue(r["pagina"].get("linhas") or r["pagina"].get("placar"), t)
         self.assertEqual(json.dumps(S.ler_config(), sort_keys=True), antes, "o exemplo não grava nada")
         with mock.patch.object(S, "quadro_exemplo", return_value=None):

@@ -16,18 +16,18 @@
 
 O celular avisa a hora de sair de casa para um compromisso com **Local**, com o trânsito daquele momento. Começa desligado.
 
-1. No **EconomIA**, em **Google Places**, ligue **Hora de sair do CronologIA**. É a mesma chave do Google que ele usa no mapa das lojas.
+1. No **EconomIA**, em **Mais › Configurações › Integrações › Mais fontes de preço**, ponha a chave grátis do **TomTom**, sem cartão, e ligue **Hora de sair do CronologIA**. Quem já tem a chave do **Google Places** pode usar a dela: a mesma opção está lá.
 2. Aqui, ligue **Mais › Configurações › Integrações › Hora de sair**.
 3. No compromisso, preencha o **Local** e escolha em **Avisar a hora de sair, para chegar**: **Na hora**, **10 min antes**, **2 h antes** ou, em **Outro**, até 12 horas antes.
 
-- Embaixo da escolha aparece o lugar que o Google achou. Se for outro, escreva no **Local** a rua, o número e a cidade.
+- Embaixo da escolha aparece o lugar achado. O TomTom acha pelo endereço; o Google, também pelo nome do lugar. Se for outro, escreva no **Local** a rua, o número e a cidade.
 - Meia hora antes de sair, a contagem aparece na tela bloqueada, no iPhone com iOS 17.2 e no Android 16 ou mais novos. Nos outros, chega um aviso comum. Se o trânsito muda, ela muda calada; se piora 5 minutos ou mais, toca de novo.
 - Na hora de sair, o aviso toca, com o botão **Abrir o mapa**. Com um voo acompanhado no mesmo dia, que sai até 8 horas depois do começo do compromisso, traz o horário, o terminal e o portão.
 - Recebe a pessoa do calendário; num calendário sem dono, todos. Vale também nos calendários do Google e do Outlook.
 - A conta sai de casa, de carro: nos dias marcados em **Dias fora**, não avisa. O compromisso de dia todo e a reunião pela internet também não têm o aviso.
-- Se o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu.
+- Se o endereço não for achado, ou o trânsito não vier até uma hora antes de chegar, o celular avisa que não conseguiu, sem inventar uma hora.
 
-**O que vai para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
+**O que vai para o TomTom ou para o Google**: só o texto do **Local** e o endereço da casa, pelo EconomIA. O nome do compromisso e de quem ele é não saem daqui. Cada compromisso usa até 10 consultas, e o EconomIA para antes do limite grátis do mês.
 
 ### O tempo na agenda
 

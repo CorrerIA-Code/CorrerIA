@@ -27,6 +27,30 @@ export const panelLinesStyles = css`
     filter: blur(28px) brightness(0.7);
     transform: scale(1.15);
   }
+  .pn-ft-leg {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 40px 16px 14px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 40px);
+    color: #fff;
+  }
+  .pn-ft-leg b {
+    font-size: 20px;
+  }
+  .pn-ft-leg p {
+    display: -webkit-box;
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+  .pn-ft-leg small {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+  }
   .pn-fotos > .pn-nav {
     position: absolute;
     top: 12px;

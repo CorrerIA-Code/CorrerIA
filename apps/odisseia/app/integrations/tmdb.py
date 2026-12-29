@@ -199,6 +199,10 @@ class TMDB:
             raise ErroTMDB(TORTA)
         return detalhes(x, tipo)
 
+    def imdb_id(self, tipo, n):
+        """O código do IMDb de um filme ou de uma série, ou ""."""
+        return str(self._pedir(f"/{'movie' if tipo == 'filme' else 'tv'}/{int(n)}/external_ids").get("imdb_id") or "")
+
     def imagem(self, caminho, tamanho="w342"):
         """Os bytes de uma capa (JPG ou PNG), ou None."""
         if not caminho or not CAPA_RE.match(caminho) or tamanho not in TAMANHOS:

@@ -221,6 +221,7 @@ export const PanelBlocks = (Base) =>
             ? html`<div class="pn-tp-hoje"><span aria-label="Máxima">${icon("arrow-up")}${g(hoje.max)}</span><span class="mn" aria-label="Mínima">${icon("arrow-down")}${g(hoje.min)}</span>${hoje.chuva ? html`<span class="ch">${icon("droplet")}${hoje.chuva}%</span>` : nothing}</div>`
             : nothing}
         </div>
+        ${t.ar ? html`<p class="pn-tp-air ${t.ar.bad ? "bad" : ""}">${icon("wind")}<span>Ar: <b>${t.ar.palavra} · ${t.ar.indice}</b>${t.ar.evitar ? html`<small>${t.ar.evitar}</small>` : nothing}</span></p>` : nothing}
         ${t.dias.length > 1
           ? html`<ul class="pn-tp-dias" style="--n:${t.dias.length}">${t.dias.map(
               (d) => html`<li class=${d.chuva >= 50 ? "chove" : ""}><span class="d">${d.curto}</span><span class="i" title=${d.texto}>${icon(TEMPO_IC[d.cond] || "cloud")}</span><b>${g(d.max)}</b><span class="mn">${g(d.min)}</span><span class="ch">${d.chuva ? html`${icon("droplet")}${d.chuva}%` : nothing}</span></li>`,
@@ -244,8 +245,9 @@ export const PanelBlocks = (Base) =>
         ${repeat(
           [f.antes, f.agora].filter(Boolean),
           (s) => s,
-          (s) => html`<div class=${s === f.agora ? "pn-ft entra" : "pn-ft"} aria-hidden=${s === f.agora ? "false" : "true"}><img class="fundo" src=${s} alt="" /><img src=${s} alt=${s === f.agora ? "Foto do álbum" : ""} /></div>`,
+          (s) => html`<div class=${s === f.agora ? "pn-ft entra" : "pn-ft"} aria-hidden=${s === f.agora ? "false" : "true"}><img class="fundo" src=${s} alt="" /><img src=${s} alt=${s === f.agora ? (q.legenda ? q.legenda.titulo : "Foto do álbum") : ""} /></div>`,
         )}
+        ${q.legenda ? html`<div class="pn-ft-leg"><b>${q.legenda.titulo}</b>${q.legenda.texto ? html`<p>${q.legenda.texto}</p>` : nothing}${q.legenda.credito ? html`<small>Crédito: ${q.legenda.credito}</small>` : nothing}</div>` : nothing}
         ${this._pnNav(bloco, q)}
       </div>`;
     }

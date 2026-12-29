@@ -1,5 +1,5 @@
 name: CorrerIA
-version: "1.212.0"
+version: "1.213.0"
 image: ghcr.io/correria-code/correria
 slug: correria
 description: "A central do CorrerIA: os módulos na Conversa, no WhatsApp e em qualquer IA com MCP. Pergunte, lance e marque como feito."
@@ -51,3 +51,5 @@ backup_exclude:
   - "**/ronda_agora.json"
   # 1.196.0: as cópias do álbum do quadro Fotos: o Google tem as fotos, e o app copia de novo
   - "**/fotos/**"
+  # A cópia da Foto da NASA do dia
+  - "**/nasa/**"
