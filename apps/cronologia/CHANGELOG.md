@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.266.1
+
+- **Tela cheia numa casa nova**: o alto não fica mais desarrumado enquanto não há nada cadastrado.
+- **Tela cheia dentro do CorrerIA**: com o YouTube, o Spotify ou a Visita no alto, o **Adicionar** não sai mais da tela num notebook. Os botões ficam só com o ícone até caberem com o nome.
+- **Feita no ResolvIA com o CronologIA fechado**: a rotina e a manutenção sem pontos também contam do dia em que foram feitas, e não do dia em que ele abre.
+
 ## 1.266.0
 
 - **Tela cheia dentro do CorrerIA**: o botão do **Spotify**, ao lado do YouTube, quando ele está ligado no CorrerIA.

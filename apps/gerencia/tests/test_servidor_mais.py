@@ -1058,7 +1058,7 @@ class TestRelatorioBens(unittest.TestCase):
     def test_pdf_resumido_ou_detalhado(self):
         marcado = S.gerar_relatorio_pdf(com_bens(carteira()), CASA)
         self.assertEqual(problems(marcado), [], "marcado para o leitor de tela")
-        self.assertTrue({"H1", "H2", "Table", "TH", "TD"} <= read(marcado).roles)
+        self.assertLessEqual({"H1", "H2", "Table", "TH", "TD"}, read(marcado).roles)
         t = textos(S.gerar_relatorio_pdf(com_bens(carteira()), CASA))
         self.assertIn("3 itens", t)
         self.assertNotIn("TV da sala", t)

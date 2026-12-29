@@ -17,6 +17,7 @@ import { restore, taskSensors } from "./wiring.js";
 import { chegar, onde, lidas, recados } from "./alerts.js";
 import { prazoNa, regraDe, voltaSozinha, lembrarPessoa, retratoDepois } from "./snapshots.js";
 import { suggestion, saveSuggest } from "./suggest-run.js";
+import { doneInAgenda } from "./points.js";
 import { lastLists, publishedLists, publishPresence } from "../integrations/presence.js";
 
 const DAY_MS = DEV ? Number(process.env.RESOLVIA_DAY_MS || 0) : 0;
@@ -377,6 +378,7 @@ export function syncItemSubs() {
         const items = itemsWithDue(id, raw);
         const voltaram = restore.chegaram(id, antes, raw);
         if (up) ages.track(id, items, Date.now(), voltaram);
+        if (up) doneInAgenda(id, antes, raw);
         if (up) historico.observar(id, items, { prazos: prazoNa(id), regra: (i) => regraDe(id, i), voltaram, sozinha: (i) => voltaSozinha(id, i) });
         retratoDepois();
         recurring.process(id, items, prazos);

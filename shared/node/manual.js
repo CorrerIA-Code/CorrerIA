@@ -40,6 +40,7 @@ export const como = (texto) => COMO.test(`${dobrar(texto).replace(/[^a-z0-9]+/g,
 
 const limpa = (t) =>
   t
+    .replace(/<img [^>]*>(?:&nbsp;|\s)*/g, "") // o ícone da seção
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/\s*\((?:desligad[oa]s? de início; |[^()]*; )?(?:a partir da |desde a )?\d+\.\d+\.\d+(?: ou mais nov[oa])?\)/g, (m) => (m.includes("desligad") ? " (desligado de início)" : ""))
     .replaceAll("`", "")

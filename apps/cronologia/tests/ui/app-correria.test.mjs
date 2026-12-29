@@ -98,7 +98,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     manda(app, { conversa: { aberta: false, novidade: true } });
     assert.match(conv().attrs, /class="full-btn conv\s+novo"/);
     const css = readFileSync(new URL("../../frontend/src/screens/now/painel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
-    assert.equal((css.match(/\.full-btn\.conv > \.side-badge \{ position: absolute; top: -6px; right: -6px;/g) || []).length, 2, "sem o nome no botão, no canto dele");
+    assert.equal((css.match(/\.full-btn\.conv > \.side-badge \{ position: absolute; top: -6px; right: -6px;/g) || []).length, 3, "sem o nome no botão, no canto dele");
   });
 
   it("1.152.0: o Adicionar do CorrerIA no alto, depois do Sair, só quando ele diz que há o que criar; o toque manda o lugar dele", async () => {

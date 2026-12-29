@@ -103,6 +103,20 @@ describe("points on", () => {
     assert.equal((await lastEvent(n + 1)).quem, "Ana");
   });
 
+  it("a levada do CronologIA concluída em qualquer tela, sem dizer quem: ele fica sabendo a hora (com ele fechado, contava do dia em que abria)", async () => {
+    const item = (await ana.call("todo/item/list", { entity_id: CASA })).items.find((i) => i.summary === "Trocar filtro do ar");
+    const muda = (status) => ana.call("call_service", { domain: "todo", service: "update_item", service_data: { item: item.uid, status }, target: { entity_id: CASA } });
+    const placar = { ativo: true, periodo: "semana", participantes: ["Ana", "José"], usuarios: { "user-ana": "Ana" } };
+    const n = (await events()).length;
+    await muda("completed"); // ainda uma tarefa daqui: nada vai
+    await muda("needs_action");
+    stack.writeShare("cronologia/integracao.json", { app: "CronologIA", versao: "1.40.0", gravado_em: new Date().toISOString(), placar, espelho: { [CASA]: { [item.uid]: { pontos: 0, tipo: "manutencao" } } } });
+    await muda("completed");
+    assert.deepEqual(await lastEvent(n + 1), { acao: "feita", chave: `espelho|${CASA}|${item.uid}`, origem: "ResolvIA" });
+    assert.equal((await events()).length, n + 1);
+    await muda("needs_action");
+  });
+
   it("revisão: undoing takes back the key the completion gave (concluída 23h50, desfeita 00h10: ChavesDadas)", async () => {
     const dada = await ana.call("resolvia/points/done", { entity_id: CASA, uid: "u77", summary: "Pagar conta de luz", done: true });
     const n = (await events()).length;

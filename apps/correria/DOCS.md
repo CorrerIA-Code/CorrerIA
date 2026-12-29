@@ -16,9 +16,11 @@ Cada app, com a opção **CorrerIA** ligada nele, diz o que dá para ler e mudar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiros-passos">Primeiros passos</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#falar">Falar</a><br><a href="#procurar-na-casa-toda">Procurar na casa toda</a><br><a href="#claude-api-gemini-api-e-chatgpt-api">Claude API, Gemini API e ChatGPT API</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#whatsapp">WhatsApp</a><br><a href="#conector-mcp">Conector MCP</a><br><a href="#outros-mcps-na-conversa">Outros MCPs na Conversa</a><br><a href="#conta-do-google">Conta do Google</a></td><td valign="top"><a href="#gemini-notebook">Gemini Notebook</a><br><a href="#resumo-do-dia-e-da-semana">Resumo do dia e da semana</a><br><a href="#avisos">Avisos</a><br><a href="#perguntar-por-voz">Perguntar por voz</a><br><a href="#caixas-de-som">Caixas de som</a><br><a href="#alexa">Alexa</a><br><a href="#mandar-do-celular">Mandar do celular</a><br><a href="#programar">Programar</a><br><a href="#rondas">Rondas</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a></td><td valign="top"><a href="#tela-cheia">Tela cheia</a><br><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#sobre">Sobre</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#segurança">Segurança</a></td></tr></table>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="44" alt="CorrerIA" title="CorrerIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-## Primeiros passos
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/search.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#procurar-na-casa-toda">Procurar na casa toda</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/key.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#claude-api-gemini-api-e-chatgpt-api">Claude API, Gemini API e ChatGPT API</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/phone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#whatsapp">WhatsApp</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/plug.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conector-mcp">Conector MCP</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/plug.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#outros-mcps-na-conversa">Outros MCPs na Conversa</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/user.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conta-do-google">Conta do Google</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/notebook.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gemini-notebook">Gemini Notebook</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/sun.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#resumo-do-dia-e-da-semana">Resumo do dia e da semana</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#avisos">Avisos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#perguntar-por-voz">Perguntar por voz</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/speaker.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#caixas-de-som">Caixas de som</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/speaker.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#alexa">Alexa</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#mandar-do-celular">Mandar do celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/calendar-clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#programar">Programar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#rondas">Rondas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/maximize.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#tela-cheia">Tela cheia</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#no-site-próprio">No site próprio</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 Sem nenhuma IA ou sem nenhum app ligado, a **Conversa** mostra **Vamos começar**, com o passo que falta:
 
@@ -48,7 +50,7 @@ O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou
 - Um app apagado diz o porquê: **Integração desligada**, **Atualize o app** ou **Abra pelo Home Assistant**.
 - Se o app não responder, a janela fecha e diz qual foi. No computador, as setas andam pela lista.
 
-## Conversa com a IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
 
@@ -138,7 +140,7 @@ Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um c
 Pelo WhatsApp e nas IAs conectadas, vai o caminho da tela por escrito.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
-## Falar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/falar.webp" width="260" alt="O Falar"></p>
 
@@ -167,7 +169,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
 - O áudio não fica guardado no app.
 
-## Procurar na casa toda
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/search.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Procurar na casa toda
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/procurar.webp" width="260" alt="O Procurar"></p>
 
@@ -178,7 +180,7 @@ Um campo só acha o item, a conta, o compromisso, a tarefa, a folha, o que está
 - A agenda vai de um ano atrás a um ano adiante; as contas, de um ano atrás a um mês adiante.
 - Só respondem os apps que a pessoa abre. Não usa a IA nem a internet.
 
-## Claude API, Gemini API e ChatGPT API
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/key.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Claude API, Gemini API e ChatGPT API
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/gemini.webp" width="260" alt="O cartão Gemini"></p>
 
@@ -229,7 +231,7 @@ Os preços em dezembro de 2026, em US$ por milhão de tokens de entrada e de sa�
 
 O IMEI, o número de série e o telefone saem de todo texto antes de ir para o Google, a Anthropic ou a OpenAI. O CorrerIA pede para a OpenAI não guardar a conversa.
 
-## Memória da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bookmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Memória da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
 
@@ -241,7 +243,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
-## Uso da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
@@ -257,7 +259,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Com as chaves daqui, vêm os tokens de verdade e o custo estimado, em dólar. O custo de verdade é o do painel de cada empresa.
 
-## WhatsApp
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/phone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;WhatsApp
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="260" alt="O WhatsApp"></p>
 
@@ -302,7 +304,7 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 - As perguntas e as respostas do WhatsApp passam pelos servidores da Meta.
 - As chaves, os tokens e o login das IAs conectadas ficam só no app e entram no backup do Home Assistant. A tela mostra só o fim das chaves.
 
-## Conector MCP
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conector MCP
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="260" alt="O pedido de uma IA"></p>
 
@@ -360,7 +362,7 @@ O Home Assistant sai para a internet pelo túnel, e a Cloudflare recebe as IAs n
 
 O WhatsApp pode usar o mesmo endereço. Com o túnel funcionando, a porta do roteador pode ser fechada.
 
-## Outros MCPs na Conversa
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outros MCPs na Conversa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/outros-mcps.webp" width="260" alt="Os Outros MCPs"></p>
 
@@ -377,7 +379,7 @@ O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas d
 - Não funciona o MCP que só entra com uma conta, sem token, o que roda como um programa no computador, sem endereço, nem um token num endereço de fora sem `https`.
 - São até 10 MCPs, com 200 ferramentas cada.
 
-## Conta do Google
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/user.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conta do Google
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
 
@@ -455,7 +457,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Procurar no e-mail**, e só para quem está em **Quem recebe**. Vão os e-mails que o Gmail conferiu; do escolhido, o texto sem links e os arquivos em PDF e XML.
 
-## Gemini Notebook
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/notebook.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gemini Notebook
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"></p>
 
@@ -475,7 +477,7 @@ Precisa de uma conta pessoal do Google; as de empresa ou escola não usam essa A
 
 O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o cartão diz para apagar fontes ou **Criar notebook novo**, e o que falta espera. Nunca vão o IMEI, o número de série nem um telefone. O login fica fora do backup.
 
-## Resumo do dia e da semana
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/sun.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Resumo do dia e da semana
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/resumo.webp" width="260" alt="O cartão Resumo"></p>
 
@@ -486,7 +488,7 @@ Em **Mais › Configurações › Opções › Resumo**, duas chaves, desligadas
 
 O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (duas aos domingos), e ele só lê. Se a IA não responde na hora, o CorrerIA tenta de novo a cada 10 minutos, por até 2 horas. **Testar no meu celular** monta o de hoje na hora.
 
-## Avisos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Avisos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/avisos.webp" width="260" alt="O cartão Avisos"></p>
 
@@ -529,7 +531,7 @@ Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), com
 - Contam os compromissos com hora, antes do meio-dia. Com 20% de bateria ou menos, fora da tomada, o aviso também diz.
 - **No Android**, ligue o sensor do próximo alarme no app do Home Assistant, ou **Despertador** no aplicativo CorrerIA. Se outro alarme toca antes da meia-noite, o de amanhã não aparece. **No iPhone**, o aviso é só da bateria.
 
-## Perguntar por voz
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Perguntar por voz
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/voz.webp" width="260" alt="Perguntar por voz"></p>
 
@@ -544,7 +546,7 @@ Em **Mais › Configurações › Integrações › Perguntar por voz** (desliga
 - **De quais apps**: a caixa responde também a uma visita. Por isso o GerencIA começa de fora. Com a **Visita em casa** ligada, ele sai até a meia-noite.
 - **Leu nos últimos 7 dias** e **Mudou por voz** mostram o que foi usado. Desligar e ligar de novo pede outra confirmação lá.
 
-## Caixas de som
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/speaker.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Caixas de som
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/caixas.webp" width="260" alt="As Caixas de som"></p>
 
@@ -555,7 +557,7 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 - **O que falar**: **Remédio atrasado** (o nome do remédio nunca é dito; uma dose atrasada há mais de 2 horas já não é falada), **Ronda concluída** e **Ronda atrasada**, uma vez por dia.
 - **Horário de silêncio**: das 22:00 às 07:00 de início. **Testar na caixa** fala na hora.
 
-## Alexa
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/speaker.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Alexa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa.webp" width="260" alt="A Alexa"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa-ajustes.webp" width="260" alt="O cartão Alexa"></p>
 
@@ -573,7 +575,7 @@ A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o C
 
 Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa para de responder aqui até o app ser atualizado.
 
-## Mandar do celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mandar do celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/do-celular.webp" width="260" alt="Mandar do celular"></p>
 
@@ -589,7 +591,7 @@ Em **Mais › Configurações › Integrações › Mandar do celular** (desliga
 - Vão o link e o texto. Para uma foto ou um PDF, use o clipe da Conversa ou o WhatsApp.
 - O login precisa ser de uma **Pessoa** do Home Assistant. No site sem ele, basta entrar no aplicativo.
 
-## Programar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/calendar-clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Programar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/programar.webp" width="260" alt="O Programar"></p>
 
@@ -621,7 +623,7 @@ python %USERPROFILE%\.correria-ajudante\ajudante.py --desligar
 
 A lixeira ao lado do computador, no CorrerIA, tira a autorização dele. O código fica no computador: para o CorrerIA vão os passos, o texto final e as linhas que mudaram, dos últimos 40 pedidos. O que parece senha vai trocado por ••••.
 
-## Rondas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rondas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 
@@ -693,7 +695,7 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 - **Pular esta vez**, no dia em que vence, recomeça o prazo sem a ronda ser feita. Numa ronda por cômodo, o botão pula só o cômodo. O histórico e o relatório não mudam.
 - **Avisar no celular**, em **Mais › Configurações › Opções › Rondas** (desligado de início): um aviso por dia, no **Horário**, para **Quem recebe**, só quando há algo atrasado. **Testar no meu celular** manda um exemplo.
 
-## Gráficos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -716,7 +718,7 @@ O app que não respondeu, ou que ainda não manda os números, aparece pelo nome
 
 Em **Mais › O ano da casa**, um cartão por app com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada app conta com o histórico que tem: «Contado desde 10/03/2026.»
 
-## Relatório
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
@@ -732,7 +734,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
-## Tela cheia
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/maximize.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Tela cheia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia.webp" width="520" alt="A Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia-ajustes.webp" width="260" alt="O cartão Tela cheia"></p>
 
@@ -836,7 +838,7 @@ Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login 
 - Netflix, Prime Video e Disney+ não tocam nele. Com a placa da Intel, o **Log** diz **codificação: Intel**.
 - Ele usa o [neko](https://github.com/m1k1o/neko) (Apache-2.0).
 
-## Sensores no Home Assistant
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 
 Os sensores levam os números do CorrerIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -889,7 +891,7 @@ actions:
       message: "{{ states('sensor.correria_hoje_nos_apps') }} para hoje, {{ state_attr('sensor.correria_hoje_nos_apps', 'atrasadas') }} atrasados."
 ```
 
-## Dados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
@@ -956,7 +958,7 @@ As conversas, as rondas e o Uso da IA ficam num banco SQLite, o `/data/correria.
 - **Saem** as conversas, as rondas (as feitas, as que você pulou e as que você criou) e o Uso da IA. A Conta do Google sai, com as listas escolhidas; as planilhas continuam no seu Drive. Os E-mails do governo desligam. No site, as agendas e as listas do Google e do Outlook saem daqui e continuam lá.
 - **Ficam** as configurações (o WhatsApp, os números, a aparência), as IAs conectadas e a Memória da IA.
 
-## Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
@@ -972,7 +974,7 @@ Em **Mais › Configurações › Opções › Quem abre este app**, quem admini
 
 O WhatsApp, as IAs do conector MCP e a voz não passam por essa escolha: quem administra já libera cada um no lugar dele.
 
-## Teclas, toques e janelas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 
@@ -1029,7 +1031,7 @@ Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, p
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
-## Aparência
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
@@ -1039,7 +1041,7 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
-## Atalho no celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
@@ -1052,7 +1054,7 @@ Para abrir o CorrerIA direto da tela inicial do celular Android, sem passar pelo
 O ícone abre o CorrerIA na Conversa.
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
-## Sobre
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/info.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sobre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
@@ -1064,7 +1066,7 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
-## No site próprio
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;No site próprio
 
 O CorrerIA também abre num site próprio, hospedado por você, num computador seu ou num servidor alugado. No primeiro acesso, escolha onde ficam as pessoas, as listas e as agendas:
 
@@ -1267,6 +1269,6 @@ docker compose up -d --build
 - A IA do Home Assistant recebe as fotos e os áudios, mas não os PDFs. Para os PDFs, use o Claude, o Gemini ou o ChatGPT com a chave colada no CorrerIA.
 - O Chrome virtual só funciona num computador seu. No `.env`, ponha `CHROME_PORTA=52000` e, em `SITE_IP`, o número do computador na rede.
 
-## Segurança
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o CorrerIA abrir as pastas dele (`/data`, `share/correria` e `media/correria`), a Memória da IA (`share/familia`), o certificado em `ssl`, só para ler, e o que os outros apps deixam em `share` para ele. O Chrome virtual só abre o perfil dele: não enxerga as outras pastas.

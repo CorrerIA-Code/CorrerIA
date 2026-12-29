@@ -45,7 +45,8 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     if (!this._cals().length) return this._renderNoCalendars();
     // 1.224.0 (o começo igual nos 8 apps): a casa nova, só com o «Vamos começar»
     if (this._casaNova(today)) {
-      return html`<section class="page">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${comeco("Cadastre a primeira rotina da casa ou o primeiro evento.", [
+      // na Tela cheia, o alto é o do painel: sem a classe dele, o Procurar e o Pedir algo ficavam sem o desenho
+      return html`<section class="page ${this._fullOn() ? "full-page painel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${comeco("Cadastre a primeira rotina da casa ou o primeiro evento.", [
         ["plus", "Nova rotina", () => this._openKindForm({ kind: "rotina" }), "nova"],
         ["calendar-plus", "Novo evento", () => this._openForm({ date: today })],
         ...(this._administra() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : []),

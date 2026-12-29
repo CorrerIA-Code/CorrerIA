@@ -1550,10 +1550,12 @@ describe("Home: points from the ResolvIA and automations", () => {
     home.mirror = { onPoints: async (...a) => calls.push(a) };
     home.onPoints({ chave: "espelho|todo.casa|t9", quem: "aurora" });
     home.onPoints({ acao: "desfazer", chave: "espelho|todo.casa|t9" }, NOW - 60000);
+    home.onPoints({ acao: "feita", chave: "espelho|todo.casa|t9" }, NOW - 90000);
     home.onPoints({ chave: "espelho|todo.casa|t9", quem: "Visita" });
     assert.deepEqual(calls, [
       ["somar", "todo.casa", "t9", "Aurora", NOW],
       ["desfazer", "todo.casa", "t9", "", NOW - 60000],
+      ["feita", "todo.casa", "t9", "", NOW - 90000],
     ]);
   });
   it("1.232.4: os pontos que esperaram este app abrir contam no dia em que foram feitos; com aquele período fechado, no de agora", () => {

@@ -6,7 +6,9 @@
 
 docs/topics/index.json diz, para cada app, os assuntos na ordem (common/… é de mais de um app) e o valor de cada {{palavra}}.
 Num assunto, um título de seis # diz em quais manuais entra o que vem depois dele, até o próximo: `###### Só: GerencIA, EconomIA`,
-`###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `)."""
+`###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `).
+
+docs/icons.json diz o ícone de cada seção: ele sai na cor do módulo, em apps/<app>/docs/icons/. A parte dos módulos do docs/README.md também sai daqui."""
 import html
 import json
 import re
@@ -15,6 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS = ROOT / "docs" / "topics"
+README = ROOT / "docs" / "README.md"
+RAW = "https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main"
+PAGE = "https://github.com/CorrerIA-Code/CorrerIA/blob/main"
+DEMO = "https://correria-code.github.io/CorrerIA/#/correria"
+COLORS = {"correria": "#d98a00", "cronologia": "#0e9aa7", "resolvia": "#d9443a", "memoria": "#8b5cf6", "gerencia": "#2f7de1", "inventario": "#b38600", "economia": "#1f9d6b",
+          "odisseia": "#8b5cf6"}
+GRAY = "#768390"  # a dos assuntos de todos: aparece no claro e no escuro
 # as palavras do comentário são as que ninguém pergunta: o manual.py lê esta linha como um trecho a mais
 HEAD = "<!-- Compilado por tools/build_docs.py; origem: docs/topics -->\n\n"
 MARK = re.compile(r"###### (?:(Só|Menos): (.+)|Em todos)$")
@@ -55,20 +64,80 @@ def titles(text):
         code ^= line.lstrip().startswith("```")
         m = None if code else re.match(r"(#{1,6}) (.+)", line)
         if m:
-            anchor = re.sub(r"[^\w\- ]", "", m[2].strip().lower()).replace(" ", "-")
+            title = re.sub(r"<[^>]*>(?:&nbsp;)?", "", m[2]).strip()
+            anchor = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
             again = seen[anchor] = seen.get(anchor, -1) + 1
             if len(m[1]) == 2:
-                out.append((m[2].strip().replace("*", ""), f"{anchor}-{again}" if again else anchor))
+                out.append((title.replace("*", ""), f"{anchor}-{again}" if again else anchor))
     return out
 
 
-def with_index(text):
-    """O índice antes do primeiro assunto: uma tabela numa linha só, que o «Como faço para…?» pula (manual.py, manual.js)."""
-    links = [f'<a href="#{anchor}">{html.escape(title)}</a>' for title, anchor in titles(text)]
+def icons():
+    """{título da seção: o nome do ícone} e {nome: o desenho}."""
+    all_icons = json.loads((ROOT / "docs" / "icons.json").read_text(encoding="utf-8"))["icons"]
+    return {t: n for n, i in all_icons.items() for t in i["titles"]}, {n: i["svg"] for n, i in all_icons.items()}
+
+
+def icon(title, folder, size=18):
+    """O ícone de uma seção, numa imagem. folder: onde estão os da cor dela."""
+    names = icons()[0]
+    if title not in names:
+        raise Wrong(f"docs/icons.json: falta o ícone da seção «{title}»")
+    return f'<img src="{RAW}/{folder}/{names[title]}.svg" width="{size}" height="{size}" align="absmiddle" alt="">'
+
+
+def columns(links):
+    """Uma tabela de links em colunas, numa linha só."""
     rows = -(-len(links) // COLUMNS)
-    cells = "".join(f'<td valign="top">{"<br>".join(links[i:i + rows])}</td>' for i in range(0, len(links), rows)) if links else ""
-    table = f'<table><tr><th colspan="{COLUMNS}">Nesta página</th></tr><tr>{cells}</tr></table>'
-    return re.sub(r"^## ", lambda _: f"{table}\n\n## ", text, count=1, flags=re.M) if links else text
+    return "".join(f'<td width="{100 // COLUMNS}%" valign="top">{"<br>".join(links[i:i + rows])}</td>' for i in range(0, len(links), rows))
+
+
+def with_index(text, app=""):
+    """O índice antes do primeiro assunto: uma tabela numa linha só, que o «Como faço para…?» pula (manual.py, manual.js). Com o app, cada
+    seção ganha o ícone dela, no índice e no título."""
+    folder = f"apps/{app}/docs/icons"
+    links = [(f"{icon(title, folder, 16)}&nbsp; " if app else "") + f'<a href="#{anchor}">{html.escape(title)}</a>' for title, anchor in titles(text)]
+    if not links:
+        return text
+    table = f'<table><tr><th colspan="{COLUMNS}">Nesta página</th></tr><tr>{columns(links)}</tr></table>'
+    if app:
+        text = with_icons(text, folder)
+    return re.sub(r"^## ", lambda _: f"{table}\n\n## ", text, count=1, flags=re.M)
+
+
+def with_icons(text, folder):
+    out, code = [], False
+    for line in text.split("\n"):
+        code ^= line.lstrip().startswith("```")
+        m = None if code else re.match(r"## (.+)", line)
+        out.append(f"## {icon(m[1].strip().replace('*', ''), folder, 24)}&nbsp;{m[1]}" if m else line)  # com espaço comum, o endereço da seção mudaria
+    return "\n".join(out)
+
+
+def modules_bar(apps, current):
+    """Os logos dos módulos, que levam de um manual ao outro."""
+    logo = lambda a, c: f'<img src="{RAW}/apps/{a}/icon.png" width="{44 if a == current else 32}" alt="{c["words"]["nome"]}" title="{c["words"]["nome"]}">'
+    return '<p align="center">' + "&nbsp;&nbsp;".join(logo(a, c) if a == current else f'<a href="{PAGE}/apps/{a}/DOCS.md">{logo(a, c)}</a>' for a, c in apps.items()) + "</p>"
+
+
+def write_icons(apps, check):
+    """Os ícones de cada módulo, na cor dele, e os cinza dos assuntos de todos. Devolve o que estava fora de dia."""
+    names, drawings = icons()
+    old, sets = [], {"docs/icons": (GRAY, {topic_icon(t) for c in apps.values() for t in c["topics"] if t.startswith("common/")})}
+    for app in apps:
+        own = {topic_icon(t) for t in apps[app]["topics"] if t.startswith(f"{app}/")}
+        sets[f"apps/{app}/docs/icons"] = (COLORS[app], own | {names[t] for t, _ in titles(build(app, apps))})
+    for folder, (color, used) in sets.items():
+        for name in sorted(used):
+            path = ROOT / folder / f"{name}.svg"
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round">{drawings[name].replace("currentColor", color)}</svg>\n')
+            if not path.is_file() or path.read_text(encoding="utf-8") != svg:
+                old.append(f"{folder}/{name}.svg")
+                if not check:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(svg, encoding="utf-8", newline="\n")
+    return old
 
 
 def build(app, apps):
@@ -85,7 +154,39 @@ def build(app, apps):
             return conf["words"][m[1]]
 
         parts.append(WORD.sub(word, text).strip())
-    return HEAD + with_index(re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p))) + "\n"
+    text = with_index(re.sub(r"\n{3,}", "\n\n", "\n\n".join(p for p in parts if p)), app)
+    return HEAD + text.replace("<table><tr><th", f"{modules_bar(apps, app)}\n\n<table><tr><th", 1) + "\n"
+
+
+def topic_icon(topic):
+    """O nome do ícone de um assunto: o da primeira seção dele."""
+    m = re.search(r"^## (.+)$", (TOPICS / f"{topic}.md").read_text(encoding="utf-8"), re.M)
+    title = "Primeiros passos" if topic.endswith("/start") else m[1].replace("*", "").strip() if m else ""
+    return icons()[0].get(title, "file-text")
+
+
+def readme(apps):
+    """A parte do docs/README.md que sai dos assuntos: os 8 manuais, os assuntos de cada um e os de todos."""
+    about = {a: re.search(r"<p align=\"center\">([^<]+)</p>", (ROOT / "apps" / a / "README.md").read_text(encoding="utf-8"))[1] for a in apps}
+    card = lambda a, c: (f'<td width="25%" align="center" valign="top"><a href="../apps/{a}/DOCS.md"><img src="../apps/{a}/icon.png" width="64" alt=""><br><b>{c["words"]["nome"]}</b></a><br><sub>{about[a]}</sub></td>')
+    cards, titles_of = [card(a, c) for a, c in apps.items()], json.loads((TOPICS / "index.json").read_text(encoding="utf-8"))["titles"]
+    out = ["## Os manuais", "", "<table>", *(f"<tr>\n{chr(10).join(cards[i:i + 4])}\n</tr>" for i in range(0, len(cards), 4)), "</table>", "", "## Os assuntos de cada módulo", ""]
+    link = lambda t, folder: f'<img src="{folder}/{topic_icon(t)}.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/{t}.md">{html.escape(titles_of[t])}</a>'
+    for a, c in apps.items():
+        own = [t for t in c["topics"] if t.startswith(f"{a}/") and t in titles_of]
+        out += [f'### <img src="../apps/{a}/icon.png" width="28" height="28" align="absmiddle" alt=""> {c["words"]["nome"]}', "",
+                f'<table><tr>{columns([link(t, f"../apps/{a}/docs/icons") for t in own])}</tr></table>', ""]
+    who = {}
+    for t in dict.fromkeys(t for c in apps.values() for t in c["topics"] if t.startswith("common/")):
+        inside = [a for a in apps if t in apps[a]["topics"]]
+        if t in titles_of:
+            missing = [apps[a]["words"]["nome"] for a in apps if a not in inside]
+            label = "Em todos os módulos" if not missing else f"Em todos, menos no {missing[0]}" if len(missing) == 1 else "Só no " + ", ".join(apps[a]["words"]["nome"] for a in inside)
+            who.setdefault(label, []).append(t)
+    out += ["## Os assuntos que se repetem", "", "Cada um está escrito uma vez só e entra no manual dos módulos que o usam.", ""]
+    for label, topics in sorted(who.items(), key=lambda w: -len(w[1])):
+        out += [f"**{label}**", "", f'<table><tr>{columns([link(t, "icons") for t in topics])}</tr></table>', ""]
+    return "\n".join(out)
 
 
 def unused(apps):
@@ -111,13 +212,20 @@ def main(args):
                 old.append(app)
                 if not check:
                     path.write_text(text, encoding="utf-8", newline="\n")
+        old += write_icons(apps, check)
+        page = README.read_text(encoding="utf-8")
+        fresh = re.sub(r"(<!-- modules -->\n).*?(<!-- /modules -->)", lambda m: f"{m[1]}\n{readme(apps)}\n{m[2]}", page, flags=re.S)
+        if fresh != page:
+            old.append("docs/README.md")
+            if not check:
+                README.write_text(fresh, encoding="utf-8", newline="\n")
     except Wrong as e:
         print(e)
         return 1
     if check and old:
-        print(f"DOCS.md fora de dia: {', '.join(old)}. Rode python tools/build_docs.py")
+        print(f"Manual fora de dia: {', '.join(old)}. Rode python tools/build_docs.py")
         return 1
-    print("DOCS.md em dia" if not old else f"DOCS.md montado: {', '.join(old)}")
+    print("Manuais em dia" if not old else f"Montado: {len(old)} arquivo(s)")
     return 0
 
 

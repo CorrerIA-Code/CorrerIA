@@ -1,5 +1,28 @@
 // O painel na TV e nas telas largas.
-import { css } from "../../vendor/lit-all.min.js";
+import { css, unsafeCSS } from "../../vendor/lit-all.min.js";
+
+/** O alto do painel com n botões ou mais (a temperatura ao lado do relógio ocupa o lugar de um), só com os ícones; o nome fica no title. */
+const onlyIcons = (n) => {
+  const has = (k) => `:has(${Array(k).fill(".full-btn").join(" ~ ")})`;
+  const head = unsafeCSS(`.painel > .brand-head:has(.pn-pedir):is(${has(n)}, :has(.full-temp)${has(n - 1)})`);
+  return css`
+    ${head} .full-btn {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+    ${head} .full-btn .top-lbl {
+      display: none;
+    }
+    ${head} .full-btn.conv > .side-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      margin: 0;
+      box-shadow: 0 0 0 2px var(--rv-bg);
+    }
+  `;
+};
 
 export const panelWideStyles = css`
   /* The Tempo of the CorrerIA as a forecast; O azul da chuva mais escuro no claro (dava 2,8 de contraste) */
@@ -696,6 +719,16 @@ export const panelWideStyles = css`
       margin: 0;
       box-shadow: 0 0 0 2px var(--rv-bg);
     }
+  }
+  /* o YouTube, o Spotify, a Visita e a temperatura pedem uns 120 px cada um: com o nome antes disso, o Adicionar saía da tela */
+  @media (max-width: 1539px) {
+    ${onlyIcons(5)}
+  }
+  @media (max-width: 1659px) {
+    ${onlyIcons(6)}
+  }
+  @media (max-width: 1779px) {
+    ${onlyIcons(7)}
   }
   @media (min-width: 1400px) {
     .painel > .brand-head:has(.pn-pedir) .pn-busca,

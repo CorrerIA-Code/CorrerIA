@@ -10,9 +10,11 @@ O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valo
 
 O app abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiro-uso">Primeiro uso</a><br><a href="#agora">Agora</a><br><a href="#itens-e-cômodos">Itens e cômodos</a><br><a href="#bens">Bens</a><br><a href="#consumíveis">Consumíveis</a><br><a href="#garantia">Garantia</a><br><a href="#nota-fiscal">Nota fiscal</a><br><a href="#anexos">Anexos</a><br><a href="#vendas">Vendas</a><br><a href="#emprestado">Emprestado</a></td><td valign="top"><a href="#pesquisas-da-ia">Pesquisas da IA</a><br><a href="#cômodos-e-itens-nos-outros-apps">Cômodos e itens nos outros apps</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a></td><td valign="top"><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#problemas-comuns">Problemas comuns</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="44" alt="InventarIA" title="InventarIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-## Primeiro uso
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiro-uso">Primeiro uso</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/package.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#itens-e-cômodos">Itens e cômodos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/car.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#bens">Bens</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/spray-can.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#consumíveis">Consumíveis</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#garantia">Garantia</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/receipt.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#nota-fiscal">Nota fiscal</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clip.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#anexos">Anexos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/tag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#vendas">Vendas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/hand.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#emprestado">Emprestado</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#pesquisas-da-ia">Pesquisas da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sofa.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#cômodos-e-itens-nos-outros-apps">Cômodos e itens nos outros apps</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/triangle-alert.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#problemas-comuns">Problemas comuns</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#no-site-próprio">No site próprio</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiro uso
 
 Na primeira vez, o **Agora** mostra **Vamos começar**:
 
@@ -47,7 +49,7 @@ Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica
 
 **Usar zonas**, em **Mais › Configurações › Opções › Zonas** (desligada de início), divide um cômodo em partes, como Estante, Bancada ou Rack da TV. Ao escrever uma zona, o campo mostra as do cômodo que combinam, até 6.
 
-## Agora
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Agora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/inicio.png" width="260" alt="O Agora"></p>
 
@@ -75,7 +77,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
-## Itens e cômodos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Itens e cômodos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
@@ -181,7 +183,7 @@ O que fica passa a responder pelos nomes dos outros: na busca, na **Nota fiscal*
 
 Em **Mais › Categorias**: toque numa para mudar o **Nome** e a **Cor** ou apagar. Os itens de uma categoria apagada vão para Outros, que não pode ser apagada. **Eletrônicos**, **Utilidades** e **Veículos** são fixas, porque as pesquisas da IA usam: só a cor muda. Os consumíveis têm as categorias deles.
 
-## Bens
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/car.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Bens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/bens.webp" width="260" alt="Os Bens"></p>
 
@@ -199,7 +201,7 @@ Num **Veículo**, o editor tem o campo **Tabela FIPE**: escreva o código e o an
 
 Com um carro de mesmo nome no CronologIA, a ficha mostra os quilômetros da última leitura, quanto ele anda por mês e as 5 manutenções que vencem primeiro. É só para ver: **Abrir no CronologIA** leva até lá.
 
-## Consumíveis
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/spray-can.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Consumíveis
 
 O que se gasta e se compra de novo, como sabão em pó, filtro de café e pilhas. Ligue **Usar consumíveis** em **Mais › Configurações › Opções › Inventário**: eles ganham uma aba na barra de baixo, e os itens da casa vão para **Mais › Itens**. Sem a aba, ficam em **Mais › Consumíveis**.
 
@@ -250,7 +252,7 @@ Ligue lá os **Consumíveis do InventarIA**, nas Opções, em Reposição. A fic
 - Com o InventarIA fechado na hora, a compra chega depois e conta do dia em que foi feita. Uma compra mais nova anotada aqui vale mais.
 - **Já tem em casa**: o EconomIA diz, na lista, quantos você já tem e em que cômodo. A chave fica nas Opções de lá, em Lista de compras. Daqui vão o nome, o cômodo e a quantidade.
 
-## Garantia
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Garantia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/garantia.webp" width="260" alt="O cartão Garantia"></p>
 
@@ -309,7 +311,7 @@ A ordem do palpite:
 
 É só uma conta com os preços: o app não conhece o defeito. Pelo CorrerIA: «vale a pena consertar a lava e seca por R$ 600?».
 
-## Nota fiscal
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/receipt.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Nota fiscal
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"></p>
 
@@ -348,7 +350,7 @@ Depois do **Adicionar**, a janela mostra os itens da lista que estão na nota, t
 
 O EconomIA recebe o nome, a quantidade e o valor de cada item, a loja, o dia e o total; nem o CPF nem a chave da nota vão. Precisa dos **Consumíveis do InventarIA** ligados lá e do **Usar consumíveis** aqui.
 
-## Anexos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clip.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Anexos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/anexos.webp" width="260" alt="Os Anexos"></p>
 
@@ -374,7 +376,7 @@ Num item sem nota, **Procurar no e-mail** acha a nota no Gmail de quem está na 
 
 Os dados saem do XML da nota, quando ele vem no e-mail. Sem o XML, a IA lê o PDF ou o texto. Cada pessoa procura só no próprio e-mail. Nada é gravado no Gmail.
 
-## Vendas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/tag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Vendas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vendas.webp" width="260" alt="As Vendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/vender.webp" width="260" alt="Pôr à venda"></p>
 
@@ -397,7 +399,7 @@ Ligue em **Mais › Configurações › Integrações › CorrerIA** (começa de
 
 Nada vem marcado. O **Desfazer** da venda traz tudo de volta, por até 30 dias. Se um app não responder, a janela diz qual, e a venda segue sem ele. **Parar o resto**, em **Vendidos**, mostra a lista de novo. A janela lembra ainda de comunicar a venda de um veículo no Detran e de sair das contas de um eletrônico.
 
-## Emprestado
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/hand.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Emprestado
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/emprestado.webp" width="260" alt="Emprestado para"></p>
 
@@ -407,7 +409,7 @@ Na ficha de um item da casa ou de um bem, toque em **Editar** e abra **Emprestad
 - No **Filtros** da tela **Itens**, o **Mostrar › Emprestados** aparece quando algum item está emprestado.
 - A busca acha pelo nome da pessoa, e a Conversa e o CorrerIA também sabem: «o que está com o vizinho?».
 
-## Pesquisas da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Pesquisas da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/pesquisas.webp" width="260" alt="As Pesquisas da IA"></p>
 
@@ -506,7 +508,7 @@ Duas chaves opcionais, com cota grátis, em **Mais › Configurações › Integ
 
 **Preço de mercado**: é o preço do meio dos anúncios usados. Com menos de 2 usados, é 70% do preço de um novo, e o texto diz que é uma estimativa. Com menos de 2 anúncios, o app olha também a Amazon. Ficam de fora os acessórios, os aparelhos com defeito, as peças soltas e o usado que custa menos de um quinto de um novo. Embaixo ficam os **Anúncios**. Cada item usa de 2 a 4 buscas. Vale na ficha, no **Pôr à venda** e em **Mais › Pesquisas da IA › Preços de mercado**.
 
-## Cômodos e itens nos outros apps
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sofa.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cômodos e itens nos outros apps
 
 A ligação é automática: os outros apps só leem os cômodos e os itens (nome, cômodo, zona, categoria, valor e a data do valor). O que eles recebem segue os tipos ligados em **Mais › Configurações › Opções**.
 
@@ -549,7 +551,7 @@ As TVs, as lâmpadas e os sensores que o Home Assistant já conhece podem entrar
 - O preço do kWh vem da **Conta de luz** do GerencIA. Sem ele, aparecem os kWh.
 - Com mais de um medidor, vale o maior. O que produz energia, como a placa solar, não entra.
 
-## Gráficos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/graficos.png" width="260" alt="Os gráficos"></p>
 
@@ -566,7 +568,7 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 - **Onde está o valor**, fechado de início: os cômodos e as categorias que mais valem, os 10 itens mais valiosos e os bens.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
-## Relatório
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
@@ -584,7 +586,7 @@ Em **Filtros › Tipo**: a lista que a seguradora pede depois de um roubo ou de 
 - O número de série não aparece, porque o app não guarda. Os bens e os consumíveis ficam de fora.
 - O **Baixar PDF** prepara as notas antes, e na primeira vez demora mais.
 
-## Falar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/falar.webp" width="260" alt="O Falar"></p>
 
@@ -617,7 +619,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - O áudio não fica guardado no app.
 - Para não usar nada do Google, escolha uma fala para texto que não seja a do Google AI nem o Gemini pelo CorrerIA.
 
-## Conversa com a IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/conversar.webp" width="260" alt="A Conversa"></p>
 
@@ -656,7 +658,7 @@ Na Conversa, pergunte como se faz ou onde fica uma coisa do InventarIA, do seu j
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
-## IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
@@ -704,7 +706,7 @@ A IA não recebe número de série, IMEI nem dados pessoais: as instruções ped
 
 Sem IA configurada, todo o resto funciona.
 
-## Memória da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/bookmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Memória da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
 
@@ -715,7 +717,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
-## Uso da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
@@ -732,7 +734,7 @@ Em **Mais › Configurações › Integrações › Uso da IA** você vê quanta
 O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima os tokens pelo tamanho do texto (uns 4 caracteres por token). As imagens e a busca na web gastam mais do que essa estimativa.
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 
-## CorrerIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CorrerIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
@@ -779,7 +781,7 @@ Só aparece o que está ligado: o **Catalogar itens com IA**, com a IA, e os **G
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
-## Sensores no Home Assistant
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 
 Os sensores levam os números do InventarIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -824,7 +826,7 @@ actions:
       message: "{{ state_attr('binary_sensor.inventaria_recall', 'itens')[0].titulo }}"
 ```
 
-## Dados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
@@ -905,7 +907,7 @@ Tudo fica na pasta de dados do app, que entra no backup do Home Assistant:
 - **Saem** os cômodos, os itens, os bens, os consumíveis, os vendidos e os **Apagados**.
 - **Ficam** as categorias e as opções.
 
-## Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
@@ -917,7 +919,7 @@ Em **Mais › Configurações › Opções › Quem abre este app**, quem admini
 - Os outros apps deixam de mostrar um caminho para o InventarIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
-## Teclas, toques e janelas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 
@@ -970,7 +972,7 @@ Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, p
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
-## Aparência
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
@@ -980,7 +982,7 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
-## Atalho no celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
@@ -992,7 +994,7 @@ Para abrir o InventarIA direto da tela inicial do celular Android, sem passar pe
 
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
-## Problemas comuns
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/triangle-alert.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Problemas comuns
 
 - **«A sessão do Home Assistant expirou»**: recarregue a página do Home Assistant.
 - **A IA aparece como não configurada**: confira se a integração de IA tem uma tarefa de IA criada e se o modelo lê imagens. Depois, toque em **Verificar de novo**.
@@ -1003,7 +1005,7 @@ Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicati
 
 Quando sai uma versão nova, o Home Assistant mostra **Atualizar** na página do app e em **Configurações > Atualizações**. Para procurar na hora, abra **Configurações > Aplicativos > Loja de aplicativos**, toque no menu **⋮** e escolha **Verificar atualizações**. Os dados não são apagados.
 
-## No site próprio
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;No site próprio
 
 O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O InventarIA fica em `/correria/inventario`.
 
@@ -1014,7 +1016,7 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 
 O passo a passo do site está no manual do CorrerIA.
 
-## Sobre
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/info.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sobre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
@@ -1026,6 +1028,6 @@ O passo a passo do site está no manual do CorrerIA.
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
-## Segurança
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o InventarIA abrir as pastas dele (`/data`, `share/inventario` e `media/inventario`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.

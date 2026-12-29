@@ -8,9 +8,11 @@
 
 Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#instalar">Instalar</a><br><a href="#agora">Agora</a><br><a href="#caixa">Caixa</a><br><a href="#bancos-e-cartões">Bancos e cartões</a><br><a href="#investimentos">Investimentos</a><br><a href="#ler-com-ia">Ler com IA</a><br><a href="#benefícios">Benefícios</a><br><a href="#dicas-de-economia">Dicas de economia</a><br><a href="#oportunidades-de-investimento">Oportunidades de investimento</a><br><a href="#conta-de-luz-pelo-consumo">Conta de luz pelo consumo</a></td><td valign="top"><a href="#salário-por-hora">Salário por hora</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#contas-no-cronologia">Contas no CronologIA</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a></td><td valign="top"><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="44" alt="GerencIA" title="GerencIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-## Instalar
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/download.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#instalar">Instalar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#agora">Agora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/wallet.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#caixa">Caixa</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/landmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#bancos-e-cartões">Bancos e cartões</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#investimentos">Investimentos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ler-com-ia">Ler com IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/gift.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#benefícios">Benefícios</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/piggy-bank.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dicas-de-economia">Dicas de economia</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#oportunidades-de-investimento">Oportunidades de investimento</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conta-de-luz-pelo-consumo">Conta de luz pelo consumo</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/hourglass.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#salário-por-hora">Salário por hora</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/calendar-clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#contas-no-cronologia">Contas no CronologIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#no-site-próprio">No site próprio</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Instalar
 
 O GerencIA funciona no Home Assistant ou sem ele, no site próprio (veja **No site próprio**). No Home Assistant:
 
@@ -36,7 +38,7 @@ A barra de baixo tem **Agora**, **Caixa**, **Adicionar**, **Invest** e **Mais**.
 
 Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra lateral**, com as telas, os **bancos** e as **pessoas** com dinheiro aqui; cada um abre a Carteira já filtrada. No alto, à direita, ficam a **Conversa**, o **Falar**, o olho e o **Adicionar**. Os cartões e as listas ficam em duas colunas; num monitor grande, a Carteira fica em três.
 
-## Agora
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Agora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/inicio.png" width="260" alt="O Agora"></p>
 
@@ -60,7 +62,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
-## Caixa
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/wallet.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Caixa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo.webp" width="260" alt="O fluxo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/categorias.webp" width="260" alt="As categorias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
 
@@ -229,7 +231,7 @@ Sem gastar a IA:
 - **Categoria**: ao escrever a descrição, vem a mais usada nos últimos com o mesmo nome. Corrigir ensina o app; os deixados em Outros, não.
 - **Gasto previsto no mês**, no Agora: o que já saiu, o que está marcado e o dia a dia que ainda deve vir, com quanto fica acima ou abaixo da média.
 
-## Bancos e cartões
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/landmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Bancos e cartões
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bancos.webp" width="260" alt="Os Bancos"></p>
 
@@ -254,7 +256,7 @@ Em **Mais › Bancos**, diga quem tem conta em cada banco. No **Novo banco**, o 
 
 Num banco com cartão global aparece a cotação de venda de hoje do dólar, do euro ou da libra. Pelo CorrerIA, dá para perguntar, converter e lançar um gasto em outra moeda: ele entra em reais, e a observação guarda o valor de lá. Na fatura, o valor sai um pouco diferente, pela cotação do banco e o IOF.
 
-## Investimentos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Investimentos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/invest.png" width="260" alt="Os investimentos"></p>
 
@@ -341,7 +343,7 @@ Os itens e os bens do InventarIA entram no patrimônio. **Somar os bens** se des
 - **Bens de terceiros, ou seus sem o InventarIA**: em **Adicionar › Investimento**, tipo **Bens**, com nome, valor e categoria. Os de terceiros não entram no seu patrimônio. **Separar o valor por categoria** divide o total.
 - **Com o InventarIA fechado**, valem os da última leitura, e a tela diz de que dia são. Eles são lidos a cada 10 minutos ou no **Atualizar do InventarIA**.
 
-## Ler com IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ler com IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ler-com-ia.webp" width="260" alt="Ler com IA"></p>
 
@@ -452,7 +454,7 @@ O extrato das contas e as compras dos cartões chegam sozinhos ao **Agora**, par
 
 Para uma lista com o valor de agora de cada investimento, como a que um terceiro manda no WhatsApp. Em **Adicionar › Atualizar saldos**, no **Novo investimento** ou na Carteira, diga de quem são e cole a lista ou mande o print. A conferência mostra o **aporte** (ou o resgate) de cada um. Dá para trocar o investimento da linha; o que não tiver correspondente vira um novo. **Atualizar** grava tudo de uma vez.
 
-## Benefícios
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/gift.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Benefícios
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/beneficios.webp" width="260" alt="Os Benefícios"></p>
 
@@ -495,7 +497,7 @@ O que falta para ganhar mais, do mais perto para o mais longe. A **Nova oportuni
 
 No crédito com o débito, a média é a soma: «faltam R$ 500 · média R$ 2.500». O valor pedido por ano vira por mês. O que já dá fica no fim, com **Já dá**.
 
-## Dicas de economia
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/piggy-bank.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dicas de economia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dicas.webp" width="260" alt="As Dicas de economia"></p>
 
@@ -507,7 +509,7 @@ O app acha as assinaturas nos seus fixos e nas faturas e confere se o plano anua
 - **Conferir sozinho**, em **Mais › Configurações › Opções › Dicas de economia** (ligado de início): toda semana, a cada 15 dias, todo mês (de início) ou **Outro**, de 1 a 365 dias, sempre a partir das 8h. Uma assinatura nova é conferida logo. **Conferir agora**, em **Mais › Índices e oportunidades › Dicas de economia**, diz também por que uma assinatura não virou dica.
 - **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
 
-## Oportunidades de investimento
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Oportunidades de investimento
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/oportunidades.webp" width="260" alt="As Oportunidades"></p>
 
@@ -536,7 +538,7 @@ O app confere no **Horário** e **a cada** quantos dias você escolher em **Mais
 - Cada promoção diz por quantos meses, para quem vale e até quando, e quanto você paga hoje. **Sem como conferir** mostra as que não deram, com o motivo.
 - A nova aparece nos **Avisos** por 7 dias. As promoções costumam valer para quem assina pela primeira vez ou volta: confira antes.
 
-## Conta de luz pelo consumo
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conta de luz pelo consumo
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz.webp" width="260" alt="A Conta de luz"></p>
 
@@ -560,7 +562,7 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 - Para mudar de tarifa, peça à distribuidora, que tem até 30 dias. Dá para voltar. Quem tem a tarifa social não pode ter a branca.
 - As horas de cada distribuidora são de dezembro de 2026 e podem mudar. O app pergunta à ANEEL só o nome da distribuidora.
 
-## Salário por hora
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/hourglass.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Salário por hora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/salario-hora.webp" width="260" alt="O Salário por hora"></p>
 
@@ -574,7 +576,7 @@ Para quem recebe pelas horas trabalhadas. Em **Mais › Configurações › Inte
 - **Apontamento de horas**, em **Mais › Relatório › Financeiro** (desligado de início): as horas dia a dia, na tela e no PDF.
 - Pelo CorrerIA: «lança 8 horas hoje».
 
-## Gráficos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -589,7 +591,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem**
 - **Fluxo de caixa mensal**, **Saldo em caixa** (com o dia em que fica negativo) e **Evolução do patrimônio**.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
-## Relatório
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
@@ -599,7 +601,7 @@ Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre
 - **Financeiro**: os gráficos, o **Imposto de renda**, quando há gastos marcados, e o **Apontamento de horas**.
 - **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**.
 
-## Contas no CronologIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/calendar-clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Contas no CronologIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/outros-apps.webp" width="260" alt="As Integrações com outros apps"></p>
 
@@ -617,7 +619,7 @@ A ligação não pede configuração. O mesmo cartão serve aos outros apps:
 
 Para cortar tudo, desligue **Compartilhar com os outros apps** em **Mais › Configurações › Integrações › Integrações com outros apps**.
 
-## Falar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/falar.webp" width="260" alt="O Falar"></p>
 
@@ -646,7 +648,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
 - O áudio não fica guardado no app.
 
-## Conversa com a IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/conversar.webp" width="260" alt="A Conversa"></p>
 
@@ -695,7 +697,7 @@ Na Conversa, pergunte como se faz ou onde fica uma coisa do GerencIA, do seu jei
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
-## IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
@@ -742,7 +744,7 @@ Desligada, somem o **Ler com IA**, o **Ler recibo**, o **Falar**, a **Conversa**
 Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos para `media/gerencia/ia-temp` e apaga a cópia em seguida. Pelo CorrerIA, a foto vai direto.
 A IA precisa aceitar anexos para ler imagem e PDF. Se ela não aceitar o PDF, o app manda só o texto do arquivo. Sem nenhuma IA, o cartão mostra **Como configurar**.
 
-## Memória da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/bookmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Memória da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
 
@@ -753,7 +755,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
-## Uso da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
@@ -771,7 +773,7 @@ O Home Assistant não informa tokens nem custo: o app conta os pedidos e estima 
 Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 Embaixo do custo, uma nota diz de que mês são os preços usados na conta.
 
-## CorrerIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CorrerIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
@@ -824,7 +826,7 @@ O **‹** antes do título volta para o menu do Adicionar.
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
-## Sensores no Home Assistant
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 
 Os sensores levam os números do GerencIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -887,7 +889,7 @@ actions:
       message: "O caixa fica negativo em {{ as_timestamp(state_attr('sensor.gerencia_saldo_previsto_mes', 'negativo_em')) | timestamp_custom('%d/%m') }}."
 ```
 
-## Dados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
@@ -957,7 +959,7 @@ Tudo fica num banco SQLite, o `/data/gerencia.db`, que entra no backup do Home A
 - **Saem** os lançamentos, os fixos, os investimentos, os bancos, os benefícios (com as oportunidades deles), a conversa com a IA e as faturas do e-mail que esperavam conferência.
 - **Ficam** os índices, as categorias e as preferências.
 
-## Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
@@ -969,7 +971,7 @@ Em **Mais › Configurações › Opções › Quem abre este app**, quem admini
 - Os outros apps deixam de mostrar um caminho para o GerencIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
-## Teclas, toques e janelas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 
@@ -1023,7 +1025,7 @@ Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, p
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
-## Aparência
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
@@ -1033,7 +1035,7 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
-## Atalho no celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
@@ -1045,7 +1047,7 @@ Para abrir o GerencIA direto da tela inicial do celular Android, sem passar pelo
 
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
-## No site próprio
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;No site próprio
 
 O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O GerencIA fica em `/correria/gerencia`.
 
@@ -1056,7 +1058,7 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 
 O passo a passo do site está no manual do CorrerIA.
 
-## Sobre
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/info.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sobre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
@@ -1068,6 +1070,6 @@ O passo a passo do site está no manual do CorrerIA.
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
-## Segurança
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o GerencIA abrir as pastas dele (`/data`, `share/gerencia` e `media/gerencia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.

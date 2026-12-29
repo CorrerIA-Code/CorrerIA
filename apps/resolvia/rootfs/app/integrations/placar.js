@@ -86,8 +86,9 @@ export class Placar {
     return (p && p.espelho[list] && p.espelho[list][uid]) || null;
   }
 
-  /** O mesmo, para os pontos: também a que saiu da lista há pouco. */
+  /** O mesmo, para os pontos: também a que saiu da lista há pouco e a que acabou de chegar, que o arquivo lido há segundos ainda não tinha. */
   doCronologia(list, uid) {
+    if (!this.mirrored(list, uid) && !this.sairam.has(`${list}|${uid}`)) this.cache = null;
     const saiu = !this.mirrored(list, uid) && this.sairam.get(`${list}|${uid}`);
     return saiu && Date.now() - saiu.em < SAIU_MS ? saiu.e : this.mirrored(list, uid);
   }

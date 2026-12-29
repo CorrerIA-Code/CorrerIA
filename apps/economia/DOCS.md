@@ -10,9 +10,11 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/inicio.png" width="260" alt="O Agora"></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiros-passos">Primeiros passos</a><br><a href="#a-lista-de-compras">A lista de compras</a><br><a href="#foto-do-que-vocês-compram">Foto do que vocês compram</a><br><a href="#amados-e-odiados">Amados e odiados</a><br><a href="#reposição">Reposição</a><br><a href="#ofertas">Ofertas</a><br><a href="#roteiro-de-compras">Roteiro de compras</a><br><a href="#lojas">Lojas</a><br><a href="#mais-fontes-de-preço-opcional">Mais fontes de preço (opcional)</a></td><td valign="top"><a href="#combustível">Combustível</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a></td><td valign="top"><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a><br><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="44" alt="EconomIA" title="EconomIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-## Primeiros passos
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/cart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#a-lista-de-compras">A lista de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#foto-do-que-vocês-compram">Foto do que vocês compram</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#amados-e-odiados">Amados e odiados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/rotate-cw.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#reposição">Reposição</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/percent.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ofertas">Ofertas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map-pin.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#roteiro-de-compras">Roteiro de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#lojas">Lojas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#mais-fontes-de-preço-opcional">Mais fontes de preço (opcional)</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#combustível">Combustível</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#no-site-próprio">No site próprio</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
 
@@ -37,7 +39,7 @@ O **número vermelho** do Agora conta o que está no **Para repor** e no **Acaba
 
 Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Reposição, os Gráficos e o Relatório. No alto ficam **Falar**, **Buscar ofertas** e **Adicionar**. No celular e no tablet nada muda.
 
-## A lista de compras
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/cart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A lista de compras
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista.png" width="260" alt="A lista"></p>
 
@@ -130,14 +132,14 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 A base é feita por voluntários e tem falhas. **Um item sem aviso não está liberado: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
-## Foto do que vocês compram
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Foto do que vocês compram
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
-## Amados e odiados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
 
 O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Ligue **Consumíveis do InventarIA** em **Mais › Configurações › Opções › Reposição**.
 
@@ -146,7 +148,7 @@ O EconomIA lê o que vocês marcaram no InventarIA com **Amei** e **Odiei**. Lig
 - No **Novo item**, o app mostra o que vocês amam que bate com o nome e avisa de um odiado.
 - Com o InventarIA fechado, vale a última leitura, por até 7 dias.
 
-## Reposição
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/rotate-cw.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Reposição
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao.webp" width="260" alt="Uma reposição nova"></p>
 
@@ -174,7 +176,7 @@ Com os **Consumíveis do InventarIA**:
 
 **Receitas do MemorIA**, em **Mais › Configurações › Opções › Lista de compras** (desligado de início): o MemorIA põe na lista os ingredientes de uma folha.
 
-## Ofertas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/percent.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ofertas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
@@ -278,7 +280,7 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 
 **Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.
 
-## Roteiro de compras
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map-pin.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Roteiro de compras
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/preparacao.webp" width="260" alt="A Preparação"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/roteiro.png" width="260" alt="O roteiro"></p>
 
@@ -311,7 +313,7 @@ Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista
 
 Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. A compra entra na conta quando o gasto for lançado no GerencIA.
 
-## Lojas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Lojas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 
@@ -377,7 +379,7 @@ A busca só chama a IA para o que faltar. A ordem:
 
 O app respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
 
-## Mais fontes de preço (opcional)
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mais fontes de preço (opcional)
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/fontes.webp" width="260" alt="As Mais fontes de preço"></p>
 
@@ -429,7 +431,7 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 4. No cartão, abra o **Mercado Livre**, cole o App ID e a Chave secreta, com a mesma URL de retorno, e toque em **Salvar**.
 5. Toque em **Autorizar no Mercado Livre** e aceite. Copie o endereço inteiro da página que abrir (tem `code=TG-…`), cole e toque em **Conectar**. O código vale só alguns minutos.
 
-## Combustível
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Combustível
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"></p>
 
@@ -440,7 +442,7 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 - Um posto que o mapa não tem fica de fora. Sem o mapa, aparecem os da cidade toda, com o aviso.
 - **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
 
-## Gráficos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -455,7 +457,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 
 Sem histórico, o cartão diz o que falta. O app guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
-## Relatório
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
@@ -471,7 +473,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
-## Falar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/falar.webp" width="260" alt="O Falar"></p>
 
@@ -500,7 +502,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 - Na primeira vez, o navegador ou o app do celular pede permissão. Bloqueado, libere no cadeado ao lado do endereço ou nas permissões do app.
 - O áudio não fica guardado no app.
 
-## Conversa com a IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/conversar.webp" width="260" alt="A Conversa"></p>
 
@@ -546,7 +548,7 @@ Na Conversa, pergunte como se faz ou onde fica uma coisa do EconomIA, do seu jei
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
-## IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
@@ -596,7 +598,7 @@ Para a **busca na web** da IA de pesquisar:
 - **Google Gemini**: a Pesquisa Google só funciona num **assistente de conversa**. Nas opções do Google Generative AI, crie ou ajuste um assistente com «Controlar o Home Assistant» em nenhum e **Enable Google Search tool** ligado, e escolha esse assistente.
 - **Para ler fotos e PDFs**, escolha uma tarefa de IA que aceite imagens (Google AI Task e Anthropic aceitam).
 
-## Memória da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/bookmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Memória da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
 
@@ -607,7 +609,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
-## Uso da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
@@ -627,7 +629,7 @@ Os tipos: Pesquisar preços da lista na internet, Pesquisar de novo os itens sem
 
 Para gastar menos do limite, desligue em **Mais › Configurações › Opções** a busca extra dos itens sem preço e a leitura automática de encartes.
 
-## CorrerIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CorrerIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
@@ -678,7 +680,7 @@ Várias fotos na mesma mensagem (até 6) são lidas juntas, também as partes de
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
-## Sensores no Home Assistant
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 
 Os sensores levam os números do EconomIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -725,7 +727,7 @@ actions:
         {{ state_attr('sensor.economia_hora_de_repor', 'itens') | map(attribute='nome') | join(', ') }}
 ```
 
-## Dados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
@@ -794,7 +796,7 @@ Tudo fica num banco SQLite, o `/data/economia.db`, que entra no backup do Home A
 - **Ficam** a IA, as integrações, as opções, a cor e a **Ordem dos cartões** dos Gráficos e do Relatório.
 - Restaurar a cópia põe a lista de volta, também na do Home Assistant.
 
-## Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
 
 Em **Mais › Configurações › Opções › Quem abre este app**, quem administra o Home Assistant escolhe quem abre o EconomIA: **Todos da casa** ou **Só alguns**. A lista traz todos os logins do Home Assistant, também o do tablet da parede.
 
@@ -804,7 +806,7 @@ Em **Mais › Configurações › Opções › Quem abre este app**, quem admini
 - Os outros apps deixam de mostrar um caminho para o EconomIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
-## Teclas, toques e janelas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 
@@ -854,7 +856,7 @@ Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, p
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
-## Aparência
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
@@ -864,7 +866,7 @@ Em **Mais › Configurações › Aparência**:
 - **Cor do app**: vale para todos, em todos os aparelhos. São 12 cores, as mesmas em todos os apps: Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa e Grafite.
 - **Cor do dia**: ligada de início. A cor muda sozinha à meia-noite, também com o app aberto, e é a mesma em todos os apps (sem o Grafite). Tocar numa cor desliga a Cor do dia e fica com ela.
 
-## Atalho no celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
@@ -876,7 +878,7 @@ Para abrir o EconomIA direto da tela inicial do celular Android, sem passar pelo
 
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
-## No site próprio
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;No site próprio
 
 O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O EconomIA fica em `/correria/economia`.
 
@@ -887,7 +889,7 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 
 O passo a passo do site está no manual do CorrerIA.
 
-## Sobre
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/info.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sobre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
@@ -899,6 +901,6 @@ O passo a passo do site está no manual do CorrerIA.
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
-## Segurança
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o EconomIA abrir as pastas dele (`/data`, `share/economia` e `media/economia`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.

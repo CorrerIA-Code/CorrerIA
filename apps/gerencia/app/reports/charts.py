@@ -7,7 +7,7 @@ import re
 from datetime import date, datetime
 
 from services import calc
-from services import graficos_gerencia as graficos
+from services import chart_output, graficos_gerencia as graficos
 from services import horas
 from services import imposto
 from reports import common, wealth
@@ -47,7 +47,7 @@ CSS_GRAF = """main,.relatorio{--ruim:#cf222e;--bom:#1a7f37}
 def _cor_leg(c):
     if c.endswith("~"):  # a parte prevista: a cor mais clara
         return f"color-mix(in srgb,{_cor_leg(c[:-1])} 45%,transparent)"
-    return {"a": "var(--a)", "ruim": "var(--ruim)", "bom": "var(--bom)", "mut": "var(--mut)"}.get(c) or graficos.CORES_FIXAS.get(c) or c
+    return {"a": "var(--a)", "ruim": "var(--ruim)", "bom": "var(--bom)", "mut": "var(--mut)"}.get(c) or chart_output.CORES_FIXAS.get(c) or c
 
 
 def dados_relatorio_graficos(d, hoje=None, uso=None, agora=None, com_horas=False, ano_ir=None, **tam):
@@ -111,15 +111,15 @@ def _parte_graficos(r, e):
         corpo = f'<p class="gtx">{e(b["texto"])}</p>' if b["texto"] else ""
         if b.get("aneis"):
             for c in b["aneis"]:
-                anel = graficos.svg(c["anel"], f"{c['nome']}: {calc.fmt_pct(c['pct'])}% do limite") if c["anel"] else ""
+                anel = chart_output.svg(c["anel"], f"{c['nome']}: {calc.fmt_pct(c['pct'])}% do limite") if c["anel"] else ""
                 det = f"{calc.fmt_brl(c['usado'], 0)} de {calc.fmt_brl(c['limite'], 0)}" if c["limite"] else "Sem limite cadastrado"
                 corpo += f'<div class="gcart">{anel}<div><b>{e(c["nome"])}</b><span>{e(det)}</span></div></div>'
-                corpo += graficos.svg(c["faturas"], f"Faturas de {c['nome']}")
-                corpo += graficos.svg(c["historico"], f"Uso do limite de {c['nome']}") if c["historico"] else ""
+                corpo += chart_output.svg(c["faturas"], f"Faturas de {c['nome']}")
+                corpo += chart_output.svg(c["historico"], f"Uso do limite de {c['nome']}") if c["historico"] else ""
         elif b["vazio"]:
             corpo += f'<p class="vazio">{e(b["vazio"])}</p>'
         else:
-            corpo += graficos.svg(b["desenho"], b["titulo"])
+            corpo += chart_output.svg(b["desenho"], b["titulo"])
             if b["legenda"]:
                 corpo += '<div class="gleg">' + "".join(f'<span><i style="background:{_cor_leg(c)}"></i>{e(t)}</span>' for c, t in b["legenda"]) + "</div>"
         return f"<section>{cab}{corpo}<p class=\"gnota\">{e(b['nota'])}</p></section>"
@@ -236,7 +236,7 @@ def gerar_relatorio_graficos_pdf(d, uso=None, com_horas=False, ano_ir=None):
                 doc.texto(x + 35, y[0] + 21, pdf.cortar(n, larg - 47, 8.5), 8.5, False, MUT)
                 doc.texto(x + 12, y[0] + 49, pdf.cortar(v, larg - 24, 15, True), 15, True, TXT)
         y[0] += 84
-    S_RUIM, S_BOM = pdf.cor_rgb(graficos.PDF_COR["ruim"]), pdf.cor_rgb(graficos.PDF_COR["bom"])
+    S_RUIM, S_BOM = pdf.cor_rgb(chart_output.PDF_COR["ruim"]), pdf.cor_rgb(chart_output.PDF_COR["bom"])
 
     ALTO = FIM - 72  # o que cabe numa folha
 
@@ -284,26 +284,26 @@ def gerar_relatorio_graficos_pdf(d, uso=None, com_horas=False, ano_ir=None):
             for c in b["aneis"]:
                 doc.texto(x + 76, yy + 28, pdf.cortar(c["nome"], COLW - 80, 10.5, True), 10.5, True, TXT, tag="H3")
                 if c["anel"]:
-                    graficos.no_pdf(doc, c["anel"], x, yy, r["cor"], f"{c['nome']}: {calc.fmt_pct(c['pct'])}% do limite")
+                    chart_output.no_pdf(doc, c["anel"], x, yy, r["cor"], f"{c['nome']}: {calc.fmt_pct(c['pct'])}% do limite")
                 det = f"{calc.fmt_brl(c['usado'], 0)} de {calc.fmt_brl(c['limite'], 0)}" if c["limite"] else "Sem limite cadastrado"
                 doc.texto(x + 76, yy + 42, det, 9, False, MUT)
                 yy += 74
-                graficos.no_pdf(doc, c["faturas"], x, yy, r["cor"], f"Faturas de {c['nome']}")
+                chart_output.no_pdf(doc, c["faturas"], x, yy, r["cor"], f"Faturas de {c['nome']}")
                 yy += c["faturas"]["h"] + 8
                 if c["historico"]:
-                    graficos.no_pdf(doc, c["historico"], x, yy, r["cor"], f"Uso do limite de {c['nome']}")
+                    chart_output.no_pdf(doc, c["historico"], x, yy, r["cor"], f"Uso do limite de {c['nome']}")
                     yy += c["historico"]["h"]
                 yy += 10
         elif b["vazio"]:
             doc.texto(x, yy + 8, pdf.cortar(b["vazio"], COLW, 9.5), 9.5, False, MUT)
             yy += 16
         else:
-            graficos.no_pdf(doc, b["desenho"], x, yy, r["cor"], b["titulo"])
+            chart_output.no_pdf(doc, b["desenho"], x, yy, r["cor"], b["titulo"])
             yy += b["desenho"]["h"]
             if b["legenda"]:
                 lx = x
                 for c, t in b["legenda"]:
-                    cor = graficos.calc_rgb(r["cor"] if c.rstrip("~") == "a" else graficos.PDF_COR.get(c) or graficos.CORES_FIXAS.get(c) or "#888888")
+                    cor = chart_output.calc_rgb(r["cor"] if c.rstrip("~") == "a" else chart_output.PDF_COR.get(c) or chart_output.CORES_FIXAS.get(c) or "#888888")
                     if c.endswith("~"):
                         cor = tuple(1 - 0.45 * (1 - k) for k in cor)
                     doc.retangulo(lx, yy + 4, 8, 8, fundo=cor, raio=2)

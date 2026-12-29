@@ -49,6 +49,16 @@ describe("o alto do painel na Tela cheia", () => {
     assert.match(meio, /\.painel > \.brand-head:has\(\.pn-pedir\) \.full-btn \.top-lbl \{\s*display: none;/);
     assert.match(bloco("(min-width: 1400px)"), /\.pn-busca,\s*\.painel > \.brand-head \.pn-pedir \{\s*min-width: 240px;/);
   });
+  it("com mais botões (o YouTube, o Spotify, a Visita) ou a temperatura, os nomes só numa tela mais larga: o Adicionar não sai dela", async () => {
+    (await import("../_dom.mjs")).installDom();
+    const { panelWideStyles } = await import("../../frontend/src/styles/panel-wide.js");
+    const css = String(panelWideStyles.cssText);
+    for (const [ate, n] of [[1539, 5], [1659, 6], [1779, 7]]) {
+      const i = css.indexOf(`@media (max-width: ${ate}px) {`);
+      const quem = (k) => `:has(${Array(k).fill(".full-btn").join(" ~ ")})`;
+      assert.ok(i >= 0 && css.slice(i, i + 400).includes(`:is(${quem(n)}, :has(.full-temp)${quem(n - 1)}) .full-btn {`), `até ${ate} px, com ${n} botões`);
+    }
+  });
   it("1.149.0: o Procurar saiu das Tarefas do dia", () => {
     const tarefas = painel.slice(painel.indexOf("    _pnTasks(p, now) {"), painel.indexOf("    _pnBuscaCampo() {"));
     assert.doesNotMatch(tarefas, /_pnBuscaCampo\(|_pnBuscaCorpo/);

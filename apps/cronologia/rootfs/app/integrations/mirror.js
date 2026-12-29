@@ -465,12 +465,23 @@ export class Mirror {
     if (r.uid && r.lastDone) this.saiu.set(`${r.list}|${r.uid}`, r);
   }
 
+  /** Concluída na lista com este app fechado, e em que hora (0: ele estava aberto). O nome, se vier, chega depois (somar). */
+  doneWhileClosed(list, uid, em) {
+    const key = `${list}|${uid}`;
+    const [src, r] = this.find(list, uid);
+    if (!em || this.hint(key) || (r && r.lastDone && r.lastDone.at > em)) return;
+    if (this.pending.has(src)) return this.process(src, "", em);
+    this.hints.set(key, { who: "", at: Date.now(), em });
+  }
+
   /**
    * From the ResolvIA (cronologia_pontos with "espelho|list|uid"):
-   * somar = concluded by `who`; desfazer = the completion was undone; trocar = it was someone else. em: when it was sent.
+   * somar = concluded by `who`; desfazer = the completion was undone; trocar = it was someone else; feita = concluída, sem dizer quem (só importa a
+   * hora, e só com este app fechado). em: when it was sent.
    */
   async onPoints(acao, list, uid, who, em = Date.now()) {
     const key = `${list}|${uid}`;
+    if (acao === "feita") return this.doneWhileClosed(list, uid, esperou(em));
     const hint = this.hint(key);
     if (hint && acao !== "somar") {
       // A conclusão que não tinha sido vista foi desfeita, ou era de outra pessoa

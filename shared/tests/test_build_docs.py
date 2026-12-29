@@ -55,6 +55,20 @@ class Index(unittest.TestCase):
         plain = "# App\n\nPara quê.\n\n## Caixa\n\nEm **Mais › Caixa**, toque em Adicionar."
         self.assertIn("<table>", B.with_index(plain))
         self.assertEqual(manual.separar(B.with_index(plain)), manual.separar(plain))
+        self.assertEqual(manual.separar(B.with_index(plain, "gerencia")), manual.separar(plain), "nem o ícone da seção")
+
+    def test_the_icon_keeps_the_address_of_the_section(self):
+        text = B.with_index("# App\n\n## Caixa\n\nx\n\n## Dados\n\ny", "gerencia")
+        self.assertRegex(text, r'## <img src="[^"]+/apps/gerencia/docs/icons/wallet\.svg" [^>]*>&nbsp;Caixa\n')
+        self.assertEqual(B.titles(text), [("Caixa", "caixa"), ("Dados", "dados")])
+        with self.assertRaises(B.Wrong):
+            B.with_index("## Seção sem ícone", "gerencia")
+
+    def test_every_section_and_topic_has_its_icon_and_name(self):
+        apps, titles = B.index(), B.json.loads((B.TOPICS / "index.json").read_text(encoding="utf-8"))["titles"]
+        self.assertEqual(set(B.COLORS), set(apps))
+        self.assertFalse(set(titles) - {t for c in apps.values() for t in c["topics"]}, "um nome de assunto que nenhum manual usa")
+        self.assertEqual(B.write_icons(apps, check=True), [])
 
 
 if __name__ == "__main__":

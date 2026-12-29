@@ -13,7 +13,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }
 const { installDom } = await import("../_dom.mjs");
 installDom();
 for (const nome of ["pushState", "replaceState", "back", "forward", "go"]) if (typeof history[nome] !== "function") history[nome] = () => {};
-const { text, click } = await import("../_lit.mjs");
+const { render, text, click } = await import("../_lit.mjs");
 const { comeco } = await import("../../frontend/src/shared/comeco.js");
 await import("../../frontend/src/core/cronologia-app.js");
 const App = defs["cronologia-app"];
@@ -54,5 +54,7 @@ describe("1.224.0: o «Vamos começar»", () => {
     for (const b of ["Nova rotina", "Novo evento", "Importar backup"]) click(v, b);
     assert.deepEqual(abriu, ["rotina", 25, "/config/dados"]);
     assert.doesNotMatch(text(tela(false)._renderNow()), /Importar/);
+    const classe = (t) => /<section class="([^"]*)"/.exec(render(t._renderNow()).html)[1].trim();
+    assert.deepEqual([classe(tela(true)), classe(Object.assign(tela(true), { _fullOn: () => true }))], ["page", "page full-page painel"], "na Tela cheia, o alto tem o desenho do painel");
   });
 });

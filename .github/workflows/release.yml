@@ -1,6 +1,7 @@
 # Publicar: um push no ramo release testa o que mudou, monta a imagem dos apps com versão nova, confere que cada uma liga e só então leva o main
 # até o commit. O Home Assistant lê o main: uma versão nunca aparece antes de dar para instalar. No fim, o ramo release sai.
-# Um push direto no main só monta as imagens que faltam. A versão de cada app está no config.yaml dele.
+# Num commit já testado: rode esta ação à mão num ramo com ele (monta as imagens sem mexer no main) e só depois leve o main até lá. Um push direto no
+# main monta o que falta, mas a loja mostra a versão antes de ela existir. A versão de cada app está no config.yaml dele.
 name: CorrerIA - Release
 
 on:

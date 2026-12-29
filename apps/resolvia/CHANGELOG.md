@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.203.1
+
+- **Rotina que acabou de chegar da agenda**: concluída nos primeiros segundos, já dá os pontos dela.
+
 ## 2.203.0
 
 - **Relatar problema**, em **Mais › Sobre**: abre o formulário no GitHub já com o módulo e a versão.

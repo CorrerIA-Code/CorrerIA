@@ -1,7 +1,6 @@
 """Em todas as janelas com botão embaixo, ele fica preso no fim da janela, à vista em qualquer ponto da rolagem (a régua é o tests/pe.py, igual nos 8
 apps). O servidor é o de verdade, com os apps de mentira das rondas; Garagem, Cristaleira e os quadros são inventados. PE_FOTOS=<pasta> guarda a
 foto de cada janela."""
-import os
 import re
 import unittest
 from concurrent.futures import ThreadPoolExecutor

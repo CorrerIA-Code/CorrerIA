@@ -10,9 +10,11 @@ Blocos de anotações que funcionam como um caderno de verdade: folhas com espir
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/agora.png" width="260" alt="O Agora"></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td valign="top"><a href="#primeiros-passos">Primeiros passos</a><br><a href="#escrever-e-virar-a-página">Escrever e virar a página</a><br><a href="#blocos">Blocos</a><br><a href="#folhas">Folhas</a><br><a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><a href="#receitas">Receitas</a><br><a href="#gráficos">Gráficos</a><br><a href="#relatório">Relatório</a><br><a href="#inventaria">InventarIA</a></td><td valign="top"><a href="#cronologia">CronologIA</a><br><a href="#falar">Falar</a><br><a href="#conversa-com-a-ia">Conversa com a IA</a><br><a href="#ia">IA</a><br><a href="#memória-da-ia">Memória da IA</a><br><a href="#uso-da-ia">Uso da IA</a><br><a href="#correria">CorrerIA</a><br><a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><a href="#dados">Dados</a></td><td valign="top"><a href="#quem-abre-este-app">Quem abre este app</a><br><a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><a href="#aparência">Aparência</a><br><a href="#atalho-no-celular">Atalho no celular</a><br><a href="#no-site-próprio">No site próprio</a><br><a href="#sobre">Sobre</a><br><a href="#segurança">Segurança</a></td></tr></table>
+<p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="44" alt="MemorIA" title="MemorIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventario/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventario/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="32" alt="EconomIA" title="EconomIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-## Primeiros passos
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/pen-line.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#escrever-e-virar-a-página">Escrever e virar a página</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/notebook-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#blocos">Blocos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#folhas">Folhas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/book-open.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#receitas">Receitas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/package.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#inventaria">InventarIA</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/calendar-days.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#cronologia">CronologIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/chat.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/bookmark.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-app">Quem abre este app</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#no-site-próprio">No site próprio</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 No Home Assistant (sem ele, veja **No site próprio**):
 
@@ -34,7 +36,7 @@ A barra de baixo tem **Agora**, **Folhas**, **Adicionar**, **Blocos** e **Mais**
 
 A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com as telas e os seus blocos. O **Procurar** acima deles acha um bloco pelo nome ou pelo que está escrito nas folhas. As janelas abrem no meio da tela.
 
-## Escrever e virar a página
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/pen-line.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Escrever e virar a página
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
 
@@ -141,7 +143,7 @@ Numa tela larga, o botão **Tela cheia**, no Agora, deixa só o caderno, na larg
 - O Agora é o de todos, como numa TV: valem os blocos de todos, não só os de quem está usando.
 - **Para sair**: o **Sair da tela cheia**, no alto à direita e na barra de baixo (passe o mouse na faixa fina), ou o **Esc**.
 
-## Blocos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/notebook-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Blocos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/blocos.png" width="260" alt="Os blocos"></p>
 
@@ -216,7 +218,7 @@ Em **Mais › Categorias**, crie categorias para agrupar os blocos, como Trabalh
 - Escrever no bloco uma Nova com o nome de uma inativa traz ela de volta.
 - Um bloco novo criado com uma categoria escolhida no **Filtros** já entra nela, se ela não está inativa.
 
-## Folhas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/file-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Folhas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/folhas.webp" width="260" alt="As Folhas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/nova-folha.webp" width="260" alt="A Nova folha"></p>
 
@@ -226,7 +228,7 @@ A tela **Folhas** mostra as folhas dos blocos, da mais nova para a mais antiga: 
 - **Filtros**: **De quem é** (os seus e os de **Todos**, para começar) e **Categoria**. **Incluir arquivados** põe no fim as folhas dos blocos arquivados.
 - **Agrupar por**: **Categoria**, **De quem é** ou **Nenhum** (de início). O aparelho lembra.
 
-## Trazer de mensagem ou foto
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Trazer de mensagem ou foto
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/colar.webp" width="260" alt="Colar mensagem"></p>
 
@@ -238,7 +240,7 @@ A IA lê uma mensagem, uma foto ou um PDF e passa o texto para uma folha. Você 
 
 A mensagem colada vira uma anotação limpa, sem horários, nomes e saudações. **Como está** guarda sem mexer. Uma mensagem com mais de 20 mil letras é grande demais para a IA e fica inteira. São até 6 fotos de cada vez. **Escrever**, no mesmo lugar, abre uma folha nova no bloco escolhido. Se você fechar a janela com um texto nela, o app pergunta se quer salvar.
 
-## Receitas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Receitas
 
 ### Receita da internet
 
@@ -282,7 +284,7 @@ Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto d
 - Precisa do InventarIA com **Usar consumíveis** ligado e a **Validade** marcada no produto. Só aparecem receitas que já estão no bloco, com os ingredientes escritos.
 - O app compara os nomes, sem a IA: «creme de leite» acha «Creme de leite Lume 200 g», mas «leite» não acha «leite condensado» nem «leite de coco».
 
-## Gráficos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -297,7 +299,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 
 O app guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
 
-## Relatório
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
@@ -317,7 +319,7 @@ No fim dos Gráficos e do Relatório, **Ordem dos cartões** abre a lista dos ca
 - Cada tela tem a sua ordem: mudar uma não muda a outra.
 - Nos **Gráficos** e no **Relatório**, vale para todos, no celular e no computador. O **Resumo** e o PDF seguem a tela.
 
-## InventarIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;InventarIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/inventario.webp" width="260" alt="O cartão InventarIA"></p>
 
@@ -331,7 +333,7 @@ O InventarIA pode mostrar as anotações do bloco na ficha do item: ligue lá, e
 
 Os cômodos e os itens vêm de 10 em 10 minutos ou no **Verificar de novo**. Desligar uma chave não apaga o que os blocos tinham.
 
-## CronologIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/calendar-days.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CronologIA
 
 O **CronologIA** pode mostrar no **Agora** dele a folha que vale agora, de quem está usando, com o mesmo papel, letra e cores. Na tela cheia de lá, dá para passar para as folhas dos próximos horários. Ligue no CronologIA, nas Integrações, em MemorIA. Aqui não há nada para ligar, e ele só lê.
 
@@ -339,7 +341,7 @@ O **CronologIA** pode mostrar no **Agora** dele a folha que vale agora, de quem 
 
 Uma rotina do CronologIA ou uma tarefa do ResolvIA pode levar a folha que explica o passo a passo: a limpeza do filtro, a troca da pilha, o banho do cachorro. Na hora de fazer, aparece lá o botão **Como se faz**, e um toque abre a folha aqui, com as fotos. Ligue a chave nas Integrações de cada um, em MemorIA, e escolha a folha no **Editar** da rotina ou da tarefa. As folhas dos blocos **Só eu vejo** e dos arquivados não entram na lista.
 
-## Falar
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Falar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/falar.webp" width="260" alt="O Falar"></p>
 
@@ -386,7 +388,7 @@ A folha traz o **Resumo**, **O que fazer** e **Quem falou o quê**. Quem não di
 - O áudio vai para o Google, pelo CorrerIA. No nível grátis, o Google usa o áudio para melhorar os produtos dele. No MemorIA, o áudio fica só até a folha ficar pronta, e não entra no backup.
 - **O que fazer**, no cartão do Agora ou no **⋯** da folha, mostra cada linha com **Pôr na agenda** e **Virar remédio** (no CronologIA) e **Virar tarefa** (no ResolvIA). A janela do outro app abre com o nome, o dia e a hora. Depois de salvar, a linha fica marcada na folha, com o lugar para onde foi.
 
-## Conversa com a IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/chat.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/conversar.webp" width="260" alt="A Conversa"></p>
 
@@ -428,7 +430,7 @@ Na Conversa, pergunte como se faz ou onde fica uma coisa do MemorIA, do seu jeit
 Embaixo dela, o **Abrir** leva à tela, abre o cartão e mostra o lugar com um contorno; nada é ligado sozinho.
 Se o manual não fala do assunto, a resposta diz que não achou.
 
-## IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/ia-ajustes.webp" width="260" alt="O cartão IA"></p>
 
@@ -472,7 +474,7 @@ Para a IA do Home Assistant ler uma foto, o app copia a foto por alguns segundos
 
 Sem IA configurada, todo o resto funciona. A mensagem colada vira uma folha do jeito que está.
 
-## Memória da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/bookmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Memória da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/memoria-ia.webp" width="260" alt="A Memória da IA"></p>
 
@@ -483,7 +485,7 @@ Em **Mais › Configurações › Integrações › Memória da IA**, com o **Us
 - Ela funciona com um app só instalado e não precisa do CorrerIA. Fica na pasta share do Home Assistant, em `share/familia/memoria_ia.json`.
 - O Exportar e o Começar do zero de um app não mexem nela. Para apagar, use o cartão.
 
-## Uso da IA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/gauge.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Uso da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/uso-ia.webp" width="260" alt="O Uso da IA"></p>
 
@@ -501,7 +503,7 @@ Pelo CorrerIA, vêm os tokens de verdade e o custo estimado, em dólar.
 
 Os tipos: Ler mensagem colada, Ler fotos e PDF, Escrever a conversa gravada, Resumir a conversa gravada e Conversa por chat.
 
-## CorrerIA
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CorrerIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 
@@ -557,7 +559,7 @@ Mande no CorrerIA a foto de uma página ou um PDF e peça para guardar num bloco
 
 Pergunte ao CorrerIA «como estamos?» ou «o que piorou?»: ele lê os números dos **Gráficos** daqui, cada um com o sinal de bom ou ruim. A página **O ano da casa** do CorrerIA usa os mesmos números, ano a ano. Ele só lê.
 
-## Sensores no Home Assistant
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/activity.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sensores no Home Assistant
 
 Os sensores levam os números do MemorIA para os painéis e as automações do Home Assistant. Em **Mais › Configurações › Integrações › Sensores no Home Assistant**, ligue **Criar sensores** (desligado de início; não depende da IA). A lista deles fica embaixo da chave. Desligar tira todos do Home Assistant.
 
@@ -594,7 +596,7 @@ actions:
       message: "{{ states('sensor.memoria_dias_sem_escrever') }} dias sem escrever no MemorIA."
 ```
 
-## Dados
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 
@@ -672,7 +674,7 @@ Os blocos, as folhas, os ajustes, os apagados, as versões de cada folha, o hist
 
 - **Saem** os blocos e as folhas. **Ficam** as categorias, os horários e os ajustes.
 
-## Quem abre este app
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este app
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/quem-abre.webp" width="260" alt="Quem abre este app"></p>
 
@@ -684,7 +686,7 @@ Em **Mais › Configurações › Opções › Quem abre este app**, quem admini
 - Os outros apps deixam de mostrar um caminho para o MemorIA a quem não pode abrir.
 - A escolha fica fora do backup, porque os logins são só daqui.
 
-## Teclas, toques e janelas
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 
@@ -741,7 +743,7 @@ Numa janela com **Salvar**, se você mudou algo e fecha pelo X, pelo Cancelar, p
 
 Os botões de uma janela (o **Salvar**, o **Adicionar**, a lixeira) ficam presos no fim dela: numa janela comprida, não precisa rolar até eles.
 
-## Aparência
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 
@@ -754,7 +756,7 @@ Em **Mais › Configurações › Aparência**:
 
 As capas e as categorias usam as mesmas 12 cores. Dentro de um bloco, vale a cor da capa dele. O Relatório segue o tema.
 
-## Atalho no celular
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Atalho no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/atalho.webp" width="260" alt="O Atalho no celular"></p>
 
@@ -766,7 +768,7 @@ Para abrir o MemorIA direto da tela inicial do celular Android, sem passar pelo 
 
 Fora do Home Assistant, o cartão não aparece. No site próprio, use o aplicativo CorrerIA do Android.
 
-## No site próprio
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;No site próprio
 
 O CorrerIA também abre num site próprio, hospedado por você, com o Home Assistant ou sem ele. O MemorIA fica em `/correria/memoria`.
 
@@ -777,7 +779,7 @@ O CorrerIA também abre num site próprio, hospedado por você, com o Home Assis
 
 O passo a passo do site está no manual do CorrerIA.
 
-## Sobre
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/info.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sobre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/sobre.webp" width="260" alt="O Sobre"></p>
 
@@ -789,6 +791,6 @@ O passo a passo do site está no manual do CorrerIA.
 - **Relatar problema**: abre o formulário no GitHub, já com o módulo e a versão;
 - o **Meu GitHub**.
 
-## Segurança
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 O Home Assistant só deixa o MemorIA abrir as pastas dele (`/data`, `share/memoria` e `media/memoria`), a Memória da IA (`share/familia`) e os avisos que os outros apps deixam em `share`. Nenhum outro programa roda dentro do app.

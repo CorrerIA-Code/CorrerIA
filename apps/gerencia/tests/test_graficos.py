@@ -14,7 +14,7 @@ from tests.pdf_reader import flat, problems, read
 S = importar_servidor()
 from services import calc  # noqa: E402
 from ai import ferramentas_gerencia as ferramentas  # noqa: E402
-from services import graficos_gerencia as G  # noqa: E402
+from services import chart_output, graficos_gerencia as G  # noqa: E402
 from shared import pdf  # noqa: E402
 from assistant import analysis  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
@@ -387,18 +387,18 @@ class TestDesenho(unittest.TestCase):
         for b in bl:
             for des in [b["desenho"]] + [y for a in b.get("aneis", []) for y in (a["anel"], a["faturas"], a["historico"])]:
                 if des:
-                    s = G.svg(des, b["titulo"])
+                    s = chart_output.svg(des, b["titulo"])
                     self.assertTrue(s.startswith('<svg class="graf" viewBox="0 0 '), b["id"])
-                    G.no_pdf(doc, des, 10, 10, "#55AAFF", "Desenho", 0.8)
+                    chart_output.no_pdf(doc, des, 10, 10, "#55AAFF", "Desenho", 0.8)
         self.assertTrue(doc.bytes().startswith(b"%PDF"))
         cheio = G.anel(100, "a")
-        self.assertNotIn("stroke-dasharray", G.svg(cheio))
+        self.assertNotIn("stroke-dasharray", chart_output.svg(cheio))
         self.assertEqual(len(G.anel(0, "a")["formas"]), 2, "vazio, só o fundo e o %")
-        self.assertIn("<polyline", G.svg(G.linha(["a", "b", "c", "d"], [1, None, 3, 4])), "um buraco no meio da linha")
+        self.assertIn("<polyline", chart_output.svg(G.linha(["a", "b", "c", "d"], [1, None, 3, 4])), "um buraco no meio da linha")
         self.assertEqual((G.passo(0), G.passo(7), G.passo(23), G.passo(0.3)), (1, 10, 25, 0.5))
         self.assertEqual((G.compacto(845), G.compacto(1000), G.compacto(-1500)), ("845", "1 mil", "−1,5 mil"))
         self.assertEqual(G.nome_mes("2026-12"), "dezembro de 2026")
-        self.assertEqual(G.calc_rgb("x"), (0, 0, 0))
+        self.assertEqual(chart_output.calc_rgb("x"), (0, 0, 0))
 
     def test_muitas_categorias_e_vazio(self):
         d = dados()
@@ -407,11 +407,11 @@ class TestDesenho(unittest.TestCase):
             d["lancamentos"].append(l(f"z{k}", "despesa", "Coisa", 30 + k, "2026-12-03", f"c-{k}"))
         b = G.blocos(d, G.dados(d, HOJE), HOJE)[1]
         self.assertEqual(len(b["tabela"]), G.RANKING)
-        self.assertIn("Categoria 11 com um nome…", G.svg(b["desenho"]), "1.192.0: cortado pela largura, com as reticências")
-        self.assertNotIn("bem comprido", re.sub(r'aria-label="[^"]*"', "", G.svg(b["desenho"])))
-        self.assertIn("Categoria 11 com um nome bem comprido, +R$ 41", G.svg(b["desenho"]).replace("\xa0", " "), "o leitor de tela lê o nome inteiro e o número")
+        self.assertIn("Categoria 11 com um nome…", chart_output.svg(b["desenho"]), "1.192.0: cortado pela largura, com as reticências")
+        self.assertNotIn("bem comprido", re.sub(r'aria-label="[^"]*"', "", chart_output.svg(b["desenho"])))
+        self.assertIn("Categoria 11 com um nome bem comprido, +R$ 41", chart_output.svg(b["desenho"]).replace("\xa0", " "), "o leitor de tela lê o nome inteiro e o número")
         largo = G.blocos(d, G.dados(d, HOJE), HOJE, W=900, letra=G.LETRA)[1]
-        self.assertIn("Categoria 11 com um nome bem comprido", G.svg(largo["desenho"]), "na tela larga, inteiro")
+        self.assertIn("Categoria 11 com um nome bem comprido", chart_output.svg(largo["desenho"]), "na tela larga, inteiro")
         v = G.blocos(S.vazio(), G.dados(S.vazio(), HOJE), HOJE)
         self.assertEqual([x["id"] for x in v], ["renda", "subiu", "subiu3", "sobra"])
         self.assertTrue(all(x["vazio"] for x in v))

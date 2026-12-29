@@ -73,6 +73,18 @@ export async function pointsDone(msg) {
   return out;
 }
 
+/**
+ * As tarefas levadas do CronologIA que acabaram de ser concluídas, em qualquer tela, com ou sem pontos: ele fica com a hora. Com ele fechado, sem
+ * isto, a próxima vez contava do dia em que ele abrisse. antes: os itens da lista até agora.
+ */
+export function doneInAgenda(list, before, items) {
+  const open = new Set((before || []).filter((i) => i && i.status !== "completed").map((i) => i.uid));
+  for (const i of items)
+    if (i && i.uid && i.status === "completed" && open.has(i.uid) && placar.doCronologia(list, i.uid)) {
+      sendPoints({ acao: "feita", chave: `espelho|${list}|${String(i.uid).slice(0, 300).replace(/\|/g, "")}` }).catch((err) => log.warn(`Feita, para o CronologIA: ${err.message}`));
+    }
+}
+
 /** Mais > Configurações > Integrações > Recompensas, and the points of each task. */
 export function pointsState(userId) {
   const p = placar.read();

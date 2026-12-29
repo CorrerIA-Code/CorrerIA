@@ -56,7 +56,7 @@ def como(texto):
 
 
 def _limpa(t):
-    t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)
+    t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", re.sub(r"<img [^>]*>(?:&nbsp;|\s)*", "", t))  # sem o ícone da seção
     t = re.sub(r"\s*\((?:desligad[oa]s? de início; |[^()]*; )?(?:a partir da |desde a )?\d+\.\d+\.\d+(?: ou mais nov[oa])?\)", lambda m: " (desligado de início)" if "desligad" in m.group(0) else "", t)
     return re.sub(r"[ \t]+", " ", t.replace("`", "")).strip()
 

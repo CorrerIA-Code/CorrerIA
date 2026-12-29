@@ -19,7 +19,7 @@ function loadSdk() {
   if (sdkLoading) return sdkLoading;
   sdkLoading = new Promise((resolve, reject) => {
     let barred = false;
-    const onBarred = ev => { if (String(ev.blockedURI).startsWith('https://sdk.scdn.co')) barred = true; };
+    const onBarred = ev => { if (/^https:\/\/sdk\.scdn\.co(\/|$)/.test(ev.blockedURI)) barred = true; };
     document.addEventListener('securitypolicyviolation', onBarred);
     window.onSpotifyWebPlaybackSDKReady = resolve;
     const script = document.createElement('script');

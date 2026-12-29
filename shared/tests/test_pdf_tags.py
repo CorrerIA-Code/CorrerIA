@@ -2,7 +2,6 @@
 enfeite. O desenho continua o mesmo. Textos inventados."""
 import re
 import unittest
-import zlib
 
 from pdf_reader import flat, read
 from shared import pdf, pdf_partes

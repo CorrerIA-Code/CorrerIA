@@ -482,6 +482,38 @@ describe("Mirror: concluded in the list", () => {
     assert.equal(s.store.data.mirror[src].lastDone.pointsKey, `maint|calendar.casa|filtro|${dia(em)}`);
     assert.deepEqual([naHora, s.m.chegando(dia(NOW))], [true, false], "enquanto marca, ainda a caminho");
   });
+  it("feita sem dizer quem (uma manutenção sem pontos) com este app fechado: vai com a hora em que foi feita; o nome que chega depois ainda vale", async () => {
+    const em = NOW - 86400000;
+    const feita = [{ uid: "t1", summary: "Arrumar a cama", status: "completed", due: "2026-11-02" }];
+    const abre = async (items) => {
+      mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
+      const o = routine();
+      const s = setup({ mirror: { list: LIST, maint: false, routine: true }, occurrences: [o] });
+      linked(s, o);
+      s.todos.items.set(LIST, items);
+      await s.m.sync();
+      return { o, s };
+    };
+    // o recado antes de a lista ser vista; e, com a lista já vista, à espera do nome
+    const a = await abre([{ ...feita[0], status: "needs_action" }]);
+    await a.s.m.onPoints("feita", LIST, "t1", "", em);
+    a.s.todos.items.set(LIST, feita);
+    await a.s.m.sync();
+    await flushPromises();
+    assert.deepEqual(a.s.home.calls, [["check", a.o.key, true, "ResolvIA", "rotina", "", 0, em]]);
+    mock.timers.reset();
+    const b = await abre(feita);
+    await b.s.m.onPoints("feita", LIST, "t1", "", em);
+    await b.s.m.onPoints("somar", LIST, "t1", "Ana", em + 9000);
+    assert.deepEqual(b.s.home.calls, [["check", b.o.key, true, "ResolvIA", "rotina", "", 0, em], ["check", b.o.key, true, "ResolvIA", "rotina", "Ana", 0, em + 9000]]);
+    await b.s.m.onPoints("feita", LIST, "t1", "", em); // já marcada: o recado de antes não fica para a próxima
+    assert.equal(b.s.m.hints.size, 0);
+    mock.timers.reset();
+    // com este app aberto, nada muda: espera o nome, como sempre
+    const c = await abre(feita);
+    await c.s.m.onPoints("feita", LIST, "t1", "", NOW);
+    assert.deepEqual([c.s.home.calls, c.s.m.pending.size, c.s.m.hints.size], [[], 1, 0]);
+  });
   it("a hint older than a minute is ignored", async () => {
     mock.timers.enable({ apis: ["setTimeout", "Date"], now: NOW });
     const o = routine();

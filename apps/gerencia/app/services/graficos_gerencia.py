@@ -7,7 +7,6 @@ from datetime import date, timedelta
 
 from services import calc
 from services import horas
-from services.chart_output import CORES_FIXAS, PDF_COR, calc_rgb, no_pdf, svg  # noqa: F401  (o Relatório usa daqui)
 from integrations import integracao
 from shared import pdf
 

@@ -190,7 +190,7 @@ class TestPdf(unittest.TestCase):
         r = REL.dados(casa(), "tudo", "", PESSOAS, HOJE)
         b = REL.gerar_pdf(r, "#FF5A4F", "#C42A1F")
         self.assertEqual(problems(b), [], "marcado para o leitor de tela")
-        self.assertTrue({"H1", "H2", "P", "Figure"} <= read(b).roles)
+        self.assertLessEqual({"H1", "H2", "P", "Figure"}, read(b).roles)
         self.assertTrue(b.startswith(b"%PDF-1.4"))
         t = texto_pdf(b)
         self.assertNotIn("Relat\xf3rio da jornada", t, "0.62.2: o título é só Relatório")

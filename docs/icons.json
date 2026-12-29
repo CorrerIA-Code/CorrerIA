@@ -1,0 +1,506 @@
+{
+ "about": "O desenho de cada ícone dos manuais (Lucide, 24 × 24) e as seções em que ele entra. Quem usa: tools/build_docs.py.",
+ "icons": {
+  "activity": {
+   "titles": [
+    "Sensores no Home Assistant"
+   ],
+   "svg": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>"
+  },
+  "bell": {
+   "titles": [
+    "Avisos",
+    "Avisos da agenda no celular",
+    "O que sai: o aviso no celular",
+    "O que sai no OdisseIA"
+   ],
+   "svg": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>"
+  },
+  "book-open": {
+   "titles": [
+    "Receitas",
+    "Os livros"
+   ],
+   "svg": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>"
+  },
+  "bookmark": {
+   "titles": [
+    "Memória da IA"
+   ],
+   "svg": "<path d=\"M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/>"
+  },
+  "calendar": {
+   "titles": [
+    "Calendário"
+   ],
+   "svg": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M8 2v4M16 2v4M3 10h18\"/>"
+  },
+  "calendar-clock": {
+   "titles": [
+    "Programar",
+    "Contas no CronologIA"
+   ],
+   "svg": "<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>"
+  },
+  "calendar-days": {
+   "titles": [
+    "Prazos",
+    "CronologIA"
+   ],
+   "svg": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01\"/>"
+  },
+  "calendar-plus": {
+   "titles": [
+    "Outlook, Google e Alexa",
+    "Criar, editar e apagar"
+   ],
+   "svg": "<path d=\"M8 2v4M16 2v4M3 10h18M16 19h6M19 16v6\"/><path d=\"M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8\"/>"
+  },
+  "camera": {
+   "titles": [
+    "Foto do que vocês compram"
+   ],
+   "svg": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>"
+  },
+  "car": {
+   "titles": [
+    "Bens",
+    "O carro pelos quilômetros"
+   ],
+   "svg": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>"
+  },
+  "cart": {
+   "titles": [
+    "A lista de compras"
+   ],
+   "svg": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>"
+  },
+  "chart-column": {
+   "titles": [
+    "Gráficos",
+    "Gráficos e Relatório"
+   ],
+   "svg": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>"
+  },
+  "chat": {
+   "titles": [
+    "Conversa com a IA"
+   ],
+   "svg": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>"
+  },
+  "clapperboard": {
+   "titles": [
+    "Streamings da casa"
+   ],
+   "svg": "<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>"
+  },
+  "clip": {
+   "titles": [
+    "Anexos"
+   ],
+   "svg": "<path d=\"m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8\"/>"
+  },
+  "clipboard-list": {
+   "titles": [
+    "Relatório",
+    "Rondas"
+   ],
+   "svg": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>"
+  },
+  "clock": {
+   "titles": [
+    "Agora"
+   ],
+   "svg": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>"
+  },
+  "database": {
+   "titles": [
+    "Dados",
+    "Mais fontes de preço (opcional)"
+   ],
+   "svg": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>"
+  },
+  "download": {
+   "titles": [
+    "Instalar"
+   ],
+   "svg": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>"
+  },
+  "file": {
+   "titles": [
+    "Documentos que vencem"
+   ],
+   "svg": "<path d=\"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z\"/><path d=\"M14 3v5h5\"/>"
+  },
+  "file-text": {
+   "titles": [
+    "Folhas"
+   ],
+   "svg": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>"
+  },
+  "film": {
+   "titles": [
+    "O título"
+   ],
+   "svg": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4\"/>"
+  },
+  "flag": {
+   "titles": [
+    "Primeiros passos",
+    "Primeiro uso"
+   ],
+   "svg": "<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>"
+  },
+  "fuel": {
+   "titles": [
+    "Combustível"
+   ],
+   "svg": "<path d=\"M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18\"/><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5\"/>"
+  },
+  "gamepad": {
+   "titles": [
+    "Novidades dos jogos",
+    "As lojas de jogos e o Menor preço"
+   ],
+   "svg": "<path d=\"M6 11h4M8 9v4M15 12h.01M18 10h.01\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.7-7.26A4 4 0 0 0 17.32 5z\"/>"
+  },
+  "gauge": {
+   "titles": [
+    "Uso da IA"
+   ],
+   "svg": "<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>"
+  },
+  "gift": {
+   "titles": [
+    "Benefícios"
+   ],
+   "svg": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 11 5 12 8c1-3 2.5-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>"
+  },
+  "globe": {
+   "titles": [
+    "No site próprio"
+   ],
+   "svg": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>"
+  },
+  "hand": {
+   "titles": [
+    "Emprestado"
+   ],
+   "svg": "<path d=\"M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>"
+  },
+  "heart": {
+   "titles": [
+    "Amados e odiados",
+    "Créditos"
+   ],
+   "svg": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>"
+  },
+  "home": {
+   "titles": [
+    "O dia da diarista"
+   ],
+   "svg": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20h5v-6h4v6h5V9.5\"/>"
+  },
+  "hourglass": {
+   "titles": [
+    "Salário por hora"
+   ],
+   "svg": "<path d=\"M5 22h14M5 2h14\"/><path d=\"M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22\"/><path d=\"M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2\"/>"
+  },
+  "info": {
+   "titles": [
+    "Sobre"
+   ],
+   "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />"
+  },
+  "key": {
+   "titles": [
+    "Primeiro passo: a chave do TMDB",
+    "Claude API, Gemini API e ChatGPT API"
+   ],
+   "svg": "<circle cx=\"7.5\" cy=\"15.5\" r=\"4.5\"/><path d=\"m21 2-9.6 9.6\"/><path d=\"m15.5 7.5 3 3\"/>"
+  },
+  "keyboard": {
+   "titles": [
+    "Teclas, toques e janelas"
+   ],
+   "svg": "<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>"
+  },
+  "landmark": {
+   "titles": [
+    "Bancos e cartões"
+   ],
+   "svg": "<path d=\"M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7\"/><path d=\"m12 2 8 5H4z\"/>"
+  },
+  "layers": {
+   "titles": [
+    "Modelos"
+   ],
+   "svg": "<path d=\"m12 2 10 5-10 5L2 7l10-5Z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>"
+  },
+  "library": {
+   "titles": [
+    "Mídias e Concluídos"
+   ],
+   "svg": "<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>"
+  },
+  "list": {
+   "titles": [
+    "Listas e itens"
+   ],
+   "svg": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>"
+  },
+  "list-checks": {
+   "titles": [
+    "Tarefas",
+    "Tarefas do ResolvIA"
+   ],
+   "svg": "<path d=\"M13 5h8M13 12h8M13 19h8\"/><path d=\"m3 17 2 2 4-4M3 7l2 2 4-4\"/>"
+  },
+  "map-pin": {
+   "titles": [
+    "Roteiro de compras"
+   ],
+   "svg": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>"
+  },
+  "maximize": {
+   "titles": [
+    "Tela cheia"
+   ],
+   "svg": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3\"/>"
+  },
+  "mic": {
+   "titles": [
+    "Falar",
+    "Perguntar por voz"
+   ],
+   "svg": "<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3.5\"/>"
+  },
+  "moon": {
+   "titles": [
+    "A noite"
+   ],
+   "svg": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>"
+  },
+  "notebook": {
+   "titles": [
+    "Gemini Notebook"
+   ],
+   "svg": "<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M16 2v20\"/>"
+  },
+  "notebook-text": {
+   "titles": [
+    "Blocos",
+    "MemorIA no Agora"
+   ],
+   "svg": "<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>"
+  },
+  "package": {
+   "titles": [
+    "Itens e cômodos",
+    "InventarIA"
+   ],
+   "svg": "<path d=\"M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z\"/><path d=\"M12 22V12M3.3 7 12 12l8.7-5\"/>"
+  },
+  "palette": {
+   "titles": [
+    "Aparência"
+   ],
+   "svg": "<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>"
+  },
+  "pen-line": {
+   "titles": [
+    "Escrever e virar a página"
+   ],
+   "svg": "<path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>"
+  },
+  "percent": {
+   "titles": [
+    "Ofertas"
+   ],
+   "svg": "<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>"
+  },
+  "phone": {
+   "titles": [
+    "WhatsApp"
+   ],
+   "svg": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>"
+  },
+  "piggy-bank": {
+   "titles": [
+    "Dicas de economia"
+   ],
+   "svg": "<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\"/><path d=\"M2 9v1c0 1.1.9 2 2 2h1\"/><path d=\"M16 11h.01\"/>"
+  },
+  "pill": {
+   "titles": [
+    "Remédios de hoje"
+   ],
+   "svg": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>"
+  },
+  "plug": {
+   "titles": [
+    "Serviço externo",
+    "Conector MCP",
+    "Outros MCPs na Conversa"
+   ],
+   "svg": "<path d=\"M12 22v-5\"/><path d=\"M9 8V2\"/><path d=\"M15 8V2\"/><path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\"/>"
+  },
+  "plus": {
+   "titles": [
+    "Adicionar"
+   ],
+   "svg": "<path d=\"M12 5v14M5 12h14\"/>"
+  },
+  "receipt": {
+   "titles": [
+    "Nota fiscal"
+   ],
+   "svg": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>"
+  },
+  "repeat": {
+   "titles": [
+    "Tarefas que voltam sozinhas"
+   ],
+   "svg": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>"
+  },
+  "rotate-cw": {
+   "titles": [
+    "Reposição"
+   ],
+   "svg": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>"
+  },
+  "scan-text": {
+   "titles": [
+    "Trazer de mensagem ou foto",
+    "Ler com IA"
+   ],
+   "svg": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 8h8\"/><path d=\"M7 12h10\"/><path d=\"M7 16h6\"/>"
+  },
+  "search": {
+   "titles": [
+    "Procurar na casa toda"
+   ],
+   "svg": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/>"
+  },
+  "shield": {
+   "titles": [
+    "Segurança",
+    "Garantia",
+    "Vacinas"
+   ],
+   "svg": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/>"
+  },
+  "smartphone": {
+   "titles": [
+    "Atalho no celular",
+    "Mandar do celular"
+   ],
+   "svg": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>"
+  },
+  "sofa": {
+   "titles": [
+    "Cômodos e itens nos outros apps",
+    "Cômodos e equipamentos (InventarIA)"
+   ],
+   "svg": "<path d=\"M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3\"/><path d=\"M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6z\"/><path d=\"M5 18v2M19 18v2\"/>"
+  },
+  "sparkles": {
+   "titles": [
+    "IA",
+    "Pesquisas da IA"
+   ],
+   "svg": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>"
+  },
+  "speaker": {
+   "titles": [
+    "Alexa",
+    "Caixas de som"
+   ],
+   "svg": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M12 6h.01\"/><circle cx=\"12\" cy=\"14\" r=\"4\"/><path d=\"M12 14h.01\"/>"
+  },
+  "spray-can": {
+   "titles": [
+    "Consumíveis"
+   ],
+   "svg": "<path d=\"M3 3h.01\"/><path d=\"M7 5h.01\"/><path d=\"M11 7h.01\"/><path d=\"M3 7h.01\"/><path d=\"M7 9h.01\"/><path d=\"M3 11h.01\"/><rect width=\"4\" height=\"4\" x=\"15\" y=\"5\"/><path d=\"m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2\"/><path d=\"m13 14 8-2\"/><path d=\"m13 19 8-2\"/>"
+  },
+  "store": {
+   "titles": [
+    "Lojas"
+   ],
+   "svg": "<path d=\"M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18\"/>"
+  },
+  "sun": {
+   "titles": [
+    "Resumo do dia e da semana"
+   ],
+   "svg": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>"
+  },
+  "tag": {
+   "titles": [
+    "Vendas"
+   ],
+   "svg": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>"
+  },
+  "thermometer": {
+   "titles": [
+    "Peso, pressão e febre"
+   ],
+   "svg": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>"
+  },
+  "trending-up": {
+   "titles": [
+    "Investimentos",
+    "Oportunidades de investimento"
+   ],
+   "svg": "<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>"
+  },
+  "triangle-alert": {
+   "titles": [
+    "Problemas comuns"
+   ],
+   "svg": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>"
+  },
+  "trophy": {
+   "titles": [
+    "Recompensas",
+    "Recompensas (pontos)"
+   ],
+   "svg": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /><path d=\"M4 22h16\" /><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />"
+  },
+  "user": {
+   "titles": [
+    "Conta do Google"
+   ],
+   "svg": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>"
+  },
+  "users": {
+   "titles": [
+    "Quem abre este app",
+    "Família"
+   ],
+   "svg": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/>"
+  },
+  "wallet": {
+   "titles": [
+    "Caixa",
+    "Contas do GerencIA"
+   ],
+   "svg": "<path d=\"M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7Z\"/><path d=\"M4 7V6a2 2 0 0 1 2-2h10\"/><circle cx=\"16\" cy=\"13.5\" r=\"1.3\"/>"
+  },
+  "wrench": {
+   "titles": [
+    "Manutenções e rotinas do CronologIA"
+   ],
+   "svg": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>"
+  },
+  "zap": {
+   "titles": [
+    "CorrerIA",
+    "Conta de luz pelo consumo"
+   ],
+   "svg": "<path d=\"M13 2 3 14h9l-1 8 10-12h-9l1-8z\"/>"
+  }
+ }
+}

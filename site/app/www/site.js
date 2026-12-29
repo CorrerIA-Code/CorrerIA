@@ -76,8 +76,8 @@ const ligacao = (endereco) => `${campo("endereco", "casa", "Endereço do Home As
   <ol class="passos"><li>No Home Assistant, entre com uma pessoa que administra.</li><li>Abra o seu perfil e a aba <b>Segurança</b>.</li><li>Em <b>Tokens de acesso de longa duração</b>, toque em <b>Criar token</b>.</li><li>Copie o token e cole aqui.</li></ol>
   <p class="erro" role="alert"></p>`;
 
-const novaSenha = (nome) => `${campo("senha", "chave", nome, `type="password" autocomplete="new-password" minlength="${D.senha}" maxlength="200" required`)}
-  <p class="dica">Pelo menos ${D.senha} letras ou números. Uma frase é fácil de lembrar.</p>${campo("repete", "chave", "Repita a senha", 'type="password" autocomplete="new-password" maxlength="200" required')}`;
+const novaSenha = (nome) => `${campo("senha", "chave", nome, `type="password" autocomplete="new-password" minlength="${esc(D.senha)}" maxlength="200" required`)}
+  <p class="dica">Pelo menos ${esc(D.senha)} letras ou números. Uma frase é fácil de lembrar.</p>${campo("repete", "chave", "Repita a senha", 'type="password" autocomplete="new-password" maxlength="200" required')}`;
 const iguais = (v) => {
   if (v.senha !== v.repete) throw new Error("As duas senhas estão diferentes.");
 };
@@ -432,7 +432,7 @@ const TELAS = {
       ${D.demo ? '<p class="dica centro">Para conhecer os apps numa casa inventada, entre com o nome <b>demo</b> e a senha <b>1234</b>.</p>' : ""}`;
     formulario(tela.querySelector("form"), async (v) => {
       await pedir("entrar", v);
-      location.replace(D.voltar);
+      location.replace(encodeURI(decodeURI(D.voltar)));
     });
   },
   convite() {

@@ -15,7 +15,7 @@ CASA = """() => { const el = document.querySelector('cronologia-app'), h = el._h
   const conta = { id: 'c1', descricao: 'Conta de luz', valor: 120, vencimento: ymd, pago: false, categoria: 'Casa' };
   el._home = { ...h, meds: [med], catalog: [...(h.catalog || []), { ...med, next: ymd, late: true }],
     gerencia: { ...(h.gerencia || {}), ligado: true, erro: null, avisos: [], contas: [conta] } }; el.requestUpdate(); }"""
-MANDA = "(c) => postMessage({ conversa: { aberta: false, pedir: true, adicionar: true, youtube: true, ...c } }, location.origin)"
+MANDA = "(c) => postMessage({ conversa: { aberta: false, pedir: true, adicionar: true, youtube: true, spotify: true, ...c } }, location.origin)"
 TEXTO = "() => document.querySelector('cronologia-app').renderRoot.querySelector('.painel .full-cols').innerText"
 
 
@@ -23,7 +23,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         errs = []
-        for w, h, tema in ((1500, 900, "light"), (1280, 800, "dark"), (1100, 800, "light")):
+        for w, h, tema in ((1700, 900, "light"), (1560, 900, "dark"), (1440, 900, "light"), (1280, 800, "dark"), (1100, 800, "light")):
             ctx = await b.new_context(viewport={"width": w, "height": h}, color_scheme=tema, timezone_id="America/Sao_Paulo", locale="pt-BR")
             ctx.set_default_timeout(8000)
             A = await ctx.new_page()

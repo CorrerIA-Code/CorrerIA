@@ -171,6 +171,15 @@ describe("Placar helpers (use the current time)", () => {
     assert.equal(placar(null).p.mirrored("todo.casa", "uid-1"), null);
   });
 
+  it("doCronologia: a que acabou de chegar à lista vale já, sem esperar os 15 segundos do arquivo lido", (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: NOW });
+    const { p, write } = placar(file({ espelho: {} }));
+    assert.equal(p.doCronologia("todo.casa", "uid-1"), null);
+    write(file());
+    assert.equal(p.mirrored("todo.casa", "uid-1"), null, "a tela segue com o que foi lido");
+    assert.deepEqual(p.doCronologia("todo.casa", "uid-1"), { pontos: 10, tipo: "rotina" });
+  });
+
   it("2.185.5: doCronologia: a de só uma vez que saiu da lista ao ser feita vale por meia hora, para o «Quem fez?» respondido depois", (t) => {
     t.mock.timers.enable({ apis: ["Date"], now: NOW });
     const { p, write } = placar(file());

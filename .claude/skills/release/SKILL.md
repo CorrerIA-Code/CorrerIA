@@ -51,7 +51,9 @@ Os gerados e as cópias de `shared/` não vão para o git: o `tools/build.py` os
    processadores, liga cada uma como o Home Assistant liga, guarda no registro e só então leva o `main` até o commit. Assim a versão
    nunca aparece antes de dar para instalar. Mudou o app e não subiu a versão: a imagem não é montada outra vez.
 3. Confira: `git fetch` e `git status -sb` (sem «ahead»). Se o `main` não andou, a ação diz por quê: conserte e mande de novo.
-   Um commit que muda `.github/workflows/` o GitHub não deixa a ação levar: depois dos testes, `git push origin HEAD:main`.
+   Um commit que muda `.github/workflows/` o GitHub não deixa a ação levar. Depois dos testes, monte as imagens num ramo à parte (`git push origin
+   HEAD:images` e `gh workflow run release.yml --ref images`) e só com elas prontas faça `git push origin HEAD:main`. Nunca o contrário: a loja lê o
+   `main` e ofereceria uma versão que ainda não existe.
    Ela disse «O pacote … ainda não é público»? Quem administra a organização abre o pacote no GitHub (Packages › o pacote › Package settings › Change
    visibility › Public), e a ação roda de novo.
 4. Terminou um app, publique: não segure um pronto à espera dos outros. Dá para publicar antes de os testes do GitHub

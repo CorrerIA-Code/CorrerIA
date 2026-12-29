@@ -60,7 +60,7 @@ class Dados(unittest.TestCase):
         self.assertTrue(any(v is None for v in cats.values()), "sem a cor, a do app")
         raw = relatorio.gerar_pdf(d, cor="#f5c400", ler_foto=thumb)
         self.assertEqual(problems(raw), [], "marcado para o leitor de tela")
-        self.assertTrue({"H1", "H2", "Table", "TH", "Figure"} <= read(raw).roles)
+        self.assertLessEqual({"H1", "H2", "Table", "TH", "Figure"}, read(raw).roles)
         self.assertTrue(raw.startswith(b"%PDF"))
         conteudo = textos(raw)
         self.assertIn("0.384 0.710 1.000 rg", conteudo, "a barra azul de Móveis")

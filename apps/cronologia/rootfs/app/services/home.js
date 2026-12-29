@@ -915,8 +915,8 @@ export class Home {
     if (esp) {
       if (!this.mirror) return;
       const acao = String(d.acao || "somar");
-      const who = acao === "desfazer" ? "" : this.participant(String(d.quem || ""));
-      if (acao !== "desfazer" && !who) return this.log.warn(`Feito pelo ResolvIA por quem não está no placar: ${String(d.quem || "").slice(0, 40)}`);
+      const who = acao === "desfazer" || acao === "feita" ? "" : this.participant(String(d.quem || ""));
+      if (!who && !["desfazer", "feita"].includes(acao)) return this.log.warn(`Feito pelo ResolvIA por quem não está no placar: ${String(d.quem || "").slice(0, 40)}`);
       return this.mirror.onPoints(acao, esp[1], esp[2], who, em).catch((err) => this.log.warn(`Levar para o ResolvIA: ${err.message}`));
     }
     if (!/^resolvia\|todo\.[a-z0-9_]+\|[^|]{1,300}\|\d{4}-\d{2}-\d{2}$/.test(key)) return this.log.warn(`Pontos com chave inválida: ${key.slice(0, 80)}`);
