@@ -25,10 +25,10 @@ O detalhe de cada uma: a skill `ui-standards`. O texto: a skill `ui-writing`.
    a barra cinza é só das **Abas**.
 7. Janela que cria: **Adicionar e abrir outro** (contorno) à esquerda do **Adicionar** verde, do mesmo tamanho.
 8. Janela com **Salvar**, mudou algo e fechou (X, fora ou Voltar): «Salvar as mudanças?», com **Descartar** (vermelho) e **Salvar**.
-9. Caixas de seleção pelo `selectsheet.js`; nunca `type="date"`, `type="time"` nem `list=`.
+9. Caixas de seleção pelo `select-sheet.js`; nunca `type="date"`, `type="time"` nem `list=`.
 10. Campo fechado mostra o escolhido ao lado do título («Prazo · Sem prazo»); sem nada, «Nenhum».
 11. Nada abre o teclado sozinho. Com uma janela aberta, o Tab fica nela. O contorno do foco só aparece com o teclado.
-12. Tela ou janela com cartões ou grupos que abrem: **Abrir tudo** e **Fechar tudo** na cor do app (o `dobrartudo.js`).
+12. Tela ou janela com cartões ou grupos que abrem: **Abrir tudo** e **Fechar tudo** na cor do app (o `fold-all.js`).
 13. Toda busca tem o X no fim assim que há algo escrito, e todas as buscas são iguais.
 14. **Agrupar por** fora dos Filtros. Inativos no fim, recolhidos. Mudar a ordem é arrastar e soltar.
 15. Espaçamentos fixos: 18 px entre dois blocos; a linha sem cartão tem 40 px.

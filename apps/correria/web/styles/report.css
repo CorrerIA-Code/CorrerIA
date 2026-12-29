@@ -7,7 +7,7 @@
 @media (min-width: 1000px) { .rel-tools > .btn { justify-self: end; width: 280px; } }
 .rel-fil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 10px; align-items: end; container-type: inline-size; }
 .rel-fil > .campo { margin: 0; min-width: 0; }
-/* com lugar, os sete períodos em duas linhas cheias (quatro e três); o semcorte.js põe numa só quando todos cabem */
+/* com lugar, os sete períodos em duas linhas cheias (quatro e três); o no-clipping.js põe numa só quando todos cabem */
 @container (min-width: 560px) {
   .rel-per:not(.sc-linha) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .rel-per:not(.sc-linha) > .chip { grid-column: span 3; }

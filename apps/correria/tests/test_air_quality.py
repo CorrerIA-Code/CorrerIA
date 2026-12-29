@@ -6,9 +6,9 @@ import unittest.mock as mock
 import urllib.parse
 
 from integrations import air_quality as A
-from integrations import casa
+from integrations import house_assist
 from board import house
-from tests import test_servidor as TS
+from tests import test_server as TS
 from tests.base import ServidorFalso
 
 S = TS.S
@@ -90,11 +90,11 @@ class AirQuality(unittest.TestCase):
 
     def test_in_the_tool(self):
         def tool(states, air):
-            return casa.Casa(lambda p: states, lambda p, b: {}, lambda *a: None, ar=lambda: air).usar("tempo", {})
+            return house_assist.Casa(lambda p: states, lambda p, b: {}, lambda *a: None, ar=lambda: air).usar("tempo", {})
         self.assertIn("Qualidade do ar: Moderada (índice 61).", tool([WEATHER], A.describe(61)))
         self.assertNotIn("Qualidade do ar", tool([WEATHER], None))
         self.assertEqual(tool([], A.describe(20)), "Qualidade do ar: Boa (índice 20).", "sem a previsão, só o ar")
-        with self.assertRaises(casa.ErroCasa):
+        with self.assertRaises(house_assist.ErroCasa):
             tool([], None)
 
 

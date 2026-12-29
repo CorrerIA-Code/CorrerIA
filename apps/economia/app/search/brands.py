@@ -16,7 +16,7 @@ from services import options, restock, tastes
 import settings
 import state
 from stores import direct as stores_direct
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # Escolher a marca. O item sem marca (item_generico: "Leite", "Sabão em pó") abre a janela: a busca entra na mesma fila (tipo "marcas"),
@@ -37,7 +37,7 @@ _prontas = {"arq": None}
 
 
 def _lista_pronta_marcas():
-    """Da lista pronta (itens_comuns.txt): `granel`, os itens das seções sem marca (Hortifrúti, Açougue e peixaria, Frutas e
+    """Da lista pronta (common_items.txt): `granel`, os itens das seções sem marca (Hortifrúti, Açougue e peixaria, Frutas e
     verduras); `padaria`, os da Padaria; `de_marca`, as linhas das seções «Marcas ·»; `palavras`, as palavras
     dessas linhas que nenhuma linha sem marca usa ("omo", "piracanjuba"); `comuns`, as palavras das linhas sem marca."""
     if _prontas["arq"] != suggestions.ITENS_ARQ:
@@ -176,13 +176,13 @@ def marcas_nas_lojas(cfg, nome, cats):
 
 
 def _marcas_guardadas():
-    with arquivos.trava(MARCAS):  # a tela lê enquanto a fila grava (no Windows, ler na hora da troca dá erro)
+    with safe_files.trava(MARCAS):  # a tela lê enquanto a fila grava (no Windows, ler na hora da troca dá erro)
         d = data_files.ler_json(MARCAS, {}) or {}
     return d if isinstance(d, dict) else {}
 
 
 def guarda_marcas(nome, dado):
-    with arquivos.trava(MARCAS):
+    with safe_files.trava(MARCAS):
         todas = _marcas_guardadas()
         todas.pop(text.norm(nome), None)
         todas[text.norm(nome)] = dado

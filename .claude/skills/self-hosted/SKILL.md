@@ -20,10 +20,10 @@ site que deve responder igual.
 ## Na tela
 
 1. Cartão, passo ou frase que só existe com o Home Assistant pergunta antes ao `appsDoSite.casa()` (`ha`, `aparelhos`) e some
-   quando não há. O `shared/web/appsdosite.js` explica o que mais ele diz (`maquina`, `semPasta`…).
+   quando não há. O `shared/web/site-apps.js` explica o que mais ele diz (`maquina`, `semPasta`…).
 2. Frase que serve nos dois casos não cita o Home Assistant: «a casa», «as pessoas da casa». Nunca «para o Home Assistant» no
    nome, na descrição ou no manual do app.
-3. Endereço da tela sempre relativo, ou pelo `abanova.js`: no site é `/correria/<app>`, no Home Assistant é `/<slug>`.
+3. Endereço da tela sempre relativo, ou pelo `new-tab.js`: no site é `/correria/<app>`, no Home Assistant é `/<slug>`.
 4. Passos do aplicativo do Home Assistant (atalho, sensor do celular, câmera) têm o par do aplicativo CorrerIA ou do navegador.
 
 ## No servidor
@@ -42,7 +42,7 @@ site que deve responder igual.
 
 ## Provar
 
-- No app: o teste da tela com `window.correriaSite` de mentira (veja o `test_appsdosite.py` ou o `textos-no-site.test.mjs`).
+- No app: o teste da tela com `window.correriaSite` de mentira (veja o `test_site_apps.py` ou o `site-texts.test.mjs`).
 - O site: os testes de `site/tests/` (os comandos, no `site/README.md`), com um Home Assistant, um Google e um Outlook de mentira.
 - Mudou uma rota que a tela do CorrerIA ou do OdisseIA lê ao abrir: ela entra no `site/demo/record.py`, senão a demonstração quebra.
 - O manual (`DOCS.md`) diz os dois jeitos; o que só existe num deles começa por «No Home Assistant» ou «Sem o Home Assistant».

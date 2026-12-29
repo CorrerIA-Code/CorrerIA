@@ -6,10 +6,10 @@ import time
 import unittest.mock
 import urllib.parse
 
-from test_api_fluxos import Servidor
-from test_rotas import LISTA, LUGAR, OFERTAS
-from test_sair import GoogleFalso
-from apoio import Cenario
+from test_api_flows import Servidor
+from test_routes import LISTA, LUGAR, OFERTAS
+from test_leave_time import GoogleFalso
+from support import Cenario
 
 HOJE = "2026-11-02"
 CHAVE = "chaveTomTomInventada1234"

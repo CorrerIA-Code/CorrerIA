@@ -1,7 +1,7 @@
 """Juntar itens: a janela, o que passa para quem fica e o desfazer."""
 import secrets
 
-from services import juntar
+from services import merge_rules
 from data import files, store
 from integrations import economia, resolvia
 from services import attachments as services_attachments, devices, enabled, features, manual_recall, market_price, news, opinion, warranty
@@ -23,14 +23,14 @@ def _fora_do_juntar() -> set:
 
 def juntar_frase(veio: dict, cons: bool) -> str:
     """«3 fotos, 1 anexo e as compras»: o que veio dos outros, como a janela e o CorrerIA dizem."""
-    return juntar.frase({**veio, "anexos": veio.get("anexos") if services_attachments.anexos_enabled() else 0}, compras=cons and economia.economia_on(), fora=_fora_do_juntar())
+    return merge_rules.frase({**veio, "anexos": veio.get("anexos") if services_attachments.anexos_enabled() else 0}, compras=cons and economia.economia_on(), fora=_fora_do_juntar())
 
 
 def juntar_antes(ids) -> dict:
     """A janela do Juntar: {fica, opcoes: {id: {vem, qtd, valor, fora, mesmo: {qtd, valor}}}}: o que viria dos outros se ele
     ficasse; a quantidade e o valor somados e, no mesmo, os de É o mesmo item (num consumível, nenhum)."""
     p = store.STORE.join_preview(ids)
-    return {"fica": p["fica"], "opcoes": {iid: {"vem": juntar_frase(v, p["cons"]), "qtd": v["qtd"], "valor": v["valor"], "fora": juntar.nao_cabe(v),
+    return {"fica": p["fica"], "opcoes": {iid: {"vem": juntar_frase(v, p["cons"]), "qtd": v["qtd"], "valor": v["valor"], "fora": merge_rules.nao_cabe(v),
                                                 "mesmo": None if p["cons"] else {k: m[k] for k in ("qtd", "valor")}}
                                           for iid, (v, m) in p["opcoes"].items()}}
 

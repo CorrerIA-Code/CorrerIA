@@ -4,8 +4,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from tests.fake_tracking import CPF, DOG_FOOD, JT_CODE, KEY, LAMP, OTHER_KEY, SHOES, error, event, package, serve
-from tests.test_tela_172 import CasaEmDia, TELAS
-from tests.test_tela_estados import S
+from tests.test_screen_last_backup import CasaEmDia, TELAS
+from tests.test_screen_states import S
 
 
 def stamp(**ago):

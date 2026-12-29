@@ -45,13 +45,25 @@ também quando a senha muda e quando a pessoa é tirada do site.
 
 Em `watch/src/main/java/br/com/correria/relogio/`:
 
-- `DoCelular.kt`: o `Relogio.kt` do celular manda o endereço do site e um código (5 minutos, uma vez) pela ligação que o Android já tem entre os dois
+- `DoCelular.kt`: o `WatchLink.kt` do celular manda o endereço do site e um código (5 minutos, uma vez) pela ligação que o Android já tem entre os dois
   aparelhos; só chega o que vem do mesmo aplicativo com a mesma assinatura. O relógio troca o código por uma chave (`site/app/lib/watch.js`), que só abre as
   rotas dele. A senha e a sessão da pessoa não vão para o relógio.
-- `Casa.kt`: os pedidos ao site e a fila dos toques sem rede. O toque diz como o item fica e de que dia é, então mandar duas vezes dá no mesmo, e o de ontem
-  não vale hoje. `Depois.kt` manda a fila quando a rede volta. `Guarda.kt`: o que fica no relógio (fora do backup); some quando a chave deixa de valer.
-- `Principal.kt`, `Lista.kt` e `Perguntar.kt`: as telas. `Tela.kt`: o que o CorrerIA mandou (`apps/correria/app/integrations/relogio.py`). `Demonstracao.kt`: a casa inventada.
-  `Visual.kt`: as medidas: letra de 14 para cima, toque de 52, as margens da tela redonda e a coroa.
+- `Home.kt`: os pedidos ao site e a fila dos toques sem rede. O toque diz como o item fica e de que dia é, então mandar duas vezes dá no mesmo, e o de ontem
+  não vale hoje. `Depois.kt` manda a fila quando a rede volta. `Store.kt`: o que fica no relógio (fora do backup); some quando a chave deixa de valer.
+- `MainActivity.kt`, `ChecklistActivity.kt` e `AskActivity.kt`: as telas, em cima do `WatchActivity.kt`. `Screen.kt`: o que o CorrerIA mandou (`apps/correria/app/integrations/watch_app.py`). `Demo.kt`: a casa inventada.
+  `ViewKit.kt`: as medidas: letra de 14 para cima, toque de 52, as margens da tela redonda e a coroa.
+
+## Os nomes que ficam em português
+
+Já estão gravados no aparelho de quem instalou, ou combinados com o site. Trocar um deles tira da pessoa o ícone da tela inicial, uma permissão ou o que o
+aplicativo guardou. O `StoredNamesTest.kt` (celular) e o `storedKeysKeepTheirNames` (relógio) conferem.
+
+- **As telas que o Android conhece por nome** (`.Principal`, `.Contar`, `.Compartilhar`, `.ParaFora`, `.ParaQueSaude`): a classe tem o nome em inglês, e o de antes é
+  um `activity-alias` no `AndroidManifest.xml`.
+- **Os serviços e os recebedores** (`Envio`, `Bancos`, `AvisoChegou`, `BotaoTocado`, `Mudou`, `LugarMudou`; no relógio, `Depois` e `DoCelular`): o Android não tem alias para
+  eles, e guarda o nome da classe no trabalho agendado, na permissão de ler os avisos e no botão de um aviso que está na tela. Um novo nasce em inglês (`TouchSender`).
+- **Os textos entre aspas** que são chave do `Store.kt`, canal de aviso, atalho, ação e campo de um Intent, arquivo, caminho entre o celular e o relógio, pedido da página
+  e campo do site.
 
 ## A chave que assina
 
@@ -66,23 +78,23 @@ público.
 
 Em `phone/src/main/java/br/com/correria/app/`:
 
-- `Principal.kt`: o site no WebView, a tela do endereço e a de sem ligação. A página fala com o aplicativo por um canal (`correriaCanal`) que só existe no
-  endereço do site; `site/app/www/android-app.js` e `assets/pagina.js` são o outro lado.
-- `Relogio.kt`: acha o relógio que tem o aplicativo e manda o código.
-- `Endereco.kt` (em `shared`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Guarda.kt`: o que
+- `MainActivity.kt`: o site no WebView, a tela do endereço e a de sem ligação. A página fala com o aplicativo por um canal (`correriaCanal`) que só existe no
+  endereço do site; `site/app/www/android-app.js` e `assets/page.js` são o outro lado.
+- `WatchLink.kt`: acha o relógio que tem o aplicativo e manda o código.
+- `SiteAddress.kt` (em `shared`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Store.kt`: o que
   fica no celular (fora do backup do Android).
-- `Avisos.kt` e `Cifra.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
+- `Notices.kt` e `NoticeCipher.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
   aplicativo: sem conta, sem projeto e sem chave do Firebase. O Google leva o aviso cifrado e não o lê.
-- `Contar.kt`: a tela **O que os módulos usam**; tudo nasce desligado. `Celular.kt`, `Saude.kt` e `Bancos.kt`: de onde vem cada coisa. `Envio.kt`: manda ao site
+- `DeviceDataActivity.kt`: a tela **O que os módulos usam**; tudo nasce desligado. `DeviceData.kt`, `HealthData.kt` e `Bancos.kt`: de onde vem cada coisa. `Envio.kt`: manda ao site
   quando muda e de 15 em 15 minutos. No site, é o `site/app/lib/device.js`.
-- `Demonstracao.kt`: a casa inventada, em `assets/demonstracao`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
+- `Demo.kt`: a casa inventada, em `assets/demo`: começa em `correria/`, e o endereço de uma tela sem arquivo abre o `index.html` mais perto. Ela
   é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.
 - As etiquetas de encostar (NFC): `TagCode.kt`, o que vai na etiqueta (só um código sorteado, no tipo `application/vnd.correria.etiqueta`) e quando ela é gravada;
-  `TagReader.kt`, o Ler agora de uma tela (`window.CorreriaNfc`, no `assets/pagina.js`; os passos são do `shared/web/tag-reader.js`); `TagTouch.kt`, o que abre quando uma nossa é
+  `TagReader.kt`, o Ler agora de uma tela (`window.CorreriaNfc`, no `assets/page.js`; os passos são do `shared/web/tag-reader.js`); `TagTouch.kt`, o que abre quando uma nossa é
   encostada fora dele; `TouchQueue.kt`, os toques que esperam a internet, com a hora e o número de cada um, por até 7 dias. No site, é o `site/app/lib/tag-touch.js`, que
   pergunta ao CronologIA e ao InventarIA o que o código faz. Celular sem NFC instala e usa o resto.
-- `Compartilhar.kt`: o Compartilhar do Android. `Baixar.kt`: os arquivos vão para Downloads. `Voz.kt` (em `shared`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
-  `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/pagina.js`. `Visual.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
+- `ShareActivity.kt`: o Compartilhar do Android. `Downloader.kt`: os arquivos vão para Downloads. `Voice.kt` (em `shared`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
+  `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/page.js`. `ViewKit.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
 
 O registro do Android nunca diz o endereço, a sessão, a posição, uma medida nem o texto de um aviso: o teste do emulador confere.
 

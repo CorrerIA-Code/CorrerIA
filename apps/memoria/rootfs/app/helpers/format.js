@@ -1,4 +1,4 @@
-// Negrito e cor numa parte do texto e, desde a 1.29.0, Maior. A folha guarda o texto como foi escrito, com as marcas: **negrito**, ++maior++ e
+// Negrito e cor numa parte do texto e Maior. A folha guarda o texto como foi escrito, com as marcas: **negrito**, ++maior++ e
 // {cor:texto} (as cores da paleta abaixo). Fora do editor, a parte aparece em negrito, maior ou na cor e as marcas somem; o Relatório (a página e o
 // PDF, 1.40.0) também mostra o negrito, o maior e as cores; nos títulos das listas, na busca e nos outros apps fica só o texto. Shared by the screen
 // (frontend), the report, the sensor and the integration, like links.js.

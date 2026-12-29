@@ -33,7 +33,7 @@ export function listaSel(ts, opts = {}) {
   const ul = l => modo === 'capas' && comLado() ? html`<ul class="cartazes">${l.map(t => cartazTit(t, o))}</ul>` : html`<ul class="titulos${modo === 'lista' ? ' curtas' : ''}">${l.map(t => linhaTit(t, o))}</ul>`;
   const gs = ag ? grupos(ts, ag) : [{ k: 'todos', c: null, nome: opts.nome || 'Títulos', ts }], F = fechadas();
   // Quantos, à direita do nome do grupo; num grupo só, a linha de cima já diz. data-resultados: a seta para baixo no Procurar vai para a lista (o
-  // teclas.js)
+  // keyboard-keys.js)
   return html`<div class="lista-g" id="${opts.id}" data-resultados>${barra}${gs.map((g, i) => {
     const k = 'grupo:' + (ag || 'nenhum') + ':' + g.k;
     const rot = cab(ag === 'genero' ? 'texto' : ag ? 'tag' : opts.icone || 'list', g.nome, k, gs.length > 1 ? html`<span class="cont">${plural(g.ts.length, un[0], un[1])}</span>` : '', { cor: g.c && g.c.cor });

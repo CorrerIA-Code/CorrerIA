@@ -1,11 +1,11 @@
-"""A continuação do que a casa já viu. As coleções vêm do TMDB e do IGDB de mentira do apoio.py e a casa é inventada (Ana e Beto); hoje é 24/11/2026."""
+"""A continuação do que a casa já viu. As coleções vêm do TMDB e do IGDB de mentira do support.py e a casa é inventada (Ana e Beto); hoje é 24/11/2026."""
 import json
 import unittest
 from datetime import datetime
 import unittest.mock as mock
 
-from tests import apoio
-from tests.apoio import S, pedir
+from tests import support
+from tests.support import S, pedir
 
 from services import sagas as SG  # noqa: E402
 
@@ -81,10 +81,10 @@ class AConta(unittest.TestCase):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        apoio.limpar()
-        apoio.fixar_hoje(self)
-        S.guardar_chave(apoio.CHAVE)
-        S.guardar_igdb(apoio.IGDB_ID, apoio.IGDB_SEGREDO)
+        support.limpar()
+        support.fixar_hoje(self)
+        S.guardar_chave(support.CHAVE)
+        S.guardar_igdb(support.IGDB_ID, support.IGDB_SEGREDO)
         self.avisos = []
         pessoas = [{"id": ANA, "nome": "Ana", "celulares": ["notify.mobile_app_ana"]}, {"id": BETO, "nome": "Beto", "celulares": ["notify.mobile_app_beto"]}]
         for nome, f in (("pessoas", lambda: pessoas), ("enviar", lambda cels, texto, tag, caminho, canal: self.avisos.append((cels[0], texto["message"], tag, canal)) or len(cels))):
@@ -242,7 +242,7 @@ class ParaDeAcompanhar(Base):
 
 class PelaRota(Base):
     def test_a_rota(self):
-        base = apoio.Servidor.subir()
+        base = support.Servidor.subir()
         self.casa(filme(1, 101))
         st, x = pedir(base, "POST", "/api/sagas", {"acao": "parar", "tipo": "filme", "id": 301})[:2]
         self.assertEqual((st, x["ajustes"]["sagas_fora"][0]["id"]), (200, 301))

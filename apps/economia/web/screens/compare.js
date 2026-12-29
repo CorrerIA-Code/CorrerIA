@@ -92,7 +92,7 @@ export function seletorQtd(x){
 // O setor do item no pé do cartão (só com mais de um setor ligado): automático, mercado, farmácia ou pet shop
 export function setoresLigados(){ return Object.keys(SETORES).filter(function(c){ return estado.categorias.indexOf(c) >= 0; }); }
 /* O Onde comprar e a Lista do Novo item são botões com a borda, do mesmo tamanho, numa grade até a borda do campo (no computador, numa linha quando
-   cabem, pelo semcorte.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#novoSetor, #novoLista), como o da caixa de
+   cabem, pelo no-clipping.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#novoSetor, #novoLista), como o da caixa de
    antes. O Onde comprar tem no máximo 4 (Qualquer e os 3 setores); a Lista, uma por lista. */
 export function escolhasHtml(ops, v){
   return pedacos(ops.map(function(o){ return html`<button type="button" data-v="${o[0]}" aria-pressed="${o[0] === v}">${icPick(o[2])}<span>${o[1]}</span></button>`; }));
@@ -143,7 +143,7 @@ export function pintaCmp(){
   $('cmpBtn').setAttribute('aria-pressed', String(!!CMP));
   if (CMP){ $('cmpN').textContent = n < 2 ? 'Toque nas opções: de 2 a ' + MAX_CMP + '.' : n + ' escolhidas'; $('cmpGo').disabled = n < 2; }
   [].forEach.call($('wish').querySelectorAll('[data-cmp]'), function(el){ if (CMP && CMP.sel[el.dataset.cmp]) el.setAttribute('data-cmp-sel', ''); else el.removeAttribute('data-cmp-sel'); });
-  // As Outras opções (recolhidas desde a 1.131.1) abrem ao entrar no Comparar, e não só quando a lista se pinta de novo
+  // As Outras opções (recolhidas) abrem ao entrar no Comparar, e não só quando a lista se pinta de novo
   if (CMP) [].forEach.call($('wish').querySelectorAll('details.i-outras:not([open])'), function(d){ d.open = true; });
   // Ao sair, fecham as que a pessoa não tinha aberto
   else [].forEach.call($('wish').querySelectorAll('details.i-outras[open]'), function(d){ if (!DET_ABERTO[d.dataset.det]) d.open = false; });

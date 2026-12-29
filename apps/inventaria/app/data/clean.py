@@ -3,12 +3,12 @@ import os
 import re
 from datetime import date, datetime, timedelta
 
-from integrations import aparelhos
-from ai import busca
+from integrations import ha_devices
+from ai import web_search
 from integrations import fipe
-from services import juntar
-from services import luz
-from services import pecas
+from services import merge_rules
+from services import item_energy
+from services import spare_parts
 from data import store
 from helpers import dates, text_inventaria as text_mod
 from services import news
@@ -292,9 +292,9 @@ def _emprestimo_do_arquivo(it) -> None:
 
 def _aparelho_do_arquivo(it, ligados: set) -> None:
     """Num .json feito à mão, a pilha e os aparelhos do Home Assistant como o app os grava; cada aparelho num item só."""
-    ha, pilha = [x for x in aparelhos.clean_ha(it.pop("ha", None)) if x not in ligados], aparelhos.clean_pilha(it.pop("pilha", None))
+    ha, pilha = [x for x in ha_devices.clean_ha(it.pop("ha", None)) if x not in ligados], ha_devices.clean_pilha(it.pop("pilha", None))
     ligados.update(ha)
-    medidor = luz.clean_medidor(it.pop("medidor", None))
+    medidor = item_energy.clean_medidor(it.pop("medidor", None))
     it.update({k: v for k, v in (("ha", ha), ("pilha", pilha), ("medidor", medidor if medidor not in ligados else "")) if v})
     if medidor:
         ligados.add(medidor)
@@ -302,7 +302,7 @@ def _aparelho_do_arquivo(it, ligados: set) -> None:
 
 def _pecas_do_arquivo(it) -> None:
     """Num .json feito à mão, o que o item usa como o app grava."""
-    com = pecas.clean(it.pop("pecas", None))
+    com = spare_parts.clean(it.pop("pecas", None))
     if com:
         it["pecas"] = com
 
@@ -423,10 +423,10 @@ def _cartao_do_arquivo(i: dict) -> None:
 
 def _junto_do_arquivo(i: dict) -> None:
     """Quem o Juntar pôs neste item (juntar.clean_joined), num .json importado."""
-    lista = juntar.clean_joined(i.pop("joined", None))
+    lista = merge_rules.clean_joined(i.pop("joined", None))
     if lista:
         i["joined"] = lista
-    nomes = juntar.clean_nomes(i.pop("oldNames", None), i.get("name"))
+    nomes = merge_rules.clean_nomes(i.pop("oldNames", None), i.get("name"))
     if nomes:
         i["oldNames"] = nomes
 
@@ -443,7 +443,7 @@ def pelo_nome(itens, nome) -> list:
 
 def outros_nomes(it) -> list:
     """Por que outros nomes este item responde: os de quem o Juntar pôs nele e, num consumível, os que ele já teve."""
-    return juntar.clean_nomes([*(it.get("oldNames") or []), *(j["name"] for j in juntar.clean_joined(it.get("joined")))], it.get("name"), 20)
+    return merge_rules.clean_nomes([*(it.get("oldNames") or []), *(j["name"] for j in merge_rules.clean_joined(it.get("joined")))], it.get("name"), 20)
 
 
 def _anexos_do_arquivo(i: dict) -> None:
@@ -477,9 +477,9 @@ def com_hora(v) -> str:
 
 def marca_modelo(v, campo: str) -> str:
     """A marca ou o modelo do item: uma linha, até 60 letras; nunca um número de série, um IMEI ou um telefone."""
-    if busca.proibido(v):
+    if web_search.proibido(v):
         raise settings.ApiError(400, f"{campo} não pode ter número de série, IMEI ou telefone.")
-    return busca.limpo(v)
+    return web_search.limpo(v)
 
 
 def clean_manual(v) -> dict | None:
@@ -489,4 +489,4 @@ def clean_manual(v) -> dict | None:
     url = str(v.get("url") or "").strip()
     if not re.fullmatch(r"https?://[^\s<>\"']{4,600}", url):
         return None
-    return {"url": url, "titulo": " ".join(str(v.get("titulo") or "").split())[:160] or busca.site_de(url), "em": str(v.get("em") or "")[:40]}
+    return {"url": url, "titulo": " ".join(str(v.get("titulo") or "").split())[:160] or web_search.site_de(url), "em": str(v.get("em") or "")[:40]}

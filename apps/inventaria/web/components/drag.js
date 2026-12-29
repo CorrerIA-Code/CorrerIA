@@ -13,7 +13,7 @@ aoPegarAlca((ev, grip) => {
   const linhas = linhasDe(grip.closest("[data-ordem]"), grip.dataset.arrasta);
   levarLinha(ev, grip, linhas, (de, para) => avisaArrastou(grip, linhas[de], linhas[para]), { borda: 70, passo: Infinity, presa: true });
 });
-// Na janela do navegador, antes do teclas.js: na alça, as setas mudam a ordem (nas linhas, elas andam pela lista). Com o Alt, é o accessibility.js, que
+// Na janela do navegador, antes do keyboard-keys.js: na alça, as setas mudam a ordem (nas linhas, elas andam pela lista). Com o Alt, é o accessibility.js, que
 // também diz o lugar novo
 window.addEventListener("keydown", (ev) => {
   const g = ev.target && ev.target.closest && ev.target.closest(".grip[data-arrasta]");

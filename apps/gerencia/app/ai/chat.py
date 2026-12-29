@@ -7,15 +7,15 @@ import threading
 from datetime import date, datetime, timedelta
 
 from services import calc
-from services import cofrinho
-from services import financia
-from services.bens import frase_aviso
-from services import gratis
-from services import horas
+from services import piggy_bank
+from services import financing
+from services.house_goods import frase_aviso
+from services import free_trials
+from services import hourly_salary
 from services import investment_tax
-from integrations import integracao
+from integrations import shared_data
 from shared import manual
-from services import reembolso
+from services import refund
 
 MAX_GUARDADAS = 60   # mensagens que ficam guardadas
 MAX_HISTORICO = 16   # as últimas que vão para a IA, para ela lembrar da conversa
@@ -93,7 +93,7 @@ def _brl(v):
 def contas_a_pagar(d, hoje):
     """Do jeito do CronologIA (o mesmo id serve para pagar): atrasadas dos últimos 2 meses e as dos próximos 45 dias."""
     try:
-        return integracao.listar(d, hoje, hoje + timedelta(days=45), hoje)["contas"]
+        return shared_data.listar(d, hoje, hoje + timedelta(days=45), hoje)["contas"]
     except (ValueError, KeyError, TypeError):
         return []
 
@@ -132,8 +132,8 @@ def resumo(d, hoje=None, bens=None, extras=""):
     m = calc.ate_mesmo_dia(d, hoje)  # A linha do alto do Caixa
     if m:
         como = f"{calc.fmt_brl(abs(m['dif']), 0)} a {'mais' if m['dif'] > 0 else 'menos'}" if m["dif"] else "o mesmo"
-        L.append(f"Gastos de {horas.nome_mes(m['mes'])} até o dia {m['dia']} (pela data da compra): {_brl(m['atual'])}, {como} que em "
-                 f"{horas.nome_mes(m['antes'])} até o mesmo dia ({_brl(m['anterior'])}).")
+        L.append(f"Gastos de {hourly_salary.nome_mes(m['mes'])} até o dia {m['dia']} (pela data da compra): {_brl(m['atual'])}, {como} que em "
+                 f"{hourly_salary.nome_mes(m['antes'])} até o mesmo dia ({_brl(m['anterior'])}).")
     lim = calc.limites_do_mes(d, hoje)  # O Limite por mês das categorias
     if lim:
         L.append("\nLimite por mês das categorias (categoria | gasto neste mês, pela data da compra | limite):")
@@ -197,15 +197,15 @@ def resumo(d, hoje=None, bens=None, extras=""):
                 quando += f", desde {str(r.get('inicio') or '')[5:7]}/{str(r.get('inicio') or '')[:4]}"
             if calc.fds_de(r):
                 quando += f" ({calc.FDS_TXT[calc.fds_de(r)]})"
-            if r.get("gratis") and gratis.acaba(r):
-                quando += f", em teste grátis até {gratis.acaba(r):%d/%m/%Y}"
+            if r.get("gratis") and free_trials.acaba(r):
+                quando += f", em teste grátis até {free_trials.acaba(r):%d/%m/%Y}"
             tipo = "aporte" if r.get("aporte") else "recebimento" if r.get("tipo") == "receita" else "gasto"
             L.append(f"{r.get('descricao', '')} | {tipo} | {_brl(calc.num(r.get('valor')))} | {quando} | {cats.get(r.get('categoria'), '')}")
         _mais(L, len(fixos), 40, "fixos")
-    e = horas.estado(d, hoje)
+    e = hourly_salary.estado(d, hoje)
     if e["pronto"]:  # O Salário por hora
-        L.append(f"\nSalário por hora ({e['fixo_nome']}, {_brl(e['valor'])} a hora): em {horas.nome_mes(e['mes'])}, {horas.fmt_h(e['horas'])} h "
-                 f"lançadas em {e['uteis']} de {e['uteis_mes']} dias úteis; previsão de {horas.fmt_h(e['previsao'])} h, {_brl(e['projetado'])} "
+        L.append(f"\nSalário por hora ({e['fixo_nome']}, {_brl(e['valor'])} a hora): em {hourly_salary.nome_mes(e['mes'])}, {hourly_salary.fmt_h(e['horas'])} h "
+                 f"lançadas em {e['uteis']} de {e['uteis_mes']} dias úteis; previsão de {hourly_salary.fmt_h(e['previsao'])} h, {_brl(e['projetado'])} "
                  f"no salário que entra em {e['entra']}.")
 
     invs = d.get("investimentos", [])
@@ -277,19 +277,19 @@ def beneficios_linhas(d, hoje):
             vence = f"{calc.fmt_num(m['vence']['qtd'], 0)} em {m['vence']['data']}" if m["vence"] else "-"
             da = "; ".join(f"{r['nome']} ({calc.fmt_num(r['milhas'], 0)})" for r in m["da"][-5:]) or "-"
             L.append(f"{b.get('nome', '')} | {b.get('pessoa') or '-'} | {calc.fmt_num(m['saldo'], 0)} | {b.get('nivel') or '-'} | {vence} | {da}")
-    if financia.ligado(d) and d.get("financiamentos"):
+    if financing.ligado(d) and d.get("financiamentos"):
         L.append("\nFinanciamentos (nome | falta para quitar hoje | parcelas que faltam | próxima | acaba em | juros até o fim):")
         for f in d["financiamentos"]:
-            r = financia.resumo(f, hoje)
+            r = financing.resumo(f, hoje)
             L.append(f"{f['nome']} | {_brl(r['falta'])} | {r['faltam']} | " + (f"{_brl(r['proxima']['valor'])} em {r['proxima']['data']} | {r['fim']} | {_brl(r['juros'])}" if r["proxima"] else "tudo pago | - | -"))
-    volta = reembolso.abertos(d, hoje) if reembolso.ligado(d) else []
+    volta = refund.abertos(d, hoje) if refund.ligado(d) else []
     if volta:
         L.append(f"\nReembolsos que faltam cair, {_brl(sum(i['espera'] for i in volta))} (gasto | data | quanto espera | de quem | situação | prazo):")
-        L += [f"{i['nome']} | {i['data']} | {_brl(i['espera'])} | {i['quem']} | {reembolso.estado_escrito(i)}"
+        L += [f"{i['nome']} | {i['data']} | {_brl(i['espera'])} | {i['quem']} | {refund.estado_escrito(i)}"
               + (" (passou do prazo)" if i["passou"] else "") + f" | {i['prazo'] or 'sem'}{' dias' if i['prazo'] else ''}" for i in volta[:30]]
     if d.get("cofrinhos"):  # O dinheiro de cada criança, que não é da casa
         L.append("\nCofrinhos (de quem | tem | quer comprar):")
-        L += [f"{c['nome']} | {_brl(c['saldo'])} | " + (f"{c['quer']} ({_brl(c['custa'])}, faltam {_brl(c['falta'])})" if c.get("quer") else "-") for c in cofrinho.resumo(d)]
+        L += [f"{c['nome']} | {_brl(c['saldo'])} | " + (f"{c['quer']} ({_brl(c['custa'])}, faltam {_brl(c['falta'])})" if c.get("quer") else "-") for c in piggy_bank.resumo(d)]
     metas = [m for m in d.get("metas", []) if isinstance(m, dict)] + calc.metas_conta(d) + calc.metas_milhas(d, hoje)
     if metas:  # Mais › Benefícios › Oportunidades: o que falta para ganhar mais (o mesmo da tela)
         L.append("\nOportunidades nos benefícios (o que ganha | de onde | condição | situação):")
@@ -422,7 +422,7 @@ def limpar_pagar(lista, d, hoje=None):
     """Só contas que existem e ainda não foram pagas; leva junto o que o cartão mostra (nome, vencimento, valor)."""
     hoje = hoje or date.today()
     try:
-        abertas = {c["id"]: c for c in integracao.listar(d, hoje - timedelta(days=62), hoje + timedelta(days=90), hoje)["contas"] if not c["pago"]}
+        abertas = {c["id"]: c for c in shared_data.listar(d, hoje - timedelta(days=62), hoje + timedelta(days=90), hoje)["contas"] if not c["pago"]}
     except (ValueError, KeyError, TypeError):
         abertas = {}
     out, vistos = [], set()

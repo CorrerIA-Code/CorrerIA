@@ -92,7 +92,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .aviso-topo.novo { border-color: var(--line-2); background: var(--card); color: var(--text); font-weight: 500; }
 .aviso-topo.novo > .ic-s:first-child { color: var(--accent-text); }
 .aviso-topo.novo > .ic-s:last-child { color: var(--muted); }
-/* Na lista de modelos (a folha do selectsheet.js), a frase embaixo do O mais novo e a etiqueta ao lado do nome, que desce inteira quando não cabe */
+/* Na lista de modelos (a folha do select-sheet.js), a frase embaixo do O mais novo e a etiqueta ao lado do nome, que desce inteira quando não cabe */
 .ss-opt .ss-frase { display: block; margin-top: 2px; color: var(--ss-mut); font-size: 13.5px; font-weight: 400; line-height: 1.35; }
 .ss-opt.on .ss-frase { color: color-mix(in srgb, var(--ss-mut) 65%, var(--ss-fg)); }
 .ss-opt .ss-selo { display: inline-block; margin-left: 4px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--good) 14%, var(--ss-bg));

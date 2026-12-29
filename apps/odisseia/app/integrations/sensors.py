@@ -7,14 +7,14 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from integrations import avisos_odisseia as avisos
-from ai import ia_odisseia as IA
-from services import regras as R
+from integrations import notify_odisseia as avisos
+from ai import ai_odisseia as IA
+from services import title_rules as R
 from data import store
 from integrations import home_assistant
 from services import prices
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # ---------------------------------------------------------------- Sensores no Home Assistant: com Integrações › Sensores ligado, publicados pela API
 # REST a cada mudança (e a cada 15 minutos, para voltarem depois de o Home Assistant reiniciar); desligado, saem uma vez.
@@ -204,7 +204,7 @@ def publicar_agenda():
     corpo = agenda_corpo(d, settings.agora_iso()[:10])
     if corpo == _agenda["corpo"] and os.path.exists(INTEGRACAO_ARQ):
         return
-    arquivos.gravar(INTEGRACAO_ARQ, json.dumps(dict(corpo, gravado_em=datetime.now().astimezone().isoformat(timespec="seconds")), ensure_ascii=False, indent=1), 0o600)
+    safe_files.gravar(INTEGRACAO_ARQ, json.dumps(dict(corpo, gravado_em=datetime.now().astimezone().isoformat(timespec="seconds")), ensure_ascii=False, indent=1), 0o600)
     _agenda["corpo"] = corpo
 
 

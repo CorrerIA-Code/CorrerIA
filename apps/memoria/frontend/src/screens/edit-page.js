@@ -4,7 +4,7 @@ import { SENHA_SAI, WIFI_DA_VISITA } from "./wifi.js";
 import { plural, clip, firstLine, enterKey } from "../helpers/util.js";
 import { linksToText, normalizeUrl, semFotos } from "../../../rootfs/app/helpers/links.js";
 import { appendLink, semMarcados } from "../../../rootfs/app/helpers/writing.js";
-import { juntar } from "../../../rootfs/app/data/juntar.js";
+import { juntar } from "../../../rootfs/app/data/merge.js";
 import { DURATIONS, fmtDur, periodTimes, normTime } from "../../../rootfs/app/services/schedule.js";
 import { icon, periodOf } from "../core/keys.js";
 
@@ -71,7 +71,7 @@ export const EditPage = (Base) => class extends Base {
    * Past it, Agora has nothing until the next time.
    */
   _durPick(value, onPick) {
-    // Outro tempo: as horas e depois os minutos, nas janelas do selectsheet.js, como o + Horário; escolhido, fica marcado com o tempo (1 h 30)
+    // Outro tempo: as horas e depois os minutos, nas janelas do select-sheet.js, como o + Horário; escolhido, fica marcado com o tempo (1 h 30)
     const outro = value && !DURATIONS.includes(value);
     const boxes = (el) => el.closest(".field").querySelectorAll("select.tp-box");
     const open = (ev) => {

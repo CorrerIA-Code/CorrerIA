@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, re, datetime
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 from pick_lib import pick_time
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA

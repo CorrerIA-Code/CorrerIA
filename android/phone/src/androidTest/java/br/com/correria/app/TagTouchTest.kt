@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 
 /** A etiqueta de encostar no emulador, que não tem NFC: o intent é o que o Android manda quando uma é encostada. */
 @RunWith(AndroidJUnit4::class)
-class TagTouchTest : NoEmulador() {
+class TagTouchTest : PhoneTestBase() {
     private val dose = "etiqueta-de-teste-000a"
     private val room = "etiqueta-de-teste-000b"
 
@@ -28,11 +28,11 @@ class TagTouchTest : NoEmulador() {
     private fun touch(code: String) = ctx.startActivity(intent(code))
 
     /** Os toques que chegaram aos apps, desde a última pergunta. */
-    private fun arrived() = JSONArray(controle("toques")).let { l -> (0 until l.length()).map { l.getJSONObject(it) } }
+    private fun arrived() = JSONArray(control("touches")).let { l -> (0 until l.length()).map { l.getJSONObject(it) } }
 
     private fun waitArrived(what: String, count: Int): List<JSONObject> {
         val all = mutableListOf<JSONObject>()
-        ate(what, 30_000) {
+        waitUntil(what, 30_000) {
             all += arrived()
             all.size >= count
         }
@@ -40,17 +40,17 @@ class TagTouchTest : NoEmulador() {
     }
 
     private fun house() {
-        controle(
-            "etiquetas",
+        control(
+            "tags",
             JSONObject().put("cronologia", JSONObject().put(dose, JSONObject().put("titulo", "💊 Vitamina").put("frase", "Tomado: a dose das 08:00.")))
                 .put("inventario", JSONObject().put(room, JSONObject().put("lugar", "/app/correria_inventario/comodo/sala"))),
         )
         arrived()
-        entrar()
+        signIn()
     }
 
     @Test
-    fun soUmaEtiquetaNossaAbreOAplicativo() {
+    fun onlyOurTagOpensTheApp() {
         assertNotNull(ctx.packageManager.resolveActivity(intent(dose), 0))
         for (type in listOf("text/plain", "application/vnd.outro")) assertNull(type, ctx.packageManager.resolveActivity(intent(dose, type), 0))
         assertEquals(dose, TagTouch.codeOf(intent(dose)))
@@ -60,49 +60,49 @@ class TagTouchTest : NoEmulador() {
     }
 
     @Test
-    fun semOSiteLevaAoEndereco() {
+    fun withoutSiteAsksForTheAddress() {
         touch(dose)
-        acha(By.text("Endereço do site"))
-        assertTrue(guarda.touches.isEmpty())
+        find(By.text("Endereço do site"))
+        assertTrue(store.touches.isEmpty())
         js("true") // acha a tela que o toque abriu, para o fim do teste fechar
     }
 
     @Test
-    fun oToqueVaiEmNomeDeQuemEntrou() {
+    fun touchGoesInTheNameOfWhoSignedIn() {
         house()
         ui.pressHome()
         touch(dose)
         val t = waitArrived("o toque", 1).single()
-        assertEquals(listOf("cronologia", dose, "Ana"), listOf(t.getString("app"), t.getString("codigo"), t.getString("quem")))
+        assertEquals(listOf("cronologia", dose, "Ana"), listOf(t.getString("app"), t.getString("codigo"), t.getString("who")))
         assertTrue(t.getLong("idade_ms") < 10_000)
-        ate("a fila vazia") { guarda.touches.isEmpty() }
+        waitUntil("a fila vazia") { store.touches.isEmpty() }
     }
 
     @Test
-    fun aDeUmLugarAbreOLugar() {
+    fun placeTagOpensThePlace() {
         house()
         ui.pressHome()
         touch(room)
-        ate("o aplicativo na frente") { ui.currentPackageName == ctx.packageName }
-        ateApp("InventarIA")
-        ateJs("location.pathname === '/correria/inventaria/comodo/sala'")
-        foto("16-lugar-da-etiqueta")
+        waitUntil("o aplicativo na frente") { ui.currentPackageName == ctx.packageName }
+        waitForModule("InventarIA")
+        waitForJs("location.pathname === '/correria/inventaria/comodo/sala'")
+        shot("16-tag-place")
     }
 
     @Test
-    fun semInternetEsperaEVaiUmaVezSo() {
+    fun offlineTouchWaitsAndGoesOnce() {
         house()
         ui.pressHome()
-        controle("derrubar")
+        control("take-down")
         touch(dose)
-        ate("o toque guardado") { guarda.touches.isNotEmpty() }
+        waitUntil("o toque guardado") { store.touches.isNotEmpty() }
         Thread.sleep(3_000)
-        controle("levantar")
+        control("bring-up")
         assertTrue("sem o site, nada chegou", arrived().isEmpty())
-        ate("o envio", 60_000) {
+        waitUntil("o envio", 60_000) {
             ui.executeShellCommand("cmd jobscheduler run -f ${ctx.packageName} 3")
             Thread.sleep(1_000)
-            guarda.touches.isEmpty()
+            store.touches.isEmpty()
         }
         val t = waitArrived("o toque que esperou", 1).single()
         assertTrue("a hora é a do toque", t.getLong("idade_ms") >= 3_000)
@@ -111,13 +111,13 @@ class TagTouchTest : NoEmulador() {
     }
 
     @Test
-    fun oLerAgoraDizQueNaoTemNfc() {
-        soComWebViewNovo()
+    fun readNowSaysThereIsNoNfc() {
+        requireModernWebView()
         assumeTrue("este emulador tem NFC", NfcAdapter.getDefaultAdapter(ctx) == null)
-        entrar()
+        signIn()
         js("(window.CorreriaNfc.read({ known: [] }).then((r) => (window.tag = r.estado)), true)")
-        ateJs("window.tag === 'sem-nfc'")
+        waitForJs("window.tag === 'sem-nfc'")
         js("(window.CorreriaNfc.cancel().then(() => (window.tag = 'parou')), true)")
-        ateJs("window.tag === 'parou'")
+        waitForJs("window.tag === 'parou'")
     }
 }

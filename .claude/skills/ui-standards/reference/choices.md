@@ -9,7 +9,7 @@ Os botões de escolha, o Outro, a chave e a caixa de seleção. As medidas estã
   campos, o Tema, o Agrupar por, uma barra de duas ou três opções) é feita de botões com a borda, do mesmo tamanho, lado
   a lado; a marcada fica cheia na cor do app. Nunca a barra cinza com a escolhida em branco (essa é só das **Abas**). A grade estica até a borda do
   campo, sem vão no fim da linha: a última escolha, quando sobra sozinha numa linha, ocupa a linha
-  toda (o `semcorte.js` faz isso em toda grade de escolhas, com qualquer número de colunas). As pessoas (Quem participa, Quem faz, Quem recebe) ficam duas por linha, na largura do campo; no computador, numa linha só quando cabem (veja
+  toda (o `no-clipping.js` faz isso em toda grade de escolhas, com qualquer número de colunas). As pessoas (Quem participa, Quem faz, Quem recebe) ficam duas por linha, na largura do campo; no computador, numa linha só quando cabem (veja
   **Numa linha quando cabem**).
 - **Num filtro, tudo à vista**: cada opção de um filtro é um botão na tela, com a cor ou o ícone dela, e o
   **Todas** na frente. Nunca uma caixa fechada para abrir e procurar.
@@ -24,7 +24,7 @@ Os botões de escolha, o Outro, a chave e a caixa de seleção. As medidas estã
   Guardar esta foto, Criar este desconto) é a chave das Configurações, no fim da linha, com o nome à esquerda. Marcar itens
   de uma lista (os achados, as fotos, os itens de uma nota) é o círculo da marca do **Selecionar**, na ponta esquerda da
   linha. Nunca a caixinha quadrada do navegador.
-- **Caixas de seleção no visual do app**, nunca a janela do celular: toda caixa abre pelo `selectsheet.js`; as sugestões
+- **Caixas de seleção no visual do app**, nunca a janela do celular: toda caixa abre pelo `select-sheet.js`; as sugestões
   de texto (no lugar do `<datalist>`) e os horários (sem AM/PM) também; nunca `<input type="time">`, `type="date"` nem
   `list=`. A caixa fechada é igual aos outros campos (altura, cantos, seta), no claro e no escuro. Com 8 opções ou mais,
   a janela da caixa tem o **Procurar** no alto, como toda busca: filtra enquanto se escreve, sem

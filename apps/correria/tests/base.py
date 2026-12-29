@@ -177,7 +177,7 @@ def esperar_quadro(pg, url, ms=10000):
 
 
 def no_site(pg, aparelhos=False, base="site"):
-    """A tela como a página do site do CorrerIA a abre (`appsdosite.js`): a base nele e o Home Assistant só com os aparelhos, ou nem isso."""
+    """A tela como a página do site do CorrerIA a abre (`site-apps.js`): a base nele e o Home Assistant só com os aparelhos, ou nem isso."""
     pg.evaluate("([a, b]) => { window.parent = { correriaSite: { base: b, aparelhos: a, apps: [], pessoa: 'Ana', conta: '#' } }; CORRERIA_TESTE.render(); }", [aparelhos, base])
 
 
@@ -244,7 +244,7 @@ integrations.alexa_devices integrations.browser_bridge integrations.calendars in
 integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player
 services.access services.arrivals services.coding services.config services.from_phone services.government_emails
 services.home_alerts services.house_search services.incoming services.messages services.notices services.parcel_tracking services.parcels services.public_door
-services.round_steps services.scam_check services.state services.voice settings shared.ligacao shared.http_app"""
+services.round_steps services.scam_check services.state services.voice settings shared.app_link shared.http_app"""
 
 
 def importar_servidor(**env):

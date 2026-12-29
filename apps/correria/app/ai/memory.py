@@ -1,30 +1,30 @@
 """As lembranças da casa."""
-from shared import memoria_ia
+from shared import ai_memory
 import os
 
-from integrations import casa
+from integrations import house_assist
 import settings
 
 # As lembranças da casa são frases que valem em toda conversa da IA. A memória é uma só, de todos os apps, na pasta share
-# (share/familia/memoria_ia.json, pelo memoria_ia.py); as deste arquivo antigo vão para lá, e ele sai
+# (share/familia/memoria_ia.json, pelo ai_memory.py); as deste arquivo antigo vão para lá, e ele sai
 LEMBRANCAS_ARQ = os.path.join(settings.DATA_DIR, "lembrancas.json")
 LEMBRANCAS_SHARE = os.path.join(settings.SHARE_DIR, "correria", "lembrancas.json")  # o que o CorrerIA publicava para os outros apps: sai
-MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(settings.SHARE_DIR, "familia", "memoria_ia.json")
-MAX_LEMBRANCAS = memoria_ia.MAX_FRASES
+MEMORIA_ARQ = os.environ.get("MEMORIA_IA_ARQ") or os.path.join(settings.SHARE_DIR, "familia", "ai_memory.json")
+MAX_LEMBRANCAS = ai_memory.MAX_FRASES
 
 
 def lembrancas():
-    return memoria_ia.ler(MEMORIA_ARQ)
+    return ai_memory.ler(MEMORIA_ARQ)
 
 
 def lembrar(texto, pessoa=None):
     """Guarda uma frase na memória da casa (a mesma não entra duas vezes). Devolve o texto guardado; ValueError diz o que vale."""
-    memoria_ia.lembrar(texto, "CorrerIA", str((pessoa or {}).get("nome") or ""), MEMORIA_ARQ)
-    return " ".join(str(texto or "").split())[:memoria_ia.MAX_LETRAS]
+    ai_memory.lembrar(texto, "CorrerIA", str((pessoa or {}).get("nome") or ""), MEMORIA_ARQ)
+    return " ".join(str(texto or "").split())[:ai_memory.MAX_LETRAS]
 
 
 def esquecer(lid):
-    memoria_ia.esquecer(lid, MEMORIA_ARQ)
+    ai_memory.esquecer(lid, MEMORIA_ARQ)
 
 
 def texto_lembrancas(busca=None):
@@ -33,8 +33,8 @@ def texto_lembrancas(busca=None):
     ls = lembrancas()
     if not ls:
         return "A Memória da IA está vazia."
-    q = casa.dobrar(" ".join(str(busca or "").split()))
-    achadas = [(i, l) for i, l in enumerate(ls, 1) if not q or q in casa.dobrar(str(l.get("texto") or ""))]
+    q = house_assist.dobrar(" ".join(str(busca or "").split()))
+    achadas = [(i, l) for i, l in enumerate(ls, 1) if not q or q in house_assist.dobrar(str(l.get("texto") or ""))]
     if not achadas:
         return f"Nenhuma das {len(ls)} frases da Memória da IA tem «{busca}»."
     n = len(achadas)
@@ -55,14 +55,14 @@ def esquecer_frase(v):
     if t.isdigit():
         achadas = [ls[int(t) - 1]] if 1 <= int(t) <= len(ls) else []
     else:
-        n = casa.dobrar(t)
-        achadas = [l for l in ls if n in casa.dobrar(str(l.get("texto") or ""))]
+        n = house_assist.dobrar(t)
+        achadas = [l for l in ls if n in house_assist.dobrar(str(l.get("texto") or ""))]
     if not achadas:
         raise ValueError("Não achei essa frase na Memória da IA. Veja as de agora em correria_lembrancas.")
     if len(achadas) > 1:
         raise ValueError(f"{len(achadas)} frases têm esse trecho: mande o número (correria_lembrancas).")
     try:
         esquecer(achadas[0]["id"])
-    except memoria_ia.ErroMemoria as e:
+    except ai_memory.ErroMemoria as e:
         raise ValueError(str(e)) from e
     return f"Apagada da Memória da IA: «{achadas[0].get('texto')}»."

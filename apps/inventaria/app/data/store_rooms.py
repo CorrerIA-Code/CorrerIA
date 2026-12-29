@@ -1,6 +1,6 @@
 """Os cômodos."""
 
-from services import conferencia
+from services import room_check
 from data import clean, files
 from helpers import dates, text_inventaria as text
 from services import enabled
@@ -151,7 +151,7 @@ class Comodos:
             return self.room(rid)
 
     def conferir_room(self, rid: str, body: dict) -> dict:
-        """A conferência de um cômodo (conferencia.py). de_novo: começa outra (True: sempre; o fim da que a tela mostrava: só se ela ainda é
+        """A conferência de um cômodo (room_check.py). de_novo: começa outra (True: sempre; o fim da que a tela mostrava: só se ela ainda é
         a de lá, porque outra pessoa pode já ter começado a nova, e a marca entra nela); marcas: {id: "aqui", "nao" ou ""}; terminar:
         fecha, com o resto ("aqui" ou "nao") para os sem marca. O updatedAt do cômodo fica: quem está com o Editar cômodo aberto não
         perde nada."""
@@ -159,17 +159,17 @@ class Comodos:
             room = self.room(rid)
             if not room or room.get("kind"):
                 raise settings.ApiError(404, "Este cômodo não existe mais.")
-            ids, agora, conf = conferencia.do_comodo(self.data["items"], rid), dates.now_iso(), room.get("conf")
+            ids, agora, conf = room_check.do_comodo(self.data["items"], rid), dates.now_iso(), room.get("conf")
             if not ids:
                 raise settings.ApiError(409, "Este cômodo não tem itens para conferir.")
             try:
                 novo = body.get("de_novo")
                 if novo is True or novo and novo == (conf or {}).get("fim"):
-                    conf = conferencia.nova(conf, agora)
+                    conf = room_check.nova(conf, agora)
                 if "marcas" in body:
-                    conf = conferencia.marca(conf, ids, body["marcas"], agora)
+                    conf = room_check.marca(conf, ids, body["marcas"], agora)
                 if body.get("terminar") is True:
-                    conf = conferencia.termina(conf, ids, agora, body.get("resto"))
+                    conf = room_check.termina(conf, ids, agora, body.get("resto"))
             except ValueError as e:
                 raise settings.ApiError(409, str(e)) from None
             if conf != room.get("conf"):

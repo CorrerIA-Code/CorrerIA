@@ -1,19 +1,19 @@
-// Sensores no Home Assistant (2.64.0), for dashboards and automations, with Mais › Configurações › Integrações ›
+// Sensores no Home Assistant, for dashboards and automations, with Mais › Configurações › Integrações ›
 // Sensores on (the same switch of sensor.resolvia_ia_hoje):
 // - sensor.resolvia_atrasados: how many tasks are late, the tasks in the attributes (the Alexa says it when you get home);
 // - sensor.resolvia_vence_hoje: how many are due today, with the time of each;
 // - binary_sensor.resolvia_compras: on while a shopping list has something to buy, the items in the attributes (at the
 //   zone of the market, the list on the phone).
-// - sensor.resolvia_paradas (2.164.0): how many pending tasks have been on their list for more than 30 days (the Paradas
+// - sensor.resolvia_paradas: how many pending tasks have been on their list for more than 30 days (the Paradas
 //   of the Gráficos), the oldest first.
 // The same lists as the screens: the hidden ones and the ones whose dates are only information stay out; with
 // Controlar prazos off, nothing is late or due. Published when the items change (once a second at most) and every 15
 // minutes (the day turns); nothing is sent when nothing changed. 2.164.0: the counts with state_class measurement (the long history of Home Assistant); with De quem é on, quem in each
 // task and por_pessoa in the late ones (SE-RE1); every 5 minutes, one of them gone (Home Assistant restarted) sends them
 // all again (SE-VA2, check()).
-import { dueParts, ymd, fold } from "../services/duealert.js";
+import { dueParts, ymd, fold } from "../services/due-alert.js";
 import { datesInfo } from "../data/store.js";
-import { FAIXAS } from "../services/tendencias.js";
+import { FAIXAS } from "../services/trends.js";
 
 const MAX = 30;
 const DIA = 86400000;
@@ -76,7 +76,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
       attributes: { friendly_name: "ResolvIA: compras", icon: shop.length ? "mdi:cart" : "mdi:cart-outline", quantidade: shop.length, listas: [...shopLists], itens: shop.slice(0, MAX) },
     },
   };
-  // 2.164.0 (SE-RE2): as paradas há mais de 30 dias, as dos Gráficos, da mais velha para a mais nova
+  // As paradas há mais de 30 dias, as dos Gráficos, da mais velha para a mais nova
   const paradas = idades
     ? {
         "sensor.resolvia_paradas": {

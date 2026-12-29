@@ -12,7 +12,7 @@ GERENCIA = _os.environ.get("E2E_GERENCIA", "")
 INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from banco_lib import guardado
+from database_lib import guardado
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")
@@ -64,7 +64,7 @@ async def main():
             check(await prazos.locator(".pick.phone").count() == 0, f"{tag}: no phones to pick")
             who = [" ".join(t.split()) for t in await prazos.locator(".due-who .dw").all_inner_texts()]
             check(who == ["Ana", "Beto"], f"{tag}: Quem recebe, each person, no device names ({who})")
-            # The time is a box of the app (selectsheet.js), from half to half an hour, never the clock of the phone (with AM/PM); closed, like the
+            # The time is a box of the app (select-sheet.js), from half to half an hour, never the clock of the phone (with AM/PM); closed, like the
             # other boxes (corners, arrow)
             t = prazos.locator("select.remind-time"); tb = prazos.locator(".remind-test")
             check(await prazos.locator("input[type=time]").count() == 0, f"{tag}: no clock of the phone")

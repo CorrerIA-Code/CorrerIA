@@ -12,10 +12,10 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from services import acessos
+from services import access_log
 from integrations import chrome
 from ai import oauth
-from services import programar
+from services import coding_queue
 from integrations import whatsapp
 from ai import mcp_server
 import context
@@ -232,8 +232,8 @@ class Webhook(BaseHTTPRequestHandler):
         return self.client_address[0] if self.client_address else ""
 
     def de_onde(self):
-        """O endereço de quem chamou, só quando dá para confiar nele (acessos.py)."""
-        return acessos.de_onde(self.quem())
+        """O endereço de quem chamou, só quando dá para confiar nele (access_log.py)."""
+        return access_log.de_onde(self.quem())
 
     def base(self):
         """O endereço como quem chamou escreveu (o Claude confere que o recurso é igual ao que a pessoa colou)."""
@@ -360,7 +360,7 @@ class Webhook(BaseHTTPRequestHandler):
 
     def post_ajudante(self, p):
         try:
-            corpo = self.ler_corpo(programar.MAX_CORPO)
+            corpo = self.ler_corpo(coding_queue.MAX_CORPO)
         except OverflowError:
             return self.responder(413)
         except ValueError:
@@ -596,7 +596,7 @@ class WebhookTunel(Webhook):
         return (self.headers.get("CF-Connecting-IP") or "").strip() or Webhook.quem(self)
 
     def de_onde(self):
-        return acessos.de_onde(Webhook.quem(self), self.headers.get("CF-Connecting-IP") or "", ip_ha)
+        return access_log.de_onde(Webhook.quem(self), self.headers.get("CF-Connecting-IP") or "", ip_ha)
 
     def base(self):
         """Pelo túnel é sempre https (o da Cloudflare); sem um nome de verdade no Host, o endereço público."""

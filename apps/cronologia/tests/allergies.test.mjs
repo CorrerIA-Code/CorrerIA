@@ -1,0 +1,32 @@
+// O que cada pessoa não pode comer (services/allergies.js), o que o store guarda e o que vai no integracao.json para o EconomIA 1.163.0. Tudo
+// inventado.
+import { describe, it, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { ALERGIAS, limpaAlergias, nomesDe, outras, alergiasDaCasa } from "../rootfs/app/services/allergies.js";
+import { Store } from "../rootfs/app/data/store.js";
+import { ICONS } from "../frontend/src/helpers/icons.js";
+import { tmpDir, makeLog } from "./helpers.mjs";
+
+const dirs = [];
+after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+
+describe("1.247.0: as alergias da família", () => {
+  it("só o que existe na lista, na ordem dela; o escrito em Outra, limpo", () => {
+    assert.deepEqual(limpaAlergias({ alergias: ["gluten", "leite", "leite", "nada"], alergia_outra: " kiwi , corante   amarelo;kiwi, x " }), { alergias: ["leite", "gluten"], alergia_outra: "kiwi, corante amarelo" });
+    for (const nada of [null, {}, { alergias: "leite", alergia_outra: 0 }, { alergias: [] }]) assert.deepEqual(limpaAlergias(nada), {});
+    assert.equal(outras("abc,def,ghi,jkl,mno,pqr").length, 5);
+    assert.deepEqual(nomesDe({ alergias: ["ovo"], alergia_outra: "kiwi" }), ["Ovo", "kiwi"]);
+    for (const [id, , ic] of ALERGIAS) assert.ok(ICONS[ic], `${id} com ícone`);
+  });
+
+  it("o store guarda; de um pet, não", () => {
+    const dir = tmpDir("cronologia-alergias-");
+    dirs.push(dir);
+    const store = new Store(dir, makeLog());
+    store.setApp({ people: { Davi: { alergias: ["leite", "x"], alergia_outra: "kiwi" }, Mimi: { pet: true, alergias: ["peixe"] }, Ana: { cor: "rosa" } } });
+    assert.deepEqual(store.data.app.people, { Davi: { alergias: ["leite"], alergia_outra: "kiwi" }, Mimi: { pet: true }, Ana: { cor: "rosa" } });
+    assert.deepEqual(alergiasDaCasa(store.data.app.people), [{ nome: "Davi", evita: ["leite"], outras: ["kiwi"] }]);
+    assert.deepEqual(alergiasDaCasa(null), []);
+  });
+});

@@ -13,7 +13,7 @@ do app vira aba (o CorrerIA tem também WhatsApp e MCP).
 - **Aparência**: o Tema vale no aparelho (começa em Sistema); a cor do app vale para a casa toda, numa paleta só de 12
   (Vermelho, Coral, Laranja, Ouro, Verde, Menta, Turquesa, Azul, Índigo, Lilás, Rosa, Grafite); a **Cor do dia** é a
   mesma em todos os apps (as 11 sem o Grafite, pelo número do dia). O fundo e os cartões são os do tema do Home Assistant
-  (`hatema.js`); os cinzas (linhas, campos) saem do cartão misturado com o texto (`color-mix`), nunca uma cor fixa. As
+  (`ha-theme.js`); os cinzas (linhas, campos) saem do cartão misturado com o texto (`color-mix`), nunca uma cor fixa. As
   cores saem sem transparência: num tema «de vidro», o cartão é a cor dele pintada sobre o fundo.
   Na tela, dois cartões: **Tema** («Cada aparelho guarda a sua escolha.»; Sistema, Claro e Escuro lado a lado, os três com
   o ícone ao lado do nome) e **Cor do app** («Vale para todos os aparelhos.»; a chave **Cor do dia**,
@@ -52,7 +52,7 @@ ordem, cada um com o ícone, o título, a seta e uma frase do que faz embaixo do
   vermelho.
 - Restaurar, Importar e Apagar tudo pedem a confirmação antes; depois, o aviso curto («Versão restaurada»).
 - **Só quem administra** o Home Assistant importa, restaura e apaga tudo. Para os outros, a tela não mostra o Importar, as Versões anteriores, o Começar do zero nem o Ver backups
-  (`hass.user.is_admin`; sem saber quem é, aparecem), e o servidor confere antes de tudo (o `shared/python/administra.py` e o
-  `shared/node/administra.js`: a lista dos usuários do Home Assistant). A recusa: «Só quem
+  (`hass.user.is_admin`; sem saber quem é, aparecem), e o servidor confere antes de tudo (o `shared/python/admin_only.py` e o
+  `shared/node/admin-only.js`: a lista dos usuários do Home Assistant). A recusa: «Só quem
   administra importa dados.», «… restaura uma cópia.», «… apaga tudo.»; sem a resposta dele, «Não consegui
   conferir quem administra. Espere um pouco e tente de novo.». Exportar e Criar backup são de todos.

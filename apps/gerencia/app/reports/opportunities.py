@@ -1,5 +1,5 @@
 """O Relatório de oportunidades e benefícios, em HTML e em PDF."""
-from shared import pdf_partes
+from shared import pdf_parts
 import html
 import json
 import math
@@ -8,7 +8,7 @@ from datetime import date, datetime
 
 from services import calc
 from services import investment_tax
-from services import oportunidades
+from services import rate_opportunities
 from ai import usage
 from reports import common, wealth
 from services import investment_offers, promotions, savings_tips
@@ -33,7 +33,7 @@ def insumos_ob(d):
     dia das taxas do Tesouro, as assinaturas em promoção e as dicas de economia (essas duas, só com a IA ligada)."""
     c = investment_offers.oport_ler()
     ia = usage.ia_ligada(d)
-    return {"avaliadas": oportunidades.avaliar(investment_offers.oport_todas(d, c), d) if investment_offers.oport_on(d) else [], "tesouro_dia": str((c.get("tesouro") or {}).get("dia") or ""),
+    return {"avaliadas": rate_opportunities.avaliar(investment_offers.oport_todas(d, c), d) if investment_offers.oport_on(d) else [], "tesouro_dia": str((c.get("tesouro") or {}).get("dia") or ""),
             "promos": (promotions.promos_estado(d, disparar=False).get("promocoes") or []) if promotions.promos_on(d) else [],
             "dicas": savings_tips.dicas_que_valem(d) if ia and d["ajustes"].get("dicas") is not False else [], "ia": ia}
 
@@ -163,8 +163,8 @@ def dados_relatorio_ob(d, mostrar="tudo", agora=None, insumos=None):
                 eq, m = x["eq"], x.get("meus")
                 onde = ("Tesouro Direto" if x.get("origem") == "tesouro" else f"{x.get('banco') or ''} · vista em {x.get('fonte') or ''}".strip(" ·")
                         if x.get("origem") == "busca" else str(x.get("fonte") or ""))
-                extra = (f"como CDB de {oportunidades.valor_txt(g, eq['valor'])}" if investment_tax.is_special(x)
-                         else oportunidades.valor_txt("pos", eq["valor"]) if x.get("indexador") in ("selic_mais", "cdi_mais") else "")
+                extra = (f"como CDB de {rate_opportunities.valor_txt(g, eq['valor'])}" if investment_tax.is_special(x)
+                         else rate_opportunities.valor_txt("pos", eq["valor"]) if x.get("indexador") in ("selic_mais", "cdi_mais") else "")
                 ganho = calc.rende_um_ano(g, eq["valor"], simular, ind)
                 dif = ganho - calc.rende_um_ano(g, m["melhor"]["valor"], simular, ind) if m else 0
                 passa = x.get("passa")
@@ -172,7 +172,7 @@ def dados_relatorio_ob(d, mostrar="tudo", agora=None, insumos=None):
                 lo.append({"nome": str(x.get("nome") or ""), "sub": " · ".join(t for t in (onde, f"vence {_data_br(x['vencimento'])}" if x.get("vencimento") else "",
                                                                                      "liquidez diária" if x.get("origem") != "tesouro" and x.get("liquidez") == "diaria" else "",
                                                                                      str(x.get("condicao") or "")) if t),
-                           "c1": oportunidades.taxa_txt(x), "c2": extra, "valor": f"+{calc.fmt_brl(ganho, 0)}",
+                           "c1": rate_opportunities.taxa_txt(x), "c2": extra, "valor": f"+{calc.fmt_brl(ganho, 0)}",
                            "valor_sub": (f"{calc.fmt_brl(abs(dif), 0)} {'a mais' if dif > 0 else 'a menos'} que o seu melhor" if m and abs(dif) >= 1 else ""),
                            "tag": ("No alvo" if passa == "alvo" else "Melhor que os seus" if passa == "meus" else ""), "pct": None})
             n = sum(1 for x in av if x["eq"]["grupo"] == g)
@@ -284,7 +284,7 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
     return f"""<!doctype html><html lang="pt-BR"{attr_tema}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Relatório · GerencIA</title>{script_tema}<script src="hatema.js"></script>
+<title>Relatório · GerencIA</title>{script_tema}<script src="ha-theme.js"></script>
 <style>
 :root{{--a:{r['cor']};{claro};color-scheme:light}}
 :root[data-theme="dark"]{{{escuro};color-scheme:dark}}
@@ -440,5 +440,5 @@ def gerar_relatorio_ob_pdf(d, mostrar="tudo", insumos=None):
         doc.texto(M, y[0], t, 8, False, MUT)
         y[0] += 11
     doc.end()
-    pdf_partes.pe(doc, M, DIR, COR, LETRA, 30)
+    pdf_parts.pe(doc, M, DIR, COR, LETRA, 30)
     return doc.bytes()

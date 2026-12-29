@@ -134,7 +134,7 @@ export const catalogStyles = css`
     min-width: 0;
     font-size: 16px;
   }
-  /* Selecionar (a marca e a barra: busca.js): a linha marcada tem o fundo suave, de cantos redondos, 10 px além do texto */
+  /* Selecionar (a marca e a barra: search.js): a linha marcada tem o fundo suave, de cantos redondos, 10 px além do texto */
   .cat-linha > .cat-row.selr {
     align-self: stretch; /* em duas colunas, da altura da vizinha */
     margin: 0 -10px;
@@ -322,7 +322,7 @@ export const catalogStyles = css`
     grid-template-columns: repeat(auto-fit, minmax(clamp(25% - 6px, (376px - 100%) * 999, 50% - 4px), 1fr));
     flex-basis: 376px;
   }
-  /* da mesma largura, também num cartão estreito: o que não couber é com o semcorte.js */
+  /* da mesma largura, também num cartão estreito: o que não couber é com o no-clipping.js */
   .outro-row .seg.compact > button {
     flex: 1 1 0;
     min-width: 0;

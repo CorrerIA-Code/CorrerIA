@@ -42,7 +42,7 @@ export async function copiar(t) {
   if (!foi) throw new Error('sem copiar');
 }
 
-// O que sai, com as contas do regras.py: o episódio (no dia, o TMDB já pode contar o de hoje como o último que saiu), a estreia do filme e o
+// O que sai, com as contas do title_rules.py: o episódio (no dia, o TMDB já pode contar o de hoje como o último que saiu), a estreia do filme e o
 // lançamento do jogo que a casa quer
 export const epDe = t => t.ultimo && t.ultimo.data === hojeISO() ? t.ultimo : t.proximo;
 export function sai(t) {
@@ -50,7 +50,7 @@ export function sai(t) {
   return d && d >= hojeISO() ? d : '';
 }
 export const queSaem = ts => ts.filter(sai).sort((a, b) => sai(a).localeCompare(sai(b)) || a.nome.localeCompare(b.nome, 'pt-BR'));
-// as mesmas contas do regras.py (o servidor confere de novo)
+// as mesmas contas do title_rules.py (o servidor confere de novo)
 function episodiosAte(t, temp, e) {
   let n = 0;
   for (const s of t.temporadas) { if (s.n < temp) n += s.episodios; else if (s.n === temp) n += Math.min(e, s.episodios); }
@@ -66,7 +66,7 @@ export function faltam(t, p) {
   return Math.max(0, episodiosAte(t, t.ultimo.temp, t.ultimo.ep) - (x.temp ? episodiosAte(t, x.temp, x.ep) : 0));
 }
 function seguinte(t, p) {
-  const ts = t.temporadas, x = parou(t, p);  // o servidor sempre manda a lista (regras.py)
+  const ts = t.temporadas, x = parou(t, p);  // o servidor sempre manda a lista (title_rules.py)
   if (!ts.length) return null;
   if (!x.temp) return [ts[0].n, 1];
   const i = ts.findIndex(s => s.n === x.temp);

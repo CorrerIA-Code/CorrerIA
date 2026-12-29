@@ -8,35 +8,35 @@
 //   (from automations and NFC tags).
 import crypto from "node:crypto";
 import os from "node:os";
-import { rotinasEsquecidas } from "./esquecidas.js";
+import { rotinasEsquecidas } from "./forgotten.js";
 import { parseKind, occurrenceKey, partIdOf, partsRest, maintDone, maintSkip, skipNext, toTomorrow, foldText, formatMoney, buildIndex, buildDescription, isoWithOffset, awayOn, ymdOf, cleanAway, afterStuck, afterCopies, movedTo, addEvery, everyLabel, ondeDe, recriadaDe, outraVez, donaDaParte, umaVezPassadas } from "./kinds.js";
 import { toHAEvent } from "../helpers/events.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "./score.js";
-import { Mesada } from "./mesada.js";
+import { Mesada } from "./allowance.js";
 import { asActor } from "../helpers/actor.js";
 import { appTitle, trackerDevices, trackerPhones } from "../shared/phones.js";
-import { calendariosComCor, coresDasPessoas } from "../helpers/cores.js";
-import { Longe } from "../data/longe.js";
-import { Trocas } from "../data/trocar.js";
-import { AgendaAvisa } from "./agenda-avisa.js";
-import { HoraDeSair } from "./hora-de-sair.js";
-import { Diarista } from "./diarista.js";
-import { Vacinas } from "./vacinas.js";
-import { Documentos } from "./documentos.js";
-import { Preparos } from "./preparos.js";
-import { Contagens } from "./contagem.js";
-import { Malas } from "./mala.js";
-import { Como } from "../integrations/como.js";
-import { Etiquetas } from "../integrations/etiquetas.js";
-import { Aparelhos } from "../integrations/aparelhos.js";
-import { Medidas } from "./medidas.js";
-import { Carros } from "./carros.js";
-import { Tempo } from "../integrations/tempo.js";
-import { medKey } from "../ai/medinfo.js";
-import { estoqueDaCasa, saiDaDose } from "./estoque.js";
+import { calendariosComCor, coresDasPessoas } from "../helpers/colors.js";
+import { Longe } from "../data/far-events.js";
+import { Trocas } from "../data/swap-event.js";
+import { AgendaAvisa } from "./calendar-notices.js";
+import { HoraDeSair } from "./leave-notice.js";
+import { Diarista } from "./cleaner.js";
+import { Vacinas } from "./vaccine-notices.js";
+import { Documentos } from "./document-notices.js";
+import { Preparos } from "./preparations.js";
+import { Contagens } from "./countdown.js";
+import { Malas } from "./travel-medicine.js";
+import { Como } from "../integrations/how-to.js";
+import { Etiquetas } from "../integrations/touch-tags.js";
+import { Aparelhos } from "../integrations/devices.js";
+import { Medidas } from "./measures.js";
+import { Carros } from "./cars.js";
+import { Tempo } from "../integrations/weather.js";
+import { medKey } from "../ai/medicine-info.js";
+import { estoqueDaCasa, saiDaDose } from "./medicine-stock.js";
 import { diaDe } from "../data/series.js";
 import { taskKey } from "../integrations/todos.js";
-import { revezam, turnosDe, idDaVez, depoisDe, aVez, vezNoDia, dizQuem, dizQuemFaz } from "./reveza.js";
+import { revezam, turnosDe, idDaVez, depoisDe, aVez, vezNoDia, dizQuem, dizQuemFaz } from "./take-turns.js";
 
 // Every alert says which app sent it (on the phone they all arrive as Home Assistant), as in every app of the family:
 // the name of the app in front of the title ("CronologIA · 💊 Cálcio") and the icon of the app (the small one, on
@@ -47,7 +47,7 @@ export const ofApp = (sd) => (sd.message === "clear_notification" ? sd : { ...sd
 const DAY = 86400000;
 const BACK_DAYS = 200;
 // what Sensores no Home Assistant creates (and removes when turned off) (férias and the routines still to do today too; the next appointment is in
-// integrations/proximo.js)
+// integrations/next-sensor.js)
 const SENSORS = ["sensor.cronologia_remedios_hoje", "binary_sensor.cronologia_remedio_atrasado", "sensor.cronologia_manutencoes_vencidas", "sensor.cronologia_placar", "binary_sensor.cronologia_ferias", "sensor.cronologia_rotinas_pendentes", "sensor.cronologia_proximo_remedio", "sensor.cronologia_rotinas_atrasadas", "sensor.cronologia_proxima_manutencao"];
 const PERIODO = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 const AHEAD_DAYS = 800;
@@ -114,7 +114,7 @@ export class Home {
     this.tracked = new Map(); // cal -> {sub, events, day, poll}
     // A manutenção e a rotina que volta depois de feita fora dos dias que o app acompanha
     this.longe = new Longe({ store, log, pausa: pausaLonge, ler: (cal, de, ate) => this.fetchRange(cal, de.toISOString(), ate.toISOString()), mudou: () => this.changed() });
-    // O evento que troca de uid (data/trocar.js); o server.js dá a leitura do Home Assistant (casa) e os anexos (mover)
+    // O evento que troca de uid (data/swap-event.js); o server.js dá a leitura do Home Assistant (casa) e os anexos (mover)
     this.trocas = new Trocas({ store, log, home: this, casa: () => ({ ler: async (id) => this.eventosDe(id), pode: (id) => this.features(id), mandar: (msg) => this.ha.send(msg), espera: async () => {}, log }) });
     // O Avisar antes dos compromissos e o aviso de quando outra pessoa muda; o server.js dá o achar
     this.agenda = new AgendaAvisa({
@@ -154,8 +154,8 @@ export class Home {
     this.timer = null;
     this.dirty = null;
     this.correria = null; // => {ultimo}: Mais › Configurações › Integrações › CorrerIA (the server sets it)
-    this.noites = null; // A noite de cada pessoa, do Google Health (integrations/sono.js; o server.js dá)
-    this.recados = null; // O que este app e o ResolvIA mandam um ao outro (shared/recados.js; o server.js dá)
+    this.noites = null; // A noite de cada pessoa, do Google Health (integrations/sleep.js; o server.js dá)
+    this.recados = null; // O que este app e o ResolvIA mandam um ao outro (shared/app-messages.js; o server.js dá)
   }
 
   // ---------------------------------------------------------------- start
@@ -319,7 +319,7 @@ export class Home {
     });
   }
 
-  /** Os eventos de um calendário que o app acompanha: os da janela e, de fora dela, as que esperam o Feito (data/longe.js). */
+  /** Os eventos de um calendário que o app acompanha: os da janela e, de fora dela, as que esperam o Feito (data/far-events.js). */
   eventosDe(id) {
     const { events } = this.tracked.get(id) || { events: [] };
     const longe = this.longe.eventos(id);
@@ -436,7 +436,7 @@ export class Home {
     return list.map((p) => ({ ...p, cor: cores.get(foldText(p.name)) }));
   }
 
-  /** Map nome dobrado → id da paleta (helpers/cores.js), com os calendários visíveis e quem joga o placar primeiro. */
+  /** Map nome dobrado → id da paleta (helpers/colors.js), com os calendários visíveis e quem joga o placar primeiro. */
   coresDasPessoas(nomes) {
     const app = this.store.data.app;
     const states = typeof this.calState === "function" ? this.calState() : null;
@@ -499,7 +499,7 @@ export class Home {
     delete out.names;
     // As Mais puladas e as Esquecidas do fim de Mais › Rotinas (das marcas de 120 dias, que o índice não leva)
     out.esquecidas = rotinasEsquecidas({ occurrences: occs, checks: this.store.data.checks, away: this.store.data.app.away || null, now, feriados: this.store.data.app.feriados !== false, quemFaz: (cal, raw, k) => dizQuemFaz(out.vezes, cal, raw, k) });
-    // Quanto resta de cada remédio; o Pôr na lista, só com o EconomIA que aceita pedidos daqui (integrations/compras.js)
+    // Quanto resta de cada remédio; o Pôr na lista, só com o EconomIA que aceita pedidos daqui (integrations/shopping-list.js)
     const estoque = estoqueDaCasa({ estoque: this.store.data.estoque, occurrences: occs, checks: this.store.data.checks, chaveDe: medKey, now });
     const compras = estoque.length > 0 && !!this.compras && !!this.compras.info();
     if (compras) {
@@ -582,7 +582,7 @@ export class Home {
     for (const [id, t] of this.tracked) if (t.day !== day) this.track(id);
     // O Restaurar está pondo os eventos nos calendários: sem as marcações deles, uma dose tomada avisaria de novo
     if (this.quieto) return;
-    if (this.ha.ready) this.trocas.terminar(); // A troca de evento que ficou no meio acaba (data/trocar.js)
+    if (this.ha.ready) this.trocas.terminar(); // A troca de evento que ficou no meio acaba (data/swap-event.js)
     this.rollover().catch((err) => this.log.warn(`Placar: ${err.message}`));
     this.mesada.enviar();
     this.rebuild();
@@ -885,7 +885,7 @@ export class Home {
     return !r || !r.cal || this.leu(r.cal);
   }
 
-  /** Um evento para o ResolvIA; com ele fechado, espera (shared/recados.js). */
+  /** Um evento para o ResolvIA; com ele fechado, espera (shared/app-messages.js). */
   paraResolvia(evento, dados) {
     return this.ha.send({ type: "fire_event", event_type: evento, event_data: this.recados ? this.recados.guardar(evento, dados) : dados }).catch(() => {});
   }
@@ -903,7 +903,7 @@ export class Home {
   /**
    * Points for a to-do task, from the ResolvIA (event cronologia_pontos): {acao: somar | desfazer | trocar, chave: "resolvia|todo.x|uid|YYYY-MM-DD",
    * quem, pontos, titulo}. The same task on the same day counts once, even if it was marked here too. Em is when it was sent (with this app closed,
-   * it waited: shared/recados.js).
+   * it waited: shared/app-messages.js).
    */
   onPoints(data, em = Date.now()) {
     const d = data || {};
@@ -1018,7 +1018,7 @@ export class Home {
 
   /**
    * O que um Feito, um Pular ou um Desfazer muda nos dados, com o evento já no dia dele: [[o que fazer, …com o quê]]. É uma lista porque vai no
-   * diário da troca (data/trocar.js): se o Home Assistant cai no meio, ela é feita quando ele volta.
+   * diário da troca (data/swap-event.js): se o Home Assistant cai no meio, ela é feita quando ele volta.
    */
   fecha(passos) {
     const { store } = this;
@@ -1629,7 +1629,7 @@ export class Home {
   /**
    * This time of one the calendar repeats goes to another day; the series stays as it was (the occurrence keeps its recurrence_id, so done and the
    * points count for it). A calendar that can't change events (Google): a single one is created on the day and this time leaves the series
-   * (data/trocar.js). No Desfazer (maintUndo puts back a whole event).
+   * (data/swap-event.js). No Desfazer (maintUndo puts back a whole event).
    */
   async moveOccurrence(cal, raw, event, rid) {
     this.lastMove = Date.now();
@@ -1966,7 +1966,7 @@ export class Home {
       state: todo.length,
       attributes: { friendly_name: "CronologIA: rotinas pendentes", icon: "mdi:broom", unit_of_measurement: "rotinas", state_class: "measurement", feitas: chores.length - todo.length, total: chores.length, manha: inPeriod("manha"), tarde: inPeriod("tarde"), noite: inPeriod("noite"), pendentes: todo.map(descR) },
     };
-    // as rotinas atrasadas agora: as mesmas do número dos Gráficos (historico.js, rotinas_atrasadas)
+    // as rotinas atrasadas agora: as mesmas do número dos Gráficos (history.js, rotinas_atrasadas)
     const atrasadas = ix.routines.filter((r) => r.late > 0 && !r.done);
     sensors["sensor.cronologia_rotinas_atrasadas"] = {
       state: atrasadas.length,

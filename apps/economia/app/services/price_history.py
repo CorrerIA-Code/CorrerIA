@@ -1,13 +1,13 @@
 """O histórico de preços, e o Espere: costuma baixar."""
 import os
 
-from services import baixas
+from services import price_rhythm
 from data import config, documents, export, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
 from services import price_drop, restock, shopping_list
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # O histórico de preços: a cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia ({produto sem acento: {nome,
 # dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
@@ -22,7 +22,7 @@ def anotar_precos(cfg=None, of=None, hoje=None):
     quando, hoje = (f"{hoje}T12:00:00-03:00", hoje) if hoje else (dates.agora(), dates.hoje_br())
     of = dict((data_files.ler_json(settings.OFERTAS, {}) or {}) if of is None else of, gerado_em=quando)
     itens = [dict(i, mais_barato=price_drop._mais_barato_de_agora(i), precos=[p for p in i["precos"] if not p.get("visto")]) for i in export.dados_lista(cfg, of)[0]]
-    with arquivos.trava(PRECOS_DIA):  # ler, mudar e gravar de uma vez só
+    with safe_files.trava(PRECOS_DIA):  # ler, mudar e gravar de uma vez só
         return _anotar_precos(itens, hoje)
 
 
@@ -84,14 +84,14 @@ def _resumo_precos(h):
     return dias, min(dias, key=lambda x: x[1]), max(dias, key=lambda x: x[1]), round(sum(ps) / len(ps), 2)
 
 
-# Espere: costuma baixar. De quanto em quanto tempo o preço de cada item cai (a conta, no baixas.py), só do histórico daqui, com três baixas
+# Espere: costuma baixar. De quanto em quanto tempo o preço de cada item cai (a conta, no price_rhythm.py), só do histórico daqui, com três baixas
 # ou mais guardadas. O Dá para esperar só com a prova de que há em casa: a última compra anotada ou o Dura até do InventarIA. O desde da
 # Reposição não serve: o Pôr na lista do que acabou também recomeça de hoje.
 _BAIXAS = {"m": None, "de": {}}  # o que já foi contado, até o precos_dia.json mudar ou o dia virar
 
 
 def _baixas_de(nomes, hoje):
-    """{nome sem acento: a conta do baixas.py ou None}."""
+    """{nome sem acento: a conta do price_rhythm.py ou None}."""
     vez = documents.BANCO.vez("precos_dia")
     if not vez:
         return {}
@@ -100,7 +100,7 @@ def _baixas_de(nomes, hoje):
     if ks - set(de):
         hist = data_files.ler_json(PRECOS_DIA, {}) or {}
         hist = hist if isinstance(hist, dict) else {}
-        de = dict(de, **{k: baixas.conta(hist[k].get("dias"), hoje) if isinstance(hist.get(k), dict) else None for k in ks - set(de)})
+        de = dict(de, **{k: price_rhythm.conta(hist[k].get("dias"), hoje) if isinstance(hist.get(k), dict) else None for k in ks - set(de)})
         _BAIXAS.update(m=m, de=de)
     return {k: de.get(k) for k in ks}
 
@@ -129,8 +129,8 @@ def baixas_da_casa(cfg, itens=None):
         b = de.get(text.norm(config.nome_item(i)))
         if b:
             falta = shopping_list.ritmo_info(i)[0] if isinstance(i, dict) else None  # quem deve acabar em até 3 dias não espera
-            out[text.norm(config.nome_item(i))] = {"txt": baixas.frase(b, hoje), "agora": b["agora"], "proxima": b["proxima"],
-                                       "esperar": (falta is None or falta > 3) and baixas.da_para_esperar(b, _tem_ate(cfg, i, reps), hoje)}
+            out[text.norm(config.nome_item(i))] = {"txt": price_rhythm.frase(b, hoje), "agora": b["agora"], "proxima": b["proxima"],
+                                       "esperar": (falta is None or falta > 3) and price_rhythm.da_para_esperar(b, _tem_ate(cfg, i, reps), hoje)}
     return out
 
 

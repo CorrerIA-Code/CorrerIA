@@ -9,6 +9,7 @@ A licença do [LICENSE](LICENSE) vale para o código do CorrerIA. O que está aq
 | [Barlow](https://fonts.google.com/specimen/Barlow) e [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) | SIL Open Font License 1.1 | `shared/fonts/OFL-Barlow.txt`, `shared/fonts/OFL-BarlowCondensed.txt` |
 | [Caveat](https://fonts.google.com/specimen/Caveat) | SIL Open Font License 1.1 | `shared/fonts/OFL-Caveat.txt` |
 | [neko](https://github.com/m1k1o/neko), o Chrome virtual | Apache-2.0 | a imagem do CorrerIA para Intel e AMD |
+| [mcp-brasil](https://github.com/Mcp-Brasil/mcp-brasil), © MCP Brasil e contribuidores | MIT | a imagem do extra MCP Brasil, com o LICENSE e o NOTICE dele; a origem de cada dado, no `extras/mcp-brasil/DOCS.md` |
 | [axe-core](https://github.com/dequelabs/axe-core), só nos testes | MPL-2.0 | não vai em nenhum app: o `npm ci` traz para conferir as telas |
 | AndroidX WebKit | Apache-2.0 | `android/phone` |
 | [UnifiedPush](https://unifiedpush.org) | Apache-2.0 | `android/phone` |

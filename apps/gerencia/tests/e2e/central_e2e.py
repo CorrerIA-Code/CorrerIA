@@ -6,7 +6,7 @@ alto do cartão. Com o CorrerIA que pesquisa (gerar.pesquisar no central.json), 
 CorrerIA de volta ao antigo, o Verificar de novo diz que ele saiu e a caixa fica com ele, só o nome."""
 import sys, os, json, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, sim, ir_mais, foto
+from _checks import igual, sim, ir_mais, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 ARQ = os.path.join(SP, 'run-central_e2e', 'share', 'correria', 'central.json')  # ao lado de share/gerencia (o tests/e2e/run.sh)

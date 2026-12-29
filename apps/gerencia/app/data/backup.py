@@ -9,7 +9,7 @@ from data import exports, store
 from integrations import apps, bill_emails
 from services import benefits, due_dates
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def fazer_backup():
@@ -111,7 +111,7 @@ def zerar_extras():
     conversation.CHAT.limpar()
     with benefits._trava_achados:  # O que o Procurar de todos achou para conferir
         store.BANCO.apagar("achados")
-    arquivos.apagar(due_dates.VENCE_ARQ)  # As contas e os investimentos já avisados
+    safe_files.apagar(due_dates.VENCE_ARQ)  # As contas e os investimentos já avisados
     apps.BENS.esquecer()  # A última leitura do InventarIA
     with bill_emails._trava_emails:
         e = bill_emails.emails_ler()

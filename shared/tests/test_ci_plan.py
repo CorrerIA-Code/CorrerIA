@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+import unittest.mock as mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -22,7 +23,49 @@ class Browsers(unittest.TestCase):
                 self.assertTrue(any(os.path.isfile(os.path.join(ROOT, "apps", app, p)) for p in places), f"{app}: {name}")
 
     def test_sem_nada_mudado_sem_trabalho(self):
-        self.assertEqual(ci_plan.tests([])["browsers"], [])
+        self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
+
+
+class Extras(unittest.TestCase):
+    """Um extra tem imagem e testes, e não entra em nenhuma conta de módulos."""
+
+    def plan(self, there, *args):
+        said = {}
+        with mock.patch.object(ci_plan, "in_registry", side_effect=lambda image, tag: (image.rsplit("/", 1)[-1], tag) in there or image.rsplit("/", 1)[-1] in there), \
+             mock.patch.object(ci_plan, "emit", said.update):
+            ci_plan.main(list(args))
+        return said
+
+    def test_not_a_module(self):
+        self.assertEqual(set(ci_plan.EXTRAS) & set(ci_plan.NAMES), set())
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, "extras"))), sorted(ci_plan.EXTRAS), "toda pasta de extras/ está no plano")
+        self.assertEqual(ci_plan.changed_apps(["extras/mcp-brasil/server.py"]), [])
+        self.assertEqual(ci_plan.changed_extras(["extras/mcp-brasil/server.py", "apps/correria/app/server.py"]), ["mcp-brasil"])
+        self.assertEqual(ci_plan.changed_extras(["apps/correria/app/server.py"]), [])
+
+    def test_its_image(self):
+        modules = set(ci_plan.NAMES)
+        plan = self.plan(modules, "--images")
+        self.assertEqual([(b["app"], b["folder"], b["arch"]) for b in plan["builds"]], [("mcp-brasil", "extras/mcp-brasil", "amd64"), ("mcp-brasil", "extras/mcp-brasil", "aarch64")])
+        self.assertEqual(plan["apps"][0]["image"], "ghcr.io/correria-code/mcp-brasil")
+        self.assertEqual(self.plan({*modules, "mcp-brasil"}, "--images"), {"apps": [], "builds": []})
+
+    def test_the_first_time(self):
+        """O pacote nasce fechado: a montagem para na conferência, sem o :latest que o site baixa. Aberto o pacote, a segunda vez põe a marca."""
+        there = {*ci_plan.NAMES, ("mcp-brasil", ci_plan.version("mcp-brasil")[0])}
+        self.assertEqual([a["app"] for a in self.plan(there, "--images")["apps"]], ["mcp-brasil"])
+        self.assertEqual(self.plan(there, "--missing"), {"apps": []})
+
+    def test_its_tests(self):
+        self.assertEqual(self.plan(set(), "--tests", "mcp-brasil"), {"extras": [{"name": "MCP Brasil", "folder": "extras/mcp-brasil"}], "unit": [], "visual": [], "browsers": [], "coverage": []})
+        everything = self.plan(set(), "--tests", "all")
+        self.assertEqual((len(everything["extras"]), {j["app"] for j in everything["unit"]}), (1, set(ci_plan.NAMES)))
+        self.assertEqual(self.plan(set(), "--tests", "correria")["extras"], [])
+
+    def test_every_folder_of_the_release_has_what_the_action_builds(self):
+        for app in [*ci_plan.NAMES, *ci_plan.EXTRAS]:
+            for name in ("config.yaml", "Dockerfile", "apparmor.txt", "CHANGELOG.md", "DOCS.md", "icon.png", "logo.png"):
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, ci_plan.folder(app), name)), f"{app}: {name}")
 
 
 if __name__ == "__main__":

@@ -85,7 +85,7 @@ export function gastoDaNota(st, pintar) {
     };
     if (st.passo === "financeiro") verSeparado();
   };
-  /* Cada produto da nota numa categoria do GerencIA. O servidor sugere (o separada.py): o que a pessoa escolheu antes para o produto, o NCM ou a
+  /* Cada produto da nota numa categoria do GerencIA. O servidor sugere (o split_receipt.py): o que a pessoa escolheu antes para o produto, o NCM ou a
      categoria de sempre. Os ignorados também contam: foram pagos. sep: o id da categoria; sepEu: a pessoa escolheu agora. */
   const separado = () => !!(st.separa && st.gerencia.ligado && st.itens.length);
   const catsGasto = () => (st.gerencia.categorias || []).filter((c) => !separado() || c.id !== "c-investimentos");

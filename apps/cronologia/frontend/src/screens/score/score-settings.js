@@ -2,14 +2,14 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { foldText, everyLabel, PERIODS as PERIODS_DAY, periodOfHour } from "../../../../rootfs/app/services/kinds.js";
 import { PERIODS, SCORE_MAX } from "../../../../rootfs/app/services/score.js";
-import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
+import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
 import { colorVars, ymd, comE, naoDeu } from "../../helpers/util.js";
 import { KIND_UI } from "../routines/labels.js";
 import { pathOf } from "../../core/routes.js";
-import { corPessoa } from "../family/donos.js";
-import { timeField } from "../../components/whenpick.js";
+import { corPessoa } from "../family/calendar-owners.js";
+import { timeField } from "../../components/when-picker.js";
 import { quandoBusca } from "../now/panel-rules.js";
-import { outroNaHora, outroFecha } from "../now/outro.js";
+import { outroNaHora, outroFecha } from "../now/other-number.js";
 import { icon, initial } from "./terms.js";
 
 // o Outro do O placar fecha abre com o de agora
@@ -37,7 +37,7 @@ export const ScoreSettings = (Base) =>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!on && !start.length} @change=${(e) => this._scorePrefs(e.target.checked ? { enabled: true, participants: start, anchor: ymd(new Date()) } : { enabled: false })} aria-label="Usar recompensas" /><span class="track"></span></label>
       </div>`;
       // Mais › Recompensas (its own screen since 1.64.0: the title is already Recompensas)
-      // 1.85.0: with a heading (Placar), the card closes and opens in a tap like the others
+      // With a heading (Placar), the card closes and opens in a tap like the others
       if (!on) return html`<div class="panel score-set" id="placar">${this._secHead("trophy", "Placar")}${sw}</div>`;
       return this._renderScoreSettingsPanel(s, sw);
     }

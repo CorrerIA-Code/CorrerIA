@@ -1,11 +1,11 @@
 // Entry point of the UI served by the MemorIA app.
-import "./shared/selectsheet.js"; // first: its Back comes before the app's
-import "./shared/hatema.js"; // the background and the cards of the Home Assistant theme (the same file in all the apps)
-import { tecladoCalmo } from "./shared/teclado.js"; // the keyboard of the phone does not leave the pages around the app scrolled
-import "./shared/textareas.js"; // the text fields keep the size the person left them (the same file in all the apps)
+import "./shared/select-sheet.js"; // first: its Back comes before the app's
+import "./shared/ha-theme.js"; // the background and the cards of the Home Assistant theme (the same file in all the apps)
+import { tecladoCalmo } from "./shared/phone-keyboard.js"; // the keyboard of the phone does not leave the pages around the app scrolled
+import "./shared/text-areas.js"; // the text fields keep the size the person left them (the same file in all the apps)
 import "./core/memoria-app.js";
 import { Api, appEnv } from "./api/api.js";
-import { janelaDaUrl, historicoNaMemoria } from "./core/janela.js";
+import { janelaDaUrl, historicoNaMemoria } from "./core/window-only.js";
 
 tecladoCalmo();
 

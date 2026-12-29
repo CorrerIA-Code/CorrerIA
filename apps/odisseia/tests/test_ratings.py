@@ -5,8 +5,8 @@ import os
 import unittest
 import unittest.mock as mock
 
-from tests import apoio
-from tests.apoio import S, pedir
+from tests import support
+from tests.support import S, pedir
 from tests.fakes import ServidorFalso, porta_fechada
 
 from integrations import omdb  # noqa: E402
@@ -36,13 +36,13 @@ def movie(i=1, tmdb=101, **more):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        apoio.limpar()
-        apoio.fixar_hoje(self)  # 2026-11-24, 10:00
+        support.limpar()
+        support.fixar_hoje(self)  # 2026-11-24, 10:00
         self.api = FakeOmdb()
         self.addCleanup(self.api.fechar)
         self.put(S, "OMDB_API", self.api.url)
-        self.put(apoio.TMDB, "imdb", {"101": "tt0000101", "202": "tt0000202"})
-        S.guardar_chave(apoio.CHAVE)
+        self.put(support.TMDB, "imdb", {"101": "tt0000101", "202": "tt0000202"})
+        S.guardar_chave(support.CHAVE)
         self.titles(movie())
 
     def put(self, target, name, value):
@@ -85,11 +85,11 @@ class Key(Base):
         if os.name != "nt":
             self.assertEqual(os.stat(S.SEGREDOS_ARQ).st_mode & 0o777, 0o600)
         self.assertEqual(ratings.save_key({"chave": ""}), {"chave": False, "fim": "", "erro": ""})
-        self.assertEqual(S.segredos().get("tmdb"), apoio.CHAVE, "as outras chaves ficam")
+        self.assertEqual(S.segredos().get("tmdb"), support.CHAVE, "as outras chaves ficam")
 
     def test_only_who_administers(self):
         self.put(S, "recusa_dados", lambda path, user: (403, "Só quem administra.") if path in S.SO_ADMIN else None)
-        self.assertEqual(pedir(apoio.Servidor.subir(), "POST", "/api/omdb", {"chave": KEY})[0], 403)
+        self.assertEqual(pedir(support.Servidor.subir(), "POST", "/api/omdb", {"chave": KEY})[0], 403)
 
 
 class Ratings(Base):
@@ -111,7 +111,7 @@ class Ratings(Base):
         self.at("2026-12-01T11:00:00")
         self.api.reply = (200, answer("8.3"))
         self.assertEqual((self.read()["notas"][0]["valor"], len(self.api.asked)), ("8,3 de 10", 2))
-        self.assertEqual(sum(p[0].endswith("external_ids") for p in apoio.TMDB.pedidos[-3:]), 1, "o código do IMDb não se pergunta de novo")
+        self.assertEqual(sum(p[0].endswith("external_ids") for p in support.TMDB.pedidos[-3:]), 1, "o código do IMDb não se pergunta de novo")
 
     def test_silent_keeps_the_ones_of_before(self):
         self.read()
@@ -149,7 +149,7 @@ class Ratings(Base):
         self.assertIsNone(self.read())
 
     def test_routes_and_tools(self):
-        base = apoio.Servidor.subir()
+        base = support.Servidor.subir()
         self.assertEqual(pedir(base, "GET", "/api/ratings?id=t0000f001")[1]["notas"][1]["valor"], "87%")
         self.assertEqual(pedir(base, "GET", "/api/ratings?id=x")[0], 400)
         text = S.usar_ferramenta({"nome": "ver", "argumentos": {"titulo": "Rio Lua"}})["texto"]

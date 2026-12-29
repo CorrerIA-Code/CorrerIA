@@ -1,4 +1,4 @@
-# MemorIA 1.3.0 (1.4.0: in Mais › Configurações › Integrações): the boxes of choice open a sheet in the look of the app (frontend/src/shared/selectsheet.js, the same
+# MemorIA 1.3.0 (in Mais › Configurações › Integrações): the boxes of choice open a sheet in the look of the app (frontend/src/shared/select-sheet.js, the same
 # file in all the apps of the family), never the window of the phone: the options in rows, the current one marked
 # in the color of the app, light and dark; choosing goes into the box (the app hears change as always); the Back of
 # the phone, the X and a tap outside close only the sheet. On a computer, a card in the middle; the keyboard too.
@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
-# the preview over http (tests/visual.sh): Chromium does not always keep what a file:// page saves across a reload
+# the preview over http (tests/looks.sh): Chromium does not always keep what a file:// page saves across a reload
 PREVIEW = os.environ.get("MEMORIA_PREVIEW_URL") or (REPO / "preview" / "memoria-preview.html").as_uri()
 SHOTS = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MEMORIA_SHOTS", Path(tempfile.gettempdir()) / "memoria-shots"))
 SHOTS.mkdir(parents=True, exist_ok=True)

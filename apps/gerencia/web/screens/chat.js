@@ -196,7 +196,7 @@ function acoesChatHTML(m) {
   return pedacos([a.lancamentos?.length ? cartaoAcaoChat(m, 'lancamentos') : '', a.investimentos?.length ? cartaoAcaoChat(m, 'investimentos') : '',
     ...(a.pagar || []).map((_, i) => cartaoAcaoChat(m, 'pagar', i))]);
 }
-// As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
+// As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 const mapaTelas = (nomes = []) => ({
   telas: Object.entries(MAIS_TELAS).filter(([k]) => (k !== 'financia' || finOn()) && (k !== 'reembolsos' || reembOn())), abas: CONFIG_ABAS, config: 'config',
   abre: (tela, aba) => {
@@ -266,7 +266,7 @@ function textoTela() {
   return app ? app.innerText.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim().slice(0, 3000) : '';
 }
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o endereço de fora da casa cortou a espera): o servidor
-   já fez o que foi pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o uma_vez.py). Se nem assim vier, o texto volta
+   já fez o que foi pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o only_once.py). Se nem assim vier, o texto volta
    para o campo, e o Enviar leva o mesmo número */
 const CHAT_ESPERAS = [600, 1800, 4000];
 let chatPerdida = null;  // {oQue, pedido}: a mensagem que ficou sem resposta

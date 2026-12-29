@@ -1,4 +1,4 @@
-// «Como faço para…?»: o lib/manual.js, igual nos apps em Node (tools/iguais.py), com um manual de mentira e com o de verdade deste app: a pergunta
+// «Como faço para…?»: o lib/manual.js, igual nos apps em Node, com um manual de mentira e com o de verdade deste app: a pergunta
 // de como usar, a busca pelas palavras, os caminhos da tela e o que vai no pedido à IA.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";

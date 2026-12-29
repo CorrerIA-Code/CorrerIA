@@ -304,7 +304,7 @@ export const windowsStyles = css`
     flex: none;
   }
   /* De quem and the categories: every button the same size, 3 to a line (more go down to the next line); in a wide row, as many of at least 170 px
-     as fit; a long name goes to a second line, and a long word is left to the semcorte.js (ela quebrava no meio, «Trabal/ho», antes de a letra
+     as fit; a long name goes to a second line, and a long word is left to the no-clipping.js (ela quebrava no meio, «Trabal/ho», antes de a letra
      diminuir) */
   .chip-row.who-filter,
   .chip-row.cat-filter {

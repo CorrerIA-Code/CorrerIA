@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """EconomIA: o servidor, só com a biblioteca padrão do Python. Tudo fica em /data, no Home Assistant ou no site do CorrerIA: o economia.db
-(banco.py) tem o perfil, a lista, as lojas, a rotina, as ofertas, os preços, os gastos e o Uso da IA. A IA é a do Home Assistant
+(database.py) tem o perfil, a lista, as lojas, a rotina, as ofertas, os preços, os gastos e o Uso da IA. A IA é a do Home Assistant
 (ai_task.generate_data) ou a do CorrerIA.
 
 A página, a configuração e os dados
@@ -58,24 +58,24 @@ daqui
 - POST /api/integracoes/testar {"servico"}; POST /api/integracoes/ml/conectar {"codigo"}: o endereço que abriu depois de autorizar no
 Mercado Livre"""
 import settings
-from shared import mudanca
+from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    mudanca.receber(settings.DATA, settings.SHARE, "economia", settings.log)
+    moved_app.receber(settings.DATA, settings.SHARE, "economia", settings.log)
 
 from shared.http_app import Pedido, Servidor
-from shared import acesso
+from shared import access_control
 import base64
 import json
-from shared import memoria_ia
+from shared import ai_memory
 import os
 import re
 import threading
 import urllib.request
-from shared import voz
+from shared import voice_input
 
-from services import fotos_compra
-from services import graficos_economia as graficos
+from services import purchase_photos
+from services import charts_economia as graficos
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, documents, export, files as data_files, journal, versions
@@ -100,7 +100,7 @@ import contextlib
 
 
 # Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
-ACESSO = acesso.Acesso(settings.DATA, settings.SHARE_CASA, os.path.basename(settings.SHARE.rstrip("/")), lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), todos=False, dev=settings.ALLOW_ALL)
+ACESSO = access_control.Acesso(settings.DATA, settings.SHARE_CASA, os.path.basename(settings.SHARE.rstrip("/")), lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), todos=False, dev=settings.ALLOW_ALL)
 
 
 # ---------- HTTP ----------
@@ -315,7 +315,7 @@ class Painel(Pedido):
             self.enviar(200, queue.estado_busca())
         elif rota == "/api/reposicao/fontes":
             fontes = inventory.reposicao_fontes()
-            if not acesso.abre(settings.SHARE_CASA, "inventario", self.headers.get("X-Remote-User-Id")):  # A ficha lá, só para quem abre o InventarIA
+            if not access_control.abre(settings.SHARE_CASA, "inventario", self.headers.get("X-Remote-User-Id")):  # A ficha lá, só para quem abre o InventarIA
                 fontes["inventario"].pop("painel", None)
             self.enviar(200, fontes)
         elif rota == "/api/acesso":
@@ -331,7 +331,7 @@ class Painel(Pedido):
             else:
                 self.enviar(404, {"erro": "Sem foto."})
         elif rota == "/api/foto-item":  # A que a pessoa pôs no item
-            d = fotos_compra.abre(backup.FOTOS_ITEM, (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0])
+            d = purchase_photos.abre(backup.FOTOS_ITEM, (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0])
             if d:
                 self.enviar(200, d, "image/jpeg", {"Cache-Control": "private, max-age=86400"})
             else:
@@ -516,7 +516,7 @@ class Painel(Pedido):
                         novo, mesclado = self._gravar_da_pagina(cfg, atual, base, cur, pagina, troca=bool(config.NAO_ABRIU))
             except config.DadosNaoAbriram as e:  # 503: a mudança espera na tela e entra depois do Restaurar
                 return self.enviar(503, {"erro": str(e)})
-            except Exception as e:  # noqa: BLE001 (1.144.0: a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
+            except Exception as e:  # noqa: BLE001 (a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
                 settings.log(f"gravar o config.json: {type(e).__name__}: {e}")
                 return self.enviar(500, {"erro": "Não consegui salvar. Veja se há espaço livre no Home Assistant e tente de novo."})
             if novo is None:  # o outro aparelho gravou no meio, e não dá para juntar: recusa, em vez de gravar por cima
@@ -686,14 +686,14 @@ class Painel(Pedido):
             try:
                 return self.enviar(200, memory.memoria_mudar(dado if isinstance(dado, dict) else {},
                                                      self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or ""))
-            except memoria_ia.ErroMemoria as e:
+            except ai_memory.ErroMemoria as e:
                 return self.enviar(400, {"erro": str(e)})
         if urllib.parse.urlsplit(self.path).path == "/api/voz":
             try:
                 tamanho = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 return self.enviar(400, {"erro": "Tamanho do pedido inválido."})
-            if tamanho <= 0 or tamanho > voz.MAX_BYTES + 4096:
+            if tamanho <= 0 or tamanho > voice_input.MAX_BYTES + 4096:
                 return self.enviar(413, {"erro": "Fale até 2 minutos de cada vez."})
             try:
                 return self.enviar(200, speech.voz_texto(self.rfile.read(tamanho)))
@@ -924,7 +924,7 @@ class Painel(Pedido):
             dado = dado if isinstance(dado, dict) else {}
             if rota == "/api/foto-item":
                 try:
-                    return self.enviar(200, {"id": fotos_compra.guarda(backup.FOTOS_ITEM, dado.get("foto"), config.config_cru())})
+                    return self.enviar(200, {"id": purchase_photos.guarda(backup.FOTOS_ITEM, dado.get("foto"), config.config_cru())})
                 except ValueError as e:
                     return self.enviar(400, {"erro": str(e)})
                 except OSError as e:

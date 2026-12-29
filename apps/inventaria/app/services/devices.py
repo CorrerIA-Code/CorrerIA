@@ -6,18 +6,18 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from integrations import aparelhos
-from ai import busca
-from services import luz
-from services import pecas
+from integrations import ha_devices
+from ai import web_search
+from services import item_energy
+from services import spare_parts
 from data import store
 from helpers import dates, text_inventaria as text
 from integrations import home_assistant
 from services import enabled
 import settings
-from shared import sem_ids
+from shared import strip_ids
 
-# Os aparelhos do Home Assistant (aparelhos.py), só com a chave deles. A janela das Configurações lê de novo; o Agora e a ferramenta pilhas
+# Os aparelhos do Home Assistant (ha_devices.py), só com a chave deles. A janela das Configurações lê de novo; o Agora e a ferramenta pilhas
 # usam o que foi lido há menos de APARELHOS_VALE segundos. Cada comando do WebSocket é uma conexão: os três registros vão juntos, em linhas
 # separadas
 APARELHOS_VALE = 120
@@ -30,7 +30,7 @@ def aparelhos_on() -> bool:
 
 
 def aparelhos_ler(novo=False) -> list:
-    """O que o Home Assistant conhece agora (o montar do aparelhos.py). ApiError quando ele não responde."""
+    """O que o Home Assistant conhece agora (o montar do ha_devices.py). ApiError quando ele não responde."""
     with _APARELHOS_LOCK:
         if not novo and _aparelhos["em"] is not None and time.monotonic() - _aparelhos["em"] < APARELHOS_VALE:
             return _aparelhos["v"]
@@ -41,8 +41,8 @@ def aparelhos_ler(novo=False) -> list:
                 regs = [ex.submit(home_assistant.ha_ws, {"type": f"config/{t}_registry/list"}) for t in ("device", "entity", "area")]
                 estados = ex.submit(home_assistant.ha_request, "GET", "/states", timeout=15)
                 devs, ents, areas = (r.result() for r in regs)
-                medem = luz.medidores(devs, ents, areas, estados.result())
-                v = aparelhos.montar(devs, ents, areas, estados.result(), lambda t: sem_ids.sem_ids(t)[0].strip() if not busca.proibido(t) else "")
+                medem = item_energy.medidores(devs, ents, areas, estados.result())
+                v = ha_devices.montar(devs, ents, areas, estados.result(), lambda t: strip_ids.sem_ids(t)[0].strip() if not web_search.proibido(t) else "")
         except (settings.ApiError, OSError, ValueError) as e:
             settings.log.warning("aparelhos do Home Assistant: não vieram (%s)", getattr(e, "msg", None) or e)
             raise settings.ApiError(502, "O Home Assistant não respondeu. Tente de novo em instantes.") from None
@@ -58,7 +58,7 @@ def aparelhos_do_item(it: dict) -> list:
 
 def pilha_do_item(it: dict) -> dict | None:
     """A pilha escrita no item ou, sem ela, a que o complemento Battery Notes diz do aparelho dele."""
-    return aparelhos.clean_pilha(it.get("pilha")) or next((a["pilha"] for a in aparelhos_do_item(it) if a["pilha"]), None)
+    return ha_devices.clean_pilha(it.get("pilha")) or next((a["pilha"] for a in aparelhos_do_item(it) if a["pilha"]), None)
 
 
 def pilhas_de_comprar() -> list:
@@ -66,11 +66,11 @@ def pilhas_de_comprar() -> list:
     if not aparelhos_on():
         return []
     with store.STORE.lock:
-        com = [aparelhos.compra_de(pilha_do_item(it)) for it in store.STORE.data.get("items") or [] if it.get("ha")]
+        com = [ha_devices.compra_de(pilha_do_item(it)) for it in store.STORE.data.get("items") or [] if it.get("ha")]
     return list({c["id"]: c for c in com if c}.values())
 
 
-# ---- O que ele usa (pecas.py): as peças de um item da casa, com o código e de quanto em quanto tempo se troca
+# ---- O que ele usa (spare_parts.py): as peças de um item da casa, com o código e de quanto em quanto tempo se troca
 def pecas_on() -> bool:
     return store.STORE.settings.get("pecas") is True and enabled.itens_enabled()
 
@@ -81,12 +81,12 @@ def pecas_de_comprar() -> list:
         return []
     with store.STORE.lock:
         fora = {r["id"] for r in store.STORE.data["rooms"] if r.get("kind")}
-        return [pecas.compra_de(it["id"], p) for it in store.STORE.data.get("items") or [] if it.get("room") not in fora for p in it.get("pecas") or []]
+        return [spare_parts.compra_de(it["id"], p) for it in store.STORE.data.get("items") or [] if it.get("room") not in fora for p in it.get("pecas") or []]
 
 
 def peca_txt(p: dict) -> str:
     """«Filtro de água F123, troca a cada 6 meses»."""
-    return pecas.nome_de(p) + (f", troca a cada {dates.dur_text(p['cada'])}" if p.get("cada") else "")
+    return spare_parts.nome_de(p) + (f", troca a cada {dates.dur_text(p['cada'])}" if p.get("cada") else "")
 
 
 def pilhas_fracas() -> list:
@@ -97,12 +97,12 @@ def pilhas_fracas() -> list:
     aparelhos_ler()
     with store.STORE.lock:
         com = [(min(ns), it.get("name") or "", it["id"], pilha_do_item(it)) for it in store.STORE.data.get("items") or []
-               for ns in [[a["bateria"] for a in aparelhos_do_item(it) if a["bateria"] is not None]] if ns and min(ns) <= aparelhos.FRACA]
-    return [{"id": iid, "valor": aparelhos.bateria_txt(n), "pilha": aparelhos.pilha_txt(p), "compra": aparelhos.compra_de(p)}
-            for n, _nome, iid, p in sorted(com, key=lambda x: (x[0], text.fold(x[1]))) if aparelhos.compra_de(p)]
+               for ns in [[a["bateria"] for a in aparelhos_do_item(it) if a["bateria"] is not None]] if ns and min(ns) <= ha_devices.FRACA]
+    return [{"id": iid, "valor": ha_devices.bateria_txt(n), "pilha": ha_devices.pilha_txt(p), "compra": ha_devices.compra_de(p)}
+            for n, _nome, iid, p in sorted(com, key=lambda x: (x[0], text.fold(x[1]))) if ha_devices.compra_de(p)]
 
 
-# ---- quanto cada item gasta de luz (luz.py), só com a chave Gasto de luz. As estatísticas dos últimos 30 dias inteiros mudam uma vez por
+# ---- quanto cada item gasta de luz (item_energy.py), só com a chave Gasto de luz. As estatísticas dos últimos 30 dias inteiros mudam uma vez por
 # dia: valem LUZ_VALE segundos, ou até um item ganhar ou perder um medidor
 LUZ_VALE = 3600
 _luz = {"em": None, "de": None, "r": {}}
@@ -133,15 +133,15 @@ def luz_ler() -> dict:
     aparelhos_ler()
     lidos, agora = _aparelhos["luz"], datetime.now().astimezone()
     with store.STORE.lock:
-        de_item = luz.dos_itens([it for it in store.STORE.data["items"] if not store.STORE.is_cons(it["room"])], lidos)
+        de_item = item_energy.dos_itens([it for it in store.STORE.data["items"] if not store.STORE.is_cons(it["room"])], lidos)
     ids = {m for ms in de_item.values() for m in ms}
     with _LUZ_LOCK:
         de = (agora.date(), frozenset(ids))
         if ids and (_luz["de"] != de or time.monotonic() - _luz["em"] > LUZ_VALE):
-            _luz.update(r=home_assistant.ha_ws(luz.pedido(ids, agora), timeout=20) or {}, em=time.monotonic(), de=de)
+            _luz.update(r=home_assistant.ha_ws(item_energy.pedido(ids, agora), timeout=20) or {}, em=time.monotonic(), de=de)
         r = _luz["r"] if ids else {}
     preco = gerencia_kwh()
-    return {"gastos": luz.gastos(de_item, r, preco, agora), "preco": preco, "medidores": [{"id": x["id"], "nome": x["nome"]} for x in lidos]}
+    return {"gastos": item_energy.gastos(de_item, r, preco, agora), "preco": preco, "medidores": [{"id": x["id"], "nome": x["nome"]} for x in lidos]}
 
 
 def r_luz(h, query):

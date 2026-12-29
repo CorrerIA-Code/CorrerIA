@@ -32,7 +32,7 @@ export function abrirIA(modo, inicio, opts) {
   if (inicio === 'arquivo') escolherArquivo('image/*,application/pdf').then(iaPegarArquivo);
   if (inicio === 'texto') setTimeout(() => { const t = $('#ia-txt'); if (t) t.focus(); }, 80);
 }
-// O arquivo que o banco deixa baixar, sem IA (o servidor lê: extrato.py). As linhas caem na conferência do Ler com IA
+// O arquivo que o banco deixa baixar, sem IA (o servidor lê: bank_statement.py). As linhas caem na conferência do Ler com IA
 export function abrirExtrato(sobre) {
   ABERTOS.delete('ia-fora');
   ABERTOS.delete('ia-rep');

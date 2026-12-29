@@ -95,7 +95,7 @@ export function sitToque(t, naCapa) {
 // A data em que viu, jogou ou leu: o botão com ela abre o mês embaixo
 export const campoVisto = (tipo, v) => html`<div class="campo" data-resumo="${v ? dataBR(v) : 'sem a data'}">${lbl('calendar', sitN(tipo, 'visto') + ' em')}<div class="escolhas"><button type="button" class="escolha" id="visto-data" data-a="visto-data" data-v="${String(v || hojeISO()).slice(0, 10)}" aria-expanded="${!!S.cal}">${ic('calendar', 'ic-s')}${v ? dataBR(v) : 'Escolher a data'}</button></div>${S.cal ? mesG(S.cal) : ''}</div>`;
 /* No seu ritmo, acaba em 9 dias: o que falta (as páginas do livro em Lendo, os episódios que já saíram da série) pelo que o título anda por dia (o
-   ritmo do estado, a conta do ritmo.py). Com um dia para terminar, quanto por dia */
+   ritmo do estado, a conta do pace.py). Com um dia para terminar, quanto por dia */
 const faltaAcabar = t => t.situacao !== 'quero' || t.cada ? 0 : t.tipo === 'livro' ? (t.pagina && t.paginas ? Math.max(0, t.paginas - t.pagina) : 0) : t.tipo === 'serie' && t.temp ? faltam(t) || 0 : 0;
 function ritmoTxt(t) {
   const r = (S.e.ritmo || {})[t.id], d = r ? Math.ceil(faltaAcabar(t) / r) : 0;

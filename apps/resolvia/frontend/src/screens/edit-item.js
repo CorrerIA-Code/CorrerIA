@@ -1,14 +1,14 @@
 // A janela do item: o nome, o prazo, a repetição, o calendário, a hora e os detalhes. Mixed into <resolvia-panel>.
 import { html, nothing, live } from "../../vendor/lit-all.min.js";
-import { campoRecusado } from "../shared/teclado.js";
+import { campoRecusado } from "../shared/phone-keyboard.js";
 import {
   seguinte, primeira, rotulo, DIAS_SEMANA, MESES, voltaDepois, diasEntre, diasDoMes, mesDaPrimeira,
-} from "../../../rootfs/app/services/repete.js";
+} from "../../../rootfs/app/services/repeat-types.js";
 import { stripMark } from "./points.js";
-import { passosOk } from "../components/passos.js";
-import { tempoTxt } from "./no-agora.js";
+import { passosOk } from "../components/steps.js";
+import { tempoTxt } from "./now-extras.js";
 import { renderCalendar, monthOf } from "../shared/calendar.js";
-import { achaData, fundoMarcado, rolaFundo } from "../shared/data-no-nome.js";
+import { achaData, fundoMarcado, rolaFundo } from "../shared/date-in-name.js";
 import { F, has, colorVars, plural, parseDue, dueInfo, quickDates, shortDate, timeSlots, ymd, soNumero, keyOf, isDone } from "../helpers/util.js";
 import { icon, store, quickIc, DEFAULT_TIME } from "../core/keys.js";
 
@@ -34,7 +34,7 @@ const DETALHES_KEY = "resolvia-mais-detalhes"; // Novo item › Mais detalhes ab
 
 export const EditItem = (Base) => class extends Base {
   _openEdit(list, item, semCrono = false) {
-    // A tarefa que a CronologIA guarda aqui abre o Editar dela, na CronologIA (crono.js); sem como, a de só ver
+    // A tarefa que a CronologIA guarda aqui abre o Editar dela, na CronologIA (cronologia-tasks.js); sem como, a de só ver
     if (!semCrono && this._mirrored(list.id, item.uid) && this._abrirCrono(list, item)) return;
     const due = parseDue(item.due);
     const rule = this._ruleFor(list.id, item);
@@ -51,7 +51,7 @@ export const EditItem = (Base) => class extends Base {
       due: item.due || null,
       date: due ? due.date : null,
       time: due ? due.time : null,
-      // Como o item estava ao abrir (o Salvar manda só o que a pessoa mudou) e os outros com o mesmo nome (salvar.js)
+      // Como o item estava ao abrir (o Salvar manda só o que a pessoa mudou) e os outros com o mesmo nome (save.js)
       de: {
         summary: item.summary || "",
         description: stripMark(item.description).trim(),
@@ -107,7 +107,7 @@ export const EditItem = (Base) => class extends Base {
   _setForm(changes) {
     // a date the person chose is not the one the repetition filled in
     if ("date" in changes && !("dateAuto" in changes)) changes = { ...changes, dateAuto: false };
-    // Mexeu num campo depois de um Salvar que não foi: o aviso de antes sai (salvar.js)
+    // Mexeu num campo depois de um Salvar que não foi: o aviso de antes sai (save.js)
     const f = this._form;
     if (f && (f.erro || f.aviso) && !["busy", "erro", "aviso"].some((k) => k in changes) && Object.keys(changes).some((k) => !this._guarda || this._guarda.chaves.includes(k)))
       changes = { ...changes, erro: "", aviso: "" };
@@ -160,7 +160,7 @@ export const EditItem = (Base) => class extends Base {
     return { ...f, repeatOrig: this._repKey(f) };
   }
 
-  /** What the form says about repeating: null, {days} or a fixed one (services/repete.js). */
+  /** What the form says about repeating: null, {days} or a fixed one (services/repeat-types.js). */
   _repSpec(f) {
     const u = f.ruteis ? { uteis: true } : {}; // Somente dias úteis
     if (f.rmodo === "depois" && f.repeat > 0) return { days: f.repeat, ...u };
@@ -321,7 +321,7 @@ export const EditItem = (Base) => class extends Base {
     </select>`;
   }
 
-  /** Outro horário: the sheet of selectsheet.js with the box of the times, the one it has marked; Dia todo: it starts at 08:00. */
+  /** Outro horário: the sheet of select-sheet.js with the box of the times, the one it has marked; Dia todo: it starts at 08:00. */
   _pickTime(sel) {
     const box = this.renderRoot.querySelector(sel);
     const ss = window.__selectSheet;
@@ -473,7 +473,7 @@ export const EditItem = (Base) => class extends Base {
     const lugar = [this._renderRoomField(f, false), this._renderEquipField(f), this._renderExternalField(f, target.appDue ? feat & ~(F.DUE_DATE | F.DUE_DATETIME) : feat), this._renderPointsField(f)];
     const notas = canDesc && (this._notesOn() || f.hadNotes)
       ? // Logo acima de Lista, e fecha e abre pelo título como os outros campos; fechado, mostra o começo do que há
-        // ao lado do título (o campovalor.js)
+        // ao lado do título (o field-value.js)
         html`<div class="field notes-field">
           <span class="flabel">${icon("notebook-pen", "lbl-ic")}Observações</span>
           <textarea rows="3" data-fold aria-label="Observações" .value=${f.description} @input=${(e) => this._setForm({ description: e.target.value })} placeholder="Detalhes, links…"></textarea>

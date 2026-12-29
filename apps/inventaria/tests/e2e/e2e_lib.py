@@ -25,16 +25,16 @@ TMP = os.environ.get("E2E_TMP") or os.path.join(helpers.TEMP_DE_FORA, "inventari
 SHOTS = os.path.join(TMP, "shots")
 os.makedirs(SHOTS, exist_ok=True)
 COV = os.environ.get("E2E_COV")  # pasta: grava a cobertura do app.js (tools/cobertura.py)
-# pasta: linhas, caminhos e funções de cada .js da tela (tools/cobertura_tela.py): importar o tests/cobertura_tela.py (igual nos
+# pasta: linhas, caminhos e funções de cada .js da tela (tools/screen_coverage.py): importar o tests/screen_coverage.py (igual nos
 # apps em Python) liga a medida em toda página que o Playwright abrir, também na API assíncrona daqui. Sem a variável, nada muda.
 if os.environ.get("COBERTURA_TELA"):
-    importlib.import_module("cobertura_tela")
+    importlib.import_module("screen_coverage")
 
 ANDROID_APP_UA = ("Mozilla/5.0 (Linux; Android 14; SM-S921B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 "
                   "Chrome/130.0 Mobile Safari/537.36 Home Assistant/2026.10.1-full")
 ANDROID_CHROME_UA = "Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
 
-OLD_ACCENTS = {"amarelo": "ouro", "kraft": "coral", "cinza": "grafite"}  # as cores de antes da paleta da família (até a 1.41)
+OLD_ACCENTS = {"amarelo": "ouro", "kraft": "coral", "cinza": "grafite"}  # as cores de antes da paleta da família
 
 
 def short_date(day, today):
@@ -249,7 +249,7 @@ class Run:
         await pg.wait_for_timeout(250)
 
     async def arrastar(self, pg, alca, ate, acima=True):
-        """1.132.0 (PADROES.md, «Mudar a ordem é arrastar e soltar»): segura a alça (o .grip) e solta na borda de cima (ou de
+        """Segura a alça (o .grip) e solta na borda de cima (ou de
         baixo) da linha `ate`, pelo mouse (o ponteiro, como o dedo)."""
         a, b = await pg.locator(alca).bounding_box(), await pg.locator(ate).bounding_box()
         x, y = a["x"] + a["width"] / 2, a["y"] + a["height"] / 2

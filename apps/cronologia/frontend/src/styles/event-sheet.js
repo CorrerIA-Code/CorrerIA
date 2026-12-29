@@ -117,7 +117,7 @@ export const eventSheetStyles = css`
     color: var(--rv-text-2);
   }
   /* A text of one line that can be long (a title, a demérito, a prize, a place) shows all of it, growing with the text (and the corner makes it
-     bigger, textareas.js) */
+     bigger, text-areas.js) */
   .field textarea.grow,
   textarea.rv-title {
     field-sizing: content;

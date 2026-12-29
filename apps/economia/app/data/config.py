@@ -8,7 +8,7 @@ from helpers import dates
 from integrations import correria_economia as correria, inventory, purchases
 from services import price_history, restock
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # ---------- configuração com revisão ----------
 def normalizar_listas_padrao(cfg):
@@ -56,7 +56,7 @@ class DadosNaoAbriram(settings.ErroBusca):
 
 
 def _guardar_ruim(caminho, porque):
-    return bool(arquivos.guardar_ruim(caminho, porque, settings.log))
+    return bool(safe_files.guardar_ruim(caminho, porque, settings.log))
 
 
 def _abrir_config():
@@ -94,7 +94,7 @@ def dados_nao_abriram():
 def _voltar_versao():
     """O config.json que existe e não abriu: a versão anterior mais nova que abre, já gravada no lugar dele, ou {} (e aí nada
     é gravado por cima)."""
-    with arquivos.trava(settings.CONFIG):
+    with safe_files.trava(settings.CONFIG):
         try:
             v = _abrir_config()  # outro pedido, ao mesmo tempo, já voltou
             NAO_ABRIU.clear()
@@ -140,7 +140,7 @@ def _voltar_versao():
             NAO_ABRIU.clear()
             # com a lista do Home Assistant, como na primeira vez: o que está lá e a versão não tem volta para a lista, em vez de
             # sair de lá como se alguém tivesse tirado
-            arquivos.apagar(settings.SYNC_FILE)
+            safe_files.apagar(settings.SYNC_FILE)
             settings.log(f"dados: o config.json voltou à versão {x['nome']}")
             return d
         settings.log("dados: nenhuma versão anterior do config.json abre; nada é gravado por cima até restaurar, importar ou começar do zero")
@@ -201,7 +201,7 @@ def _refazer_banco(erro):
             return
         if volta:
             NAO_ABRIU.clear()
-            arquivos.apagar(settings.SYNC_FILE)  # como no _voltar_versao
+            safe_files.apagar(settings.SYNC_FILE)  # como no _voltar_versao
         settings.log(f"dados: o banco foi refeito ({erro})" + (f", de volta ao de {volta['em']}" if volta else ""))
     return None
 
@@ -247,7 +247,7 @@ def dados_aviso():
 
 def esquecer_volta():
     """O Entendi do aviso, ou os dados trocados por outros (Importar, Restaurar, Começar do zero)."""
-    arquivos.apagar(VOLTOU_ARQ)
+    safe_files.apagar(VOLTOU_ARQ)
 
 
 def ler_config():

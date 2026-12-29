@@ -57,7 +57,7 @@
 @media (max-width: 359px) { .temas { gap: 6px; } .temas button { gap: 4px; } }
 
 /* ---------- o padrão da família, ícones em tudo. As linhas e os campos com o ícone antes do título; as abas com o ícone (também no
-   celular, desde a 1.155.0); o título das telas com o ícone; a IA para conversar em botões de escolha */
+   celular,); o título das telas com o ícone; a IA para conversar em botões de escolha */
 .linha-sw b:has(> .ic-s), .campo > label:has(> .ic-s), .campo > b:has(> .ic-s), .lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
 .linha-sw b > .ic-s, .campo > label > .ic-s, .campo > b > .ic-s, .lbl > .ic-s, .como b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
 .abas button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -70,7 +70,7 @@
 .chip > .ic-s { flex: none; color: var(--accent-text); }
 :is(.uso-ult, .uso-onde) summary > .ic-s:first-child { transition: transform .15s; }
 :is(.uso-ult, .uso-onde) summary .ic-s:not(:first-child) { color: var(--accent-text); }
-/* a caixa de seleção fechada igual aos outros campos (a janela é a do selectsheet.js, como nos outros apps) */
+/* a caixa de seleção fechada igual aos outros campos (a janela é a do select-sheet.js, como nos outros apps) */
 select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; color: var(--text); cursor: pointer;
   background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939aa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
 #ia .status b { font-weight: 600; }

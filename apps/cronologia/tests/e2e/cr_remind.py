@@ -5,7 +5,7 @@ import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 from pick_lib import pick_time, value
 import contextlib
 
@@ -66,7 +66,7 @@ async def main():
         check("Lembrete enviado para o seu celular." in toast and "Pixel" not in toast, f"the toast, no device ({toast!r})")
         check("Celular d" not in await fld.inner_text(), "who gets it: the players by name, never a device")
         # the exact time: this minute; the server sends it to both within a round (20 s)
-        # 1.63.0: the time in the app's window (24 hours, minutes of 5 in 5), no AM/PM
+        # The time in the app's window (24 hours, minutes of 5 in 5), no AM/PM
         await pick_time(fld.locator(".pickf.remind-time"), "21:15")
         async def salvou(): return st.stored()["app"]["score"].get("remind") == "21:15" and await fld.locator(".seg button.on").inner_text() == "Noite"
         await wait_for(salvou, "the exact time in the app's window: saved, Noite marked")

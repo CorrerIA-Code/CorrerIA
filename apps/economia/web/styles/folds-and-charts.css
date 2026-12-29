@@ -14,7 +14,7 @@ input.field,select.field{min-height:var(--altura)}
 /* O padrão da família: sem linha entre as opções; o que depende de uma chave num quadro embaixo dela; o ícone antes do título de cada opção e campo;
    a seta nas abas que não cabem; toda seção fecha e abre pelo cabeçalho */
 .panel.settings .set-row{border-top:0}
-/* Entre uma opção e outra, 20 px, como no GerencIA (o vão do cartão, 18 px desde a 1.138.0, mais 1 px de cada lado; antes, 42 px) */
+/* Entre uma opção e outra, 20 px, como no GerencIA (o vão do cartão, 18 px, mais 1 px de cada lado; antes, 42 px) */
 .panel.settings > .set-row{padding-top:1px;padding-bottom:1px}
 .sub-op{padding:0 0 14px 26px}
 .sub-box{padding:12px 14px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
@@ -93,7 +93,7 @@ input.field,select.field{min-height:var(--altura)}
 *::-webkit-scrollbar-button{display:none}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}
 }
-/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+/* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de lista, por dentro; com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
    borda dele) */
 .menu-row:focus-visible,.side-link:focus-visible,.side-item:focus-visible,.row:focus-visible,.hist-row:focus-visible,.item:focus-visible,.deal:focus-visible{outline-offset:-2px}
@@ -215,7 +215,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .rel-marca b span{color:var(--accent-text)}
 .rel-marca small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .rel-raio svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linejoin:round;display:block}
-/* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+/* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
   :where(.brand.marca, .dobrar-tudo, input.switch, .ml-como > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary) { position: relative; }
   :where(.brand.marca, .dobrar-tudo, input.switch, .ml-como > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }

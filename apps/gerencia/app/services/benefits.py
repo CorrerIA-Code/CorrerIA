@@ -6,16 +6,16 @@ import threading
 import time
 from datetime import date, datetime
 
-from integrations import avisos_gerencia as avisos
-from services import beneficios
+from integrations import notify_gerencia as avisos
+from services import benefit_reading
 from services import calc
-from services import milhas
+from services import miles
 from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
 from integrations import home_assistant
 from services import investment_offers, savings_tips
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def beneficios_ler(corpo):
@@ -23,7 +23,7 @@ def beneficios_ler(corpo):
     Da página e do texto, só fica o que está escrito lá (beneficios.limpar)."""
     origem = str(corpo.get("origem") or "")[:60]
     d, texto, arquivos, url = reading._fonte_ia(corpo, "Benefícios", vazio=bool(origem))
-    de = beneficios.nome_origem(d, origem)
+    de = benefit_reading.nome_origem(d, origem)
     # Sem print, texto nem página, só a conta (o banco e o nível) ou o fixo: o que a IA sabe dele, para conferir
     memoria = not texto and not arquivos
     if memoria and not de:
@@ -31,15 +31,15 @@ def beneficios_ler(corpo):
     fixo = next((r for r in d.get("recorrencias") or [] if origem.startswith("fixo:") and r.get("id") == origem[5:]), None)
     preco = calc.mensal_recorrencia(fixo) if fixo else 0  # o plano de agora: a IA só traz os mais caros
     conferir = texto if not arquivos else ""  # do print e da foto não há texto para conferir
-    opcoes = [] if origem else beneficios.origens(d)  # Sem De onde vêm, a IA diz de qual conta ou fixo vem cada um
+    opcoes = [] if origem else benefit_reading.origens(d)  # Sem De onde vêm, a IA diz de qual conta ou fixo vem cada um
     validas = {c for c, _ in opcoes}
     if settings.IA_MOCK:
         time.sleep(0.3)
         usage.registrar_uso("beneficios", "ai_task.simulada", 1500, 400, len(arquivos), 0.3, "ok")
-        dados = beneficios.simulados(beneficios.EXEMPLO_MEMORIA if memoria else texto if not arquivos else beneficios.EXEMPLO_ANEXO)
+        dados = benefit_reading.simulados(benefit_reading.EXEMPLO_MEMORIA if memoria else texto if not arquivos else benefit_reading.EXEMPLO_ANEXO)
     else:
-        mandar = beneficios.trechos(texto) if url else texto[:14000]
-        instr = beneficios.prompt(de, url, mandar, bool(arquivos), preco, memoria=memoria, conta=origem.startswith("conta:"), opcoes=opcoes)
+        mandar = benefit_reading.trechos(texto) if url else texto[:14000]
+        instr = benefit_reading.prompt(de, url, mandar, bool(arquivos), preco, memoria=memoria, conta=origem.startswith("conta:"), opcoes=opcoes)
         try:
             # Sem print, texto nem página, pesquisa no site oficial de hoje, pela IA Para pesquisar na internet
             dados = reading.ia_tarefa(d, "beneficios", "GerencIA: ler benefícios", instr, arquivos, uso="pesquisa" if memoria else None)
@@ -50,20 +50,20 @@ def beneficios_ler(corpo):
                 raise ValueError(str(e)) from None
             conferir = (texto + "\n" + extra).strip()
             try:
-                dados = reading.ia_tarefa(d, "beneficios", "GerencIA: ler benefícios", beneficios.prompt(de, "", conferir[:14000], preco=preco, conta=origem.startswith("conta:"), opcoes=opcoes))
+                dados = reading.ia_tarefa(d, "beneficios", "GerencIA: ler benefícios", benefit_reading.prompt(de, "", conferir[:14000], preco=preco, conta=origem.startswith("conta:"), opcoes=opcoes))
             except home_assistant.ErroHA as e2:
                 raise ValueError(str(e2)) from None
     parsed = prompts.extrair_json(dados)
-    itens, recusados = beneficios.limpar(parsed, conferir or None, validas)
-    metas, recusadas = beneficios.limpar_metas(parsed, conferir or None, validas)
+    itens, recusados = benefit_reading.limpar(parsed, conferir or None, validas)
+    metas, recusadas = benefit_reading.limpar_metas(parsed, conferir or None, validas)
     # Numa conta, o próximo nível e quanto pede (a mesma condição não vem de novo como oportunidade)
-    prox = beneficios.limpar_proximo(parsed, conferir or None) if origem.startswith("conta:") else None
+    prox = benefit_reading.limpar_proximo(parsed, conferir or None) if origem.startswith("conta:") else None
     if prox:
         metas = [m for m in metas if not (m["tipo"] == "investido" and abs(m["valor"] - prox["valor"]) < 0.01)]
     # O nível que a pessoa já tem (e o que ele pede para continuar nele) não é oportunidade, nem próximo nível
-    ja = beneficios.niveis_da_conta(d, origem)
-    metas = [m for m in metas if not beneficios.do_nivel_atual(m["ganha"], ja)]
-    if prox and beneficios.do_nivel_atual(prox["nivel"], beneficios.niveis_da_conta(d, origem, so_conta=True)):
+    ja = benefit_reading.niveis_da_conta(d, origem)
+    metas = [m for m in metas if not benefit_reading.do_nivel_atual(m["ganha"], ja)]
+    if prox and benefit_reading.do_nivel_atual(prox["nivel"], benefit_reading.niveis_da_conta(d, origem, so_conta=True)):
         prox = None
     if not itens and not metas and not prox:
         if memoria:
@@ -73,7 +73,7 @@ def beneficios_ler(corpo):
     if not settings.IA_MOCK:
         _conferir_sites(itens)
     if not origem:
-        beneficios.dar_origens(d, itens, metas)
+        benefit_reading.dar_origens(d, itens, metas)
     r = {"beneficios": itens, "oportunidades": metas, "recusados": recusados + recusadas, "origem": origem}
     if prox:
         r["proximo"] = prox
@@ -110,17 +110,17 @@ def beneficios_explicar(corpo):
     nome = str(corpo.get("nome") or "").strip()[:60]
     if not nome:
         raise ValueError("Dê um nome ao benefício.")
-    de = beneficios.nome_origem(d, str(corpo.get("origem") or "")[:60])
+    de = benefit_reading.nome_origem(d, str(corpo.get("origem") or "")[:60])
     if not settings.IA_MOCK and not savings_tips.ia_disponivel(d):
         raise ValueError(settings.SEM_IA + " Veja como configurar em Mais › Configurações › Integrações › IA.")
 
     def pedir(pesquisar):
         if settings.IA_MOCK:
             usage.registrar_uso("beneficios", "ai_task.simulada", 300, 80, 0, 0.1, "ok")
-            return beneficios.sobre(beneficios.explicado_simulado(nome))
-        dados = reading.ia_tarefa(d, "beneficios", "GerencIA: explicar benefício", beneficios.prompt_explicar(nome, de, pesquisar=pesquisar),
+            return benefit_reading.sobre(benefit_reading.explicado_simulado(nome))
+        dados = reading.ia_tarefa(d, "beneficios", "GerencIA: explicar benefício", benefit_reading.prompt_explicar(nome, de, pesquisar=pesquisar),
                           uso="pesquisa" if pesquisar else "conversa")
-        return beneficios.sobre(prompts.extrair_json(dados))
+        return benefit_reading.sobre(prompts.extrair_json(dados))
     # Primeiro pesquisando na internet; sem achar, ou com a IA de pesquisar fora do ar (outra que a de conversar), pelo que a IA de conversar sabe
     try:
         r = pedir(True)
@@ -160,9 +160,9 @@ def contas_com_cartao(d):
 def origens_lote(d, grupo):
     """As origens de um grupo, [(código, nome)]: cartoes, as contas com cartão; gerais, as contas sem cartão e os fixos; metas, todas."""
     if grupo == "metas":
-        return beneficios.origens(d)
+        return benefit_reading.origens(d)
     com = contas_com_cartao(d)
-    return [(c, n) for c, n in beneficios.origens(d) if (c in com) == (grupo == "cartoes")]
+    return [(c, n) for c, n in benefit_reading.origens(d) if (c in com) == (grupo == "cartoes")]
 
 
 def achados_ler():
@@ -278,7 +278,7 @@ BEN_AUTO_ARQ = os.path.join(settings.DATA_DIR, "beneficios_auto.json")
 
 def ben_auto_ler():
     try:
-        c = arquivos.ler_json(BEN_AUTO_ARQ)
+        c = safe_files.ler_json(BEN_AUTO_ARQ)
     except (OSError, ValueError):
         return {}
     return c if isinstance(c, dict) else {}
@@ -286,7 +286,7 @@ def ben_auto_ler():
 
 def _ben_auto_gravar(c):
     os.makedirs(settings.DATA_DIR, exist_ok=True)
-    arquivos.gravar(BEN_AUTO_ARQ, json.dumps(c, ensure_ascii=False, indent=1))
+    safe_files.gravar(BEN_AUTO_ARQ, json.dumps(c, ensure_ascii=False, indent=1))
 
 
 def _nome_ben(t):
@@ -378,21 +378,21 @@ def milhas_ler(corpo):
     if settings.IA_MOCK:
         time.sleep(0.3)
         usage.registrar_uso("milhas", "ai_task.simulada", 1500, 400, len(arquivos), 0.3, "ok")
-        dados = milhas.simulados(texto if not arquivos else milhas.EXEMPLO_ANEXO)
+        dados = miles.simulados(texto if not arquivos else miles.EXEMPLO_ANEXO)
     else:
-        mandar = milhas.trechos(texto) if url else texto[:14000]
+        mandar = miles.trechos(texto) if url else texto[:14000]
         try:
-            dados = reading.ia_tarefa(d, "milhas", "GerencIA: ler milhas", milhas.prompt(programa, nivel, url, mandar, bool(arquivos)), arquivos)
+            dados = reading.ia_tarefa(d, "milhas", "GerencIA: ler milhas", miles.prompt(programa, nivel, url, mandar, bool(arquivos)), arquivos)
         except home_assistant.ErroHA as e:
             extra = prompts.pdf_texto(arquivos[0][0]) if arquivos and arquivos[0][1] == "application/pdf" else ""
             if not extra:
                 raise ValueError(str(e)) from None
             conferir = (texto + "\n" + extra).strip()
             try:
-                dados = reading.ia_tarefa(d, "milhas", "GerencIA: ler milhas", milhas.prompt(programa, nivel, "", conferir[:14000]))
+                dados = reading.ia_tarefa(d, "milhas", "GerencIA: ler milhas", miles.prompt(programa, nivel, "", conferir[:14000]))
             except home_assistant.ErroHA as e2:
                 raise ValueError(str(e2)) from None
-    lido, recusados = milhas.limpar(prompts.extrair_json(dados), conferir or None)
+    lido, recusados = miles.limpar(prompts.extrair_json(dados), conferir or None)
     if not lido:
         raise ValueError(("A IA citou coisas que não estão escritas " + ("na página" if url else "no texto") + ", então o GerencIA ignorou.")
                          if recusados else "A IA não achou milhas aqui.")

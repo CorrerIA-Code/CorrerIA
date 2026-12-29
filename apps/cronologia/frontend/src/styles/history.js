@@ -270,7 +270,7 @@ export const historyStyles = css`
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   /* O Todos, o último, sozinho na linha (duas pessoas: A e D em cima, o Todos embaixo), na largura toda; o mesmo no Quem fez dos Pontos avulsos.
-     Numa linha só (o .sc-linha do semcorte.js, no computador), fica como os outros. */
+     Numa linha só (o .sc-linha do no-clipping.js, no computador), fica como os outros. */
   .who-grid > .who-btn.todos:last-child:nth-child(odd),
   .chip-row:not(.sc-linha) > .pick.person.todos:last-child:nth-child(odd) {
     grid-column: 1 / -1;

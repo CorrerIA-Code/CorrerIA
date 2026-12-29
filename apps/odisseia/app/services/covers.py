@@ -4,12 +4,12 @@ import re
 import threading
 
 from integrations import igdb as G
-from integrations import livros as L
-from services import saidas as SD
+from integrations import book_search as L
+from services import leaving_soon as SD
 from integrations import tmdb as T
 from integrations import catalogs
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 ERROS = (T.ErroTMDB, G.ErroIGDB, L.ErroLivros, SD.ErroSaidas)
@@ -27,7 +27,7 @@ def gravar_capa(t, dado):
     if not dado:
         return
     nome = t["id"] + (".png" if dado[:4] == b"\x89PNG" else ".jpg")
-    arquivos.gravar(caminho_capa(nome), dado)
+    safe_files.gravar(caminho_capa(nome), dado)
     if t.get("capa") and t["capa"] != nome:
         apagar_capa(t["capa"])
     t["capa"] = nome

@@ -4,7 +4,7 @@
 # app Home Assistant on the phone doesn't print a page): the PDF downloads. In a frame (as in Home Assistant), the download goes through the top
 # page. A screen of the app (/relatorio), with the top of every screen (‹ Mais) and the side bar on the computer; the report is the part the server
 # makes (relatorio?parte=1) in the <rel-corpo>; the list and Baixar PDF on top; Voltar returns to where it was. The page of the server stays (the
-# frame check below). The charts of the history first, the same as in Mais › Gráficos (an invented history, historico_lib.py): the line of the late
+# frame check below). The charts of the history first, the same as in Mais › Gráficos (an invented history, history_lib.py): the line of the late
 # ones, created × done per week, the age, who did them and the repeated ones; in the PDF too. Ordem dos cartões at the end of the report, the sheet
 # of Agora and of the Gráficos: dragging and Mostrar change the screen and the PDF, for everyone at home.
 import os as _os
@@ -12,7 +12,7 @@ from pathlib import Path
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil, re
 from playwright.async_api import async_playwright
-from historico_lib import semear
+from history_lib import semear
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")

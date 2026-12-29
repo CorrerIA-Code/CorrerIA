@@ -78,7 +78,7 @@ function hbars(rows, conta = false, max = Math.max(...rows.map((x) => x.v), 1), 
 // Os números de uma linha, mês a mês, para quem não vê o desenho (como no PDF)
 const seriesNumbers = (series) => series.map((x) => `${x.label}, ${moneyR(x.v)}${x.prev ? " (previsão)" : ""}`).join("; ");
 // Os gráficos que levam a uma ação, cada um com a frase que diz se a notícia é boa ou ruim (na cor do sinal). As mesmas contas do graficos.py (o PDF
-// e a ferramenta indicadores do CorrerIA; o e2e_graficos_acao confere as frases). O Categorias dos consumíveis saiu: só contava.
+// e a ferramenta indicadores do CorrerIA; o e2e_action_charts confere as frases). O Categorias dos consumíveis saiu: só contava.
 const GAR_JANELA = 90;
 const cmpTxt = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // a ordem do Python (pelos códigos), não a do idioma
 const diaIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -125,7 +125,7 @@ function valiososData() {
       : [caros.length === 1 ? `O item de ${RS}1 mil ou mais tem foto.` : `Os ${plural(caros.length, "item", "itens")} de ${RS}1 mil ou mais têm foto.`, "bom"];
   return { linhas, total: caros.length, frase, sinal };
 }
-// Valor dos bens daqui a um ano (a Depreciação dos bens até a 1.215.0; com o Valor de hoje): o valor dos bens de 11 meses atrás a daqui a 12 (o 12º ponto é hoje); um bem
+// Valor dos bens daqui a um ano (a Depreciação dos bens; com o Valor de hoje): o valor dos bens de 11 meses atrás a daqui a 12 (o 12º ponto é hoje); um bem
 // conta do dia do valor dele
 function deprecData() {
   if (!deprecOn() || !bensOn()) return null;

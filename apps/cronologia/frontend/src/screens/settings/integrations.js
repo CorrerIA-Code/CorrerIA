@@ -1,9 +1,9 @@
 // Configurações: os avisos no celular e os cartões dos outros apps (CorrerIA, OdisseIA e GerencIA). Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { outroNaHora, outroFecha } from "../now/outro.js";
+import { outroNaHora, outroFecha } from "../now/other-number.js";
 import { plural, hm, dayDiff, dateShort } from "../../helpers/util.js";
-import { corPessoa } from "../family/donos.js";
+import { corPessoa } from "../family/calendar-owners.js";
 import { icon, initial, LATE_PRONTAS, LATE_MAX, emHoras } from "../routines/labels.js";
 
 export const IntegrationsPanels = (Base) =>

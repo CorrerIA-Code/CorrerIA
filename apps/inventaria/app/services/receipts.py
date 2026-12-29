@@ -7,13 +7,13 @@ import secrets
 import threading
 import time
 
-from services import separada
+from services import split_receipt
 from data import clean, store
 from helpers import text_inventaria as text
 from integrations import correria_browser, economia, gerencia
 from services import enabled, news
 import settings
-from integrations import codigo_barras
+from integrations import barcodes
 from shared import nfce
 
 
@@ -37,7 +37,7 @@ def _nfce_cache_ler(chave):
         for it in out["itens"]:  # Uma nota lida antes desta versão pode ter o IMEI no nome
             if isinstance(it, dict):
                 it.update({k: text.sem_ids(it[k]) or "Item da nota" for k in ("nome", "nome_original") if it.get(k)})
-        codigo_barras.aplicar_cache_ean(out.get("itens") or [], settings.EAN_CACHE_FILE)
+        barcodes.aplicar_cache_ean(out.get("itens") or [], settings.EAN_CACHE_FILE)
         return {**out, **_nfce_marcas(reg)}
 
 
@@ -242,7 +242,7 @@ def _nfce_gasto_separado(ger, payload, total, parcelas, antes, chave_n) -> dict:
     if not info:
         raise settings.ApiError(409, settings.GERENCIA_NAO_COMPARTILHA)
     linhas = [p for p in (ger.get("partes") if isinstance(ger.get("partes"), list) else [])[:500] if isinstance(p, dict)]
-    partes = separada.somar([(str(p.get("categoria") or "")[:80], p.get("valor")) for p in linhas], total) or [{"categoria": payload.get("categoria", ""), "valor": total}]
+    partes = split_receipt.somar([(str(p.get("categoria") or "")[:80], p.get("valor")) for p in linhas], total) or [{"categoria": payload.get("categoria", ""), "valor": total}]
     compra, tirou = antes or "nf-" + secrets.token_hex(8), not antes
     mudo = correria_browser.GASTO_DE_NOVO if _nfce_cache_ler(chave_n) else correria_browser.GASTO_DUVIDA
     _nfce_cache_atualizar(chave_n, {"compra": compra})
@@ -261,7 +261,7 @@ def _nfce_gasto_separado(ger, payload, total, parcelas, antes, chave_n) -> dict:
                 for p in linhas if p.get("escolha") is True]
     if escolhas:
         with store.STORE.lock:
-            store.STORE.settings["nota_categorias"] = separada.lembrar(nota_categorias(), escolhas)
+            store.STORE.settings["nota_categorias"] = split_receipt.lembrar(nota_categorias(), escolhas)
             store.STORE.save_settings()
     return {"gerencia_compra": compra, "gerencia_partes": partes}
 

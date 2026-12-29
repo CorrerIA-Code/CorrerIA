@@ -1,9 +1,9 @@
 // A tela aberta (o WebSocket): quem é, o que pode pedir e as rotas de cada pedido.
 import { pedidoDaTela } from "../shared/ha.js";
 import { VERSION } from "../helpers/version.js";
-import { ler as lerNovidades } from "../shared/novidades.js";
-import { avisoPara, escondido, historicoPara, vistos } from "../services/privado.js";
-import { panelOf } from "../integrations/integracao.js";
+import { ler as lerNovidades } from "../shared/release-notes.js";
+import { avisoPara, escondido, historicoPara, vistos } from "../services/private.js";
+import { panelOf } from "../integrations/shared-now.js";
 import { SessionBase } from "../shared/session.js";
 import { store, historico, ha, ai, compras, comprasOn, watchers, usuarioDe, soQuemAdministra, dizer } from "../services/context.js";
 import { correria, gravacoes, gravarTela, inventaria, broadcast } from "../services/wiring.js";
@@ -16,7 +16,7 @@ import { dataRoutes } from "./data.js";
 
 const NOVIDADES = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
 /**
- * What only who administers Home Assistant does (shared/administra.js), with the Importar of handleImport. A child or a guest with a user there
+ * What only who administers Home Assistant does (shared/admin-only.js), with the Importar of handleImport. A child or a guest with a user there
  * opened the app and erased it all.
  */
 const SO_QUEM_ADMINISTRA = { "memoria/versions/restore": "restaurar", "memoria/backups/restore": "restaurar", "memoria/data/erase": "zerar" };
@@ -118,7 +118,7 @@ export const sessionRoutes = {
   },
 
   // Marcar no Agora: the ticked lines of a sheet for one time of it (the text doesn't change)
-  // 1.104.0, Gráficos: o histórico (data/historico.js), para as contas da tela (services/graficos.js)
+  // 1.104.0, Gráficos: o histórico (data/history.js), para as contas da tela (services/chart-data.js)
   "memoria/historico"(id) {
     const uid = this.user.id;
     return this.result(id, historicoPara(historico.estado(), store.data, uid));

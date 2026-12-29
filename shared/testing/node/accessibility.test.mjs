@@ -1,8 +1,8 @@
-// O que a tela diz ao leitor de tela e a linha que se move e se apaga pelo teclado (accessibility.js), numa página de mentira (tests/_pagina.mjs) com
+// O que a tela diz ao leitor de tela e a linha que se move e se apaga pelo teclado (accessibility.js), numa página de mentira (tests/_page.mjs) com
 // o app dentro de um Shadow DOM, como nos apps em Lit. O leitor de tela de verdade e o navegador: o screen_reader.py.
 import { afterEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_pagina.mjs";
+import { novaPagina } from "./_page.mjs";
 
 novaPagina();
 globalThis.CSS ||= { escape: (s) => s };

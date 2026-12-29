@@ -6,8 +6,8 @@ import unittest.mock as mock
 from urllib.parse import parse_qs, urlsplit
 
 from _boot import UnitBase, server as S
-from test_u_apis_externas import _FakeApi
-from test_u_mercado import _esperar
+from test_u_external_apis import _FakeApi
+from test_u_market import _esperar
 
 
 def anuncio(titulo, preco, pid="", link="", **mais):
@@ -242,7 +242,7 @@ class MercadoLivreUnit(UnitBase):
         self.assertApiError(409, S.web_job, ia)  # a pesquisa da IA para com ela
 
     def test_a_ferramenta_diz_a_condicao(self):
-        from ai import ferramentas_inventaria as F
+        from ai import tools_inventaria as F
         self.usados = [anuncio("Furadeira Exemplo FE 650", 200.0, "MLB3000000001"), anuncio("Furadeira Exemplo FE 650", 240.0, "MLB3000000002")]
         r = json.loads(F.chamar("preco_mercado", {"id": self.furadeira["id"]}))
         self.assertEqual(r["anuncios"][0], {"condicao": "usado", "preco": 200, "loja": "Mercado Livre", "titulo": "Furadeira Exemplo FE 650"})

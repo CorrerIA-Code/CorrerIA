@@ -1,60 +1,60 @@
 import { historicoNaMemoria } from "../shared/memory-history.js";
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
 import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
-import "../shared/teclas.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
-import "../shared/abanova.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
-import "../shared/appsdosite.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
-import "../shared/dobrartudo.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
-import "../shared/semcorte.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
-import { TituloDataMixin } from "../screens/calendar/titulo-data.js";
-import { LembrarMixin } from "../screens/routines/lembrar.js";
-import { MemoriaIaMixin } from "../shared/memoria-ia.js";
-import { BuscaMixin, naoVeio } from "../shared/busca.js";
-import { GuardaMixin } from "../shared/guarda.js";
-import { DadosAvisoMixin } from "../shared/dados-aviso.js";
-import { AcessoMixin } from "../shared/acesso.js";
+import "../shared/keyboard-keys.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
+import "../shared/new-tab.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
+import "../shared/site-apps.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
+import "../shared/fold-all.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
+import "../shared/no-clipping.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
+import { TituloDataMixin } from "../screens/calendar/title-date.js";
+import { LembrarMixin } from "../screens/routines/remind.js";
+import { MemoriaIaMixin } from "../shared/ai-memory.js";
+import { BuscaMixin, naoVeio } from "../shared/search.js";
+import { GuardaMixin } from "../shared/unsaved-changes.js";
+import { DadosAvisoMixin } from "../shared/data-notice.js";
+import { AcessoMixin } from "../shared/access.js";
 import { ensureFonts } from "./fonts.js";
 import { detectDark } from "../api/api.js";
 import { EventStore } from "./events.js";
 import { ModelsMixin } from "../screens/routines/models.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { RewardsMixin } from "../screens/score/rewards.js";
-import { definir as definirFeriados } from "../../../rootfs/app/shared/feriados.js";
-import { useCalendar } from "../../../rootfs/app/services/vacinas-regras.js";
+import { definir as definirFeriados } from "../../../rootfs/app/shared/holidays.js";
+import { useCalendar } from "../../../rootfs/app/services/vaccine-rules.js";
 import { TasksMixin } from "../screens/routines/tasks.js";
 import { MemoriaMixin, recolherMs } from "../screens/now/memoria-card.js";
-import { AgoraResumoMixin } from "../screens/now/agora-resumo.js";
-import { AnexosMixin } from "../screens/routines/anexos-ui.js";
-import { MedInfoMixin } from "../screens/routines/medinfo-ui.js";
-import { AvisarMixin } from "../screens/calendar/avisar-ui.js"; // O Avisar antes
-import { TempoMixin } from "../screens/calendar/tempo-ui.js"; // A chuva nos compromissos e os avisos do INMET
+import { AgoraResumoMixin } from "../screens/now/now-summary.js";
+import { AnexosMixin } from "../screens/routines/attachments-ui.js";
+import { MedInfoMixin } from "../screens/routines/medicine-info-ui.js";
+import { AvisarMixin } from "../screens/calendar/notify-before-ui.js"; // O Avisar antes
+import { TempoMixin } from "../screens/calendar/weather-ui.js"; // A chuva nos compromissos e os avisos do INMET
 import { FootballMixin } from "../screens/settings/football.js";
-import { SairMixin } from "../screens/calendar/sair-ui.js"; // A hora de sair para o compromisso
-import { DiaristaMixin } from "../screens/now/diarista-ui.js"; // O dia da diarista
-import { VacinasMixin } from "../screens/family/vacinas-ui.js"; // Vacinas em dia
-import { DocumentosMixin } from "../screens/family/documentos-ui.js"; // Os documentos que vencem
-import { PreparosMixin } from "../screens/calendar/preparos-ui.js"; // Os preparativos da festa e da viagem
-import { CombinarMixin } from "../screens/calendar/combinar-ui.js"; // O horário livre para todos e o Mandar
-import { ContagemMixin } from "../screens/calendar/contagem-ui.js"; // Os dias que faltam
-import { MalaMixin } from "../screens/calendar/mala-ui.js"; // Os remédios da viagem
-import { ComoMixin } from "../screens/routines/como-ui.js"; // Como se faz, a folha do MemorIA
-import { MedidasMixin } from "../screens/family/medidas-ui.js"; // Peso, pressão e febre
-import { CarroMixin } from "../screens/family/carro-ui.js"; // O carro pelos quilômetros
-import { EtiquetaMixin } from "../screens/routines/etiqueta-ui.js"; // A Etiqueta de encostar
-import { AparelhoMixin } from "../screens/routines/aparelho-ui.js"; // O aparelho que marca a rotina
-import { FolhaMixin } from "../screens/routines/folha-ui.js"; // Levar para o médico
-import { MudouMixin } from "../screens/calendar/mudou.js"; // Outra pessoa mudou o compromisso com a janela aberta
-import { SonoMixin } from "../screens/now/sono-ui.js"; // A noite (o Google Health do Home Assistant)
-import { EstoqueMixin } from "../screens/routines/estoque-ui.js"; // Quanto resta do remédio
+import { SairMixin } from "../screens/calendar/leave-time-ui.js"; // A hora de sair para o compromisso
+import { DiaristaMixin } from "../screens/now/cleaner-ui.js"; // O dia da diarista
+import { VacinasMixin } from "../screens/family/vaccines-ui.js"; // Vacinas em dia
+import { DocumentosMixin } from "../screens/family/documents-ui.js"; // Os documentos que vencem
+import { PreparosMixin } from "../screens/calendar/preparations-ui.js"; // Os preparativos da festa e da viagem
+import { CombinarMixin } from "../screens/calendar/find-time-ui.js"; // O horário livre para todos e o Mandar
+import { ContagemMixin } from "../screens/calendar/countdown-ui.js"; // Os dias que faltam
+import { MalaMixin } from "../screens/calendar/travel-medicine-ui.js"; // Os remédios da viagem
+import { ComoMixin } from "../screens/routines/how-to-ui.js"; // Como se faz, a folha do MemorIA
+import { MedidasMixin } from "../screens/family/measures-ui.js"; // Peso, pressão e febre
+import { CarroMixin } from "../screens/family/car-ui.js"; // O carro pelos quilômetros
+import { EtiquetaMixin } from "../screens/routines/touch-tag-ui.js"; // A Etiqueta de encostar
+import { AparelhoMixin } from "../screens/routines/device-ui.js"; // O aparelho que marca a rotina
+import { FolhaMixin } from "../screens/routines/doctor-sheet-ui.js"; // Levar para o médico
+import { MudouMixin } from "../screens/calendar/edit-conflict.js"; // Outra pessoa mudou o compromisso com a janela aberta
+import { SonoMixin } from "../screens/now/sleep-ui.js"; // A noite (o Google Health do Home Assistant)
+import { EstoqueMixin } from "../screens/routines/stock-ui.js"; // Quanto resta do remédio
 import { cleanBlocos, cleanPedido, cleanQuadro } from "../screens/now/panel-cards.js";
-import { PainelMixin } from "../screens/now/painel.js";
-import { DataMixin } from "../screens/settings/datapanel.js";
-import { ApagadosMixin } from "../screens/settings/apagados.js"; // Dados › Apagados
-import { CopiasMixin } from "../screens/settings/copias.js"; // Dados, as cópias antigas no Google
-import "../shared/abrecaminho.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
+import { PainelMixin } from "../screens/now/wall-panel.js";
+import { DataMixin } from "../screens/settings/data-panel.js";
+import { ApagadosMixin } from "../screens/settings/deleted.js"; // Dados › Apagados
+import { CopiasMixin } from "../screens/settings/old-copies.js"; // Dados, as cópias antigas no Google
+import "../shared/open-path.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
 import { canonPath, openTab, openRoom, watchHaPath, haLink, janelaDe, novoDoCaminho } from "./routes.js";
 import { renderCronologiaGraficos } from "../screens/reports/charts.js";
-import { renderCronologiaRelatorio, relFiltroInicial } from "../screens/reports/graficos-relatorio.js";
+import { renderCronologiaRelatorio, relFiltroInicial } from "../screens/reports/charts-report.js";
 import { hexToRgba, plural, startOfDay, sameDay } from "../helpers/util.js";
 import { ligarFeriados, THEME_KEY, MODE_KEY, HOUR_H, EMBED, EMBED_CHAT, icon, LADO_CURTO, local } from "./keys.js";
 import { FoldsMixin } from "../components/folds.js";
@@ -89,7 +89,7 @@ const JANELA = typeof location !== "undefined" ? janelaDe(location.search) : nul
 // O histórico da janela na memória (a caixa de seleção e a de horário também não tocam no do navegador)
 if (JANELA && typeof window !== "undefined") historicoNaMemoria(window);
 
-class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement)))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))) {
+class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA"))))))))))))))))))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
     _busca: { state: true }, // A busca rápida ({chave: texto})
@@ -372,9 +372,9 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
     if (!this._ready || changed.has("_ready")) opening(!this._ready && !this._haFora && !this._bootError, this._dark); // a logo, até a agenda chegar
     this._mosaicoDepois(); // O mosaico do Agora (só no computador) e a seta de cada cartão (_setas)
     this._buscaConfig();
-    this._cfgPares(); // As Configurações em linhas de dois no computador (busca.js)
+    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
     this._buscaRecompensas();
-    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (busca.js)
+    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
     this._overSync();
     this.toggleAttribute("full", this._fullOn());
     this.toggleAttribute("janela", !!this._janela);

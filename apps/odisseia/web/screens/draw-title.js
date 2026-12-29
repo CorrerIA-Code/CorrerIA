@@ -65,7 +65,7 @@ export function folhaSorteio() {
     pe: t ? html`<button class="btn out" data-a="abrir-sorteado" data-id="${t.id}">${ic(TIPO[t.tipo][1], 'ic-s')}Ver a ficha</button>${ts.length > 1 ? html`<button class="btn pri" data-a="sorte-outro">${ic('dices', 'ic-s')}Sortear outro</button>` : ''}`
       : fora ? html`<button class="btn out" data-a="ir-config" data-v="opcoes">${ic('tv', 'ic-s')}Streamings da casa</button>` : '' };
 }
-/* Os mesmos títulos do O que ver hoje passam em cada celular, na mesma ordem; o primeiro que todos querem é a resposta (o juntos.py). A escolha fica
+/* Os mesmos títulos do O que ver hoje passam em cada celular, na mesma ordem; o primeiro que todos querem é a resposta (o choose_together.py). A escolha fica
    no servidor: fechar a janela não sai dela, e o cartão do Agora traz de volta. Só para quem tem login: cada um responde no seu */
 export const juntosDe = () => (S.e.juntos || {}).agora || null;
 export const juntosPodem = () => { const p = (S.e.juntos || {}).pode || []; return p.length > 1 && p.includes(S.e.eu) ? p : []; };

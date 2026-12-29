@@ -1,6 +1,6 @@
 """A Conversa: o que ela vê e as respostas."""
 import base64
-from shared import central_ia
+from shared import central_ai
 import json
 from shared import manual
 import os
@@ -246,7 +246,7 @@ def chat_prompt(messages: list[dict], screen: dict, user: str | None, anexos: in
 def chat_com_arquivos(prompt: str, entity: str, anexos: list, tarefa: str = "InventarIA: conversa"):
     """A conversa com os arquivos junto (pelo caminho único, ia_gerar: a pasta media do Home Assistant, apagados depois,
     ou, pelo CorrerIA, em base64; o nome do arquivo não vai)."""
-    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ia.eh_central(entity):
+    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
         raise settings.ApiError(500, restore.SEM_MIDIA)
     return requests.ia_gerar(tarefa, prompt, entity, [(dado, tipo) for dado, tipo, _ in anexos], timeout=180)
 
@@ -275,7 +275,7 @@ def ai_chat(body: dict, user: str | None) -> dict:
     prompt = chat_prompt(msgs, body.get("screen") or {}, user, len(anexos), do_manual)
     # com arquivo, a IA de ler fotos (a da conversa pode não aceitar anexos)
     entity = requests.photo_entity() if anexos else requests.chat_entity()
-    if not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK and not central_ia.eh_central(entity):
+    if not settings.SUPERVISOR_TOKEN and not settings.AI_MOCK and not central_ai.eh_central(entity):
         raise settings.ApiError(503, restore.NO_API)
     with usage.AiCall("chat", "ai_task.simulado" if requests.simulado(entity) else entity, prompt, images=len(anexos)) as call:
         if requests.simulado(entity):

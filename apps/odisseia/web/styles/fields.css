@@ -19,7 +19,7 @@ textarea.inp { resize: vertical; min-height: 96px; display: block; }
 :root[data-theme="light"] { --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667180' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 /* Em cima e embaixo, 6 px: o nome que vai para a linha de baixo cabe nos mesmos 50 px, com a letra e o ícone de sempre */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--altura); padding: 6px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1.5px solid var(--line-2); background: var(--card-2); color: var(--text); text-decoration: none; white-space: nowrap; }
-/* a auditoria UX de 9/12: o nome numa linha só; sem lugar, o semcorte.js tira o ícone da fileira e só depois quebra o nome */
+/* a auditoria UX de 9/12: o nome numa linha só; sem lugar, o no-clipping.js tira o ícone da fileira e só depois quebra o nome */
 /* a ação principal em verde, as escolhas na cor do app */
 .btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
 /* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */

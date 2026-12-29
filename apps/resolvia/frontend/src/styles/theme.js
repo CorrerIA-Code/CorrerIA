@@ -9,7 +9,7 @@ export const themeStyles = css`
     /* Os mesmos cantos nos 8 apps: o cartão, e o botão, a escolha e o campo */
     --rv-r-card: 20px;
     --rv-r-ctl: 12px;
-    /* the background and the cards are the ones of the Home Assistant theme (hatema.js, the same in all the apps); the
+    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
        grays come from them and the text, so every app of the family has the same background */
     --rv-bg: var(--ha-bg-light, #fafafa);
     --rv-surface: var(--ha-card-light, #ffffff);

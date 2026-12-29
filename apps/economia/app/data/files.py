@@ -4,7 +4,7 @@ import json
 from data import config, documents
 from services import price_history
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def ler_json(path, padrao=None):
@@ -33,7 +33,7 @@ def gravar_json(path, dado, modo=None):
     if doc:
         documents._gravar_no_banco(doc, documents._limpo(dado))
     else:
-        arquivos.gravar(path, json_bytes(dado, 2), modo)
+        safe_files.gravar(path, json_bytes(dado, 2), modo)
     if path == settings.OFERTAS:  # O preço de hoje de cada item da lista entra no histórico de preços
         try:
             price_history.anotar_precos(of=dado)

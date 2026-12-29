@@ -1,25 +1,25 @@
 """O inventário no banco: abrir, ler, salvar e a volta de um arquivo que não abre."""
-from shared import banco
+from shared import database
 import json
 import os
 import shutil
 import threading
 from datetime import datetime
 
-from services import apagados
+from services import deleted_items
 from data import (
     clean, files, store_attachments, store_categories, store_history, store_items, store_merge, store_queries,
     store_restore, store_rooms, store_sold, store_tastes, store_touch_tags,
 )
 from helpers import dates
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------------------
 # Armazenamento
 
-# Um banco só, o /data/inventaria.db (banco.py). O read_json e o write_json_atomic levam ao banco quem pede um destes arquivos pelo nome (DO_BANCO).
+# Um banco só, o /data/inventaria.db (database.py). O read_json e o write_json_atomic levam ao banco quem pede um destes arquivos pelo nome (DO_BANCO).
 # As chaves, as fotos, os anexos, o que vem da internet e se refaz e os avisos já mandados continuam em arquivos
 DOCS = {
     "inventario": {"arquivo": "inventario.json", "principal": True,
@@ -56,16 +56,16 @@ def _visoes() -> dict:
     fim = [("criado_em", "$.createdAt"), ("mudou_em", "$.updatedAt")]
     usado = ("(SELECT group_concat(json_extract(x.dados, '$.name'), ', ') FROM json_each(itens.dados, '$.usedIn') u JOIN comodos x ON x.id = u.value)")
     return {
-        "v_itens": banco.colunas("itens", [("id", "id"), ("nome", "$.name"), ("comodo", comodo("itens")), ("zona", "$.zone"), ("categoria", cat), *comuns,
+        "v_itens": database.colunas("itens", [("id", "id"), ("nome", "$.name"), ("comodo", comodo("itens")), ("zona", "$.zone"), ("categoria", cat), *comuns,
                                            ("conferido", "$.checked"), ("observacao", "$.flag"), *fim], area("")),
-        "v_bens": banco.colunas("itens", [("id", "id"), ("nome", "$.name"), ("categoria", cat), *comuns, *fim], area("bens")),
-        "v_consumiveis": banco.colunas("itens", [
+        "v_bens": database.colunas("itens", [("id", "id"), ("nome", "$.name"), ("categoria", cat), *comuns, *fim], area("bens")),
+        "v_consumiveis": database.colunas("itens", [
             ("id", "id"), ("nome", "$.name"), ("categoria", categoria("itens", "categorias_consumiveis", settings.CONS_CATS)), ("detalhes", "$.details"),
             ("dura_dias", "$.dur"), ("dura_desde", "$.durAt"), ("validade", "$.validade"), ("lote", "$.lote"), ("usado_em", usado), *fim], area("consumiveis")),
-        "v_vendidos": banco.colunas("vendidos", [
+        "v_vendidos": database.colunas("vendidos", [
             ("id", "id"), ("nome", "$.name"), ("comodo", "$.soldRoom"), ("categoria", categoria("vendidos", "categorias", settings.CATS)), ("valor", "$.value"),
             ("vendido_por", "$.soldValue"), ("vendido_em", "$.soldAt")]),
-        "v_comodos": banco.colunas("comodos", [
+        "v_comodos": database.colunas("comodos", [
             ("id", "id"), ("codigo", "$.code"), ("nome", "$.name"), ("tipo", "$.kind"),
             ("itens", "(SELECT count(*) FROM itens i WHERE json_extract(i.dados, '$.room') = comodos.id)"),
             ("valor", "(SELECT coalesce(sum(json_extract(i.dados, '$.value')), 0) FROM itens i WHERE json_extract(i.dados, '$.room') = comodos.id)")]),
@@ -76,7 +76,7 @@ def _visoes() -> dict:
                               "json_extract(g.dados, '$.preco_medio') AS preco_medio, json_extract(g.dados, '$.preco_min') AS preco_menor, "
                               "json_extract(g.dados, '$.preco_max') AS preco_maior, json_extract(g.dados, '$.preco_novo') AS preco_novo, "
                               "json_extract(g.dados, '$.at') AS visto_em FROM geral g WHERE g.doc = 'precos_mercado' ORDER BY g.ordem",
-        "v_uso_ia": banco.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.calls"), ("tokens", "$.tokens"), ("segundos", "$.seconds"), ("erros", "$.errors"),
+        "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.calls"), ("tokens", "$.tokens"), ("segundos", "$.seconds"), ("erros", "$.errors"),
                                                   ("sem_limite", "$.quota"), ("custo_dolar", "$.custo_usd")]),
     }
 
@@ -99,7 +99,7 @@ def nome_da_versao() -> str:
     return name
 
 
-BANCO = banco.Banco(settings.DATA_DIR, "inventaria", DOCS, _visoes(), settings.VERSION, lambda *a: settings.log.info("%s", " ".join(str(x) for x in a)), _ficou_de_fora)
+BANCO = database.Banco(settings.DATA_DIR, "inventaria", DOCS, _visoes(), settings.VERSION, lambda *a: settings.log.info("%s", " ".join(str(x) for x in a)), _ficou_de_fora)
 
 
 class Store(store_history.Historico, store_queries.Consultas, store_categories.Categorias, store_items.Itens, store_sold.Vendidos, store_tastes.Gostos, store_merge.Juntar, store_attachments.Anexos, store_rooms.Comodos, store_touch_tags.TouchTags, store_restore.Conferencia):
@@ -115,7 +115,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
         self.ruim, self.voltou = False, ""
         self._no_disco, self._opcoes_no_disco = "", "{}"  # o que está gravado: uma gravação que falha volta a memória para cá
         self.recebendo: set = set()  # os vendidos com o recebimento indo agora para o GerencIA (só na memória)
-        self.apagados = apagados.Apagados(settings.APAGADOS_ARQ, files.read_json, files.write_json_atomic)
+        self.apagados = deleted_items.Apagados(settings.APAGADOS_ARQ, files.read_json, files.write_json_atomic)
         self._lado: tuple = ()  # o último item que passou entre a casa e os Consumíveis, como era: (id, o updatedAt de depois, o item)
 
     # -- carga e gravação
@@ -157,7 +157,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
             if not isinstance(self.settings, dict):
                 raise ValueError
         except (ValueError, OSError):
-            settings.log.warning("As opções não abriram: valem as opções padrão; a cópia delas fica em %s", arquivos.guardar_ruim(BANCO.caminho() if os.path.exists(BANCO.arquivo) else settings.SETTINGS_FILE, log=settings.log.error, marca=".corrompido-") or "(não deu)")
+            settings.log.warning("As opções não abriram: valem as opções padrão; a cópia delas fica em %s", safe_files.guardar_ruim(BANCO.caminho() if os.path.exists(BANCO.arquivo) else settings.SETTINGS_FILE, log=settings.log.error, marca=".corrompido-") or "(não deu)")
             self.settings = {}
         self._opcoes_no_disco = json.dumps(self.settings, ensure_ascii=False)
         self.prune_history()  # quem vinha de uma versão que guardava mais cópias fica só com as últimas
@@ -170,7 +170,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
         """Os dados não abrem (cartão com defeito, desligou no meio): guarda uma cópia do arquivo e volta ao que há de mais novo que abre,
         uma versão anterior ou a cópia do dia do banco. A data dela fica em voltou.json, para o Agora avisar também depois de reiniciar.
         Sem nada bom, ou sem conseguir guardar a cópia, nada é gravado por cima (ruim). de_novo: já estava assim (não enche o registro)."""
-        copia = arquivos.guardar_ruim(BANCO.caminho(), log=settings.log.error, marca=".corrompido-")
+        copia = safe_files.guardar_ruim(BANCO.caminho(), log=settings.log.error, marca=".corrompido-")
         if not de_novo:
             settings.log.error("os dados não abriram (%s); a cópia do arquivo fica em %s", err, copia or "(não deu para guardar)")
         motivos = files.read_json_ok(os.path.join(settings.HISTORY_DIR, settings.HISTORY_REASONS), {}) or {}
@@ -202,7 +202,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
         except OSError as e:  # não deu para olhar agora
             settings.log.warning("Banco: sem a conferência: %s", e)
             return
-        if nao and arquivos.guardar_ruim(BANCO.arquivo, log=settings.log.error, marca=".corrompido-"):
+        if nao and safe_files.guardar_ruim(BANCO.arquivo, log=settings.log.error, marca=".corrompido-"):
             try:
                 BANCO.repor("inventario", self.data)
                 settings.log.warning("Banco: refeito (%s)", nao)
@@ -251,7 +251,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
             if self.ruim:
                 if not novo:
                     raise settings.ApiError(409, settings.NAO_ABRIU)
-                arquivos.guardar_ruim(BANCO.caminho(), log=settings.log.error, marca=".corrompido-")  # a cópia que não deu para fazer ao abrir
+                safe_files.guardar_ruim(BANCO.caminho(), log=settings.log.error, marca=".corrompido-")  # a cópia que não deu para fazer ao abrir
             self.snapshot_if_due()
             self.data["rev"] = int(self.data.get("rev", 0)) + 1
             self.data["updatedAt"] = dates.now_iso()
@@ -262,7 +262,7 @@ class Store(store_history.Historico, store_queries.Consultas, store_categories.C
                 files.write_json_atomic(settings.DATA_FILE, self.data)
         except Exception as e:
             self.data = json.loads(self._no_disco)
-            if isinstance(e, (OSError, banco.Estragou)):
+            if isinstance(e, (OSError, database.Estragou)):
                 raise settings.nao_gravou(e) from e
             raise
         self._no_disco = novo_texto

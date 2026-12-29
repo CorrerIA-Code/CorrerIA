@@ -4,7 +4,7 @@
 import asyncio
 
 from base_e2e import check, resumo
-from estados import tela
+from states import tela
 
 PAYLOAD = '<img src=x onerror="window.ENTROU=1">'
 CFG = {"lista": [{"produto": "Café", "compras": []}, {"produto": f"Chá {PAYLOAD}", "compras": []}],

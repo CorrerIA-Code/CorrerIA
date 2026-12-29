@@ -1,19 +1,19 @@
 // frontend/src: usage-panel.js (Uso da IA), look.js (Aparência), swipe.js (arrastar para trocar de aba)
-// and datapanel.js (Mais › Configurações › Dados).
+// and data-panel.js (Mais › Configurações › Dados).
 import "./_lit.mjs";
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, fire, labels, controls, render, fakeHass, hostOf } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/uso-nomes.js";
+import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
 import { themePicker, colorPicker, lookStyles, colorOfDay } from "../frontend/src/shared/look.js";
 import { swipeStart, swipeEnd, slideIn } from "../frontend/src/shared/swipe.js";
-import { DataMixin } from "../frontend/src/screens/datapanel.js";
-import { DadosAvisoMixin } from "../frontend/src/shared/dados-aviso.js";
+import { DataMixin } from "../frontend/src/screens/data-panel.js";
+import { DadosAvisoMixin } from "../frontend/src/shared/data-notice.js";
 import { PALETTE } from "../frontend/src/helpers/util.js";
 import { local } from "./_helpers.mjs";
-import { doPainel } from "./_painel.mjs";
+import { doPainel } from "./_panel.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday
 const icon = (n) => html`<i data-icon=${n}></i>`;
@@ -313,7 +313,7 @@ describe("swipe", () => {
   });
 });
 
-// ------------------------------------------------------------------ datapanel.js
+// ------------------------------------------------------------------ data-panel.js
 
 describe("data panel: Mais › Configurações › Dados", () => {
   class Base extends DadosAvisoMixin(hostOf(DataMixin)) {
@@ -352,7 +352,7 @@ describe("data panel: Mais › Configurações › Dados", () => {
     await p._loadBackups();
     const t = text(p._renderDataPanel());
     assert.match(t, /Planilha \(CSV\).*Baixar CSV.*Baixar JSON.*Baixar ZIP.*Banco de dados \(SQLite\) .*Baixar banco/);
-    // 2.107.0 (PADROES.md): the backups in a window, Ver backups
+    // The backups in a window, Ver backups
     assert.match(t, /Criar backup Ver backups Criar backup sozinho Um por semana\. Ficam os 10 últimos\. Apagados Os itens apagados ficam aqui por 30 dias\. Ver apagados Importar/);
     assert.doesNotMatch(t, /pequeno\.zip/);
     click(p._renderDataPanel(), /Ver backups/);

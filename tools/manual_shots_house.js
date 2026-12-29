@@ -154,7 +154,7 @@
         ano("cronologia", "CronologIA", 640, "rotinas feitas", [48, 50, 55, 52, 58, 49, 60, 54, 51, 57, 53, 53], [["Beto", 330], ["Ana", 310]], ["O compromisso que mais se repetiu foi Pilates: 46 vezes."]),
         ano("odisseia", "OdisseIA", 23, "títulos vistos", [2, 1, 3, 1, 2, 2, 4, 1, 2, 1, 2, 2], [["Ana", 14], ["Beto", 9]], ["O gênero do ano foi Aventura."]),
       ] });
-      R["api/mcps"] = ok({ mcps: [{ id: "x1", nome: "Notas do trabalho", url: "https://notas.exemplo.com/mcp", ligado: true, todos: true, lendo: false, erro: "", onde: "notas.exemplo.com", token: false, assunto: "anotações do trabalho", fora: [], direto: [], ferramentas: ["ver_notas", "procurar", "criar_nota", "mudar_nota"].map((nome, k) => ({ nome, descricao: "", muda: k > 1 })) }] });
+      R["api/mcps"] = ok({ extras: [{ app: "mcp_brasil", nome: "MCP Brasil", resumo: "CEP, dólar, feriados, saúde, marés e notícias" }], mcps: [{ id: "x1", nome: "Notas do trabalho", url: "https://notas.exemplo.com/mcp", ligado: true, todos: true, lendo: false, erro: "", onde: "notas.exemplo.com", token: false, assunto: "anotações do trabalho", fora: [], direto: [], ferramentas: ["ver_notas", "procurar", "criar_nota", "mudar_nota"].map((nome, k) => ({ nome, descricao: "", muda: k > 1 })) }] });
       Object.assign(E.aprovar, { ligado: true });
       Object.assign(E.webhook, { https: true, certificado: "casa.exemplo.com", cert_nome: "casa.exemplo.com", cert_vence: ymd(70), cert_confere: true });
       const novos = {

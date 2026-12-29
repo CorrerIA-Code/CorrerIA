@@ -4,9 +4,9 @@ import os
 import re
 import socket
 
-from ai import ferramentas_correria as ferramentas
-from ai import ia_correria as ia
-from services import rondas
+from ai import tools_correria as ferramentas
+from ai import ai_correria as ia
+from services import rounds
 from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store
@@ -123,7 +123,7 @@ def estado(chave=None):
         # As rondas: o prazo do aviso, os cômodos atrasados (conferidos de hora em hora) e as últimas 30 do histórico
         "rondas": {"ligado": config.rondas_ligadas(c), "escolha": c["rondas_on"], "avisar_dias": c["ronda_dias"], "prazos": c["ronda_prazos"], "hora": c["ronda_hora"], "para": c["ronda_para"], "celular": c["ronda_aviso"],
                    **notices._atrasados_para_tela(settings.ESTADO.get("rondas_atrasadas")),
-                   "historico": [{"ronda": rondas.RONDAS[x["ronda"]]["nome"], "onde": x.get("onde") or "", "em": x["em"], "pessoa": x.get("pessoa") or "", "perguntas": x.get("perguntas") or 0} for x in round_steps.historico_rondas()[-30:][::-1]]},
+                   "historico": [{"ronda": rounds.RONDAS[x["ronda"]]["nome"], "onde": x.get("onde") or "", "em": x["em"], "pessoa": x.get("pessoa") or "", "perguntas": x.get("perguntas") or 0} for x in round_steps.historico_rondas()[-30:][::-1]]},
         "resumo": {"dia": c["resumo"], "semana": c["resumo_semana"], "hora": c["resumo_hora"], "para": c["resumo_para"]},
         "aprovar": {"ligado": c["aprovar"], "para": c["aprovar_para"]},
         "pronto": bool(c["numero_id"] and c["token"] and c["segredo"]),

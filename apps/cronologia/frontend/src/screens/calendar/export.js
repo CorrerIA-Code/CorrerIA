@@ -1,7 +1,7 @@
 // Exportar os eventos (.ics) e as janelas de quem não acha o calendário. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { outroBotao, datasLinha, datasTexto } from "../now/outro.js";
-import { corCal } from "../family/donos.js";
+import { outroBotao, datasLinha, datasTexto } from "../now/other-number.js";
+import { corCal } from "../family/calendar-owners.js";
 import { ymd, fromYmd, startOfDay, addDays, addMonths, isoLocal } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 

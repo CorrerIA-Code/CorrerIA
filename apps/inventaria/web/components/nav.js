@@ -33,7 +33,7 @@ export function renderSide() {
   const el = $("#side");
   const cur = base;
   const cr = (name) => (cur.name === name ? { 'aria-current': 'page' } : null);
-  // Cada link leva o data-caminho do abanova.js (a rota sem o #), que abre a tela no painel do Home Assistant numa aba nova
+  // Cada link leva o data-caminho do new-tab.js (a rota sem o #), que abre a tela no painel do Home Assistant numa aba nova
   desenhar(html`
       <div class="side-alto"><a class="brand" href="#/" tabindex="-1" aria-label="InventarIA: ir para o Agora" title="Agora">${BRAND}${CURTO ? "" : html`<span class="brand-name">Inventar<span>IA</span></span>`}</a>${dobraLado()}</div>
       <nav class="nav" aria-label="Seções">

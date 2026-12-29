@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from services import golpe
+from services import scam_signs
 
 API = os.environ.get("CORRERIA_SAFE_BROWSING", "https://safebrowsing.googleapis.com/v5")
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
@@ -72,7 +72,7 @@ def expressions(url):
     ends_open = path.endswith(("/", "/.", "/.."))
     path = re.sub(r"/+", "/", "/" + "/".join(pieces) + ("/" if ends_open and pieces and pieces[-1] else ""))
     path, host = _escape(path), _escape(host)
-    names, root, words = [host], golpe.raiz(host), host.split(".")
+    names, root, words = [host], scam_signs.raiz(host), host.split(".")
     if not is_ip:
         size = len(root.split("."))
         names += [name for name in (".".join(words[-n:]) for n in range(size, size + 4)) if name != host and len(name) < len(host)]
@@ -151,7 +151,7 @@ class Checker:
 
     def lines(self, text):
         """(os sinais, os fatos) para a resposta do «É golpe?»; vazios sem a chave ou sem um link."""
-        links = golpe.links(text) if self.get_key() else []
+        links = scam_signs.links(text) if self.get_key() else []
         if not links:
             return [], []
         try:
@@ -163,7 +163,7 @@ class Checker:
             return [], []
         if not found:
             return [], [f"{'O link não está' if len(links) == 1 else 'Os links não estão'} na lista de sites suspeitos do Google. Isso não prova que é seguro."]
-        name = lambda link: golpe.shown_host(link)  # noqa: E731
+        name = lambda link: scam_signs.shown_host(link)  # noqa: E731
         return [f"O site **{name(link)}** está na lista do Google como {KINDS[kind]}. Aviso dado pelo Google: {ADVISORY}" for link, kind in found.items()], []
 
 

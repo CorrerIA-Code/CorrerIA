@@ -8,7 +8,7 @@ const TRAIL = /[.,;:!?…'"»”’*]$/;
 // [Nome](https://…) — the address may have balanced parentheses (Wikipedia) — or a bare address. Ou a foto, [Foto ab12cd3h].
 const LINK_RE = /\[([^[\]\n]{1,200})\]\((https?:\/\/[^\s()<>]+(?:\([^\s()<>]*\)[^\s()<>]*)*)\)|((?:https?:\/\/|www\.)[^\s<>"]+)|\[Foto ([a-z0-9]{7}[hvq])\](?!\()/gi;
 
-// A foto da folha, no lugar em que ela aparece: «[Foto ab12cd3h]» (data/fotos.js). Um link com esse nome continua um link.
+// A foto da folha, no lugar em que ela aparece: «[Foto ab12cd3h]» (data/photos.js). Um link com esse nome continua um link.
 export const FOTO_ID = /^[a-z0-9]{7}[hvq]$/;
 const FOTO = "\\[Foto ([a-z0-9]{7}[hvq])\\](?!\\()";
 
@@ -17,7 +17,7 @@ export const fotosDe = (text) => [...String(text || "").matchAll(new RegExp(FOTO
 /** Como a foto fica escrita na folha. */
 export const marcaDaFoto = (id) => `[Foto ${id}]`;
 
-/** O que se sabe de cada foto desta folha (page.fotos, ai/olhar.js), só o das que estão nela e limpo: {id: texto}. */
+/** O que se sabe de cada foto desta folha (page.fotos, ai/look-at-photos.js), só o das que estão nela e limpo: {id: texto}. */
 export const MAX_DITO = 600;
 export const ditoLimpo = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, MAX_DITO);
 export function ditosDe(p) {

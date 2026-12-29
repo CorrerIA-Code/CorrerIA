@@ -1,5 +1,5 @@
 // A ligação da tela com o servidor do app (/ws e os POST) e com o Home Assistant em volta (tema, pessoa, vibração, endereço).
-import { conferirAcesso, pedirAcesso, semAcesso } from "./acesso.js";
+import { conferirAcesso, pedirAcesso, semAcesso } from "./access.js";
 import { APP } from "../core/app.js";
 import { falha, semFrase, NAO_DEU, SEM_CONEXAO, SEM_RESPOSTA } from "./phrases.js";
 
@@ -36,7 +36,7 @@ export class AppConnection {
     this.url = url;
     this.onStatus = onStatus;
     this.onHa = onHa;
-    this.onDados = onDados; // the data that did not open or is not being saved (dados-aviso.js)
+    this.onDados = onDados; // the data that did not open or is not being saved (data-notice.js)
     this.comLimite = comLimite;
     this.fila = fila;
     this.haUp = true; // the app has Home Assistant (the server says when it goes away and comes back)
@@ -244,7 +244,7 @@ export class ApiBase {
     this.haHandlers.push(fn);
   }
 
-  /** What happened to the data file ({voltou, nao_abriu, falha, sem_banco}); null: nothing to say (dados-aviso.js). */
+  /** What happened to the data file ({voltou, nao_abriu, falha, sem_banco}); null: nothing to say (data-notice.js). */
   onDados(fn) {
     this.dadosHandlers.push(fn);
   }
@@ -276,7 +276,7 @@ export class ApiBase {
     return this.meu(`memoria_ia/${acao}`, payload);
   }
 
-  /** Opções › Quem abre este app (acesso.js). */
+  /** Opções › Quem abre este app (access.js). */
   acesso(corpo) {
     return pedirAcesso(corpo);
   }

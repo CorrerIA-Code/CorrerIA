@@ -77,14 +77,14 @@ export const FullScreen = (Base) => class extends Base {
       // Anotações fecha o YouTube como fecha a Conversa
       const guest = c.youtube_aberto ? "youtube" : c.spotify_aberto ? "spotify" : c.aberta ? "conversa" : "";
       const memo = on ? this._renderMemoBtn(!!(EMBED_CHAT && guest), () => tell(guest)) : nothing;
-      // 1.193.0 (o CorrerIA 1.120.0): o YouTube entre as Anotações e o Conversar; o toque manda {painel: "youtube"}
+      // O YouTube entre as Anotações e o Conversar; o toque manda {painel: "youtube"}
       const yt = EMBED_CHAT && on && c.youtube
         ? html`<button class="full-btn yt-btn ${c.youtube_aberto ? "on" : ""}" aria-pressed=${c.youtube_aberto ? "true" : "false"} @click=${() => tell("youtube")} aria-label="YouTube" title="YouTube">${icon("youtube")}<span class="top-lbl">YouTube</span></button>`
         : nothing;
       const spotify = EMBED_CHAT && on && c.spotify
         ? html`<button class="full-btn spotify-btn ${c.spotify_aberto ? "on" : ""}" aria-pressed=${c.spotify_aberto ? "true" : "false"} @click=${() => tell("spotify")} aria-label="Spotify" title="Spotify">${icon("music")}<span class="top-lbl">Spotify</span></button>`
         : nothing;
-      // 1.252.0 (o CorrerIA 1.181.0): a Visita, que tira os remédios e as contas do painel; o toque manda {painel: "visita"}
+      // A Visita, que tira os remédios e as contas do painel; o toque manda {painel: "visita"}
       const comVisita = this._comVisita();
       const visitaDiz = comVisita ? "Visita em casa: mostrar tudo de novo" : "Visita em casa: esconder o dinheiro, os remédios e as contas";
       const visita = EMBED_CHAT && on && c.visita != null

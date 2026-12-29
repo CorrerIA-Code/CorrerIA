@@ -15,7 +15,7 @@ import { toast } from "../shared/toast.js";
 import { iaOn } from "./chat.js";
 import { deNovo } from "./home.js";
 
-// data-resultados: a seta para baixo na busca vai para as capas (o teclas.js)
+// data-resultados: a seta para baixo na busca vai para as capas (o keyboard-keys.js)
 export const grade = (rs, o) => html`<ul class="cartazes" ?data-resultados=${o === 'busca'}>${rs.map((r, i) => cartaz(r, i, o))}</ul>`;
 // Uma fonte não respondeu e as outras sim: o que falta, em vez de um «Nada com esse nome» que não é verdade
 const falhasAdd = fs => !(fs || []).length ? '' : html`<div class="add-msg">${fs.map(f => html`<p class="lead">${f}</p>`)}<div class="acoes"><button class="btn out" data-a="add-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></div>`;

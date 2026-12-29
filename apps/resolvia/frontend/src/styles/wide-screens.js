@@ -18,7 +18,7 @@ export const wideScreensStyles = css`
       --pe-baixo: 22px;
       animation-name: rv-pop;
     }
-    /* A pergunta «Salvar as mudanças?» (guarda.js) no mesmo meio das outras, ao lado da barra; a página que é só a janela não tem barra (as caixas
+    /* A pergunta «Salvar as mudanças?» (unsaved-changes.js) no mesmo meio das outras, ao lado da barra; a página que é só a janela não tem barra (as caixas
        de escolha, que abrem fora do app: www/index.html) */
     .root:not(.janela) .sair-fundo {
       padding-left: calc(var(--rv-side-w) + 20px);

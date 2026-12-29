@@ -1,7 +1,7 @@
 # CronologIA 1.24.0: Feito on any event: green in the calendar like a dose taken, out of A seguir, Desfazer. One happening now and marked Feito loses
 # the background of "now" (the color of the calendar) in the list.
 import os as _os
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")

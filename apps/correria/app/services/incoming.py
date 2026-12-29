@@ -1,16 +1,16 @@
 """O que chega pelo WhatsApp: a mensagem, a foto e a ronda."""
 import base64
-from shared import fala
+from shared import speech_text
 import os
 import re
 import threading
 import time
 
 from integrations import apps
-from integrations import casa
-from services import golpe
-from ai import ia_correria as ia
-from services import rondas
+from integrations import house_assist
+from services import scam_signs
+from ai import ai_correria as ia
+from services import rounds
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server
 import context
@@ -68,7 +68,7 @@ def tratar(m, nome_perfil, c):
             try:
                 bruto, _ = wa.midia((m.get("audio") or {}).get("id"))
                 texto = context.FALA.texto(bruto, "ogg", config.ler_config()["fala"])
-            except (whatsapp.ErroWhatsApp, fala.ErroFala) as e:
+            except (whatsapp.ErroWhatsApp, speech_text.ErroFala) as e:
                 messages.registrar("recebida", pessoa["nome"], "[áudio]")
                 if isinstance(e, whatsapp.ErroWhatsApp):  # A Meta não deu o áudio: o motivo fica no registro
                     settings.log("WhatsApp (áudio):", e.tecnico)
@@ -106,7 +106,7 @@ def responder_texto(wa, de, pessoa, texto, ja_registrada=False, mudanca="", foto
     if diz is not None:  # O texto de fora não fica na conversa que a IA lê
         answer.guardar_pendente(k, None)
         eu_app = {"app": "_ia", "nome": "CorrerIA"}
-        messages.guardar_conversa(de, texto if diz in (golpe.PEDE, golpe.JA_DISSE) else golpe.NA_HISTORIA, golpe.sem_trechos(diz), eu_app)
+        messages.guardar_conversa(de, texto if diz in (scam_signs.PEDE, scam_signs.JA_DISSE) else scam_signs.NA_HISTORIA, scam_signs.sem_trechos(diz), eu_app)
         enviar(wa, de, pessoa, diz, eu_app)
         return
     rw = ronda_whatsapp(de, pessoa, texto)  # «ronda», «próxima», «voltar» e «sair»
@@ -144,7 +144,7 @@ def _ronda_pelo_nome(disps, resto):
     """(a ronda, o que sobrou do texto) pelo nome sem «Ronda» e sem o artigo («da noite», «noite», «de compras»); (None, resto) sem achar."""
     alvo = _sem_artigo(resto)
     for d in sorted(disps, key=lambda x: -len(x["nome"])):
-        chave = _sem_artigo(casa.dobrar(d["nome"]).replace("ronda", "", 1))
+        chave = _sem_artigo(house_assist.dobrar(d["nome"]).replace("ronda", "", 1))
         if chave and (alvo == chave or alvo.startswith(chave + " ")):
             return d, alvo[len(chave):].strip()
     return None, resto
@@ -161,14 +161,14 @@ def ronda_whatsapp(de, pessoa, texto):
         round_steps.sair_da_ronda(k)
         RONDAS_WA.pop(k, None)
         return None
-    t = re.sub(r"\s+", " ", casa.dobrar(texto)).strip().rstrip(".!?").strip()
+    t = re.sub(r"\s+", " ", house_assist.dobrar(texto)).strip().rstrip(".!?").strip()
     r = round_steps.RONDAS_ATIVAS.get(k)
     if r and time.time() - r.get("em", 0) > RONDA_WA_HORAS * 3600:
         round_steps.sair_da_ronda(k)
         r = None
     esc = RONDAS_WA.pop(k, None)
     if r:
-        nome = rondas.RONDAS.get(r["id"], {}).get("nome", "Ronda")
+        nome = rounds.RONDAS.get(r["id"], {}).get("nome", "Ronda")
         if SAIR_RONDA_RE.match(t):
             round_steps.sair_da_ronda(k)
             return f"Saí da {nome}.", None
@@ -218,7 +218,7 @@ def ronda_whatsapp(de, pessoa, texto):
         if alvo.isdigit() and 1 <= int(alvo) <= len(d["onde"]):
             onde = d["onde"][int(alvo) - 1]
         elif alvo:
-            onde = (next((c for c in d["onde"] if casa.dobrar(c) == alvo), None) or next((c for c in d["onde"] if casa.dobrar(c).startswith(alvo)), None)
+            onde = (next((c for c in d["onde"] if house_assist.dobrar(c) == alvo), None) or next((c for c in d["onde"] if house_assist.dobrar(c).startswith(alvo)), None)
                     or (alvo.title()[:60] if d["livre"] else ""))
         if not onde:
             if do_comodo and alvo:  # não é um cômodo: a mensagem é outra coisa
@@ -226,7 +226,7 @@ def ronda_whatsapp(de, pessoa, texto):
             RONDAS_WA[k] = {"ronda": d["id"]}
             return (f"{d['nome']}: qual cômodo? Escreva o nome." if d["livre"]
                     else _lista_numerada(f"{d['nome']}: qual cômodo?", d["onde"], "Responda com o número ou o nome.")), None
-    etapas = [e["id"] for e in d["etapas"] if rondas.vale_em(rondas.etapa_de(d["id"], e["id"]), onde)]
+    etapas = [e["id"] for e in d["etapas"] if rounds.vale_em(rounds.etapa_de(d["id"], e["id"]), onde)]
     if not etapas:
         return "Nenhuma pergunta desta ronda vale neste cômodo.", None
     r = round_steps.RONDAS_ATIVAS[k] = {"id": d["id"], "onde": onde, "i": 0, "etapas": etapas, "opcoes": d["opcoes"]}
@@ -299,7 +299,7 @@ def tratar_anexo(wa, m, de, pessoa):
     messages.registrar("recebida", pessoa["nome"], f"[{rot}] {legenda}".strip())
     no_album = "wa:" + whatsapp.canonico(de) in ALBUM  # A foto seguinte do mesmo álbum vai junto com a primeira
     # O print do «é golpe?» vai pelo mesmo caminho; o arquivo sem essa pergunta segue para o app das notas e contas
-    print_ = mime in ia.LEITURA["anexo"] and (time.time() - scam_check.GOLPE_PEDE.get("wa:" + whatsapp.canonico(de), 0) < scam_check.GOLPE_SEG or bool(golpe.separar(legenda)[0]))
+    print_ = mime in ia.LEITURA["anexo"] and (time.time() - scam_check.GOLPE_PEDE.get("wa:" + whatsapp.canonico(de), 0) < scam_check.GOLPE_SEG or bool(scam_signs.separar(legenda)[0]))
     if no_album or print_ or answer.foto_para_ferramenta(legenda, mime, messages.ultimo_app(de)):
         # Uma foto para guardar (numa tarefa): fica à mão e a IA com as ferramentas decide onde
         try:

@@ -2,7 +2,7 @@
 import re
 import threading
 
-from services import graficos_inventaria as graficos
+from services import charts_inventaria as graficos
 from shared import nfce
 from ai import speech
 from data import backup, store

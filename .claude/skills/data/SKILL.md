@@ -1,13 +1,13 @@
 ---
 name: data
-description: Use antes de guardar uma coisa nova num app CorrerIA, mudar o formato do que já está guardado, criar um arquivo no /data, mexer em banco.py, banco.js, no DOCS ou no VISOES do servidor, no backup, no Exportar, no Importar, nas Versões anteriores ou no Começar do zero. Explica o banco SQLite dos apps - documentos, tabelas, visões para Excel e Power BI, primeira abertura e cópias.
+description: Use antes de guardar uma coisa nova num app CorrerIA, mudar o formato do que já está guardado, criar um arquivo no /data, mexer em database.py, database.js, no DOCS ou no VISOES do servidor, no backup, no Exportar, no Importar, nas Versões anteriores ou no Começar do zero. Explica o banco SQLite dos apps - documentos, tabelas, visões para Excel e Power BI, primeira abertura e cópias.
 ---
 
 # Os dados no banco
 
-Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `shared/python/banco.py` (os 5 em Python) ou pelo
-`shared/node/banco.js` (os 3 em Node): o começo de cada um explica o combinado inteiro. O código chama alguns documentos por um nome de arquivo,
-o `arquivo` deles no `DOCS` (nos apps em Python, em `app/data/`; nos em Node, no `data/tabelas.js`): esse arquivo não existe no `/data`.
+Cada app guarda os dados da casa num arquivo SQLite, `/data/<app>.db`, só pelo `shared/python/database.py` (os 5 em Python) ou pelo
+`shared/node/database.js` (os 3 em Node): o começo de cada um explica o combinado inteiro. O código chama alguns documentos por um nome de arquivo,
+o `arquivo` deles no `DOCS` (nos apps em Python, em `app/data/`; nos em Node, no `data/tables.js`): esse arquivo não existe no `/data`.
 
 ## Onde guardar uma coisa nova
 
@@ -39,6 +39,6 @@ fica na tela: o `settings.md` da skill `ui-standards`.
 
 ## Provar
 
-- O `test_banco_modulo.py` e o `banco.test.mjs`, em `shared/testing`, já provam o módulo. No app, teste: gravar e ler igual, abrir
+- O `test_database_module.py` e o `database.test.mjs`, em `shared/testing`, já provam o módulo. No app, teste: gravar e ler igual, abrir
   um banco sem o campo novo, exportar e importar de volta, e o que acontece com o arquivo estragado.
-- Mudou o `banco.py` ou o `banco.js` em `shared/`? Rode `python3 tools/build.py` e os testes de todos os apps que o usam.
+- Mudou o `database.py` ou o `database.js` em `shared/`? Rode `python3 tools/build.py` e os testes de todos os apps que o usam.

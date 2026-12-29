@@ -6,10 +6,10 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - Celular primeiro (390 px; nada passa da largura em 320 px); com 1000 px ou mais, a barra lateral (`#lado`) no lugar da de
   baixo e as janelas no meio. Tema claro e escuro.
 - **Os botões de uma janela** vão no `pe` da folha, nunca no fim do `corpo`: o `pintarJanela` deixa o pé preso no fim dela.
-  Janela nova com botões entra na lista `janelas()` do `tests/test_tela_pe.py`.
+  Janela nova com botões entra na lista `janelas()` do `tests/test_screen_window_footer.py`.
 - A barra de baixo: **Agora**, **Mídias** (a rota é `/buscar`), o **+** (Adicionar, só o ícone), **Concluídos** e **Mais**; sem guardar o que foi concluído, os **Gráficos** no lugar do Concluídos (e fora do Mais).
-- **Caixas de seleção no visual do app** (`selectsheet.js`): a temporada e o episódio são `<select class="inp select">`.
-- Ícones: `cab()` e `card()` (o cabeçalho com o ícone), `lbl()` (o ícone pequeno antes do título de cada campo) e `ICONE_TELA`; o `padrao()` do `tests/test_tela.py` confere os cartões e os botões.
+- **Caixas de seleção no visual do app** (`select-sheet.js`): a temporada e o episódio são `<select class="inp select">`.
+- Ícones: `cab()` e `card()` (o cabeçalho com o ícone), `lbl()` (o ícone pequeno antes do título de cada campo) e `ICONE_TELA`; o `padrao()` do `tests/test_screen.py` confere os cartões e os botões.
 - Contrair e expandir: o `cab()` com `data-dobra` e `odisseia-fechadas` no localStorage.
 - O cartão **Novidades para ler** do **Agora** (`novasLer`: uma linha por jogo acompanhado com novidade nova; a novidade conta como lida quando a lista dela aparece na tela, `olharNov` e `novVisto`, não ao abrir a ficha) e o número vermelho ao lado do **Agora** (`numeroAgora`): quantas linhas o cartão tem, e nada mais do OdisseIA conta; escondido ou desligado, sem número. As por ler (`nov_novas`) vão no `novas` do estado e do `/api/rev`, sem mudar a `rev`, e na ferramenta `agora`.
 - O **ingresso** que abre o **Agora** (`ingresso`): o número é o do `sensor.odisseia_sai_hoje` e as contas de baixo são o Na lista e o Em andamento do Relatório; mudou uma, mude a outra. No celular ele vem logo embaixo do título; no computador é o primeiro do `.g-mosaico`, com um cartão ao lado (o `mosaicoGrade` o põe na largura toda quando, sozinho na coluna, ele ficaria comprido demais). Não fecha nem entra na Ordem dos cartões.
@@ -21,8 +21,8 @@ Como cada padrão é feito aqui. As regras de todos estão na skill `ui-standard
 - **Gráficos**: cada gráfico dos Gráficos traz `frase` e `sinal` (`ruim`, `bom`, `neutro`) e leva a uma ação; contagem parada não entra. Os de `rel: true` (`SO_RELATORIO`: gêneros, plataformas, categorias) só no Relatório. O que está parado usa o log do andamento (`prog_registrar` no `salvar`, nunca segura a gravação) e, antes dele, o `atualizado`. A ferramenta `indicadores` (`relatorio.indicadores`, os ids no DOCS) sai das mesmas funções da tela; com `graficos: true`, menos de 6 KB.
 - No **Concluídos**, **Agrupar por Nenhum** é um grupo só ("Títulos") e o Abrir/Fechar tudo dos grupos aparece mesmo assim.
 - **«Como faço para…?»**: a pergunta de como usar o app (`como`, no `manual.py`) leva ao pedido da Conversa os trechos do
-  `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › O que sai**`) viram o Abrir (`abrecaminho.js`). Por isso, todo
-  caminho do manual vai por inteiro, com os nomes da tela: o `test_como_usar.py` abre um por um.
+  `DOCS.md`; os caminhos em negrito (`**Mais › Configurações › Opções › O que sai**`) viram o Abrir (`open-path.js`). Por isso, todo
+  caminho do manual vai por inteiro, com os nomes da tela: o `test_how_to_use.py` abre um por um.
 - **O site do CorrerIA**: o cartão ou a frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de
   aparecer. O resto: a skill `self-hosted`.
 - **Ordenar por**: `filtrados()` não ordena; quem ordena é o `ordenarPor`, dentro de cada grupo. De início, Mídias vai pelo `criado` e Concluídos pelo `visto_em`, os mais novos primeiro; o toque no escolhido inverte, e o título sem o dado fica no fim. **Capas** no computador é a parede (`cartazTit`, a peça do Adicionar); no celular, a linha com a capa.

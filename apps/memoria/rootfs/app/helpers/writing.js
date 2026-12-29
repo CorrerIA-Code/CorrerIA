@@ -1,5 +1,5 @@
 // The small rules of writing in the notebooks, shared by the screen (frontend) and the tools of the CorrerIA
-// (ai/ferramentas.js), so a sheet changed from the WhatsApp, the Claude or the Gemini comes out as if written here.
+// (ai/tools.js), so a sheet changed from the WhatsApp, the Claude or the Gemini comes out as if written here.
 import { ditosDe, fotosDe, linkMarkdown, marcaDaFoto, semFotos } from "./links.js";
 
 /** O máximo de letras de uma folha: o servidor recusa mais, e a tela reparte (dividirTexto). */

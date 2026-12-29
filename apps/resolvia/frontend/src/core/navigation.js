@@ -285,7 +285,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     ];
   }
 
-  /** As telas do Mais e as abas das Configurações pelo nome, para o abrecaminho.js. */
+  /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
   _mapaTelas() {
     return {
       telas: this._moreRows().map(([path, , nome]) => [path, nome]),

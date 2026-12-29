@@ -7,7 +7,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from services import fotos_compra
+from services import purchase_photos
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import cronologia, web
@@ -358,8 +358,8 @@ def fotos_da_lista(nomes=(), cfg=None):
         return out
     cons = restock._consumiveis_guardados() if out["tem"] else []
     for n in nomes:
-        c = fotos_compra.acha(n, cons)
-        x = {**({"foto": c["foto"], "nome": c["nome"]} if c else {}), **fotos_compra.ultimo([spending.pagos_de(n), spending.pagos_de(c["nome"]) if c else []])}
+        c = purchase_photos.acha(n, cons)
+        x = {**({"foto": c["foto"], "nome": c["nome"]} if c else {}), **purchase_photos.ultimo([spending.pagos_de(n), spending.pagos_de(c["nome"]) if c else []])}
         if x:
             out["itens"][n] = x
     return dict(out, total=sum(1 for c in cons if c.get("foto")), aviso=restock._CONS_GUARDADOS.get("aviso") or "" if out["tem"] else "")

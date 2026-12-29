@@ -10,15 +10,15 @@ from datetime import date
 from tests.base import INDICES, RAIZ, Servidor, ServidorFalso, importar_servidor
 S = importar_servidor()
 from ai import chat  # noqa: E402
-from ai import ferramentas_gerencia as F  # noqa: E402
+from ai import tools_gerencia as F  # noqa: E402
 from ai import prompts  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 from data import tables  # noqa: E402
-from services import avista  # noqa: E402
+from services import cash_or_installments  # noqa: E402
 from services import calc  # noqa: E402
-from services import financia  # noqa: E402
+from services import financing  # noqa: E402
 from services import investment_tax as tax  # noqa: E402
-from services import reserva  # noqa: E402
+from services import emergency_fund  # noqa: E402
 
 BEFORE, AFTER = date(2026, 12, 29), date(2027, 1, 4)
 with open(os.path.join(RAIZ, "app", "tables", "investment-tax.json"), encoding="utf-8") as f:
@@ -108,7 +108,7 @@ class TestRate(unittest.TestCase):
 
 
 class TestMath(unittest.TestCase):
-    """As contas do calc.py, do avista.py e do financia.py com o imposto da tabela."""
+    """As contas do calc.py, do cash_or_installments.py e do financing.py com o imposto da tabela."""
 
     def lci(self, **more):
         return {"id": "i", "nome": "LCI Sol", "tipo": "lci", "indexador": "cdi_pct", "taxa": 100, "valor": 1000, "liquidez": "diaria", **more}
@@ -127,9 +127,9 @@ class TestMath(unittest.TestCase):
     def test_cash_or_installments_and_prepaying(self):
         d = {**self.house(self.lci(aplicado_em="2027-01-02")), "lancamentos": [], "recorrencias": [], "categorias": [], "bancos": []}
         exempt = {**d, "investimentos": [self.lci(aplicado_em="2026-01-02")]}
-        self.assertGreater(avista.comparar(d, 1000, 12, 90, AFTER)["dif"], avista.comparar(exempt, 1000, 12, 90, AFTER)["dif"], "rendendo menos, parcelar vale menos")
-        loan = financia.limpar([{"id": "f", "nome": "Carro", "tipo": "carro", "valor": 30000, "juros": 1.2, "juros_em": "mes", "vezes": 36, "primeira": "2027-02-01"}])[0]
-        self.assertLess(financia.simular(d, loan, 5000, hoje=AFTER)["renderia"], financia.simular(exempt, loan, 5000, hoje=AFTER)["renderia"])
+        self.assertGreater(cash_or_installments.comparar(d, 1000, 12, 90, AFTER)["dif"], cash_or_installments.comparar(exempt, 1000, 12, 90, AFTER)["dif"], "rendendo menos, parcelar vale menos")
+        loan = financing.limpar([{"id": "f", "nome": "Carro", "tipo": "carro", "valor": 30000, "juros": 1.2, "juros_em": "mes", "vezes": 36, "primeira": "2027-02-01"}])[0]
+        self.assertLess(financing.simular(d, loan, 5000, hoje=AFTER)["renderia"], financing.simular(exempt, loan, 5000, hoje=AFTER)["renderia"])
 
     def test_as_a_cdb(self):
         value = lambda inv, today=AFTER: calc.equivalente(inv, INDICES, today)["valor"]  # noqa: E731
@@ -138,7 +138,7 @@ class TestMath(unittest.TestCase):
         self.assertEqual(value({**self.lci(), "tipo": "cdb", "aliquota": 0}), round(100 / 0.85, 2), "a alíquota da pessoa vale")
 
     def test_reits_stay_out_of_the_emergency_fund(self):
-        self.assertEqual(reserva.investimentos({"investimentos": [self.lci(), {**self.lci(), "tipo": "fii"}, {**self.lci(), "tipo": "acoes"}]}), [self.lci()])
+        self.assertEqual(emergency_fund.investimentos({"investimentos": [self.lci(), {**self.lci(), "tipo": "fii"}, {**self.lci(), "tipo": "acoes"}]}), [self.lci()])
 
     def test_the_first_day_survives_a_balance_update(self):
         inv = self.lci(data_valor="2026-06-01")

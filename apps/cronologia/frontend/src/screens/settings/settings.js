@@ -1,7 +1,7 @@
 // Mais e Configurações: o menu, a aparência, as opções e o atalho no celular. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { themePicker, colorPicker } from "../../shared/look.js";
-import { temTudo } from "../../shared/busca.js";
+import { temTudo } from "../../shared/search.js";
 import { aboutPage } from "../../shared/about.js";
 import { MENU, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
@@ -146,7 +146,7 @@ export const SettingsScreen = (Base) => class extends Base {
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._app("feriados", true) !== false} @change=${(e) => this._saveAppPrefs({ feriados: e.target.checked ? null : false })} aria-label="Feriados" /><span class="track"></span></label>
         </div>
       </div>
-      ${'' /* 1.193.0 (os Anexos): a receita e a bula são dados de saúde; só com isto vão ao Gemini Notebook */}
+      ${'' /* A receita e a bula são dados de saúde; só com isto vão ao Gemini Notebook */}
       <div class="panel">
         ${this._secHead("paperclip", "Anexos")}
         <div class="row switch-row">

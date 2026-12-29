@@ -41,7 +41,7 @@ ul.rd-etapas > li:last-child { border-bottom: 0; }
 @media (max-width: 480px) { #google .dados-acoes.dois, #outlook .dados-acoes.dois, #notebook .dados-acoes.dois { grid-template-columns: 1fr; } }
 /* Criar backup e Ver backups numa linha também em 320 px (o texto não quebra: o ícone sai antes) */
 .dados-acoes.dois .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
-/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+/* O Criar backup e o Ver backups ficam com o ícone; o no-clipping.js quebra o nome antes */
 @media (min-width: 1000px) { .dados-acoes { grid-template-columns: 280px; justify-content: end; } .dados-acoes.dois { grid-template-columns: 280px 280px; } }
 /* «Os dados não abriram» na coluna da Conversa ao lado da Tela cheia: os dois botões dividem a linha dela */
 body.cheia #dados-aviso .dados-acoes.dois { grid-template-columns: 1fr 1fr; justify-content: stretch; }

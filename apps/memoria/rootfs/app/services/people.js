@@ -1,7 +1,7 @@
 // As pessoas da casa: quem está usando, quem escreveu e o que cada uma pode ver.
 import { default as path } from "node:path";
-import { PessoasCronologia } from "../integrations/pessoas-cronologia.js";
-import { abre } from "../shared/acesso.js";
+import { PessoasCronologia } from "../integrations/cronologia-people.js";
+import { abre } from "../shared/access.js";
 import { SHARE_DIR, ha, acesso } from "./context.js";
 
 // The people and pets of the CronologIA with their colors (the buttons of a person here)

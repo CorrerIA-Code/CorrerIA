@@ -23,7 +23,7 @@ InventarIA e a leitura por IA (fatura, print, foto, mensagem ou fala).
 - **Quem abre**: nasce só para quem administra, porque são as finanças da casa. É conferido a cada pedido (`liberado()`, do
   `shared/python/http_app.py`). **Uma rota nova da tela passa pelo `permitido()`, sem exceção.**
 - **A versão fica em três lugares** (`config.yaml`, `app/settings.py` e `web/core/constants.js`), porque cada um é lido sozinho: quem escreve é o
-  `python3 tools/versao.py patch` (ou `minor`), e o `tests/test_versao.py` confere.
+  `python3 tools/bump_version.py patch` (ou `minor`), e o `tests/test_version.py` confere.
 
 ## Rodar no computador
 
@@ -33,7 +33,7 @@ GERENCIA_DEV=1 GERENCIA_IA_MOCK=1 GERENCIA_DATA=/tmp/g/data GERENCIA_SHARE=/tmp/
 ```
 
 Abra `http://localhost:8099`; em **Carregar exemplo** aparecem dados inventados. A prévia sem servidor sai em `preview/`
-(`tools/montar_previa.py`). As capturas do README: `tools/capturas_docs.py`.
+(`tools/build_preview.py`). As capturas do README: `tools/readme_shots.py`.
 
 ## O que mais escapa aqui
 

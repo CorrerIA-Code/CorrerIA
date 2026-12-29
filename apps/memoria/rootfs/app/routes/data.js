@@ -3,10 +3,10 @@ import { default as crypto } from "node:crypto";
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { pedidoDaTela } from "../shared/ha.js";
-import { NAO_ABRIU } from "../shared/dados-aviso.js";
+import { NAO_ABRIU } from "../shared/data-notice.js";
 import { VERSION } from "../helpers/version.js";
 import { backupZip, toCSV, parseImport, receberArquivo, listVersions, readVersion, fileStamp } from "../data/data.js";
-import { bancoPara, escondido, vistos } from "../services/privado.js";
+import { bancoPara, escondido, vistos } from "../services/private.js";
 import { download, log, SEC_HEADERS, sendJson } from "../shared/http.js";
 import { DEV, DATA_DIR, store, historico, backups, fotos, usuarioDe, soQuemAdministra, dizer } from "../services/context.js";
 import { gravarTela, broadcast } from "../services/wiring.js";
@@ -17,7 +17,7 @@ const MAX_IMPORT = (DEV && Number(process.env.MEMORIA_MAX_IMPORT)) || 500 * 1024
 /** Os dados e as opções: versões, backups, apagados e começar do zero. */
 export const dataRoutes = {
   // the card «Os dados não abriram» of Agora, read: it goes away for the whole house
-  // 1.128.0: Dados › Apagados: as folhas e os blocos apagados nos últimos 30 dias, e o Trazer de volta de cada um
+  // Dados › Apagados: as folhas e os blocos apagados nos últimos 30 dias, e o Trazer de volta de cada um
   "memoria/apagados/list"(id) {
     const uid = this.user.id;
     return this.result(id, store.guardados.lista(store.data).filter((x) => !escondido(store, x.id, uid)));

@@ -15,7 +15,7 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, pasta_temp, ServidorFalso
-from tests.test_servidor import esperar
+from tests.test_server import esperar
 S = importar_servidor()
 from integrations import chrome  # noqa: E402
 

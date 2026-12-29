@@ -111,7 +111,7 @@ async def main():
         await D.evaluate("() => { const c = document.querySelector('cronologia-app'); c._query = ''; c._go('/graficos'); }"); await D.wait_for_timeout(700)
         await d.locator(".page-title").first.click(); await D.keyboard.press("/"); await D.wait_for_timeout(700)
         check(await D.evaluate(FOCUSED) == "buscar", "/ opens the search from a screen without a Procurar")
-        # 1.224.0 (a tecla / nos 8 apps): com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
+        # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await d.locator(".side-link", has_text="Rotinas").click(); await D.wait_for_timeout(500)
         ONDE = """() => { const r = document.querySelector('cronologia-app').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
             return [i && i.type, (i && i.dataset.q) || '', !!(i && i.closest('.page')), !!k]; }"""

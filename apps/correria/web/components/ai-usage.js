@@ -51,11 +51,11 @@ export function grupoUso(k, por, ia) {
 }
 // De quando são os preços da conta: a última leitura do dia ou, antes da primeira, a tabela que veio com o app
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const pricesFrom = c => { const [year, month, day] = (c.precos_em || c.precos_de).split('-'); return day ? `Preços lidos em ${day}/${month}/${year}.` : `Preços de ${MONTHS[month - 1]} de ${year}.`; };
+const pricesFrom = c => { const [year, month, day] = String(c.precos_em || c.precos_de || '').split('-'); return !year ? '' : day ? `Preços lidos em ${day}/${month}/${year}.` : `Preços de ${MONTHS[month - 1]} de ${year}.`; };
 // o custo estimado das chamadas diretas (os tokens de verdade, pelos preços do dia)
 function custoDoMes(c) {
   if (!c || !(c.tipos || []).length) return '';
-  // (PADROES.md, «O alto das listas»): um cartão, a linha que fecha e abre (fechado, o escolhido ao lado) e as escolhas numa barra só
+  // : um cartão, a linha que fecha e abre (fechado, o escolhido ao lado) e as escolhas numa barra só
   const por = AGRUPAR_USO.some(([k]) => k === S.usoPor) ? S.usoPor : 'linha', grupos = {}, agF = guardada('correria-uso-por-fechado') === '1';
   for (const t of c.tipos) {
     const g = grupoUso(t.tipo, por, t.ia), x = grupos[g] || (grupos[g] = { nome: g, usd: 0, tokens: 0, chamadas: 0, buscas: 0 });

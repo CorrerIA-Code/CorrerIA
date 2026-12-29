@@ -78,7 +78,7 @@ export class SessionBase {
   }
 }
 
-/** As telas que chegam no /ws: só as do ingress (permitido(req)) e de quem pode abrir o app (acesso.js). nova(ws, req): a sessão. */
+/** As telas que chegam no /ws: só as do ingress (permitido(req)) e de quem pode abrir o app (access.js). nova(ws, req): a sessão. */
 export function ouveTelas(server, { permitido, acesso, usuarioDe, log, nova }) {
   server.on("upgrade", (req, socket, head) => {
     const url = parseUrl(req.url);

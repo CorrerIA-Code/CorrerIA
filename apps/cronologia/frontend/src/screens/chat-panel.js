@@ -3,11 +3,11 @@
 // the ResolvIA) and what its cards do (create an event, mark a routine done, a dose taken), after a tap.
 // Mixed into <cronologia-app>.
 import { ymd, hm, startOfDay, addDays, clip, rruleLabel } from "../helpers/util.js";
-import { kmFalta } from "./family/carro-ui.js";
+import { kmFalta } from "./family/car-ui.js";
 import { periodInfo, everyLabel, cadaLabel } from "../../../rootfs/app/services/kinds.js";
-import { dizQuem } from "../../../rootfs/app/services/reveza.js";
+import { dizQuem } from "../../../rootfs/app/services/take-turns.js";
 import { moreName } from "../core/routes.js";
-import { restaTexto } from "./routines/estoque-ui.js";
+import { restaTexto } from "./routines/stock-ui.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const ddmm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;

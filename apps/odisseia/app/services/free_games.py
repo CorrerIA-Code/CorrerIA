@@ -6,9 +6,9 @@ from datetime import datetime, timedelta
 
 from data import store
 from integrations import gamerpower
-from integrations import precos
+from integrations import game_prices
 from services import prices
-from services import regras as R
+from services import title_rules as R
 from services import stores
 import settings
 
@@ -21,8 +21,8 @@ _lock = threading.Lock()
 def _shown(d, games):
     """Os das lojas marcadas que valem hoje; o que o Grátis na Epic mostra fica só lá."""
     chosen, today = set(d["ajustes"]["free_stores"]), settings.agora_iso()[:10]
-    epic = {precos.norm(g["nome"]) for g in stores.precos_ler()["gratis"].get("itens") or []} if R.gratis_ligado(d) else set()
-    return [g for g in games if chosen & set(g["lojas"]) and (not g["ate"] or g["ate"] >= today) and not ("epic" in g["lojas"] and precos.norm(g["nome"]) in epic)]
+    epic = {game_prices.norm(g["nome"]) for g in stores.precos_ler()["gratis"].get("itens") or []} if R.gratis_ligado(d) else set()
+    return [g for g in games if chosen & set(g["lojas"]) and (not g["ate"] or g["ate"] >= today) and not ("epic" in g["lojas"] and game_prices.norm(g["nome"]) in epic)]
 
 
 def state(d):

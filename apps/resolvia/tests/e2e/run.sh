@@ -22,7 +22,7 @@ export E2E_APPS="${E2E_APPS:-resolvia}"
 proprio=""; [ -n "${E2E_TMP:-}" ] || proprio=1
 export E2E_TMP="${E2E_TMP:-$(mktemp -d)}"
 export TZ="${TZ:-America/Sao_Paulo}"
-export BRASILAPI_URL="${BRASILAPI_URL:-http://127.0.0.1:9/api}"  # os feriados: sem a BrasilAPI de verdade, a conta do shared/feriados.js
+export BRASILAPI_URL="${BRASILAPI_URL:-http://127.0.0.1:9/api}"  # os feriados: sem a BrasilAPI de verdade, a conta do shared/holidays.js
 mkdir -p "$E2E_TMP/shots" "$E2E_TMP/logs"
 
 cleanup() {

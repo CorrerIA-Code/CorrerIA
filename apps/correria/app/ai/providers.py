@@ -5,21 +5,21 @@ import time
 import urllib.request
 
 from ai import central
-from ai import modelos
+from ai import model_list
 from ai import openrouter
 from ai import prices
-from ai import provedores
+from ai import provider_apis
 from ai import home_ai
 import context
 from data import store
 from integrations import home_assistant
 from services import config, notices, state
 import settings
-from shared import ligacao
+from shared import app_link
 
 # ---------------------------------------------------------------- As IAs direto (o Claude, o Gemini, o ChatGPT e o OpenRouter) e a central dos apps
 def registrar_direta(tipo, modelo, uso_, segundos, erro):
-    """Uma chamada direta (Claude, Gemini, ChatGPT ou OpenRouter) no Uso da IA e no custo. O uso.py conta letras e divide por 4: aqui vão os tokens de
+    """Uma chamada direta (Claude, Gemini, ChatGPT ou OpenRouter) no Uso da IA e no custo. O usage_estimate.py conta letras e divide por 4: aqui vão os tokens de
     verdade vezes 4. A que deu erro depois de cobrada também entra no custo; sem lugar no disco para as contas, a resposta, já paga,
     segue para quem pediu."""
     u = uso_ or {}
@@ -38,12 +38,12 @@ def publicar_central(c=None):
     c = c or config.ler_config()
     if store.nao_abriu(settings.CONFIG_ARQ):
         return None
-    return context.CENTRAL.publicar(dict(c, openrouter_fotos=context.MODELOS.reads_photos("openrouter", c["openrouter_modelo"])), *ligacao.endereco("CORRERIA_URL_INTERNA", settings.PORTA))
+    return context.CENTRAL.publicar(dict(c, openrouter_fotos=context.MODELOS.reads_photos("openrouter", c["openrouter_modelo"])), *app_link.endereco("CORRERIA_URL_INTERNA", settings.PORTA))
 
 
 def _provedor(corpo):
     prov = corpo.get("provedor")
-    if prov not in modelos.FIXOS:
+    if prov not in model_list.FIXOS:
         raise ValueError("Provedor desconhecido.")
     return prov
 
@@ -68,17 +68,17 @@ def central_chave(corpo):
     lista = []
     try:
         if prov == "gemini":
-            provedores.testar_gemini(v)
+            provider_apis.testar_gemini(v)
         else:
             if prov == "openrouter":
                 openrouter.check_key(v)
-            lista = provedores.listar(prov, v)
-    except provedores.ErroProvedor as e:
+            lista = provider_apis.listar(prov, v)
+    except provider_apis.ErroProvedor as e:
         raise ValueError(str(e)) from None
     if prov == "gemini":
         try:
-            lista = provedores.listar_gemini(v)
-        except provedores.ErroProvedor as e:  # a chave vale (o vetor veio): a lista fica para a próxima hora
+            lista = provider_apis.listar_gemini(v)
+        except provider_apis.ErroProvedor as e:  # a chave vale (o vetor veio): a lista fica para a próxima hora
             settings.log(f"Modelos: não consegui ler a lista do Gemini agora: {e.tecnico}")
     with TRAVA_MODELOS:
         nova = not config.ler_config()[f"{prov}_chave"]
@@ -90,9 +90,9 @@ def central_chave(corpo):
     return state.estado()
 
 
-# ---------- O campo Modelo com a lista do Google, da Anthropic e da OpenAI (modelos.py) ----------
+# ---------- O campo Modelo com a lista do Google, da Anthropic e da OpenAI (model_list.py) ----------
 TRAVA_MODELOS = threading.Lock()  # quem muda o modelo ou a chave confere e grava aqui; sempre antes da TRAVA e nunca com um pedido no meio
-_LENDO_MODELOS = {prov: threading.Lock() for prov in modelos.FIXOS}  # uma leitura de cada vez por provedor
+_LENDO_MODELOS = {prov: threading.Lock() for prov in model_list.FIXOS}  # uma leitura de cada vez por provedor
 _RELIDO_EM = {}  # provedor → quando um modelo que não existe mandou ler a lista de novo
 
 
@@ -101,8 +101,8 @@ def testar_modelo(prov, chave, modelo):
     respondeu."""
     comeco = time.time()
     try:
-        u = provedores.testar_modelo(prov, chave, modelo)
-    except provedores.ErroProvedor as e:
+        u = provider_apis.testar_modelo(prov, chave, modelo)
+    except provider_apis.ErroProvedor as e:
         registrar_direta(f"teste:{prov}", modelo, e.uso, time.time() - comeco, e.tecnico)
         raise
     registrar_direta(f"teste:{prov}", u.get("modelo") or modelo, u, time.time() - comeco, None)
@@ -112,7 +112,7 @@ def _existe(prov, chave, modelo):
     """O modelo responde a um pedido? Só o 404 quer dizer que não; outro erro sobe."""
     try:
         testar_modelo(prov, chave, modelo)
-    except provedores.ErroProvedor as e:
+    except provider_apis.ErroProvedor as e:
         if e.codigo != 404:
             raise
         return False
@@ -128,10 +128,10 @@ def _trocar_se_saiu(prov, chave, sumiu=False):
     if not novo:
         return
     try:
-        fica = context.MODELOS.serve(prov, atual) or provedores.no_ar(prov, chave, atual)
+        fica = context.MODELOS.serve(prov, atual) or provider_apis.no_ar(prov, chave, atual)
         if fica and sumiu:
             fica = _existe(prov, chave, atual) or not _existe(prov, chave, novo)
-    except provedores.ErroProvedor as e:
+    except provider_apis.ErroProvedor as e:
         settings.log(f"Modelos: não consegui conferir o {context.MODELOS.nome(prov, atual)} agora: {e.tecnico}")
         return
     if fica:
@@ -158,7 +158,7 @@ def _subir_o_mais_novo(prov, chave):
         return
     try:
         testar_modelo(prov, chave, alvo)
-    except provedores.ErroProvedor as e:
+    except provider_apis.ErroProvedor as e:
         context.MODELOS.nao_respondeu(prov, alvo)
         settings.log(f"Modelos: o {context.MODELOS.nome(prov, alvo)} não respondeu ao teste, e fica o {context.MODELOS.nome(prov, atual)}: {e.tecnico}")
         return
@@ -175,7 +175,7 @@ def avisar_modelos():
     """Um aviso só no celular de quem recebe, com o que saiu desde o último. Com o aviso desligado, o que sai conta
     como avisado: ligar depois não conta o que passou. O que o Home Assistant não aceitou fica para a hora seguinte."""
     c = config.ler_config()
-    falta = {prov: frases for prov in modelos.FIXOS if (frases := context.MODELOS.linhas(prov, c[f"{prov}_modelo"], por_avisar=True))}
+    falta = {prov: frases for prov in model_list.FIXOS if (frases := context.MODELOS.linhas(prov, c[f"{prov}_modelo"], por_avisar=True))}
     if falta and settings.TOKEN and c["modelo_aviso"] and c["modelo_para"]:
         try:
             alvos = [cel for p in notices.pessoas_com_celular(True) if p["id"] in c["modelo_para"] for cel in p["celulares"]]
@@ -198,13 +198,13 @@ def renovar_modelos(prov, sumiu=False):
         chave = config.ler_config()[f"{prov}_chave"]
         if not chave:
             return
-        lista = provedores.listar(prov, chave)
+        lista = provider_apis.listar(prov, chave)
         with TRAVA_MODELOS:
             if config.ler_config()[f"{prov}_chave"] != chave or not context.MODELOS.guardar(prov, lista):
                 return
         _subir_o_mais_novo(prov, chave)
         _trocar_se_saiu(prov, chave, sumiu)
-    except provedores.ErroProvedor as e:
+    except provider_apis.ErroProvedor as e:
         settings.log(f"Modelos: não consegui ler a lista do {central.NOME_IA[prov]} agora: {e.tecnico}")
     except Exception as e:  # noqa: BLE001
         settings.log("Modelos:", e)
@@ -224,7 +224,7 @@ def refresh_day_usage(c, wait=False):
     def read():
         try:
             openrouter.check_key(key)
-        except provedores.ErroProvedor as e:
+        except provider_apis.ErroProvedor as e:
             settings.log(f"OpenRouter: não consegui ler o uso do dia: {e.tecnico}")
     if wait:
         read()
@@ -238,7 +238,7 @@ def conferir_modelos(ao_ligar=False):
     c = config.ler_config()
     if any(c[f"{prov}_chave"] for prov, _ in prices.SOURCES.values()):
         context.PRICES.refresh()
-    for prov in modelos.FIXOS:
+    for prov in model_list.FIXOS:
         if ao_ligar or context.MODELOS.velha(prov):
             renovar_modelos(prov)
     refresh_day_usage(config.ler_config(), wait=True)
@@ -254,7 +254,7 @@ def modelo_sumiu(prov):
         threading.Thread(target=renovar_modelos, args=(prov, True), daemon=True).start()
 
 
-provedores.ao_sumir = modelo_sumiu
+provider_apis.ao_sumir = modelo_sumiu
 
 
 def central_modelo(corpo):
@@ -272,7 +272,7 @@ def central_modelo(corpo):
     if modelo != atual:
         try:
             testar_modelo(prov, chave, modelo)
-        except provedores.ErroProvedor as e:
+        except provider_apis.ErroProvedor as e:
             settings.log(f"Modelos: o {context.MODELOS.nome(prov, modelo)} não respondeu ao teste: {e.tecnico}")
             porque = f"O {context.MODELOS.nome(prov, modelo)} não funcionou com esta chave." if e.codigo in (400, 404) and not getattr(e, "plain", False) else str(e)
             raise ValueError(f"{porque} Continua o {context.MODELOS.nome(prov, atual)}.") from None
@@ -300,14 +300,14 @@ def central_estado(c):
     """O que a tela vê da central: só o fim das chaves, os modelos, a chave dos apps, os limites e quem usou; e, do campo Modelo, O mais
     novo (novo: ligado; mais_novo: qual é), o indicado de cada provedor e as linhas de um modelo que saiu, até alguém abrir a lista."""
     def cartao(prov):
-        m, indicado = c[f"{prov}_modelo"], provedores.indicado(prov)
+        m, indicado = c[f"{prov}_modelo"], provider_apis.indicado(prov)
         saiu, linhas = context.MODELOS.saiu(prov, m), context.MODELOS.linhas(prov, m)
         extra = openrouter_state(c) if prov == "openrouter" else {}
-        priced = lambda x: dict(x, preco=list(row[:2])) if "preco" not in x and (row := provedores.preco(x["id"])) else x  # noqa: E731
+        priced = lambda x: dict(x, preco=list(row[:2])) if "preco" not in x and (row := provider_apis.preco(x["id"])) else x  # noqa: E731
         return {**extra, "chave": config._fim(c[f"{prov}_chave"]), "modelo": m, "novo": c[f"{prov}_novo"], "mais_novo": context.MODELOS.mais_novo(prov, m),
-                "modelos": [dict(priced(x), indicado=True) if provedores.sem_data(x["id"]) == indicado else priced(x) for x in context.MODELOS.lista(prov, m, c["openrouter_pagos"])],
+                "modelos": [dict(priced(x), indicado=True) if provider_apis.sem_data(x["id"]) == indicado else priced(x) for x in context.MODELOS.lista(prov, m, c["openrouter_pagos"])],
                 **({"saiu": saiu} if saiu else {}), **({"linhas": linhas} if linhas else {})}
-    return {**{prov: cartao(prov) for prov in modelos.FIXOS},
+    return {**{prov: cartao(prov) for prov in model_list.FIXOS},
             "apps": c["central_apps"], "limites": c["central_limites"], "opcoes": {k: list(v) for k, v in central.LIMITES_OPCOES.items()},
             "usado": context.CENTRAL.usado()}
 
@@ -315,4 +315,4 @@ def central_estado(c):
 def custo_estado():
     """O custo do mês para a tela, com o nome dos modelos que ainda não estão na tabela de preços."""
     r = context.CUSTOS.resumo()
-    return dict(r, precos_em=context.PRICES.day(), sem_preco=[context.MODELOS.nome(provedores.provedor(m) or "gemini", m) for m in r["sem_preco"]])
+    return dict(r, precos_em=context.PRICES.day(), sem_preco=[context.MODELOS.nome(provider_apis.provedor(m) or "gemini", m) for m in r["sem_preco"]])

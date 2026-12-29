@@ -2,11 +2,11 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { seriesDe, doApp, vezesDe } from "../data/series.js";
-import { eventosDoArquivo, voltarEventos, SEM_RESPOSTA } from "../data/voltar.js";
+import { eventosDoArquivo, voltarEventos, SEM_RESPOSTA } from "../data/bring-back.js";
 import { cleanAway } from "./kinds.js";
-import { ymdDe } from "../data/historico.js";
+import { ymdDe } from "../data/history.js";
 import { zipEntries } from "../data/data.js";
-import { tirarCopias } from "../data/copias.js";
+import { tirarCopias } from "../data/old-copies.js";
 import { log } from "../shared/http.js";
 import { store, ha, dizer, calStates, arquivos, historico, coded } from "./context.js";
 import { home, mirror, apagados } from "./wiring.js";
@@ -15,7 +15,7 @@ import { publicarCorreria } from "../integrations/correria-file.js";
 import { conectado, daquiA, nomeDoCal, lerCalendario, deLonge } from "./calendars.js";
 import { pushPrefs } from "./options.js";
 
-/** Os calendários daqui, para o data/voltar.js criar o que falta. */
+/** Os calendários daqui, para o data/bring-back.js criar o que falta. */
 export const casa = () => ({
   calendarios: () => [...calStates].map(([id, st]) => ({ id, responde: !!st && st.state !== "unavailable", nomes: [nomeDoCal(id), String(((st && st.attributes) || {}).friendly_name || "")] })),
   pode: (id) => home.features(id),
@@ -66,7 +66,7 @@ function voltaram(v) {
 /**
  * Importar, Restaurar e Versões anteriores: primeiro voltam aos calendários os eventos do app que faltam, depois entram os dados do arquivo, com as
  * marcações, os pontos e os anexos nas chaves deles. Os parecidos com um do calendário, em outro dia ou horário, ficam de fora: a resposta diz
- * quais, e o botão deles chama o porTambem. Antes de tudo, os anexos do arquivo (lerAnexo: data/arquivos.js, preparar) e a cópia de antes já no
+ * quais, e o botão deles chama o porTambem. Antes de tudo, os anexos do arquivo (lerAnexo: data/attached-files.js, preparar) e a cópia de antes já no
  * disco; sem espaço para um dos dois, nada muda.
  */
 export const trazerDados = (raw, motivo, oque, lerAnexo) =>
@@ -103,7 +103,7 @@ export const trazerDeVolta = (ids, para = "") =>
     await conectado();
     return apagados.voltar(ids, para);
   });
-/** As cópias antigas de rotinas saem do Google (data/copias.js). -> {sairam, faltam, erro: a frase} */
+/** As cópias antigas de rotinas saem do Google (data/old-copies.js). -> {sairam, faltam, erro: a frase} */
 export const semCopias = (chaves) =>
   trocarDados(async () => {
     await conectado();

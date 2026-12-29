@@ -1,5 +1,5 @@
 // A tiny DOM without a browser (not a test file: the runner only picks *.test.mjs), for the windows the app opens
-// by hand (whenpick.js): elements that keep their classes, attributes, style properties, children and listeners, a
+// by hand (when-picker.js): elements that keep their classes, attributes, style properties, children and listeners, a
 // document with a body, a history that calls popstate, requestAnimationFrame and getComputedStyle.
 //
 // Lit draws into an element through its part (element._$litPart$): here the part only keeps the view it was asked

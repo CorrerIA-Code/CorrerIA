@@ -1,10 +1,10 @@
 // Agora: a primeira tela, com os cartões de hoje, e a ordem deles. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { comeco } from "../../shared/comeco.js";
+import { comeco } from "../../shared/first-steps.js";
 import { eventsOfDay, atSameStart } from "../../core/events.js";
 import { NOW_CARDS, nowOrder } from "../../../../rootfs/app/services/kinds.js";
-import { filaDoAgora } from "./agora-resumo.js";
-import { ordemJanela, semCartoes } from "../../components/ordem-cartoes.js";
+import { filaDoAgora } from "./now-summary.js";
+import { ordemJanela, semCartoes } from "../../components/card-order-window.js";
 import { colorVars, plural, cap, hm, startOfDay, addDays, dayDiff, dateLong, dateShort, untilLabel, durationLabel } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 import { isShowOnly } from "../routines/labels.js";
@@ -44,7 +44,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     const nexts = atSameStart(upcoming);
     const cals = this._visible();
     if (!this._cals().length) return this._renderNoCalendars();
-    // 1.224.0 (o começo igual nos 8 apps): a casa nova, só com o «Vamos começar»
+    // A casa nova, só com o «Vamos começar»
     if (this._casaNova(today)) {
       // na Tela cheia, o alto é o do painel: sem a classe dele, o Procurar e o Pedir algo ficavam sem o desenho
       return html`<section class="page ${this._fullOn() ? "full-page painel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${comeco("Cadastre a primeira rotina da casa ou o primeiro evento.", [
@@ -162,7 +162,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     const order = this._nowOrder().filter((id) => !escondidos.has(id));
     const pick = (ids) => order.filter((id) => ids.includes(id)).map((id) => parts[id]);
     const tem = (x) => x != null && x !== nothing && x !== "";
-    // 1.230.0 (como no ResolvIA): escondeu todos os que apareceriam agora (a Busca não conta): a frase no lugar deles
+    // Escondeu todos os que apareceriam agora (a Busca não conta): a frase no lugar deles
     const cheio = (id) => id !== "search" && tem(parts[id]);
     const vazio = !order.some(cheio) && [...escondidos].some(cheio) ? semCartoes() : nothing;
     const orderBtn = html`<button class="add-line now-order" @click=${() => this._openSheet("nowcards")}>${icon("sliders-horizontal")}Ordem dos cartões</button>`;
@@ -173,9 +173,9 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // and the app stayed in «Abrindo a agenda…")
     this._folhaTem = memoFull !== nothing;
     // Tela cheia: the placar, at the top of the side of the cards (Mais › Recompensas › Na tela cheia da Agora) (fora do CorrerIA, embaixo do
-    // Depois; O completo, com o duelo, como na Agora; os nove blocos do CorrerIA ficam com o compacto deles, no painel.js)
+    // Depois; O completo, com o duelo, como na Agora; os nove blocos do CorrerIA ficam com o compacto deles, no wall-panel.js)
     const placar = this._renderPlacarNow();
-    // The Tela cheia is the panel of the house (painel.js): A seguir and Depois, Tarefas do dia and the placar, the sheet of the MemorIA
+    // The Tela cheia is the panel of the house (wall-panel.js): A seguir and Depois, Tarefas do dia and the placar, the sheet of the MemorIA
     if (this._fullOn()) return this._renderPainel({ head: this._renderHead("Hoje", status), events, memo: memoFull, top: html`${this._renderTempoAvisos()}${parts.away}${this._renderContagemPainel()}`, placar });
     // Computador, like the InventarIA: the day on the left (next appointment, Hoje, tasks), doses, bills
     // and the house on the right, each column in the order of the person. Phone: one column, in that order.
@@ -236,7 +236,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       home: ["spray-can", "Rotina da casa", () => (this._renderHomePanel() === nothing ? "Sem nada agora" : "")],
       todos: ["list-checks", "Tarefas do ResolvIA", () => (off("resolvia_on") ? "Integração desligada" : this._renderTodosPanel() === nothing ? "Sem nada agora" : "")],
     };
-    // A mesma janela dos Gráficos (ordem-cartoes.js). A chave Mostrar; o escondido fica apagado, sem a frase de baixo (que é só dos ligados); o
+    // A mesma janela dos Gráficos (card-order-window.js). A chave Mostrar; o escondido fica apagado, sem a frase de baixo (que é só dos ligados); o
     // Voltar à ordem de sempre volta só a ordem
     const hidden = this._nowHidden();
     // Sem o Google Health no Home Assistant, A noite não entra na janela (e guarda o lugar dela na ordem) 1.242.0: o da diarista, o das vacinas, o

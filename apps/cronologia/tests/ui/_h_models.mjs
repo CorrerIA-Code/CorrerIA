@@ -1,22 +1,22 @@
-// The app of the tests of models.js (tests/ui/modelos.test.mjs): what <cronologia-app> gives the mixins.
+// The app of the tests of models.js (tests/ui/model-list.test.mjs): what <cronologia-app> gives the mixins.
 import { at } from "../helpers.mjs";
 import "../_lit.mjs";
 import { html } from "../../frontend/vendor/lit-all.min.js";
 import { fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/carro-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";
-import { BuscaMixin } from "../../frontend/src/shared/busca.js";
+import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
+import { BuscaMixin } from "../../frontend/src/shared/search.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
-import { EstoqueMixin } from "../../frontend/src/screens/routines/estoque-ui.js";
+import { EstoqueMixin } from "../../frontend/src/screens/routines/stock-ui.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
-import { MudouMixin } from "../../frontend/src/screens/calendar/mudou.js";
-import { ApagadosMixin } from "../../frontend/src/screens/settings/apagados.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/titulo-data.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/lembrar.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/etiqueta-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/aparelho-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/folha-ui.js";
+import { MudouMixin } from "../../frontend/src/screens/calendar/edit-conflict.js";
+import { ApagadosMixin } from "../../frontend/src/screens/settings/deleted.js";
+import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
+import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
 import { PALETTE } from "../../frontend/src/helpers/util.js";
 
 export const NOW = at(2026, 11, 18, 10);

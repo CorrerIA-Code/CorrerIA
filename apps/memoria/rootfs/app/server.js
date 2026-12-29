@@ -1,6 +1,6 @@
 // MemorIA app server.
 // - Serves the notebook UI through Home Assistant ingress.
-// - Keeps notebooks ("blocos") and pages in /data/memoria.db (shared/banco.js) and pushes every
+// - Keeps notebooks ("blocos") and pages in /data/memoria.db (shared/database.js) and pushes every
 //   change live to all open screens.
 // - Reads pasted messages and photos with the AI configured in Home Assistant.
 // - Falar (speech-to-text of Home Assistant) and the Conversa with the AI.
@@ -15,12 +15,12 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { comLembrancas } from "./ai/ai.js";
-import * as memoriaIa from "./shared/memoria-ia.js";
+import * as memoriaIa from "./shared/ai-memory.js";
 import { VERSION } from "./helpers/version.js";
 import { ROTA as TOOLS_ROUTE } from "./shared/correria.js";
-import { ROUTE as NOW_ROUTE, NOTES_ROUTE, SHEETS_ROUTE } from "./integrations/integracao.js";
-import { MANUAL, opcoes } from "./ai/ferramentas.js";
-import { janelasDosApps } from "./integrations/janelas.js";
+import { ROUTE as NOW_ROUTE, NOTES_ROUTE, SHEETS_ROUTE } from "./integrations/shared-now.js";
+import { MANUAL, opcoes } from "./ai/tools.js";
+import { janelasDosApps } from "./integrations/app-windows.js";
 import { allowed, encerraCom, log, SEC_HEADERS, sendJson } from "./shared/http.js";
 import { ouveTelas } from "./shared/session.js";
 import {
@@ -147,7 +147,7 @@ const nbRevisar = () => {
 };
 setInterval(nbOlhar, Number(process.env.MEMORIA_NB_OLHAR_MS) || 15000).unref();
 setInterval(nbRevisar, 3600000).unref();
-// 1.109.0 (sensores.md, SE-VA2): o Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, o sensor.memoria_agora
+// O Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, o sensor.memoria_agora
 // sumido manda todos de novo, também o do Uso da IA
 setInterval(() => sensor.check().then((voltou) => voltou && usage.enabled() && usage.publish()).catch(() => {}), (DEV && Number(process.env.MEMORIA_SENSORES_MS)) || 5 * 60 * 1000).unref();
 // Quem abre, para os outros apps e o menu do Home Assistant; e quem deixou de administrar

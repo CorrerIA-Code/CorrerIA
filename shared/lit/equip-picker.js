@@ -83,7 +83,7 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
 
   function search(items, autofocus) {
   const { inRoom, others } = searchEquips(items, { room, query });
-  // (PADROES.md, a exceção do Equipamento); sem o onMore, todos
+  // (a exceção do Equipamento); sem o onMore, todos
   const limit = more || !onMore ? Infinity : EQ_VISIVEIS;
   const row = (i, showRoom) => html`<button type="button" class="eq-row" data-resultado @click=${() => onPick(i.id)}>
     <span class="eq-ic">${icon("package")}</span>

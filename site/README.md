@@ -19,7 +19,7 @@ Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home
   quando é outro (só no InventarIA). O endereço de antes, com o `id`, leva ao de hoje.
 - `app/www/shell.js`: a página em volta do app, que imita a do Home Assistant, e a lista de apps. `site.js`: entrar, convite, o primeiro acesso, conta e administrar.
 - `app/import-backup.js` e `app/lib/tar.js`: o backup do Home Assistant vira a pasta `dados`. `app/folders.js`: as pastas vazias.
-- A lista de apps dentro de cada app é do `shared/web/appsdosite.js`, que procura o `window.parent.correriaSite`.
+- A lista de apps dentro de cada app é do `shared/web/site-apps.js`, que procura o `window.parent.correriaSite`.
 
 ## Testes
 

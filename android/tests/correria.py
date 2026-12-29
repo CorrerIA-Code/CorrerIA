@@ -17,46 +17,46 @@ from tests.test_relogio import NoRelogio, S  # noqa: E402
 from integrations import apps as A  # noqa: E402
 
 
-class Casa(NoRelogio):
-    """A casa dos testes do relógio, com a Conversa de verdade e uma IA que só sabe três respostas."""
-    dita = ""
+class House(NoRelogio):
+    """A casa dos testes do relógio, com a Conversa de verdade e uma IA que só sabe três respostas. Os nomes dos métodos são os do NoRelogio e do servidor."""
+    said = ""
 
     def runTest(self):
         """O unittest pede um teste; aqui a casa só fica no ar."""
 
     def conversa(self, corpo, pessoa, login):
-        self.dita = str(corpo.get("texto") or "")
+        self.said = str(corpo.get("texto") or "")
         return S.conversar_uma_vez(corpo, pessoa, login)
 
     def ia(self, _instrucoes):
-        if "lâmpada" in self.dita:
+        if "lâmpada" in self.said:
             return {"chamar": [{"ferramenta": "resolvia_concluir_tarefa", "argumentos": {"id": "todo.casa:t1", "concluida": True}, "resumo": "Marcar como feita a tarefa Trocar a lâmpada"}]}
-        return {"resposta": "Você gastou R$ 300,00 no mercado." if "gastei" in self.dita else "Você tem dentista às 15h. E o lixo é hoje."}
+        return {"resposta": "Você gastou R$ 300,00 no mercado." if "gastei" in self.said else "Você tem dentista às 15h. E o lixo é hoje."}
 
 
-def comecar():
-    c = Casa()
-    c.setUp()
-    c.rel.apps = lambda: c.t.ferr.apps
-    for nome, com in (("RELOGIO", c.rel), ("SHARE_DIR", c.share), ("APPS", A.Apps(c.share, S.log, cache=0)), ("AGENTE", S.ia.Agente(S.FERR, c.ia, S.log)),
-                      ("ler_config", lambda le=S.ler_config: dict(le(), ia_on=True))):
-        p = mock.patch.object(S, nome, com)
+def start():
+    house = House()
+    house.setUp()
+    house.rel.apps = lambda: house.t.ferr.apps
+    for name, fake in (("RELOGIO", house.rel), ("SHARE_DIR", house.share), ("APPS", A.Apps(house.share, S.log, cache=0)), ("AGENTE", S.ia.Agente(S.FERR, house.ia, S.log)),
+                       ("ler_config", lambda read=S.ler_config: dict(read(), ia_on=True))):
+        p = mock.patch.object(S, name, fake)
         p.start()
-        c.addCleanup(p.stop)
-    return c
+        house.addCleanup(p.stop)
+    return house
 
 
-class Controle(BaseHTTPRequestHandler):
-    casa = None
+class Control(BaseHTTPRequestHandler):
+    house = None
 
     def do_POST(self):
         d = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-        if self.path == "/recomecar":
-            Controle.casa.doCleanups()
-            Controle.casa = comecar()
-        elif self.path == "/recusa":
-            Controle.casa.recusa = str(d.get("app") or "")
-        r = json.dumps({"feitos": Controle.casa.feitos}, ensure_ascii=False).encode()
+        if self.path == "/restart":
+            Control.house.doCleanups()
+            Control.house = start()
+        elif self.path == "/refuse":
+            Control.house.recusa = str(d.get("app") or "")
+        r = json.dumps({"received": Control.house.feitos}, ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header("Content-Length", str(len(r)))
         self.end_headers()
@@ -64,8 +64,8 @@ class Controle(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    Controle.casa = comecar()
-    print("PRONTO", flush=True)
-    controle = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), Controle)
-    threading.Thread(target=controle.serve_forever, daemon=True).start()
+    Control.house = start()
+    print("READY", flush=True)
+    control = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), Control)
+    threading.Thread(target=control.serve_forever, daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), S.Tela).serve_forever()

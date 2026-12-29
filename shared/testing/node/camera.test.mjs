@@ -3,7 +3,7 @@
 import { describe, it, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { render, text, click, labels } from "./_lit.mjs";
-import { com, historico, aparelho } from "./_tela.mjs";
+import { com, historico, aparelho } from "./_screen.mjs";
 import { APP_NOME } from "./_source.mjs";
 
 const { APP } = await import("../frontend/src/core/app.js");

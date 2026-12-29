@@ -177,7 +177,7 @@ describe("sensors: publishing", () => {
       globalThis.fetch = orig;
     }
   });
-  // 2.164.0 (sensores.md, SE-VA2): o Home Assistant reiniciou e esqueceu os sensores: um GET com 404 manda todos de novo
+  // O Home Assistant reiniciou e esqueceu os sensores: um GET com 404 manda todos de novo
   it("2.164.0: check: a sensor gone (404) sends them all again; there (200), offline or nothing sent yet: nothing", async () => {
     const calls = [];
     let status = 200;

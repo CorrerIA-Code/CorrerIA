@@ -1,11 +1,11 @@
 // Mais › Configurações › Dados: exportar, importar, os backups, os apagados, as versões e o Começar do zero. Mixed into <memoria-app>.
 import { html } from "../../vendor/lit-all.min.js";
-import { deNovo } from "../shared/busca.js";
+import { deNovo } from "../shared/search.js";
 import { plural, clip, firstLine } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
-import { lerTextos, textoDe } from "../../../rootfs/app/services/textos.js";
+import { lerTextos, textoDe } from "../../../rootfs/app/services/text-files.js";
 import { icon } from "../core/keys.js";
-import { naoVeio } from "../shared/busca.js";
+import { naoVeio } from "../shared/search.js";
 import { DataPanelBase } from "../shared/data-panel.js";
 
 export const DataScreen = (Base) => class extends DataPanelBase(Base) {

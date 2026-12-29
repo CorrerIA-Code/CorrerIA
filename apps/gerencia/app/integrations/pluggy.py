@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from integrations import brasilapi
 from services import calc
-from services import extrato
+from services import bank_statement
 
 API = os.environ.get("GERENCIA_PLUGGY") or "https://api.pluggy.ai"
 RE_CODIGO = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -179,7 +179,7 @@ def linha(t, conta, hoje):
     pag = t.get("paymentData") if isinstance(t.get("paymentData"), dict) else {}
     outro = pag.get("receiver" if saiu else "payer")
     quem = _texto((outro if isinstance(outro, dict) else {}).get("name"), 40).title()
-    if quem and extrato._chato(quem) not in extrato._chato(nome):  # «Pix enviado» não diz para quem
+    if quem and bank_statement._chato(quem) not in bank_statement._chato(nome):  # «Pix enviado» não diz para quem
         nome = _texto(f"{nome} · {quem}" if nome else quem)
     m = t.get("creditCardMetadata") if isinstance(t.get("creditCardMetadata"), dict) else {}
     n, de = int(calc.num(m.get("installmentNumber")) or 0), int(calc.num(m.get("totalInstallments")) or 0)
@@ -189,7 +189,7 @@ def linha(t, conta, hoje):
 
 def marca(x):
     """O que não muda quando o mesmo lançamento volta com outro número."""
-    return f"{x['data']}|{x['valor']:.2f}|{extrato._chato(x['nome'])[:8]}"
+    return f"{x['data']}|{x['valor']:.2f}|{bank_statement._chato(x['nome'])[:8]}"
 
 
 def novos(linhas, vistos):

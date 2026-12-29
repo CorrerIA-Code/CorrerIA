@@ -91,7 +91,7 @@ async def body(r, p):
             r.eq(json.loads(sent[-1]).get("qty"), full["qty"], "a quantidade vai para a busca")
 
             # sem fotos, os dados ainda servem
-            r.set_search({"paginas": [{"url": r.site.base + "semfoto.html"}], "imagens": [], "produto": helpers.search_answer(r.site)["produto"]})
+            r.set_search({"paginas": [{"url": r.site.base + "no_photo.html"}], "imagens": [], "produto": helpers.search_answer(r.site)["produto"]})
             await r.open(pg, f"#/i/{iid}", 'dialog.sheet [data-act="web-photo"]')
             await pg.click('dialog.sheet [data-act="web-photo"]')
             await pg.wait_for_selector("dialog .formerr", timeout=20000)
@@ -228,7 +228,7 @@ async def body(r, p):
     r.check(salvo["value"] == 0 and salvo["cat"] == ccat and salvo["details"] == "Hidrata as mãos.", f"consumível: salvo sem valor ({salvo['value']}, {salvo['cat']})")
     await r.open(pg, f"#/i/{creme['id']}", 'dialog.sheet [data-act="web-photo"]')
     # A mesma foto com outro nome de arquivo e outro tamanho (o servidor não tem como saber): a tela compara o desenho
-    r.set_search({"paginas": [{"url": r.site.base + "repetidas.html"}, {"url": r.site.base + "outra.html"}], "imagens": []})
+    r.set_search({"paginas": [{"url": r.site.base + "repeated.html"}, {"url": r.site.base + "another.html"}], "imagens": []})
     await pg.click('dialog.sheet [data-act="web-photo"]')
     await pg.wait_for_selector(".wgrid .wimg", timeout=20000)
     await pg.wait_for_timeout(300)

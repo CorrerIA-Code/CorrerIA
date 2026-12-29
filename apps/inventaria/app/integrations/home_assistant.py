@@ -5,7 +5,7 @@ import os
 import re
 import urllib.request
 
-from reports import etiqueta
+from reports import room_label
 from data import restore
 import settings
 from shared import ws_ha
@@ -54,4 +54,4 @@ def enderecos_do_ha(aqui: str = "") -> list:
     except settings.ApiError:  # sem resposta: fica o de por onde a pessoa entrou
         conf = None
     conf = conf if isinstance(conf, dict) else {}
-    return etiqueta.enderecos(conf.get("external_url"), aqui, conf.get("internal_url"))
+    return room_label.enderecos(conf.get("external_url"), aqui, conf.get("internal_url"))

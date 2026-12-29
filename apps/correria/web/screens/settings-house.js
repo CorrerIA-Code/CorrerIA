@@ -80,7 +80,7 @@ export function cardCaixas(e) {
       ${C.on ? html`<div class="sub-op"><div class="sub-box">${caixasOpcoes(e, C)}</div></div>` : ''}</section>`;
 }
 
-/* ----------: a voz do Home Assistant pergunta aos apps. O CorrerIA se apresenta a ele sozinho (o voz.py); aqui, os passos que faltam lá, o que a
+/* ----------: a voz do Home Assistant pergunta aos apps. O CorrerIA se apresenta a ele sozinho (o house_voice.py); aqui, os passos que faltam lá, o que a
    voz pode e de quais apps. É de quem administra */
 function vozOpcoes(V) {
   const falta = txt => html`<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}<span>${txt}</span></p>`;

@@ -12,12 +12,12 @@ sugestões e leitura por IA.
 - **O servidor** é Node, só com os módulos dele: `rootfs/app/server.js` só liga as peças; as rotas estão em `rootfs/app/routes/` e as regras em `rootfs/app/services/` (o WebSocket é o `shared/node/ws.js`).
 - **A tela** é Lit, em `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo `tools/build.py resolvia`: não se editam.
 - **O que é de cada tarefa** (pontos, cômodo, equipamento) fica no app, pela chave `taskKey(...)`; o resto está na lista do Home Assistant.
-- **Os dados** ficam no banco `/data/resolvia.db`, só pelo `shared/node/banco.js`.
+- **Os dados** ficam no banco `/data/resolvia.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque cada pessoa vê as suas tarefas, conclui e ganha pontos. É conferido a cada
-  pedido da tela e na ligação `/ws` (`shared/node/acesso.js`; na tela, `shared/lit/acesso.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira**
+  pedido da tela e na ligação `/ws` (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira**
   (`acesso.entrar`). O caminho para outro app, e o que só aparece aqui de lá, vai só para quem abre esse app (`abre`).
 - **Só quem administra** cria lista no Home Assistant, importa, restaura e apaga tudo: o servidor recusa os outros (`SO_QUEM_ADMINISTRA`, com
-  o `shared/node/administra.js`), e a tela esconde (`_administra()`).
+  o `shared/node/admin-only.js`), e a tela esconde (`_administra()`).
 
 ## Rodar no computador
 
@@ -27,16 +27,16 @@ RESOLVIA_DEV=1 HA_WS_URL=ws://127.0.0.1:8123/api/websocket HA_REST_URL=http://12
   DATA_DIR=/tmp/r/data SHARE_DIR=/tmp/r/share MEDIA_DIR=/tmp/r/media PORT=8099 node rootfs/app/server.js
 ```
 
-Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/prints_readme.py`.
+Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/readme_shots.py`.
 
 ## O que mais escapa aqui
 
-- **Salvar espera o sim do servidor**: toda gravação passa pelo `frontend/src/core/salvar.js`. Sem conexão, o item novo e a marca vão para a fila
-  (`fila.js`) e entram uma vez só.
-- **Apagado o item, sai tudo** o que o app guardava dele (`esquecerTarefa…`), e o apagado fica em **Apagados** (`data/guardados.js`).
+- **Salvar espera o sim do servidor**: toda gravação passa pelo `frontend/src/core/save.js`. Sem conexão, o item novo e a marca vão para a fila
+  (`offline-queue.js`) e entram uma vez só.
+- **Apagado o item, sai tudo** o que o app guardava dele (`esquecerTarefa…`), e o apagado fica em **Apagados** (`data/deleted.js`).
 - **O que a cópia guarda é o que o Restaurar devolve**: uma coisa nova por item ou por casa entra no `data/data.js`, no `data/restore.js` e no
   Começar do zero.
-- **Nenhuma mensagem crua na tela**: o erro do servidor passa pelo `paraTela` (`integrations/frase.js`).
+- **Nenhuma mensagem crua na tela**: o erro do servidor passa pelo `paraTela` (`integrations/error-phrase.js`).
 - **Um nome para cada coisa**: é **item** na tela toda; só a aba continua **Tarefas**.
 - Os formatos com o CronologIA (`share/resolvia/integracao.json`, os eventos, os recados) mudam nos dois apps juntos.
 - Um unitário nunca depende do relógio de verdade: passe a data ou use `mock.timers`.

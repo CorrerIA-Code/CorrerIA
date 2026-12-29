@@ -91,7 +91,7 @@ vesteLado();
 export function pintaLado(){
   var el = $('lado'); if (!el || !estado || !D) return;
   var v = ui.view, svgL = function(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_LADO[k]}</svg>`; };
-  // O data-caminho do abanova.js: a Reposição na barra, antes do Mais, marcada quando aberta (e o Mais, não): os Gráficos e o Relatório também, como
+  // O data-caminho do new-tab.js: a Reposição na barra, antes do Mais, marcada quando aberta (e o Mais, não): os Gráficos e o Relatório também, como
   // no GerencIA
   var naBarra = v === 'mais' && LADO_MAIS.indexOf(ui.maisTela) >= 0;
   var aqui = function(k){ return LADO_MAIS.indexOf(k) >= 0 ? v === 'mais' && ui.maisTela === k : v === k && !(k === 'mais' && naBarra); };

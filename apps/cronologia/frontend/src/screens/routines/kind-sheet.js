@@ -1,10 +1,10 @@
 // A ficha de um remédio, conta, rotina ou manutenção. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { VERBO } from "../../../../rootfs/app/services/aparelho.js";
+import { VERBO } from "../../../../rootfs/app/services/device-rules.js";
 import { formatMoney, everyLabel, cadaLabel, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
-import { idDaVez } from "../../../../rootfs/app/services/reveza.js";
+import { idDaVez } from "../../../../rootfs/app/services/take-turns.js";
 import { roomsShown } from "../../components/place-tags.js";
-import { otherLabel } from "../../components/datepick.js";
+import { otherLabel } from "../../components/date-picker.js";
 import { renderCalendar, monthOf } from "../../shared/calendar.js";
 import { plural, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort } from "../../helpers/util.js";
 import { icon, KIND_UI, SAI_UI, saiNome, partLeft } from "./labels.js";

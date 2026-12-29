@@ -1,6 +1,6 @@
 // Os cartões e os campos que abrem e fecham, os ícones dos rótulos e o que cada aparelho lembra deles. Mixed into <cronologia-app>.
 import { ICONS } from "../helpers/icons.js";
-import { paintFieldVals } from "../shared/campovalor.js";
+import { paintFieldVals } from "../shared/field-value.js";
 import { HEAD } from "../core/keys.js";
 import { foldKeyOf, fieldKeyOf } from "../core/labels.js";
 
@@ -107,7 +107,7 @@ export const FoldsMixin = (Base) => class extends Base {
     this._fieldVals();
   }
 
-  /** The closed fields show what is chosen after the title (data-val on the .flabel, drawn by the CSS; campovalor.js). */
+  /** The closed fields show what is chosen after the title (data-val on the .flabel, drawn by the CSS; field-value.js). */
   _fieldVals() {
     paintFieldVals(this.renderRoot);
   }

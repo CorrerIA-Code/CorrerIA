@@ -9,7 +9,7 @@ import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 
-from shared.sem_ids import sem_ids
+from shared.strip_ids import sem_ids
 
 PORTAIS_UF = {
     "12": "https://www.sefaznet.ac.gov.br/nfce/consulta",

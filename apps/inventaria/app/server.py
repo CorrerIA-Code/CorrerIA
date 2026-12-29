@@ -4,19 +4,19 @@
 Em /data: o banco com os cômodos e os itens, photos/ (as fotos em tamanho cheio), thumbs/ (as miniaturas) e history/ (as cópias
 automáticas do inventário, em JSON, para desfazer erros). A IA é opcional: sem ela, o app funciona normalmente."""
 import settings
-from shared import mudanca
+from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    mudanca.receber(settings.DATA_DIR, settings.SHARE_DIR, "inventario", settings.log.info)
+    moved_app.receber(settings.DATA_DIR, settings.SHARE_DIR, "inventario", settings.log.info)
 
 from shared.http_app import MIME, Pedido, Servidor
-from shared import acesso
-from shared import administra
+from shared import access_control
+from shared import admin_only
 import json
 import logging
 import os
 import re
-from shared import seguranca
+from shared import security
 import shutil
 import threading
 from urllib.parse import parse_qs, unquote, urlparse
@@ -56,7 +56,7 @@ class Handler(Pedido):
     def send_disco(self, path, ctype, nome):
         """Um arquivo feito agora no tmp (o backup em zip e o Relatório para o seguro), aos poucos: nunca inteiro na memória."""
         self.send_response(200)
-        for k, v in {**seguranca.CABECALHOS, "Content-Type": ctype, "Content-Length": str(os.path.getsize(path)),
+        for k, v in {**security.CABECALHOS, "Content-Type": ctype, "Content-Length": str(os.path.getsize(path)),
                      "Content-Disposition": f'attachment; filename="{nome}"', "Cache-Control": "no-store"}.items():
             self.send_header(k, v)
         self.end_headers()
@@ -179,7 +179,7 @@ class Handler(Pedido):
                 if nao:
                     self.drain()
                     if method == "GET" and path in ("", "/", "/index.html"):
-                        return self.send_bytes(nao[0], acesso.pagina(self.APP, nao[1]), MIME[".html"])
+                        return self.send_bytes(nao[0], access_control.pagina(self.APP, nao[1]), MIME[".html"])
                     raise settings.ApiError(nao[0], nao[1], codigo="sem_acesso")
                 if method == "POST":
                     self.so_quem_administra(path)
@@ -211,7 +211,7 @@ class Handler(Pedido):
         """Importar (já no começo do envio), restaurar e apagar tudo, só
         quem administra. A recusa vem antes de o app olhar o que chegou. E as chaves da casa (r_integracoes_put)."""
         acao = next((a for rx, a in table.SO_ADM if re.fullmatch(rx, path)), None)
-        nao = administra.recusa(home_assistant.ha_ws, self.usuario(), acao, settings.DEV) if acao else None
+        nao = admin_only.recusa(home_assistant.ha_ws, self.usuario(), acao, settings.DEV) if acao else None
         if nao:
             raise settings.ApiError(nao[0], nao[1], codigo="so_adm")
 

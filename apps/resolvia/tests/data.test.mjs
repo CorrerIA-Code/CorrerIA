@@ -124,7 +124,7 @@ describe("2.82.0: the photos of the tasks in the .zip", () => {
   });
 });
 
-// 2.161.0 (Anexos): the PDFs and the PNGs ride along in the folder fotos; each one checked by its first bytes
+// The PDFs and the PNGs ride along in the folder fotos; each one checked by its first bytes
 describe("2.161.0: the attachments (PDF, PNG) in the .zip", () => {
   const PDF = Buffer.from("%PDF-1.4\n% documento inventado: Conta de luz do Banco Sol\n%%EOF\n");
   const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40)]);

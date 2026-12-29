@@ -3,7 +3,7 @@ import os
 import threading
 from datetime import datetime, timezone
 
-from services import avisos
+from services import phone_notices
 from ai import requests_economia as requests, search_prompts, usage
 from data import config, export, files as data_files
 from helpers import dates, text_economia as text
@@ -151,7 +151,7 @@ def ben_rodar(nomes):
             if novo:
                 linhas.append(f"{nome}: {novo}")
         if linhas:
-            notices.avisar(config.ler_config(), "ben", avisos.texto_beneficios(linhas), "economia-beneficios", "Benefícios dos clubes")
+            notices.avisar(config.ler_config(), "ben", phone_notices.texto_beneficios(linhas), "economia-beneficios", "Benefícios dos clubes")
         return linhas
     finally:
         routine.ROTINA["ben_rodando"] = False

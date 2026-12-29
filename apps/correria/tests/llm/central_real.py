@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "correria" / "app"))
-from ai import modelos as M  # noqa: E402
-from ai import provedores as P  # noqa: E402
+from ai import model_list as M  # noqa: E402
+from ai import provider_apis as P  # noqa: E402
 
 ESTRUTURA = {"produto": {"selector": {"text": {}}, "required": True, "description": "O nome do produto."},
              "categoria": {"selector": {"select": {"options": ["mercado", "farmácia", "casa"]}}, "required": True},

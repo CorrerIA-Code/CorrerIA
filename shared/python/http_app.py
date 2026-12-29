@@ -8,7 +8,7 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from shared import acesso, administra, seguranca
+from shared import access_control, admin_only, security
 
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json",
@@ -96,7 +96,7 @@ class Pedido(BaseHTTPRequestHandler):
     def corpo_json(self, limite=None, grande="Arquivo grande demais."):
         b = self.corpo(limite, grande)
         try:
-            dado = seguranca.json_de_fora(b.decode("utf-8")) if b else {}
+            dado = security.json_de_fora(b.decode("utf-8")) if b else {}
         except (ValueError, RecursionError):
             raise ValueError("Pedido inválido.") from None
         if not isinstance(dado, dict):
@@ -105,14 +105,14 @@ class Pedido(BaseHTTPRequestHandler):
 
     # ---- a resposta
     def csp(self, corpo):
-        return seguranca.csp(corpo)
+        return security.csp(corpo)
 
     def enviar(self, status, corpo, tipo=JSON, extra=None):
         if isinstance(corpo, (dict, list)):
             corpo, tipo = json.dumps(corpo, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
         elif isinstance(corpo, str):
             corpo = corpo.encode("utf-8")
-        cab = {"Cache-Control": "no-store", **seguranca.CABECALHOS, **(extra or {})}
+        cab = {"Cache-Control": "no-store", **security.CABECALHOS, **(extra or {})}
         # o 304 vem sem corpo: a CSP dele seria sem os hashes, e o navegador trocaria a guardada por ela, parando os scripts da página
         if tipo.startswith("text/html") and status != 304 and "Content-Security-Policy" not in cab:
             cab["Content-Security-Policy"] = self.csp(corpo)
@@ -175,7 +175,7 @@ class Pedido(BaseHTTPRequestHandler):
         if self.command not in ("GET", "HEAD"):
             self.descartar()
         if self.command == "GET" and self.caminho() in ("/", "/index.html"):
-            self.enviar(st, acesso.pagina(self.APP, frase), HTML)
+            self.enviar(st, access_control.pagina(self.APP, frase), HTML)
         else:
             self.erro(st, frase, codigo="sem_acesso")
         return False
@@ -183,13 +183,13 @@ class Pedido(BaseHTTPRequestHandler):
     def sobre_acesso(self, faz):
         try:
             return self.enviar(200, faz())
-        except acesso.ErroAcesso as e:
+        except access_control.ErroAcesso as e:
             return self.erro(e.status, e.frase)
 
     def recusado(self, acao, corpo_lido=False):
         """Importar, restaurar, apagar tudo e as chaves da casa: só quem administra o Home Assistant. Quem não administra recebe a recusa
         daqui (True), antes de o app olhar o que veio."""
-        nao = administra.recusa(self.perguntar_ha, self.usuario(), acao, self.DEV) if acao else None
+        nao = admin_only.recusa(self.perguntar_ha, self.usuario(), acao, self.DEV) if acao else None
         if nao:
             if not corpo_lido:
                 self.descartar()

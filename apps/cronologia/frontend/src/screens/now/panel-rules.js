@@ -1,4 +1,4 @@
-import { temTudo } from "../../shared/busca.js";
+import { temTudo } from "../../shared/search.js";
 import { html, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { PERIODS, periodInfo, periodOfHour, periodPassed, foldText } from "../../../../rootfs/app/services/kinds.js";

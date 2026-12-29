@@ -34,7 +34,7 @@ export function sobreApps() {
       <span class="mb"><b>${marcaNome(nome)}${este ? html`<em class="${cl.aqui}">Este módulo · v${SOBRE.versao()}</em>` : ''}</b><span>${linha}</span></span>${SOBRE.fora}</a></li>`;
   })}</ul>`;
 }
-/* o que o CHANGELOG.md diz da que está rodando (o novidades.py) e, numa linha que dobra, das de antes. botao: os atributos do botão
+/* o que o CHANGELOG.md diz da que está rodando (o release_notes.py) e, numa linha que dobra, das de antes. botao: os atributos do botão
    ({ id, 'data-a' }); todas: as de antes na página mesmo fechadas (o CSS esconde) */
 // «**Nome**: o que mudou», com o nome em negrito; um ** sem par sai como veio
 export const negrito = t => { const p = String(t).split('**'); return p.length % 2 ? p.map((x, i) => (i % 2 ? html`<b>${x}</b>` : x)) : t; };

@@ -3,7 +3,7 @@ legível e atômico), configurações, versões anteriores (a cada HISTORY_EVERY
 public, replace_all e a revisão entre as operações.
 
 O relógio das versões é de mentira (Relogio): o tempo só anda quando o teste manda, sem sleep.
-Complementa test_basicos.py (Carga) e test_dados.py (Versoes), sem repetir o que eles já conferem.
+Complementa test_basics.py (Carga) e test_data_panel.py (Versoes), sem repetir o que eles já conferem.
 """
 import errno
 import io

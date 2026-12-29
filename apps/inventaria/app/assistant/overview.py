@@ -14,7 +14,7 @@ from services import news_settings
 from services import receipts
 from services import warranty
 import settings
-from services import pecas as pecas_m
+from services import spare_parts as pecas_m
 from assistant import values_inventaria as values
 from assistant import definitions_inventaria as definitions
 from assistant import items as assistant_items

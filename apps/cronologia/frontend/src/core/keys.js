@@ -1,7 +1,7 @@
 // O que mais de uma tela do CronologIA usa: os ícones, a janela embutida em outro app e o que o aparelho guarda.
 import { html, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { feriado as feriadoNacional } from "../../../rootfs/app/shared/feriados.js";
+import { feriado as feriadoNacional } from "../../../rootfs/app/shared/holidays.js";
 
 // Opções › Feriados desligado, nenhum feriado na tela nem rotina pulada por ele (o feriadosOn vem das opções a cada pintura)
 let feriadosOn = true;

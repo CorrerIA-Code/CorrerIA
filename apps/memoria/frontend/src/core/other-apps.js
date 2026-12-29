@@ -1,5 +1,5 @@
 // O que abre de fora: o endereço do Home Assistant, a janela pedida por outro app e a folha de um equipamento. Mixed into <memoria-app>.
-import { avisar } from "./janela.js";
+import { avisar } from "./window-only.js";
 import { newId, firstLine, naoDeu } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
 import { dividirTexto } from "../../../rootfs/app/helpers/writing.js";
@@ -165,7 +165,7 @@ export const OtherAppsMixin = (Base) => class extends Base {
     this._setForm({ busy: true });
     const now = Date.now();
     try {
-      // O que passa do tamanho de uma folha segue em outras (como no caderno: salvar.js)
+      // O que passa do tamanho de uma folha segue em outras (como no caderno: save.js)
       for (const [i, { texto }] of dividirTexto(text.trim()).entries()) {
         const saved = await this.api.savePage({ id: newId(), block: target, text: texto, created: now + i });
         this._confirma(saved);

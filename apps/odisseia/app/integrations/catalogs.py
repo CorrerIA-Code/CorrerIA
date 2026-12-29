@@ -6,12 +6,12 @@ import threading
 import time
 
 from integrations import igdb as G
-from integrations import livros as L
-from services import regras as R
+from integrations import book_search as L
+from services import title_rules as R
 from integrations import tmdb as T
 from services import covers
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # ---------------------------------------------------------------- a chave do TMDB e a conta do IGDB (só em /data, nunca na tela)
 
@@ -34,7 +34,7 @@ def guardar_chave(chave):
         s["tmdb"] = chave
     else:
         s.pop("tmdb", None)
-    arquivos.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
 
 
 def cliente():
@@ -73,7 +73,7 @@ def guardar_igdb(cid, segredo):
     else:
         s.pop("igdb_id", None)
         s.pop("igdb_segredo", None)
-    arquivos.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
 
 
 def cliente_igdb():
@@ -113,7 +113,7 @@ def guardar_gb(chave):
         s["google_books"] = chave
     else:
         s.pop("google_books", None)
-    arquivos.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
+    safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(s), 0o600)
 
 
 def cliente_gb():
@@ -145,7 +145,7 @@ def _gb_contar():
     dia = settings.agora_iso()[:10]
     with _GB_COTA_TRAVA:
         c = gb_cota()
-        arquivos.gravar(_gb_cota_arq(), json.dumps({"dia": dia, "usadas": c["usadas"] + 1}), 0o600)
+        safe_files.gravar(_gb_cota_arq(), json.dumps({"dia": dia, "usadas": c["usadas"] + 1}), 0o600)
 
 
 def gb_fez(fn, *args):

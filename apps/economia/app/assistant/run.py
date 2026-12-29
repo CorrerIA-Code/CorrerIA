@@ -10,7 +10,7 @@ import settings
 import state
 from stores import find
 from assistant import schema
-from shared.depois import depois
+from shared.late_call import depois
 
 FERR_IMPL = {"cep": store_tools._ferr_cep, "carrinho": price_tools._ferr_carrinho, "roteiro": store_tools._ferr_roteiro, "lista": list_tools._ferr_lista, "agora": depois(restock_tools, "_ferr_agora"), "preco": price_tools._ferr_preco,
              "indicadores": depois(price_tools, "_ferr_indicadores"),

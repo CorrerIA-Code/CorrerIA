@@ -16,7 +16,7 @@ document.addEventListener('click', function(e){
     navigator.clipboard.writeText(inp.value).then(function(){ toast('Caminho copiado'); }, falhou);
   } catch { falhou(); }
 });
-// Os logins do Home Assistant que abrem o EconomIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o acesso.py)
+// Os logins do Home Assistant que abrem o EconomIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o access_control.py)
 var ACESSO = null, ACESSO_INDO = false;
 function pintaAcesso(erro){
   var A = ACESSO, sec = $('opAcesso');

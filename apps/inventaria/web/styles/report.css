@@ -132,7 +132,7 @@
 }
 
 /* ---------- movimento reduzido */
-/* A transição com 0 s (não 0,01 ms): com ela, a letra e a altura que o semcorte.js acabou de mudar ainda eram as de antes na hora de medir, e a
+/* A transição com 0 s (não 0,01 ms): com ela, a letra e a altura que o no-clipping.js acabou de mudar ainda eram as de antes na hora de medir, e a
    fileira perdia o ícone à toa */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }

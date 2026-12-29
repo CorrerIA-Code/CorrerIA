@@ -1,5 +1,5 @@
 // Pure helpers: features, palette, dates, links, names.
-import { feriado } from "../../../rootfs/app/shared/feriados.js";
+import { feriado } from "../../../rootfs/app/shared/holidays.js";
 import { NAO_DEU, SEM_CONEXAO } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, fold, ymd, hm, fromYmd, emColunas } from "../shared/basics.js";
 export { PALETTE, hexToRgba, fold, foldKeepLength, marcas, clip, ymd, hm, fromYmd, greeting, prepareImage, alturaDentro, emColunas } from "../shared/basics.js";
@@ -137,9 +137,9 @@ export const haOrdem = (items) => items.filter((i) => !isDone(i)).length > 1;
 
 /** O pedido não chegou (o TypeError é o do navegador: «Failed to fetch» nunca vai para a tela). */
 export const semConexao = (err) => err instanceof TypeError || ["disconnected", "ha_fora"].includes(err && err.code);
-/** O pedido não chegou, ou a resposta não veio (a fila do fila.js guarda para depois). */
+/** O pedido não chegou, ou a resposta não veio (a fila do offline-queue.js guarda para depois). */
 export const deRede = (err) => semConexao(err) || (err && err.code) === "timeout";
-/** O número de um pedido: mandado de novo, o servidor sabe que é o mesmo (services/uma-vez.js). */
+/** O número de um pedido: mandado de novo, o servidor sabe que é o mesmo (services/only-once.js). */
 export const numero = () => [...globalThis.crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("");
 /** O que dizer a quem pediu: sem conexão, a frase da família; senão, o que o servidor respondeu. O erro do navegador (tem um
  *  nome só dele: «NotReadableError») e o sem mensagem viram a frase, e a mensagem vai para o registro do navegador. */
@@ -159,7 +159,7 @@ export function comPorque(antes, err) {
 /** O aviso do que não foi: «Não consegui importar.» e o porquê; ou só a frase, quando ela já diz tudo (sem conexão, quem
  *  administra). */
 export const naoDeu = (antes, err) => (semConexao(err) || INTEIRAS.includes(err && err.code) ? porque(err) : comPorque(antes, err));
-/** No meio de um salvar (salvar.js), o que não foi (oque: «os pontos») entra na conta dele, que diz tudo junto; fora de um,
+/** No meio de um salvar (save.js), o que não foi (oque: «os pontos») entra na conta dele, que diz tudo junto; fora de um,
  *  o aviso de baixo diz na hora (texto). */
 export function naoSalvou(host, err, oque = "", texto = "") {
   if (host._salvando) host._salvando.faltou.push({ oque, porque: porque(err), rede: deRede(err) });

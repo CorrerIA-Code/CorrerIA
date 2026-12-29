@@ -172,7 +172,7 @@ describe("timeSlots: the times of a box, from half to half an hour", () => {
 });
 
 describe("no window of the phone in the screens (a rule of the family)", () => {
-  const files = fs.readdirSync(FRONT).filter((f) => f.endsWith(".js") && !f.endsWith("selectsheet.js"));
+  const files = fs.readdirSync(FRONT).filter((f) => f.endsWith(".js") && !f.endsWith("select-sheet.js"));
   const src = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(FRONT, f), "utf8")]));
   const CSS = fs.readFileSync(path.join(FRONT, "styles/styles.js"), "utf8");
   it("no date, time or datalist field", () => {
@@ -182,8 +182,8 @@ describe("no window of the phone in the screens (a rule of the family)", () => {
       assert.doesNotMatch(s, /showPicker\(/, f);
     }
   });
-  it("selectsheet.js loads first, and the boxes of the panel (Shadow DOM) never get the tap", () => {
-    assert.match(src["app-main.js"].split("\n").find((l) => l.startsWith("import")), /selectsheet\.js/);
+  it("select-sheet.js loads first, and the boxes of the panel (Shadow DOM) never get the tap", () => {
+    assert.match(src["app-main.js"].split("\n").find((l) => l.startsWith("import")), /select-sheet\.js/);
     assert.match(CSS, /select:not\(\[multiple\]\) \{\s*pointer-events: none;/);
     // and they use the font of the app (the sheet takes it from the box)
     assert.match(CSS, /input,\s*textarea,\s*select \{\s*font: inherit;/);

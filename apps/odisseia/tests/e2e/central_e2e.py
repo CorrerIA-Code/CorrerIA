@@ -10,12 +10,12 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, RAIZ)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from tests import apoio  # noqa: E402  (o TMDB e o IGDB de mentira; os dados numa pasta temporária)
-from tests.apoio import S  # noqa: E402
-from tests.test_central_ia import SAIU, CorreriaFalso, central  # noqa: E402
-from tests.test_tela_central import CABE, OPCOES  # noqa: E402
+from tests import support  # noqa: E402  (o TMDB e o IGDB de mentira; os dados numa pasta temporária)
+from tests.support import S  # noqa: E402
+from tests.test_central_ai import SAIU, CorreriaFalso, central  # noqa: E402
+from tests.test_screen_central import CABE, OPCOES  # noqa: E402
 
-SHOTS = os.path.join(os.environ.get("E2E_TMP") or apoio.PASTA, "shots")
+SHOTS = os.path.join(os.environ.get("E2E_TMP") or support.PASTA, "shots")
 os.makedirs(SHOTS, exist_ok=True)
 USO = {"entrada": 1800, "saida": 200, "custo_usd": 0.0042}
 falhas = []
@@ -27,10 +27,10 @@ def confere(cond, msg):
         falhas.append(msg)
 
 
-apoio.limpar()
-S.guardar_chave(apoio.CHAVE)
+support.limpar()
+S.guardar_chave(support.CHAVE)
 S.adicionar({"tipo": "filme", "tmdb": 101, "situacao": "quero"}, "person.ana")
-base = apoio.Servidor.subir()
+base = support.Servidor.subir()
 cr = CorreriaFalso(lambda c: (200, {"data": {"resposta": "Vocês querem ver *A Grande Viagem*."}, "ia": c["ia"], "modelo": "modelo-claude", "uso": USO}, {}))
 central(S.CENTRAL_ARQ, cr.url)
 erros = []

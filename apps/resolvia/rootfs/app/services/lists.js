@@ -5,9 +5,9 @@ import { default as path } from "node:path";
 import { datesInfo, taskKey } from "../data/store.js";
 import { listLooks } from "../reports/report.js";
 import { Recurring } from "./recurring.js";
-import { intervalo } from "./repete.js";
-import { ymd } from "../data/historico.js";
-import { DueAlert } from "./duealert.js";
+import { intervalo } from "./repeat-types.js";
+import { ymd } from "../data/history.js";
+import { DueAlert } from "./due-alert.js";
 import { log } from "../shared/http.js";
 import {
   DEV, TOKEN, store, PHOTO_DIR, guardados, ha, todoStates, appDueIds, appDescIds, apagadas, rawStates, rawItems, itemWatchers, avisarDados,

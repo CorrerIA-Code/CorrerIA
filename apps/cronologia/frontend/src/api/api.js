@@ -55,7 +55,7 @@ export class Api extends ApiBase {
     return this.meu("diarista/guia", { mes, paga });
   }
 
-  // ---- Os carros (services/carros.js)
+  // ---- Os carros (services/cars.js)
   /** {id?, nome, sensor, por_mes, km?} -> o carro */
   async carroSalva(carro) {
     return (await this.meu("carros/salva", { carro })).carro;
@@ -114,7 +114,7 @@ export class Api extends ApiBase {
     return this.meu("etiqueta/guardar", { entity_id: entityId, uid, etiqueta });
   }
 
-  /** Os dias que faltam para um compromisso (services/contagem.js, no servidor); antes: ele, como está na tela. */
+  /** Os dias que faltam para um compromisso (services/countdown.js, no servidor); antes: ele, como está na tela. */
   contagemPor(entityId, uid, rid, figura, antes) {
     return this.meu("contagem/por", { entity_id: entityId, uid, ...(rid ? { recurrence_id: rid } : {}), figura, antes });
   }
@@ -132,7 +132,7 @@ export class Api extends ApiBase {
     return this.meu("contagem/tirar", { chave });
   }
 
-  /** O Como se faz: {tem, abre} do MemorIA; com lista, {folhas, erro} para escolher (shared/folhas.js, no servidor). */
+  /** O Como se faz: {tem, abre} do MemorIA; com lista, {folhas, erro} para escolher (shared/how-to-pages.js, no servidor). */
   folhas(lista = false) {
     return this.meu("folhas/get", { lista });
   }
@@ -142,7 +142,7 @@ export class Api extends ApiBase {
     return this.meu("folhas/guarda", { entity_id: entityId, uid, folha });
   }
 
-  /** Os preparativos de um compromisso (services/preparos.js, no servidor): {chave, criadas, faltam}. */
+  /** Os preparativos de um compromisso (services/preparations.js, no servidor): {chave, criadas, faltam}. */
   preparosCriar(pedido) {
     return this.meu("preparos/criar", pedido);
   }
@@ -176,7 +176,7 @@ export class Api extends ApiBase {
   }
 
   /**
-   * Mudar um evento, numa ordem só: {entity_id, uid} do que ficou. Onde o calendário não deixa mudar, o servidor troca (data/trocar.js). para: vai
+   * Mudar um evento, numa ordem só: {entity_id, uid} do que ficou. Onde o calendário não deixa mudar, o servidor troca (data/swap-event.js). para: vai
    * para outro calendário; outro: vira outro evento (a série que passa a voltar depois de feita); antes: como a janela o abriu; avisar: os minutos
    * do Avisar antes; sair: quanto antes chegar; null tira.
    */
@@ -483,7 +483,7 @@ export class Api extends ApiBase {
     return pedir("api/extract", corpoJson(payload));
   }
 
-  // 1.193.0 (os Anexos): os arquivos das contas, das manutenções e dos remédios (/api/anexos)
+  // Os arquivos das contas, das manutenções e dos remédios (/api/anexos)
   /** {anexos, notebook (o CorrerIA conectado), receitas (a chave das receitas)} de um item (o calendário e o uid). */
   anexos(chave) {
     return pedir(`api/anexos?${new URLSearchParams({ chave })}`, { method: "GET" });

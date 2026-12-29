@@ -24,7 +24,7 @@ if (typeof window.INV_TEST === "function") {
     splitSpoken, wordsToNumbers, newsDate, moneyK, pctTxt, chatHtml, webFills, siteOf, suggestCode, hl, applyCats, cats: () => CATS,
     colorOfDay: corDoDia, nearestAccent, dayAccents: () => CORES_DIA, accents: () => CORES_ID, venceGrupo, venceNo, durTom, vence: () => VENCE, valTxt, valFalta, pelaValidade });
 }
-// As setas nas escolhas e o Tab com uma parada por campo, na janela aberta (o teclas.js, o mesmo em todos os apps)
+// As setas nas escolhas e o Tab com uma parada por campo, na janela aberta (o keyboard-keys.js, o mesmo em todos os apps)
 if (window.abaNova) window.abaNova.ligar(document); // A tela numa aba nova pelo botão do meio do mouse
 if (window.appsDoSite) window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
 // O Abrir tudo e o Fechar tudo; Nas janelas também, numa linha no alto: sem o ícone, a linha de baixo, a letra menor

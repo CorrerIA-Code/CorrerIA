@@ -1,8 +1,8 @@
 // A tela aberta (o WebSocket): quem é, o que pode pedir e as rotas de cada pedido.
-import { paraTela, NAO_DEU } from "../integrations/frase.js";
-import { ingressUrl } from "../services/duealert.js";
+import { paraTela, NAO_DEU } from "../integrations/error-phrase.js";
+import { ingressUrl } from "../services/due-alert.js";
 import { VERSION } from "../helpers/version.js";
-import { ler as lerNovidades } from "../shared/novidades.js";
+import { ler as lerNovidades } from "../shared/release-notes.js";
 import { log } from "../shared/http.js";
 import { SessionBase } from "../shared/session.js";
 import {
@@ -18,7 +18,7 @@ import { taskRoutes } from "./tasks.js";
 // Mais › Sobre › Novidades da versão (o CHANGELOG.md não muda com o app aberto)
 const NOVIDADES = lerNovidades();
 /**
- * What only who administers Home Assistant does (shared/administra.js): a new list and Importar, Restaurar and Começar do zero. A child or a guest
+ * What only who administers Home Assistant does (shared/admin-only.js): a new list and Importar, Restaurar and Começar do zero. A child or a guest
  * with a user there opened the app and erased the house.
  */
 const SO_QUEM_ADMINISTRA = {

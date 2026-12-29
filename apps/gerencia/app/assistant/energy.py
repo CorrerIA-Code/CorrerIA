@@ -2,7 +2,7 @@
 
 from services import aneel
 from services import calc
-from integrations import cambio
+from integrations import exchange_rates
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 
@@ -10,14 +10,14 @@ from assistant import values_gerencia as values
 def _cotacao_de(moedas, cod):
     c = (moedas or {}).get(cod) or {}
     if not c.get("valor"):
-        raise definitions.ErroFerramenta(f"Sem a cotação do {cambio.MOEDAS[cod][0].lower()} do Banco Central agora: diga o valor em reais.")
+        raise definitions.ErroFerramenta(f"Sem a cotação do {exchange_rates.MOEDAS[cod][0].lower()} do Banco Central agora: diga o valor em reais.")
     return c
 
 
 def _em_reais(a, moedas):
     """O lançamento dito em dólar, euro ou libra vira reais pela PTAX de hoje; a obs guarda o valor na moeda."""
-    cod = cambio.moeda(a.get("moeda"))
-    if cod not in cambio.MOEDAS:
+    cod = exchange_rates.moeda(a.get("moeda"))
+    if cod not in exchange_rates.MOEDAS:
         raise definitions.ErroFerramenta("moeda: USD, EUR ou GBP (em reais, não mande a moeda).")
     c = _cotacao_de(moedas, cod)
     v = values._valor(a.get("valor"))
@@ -68,18 +68,18 @@ def texto_cambio(moedas, a):
     """As cotações de hoje e, com valor, a conversão (a ferramenta cambio; quem busca a PTAX é o server.py)."""
     if not moedas:
         raise definitions.ErroFerramenta("O Banco Central não respondeu agora: tente daqui a pouco.")
-    linhas = [f"- {cambio.MOEDAS[k][0]}: R$ {calc.fmt_num(moedas[k]['valor'], 4)} ({values._dm(moedas[k]['data'])})" for k in cambio.MOEDAS if k in moedas]
+    linhas = [f"- {exchange_rates.MOEDAS[k][0]}: R$ {calc.fmt_num(moedas[k]['valor'], 4)} ({values._dm(moedas[k]['data'])})" for k in exchange_rates.MOEDAS if k in moedas]
     out = []
     if a.get("valor") is not None:
         v = values._valor(a.get("valor"))
-        cod = cambio.moeda(a.get("moeda") or "USD")
+        cod = exchange_rates.moeda(a.get("moeda") or "USD")
         if cod == "BRL":
-            para = cambio.moeda(a.get("para") or "USD")
-            if para not in cambio.MOEDAS:
+            para = exchange_rates.moeda(a.get("para") or "USD")
+            if para not in exchange_rates.MOEDAS:
                 raise definitions.ErroFerramenta("para: USD, EUR ou GBP.")
             c = _cotacao_de(moedas, para)
             out.append(f"{values._brl(v)} são {values._fmt_moeda(v / c['valor'], para)} pela cotação de {values._dm(c['data'])}.")
-        elif cod in cambio.MOEDAS:
+        elif cod in exchange_rates.MOEDAS:
             c = _cotacao_de(moedas, cod)
             out.append(f"{values._fmt_moeda(v, cod)} são {values._brl(v * c['valor'])} pela cotação de {values._dm(c['data'])}.")
         else:

@@ -17,13 +17,13 @@ O Home Assistant instala do ramo `main`: o que está lá é o que a casa recebe.
    Mudou uma rota, um arquivo de dados ou o que depende do Home Assistant? Confira também com as skills `security`, `data` e
    `self-hosted`.
 5. **A versão**, num lugar só: `version:` no `apps/<app>/config.yaml`. Correção = patch (1.2.3 → 1.2.4); novidade = minor
-   (1.2.x → 1.3.0). No GerencIA, `python3 tools/versao.py patch` ou `minor`, em `apps/gerencia`, escreve os três lugares.
+   (1.2.x → 1.3.0). No GerencIA, `python3 tools/bump_version.py patch` ou `minor`, em `apps/gerencia`, escreve os três lugares.
    Mudou um arquivo de `shared/`? Sobe a versão de todos os apps que o usam (`python3 tools/sync_shared.py --apps <arquivo>`).
 6. **`apps/<app>/CHANGELOG.md`**: começa com `# Mudanças`; a seção nova no topo, em português, do ponto de vista de quem usa (o que mudou
    na tela, não no código). Leia só o topo, umas 40 linhas. O texto: a skill `ui-writing`.
 7. **O manual e as imagens** (a skill `docs`): o assunto em `docs/topics/`, a imagem da tela e o `python3 tools/build_docs.py`. O `tools/check.py` reprova a tela que
    mudou sem eles, o código sem teste e o app sem versão nova; o que não é o caso leva o motivo no commit («Sem manual: …»).
-   No EconomIA, também a seção técnica do que mudou, no `docs/tecnico.md`.
+   No EconomIA, também a seção técnica do que mudou, no `docs/technical.md`.
 8. **Regra nova**: que vale só num app, em `apps/<app>/docs/rules/` (ou no `AGENTS.md` dele, se todo mundo precisa saber); que vale para
    todos, na skill do assunto, e é feita nos 8 na mesma vez.
 9. **Nenhum dado da casa de verdade** no diff: nome, valor, endereço, e-mail, telefone, número de série, print. Procure antes de cada

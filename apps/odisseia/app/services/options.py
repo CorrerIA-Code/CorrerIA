@@ -5,14 +5,14 @@ from datetime import date
 
 from integrations import gamerpower
 from integrations import igdb as G
-from services import regras as R
-from services import ritmo as RT
-from integrations import streamings as ST
+from services import title_rules as R
+from services import pace as RT
+from integrations import streaming_services as ST
 from integrations import tmdb as T
 from data import backup
 from data import progress
 from data import store
-from integrations import avisos_odisseia as avisos
+from integrations import notify_odisseia as avisos
 from integrations import catalogs
 from integrations import correria_odisseia as correria
 from integrations import home_assistant

@@ -1,6 +1,6 @@
 // As peças do servidor, uma vez só: onde ele roda, os dados, o Home Assistant, a IA, os outros apps e quem acompanha o quê.
-import { recusa } from "../shared/administra.js";
-import { falhaDoPrograma } from "../shared/falha.js";
+import { recusa } from "../shared/admin-only.js";
+import { falhaDoPrograma } from "../shared/failure-text.js";
 import { default as path } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -8,17 +8,17 @@ import { HAClient, HA_FORA, pedidoDaTela } from "../shared/ha.js";
 import { Store } from "../data/store.js";
 import { AI } from "../ai/ai.js";
 import { AiUsage } from "../shared/usage.js";
-import { Historico } from "../data/historico.js";
-import { FeriadosApi } from "../shared/feriados-api.js";
+import { Historico } from "../data/history.js";
+import { FeriadosApi } from "../shared/holidays-api.js";
 import { LiveTables } from "../shared/live-tables.js";
-import { checkCalendar, useCalendar } from "./vacinas-regras.js";
+import { checkCalendar, useCalendar } from "./vaccine-rules.js";
 import { Memoria } from "../integrations/memoria.js";
-import { Folhas } from "../shared/folhas.js";
+import { Folhas } from "../shared/how-to-pages.js";
 import { Backups } from "../data/data.js";
-import { Arquivos } from "../data/arquivos.js";
+import { Arquivos } from "../data/attached-files.js";
 import { Voice } from "../shared/voice.js";
-import { Acesso } from "../shared/acesso.js";
-import { naoAbre, paraQuem } from "./por-pessoa.js";
+import { Acesso } from "../shared/access.js";
+import { naoAbre, paraQuem } from "./per-person.js";
 import { log } from "../shared/http.js";
 
 export const DEV = process.env.CRONOLOGIA_DEV === "1";
@@ -101,7 +101,7 @@ export const calWatchers = new Set(); // {session, id}
 export const prefWatchers = new Set();
 export const homeWatchers = new Set();
 
-/** O índice para a tela de uma pessoa, sem o que é de um app que ela não abre (services/por-pessoa.js). */
+/** O índice para a tela de uma pessoa, sem o que é de um app que ela não abre (services/per-person.js). */
 export const mandaHome = (w, index) => {
   w.nao = naoAbre(SHARE_DIR, w.session.user.id);
   w.session.event(w.id, paraQuem(index, w.nao));
@@ -113,12 +113,12 @@ export const backups = new Backups({ dir: path.join(SHARE_DIR, "cronologia"), ..
 export const arquivos = new Arquivos({ dir: path.join(DATA_DIR, "anexos"), log });
 // O histórico dos gráficos que importam
 export const historico = new Historico({ banco: store.banco, log });
-// Os feriados nacionais da BrasilAPI (/data/feriados.json, um pedido por ano); sem ela, a conta do shared/feriados.js
+// Os feriados nacionais da BrasilAPI (/data/feriados.json, um pedido por ano); sem ela, a conta do shared/holidays.js
 export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log });
 // Opções › Feriados (ligado de início); desligado, nenhum pedido à BrasilAPI, nem feriado na tela, na ferramenta ou no Pular feriados das rotinas
 export const feriadosOn = () => store.data.app.feriados !== false;
 export const coded = (code, message) => Object.assign(new Error(message), { code });
-const SO_AS_CHAVES = "Só quem administra muda as chaves e as contas da casa."; // a mesma frase do administra.py: dos três em Node, só este guarda uma chave
+const SO_AS_CHAVES = "Só quem administra muda as chaves e as contas da casa."; // a mesma frase do admin_only.py: dos três em Node, só este guarda uma chave
 /** null quando a pessoa pode; senão, o que responder: {code, status, message}. */
 // sem o Home Assistant não há como conferir (e a pergunta ficaria esperando a conexão): o aviso de sem conexão
 export const soQuemAdministra = async (userId, acao) => {

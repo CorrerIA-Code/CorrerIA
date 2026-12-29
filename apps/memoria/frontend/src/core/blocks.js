@@ -1,9 +1,9 @@
 // Os blocos, as folhas, as categorias e as pessoas: o que está guardado, quem vê e o que chega do servidor. Mixed into <memoria-app>.
-import { TUDO_TROCADO } from "./salvar.js";
+import { TUDO_TROCADO } from "./save.js";
 import { colorOfDay } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, byCreated } from "../helpers/util.js";
 import { administra } from "../api/api.js";
-import { corDaPessoa } from "../../../rootfs/app/shared/cor-pessoas.js";
+import { corDaPessoa } from "../../../rootfs/app/shared/people-colors.js";
 import { buildSchedule, opensFor } from "../../../rootfs/app/services/schedule.js";
 
 export const BlocksCore = (Base) => class extends Base {
@@ -206,7 +206,7 @@ export const BlocksCore = (Base) => class extends Base {
       const mine = this._page(p.id);
       if (this._isDirty(p.id) && mine) {
         // Typing here: keep our text and take the rest (the times, the block), as the reconnection does. The same text there: that is the base now.
-        // Another device changed the text: our next save joins the two (juntar.js; the same line on both sides is a conflict, both versions kept).
+        // Another device changed the text: our next save joins the two (merge.js; the same line on both sides is a conflict, both versions kept).
         if (p.text === mine.text) this._confirma(p);
         this._putPage({ ...p, text: mine.text });
         return;
@@ -283,7 +283,7 @@ export const BlocksCore = (Base) => class extends Base {
     this._tick();
   }
 
-  /** Só quem administra o Home Assistant importa, restaura e apaga tudo (o servidor confere: shared/administra.js). */
+  /** Só quem administra o Home Assistant importa, restaura e apaga tudo (o servidor confere: shared/admin-only.js). */
   _administra() {
     return administra();
   }

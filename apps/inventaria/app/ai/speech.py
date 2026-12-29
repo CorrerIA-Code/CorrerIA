@@ -1,5 +1,5 @@
 """O Falar: a fala vira texto, e o texto vira itens."""
-from shared import central_ia
+from shared import central_ai
 import http.client
 import json
 import time
@@ -61,14 +61,14 @@ def stt_language(engine: str, fallback: str) -> str:
 def voice_centrais() -> list:
     """O Gemini e o ChatGPT
     do CorrerIA na Fala para texto, os que dão para usar (nenhum com a opção CorrerIA desligada aqui; cada um, com a chave lá)."""
-    return [{"engine": ia, "language": "pt-BR", "name": central_ia.IAS[ia], "assistant": ""} for ia in central_ia.FALAS
-            if integrations_apps.correria_enabled() and central_ia.fala(settings.CENTRAL_ARQ, ia)]
+    return [{"engine": ia, "language": "pt-BR", "name": central_ai.IAS[ia], "assistant": ""} for ia in central_ai.FALAS
+            if integrations_apps.correria_enabled() and central_ai.fala(settings.CENTRAL_ARQ, ia)]
 
 
 def voice_engine():
     """A fala para texto a usar: o Gemini ou o ChatGPT do CorrerIA, se foi o escolhido e dá para usar; senão, a do Home Assistant."""
     sel = store.STORE.settings.get("voice_stt")
-    return (next((x for x in voice_centrais() if x["engine"] == sel), None) if sel in central_ia.FALAS else None) or voice_engine_ha()
+    return (next((x for x in voice_centrais() if x["engine"] == sel), None) if sel in central_ai.FALAS else None) or voice_engine_ha()
 
 
 def voice_engine_ha():
@@ -118,7 +118,7 @@ def voice_status() -> dict:
     voice_engine_ha()  # os motores do Home Assistant, para a lista, também com um do CorrerIA escolhido
     e, centrais, sel = voice_engine(), voice_centrais(), store.STORE.settings.get("voice_stt") or ""
     extra = {"engines": (_voice_cache.get("engines") or []) + [{"id": x["engine"], "name": x["name"]} for x in centrais], "selected": sel,
-             "missing": not any(x["engine"] == sel for x in centrais) if sel in central_ia.FALAS else bool(_voice_cache.get("missing"))}
+             "missing": not any(x["engine"] == sel for x in centrais) if sel in central_ai.FALAS else bool(_voice_cache.get("missing"))}
     if not e and _voice_cache.get("fora"):  # a tela não mostra o Como configurar, que não ajuda
         return {"ready": False, "fora": True, "reason": settings.HA_MUDO, **extra}
     if not e:
@@ -130,8 +130,8 @@ def voice_central_text(pcm: bytes, ia: str) -> str:
     """O que foi dito, pelo Gemini ou pelo ChatGPT do CorrerIA, com os tokens e o custo no Uso da IA."""
     with usage.AiCall("voz", ia, "") as call:
         try:
-            r = central_ia.transcrever(settings.CENTRAL_ARQ if integrations_apps.correria_enabled() else None, integrations_apps.CORRERIA.chave(), "inventario", pcm, ia, log=settings.log.info)
-        except central_ia.Erro as e:
+            r = central_ai.transcrever(settings.CENTRAL_ARQ if integrations_apps.correria_enabled() else None, integrations_apps.CORRERIA.chave(), "inventario", pcm, ia, log=settings.log.info)
+        except central_ai.Erro as e:
             if e.codigo == "cota":
                 call.result = "cota"
             raise settings.ApiError(requests.STATUS_CENTRAL.get(e.codigo, 502), str(e)) from None
@@ -150,7 +150,7 @@ def voice_text(pcm: bytes) -> dict:
     e = voice_engine()
     if not e:
         raise settings.ApiError(504, settings.HA_MUDO) if _voice_cache.get("fora") else settings.ApiError(409, VOICE_HOWTO)
-    if e["engine"] in central_ia.FALAS:
+    if e["engine"] in central_ai.FALAS:
         return {"text": voice_central_text(pcm, e["engine"]), "engine": e["engine"], "name": e["name"]}
     if settings.AI_MOCK:
         time.sleep(0.6)

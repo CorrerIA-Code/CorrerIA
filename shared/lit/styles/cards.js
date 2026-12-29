@@ -164,7 +164,7 @@ export const cardsStyles = css`
     outline: 2px solid var(--rv-accent-ink);
     outline-offset: 2px;
   }
-  /* PADROES.md: o Abrir tudo e o Fechar tudo (o dobrartudo.js), na cor do app, sem caixa, à direita */
+  /* PADROES.md: o Abrir tudo e o Fechar tudo (o fold-all.js), na cor do app, sem caixa, à direita */
   .dobrar-tudo {
     display: inline-flex;
     align-items: center;

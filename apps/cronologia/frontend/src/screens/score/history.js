@@ -37,8 +37,7 @@ export const ScoreHistory = (Base) =>
 
     /** Every change to the points, newest first: who won, lost, took, gave back. */
     /**
-     * Extrato of this period (semana, quinzena or mês, as in Mais › Placar): every change to the points, the whole list at once (PADROES.md, «A
-     * lista inteira de uma vez»): the older lines come from the server by themselves, page after page,
+     * Extrato of this period (semana, quinzena or mês, as in Mais › Placar): every change to the points, the whole list at once: the older lines come from the server by themselves, page after page,
      * until the end.
      */
     _renderExtrato(s) {

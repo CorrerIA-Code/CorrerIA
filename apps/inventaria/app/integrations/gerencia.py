@@ -5,7 +5,7 @@ import json
 import os
 import urllib.request
 
-from services import cartao
+from services import card_warranty
 from data import store
 from integrations import correria_browser
 from services import sale
@@ -33,7 +33,7 @@ def gerencia_taxas() -> dict | None:
             partes = False
         taxas = {str(k): max(-50.0, min(100.0, float(v))) for k, v in dep.items()
                  if isinstance(v, (int, float)) and not isinstance(v, bool)} if isinstance(dep, dict) else {}
-        _ger.update(mtime=mt, taxas=taxas or None, cartoes=cartao.cartoes(cards) if isinstance(cards, list) else None, partes=partes)
+        _ger.update(mtime=mt, taxas=taxas or None, cartoes=card_warranty.cartoes(cards) if isinstance(cards, list) else None, partes=partes)
     return _ger["taxas"]
 
 

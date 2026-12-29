@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from tests.base import AppFalso, pasta_temp, porta_livre
 from integrations import apps as A
-from ai import ferramentas_correria as F
+from ai import tools_correria as F
 from ai import mcp as M
 
 QUEM = {"pessoa": {"id": "person.ana", "nome": "Ana"}, "cliente": "Claude"}

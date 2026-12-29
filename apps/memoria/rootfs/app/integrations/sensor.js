@@ -4,7 +4,7 @@
 // restart) and sends them all again (SE-VA2).
 import { buildSchedule, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, PERIODS } from "../services/schedule.js";
 import { linksToText } from "../helpers/links.js";
-import { ultimoDiaEscrito, diaDe, diasEntre } from "../services/graficos.js";
+import { ultimoDiaEscrito, diaDe, diasEntre } from "../services/chart-data.js";
 
 const ENTITY = "sensor.memoria_agora";
 const PROXIMO = "sensor.memoria_proximo";

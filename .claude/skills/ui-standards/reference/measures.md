@@ -119,7 +119,7 @@ O que rola de lado de propósito (as abas, uma fileira com rolagem) fica de fora
 })()
 ```
 
-Exemplo num teste do GerencIA (`apps/gerencia/tests/test_tela_*.py`), com a régua guardada num texto `REGUA` do teste e `%r` no lugar
+Exemplo num teste do GerencIA (`apps/gerencia/tests/test_screen_*.py`), com a régua guardada num texto `REGUA` do teste e `%r` no lugar
 dos dois seletores: `self.assertEqual(self.js(REGUA % ("#app .g-fil-g .seg button", "#app .agrupar .seg button")), [])`
 (o botão de escolha novo contra o do Agrupar por da mesma tela). Ela acha a letra fora da escala e o
 ícone em cima, entra no Shadow DOM e mede os vãos.

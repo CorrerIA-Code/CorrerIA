@@ -2,7 +2,7 @@
 no lugar em que a pessoa estava."""
 import unittest
 
-from tests.tela_base import BANCOS, Tela, base
+from tests.screen_base import BANCOS, Tela, base
 
 INVESTMENTS = [{"id": f"i{n}", "nome": f"CDB {n}", "tipo": "cdb", "banco": "b-azul", "valor": 1000 * n, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 100,
                 "liquidez": "diaria", "titular": "meu"} for n in range(1, 7)]

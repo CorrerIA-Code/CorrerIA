@@ -2,9 +2,9 @@
 import { pedidoDaTela } from "../shared/ha.js";
 import { toICS } from "../helpers/events.js";
 import { seriesDe, donoDe, msDe } from "../data/series.js";
-import { ymdDe } from "../data/historico.js";
+import { ymdDe } from "../data/history.js";
 import { appData, eventsCSV, backupZip, parseImport, listVersions, readVersion, fileStamp } from "../data/data.js";
-import { copiasAntigas } from "../data/copias.js";
+import { copiasAntigas } from "../data/old-copies.js";
 import { VERSION } from "../helpers/version.js";
 import { download, log, sendJson } from "../shared/http.js";
 import { MAX_UPLOAD, store, usuarioDe, dizer, backups, arquivos, coded, soQuemAdministra, tables, TABLE_TITLES } from "../services/context.js";

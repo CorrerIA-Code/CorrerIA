@@ -5,17 +5,17 @@ import re
 import tempfile
 from datetime import datetime
 
-from reports import etiqueta
-from services import graficos_inventaria as graficos
-from reports import relatorio_inventaria as relatorio
-from services import seguro
+from reports import room_label
+from services import charts_inventaria as graficos
+from reports import report_inventaria as relatorio
+from services import insurance
 from data import backup, store
 from helpers import dates, text_inventaria as text
 from integrations import gerencia, home_assistant, notify, web_pages
 from services import attachments as services_attachments, enabled, numbers, photos
 import settings
 from assistant import definitions_inventaria as definitions
-from shared.depois import depois
+from shared.late_call import depois
 
 
 def r_relatorio_notas(h, query):
@@ -26,15 +26,15 @@ def r_relatorio_notas(h, query):
 
 
 def r_relatorio_seguro(h, query):
-    """Mais > Relatório > Filtros > Para o seguro > Baixar PDF (seguro.py): os itens da casa a partir de min reais
+    """Mais > Relatório > Filtros > Para o seguro > Baixar PDF (insurance.py): os itens da casa a partir de min reais
      e as notas anexadas (com os Anexos ligados). O arquivo é feito no tmp e mandado aos poucos."""
     backup.exigir_dados()
     um = lambda k: (query.get(k) or [""])[0]  # noqa: E731
     try:
-        minimo = int(um("min") or seguro.MINIMO)
+        minimo = int(um("min") or insurance.MINIMO)
     except ValueError:
         minimo = 0
-    if not 1 <= minimo <= seguro.MAXIMO:
+    if not 1 <= minimo <= insurance.MAXIMO:
         raise settings.ApiError(400, "A partir de: um valor de R$ 1 a R$ 10.000.000.")
     with store.STORE.lock:
         rooms, items = enabled.visible_data(consumiveis=False)
@@ -46,13 +46,13 @@ def r_relatorio_seguro(h, query):
         taxas, cheio = gerencia.gerencia_taxas(), {i["id"]: float(i.get("value") or 0) for i in items}
         for i in items:
             i["value"] = round(enabled.item_hoje(i, taxas), 2)
-    d = seguro.dados(items, lambda i: (cod[i["id"]], salas[i["room"]]), minimo, agora=datetime.now(), cheio=cheio, site=web_pages.site_of,
+    d = insurance.dados(items, lambda i: (cod[i["id"]], salas[i["room"]]), minimo, agora=datetime.now(), cheio=cheio, site=web_pages.site_of,
                      notas=(depois(definitions, "notas_de")) if services_attachments.anexos_enabled() else lambda i: [])
     fd, tmp = tempfile.mkstemp(dir=settings.TMP_DIR, prefix="upload-", suffix=".pdf")  # o que sobrar (o app caiu no meio) sai no cleanup_uploads
     try:
         with os.fdopen(fd, "wb") as f:
-            seguro.gravar(f, d, um("cor"), um("tinta"), photos.caminho_foto, lambda a: services_attachments.nota_menor(a) if os.path.isfile(services_attachments.nota_menor(a)) else None)
-        h.send_disco(tmp, "application/pdf", seguro.nome_arquivo(d))
+            insurance.gravar(f, d, um("cor"), um("tinta"), photos.caminho_foto, lambda a: services_attachments.nota_menor(a) if os.path.isfile(services_attachments.nota_menor(a)) else None)
+        h.send_disco(tmp, "application/pdf", insurance.nome_arquivo(d))
     finally:
         os.unlink(tmp)
 
@@ -107,8 +107,8 @@ def r_etiqueta_pdf(h, query):
     grande; quantas: de cada uma; endereco: o do Home Assistant (um dos da r_etiqueta)."""
     backup.exigir_dados()
     um = lambda k, padrao="": (query.get(k) or [padrao])[0]  # noqa: E731
-    tamanho, base = um("tamanho", "media"), etiqueta.endereco_limpo(um("endereco"))
-    if tamanho not in etiqueta.TAMANHOS:
+    tamanho, base = um("tamanho", "media"), room_label.endereco_limpo(um("endereco"))
+    if tamanho not in room_label.TAMANHOS:
         raise settings.ApiError(400, "Escolha o tamanho da etiqueta.")
     if not base or not notify.ingress_path():
         raise settings.ApiError(400, "Falta o endereço do Home Assistant para o QR Code. Abra a janela da etiqueta de novo.")
@@ -122,12 +122,12 @@ def r_etiqueta_pdf(h, query):
     achadas = [z if z in zonas else next((n for n in sorted(zonas) if text.fold(n) == text.fold(z)), None) for z in pedidas]
     if None in achadas:
         raise settings.ApiError(404, "Esta zona não existe mais neste cômodo.")
-    todas = ([{"nome": nome, "codigo": codigo, "url": etiqueta.link(base, notify.ingress_path(), rid)}] if not pedidas or um("inteiro") == "1" else [])
+    todas = ([{"nome": nome, "codigo": codigo, "url": room_label.link(base, notify.ingress_path(), rid)}] if not pedidas or um("inteiro") == "1" else [])
     for z in dict.fromkeys(achadas):
-        todas.append({"nome": z, "comodo": nome, "codigo": codigo, "url": etiqueta.link(base, notify.ingress_path(), rid, z)})
+        todas.append({"nome": z, "comodo": nome, "codigo": codigo, "url": room_label.link(base, notify.ingress_path(), rid, z)})
     quantas = um("quantas", "1")
-    if not re.fullmatch(r"[0-9]{1,3}", quantas) or not 1 <= int(quantas) * len(todas) <= etiqueta.MAX:
-        raise settings.ApiError(400, f"Escolha de 1 a {etiqueta.MAX} etiquetas por vez.")
-    body = etiqueta.gerar_pdf(todas, tamanho, int(quantas))
+    if not re.fullmatch(r"[0-9]{1,3}", quantas) or not 1 <= int(quantas) * len(todas) <= room_label.MAX:
+        raise settings.ApiError(400, f"Escolha de 1 a {room_label.MAX} etiquetas por vez.")
+    body = room_label.gerar_pdf(todas, tamanho, int(quantas))
     arq = re.sub(r"[^a-z0-9]+", "-", text.fold(nome if len(todas) > 1 else todas[0]["nome"])).strip("-") or "comodo"
     return h.send_bytes(200, body, "application/pdf", {"Content-Disposition": f'attachment; filename="etiqueta-{arq}.pdf"', "Cache-Control": "no-store"})

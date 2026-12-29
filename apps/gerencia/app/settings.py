@@ -4,9 +4,9 @@ import re
 from datetime import datetime
 
 from services import calc
-from services import horas
-from services import reserva
-from services import vencimentos
+from services import hourly_salary
+from services import emergency_fund
+from services import due_notices
 
 VERSAO = "1.236.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
@@ -44,7 +44,7 @@ SEM_MIDIA = ("O GerencIA não consegue gravar na pasta de mídia do Home Assista
              "espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
 SEM_SHARE = ("O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e "
              "reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
-# o voz.py é igual em vários apps: o texto daqui se troca aqui, sem mexer no de todos
+# o voice_input.py é igual em vários apps: o texto daqui se troca aqui, sem mexer no de todos
 VOZ_COMO = ("Para falar em vez de digitar, o Home Assistant precisa de um assistente de voz com fala para texto. Crie um no "
             "Home Assistant, em Configurações › Assistentes de voz. Com o Home Assistant Cloud, ele já vem pronto.")
 VOZ_SEM_MOTOR = "Para falar, o Home Assistant precisa de um assistente de voz"
@@ -75,17 +75,17 @@ AJUSTES_PADRAO = {"tema": "auto", "cor": "#62B5FF", "cor_dia": True, "corrigir":
                   # % ao ano, IPCA + %; None = não escolheu), as páginas de ofertas e o aviso no celular no horário
                   "op_cdi": None, "op_pre": None, "op_ipca": None, "op_aviso": False, "op_para": [], "op_hora": "10:00", "op_dias": 1, "op_simular": 10000,
                   # O mês fecha (Mais › Configurações › Opções › Fluxo de caixa): no último dia, num dia fixo ou no dia em que o salário entra
-                  # (calc.fecha_cfg); e o Salário por hora (horas.py)
+                  # (calc.fecha_cfg); e o Salário por hora (hourly_salary.py)
                   "mes_fecha": "ultimo", "mes_dia": calc.FECHA_DIA_PADRAO, "mes_fixo": "",
-                  "dividir": False, "pix": {},  # O Dividir gastos e a chave Pix de cada pessoa (acerto.py)
+                  "dividir": False, "pix": {},  # O Dividir gastos e a chave Pix de cada pessoa (who_owes.py)
                   "financia": False,
-                  "reembolsos": False,  # O que volta do plano, da empresa ou de alguém (reembolso.py)
-                  "reserva_meta": reserva.META,  # A meta da Reserva, em meses de gasto (reserva.py)
-                  "ano_inv": "", "ano_conta": [],  # As Contas do ano: onde o dinheiro fica e o que entra uma vez por ano (contasano.py)
-                  "hora_on": False, "hora_fixo": "", "hora_valor": 0, "hora_mes": horas.ESTIMATIVA_PADRAO,
-                  "hora_aviso": False, "hora_aviso_hora": horas.AVISO_HORA, "hora_aviso_dias": list(horas.AVISO_DIAS), "hora_aviso_para": [],
+                  "reembolsos": False,  # O que volta do plano, da empresa ou de alguém (refund.py)
+                  "reserva_meta": emergency_fund.META,  # A meta da Reserva, em meses de gasto (emergency_fund.py)
+                  "ano_inv": "", "ano_conta": [],  # As Contas do ano: onde o dinheiro fica e o que entra uma vez por ano (yearly_bills.py)
+                  "hora_on": False, "hora_fixo": "", "hora_valor": 0, "hora_mes": hourly_salary.ESTIMATIVA_PADRAO,
+                  "hora_aviso": False, "hora_aviso_hora": hourly_salary.AVISO_HORA, "hora_aviso_dias": list(hourly_salary.AVISO_DIAS), "hora_aviso_para": [],
                   "hora_folgas": [],  # Os dias marcados com Não trabalhei
-                  **vencimentos.AJUSTES,  # O Avisar no celular da conta e do investimento que vencem
+                  **due_notices.AJUSTES,  # O Avisar no celular da conta e do investimento que vencem
                   # A Conta de luz busca o preço do kWh sozinha a cada en_cada dias (0: nunca) e avisa quem está em en_para quando ele muda
                   "en_cada": 0, "en_aviso": False, "en_para": [],
                   # O Procurar sozinho dos benefícios (no ben_hora, a cada ben_dias dias; o aviso para ben_para)

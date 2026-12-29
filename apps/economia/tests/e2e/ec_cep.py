@@ -1,6 +1,6 @@
 # Em Configurações › Casa, a rua, o bairro e a cidade embaixo do CEP (o que não existe avisa; pela metade ou sem resposta, nada); em Mais › Lojas, o
 # CEP da loja posta à mão preenche o endereço (sem apagar o que a pessoa escreveu), que vai com ela e aparece na linha. A BrasilAPI falsa do
-# apoio.py, com CEPs e endereços inventados.
+# support.py, com CEPs e endereços inventados.
 import asyncio
 
 from playwright.async_api import async_playwright

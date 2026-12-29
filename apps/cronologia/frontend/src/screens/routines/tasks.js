@@ -7,11 +7,11 @@ import { colorById, colorVars, nearestColor, plural, clip, cap, hm, ymd, fromYmd
 import { foldText, mirrorLists } from "../../../../rootfs/app/services/kinds.js";
 import { renderEquipPicker } from "../../shared/equip-picker.js";
 import { placeTags, roomsShown } from "../../components/place-tags.js";
-import { timeField } from "../../components/whenpick.js";
-import { offFold } from "../../components/offfold.js";
-import { diaSemFrase } from "../calendar/titulo-data.js";
+import { timeField } from "../../components/when-picker.js";
+import { offFold } from "../../components/off-fold.js";
+import { diaSemFrase } from "../calendar/title-date.js";
 
-import { emCal, calOpcoes, corCal, corPessoa } from "../family/donos.js";
+import { emCal, calOpcoes, corCal, corPessoa } from "../family/calendar-owners.js";
 
 const TF = { CREATE: 1, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 export const LAST_LIST = "cronologia.todo_list";
@@ -384,7 +384,7 @@ export const TasksMixin = (Base) =>
       const roomsOf = (list) => [...new Set(list.map((id) => (allItems.find((x) => x.id === id) || {}).roomId).filter((r) => r && allRooms.some((c) => c.id === r)))];
       const bensId = (allRooms.find((c) => c.tipo === "bens") || {}).id || null;
       const pickedAll = multiRoom ? (f.rooms || (f.room ? [f.room] : [])).filter((r) => allRooms.some((c) => c.id === r)) : f.room ? [f.room] : [];
-      // 1.107.0 (like the ResolvIA 2.79.0): Nenhum | Casa | Bens. Nenhum comes first and is where a new one starts: no
+      // Nenhum | Casa | Bens. Nenhum comes first and is where a new one starts: no
       // rooms and no equipment until Casa or Bens. Without the area Bens there is nothing to choose ("casa").
       const dele = locked ? roomsOf(ids) : pickedAll;
       const now = !bensId ? "casa" : f.where || (dele.includes(bensId) ? "bens" : dele.length || locked ? "casa" : "nenhum");

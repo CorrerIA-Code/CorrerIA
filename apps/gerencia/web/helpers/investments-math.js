@@ -52,7 +52,7 @@ export const idxDe = id => IDX.find(x => x.id === id) || IDX[0];
 export const bancoDe = id => S.d.bancos.find(b => b.id === id);
 export const dono = inv => inv.titular === 'terceiros' ? ((inv.terceiro || '').trim() || 'Terceiros') : 'Meu';
 export const pessoas = () => [...new Set(S.d.investimentos.filter(i => i.titular === 'terceiros').map(dono))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-// A cor de uma pessoa é a da CronologIA (o `pessoas` de lá, que vem no state: S.pessoasCor), achada pelo nome como no pessoas_cor.py (o inteiro sem
+// A cor de uma pessoa é a da CronologIA (o `pessoas` de lá, que vem no state: S.pessoasCor), achada pelo nome como no people_colors.py (o inteiro sem
 // acento nem maiúsculas; senão, o primeiro nome que só uma tem); sem achar, nenhuma (o botão fica como os outros)
 export const hexDaCor = id => (PALETA.find(c => c.id === id) || { fill: '' }).fill;
 const dobrarNome = s => semAcento(s).split(/\s+/).filter(Boolean).join(' ');

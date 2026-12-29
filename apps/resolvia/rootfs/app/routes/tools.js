@@ -1,7 +1,7 @@
 // As ferramentas que o CorrerIA chama neste app.
-import { paraTela } from "../integrations/frase.js";
+import { paraTela } from "../integrations/error-phrase.js";
 import { readRaw } from "../shared/voice.js";
-import { INSTRUCOES } from "../ai/ferramentas.js";
+import { INSTRUCOES } from "../ai/tools.js";
 import { VERSION } from "../helpers/version.js";
 import { log, sendJson } from "../shared/http.js";
 import { ha, avisarDados, correria } from "../services/context.js";

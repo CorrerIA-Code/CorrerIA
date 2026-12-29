@@ -8,7 +8,7 @@ import time
 import zipfile
 from datetime import datetime, timedelta
 
-from services import fotos_compra
+from services import purchase_photos
 from data import config, documents, files as data_files, versions
 from services import options
 import settings
@@ -73,8 +73,8 @@ def _criar_backup():
                 d = data_files.ler_json(os.path.join(settings.DATA, arq))
                 if d is not None:
                     z.writestr(arq, data_files.json_bytes(d, 2))
-            for fid in sorted(fotos_compra.usadas(config.config_cru())):  # A foto que a pessoa pôs num item
-                d = fotos_compra.abre(FOTOS_ITEM, fid)
+            for fid in sorted(purchase_photos.usadas(config.config_cru())):  # A foto que a pessoa pôs num item
+                d = purchase_photos.abre(FOTOS_ITEM, fid)
                 if d:
                     z.writestr(f"fotos-item/{fid}.jpg", d)
         os.replace(tmp, final)
@@ -183,8 +183,8 @@ def restaurar_backup(nome):
         os.makedirs(FOTOS_ITEM, exist_ok=True)
         for arq, d in dados.items():
             m = FOTO_NO_BACKUP.fullmatch(arq)
-            if m and d[:3] == b"\xff\xd8\xff" and len(d) <= fotos_compra.MAX:
-                fotos_compra.grava(FOTOS_ITEM, m[1], d)
+            if m and d[:3] == b"\xff\xd8\xff" and len(d) <= purchase_photos.MAX:
+                purchase_photos.grava(FOTOS_ITEM, m[1], d)
     except OSError as e:  # a lista voltou; o item fica sem a foto
         settings.log(f"backup restaurado sem as fotos dos itens: {e}")
     settings.log(f"backup restaurado: {nome}")

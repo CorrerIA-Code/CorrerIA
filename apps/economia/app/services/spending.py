@@ -9,7 +9,7 @@ from helpers import dates, money, text_economia as text
 from services import price_history
 import settings
 from assistant import schema
-from shared import arquivos
+from shared import safe_files
 
 # O preço pago de cada compra, quando a pessoa diz ou a nota traz: {produto sem acento: [[AAAA-MM-DD, preço, loja],...]}, as últimas 40 de
 # cada, até 600 itens. Fica no servidor, fora da configuração que a página regrava, e vai no backup.
@@ -17,7 +17,7 @@ PAGOS = os.path.join(settings.DATA, "pagos.json")
 
 
 def anotar_pago(produto, data, preco, loja=""):
-    with arquivos.trava(PAGOS):  # ler, mudar e gravar de uma vez só
+    with safe_files.trava(PAGOS):  # ler, mudar e gravar de uma vez só
         return _anotar_pago(produto, data, preco, loja)
 
 
@@ -70,7 +70,7 @@ def _gasto_registrar(data, loja, total, fonte, produto=""):
     if not dates.data_ok(str(data)) or not money.numero(total) or total <= 0:
         return None, []
     hoje = dates.hoje_br()
-    with arquivos.trava(GASTOS):
+    with safe_files.trava(GASTOS):
         g = gastos_ler(hoje)
         loja = " ".join(str(loja or "").split())[:60]
         es, saem = [e for e in g["dias"].get(data) or [] if isinstance(e, dict)], []
@@ -136,7 +136,7 @@ def pago_desfazer(k):
         f = PAGO_FEITOS.pop(str(k), None)
     if not f:
         raise settings.ErroBusca("Este preço não dá mais para desfazer.")
-    with arquivos.trava(GASTOS):
+    with safe_files.trava(GASTOS):
         hoje = dates.hoje_br()
         g = gastos_ler(hoje)
         es = [e for e in g["dias"].get(f["data"]) or [] if isinstance(e, dict)]
@@ -146,7 +146,7 @@ def pago_desfazer(k):
             if not g["dias"][f["data"]]:
                 del g["dias"][f["data"]]
             _gastos_gravar(g, hoje)
-    with arquivos.trava(PAGOS):
+    with safe_files.trava(PAGOS):
         h = data_files.ler_json(PAGOS, {}) or {}
         for item, novo, antes in reversed(f["pagos"]):  # do último para o primeiro: o mesmo item duas vezes volta certo
             ls = h.get(item) if isinstance(h, dict) and isinstance(h.get(item), list) else []

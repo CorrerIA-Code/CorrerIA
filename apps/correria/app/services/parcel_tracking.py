@@ -4,8 +4,8 @@ import time
 from datetime import datetime
 
 from integrations import pacotevicio
-from services import encomendas
-from services import golpe
+from services import parcel_rules
+from services import scam_signs
 from services import tracking
 import context
 from services import config, notices, parcels, state
@@ -52,7 +52,7 @@ def details(parcel):
 
 def _document(text):
     digits = re.sub(r"\D", "", str(text or ""))
-    if digits and not (len(digits) == 11 and golpe._cpf(digits) or len(digits) == 14 and golpe._cnpj(digits)):
+    if digits and not (len(digits) == 11 and scam_signs._cpf(digits) or len(digits) == 14 and scam_signs._cnpj(digits)):
         raise ValueError("Esse CPF tem um número trocado. Confira e escreva de novo.")
     return digits
 
@@ -72,8 +72,8 @@ def _save_key(text):
 
 def _test_notice(user_id):
     me = notices._meu_celular(user_id)
-    if not notices.mandar_aviso(me["celulares"], "📦 " + encomendas.TITULO, "Teste: é assim que chega o aviso de uma encomenda.", "correria-rastreio-teste", grupo="correria-encomendas",
-                                canal=encomendas.TITULO, abrir="/encomendas"):
+    if not notices.mandar_aviso(me["celulares"], "📦 " + parcel_rules.TITULO, "Teste: é assim que chega o aviso de uma encomenda.", "correria-rastreio-teste", grupo="correria-encomendas",
+                                canal=parcel_rules.TITULO, abrir="/encomendas"):
         raise ValueError("O Home Assistant não aceitou o aviso.")
 
 
@@ -101,8 +101,8 @@ def follow_by_tool(args, person):
     parcel = context.TRACKED.add(args.get("codigo"), args.get("nome"))
     today = context.EMAILS.hoje()
     of = ", ".join(x for x in (courier_name(parcel["transportadora"]) if parcel["transportadora"] else "", parcel["codigo"]) if x)
-    said = " ".join(x for x in (encomendas.frase(parcel, today) + ".", why_silent(parcel), SOURCE + ".") if x)
-    return (f"Acompanhando {encomendas.nome(parcel)} ({of}): {said} "
+    said = " ".join(x for x in (parcel_rules.frase(parcel, today) + ".", why_silent(parcel), SOURCE + ".") if x)
+    return (f"Acompanhando {parcel_rules.nome(parcel)} ({of}): {said} "
             f"Para tirar da lista: correria_mudar_encomenda, id {parcel['id']}, acao tirar.")
 
 
@@ -131,18 +131,18 @@ def notify(moment=None):
     day = moment.date()
     for n in tracking.notices(parcels.everything(), day):
         text = f"{n['texto']}\n{pacotevicio.CREDIT}"
-        if n["texto"] and phones and not notices.mandar_aviso(phones, n["titulo"], text, f"correria-rastreio-{n['ids'][0]}", grupo="correria-encomendas", canal=encomendas.TITULO, abrir="/encomendas"):
+        if n["texto"] and phones and not notices.mandar_aviso(phones, n["titulo"], text, f"correria-rastreio-{n['ids'][0]}", grupo="correria-encomendas", canal=parcel_rules.TITULO, abrir="/encomendas"):
             _notice["again"] = moment.timestamp() + notices.DE_NOVO_CADA
             return
         t.mark(n["ids"], avisar="", avisou=day.isoformat())
-    t.mark([p["id"] for p in changed if not encomendas.aberta(p)], avisar="")  # a que a pessoa já marcou não avisa mais
+    t.mark([p["id"] for p in changed if not parcel_rules.aberta(p)], avisar="")  # a que a pessoa já marcou não avisa mais
 
 
 def tick():
     t = context.TRACKED
     if not t.is_ready():
         return
-    t.adopt(encomendas.arrumar(context.EMAILS.estado()["encomendas"], context.EMAILS.hoje()) if context.EMAILS.le_entregas() else [])
+    t.adopt(parcel_rules.arrumar(context.EMAILS.estado()["encomendas"], context.EMAILS.hoje()) if context.EMAILS.le_entregas() else [])
     t.round()
     notify()
 

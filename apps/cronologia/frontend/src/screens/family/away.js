@@ -1,7 +1,7 @@
 // O modo férias e os voos: o aviso no alto, as datas e o acompanhamento de cada voo. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { datePickField } from "../../components/datepick.js";
-import { naoVeio } from "../../shared/busca.js";
+import { datePickField } from "../../components/date-picker.js";
+import { naoVeio } from "../../shared/search.js";
 import { plural, ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, naoDeu } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 

@@ -12,7 +12,7 @@ from helpers import text_inventaria as text
 from integrations import web_pages
 from services import market_price, news
 import settings
-from integrations import codigo_barras
+from integrations import barcodes
 import contextlib
 
 
@@ -72,7 +72,7 @@ def si5_consultar(ean: str) -> dict | None:
     c = si5_cota()
     if c and c["restam"] <= 0:
         return None
-    achado = codigo_barras.consultar_si5(ean, chave, base_url=settings.SI5_API)
+    achado = barcodes.consultar_si5(ean, chave, base_url=settings.SI5_API)
     _si5_contar()
     return achado
 
@@ -82,8 +82,8 @@ def testar_si5() -> dict:
     if not chave:
         return {"ok": False, "msg": "Falta a chave da SI5 Global."}
     try:
-        achado = codigo_barras.consultar_si5("7891000100103", chave, base_url=settings.SI5_API, timeout=10)
-    except codigo_barras.SI5Error as e:
+        achado = barcodes.consultar_si5("7891000100103", chave, base_url=settings.SI5_API, timeout=10)
+    except barcodes.SI5Error as e:
         return {"ok": False, "msg": e.msg}
     c = _si5_contar()
     ex = f" ({achado['nome']})" if isinstance(achado, dict) and achado.get("nome") else ""

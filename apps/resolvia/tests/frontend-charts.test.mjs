@@ -4,7 +4,7 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text as textoTodo, click, labels, render, fakeHass, hostOf } from "./_lit.mjs";
-// The Ordem dos cartões button closes the Gráficos; the texts below end at the last chart (the button: graficos-ordem-2165.test.mjs)
+// The Ordem dos cartões button closes the Gráficos; the texts below end at the last chart (the button: charts-order.test.mjs)
 const text = (v) => textoTodo(v).replace(/ ?Ordem dos cartões$/, "");
 import { readFileSync } from "./_source.mjs";
 import { ChartsMixin, chartStyles, summarize, rank, foldTop, dueKey, DUE_PARTS, TOP, curto } from "../frontend/src/screens/charts.js";
@@ -165,7 +165,7 @@ class Panel extends hostOf(RoomsMixin, ExternalMixin, ChartsMixin) {
   _go(p) {
     this.went.push(p);
   }
-  // O que os Gráficos dizem na casa sem nenhuma lista (o _semLista do suggest.js; telas-2175.test.mjs)
+  // O que os Gráficos dizem na casa sem nenhuma lista (o _semLista do suggest.js; list-screens.test.mjs)
   _semLista(numeros) {
     this.numeros = numeros;
     return this.vazio || null;
@@ -355,7 +355,7 @@ describe("charts: the screen", () => {
 
 // ------------------------------------------------------------------ The charts of the history
 
-import { tendencias } from "../rootfs/app/services/tendencias.js";
+import { tendencias } from "../rootfs/app/services/trends.js";
 
 /** O CSS todo do app: o que é igual nos três está nas partes de shared/styles. */
 const CSS = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");

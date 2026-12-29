@@ -4,14 +4,14 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from integrations import alexas
+from integrations import echo_devices
 from integrations import apps
-from ai import telas_ia
+from ai import chat_apps
 import context
 from services import config
 import settings
 
-# ---------- As Alexas sem o Home Assistant (alexa.py e alexas.py) ----------
+# ---------- As Alexas sem o Home Assistant (alexa.py e echo_devices.py) ----------
 def endereco_publico():
     """O endereço da casa na internet que está em uso, ou "" (sem o conector nem o WhatsApp ligados, ninguém de fora chega aqui)."""
     c = config.ler_config()
@@ -29,14 +29,14 @@ def _alexa_usar(app_id, nome, args):
 
 def _alexa_compras(texto):
     """[(o item, se já foi comprado)] do economia_lista; ValueError numa resposta que não é a lista."""
-    t = telas_ia.compras(texto, datetime.now().date(), lambda *a: True)
+    t = chat_apps.compras(texto, datetime.now().date(), lambda *a: True)
     itens = [(re.sub(r"^\d+ × ", "", i["nome"]), i["feito"]) for g in t["grupos"] for i in g["itens"]]
     if not itens and "está vazia" not in texto:
         raise ValueError("não é a lista")
     return itens
 
 
-ALEXA = alexas.Casa(settings.DATA_DIR, lambda: {"compras": config.ler_config()["alexa_compras"], "tarefas": config.ler_config()["alexa_tarefas"]}, _alexa_usar, endereco_publico, _alexa_compras, settings.log)
+ALEXA = echo_devices.Casa(settings.DATA_DIR, lambda: {"compras": config.ler_config()["alexa_compras"], "tarefas": config.ler_config()["alexa_tarefas"]}, _alexa_usar, endereco_publico, _alexa_compras, settings.log)
 
 
 def alexa_post(p, c):
@@ -81,7 +81,7 @@ def alexa_alarme(onde, hora, dias, dia=""):
         raise ValueError("Escolha uma Alexa.")
     if not isinstance(dias, list) or any(isinstance(d, bool) or d not in range(7) for d in dias):
         raise ValueError("Escolha o dia e a hora do alarme.")
-    h, m = alexas.hora_de(hora)
+    h, m = echo_devices.hora_de(hora)
     agora = datetime.now()
     try:
         q = (datetime.strptime(dia, "%Y-%m-%d") if dia else agora).replace(hour=h, minute=m, second=0, microsecond=0)
@@ -90,4 +90,4 @@ def alexa_alarme(onde, hora, dias, dia=""):
     if not dia and not dias and q <= agora:
         q += timedelta(days=1)
     ALEXA.conta.criar_alarme(onde, q, dias)
-    return f"Alarme às {h:02d}:{m:02d}" + (", " + alexas.quando({"repete": sorted(set(dias)), "quando": None, "hora": ""}) if dias else f", {q:%d/%m}") + f", em {alexas.junta(ALEXA.nomes([onde]))}"
+    return f"Alarme às {h:02d}:{m:02d}" + (", " + echo_devices.quando({"repete": sorted(set(dias)), "quando": None, "hora": ""}) if dias else f", {q:%d/%m}") + f", em {echo_devices.junta(ALEXA.nomes([onde]))}"

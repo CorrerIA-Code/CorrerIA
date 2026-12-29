@@ -21,7 +21,7 @@ export function pintaVoz(){
   if (CHAT) pintaEnvio();  // na Conversa, o microfone divide o botão com o Enviar
   // O cartão Falar com os textos dos outros apps (Pronto para ouvir · Transcreve com…, Automático: nome, Como configurar)
   var el = $('vozSt'), v = VOZ_ST, sel = $('iaVoz'), ops = arr(v && v.opcoes);
-  // a escolha como o servidor entende (uma de antes, de um assistente, vira o motor dele: voz.py, igual ao do GerencIA)
+  // a escolha como o servidor entende (uma de antes, de um assistente, vira o motor dele: voice_input.py, igual ao do GerencIA)
   var escolhida = (v && v.selecionada) || estado.ia.voz || '';
   if (!ops.some(function(o){ return o.id === escolhida; })) escolhida = '';  // a que sumiu do Home Assistant: vale o automático
   desenhar(html`<option value="">Automático${!escolhida && v && v.pronta && v.nome ? ': ' + emTexto(v.nome) : ''}</option>${

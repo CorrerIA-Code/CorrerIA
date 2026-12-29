@@ -1,7 +1,7 @@
 // Agora: qual folha vale agora, virar a folha, a linha do tempo e o caderno aberto. Mixed into <memoria-app>.
 import { html, nothing, live } from "../../vendor/lit-all.min.js";
-import { temTelefone } from "../../../rootfs/app/helpers/telefones.js";
-import { comeco } from "../shared/comeco.js";
+import { temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
+import { comeco } from "../shared/first-steps.js";
 import { colorVars, plural, clip, enterKey } from "../helpers/util.js";
 import { hasLinks } from "../../../rootfs/app/helpers/links.js";
 import { hasFormat } from "../../../rootfs/app/helpers/format.js";
@@ -323,7 +323,7 @@ export const NotebookPaper = (Base) => class extends Base {
     const b = pad ? this._block(pad.block) : null;
     if (!b) {
       if (!this._data.blocks.length) {
-        // 1.123.0 (o começo igual nos 8 apps): a casa nova
+        // A casa nova
         if (this._dadosNaoAbriu()) return this._renderNowEmpty(null, "Comece um bloco", COMECE, true);
         return html`<section class="page">${this._renderHead("Agora", null, false, false, "", true)}${comeco(COMECE_TXT, [
           ["plus", "Novo bloco", () => this._openBlockSheet(null), "nova"],
@@ -430,8 +430,8 @@ export const NotebookPaper = (Base) => class extends Base {
     const last = page && idx === list.length - 1;
     const canNext = page && !(last && !page.text.trim() && !this._wifiDa(page.id));
     // a sheet with links or boxes, not being written: the links as short chips and the boxes to tick (tap the text to write)
-    // 1.27.0: also with a part in bold or in a color (the marks show only while writing)
-    // 1.30.2: Tela cheia is for reading (the TV of the house): a tap never starts writing; the boxes and the links still work
+    // Also with a part in bold or in a color (the marks show only while writing)
+    // Tela cheia is for reading (the TV of the house): a tap never starts writing; the boxes and the links still work
     const readOnly = this._fullOn();
     const viewing = !!page && (readOnly || (this._editing !== page.id && (hasLinks(page.text) || hasChecks(page.text) || hasFormat(page.text) || temTelefone(page.text) || !!this._wifiDa(page.id))));
     const writing = !readOnly && !!page && this._editing === page.id;

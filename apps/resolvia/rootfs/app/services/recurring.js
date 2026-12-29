@@ -1,10 +1,10 @@
-// "Repeat N days after completion" and, since 2.119.0, the fixed ones on the calendar (services/repete.js: every Monday,
+// "Repeat N days after completion" and, since 2.119.0, the fixed ones on the calendar (services/repeat-types.js: every Monday,
 // every 5th). Watches every to-do list; when an item with a rule gets completed, it is scheduled to come back (status
 // needs_action): N days later, or on the next day of the calendar (with the deadlines on, the day after it was done,
 // already with that next day as the deadline). If the completed item was deleted meanwhile, it is created again.
 import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
-import { fixa, seguinte, diasEntre, voltaDepois } from "./repete.js";
+import { fixa, seguinte, diasEntre, voltaDepois } from "./repeat-types.js";
 import { taskKey } from "../data/store.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };

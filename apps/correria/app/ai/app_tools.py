@@ -1,20 +1,20 @@
 """As ferramentas do próprio CorrerIA."""
 import json
-from shared.depois import depois
+from shared.late_call import depois
 from shared import manual
 import re
 import urllib.request
 
-from integrations import alexas
+from integrations import echo_devices
 from integrations import apps
-from integrations import caixas
-from integrations import casa
+from integrations import house_speakers
+from integrations import house_assist
 from ai import central
 from ai import openrouter
-from services import despertador
-from services import indicadores
-from services import programar
-from services import saiu
+from services import alarm_clock
+from services import indicators
+from services import coding_queue
+from services import last_one_out
 from ai import round_tools
 import context
 from integrations import alexa_devices, home_assistant
@@ -29,7 +29,7 @@ NAO_LE = "Esse tipo de arquivo eu ainda não leio. Mande uma foto ou um PDF."
 ROTULO = {"image": "foto", "document": "arquivo", "audio": "áudio"}
 LIGAR_APPS = "Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA."
 SEM_APP = f"Nenhum módulo ligado. {LIGAR_APPS}"
-CASA = casa.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
+CASA = house_assist.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
                  recado=depois(notices, "mandar_recado"),
                  preco_kwh=depois(config, "kwh_do_gerencia"), expostos=depois(states, "assist_expostos"),
                  backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), sem_aparelhos=lambda: context.AGENDAS.base == "site",
@@ -124,11 +124,11 @@ MUDAR_OPCOES_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerIA"
                       "backup_sozinho": {"type": "boolean"}, "aviso_app_parado": {"type": "boolean"}, "aviso_modelo_novo": {"type": "boolean"},
                       "aviso_correcao_urgente": {"type": "boolean"}, "aviso_saiu_e_esqueceu": {"type": "boolean"}, "saiu_para": _QUEM,
                       "aviso_despertador": {"type": "boolean"}, "despertador_horario": _HORA, "despertador_para": _QUEM,
-                      "despertador_antes": {"type": "integer", "minimum": 0, "maximum": despertador.FOLGA_MAX},
-                      "saiu_conta": {"type": "array", "items": {"type": "string", "enum": list(saiu.TIPOS)}},
+                      "despertador_antes": {"type": "integer", "minimum": 0, "maximum": alarm_clock.FOLGA_MAX},
+                      "saiu_conta": {"type": "array", "items": {"type": "string", "enum": list(last_one_out.TIPOS)}},
                       "falar_nas_caixas": {"type": "boolean"}, "caixas_sininho": {"type": "boolean"},
                       "caixas": {"type": "array", "items": {"type": "string"}, "description": "Os nomes das caixas de som da casa; lista vazia: nenhuma."},
-                      "caixas_falam": {"type": "array", "items": {"type": "string", "enum": list(caixas.TIPOS)}},
+                      "caixas_falam": {"type": "array", "items": {"type": "string", "enum": list(house_speakers.TIPOS)}},
                       "caixas_silencio": {"type": "string", "pattern": r"^(nunca|([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)$", "description": "De e até, como 22:00-07:00, ou nunca."},
                       "modelo_novo_para": _QUEM, "claude_mais_novo": {"type": "boolean"}, "gemini_mais_novo": {"type": "boolean"}, "chatgpt_mais_novo": {"type": "boolean"}}, "additionalProperties": False}}
 ETAPAS_F = {"nome": "etapas_prontas", "titulo": "Etapas prontas das rondas", "grava": False, "apaga": False,
@@ -174,7 +174,7 @@ NOTEBOOK_F = {"nome": "notebook_guardar", "titulo": "Guardar no Gemini Notebook"
 # Os números de todos os apps de uma vez (a ferramenta indicadores de cada um, com os gráficos), até 20 KB; a IA recebe tudo (max_resultado), não as
 # 8000 letras das outras
 INDICADORES_F = {"nome": "indicadores_da_casa", "titulo": "Indicadores da casa", "grava": False, "apaga": False, "entrada": _SEM_ARGS,
-                 "max_resultado": indicadores.MAX_IA,
+                 "max_resultado": indicators.MAX_IA,
                  "descricao": "Os números de todos os módulos de uma vez, em JSON: o que está bom e o que está ruim agora (o sinal ruim, "
                               "bom ou neutro, que cada módulo decide), os últimos 12 meses, os gráficos de cada módulo e os da casa (a Saúde da "
                               "casa, a Carga por pessoa, O que piorou no mês, o Orçamento × realizado e O que acaba em 14 dias). Use para "
@@ -328,7 +328,7 @@ PROGRAMAR_F = {"nome": "programar", "titulo": "Programar", "grava": True, "apaga
                "entrada": {"type": "object", "properties": {
                    "pedido": {"type": "string", "description": "O que fazer, inteiro e com as palavras da pessoa."},
                    "projeto": {"type": "string", "description": "O nome do projeto. Sem saber, veja antes em correria_andamento_da_programacao."},
-                   "programa": {"type": "string", "enum": ["auto", *programar.PROGRAMAS], "description": "claude é o Claude Code, agy é o Antigravity. auto: o que tiver mais limite."}}, "required": ["pedido", "projeto"]}}
+                   "programa": {"type": "string", "enum": ["auto", *coding_queue.PROGRAMAS], "description": "claude é o Claude Code, agy é o Antigravity. auto: o que tiver mais limite."}}, "required": ["pedido", "projeto"]}}
 ANDAMENTO_F = {"nome": "andamento_da_programacao", "titulo": "Andamento da programação", "grava": False, "apaga": False, "so_conversa": True, "entrada": _SEM_ARGS,
                "descricao": "Os pedidos de programação (o que está sendo feito e o que ficou pronto), os projetos liberados e quanto resta do limite do Claude Code, do Antigravity e do Codex."}
 
@@ -347,7 +347,7 @@ ALARME_ALEXA_F = {"nome": "alarme_na_alexa", "titulo": "Alarme na Alexa", "grava
                   "entrada": {"type": "object", "properties": {
                       "onde": {"type": "string", "description": "O nome da Alexa."}, "hora": {"type": "string", "description": "HH:MM."},
                       "dia": {"type": "string", "description": "AAAA-MM-DD, para uma vez só; sem dia, a próxima vez dessa hora."},
-                      "repete": {"type": "array", "items": {"type": "string", "enum": list(alexas.DIAS)}, "description": "Os dias em que toca toda semana."},
+                      "repete": {"type": "array", "items": {"type": "string", "enum": list(echo_devices.DIAS)}, "description": "Os dias em que toca toda semana."},
                       "apagar": {"type": "string", "description": "O id do alarme a apagar; sem os outros campos."}}}}
 
 
@@ -368,7 +368,7 @@ def ferr_alarme_alexa(a):
         alexa_devices.ALEXA.conta.apagar_aviso(str(a["apagar"]))
         return "Alarme apagado."
     onde = alexa_devices.ALEXA.por_nome(a.get("onde")) or [""]
-    return alexa_devices.alexa_alarme(onde[0], a.get("hora"), [alexas.DIAS.index(d) for d in a.get("repete") or [] if d in alexas.DIAS], str(a.get("dia") or ""))
+    return alexa_devices.alexa_alarme(onde[0], a.get("hora"), [echo_devices.DIAS.index(d) for d in a.get("repete") or [] if d in echo_devices.DIAS], str(a.get("dia") or ""))
 SIM_RE = re.compile(r"^\s*(sim|s|ss|pode|pode sim|pode fazer|ok|okay|confirmo|confirma|confirmado|isso|isso mesmo|manda|faz|faça|beleza|blz|certo|claro|bora|fechado)\s*[.!]*\s*$", re.I)
 NAO_RE = re.compile(r"^\s*(n|nao|não|cancela|cancelar|deixa|deixa pra l[aá]|esquece|nada)\b", re.I)
 # Só um «não» (sem mais nada) fica nisso; um «não» que explica ou corrige cancela a mudança e vai para a IA, que refaz pelo que a pessoa disse

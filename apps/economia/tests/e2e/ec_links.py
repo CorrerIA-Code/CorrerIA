@@ -52,7 +52,7 @@ async def main():
             check(await best.get_attribute("href") == "https://www.americanas.com.br/busca/alcool" and "Procurar" in await best.inner_text(),
                   f"Americanas pela IA: Procurar na busca da Americanas ({await best.get_attribute('href')})")
             hrefs = {(await a.inner_text()).split("R$")[0].strip(): await a.get_attribute("href") for a in await alc.locator(".i-others a").all()}
-            # 1.127.0 (SerpApi): o anúncio da Amazon com o ASIN (/dp/…) abre o produto, como o MLB do Mercado Livre
+            # O anúncio da Amazon com o ASIN (/dp/…) abre o produto, como o MLB do Mercado Livre
             check(hrefs.get("Amazon") == "https://www.amazon.com.br/dp/B0ABCDEFGH", f"Amazon pela IA, com o /dp/: o anúncio ({hrefs})")
             check(hrefs.get("Casas Bahia") == "https://www.casasbahia.com.br/alcool/b", "Casas Bahia pela IA: a busca da Casas Bahia")
             check(hrefs.get("Mercado Livre") == "https://produto.mercadolivre.com.br/MLB-1234567890-alcool", "Mercado Livre pela API: o anúncio")

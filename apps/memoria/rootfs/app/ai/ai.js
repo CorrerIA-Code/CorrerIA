@@ -2,23 +2,23 @@
 // EconomIA), it only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the person picks which AI in Mais >
 // Configurações > Integrações. Or the Claude or the Gemini of the CorrerIA (the keys stay there; shared/correria.js), in the same selects.
 import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
-import { cleanFiles } from "../shared/anexos.js";
-import { diaCerto, horaCerta } from "./folha-conversa.js";
+import { cleanFiles } from "../shared/ai-attachments.js";
+import { diaCerto, horaCerta } from "./conversation-page.js";
 import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
 
 export { comLembrancas, SO_MATERIAL, soMaterial };
 
-// O task_name que vai ao Home Assistant e ao CorrerIA é «MemorIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/uso-nomes.js (o
+// O task_name que vai ao Home Assistant e ao CorrerIA é «MemorIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/usage-names.js (o
 // teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
 export const TAREFAS = {
   mensagem: "Ler mensagem colada",
   fotos: "Ler fotos e PDF",
   voz: "Passar a fala para texto",
   conversa: "Conversa por chat",
-  gravada: "Escrever a conversa gravada", // pelo Gemini do CorrerIA (data/gravacoes.js)
+  gravada: "Escrever a conversa gravada", // pelo Gemini do CorrerIA (data/recordings.js)
   resumo: "Resumir a conversa gravada",
-  receita: "Ler receita de um site", // Só no site que não entrega a receita pronta (services/receita.js)
-  olhar: "Descrever foto da folha", // Para o Procurar (ai/olhar.js)
+  receita: "Ler receita de um site", // Só no site que não entrega a receita pronta (services/recipe.js)
+  olhar: "Descrever foto da folha", // Para o Procurar (ai/look-at-photos.js)
 };
 export const tarefa = (kind) => `MemorIA: ${TAREFAS[kind] || TAREFAS.mensagem}`;
 
@@ -56,7 +56,7 @@ function instructions({ text, images }) {
   ].join("\n");
 }
 
-// A conversa gravada (data/gravacoes.js). As linhas com «|» são o jeito da família de pedir uma lista a qualquer IA
+// A conversa gravada (data/recordings.js). As linhas com «|» são o jeito da família de pedir uma lista a qualquer IA
 const GRAVADA = {
   titulo: { description: "O assunto e com quem foi, em até 8 palavras, sem data. Ex.: Consulta da Ana com a pediatra", required: true, selector: { text: {} } },
   resumo: { description: 'De 2 a 8 linhas, cada uma começando com "- ".', required: true, selector: { text: { multiline: true } } },
@@ -80,7 +80,7 @@ function pedidoGravada(texto, em) {
   ].join("\n");
 }
 
-// O que há numa foto de uma folha, para o Procurar achar (ai/olhar.js)
+// O que há numa foto de uma folha, para o Procurar achar (ai/look-at-photos.js)
 const OLHAR = {
   ha: { description: "O que a foto mostra, em até 20 palavras. Ex.: Quadro de luz aberto, com os nomes dos disjuntores", required: true, selector: { text: {} } },
   escrito: { description: "As palavras que aparecem na foto, separadas por vírgula. Vazio se não há nenhuma.", required: false, selector: { text: { multiline: true } } },
@@ -96,7 +96,7 @@ const PEDIDO_OLHAR = [
   "- Não invente. O que não dá para ver bem fica de fora.",
 ].join("\n");
 
-// A receita de uma página que não a leva arrumada (services/receita.js)
+// A receita de uma página que não a leva arrumada (services/recipe.js)
 const RECEITA = {
   titulo: { description: "O nome da receita. Ex.: Bolo de cenoura", required: true, selector: { text: {} } },
   rende: { description: "Quanto rende, se a página diz. Ex.: 8 porções", required: false, selector: { text: {} } },
@@ -167,7 +167,7 @@ export class AI extends AiBase {
     return this._le(entity, images.length ? "fotos" : "mensagem", soMaterial(instructions({ text, images: images.length })), STRUCTURE, (d) => ({ text: cleanText(d) }), images);
   }
 
-  /** A conversa gravada (data/gravacoes.js) -> {titulo, resumo, nomes, fazer, provider, entity, uso?}. */
+  /** A conversa gravada (data/recordings.js) -> {titulo, resumo, nomes, fazer, provider, entity, uso?}. */
   async gravada(texto, em) {
     const entity = await this._para();
     return this._pedido({ entity, kind: "resumo", prompt: pedidoGravada(texto, em), structure: GRAVADA }, (d, uso) => ({ ...lerGravada(d), ...this._conversaMais(entity, uso) }));

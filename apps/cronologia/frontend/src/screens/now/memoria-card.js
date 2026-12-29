@@ -3,9 +3,9 @@
 // › MemorIA (Trechos no Agora, off by default). Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG, css, unsafeCSS } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { BUSCA_NADA, temTudo } from "../../shared/busca.js";
+import { BUSCA_NADA, temTudo } from "../../shared/search.js";
 import { colorById, colorVars } from "../../helpers/util.js";
-import { outroNaHora, outroFecha } from "./outro.js";
+import { outroNaHora, outroFecha } from "./other-number.js";
 // the handwriting of the MemorIA (Caveat; the file is loaded by fonts.js, which the tests outside the browser can't import)
 const FONT_HAND = `"CR Caveat", "Segoe Print", "Bradley Hand", cursive`;
 
@@ -189,7 +189,7 @@ export const MemoriaMixin = (Base) =>
 
     /**
      * The CorrerIA told whether its Conversa is open: it opening takes the sheet away (they share the place). The sheet fixed stays, under the
-     * Conversa (the .pn-junto of the painel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
+     * Conversa (the .pn-junto of the wall-panel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
      * Conversa, and so does its Spotify (spotify_aberto); the sheet fixed stays, under it.
      */
     _memoConversa(antes, agora) {

@@ -1,8 +1,8 @@
 // Brings a backup back: the app data (list names, colors, repeating tasks) is replaced, and the pending items that are missing from the lists are
 // added again, without duplicating what is already there. A backup taken on another Home Assistant finds its lists by name when the entity ids
-// differ. The history of the charts comes back too (data/historico.js), and an item that goes back to its list counts from the day it was first
+// differ. The history of the charts comes back too (data/history.js), and an item that goes back to its list counts from the day it was first
 // there, not as a new one.
-import { CAMPOS } from "../services/por-tarefa.js";
+import { CAMPOS } from "../services/per-task.js";
 import { taskKey, LIST_IDS } from "./store.js";
 
 const VOLTA_MS = 30 * 60000; // how long an item put back has to show up in its list
@@ -199,7 +199,7 @@ export class Restore {
       const t = to(id);
       if (!chegar[t] || id === t) chegar[t] = m;
     }
-    const porTarefa = {}; // Quanto tempo leva e o que ficou para depois (por-tarefa.js)
+    const porTarefa = {}; // Quanto tempo leva e o que ficou para depois (per-task.js)
     for (const campo of Object.keys(CAMPOS)) {
       porTarefa[campo] = {};
       for (const [id, m] of Object.entries(isObj(raw[campo]) ? raw[campo] : {})) {

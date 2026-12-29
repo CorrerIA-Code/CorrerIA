@@ -6,11 +6,11 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from ai import ia_odisseia as IA
-from services import regras as R
+from ai import ai_odisseia as IA
+from services import title_rules as R
 from services import sagas as SG
-from services import saidas as SD
-from integrations import streamings as ST
+from services import leaving_soon as SD
+from integrations import streaming_services as ST
 from data import store
 from integrations import catalogs
 from services import covers
@@ -19,7 +19,7 @@ from services import releases
 from services import search
 from services import stores
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # ---------------------------------------------------------------- Os streamings da casa
 STREAMINGS_TICK = max(1, int(os.environ.get("ODISSEIA_STREAMINGS_TICK") or 600))
@@ -170,7 +170,7 @@ def salvar_saidas(corpo):
         g.pop("movie_of_the_night", None)
         if chave:
             g["movie_of_the_night"] = chave
-        arquivos.gravar(settings.SEGREDOS_ARQ, json.dumps(g), 0o600)
+        safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(g), 0o600)
         stores._gravar_json(SAIDAS_ARQ, SD.limpar({"avisado": saidas_ler()["avisado"]}))
     if chave:
         threading.Thread(target=saidas_atualizar, daemon=True).start()

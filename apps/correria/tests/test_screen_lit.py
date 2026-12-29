@@ -3,7 +3,7 @@ app escreve sai como texto em toda tela. Pessoas e valores inventados."""
 import json
 import unittest
 
-from tests.tela_cob import Telas
+from tests.screen_states import Telas
 
 PAYLOAD = "<img src=x onerror=\"window.ENTERED = (window.ENTERED || 0) + 1\"><b>oi</b>"
 APPS = "e.apps = [{ app: 'gerencia', nome: 'GerencIA', ferramentas: true, anexos: ['foto'], guarda: [] }];"

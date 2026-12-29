@@ -6,7 +6,7 @@ import { camOk } from "../shared/camera.js";
 import { classes, html, valorVivo } from "../shared/lit.js";
 import { ic } from "./date-field.js";
 
-/* O código do boleto e do Pix copia e cola, a mesma conta do boleto.py (o tests/test_tela_boleto.py compara os dois): {tipo, codigo, valor, vence}
+/* O código do boleto e do Pix copia e cola, a mesma conta do payment_code.py (o tests/test_screen_payment_code.py compara os dois): {tipo, codigo, valor, vence}
    ou {erro}. Fica só no lançamento, nunca no fixo (cada mês tem o seu), e nunca vai para a IA. */
 const COD_INCOMPLETO = 'Falta um pedaço do código. Copie de novo, do começo ao fim.', COD_NAO_BATE = 'Os números do código não batem. Confira ou copie de novo.',
   COD_NAO_E = 'Isso não parece um código de boleto nem de Pix.';
@@ -57,7 +57,7 @@ export function lerCodigo(texto) {
   return { tipo: 'banco', codigo: campos.map(x => x + codMod10(x)).join('') + b[4] + b.slice(5, 19), valor: +b.slice(9, 19) / 100 || null,
     vence: fator >= 1000 ? somaDia('2025-02-22', fator - 1000) : null };
 }
-// o que dizer antes de pagar (igual ao conferir do boleto.py); '': está tudo certo
+// o que dizer antes de pagar (igual ao conferir do payment_code.py); '': está tudo certo
 function avisoCodigo(l) {
   const c = lerCodigo(l.codigo);
   if (c.erro) return c.erro;

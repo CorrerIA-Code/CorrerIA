@@ -9,7 +9,7 @@ RUN apk upgrade --no-cache && apk add --no-cache nodejs tzdata
 COPY rootfs /
 # the version of the app is read from here (helpers/version.js): written in one place
 COPY config.yaml /app/config.yaml
-# o que mudou em cada versão, para o Sobre (shared/novidades.js)
+# o que mudou em cada versão, para o Sobre (shared/release-notes.js)
 COPY CHANGELOG.md /app/CHANGELOG.md
 # o manual, para a Conversa responder «Como faço para…?» (shared/manual.js)
 COPY DOCS.md /app/DOCS.md

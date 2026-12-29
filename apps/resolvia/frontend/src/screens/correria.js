@@ -1,6 +1,6 @@
 // Mais › Configurações › Integrações › CorrerIA: the app CorrerIA (the WhatsApp contact of CorrerIA Code, and the
 // Claude and the Gemini connected to it) reads and changes the lists through the tools of the server
-// (ai/ferramentas.js). Off by default, and it does not need Usar IA (who thinks is the AI of the CorrerIA).
+// (ai/tools.js). Off by default, and it does not need Usar IA (who thinks is the AI of the CorrerIA).
 // Mixed into <resolvia-panel>.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";

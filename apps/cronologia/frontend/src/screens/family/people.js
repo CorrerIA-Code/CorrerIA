@@ -1,13 +1,13 @@
 // Mais › Família: cada pessoa e pet, com a cor, o calendário e os avisos dela. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { ALERGIAS, limpaAlergias, nomesDe } from "../../../../rootfs/app/services/alergias.js";
+import { ALERGIAS, limpaAlergias, nomesDe } from "../../../../rootfs/app/services/allergies.js";
 import { foldText, personCalendar } from "../../../../rootfs/app/services/kinds.js";
-import { corMenosUsada } from "../../../../rootfs/app/helpers/cores.js";
-import { datePickField } from "../../components/datepick.js";
+import { corMenosUsada } from "../../../../rootfs/app/helpers/colors.js";
+import { datePickField } from "../../components/date-picker.js";
 import { colorPicker } from "../../shared/look.js";
 import { PALETTE, colorById, clip, ymd } from "../../helpers/util.js";
-import { corCal, corPessoa } from "./donos.js";
-import { perfilOpts, PERFIL_LABEL } from "../routines/medinfo-ui.js";
+import { corCal, corPessoa } from "./calendar-owners.js";
+import { perfilOpts, PERFIL_LABEL } from "../routines/medicine-info-ui.js";
 import { icon, initial } from "../routines/labels.js";
 
 export const PeopleMixin = (Base) =>

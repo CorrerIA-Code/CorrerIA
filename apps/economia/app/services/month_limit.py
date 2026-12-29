@@ -4,7 +4,7 @@ import re
 import time
 import urllib.request
 
-from services import limite
+from services import spending_limit
 from data import config
 from helpers import dates
 from integrations import inventory, web
@@ -33,7 +33,7 @@ def _limites_de_la():
         except (OSError, ValueError):
             continue
         if isinstance(d, dict) and isinstance(d.get("ate"), str) and dates.data_ok(d["ate"]):
-            _LIMITES.update(t=time.time(), d={"ate": d["ate"], "limites": limite.limpa(d)})
+            _LIMITES.update(t=time.time(), d={"ate": d["ate"], "limites": spending_limit.limpa(d)})
             return _LIMITES["d"]
     return {"aviso": LIM_FORA}
 
@@ -50,7 +50,7 @@ def limite_mercado(cfg=None):
     d = _limites_de_la()
     if d.get("aviso"):
         return dict(out, aviso=d["aviso"])
-    x = limite.escolhe(d["limites"], cfg["repor"].get("limite_cat"))
+    x = spending_limit.escolhe(d["limites"], cfg["repor"].get("limite_cat"))
     out.update(ate=d["ate"], categorias=[c["nome"] for c in d["limites"]])
     if not d["limites"]:
         out["aviso"] = "Ponha o Limite por mês na categoria, no GerencIA: Mais › Caixa › Categorias."

@@ -1,6 +1,6 @@
 // Cada endereço do app e quem responde por ele.
 import { fileURLToPath } from "node:url";
-import { ROTA as ACCESS_ROUTE } from "../shared/acesso.js";
+import { ROTA as ACCESS_ROUTE } from "../shared/access.js";
 import { arquivosDaTela, log, parseUrl, semEndereco, sendJson } from "../shared/http.js";
 import { notarTela } from "../integrations/notebook-screen.js";
 import { usuarioDe, acesso } from "../services/context.js";
@@ -10,7 +10,7 @@ import { handleFotoNova, handleFoto, handleEmojis } from "./photos.js";
 import { handleReport, handleWifiPdf } from "./report.js";
 
 const WWW = fileURLToPath(new URL("../www", import.meta.url));
-const telaEstatica = arquivosDaTela(WWW, ["memoria", "selectsheet", "hatema"]);
+const telaEstatica = arquivosDaTela(WWW, ["memoria", "select-sheet", "ha-theme"]);
 
 /** um erro numa rota vira 500, sem derrubar o app */
 export function erroInterno(res, err) {

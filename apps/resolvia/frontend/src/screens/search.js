@@ -1,6 +1,6 @@
 // A busca e os filtros: em todas as listas, por pessoa, por cômodo e por prazo. Mixed into <resolvia-panel>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { temTudo } from "../shared/busca.js";
+import { temTudo } from "../shared/search.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
 import { colorVars, fold, plural, gruposDeQuem, dueInfo, isDone } from "../helpers/util.js";
@@ -60,7 +60,7 @@ export const SearchScreen = (Base) => class extends Base {
     const k = this._searchGroup ?? store.get(AGRUPAR_KEY, "lista");
     // Sem o Controlar prazos, sem o Prazo
     if (k === "prazo" && this._dueOn()) return "prazo";
-    if (k === "quem" && this._porPessoa()) return "quem"; // 2.194.0: também com as tarefas divididas
+    if (k === "quem" && this._porPessoa()) return "quem"; // Também com as tarefas divididas
     return k === "comodo" && this._roomsOn() && this._rooms && this._rooms.encontrado ? "comodo" : "lista";
   }
 
@@ -125,7 +125,7 @@ export const SearchScreen = (Base) => class extends Base {
     return [...order.map((id) => ({ id: `comodo:${id}`, name: this._roomName(id), icon: this._comodoIc(id), tile: this._comodoCor(id), rows: by.get(id) })), ...(by.has("") ? [{ id: "comodo:", name: "Sem cômodo", icon: "ban", rows: by.get("") }] : [])];
   }
 
-  /** 2.97.0 (PADROES.md): o Filtros fechado diz os que estão ligados ao lado do nome. */
+  /** 2.97.0: o Filtros fechado diz os que estão ligados ao lado do nome. */
   _filtrosVal(selecting) {
     const r = this._rooms && this._rooms.encontrado;
     const on = [

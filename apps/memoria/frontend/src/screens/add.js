@@ -1,7 +1,7 @@
 // Adicionar uma folha: escrever, colar, falar, as fotos e o que a IA leu. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { nomeDe } from "./folhas.js";
-import { RECEITA_DA_INTERNET } from "./receita.js";
+import { nomeDe } from "./pages.js";
+import { RECEITA_DA_INTERNET } from "./recipe.js";
 import { ymd, newId } from "../helpers/util.js";
 import { icon } from "../core/keys.js";
 import { SpeakBase } from "../shared/speak.js";

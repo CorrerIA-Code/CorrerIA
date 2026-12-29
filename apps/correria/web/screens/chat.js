@@ -117,7 +117,7 @@ function blocoPerguntas(e) {
 }
 // a casa nova. O passo certo é a IA, que sem ela ninguém responde; depois, o primeiro app
 const semNenhumaIA = e => !((e.ias || {}).lista || []).length && !(e.ia || {}).simulada;
-/* As telas que a resposta diz, cada uma com o Abrir. A do CorrerIA abre aqui mesmo (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o
+/* As telas que a resposta diz, cada uma com o Abrir. A do CorrerIA abre aqui mesmo (o open-path.js, igual em todos os apps, abre a tela, a aba e o
    cartão e mostra o lugar); a de outro app, pelo /ir/… dele */
 export const tocar = (a, v) => {
   const b = document.createElement('button');

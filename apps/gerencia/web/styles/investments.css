@@ -122,7 +122,7 @@
 }
 .inp:focus { border-color: var(--accent); }
 /* um texto de uma linha que pode ser longo (descrição, nome, observação) mostra tudo: cresce com o texto e aumenta
-   puxando o canto (textareas.js), como nos outros apps da família */
+   puxando o canto (text-areas.js), como nos outros apps da família */
 textarea.inp.grow { field-sizing: content; max-height: 40vh; display: block; }
 .inp.erro { border-color: var(--danger); }
 input[type="date"].inp { padding-right: 10px; }

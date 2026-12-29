@@ -1,7 +1,7 @@
 // Pure helpers shared by the CronologIA screens.
-import { CAL_AUTO } from "../../../rootfs/app/helpers/cores.js";
+import { CAL_AUTO } from "../../../rootfs/app/helpers/colors.js";
 import { rruleDe } from "../../../rootfs/app/services/kinds.js";
-import { noDiaCerto, diaDoFim, fimDoMesTexto } from "../../../rootfs/app/helpers/repeticao.js";
+import { noDiaCerto, diaDoFim, fimDoMesTexto } from "../../../rootfs/app/helpers/recurrence.js";
 import { SEM_CONEXAO } from "../shared/phrases.js";
 import { PALETTE, hexToRgba, pad, ymd, hm, fromYmd } from "../shared/basics.js";
 export { tempoDoAviso, daquiA, PALETTE, hexToRgba, fold, foldKeepLength, alturaDentro, clip, ymd, hm, fromYmd, greeting, prepareImage } from "../shared/basics.js";
@@ -16,7 +16,7 @@ export function naoDeu(oQue, err) {
   const porque = err instanceof TypeError || ["ha_fora", "disconnected"].includes(err.code) ? SEM_CONEXAO : err.message;
   return err.code === "termina" || /tente de novo\.$/i.test(porque) ? porque : `${oQue}: ${porque}`;
 }
-// Calendars without a chosen color get these, in order (from helpers/cores.js, the same order on the server, which gives a person the color of their
+// Calendars without a chosen color get these, in order (from helpers/colors.js, the same order on the server, which gives a person the color of their
 // calendar)
 const AUTO = CAL_AUTO;
 

@@ -3,7 +3,7 @@ import os, sys, asyncio, datetime, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 from pick_lib import pick_time, pick_date, field_of, value
 
 today = datetime.date.today()

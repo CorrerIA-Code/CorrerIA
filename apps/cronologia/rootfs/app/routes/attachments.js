@@ -1,6 +1,6 @@
 // Os anexos: guardar, mostrar, baixar, apagar, ler com a IA e mandar ao NotebookLM.
 import { KINDS } from "../services/kinds.js";
-import { MAX_BYTES as MAX_ANEXO, MAX_POR_ITEM, notebookEstado, deixarNoNotebook } from "../data/arquivos.js";
+import { MAX_BYTES as MAX_ANEXO, MAX_POR_ITEM, notebookEstado, deixarNoNotebook } from "../data/attached-files.js";
 import { readRaw } from "../shared/voice.js";
 import { log, SEC_HEADERS, sendJson } from "../shared/http.js";
 import { SHARE_DIR, store, dizer, ai, arquivos, coded } from "../services/context.js";

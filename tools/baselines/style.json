@@ -55,14 +55,14 @@
   "apps/cronologia/frontend/src/screens/calendar/calendar.js": {
    "espaço|style=…px": 1
   },
-  "apps/cronologia/frontend/src/screens/now/agora-resumo.js": {
+  "apps/cronologia/frontend/src/screens/now/now-summary.js": {
    "letra|18px": 1,
    "maiúsculas|uppercase": 1
   },
   "apps/cronologia/frontend/src/screens/now/memoria-card.js": {
    "letra|1.35em": 1
   },
-  "apps/cronologia/frontend/src/screens/routines/anexos-ui.js": {
+  "apps/cronologia/frontend/src/screens/routines/attachments-ui.js": {
    "caixinha|type=\"checkbox\"": 1
   },
   "apps/cronologia/frontend/src/styles/away.js": {

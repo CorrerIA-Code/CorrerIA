@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.269.1
+
+- **Quem abre este módulo**: o aviso ao marcar uma pessoa volta a dizer o nome do CronologIA. Antes, dizia «undefined».
+
 ## 1.269.0
 
 - **Futebol**: os jogos do seu time entram na agenda, com o placar depois. Ligue em **Mais › Configurações › Integrações › Futebol**.

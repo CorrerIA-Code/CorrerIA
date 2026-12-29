@@ -1,6 +1,6 @@
 // Adicionar: escrever, colar, falar, as fotos e a câmera, e o que a IA leu, para conferir. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { campoRecusado } from "../shared/teclado.js";
+import { campoRecusado } from "../shared/phone-keyboard.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { F, has, colorVars, plural, parseListText, porque } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";
@@ -49,7 +49,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       time: null,
       ...this._repForm(null),
       room: null,
-      // Também os cômodos, os pontos e os anexos contam na pergunta antes de fechar sem salvar (guarda.js)
+      // Também os cômodos, os pontos e os anexos contam na pergunta antes de fechar sem salvar (unsaved-changes.js)
       rooms: extra.room ? [extra.room] : [],
       equips: [],
       ext: null,

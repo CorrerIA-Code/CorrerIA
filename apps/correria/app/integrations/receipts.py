@@ -1,9 +1,9 @@
 """O cupom fiscal pelo Chrome virtual."""
 
 from integrations import chrome
-from ai import ia_correria as ia
+from ai import ai_correria as ia
 from shared import nfce
-from services import rondas
+from services import rounds
 from ai import answer
 import context
 
@@ -14,7 +14,7 @@ def nfce_destinos(pessoa=None):
     comodos, cons_on = [], False
     if inv_f:
         try:
-            inv = rondas._resumo_inventaria(context.FERR, context.FERR.todas(), pessoa) or {}
+            inv = rounds._resumo_inventaria(context.FERR, context.FERR.todas(), pessoa) or {}
             comodos = [str(c.get("nome")) for c in inv.get("comodos") or [] if isinstance(c, dict) and c.get("nome")][:60]
             cons_on = bool((inv.get("opcoes") or {}).get("consumiveis", True))
         except Exception:  # noqa: BLE001

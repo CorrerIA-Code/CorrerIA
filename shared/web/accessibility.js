@@ -1,7 +1,7 @@
 /* O que a tela diz ao leitor de tela, e a linha que se move e se apaga pelo teclado.
 
    Arquivo igual em todos os apps. Sem exportar nada: num app com módulos, `import "./accessibility.js"`; numa página comum, <script
-   src="accessibility.js">, antes do app. Quem liga é o teclas.js, com as opções que o app já dá a ele (raiz, janelas e grupos).
+   src="accessibility.js">, antes do app. Quem liga é o keyboard-keys.js, com as opções que o app já dá a ele (raiz, janelas e grupos).
 
    - A escolhida: o botão com a classe on ganha o aria-pressed (na barra de baixo, o aria-current), e os outros do mesmo campo também. O que já diz o
      estado dele fica como está.
@@ -72,7 +72,7 @@
   }
 
   const hasState = (e) => !e.hasAttribute(AUTO_STATE) && STATES.some((a) => e.hasAttribute(a));
-  // a classe do papel do botão: a primeira que não é o estado nem a medida (o semcorte.js)
+  // a classe do papel do botão: a primeira que não é o estado nem a medida (o no-clipping.js)
   const kindOf = (e) => String(e.getAttribute("class") || "").split(/\s+/).find((c) => c !== "on" && !c.startsWith("sc-")) || "";
   function markChoices() {
     for (const b of all("button.on, a.on, [role=button].on")) {
@@ -261,7 +261,7 @@
 
   let hinted = false;
   function onKey(e) {
-    if (e.key === "Tab") return giveStops(); // antes do teclas.js, que conta as paradas
+    if (e.key === "Tab") return giveStops(); // antes do keyboard-keys.js, que conta as paradas
     const el = focused();
     if (e.defaultPrevented || !el || !el.closest || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const arrow = /^Arrow(Up|Down|Left|Right)$/.test(e.key);

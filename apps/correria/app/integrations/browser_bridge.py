@@ -5,13 +5,13 @@ import os
 import re
 from datetime import datetime
 
-from integrations import emails_gov
+from integrations import gov_mailbox
 import context
 from data import store
 from integrations import home_assistant
 from services import config, public_door
 import settings
-from shared import ligacao
+from shared import app_link
 import contextlib
 
 # ---------- Ponte do Chrome virtual para o InventarIA (share/correria/chrome.json, sem segredo) ----------
@@ -57,7 +57,7 @@ def notar_tela(cab):
 def quem_tem_nota():
     """Os logins que podem procurar a nota no Gmail, embaralhados (o chrome.json fica na pasta share, que os outros add-ons
     leem): quem está em Quem recebe, com o Gmail ligado."""
-    if not (context.EMAILS.escolhas()["on"] and context.GOOGLE.permite(emails_gov.LER)):
+    if not (context.EMAILS.escolhas()["on"] and context.GOOGLE.permite(gov_mailbox.LER)):
         return []
     recebe = set(context.EMAILS.escolhas()["recebe"])
     return sorted(hashlib.sha256(p["usuario"].encode()).hexdigest()[:16] for p in home_assistant.pessoas_ha() if p["id"] in recebe and p.get("usuario"))
@@ -85,7 +85,7 @@ def publicar_chrome(c=None):
     cfg = c or config.ler_config()
     if store.nao_abriu(settings.CONFIG_ARQ):  # O que está publicado continua valendo
         return None
-    url, ip_url = ligacao.endereco("CORRERIA_URL_INTERNA", settings.PORTA)
+    url, ip_url = app_link.endereco("CORRERIA_URL_INTERNA", settings.PORTA)
     arq = os.path.join(settings.SHARE_DIR, "correria", "chrome.json")
     d = {
         "versao": 1, "url": url, "ip_url": ip_url, "tela": tela_correria(),

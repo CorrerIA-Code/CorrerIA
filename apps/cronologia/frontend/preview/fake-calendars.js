@@ -1,6 +1,6 @@
 // Sample calendars with simple recurrence, shared by dev/fake-ha.mjs (the fake
 // Home Assistant) and the preview page. Plain JavaScript, no Node APIs.
-import { diasDaSerie, lerRegra, regraDoMes } from "../../rootfs/app/helpers/repeticao.js";
+import { diasDaSerie, lerRegra, regraDoMes } from "../../rootfs/app/helpers/recurrence.js";
 
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, "0");
@@ -39,8 +39,8 @@ function parseWhen(v) {
 const regraVale = (rrule) => rrule && !lerRegra(rrule) && fail("invalid_format", "Unsupported rrule");
 
 /**
- * As vezes de um evento na janela, pela regra da RFC, como o Home Assistant (1.221.0: o dia 31 não vira o dia 3 do mês que vem).
- * mudadas (1.229.0): os rid das vezes que a pessoa mudou sozinhas, que são outra entrada com o mesmo uid.
+ * As vezes de um evento na janela, pela regra da RFC, como o Home Assistant (o dia 31 não vira o dia 3 do mês que vem).
+ * mudadas: os rid das vezes que a pessoa mudou sozinhas, que são outra entrada com o mesmo uid.
  */
 function expand(ev, from, to, mudadas = new Set()) {
   const dur = ev.end - ev.start;

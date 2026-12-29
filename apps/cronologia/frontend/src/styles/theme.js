@@ -9,7 +9,7 @@ export const themeStyles = css`
     /* Os mesmos cantos nos 8 apps: o cartão, e o botão, a escolha e o campo */
     --rv-r-card: 20px;
     --rv-r-ctl: 12px;
-    /* the background and the cards are the ones of the Home Assistant theme (hatema.js, the same in all the apps); the
+    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
        grays come from them and the text, so every app of the family has the same background */
     --rv-bg: var(--ha-bg-light, #fafafa);
     --rv-surface: var(--ha-card-light, #ffffff);
@@ -192,7 +192,7 @@ export const themeStyles = css`
     background: var(--rv-accent);
     color: var(--rv-on-accent);
   }
-  /* Numa linha só (o .sc-linha do semcorte.js), a última opção sem o span de duas colunas da grade de duas linhas, que a jogava para baixo */
+  /* Numa linha só (o .sc-linha do no-clipping.js), a última opção sem o span de duas colunas da grade de duas linhas, que a jogava para baixo */
   .seg.seg-grid.sc-linha > button {
     grid-column: auto !important;
   }
@@ -207,7 +207,7 @@ export const themeStyles = css`
     }
   }
   /* O Repete do evento. No celular, em duas linhas; Com o Outro, seis: Não, Todo dia e Toda semana em cima; Todo mês, Todo ano e Outro embaixo. A
-     grade da rotina e do remédio (.seg-grid, 50 px): o «Toda semana» quebra dentro do botão; no computador, uma linha (semcorte.js) */
+     grade da rotina e do remédio (.seg-grid, 50 px): o «Toda semana» quebra dentro do botão; no computador, uma linha (no-clipping.js) */
   .seg.rep-seg {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -497,7 +497,7 @@ export const themeStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* No celular, o botão encolhe com a fileira (min-width: 0); sem isso, em 320 px o O placar fecha passava da borda do cartão, e o semcorte.js não
+  /* No celular, o botão encolhe com a fileira (min-width: 0); sem isso, em 320 px o O placar fecha passava da borda do cartão, e o no-clipping.js não
      via o nome cortado (o botão crescia em vez de cortar). Só no celular; no computador, cada um com a largura do nome, que cabe (o A cada da
      Manutenção perdia os ícones à toa) */
   @media (max-width: 999px) {

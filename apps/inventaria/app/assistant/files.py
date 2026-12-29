@@ -16,7 +16,7 @@ from services import enabled
 from services import manual_recall
 from services import photos
 import settings
-from services import pecas as pecas_m
+from services import spare_parts as pecas_m
 from assistant import values_inventaria as values
 from assistant import items as assistant_items
 import contextlib

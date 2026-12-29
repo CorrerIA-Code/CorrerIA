@@ -6,7 +6,7 @@ import time
 from datetime import datetime
 from datetime import timedelta
 from integrations import apps
-from services import indicadores
+from services import indicators
 from ai import app_tools
 import context
 from services import config
@@ -297,7 +297,7 @@ def _quadro_casa(esperar=False):
     """Os números de todos os apps (IND.todos) para os quadros da casa, guardados 10 minutos; velhos, um fio busca de
     novo e o quadro fica com o de antes (o painel não espera os apps)."""
     c = _casa_quadro
-    if time.time() - c["t"] < (QUADRO_MUDO_SEG if indicadores.mudos(c["v"]) else indicadores.CACHE) or (c["indo"] and not esperar):
+    if time.time() - c["t"] < (QUADRO_MUDO_SEG if indicators.mudos(c["v"]) else indicators.CACHE) or (c["indo"] and not esperar):
         return c["v"]
 
     def buscar():

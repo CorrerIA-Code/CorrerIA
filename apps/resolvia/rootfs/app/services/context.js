@@ -1,22 +1,22 @@
 // As peças do servidor, uma vez só: onde ele roda, os dados, o Home Assistant, as opções que os assuntos perguntam e quem
 // acompanha o quê.
 import { default as path } from "node:path";
-import { HomeAssistant } from "../integrations/frase.js";
+import { HomeAssistant } from "../integrations/error-phrase.js";
 import { Store } from "../data/store.js";
-import { FeriadosApi } from "../shared/feriados-api.js";
+import { FeriadosApi } from "../shared/holidays-api.js";
 import { AI } from "../ai/ai.js";
 import { AiUsage } from "../shared/usage.js";
 import { Ages } from "../data/ages.js";
-import { Historico } from "../data/historico.js";
-import { Guardados } from "../data/guardados.js";
-import { Folhas } from "../shared/folhas.js";
-import { UmaVez } from "./uma-vez.js";
-import { Placar } from "../integrations/placar.js";
+import { Historico } from "../data/history.js";
+import { Guardados } from "../data/deleted.js";
+import { Folhas } from "../shared/how-to-pages.js";
+import { UmaVez } from "./only-once.js";
+import { Placar } from "../integrations/scoreboard.js";
 import { Gerencia } from "../integrations/gerencia.js";
 import { Voice } from "../shared/voice.js";
 import { Backups } from "../data/data.js";
-import { recusa } from "../shared/administra.js";
-import { Acesso } from "../shared/acesso.js";
+import { recusa } from "../shared/admin-only.js";
+import { Acesso } from "../shared/access.js";
 import { Notebook } from "../integrations/notebook.js";
 import { Correria, telaGuardada } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
@@ -56,13 +56,13 @@ export const repeatOn = () => {
   const v = store.prefs.app.repeat_on;
   return v === undefined ? Object.keys(store.rules || {}).length > 0 : v === true;
 };
-// Os feriados nacionais da BrasilAPI, um pedido por ano, em /data/feriados.json; sem ela, a conta do shared/feriados.js
+// Os feriados nacionais da BrasilAPI, um pedido por ano, em /data/feriados.json; sem ela, a conta do shared/holidays.js
 export const feriadosApi = new FeriadosApi({ dir: DATA_DIR, log, app: "ResolvIA" });
 // A BrasilAPI só com o Controlar prazos, a repetição ligada e alguma repetição em Somente dias úteis; sem isso, nenhum pedido (a tela e o prazo usam
-// a conta do shared/feriados.js)
+// a conta do shared/holidays.js)
 const precisaFeriados = () => store.prefs.app.due_off !== true && repeatOn() && Object.values(store.rules || {}).some((r) => r && r.uteis === true);
 export const buscarFeriados = () => (precisaFeriados() ? feriadosApi.atualizar().catch((err) => log.warn(`Feriados: ${err.message}`)) : Promise.resolve());
-// O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/historico.js), para os gráficos de tendência
+// O retrato de cada dia e cada conclusão (quando, quem, no prazo), no banco (data/history.js), para os gráficos de tendência
 export const historico = new Historico({ banco: store.banco, log });
 const LIVRE = DEV && process.env.RESOLVIA_LIVRE; // nos testes: os bytes livres na pasta share
 export const backups = new Backups({ dir: path.join(SHARE_DIR, "resolvia"), ...(LIVRE ? { livre: () => Number(LIVRE) } : {}) });
@@ -97,7 +97,7 @@ export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.resolvia_ia_ho
 export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.prefs.app.ai_entity || "", selectedPhotos: () => store.prefs.app.ai_photos || "", usage, external: () => store.prefs.app.ext_off !== true });
 
 // Mais › Configurações › Integrações › CorrerIA (off by default; it does not need Usar IA): the WhatsApp, the Claude and
-// the Gemini read and change the lists through the tools (ai/ferramentas.js), with the key of share/resolvia/correria.json
+// the Gemini read and change the lists through the tools (ai/tools.js), with the key of share/resolvia/correria.json
 export const correriaOn = () => store.prefs.app.correria_on === true;
 /** O recursos do correria.json: cada recurso do app e se está ligado. */
 // Anexos (sem opção para desligar: sempre)
@@ -107,7 +107,7 @@ const recursosLigados = () => ({ prazos: store.prefs.app.due_off !== true, ponto
 export const MEMORIA_ARQ = process.env.MEMORIA_IA_ARQ || path.join(SHARE_DIR, "familia", "memoria_ia.json");
 // O Adicionar do CorrerIA: o correria.json diz a tela do app no navegador (tela: o X-Ingress-Path, guardado em /data/tela.txt; sem ela ainda, o app
 // nunca foi aberto, fica de fora) e o que o + daqui cria pela janela de cadastro (novos, na ordem do +): o Item, que não depende de opção nenhuma. O
-// CorrerIA abre <tela>/?novo=item&janela=1 (janela.js).
+// CorrerIA abre <tela>/?novo=item&janela=1 (window-only.js).
 export const TELA_ARQ = path.join(DATA_DIR, "tela.txt");
 // A Lista (a janela Nova lista), só com o acesso ao Home Assistant que a cria.
 const NOVOS = [{ tipo: "item", nome: "Item", ic: "list-checks" }, ...(TOKEN ? [{ tipo: "lista", nome: "Lista", ic: "list-plus" }] : [])];

@@ -2,7 +2,7 @@
 import json
 import time
 
-from services import graficos_inventaria as graficos
+from services import charts_inventaria as graficos
 from ai import requests_inventaria as requests, usage
 from data import store
 from helpers import dates, text_inventaria as text

@@ -21,7 +21,7 @@ import { dominioUrl, paginasDosBancos } from "./opportunities.js";
 /* --------- bens da casa, do InventarIA: somam no patrimônio e perdem valor por categoria */
 export const bensOn = () => S.d.ajustes.bens !== false && !!(S.bens && S.bens.ok && S.bens.n);
 // Com o InventarIA instalado e sem resposta, nem uma leitura de antes, o patrimônio diz que os bens ficaram de fora (a frase do frase_aviso do
-// bens.py, a das ferramentas)
+// house_goods.py, a das ferramentas)
 const SEM_BENS = 'Sem os bens da casa: o InventarIA não respondeu.';
 export const avisoSemBens = () => S.d.ajustes.bens !== false && S.bens && S.bens.fora ? html`<div class="status manual">${SEM_BENS}</div>` : '';
 // até ele responder, a tela à vista pergunta de novo a cada minuto; escondida ou com uma janela aberta, espera

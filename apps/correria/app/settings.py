@@ -1,6 +1,6 @@
 """As pastas, as portas, os endereços e os limites do app, e o registro."""
-from shared import versao
-from shared import novidades
+from shared import app_version
+from shared import release_notes
 import os
 import re
 import threading
@@ -15,8 +15,8 @@ def cor_ok(cor) -> dict:
     c = str(cor or "").strip()
     return {"cor": c} if re.fullmatch(r"#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?", c) else {}
 
-VERSAO = versao.do_app(os.path.dirname(os.path.abspath(__file__)))
-NOVIDADES = novidades.ler()  # As Novidades da versão, no Sobre (o CHANGELOG.md, lido uma vez)
+VERSAO = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+NOVIDADES = release_notes.ler()  # As Novidades da versão, no Sobre (o CHANGELOG.md, lido uma vez)
 DATA_DIR = os.environ.get("CORRERIA_DATA", "/data")
 SHARE_DIR = os.environ.get("CORRERIA_SHARE", "/share")
 SSL_DIR = os.environ.get("CORRERIA_SSL", "/ssl")

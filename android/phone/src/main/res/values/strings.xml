@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="what_modules_use">O que os módulos usam</string>
+    <string name="change_address">Trocar o endereço</string>
+</resources>

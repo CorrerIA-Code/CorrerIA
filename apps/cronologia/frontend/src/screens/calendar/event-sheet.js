@@ -153,7 +153,7 @@ export const EventSheet = (Base) => class extends Base {
       ${/* A hora, o Repete, o local e o resto numa seção Detalhes, que fecha como as outras; os botões (Feito, Quem fez?, Pular) embaixo dela. E os Anexos
    só no Editar */ ""}
       <div class="field ev-info">
-        ${/* 1.202.1 (o print: «Detalhes · Nenhum»): a .fl-val vazia deixa o título fechado sem o «Nenhum» do paintFieldVals */ ""}
+        ${/* A .fl-val vazia deixa o título fechado sem o «Nenhum» do paintFieldVals */ ""}
         <span class="flabel">Detalhes<span class="fl-val" hidden></span></span>
         <div class="ev-facts">
           <div class="fact">${icon("clock")}<span>${when}</span></div>

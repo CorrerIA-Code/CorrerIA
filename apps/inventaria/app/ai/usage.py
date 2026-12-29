@@ -9,8 +9,8 @@ from helpers import dates
 from integrations import home_assistant, sensors
 from services import enabled
 import settings
-from shared.depois import depois
-from shared import uso_dias
+from shared.late_call import depois
+from shared import usage_days
 
 # -- uso da IA: o Home Assistant não devolve tokens nem custo, então o app conta as chamadas (como no EconomIA)
 USAGE_SENSOR = "sensor.inventaria_ia_hoje"
@@ -24,15 +24,15 @@ QUOTA_MSG = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
 def ia_parou(e: settings.ApiError) -> bool:
     """Num lote, a falha que se repete em todos: a cota (daqui ou do CorrerIA), a IA desligada ou que saiu, sem a chave ou sem a busca na web; Ou o
     SerpApi que recusou a chave. O lote para em vez de perguntar mais uma vez por item."""
-    return e.status in (409, 429, 503) or uso_dias.e_cota(e.msg) or "busca na web" in e.msg or "recusou a chave" in e.msg
+    return e.status in (409, 429, 503) or usage_days.e_cota(e.msg) or "busca na web" in e.msg or "recusou a chave" in e.msg
 
 
 def usage_day(ts=None) -> str:
-    return uso_dias.dia_de(ts)
+    return usage_days.dia_de(ts)
 
 
-USO = uso_dias.UsoPorDia("InventarIA", USAGE_SENSOR, lambda: files.read_json_ok(settings.USAGE_FILE, {}), lambda u: files.write_json_atomic(settings.USAGE_FILE, u),
-                         dates.now_iso, uso_dias.INGLES, depois(__name__, "usage_day"))
+USO = usage_days.UsoPorDia("InventarIA", USAGE_SENSOR, lambda: files.read_json_ok(settings.USAGE_FILE, {}), lambda u: files.write_json_atomic(settings.USAGE_FILE, u),
+                         dates.now_iso, usage_days.INGLES, depois(__name__, "usage_day"))
 
 
 def record_usage(kind: str, entity: str, chars_in: int, chars_out: int, images: int, seconds: float, result: str, uso=None, erro=""):
@@ -76,7 +76,7 @@ class AiCall:
     def __exit__(self, et, ev, tb):
         _IA_AGORA.call = self._antes
         erro = "" if et is None else getattr(ev, "tecnico", "") or getattr(ev, "msg", "") or str(ev) or et.__name__
-        result = self.result or ("ok" if et is None else "cota" if uso_dias.e_cota(erro) else "erro")
+        result = self.result or ("ok" if et is None else "cota" if usage_days.e_cota(erro) else "erro")
         try:
             record_usage(self.kind, self.entity, self.chars_in, self.out, self.images, time.time() - self.t0, result, uso=self.uso,
                          erro=erro if result in ("cota", "erro") else "")

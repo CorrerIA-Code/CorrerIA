@@ -1,6 +1,6 @@
 // O que a câmera dentro do app (shared/camera.js) tem só no MemorIA. Mixed into <memoria-app>.
 import { CameraBase } from "../shared/camera.js";
-import { LADO_DA_FOTO } from "./fotos.js";
+import { LADO_DA_FOTO } from "./photos.js";
 
 export const CameraMixin = (Base) =>
   class extends CameraBase(Base) {
@@ -8,7 +8,7 @@ export const CameraMixin = (Base) =>
       return ["página", "páginas", "Enquadre a anotação e toque no botão"];
     }
 
-    /** As fotos vão para dentro de uma folha (fotos.js). */
+    /** As fotos vão para dentro de uma folha (photos.js). */
     _camOutra({ folha }) {
       return folha ? { usa: (shots) => this._poeFotosNaFolha(shots, folha), escolhe: () => this._escolherFotoDaFolha(folha) } : null;
     }

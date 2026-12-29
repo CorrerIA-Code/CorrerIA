@@ -1,19 +1,19 @@
 """Os dados no banco: gravar, ler e o que fazer com o que não abre."""
-from shared import banco
+from shared import database
 import contextlib
 import json
 import os
 import threading
-from shared import uso
+from shared import usage_estimate
 
-from services import dados as copias
+from services import data_panel as copias
 from data import backup
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
-class _UsoNoBanco(uso.Uso):
-    """O Uso da IA do uso.py, no banco."""
+class _UsoNoBanco(usage_estimate.Uso):
+    """O Uso da IA do usage_estimate.py, no banco."""
 
     def ler(self):
         return ler_json(self.arquivo)
@@ -30,7 +30,7 @@ def _dos_dados(caminho):
     return os.path.basename(caminho) in copias.ARQUIVOS and os.path.dirname(os.path.abspath(caminho)) == os.path.abspath(settings.DATA_DIR)
 
 
-# As conversas, as rondas e o Uso da IA moram no banco SQLite (banco.py). O resto do código continua pedindo pelo nome do arquivo: o
+# As conversas, as rondas e o Uso da IA moram no banco SQLite (database.py). O resto do código continua pedindo pelo nome do arquivo: o
 # ler_json e o gravar_arquivo mandam para o banco os que estão aqui. As configurações e as IAs conectadas, com as chaves, ficam em arquivos
 DOCS = {
     "conversas": {"arquivo": "conversas.json", "mapas": {"tela": "conversas_da_tela", "conversas": "conversas_do_whatsapp"}, "listas": {"registro": "registro"}, "principal": True},
@@ -50,10 +50,10 @@ VISOES = {
                    f"json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em {_DA_LISTA}, json_each(x.value, '$.mensagens') m ORDER BY em",
     "v_mensagens_do_whatsapp": "SELECT c.id AS numero, json_extract(m.value, '$.papel') AS papel, json_extract(m.value, '$.texto') AS texto, json_extract(m.value, '$.em') AS em "
                                "FROM conversas_do_whatsapp c, json_each(c.dados) m ORDER BY em",
-    "v_registro": banco.colunas("registro", [("em", "$.em"), ("tipo", "$.tipo"), ("quem", "$.quem"), ("texto", "$.texto"), ("app", "$.app"), ("canal", "$.canal")]),
-    "v_rondas": banco.colunas("rondas_feitas", [("em", "$.em"), ("ronda", "$.ronda"), ("comodo", "$.onde"), ("pessoa", "$.pessoa"), ("perguntas", "$.perguntas")]),
-    "v_uso_ia": banco.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"), ("sem_limite", "$.cota")]),
-    "v_encomendas": banco.colunas("encomendas_pelo_codigo", [("encomenda", "$.produto"), ("codigo", "$.codigo"), ("transportadora", "$.transportadora"), ("situacao", "$.situacao"),
+    "v_registro": database.colunas("registro", [("em", "$.em"), ("tipo", "$.tipo"), ("quem", "$.quem"), ("texto", "$.texto"), ("app", "$.app"), ("canal", "$.canal")]),
+    "v_rondas": database.colunas("rondas_feitas", [("em", "$.em"), ("ronda", "$.ronda"), ("comodo", "$.onde"), ("pessoa", "$.pessoa"), ("perguntas", "$.perguntas")]),
+    "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"), ("erros", "$.erros"), ("sem_limite", "$.cota")]),
+    "v_encomendas": database.colunas("encomendas_pelo_codigo", [("encomenda", "$.produto"), ("codigo", "$.codigo"), ("transportadora", "$.transportadora"), ("situacao", "$.situacao"),
                                                              ("desde", "$.desde"), ("prevista", "$.data"), ("chegou", "$.chegou")], "WHERE json_extract(dados, '$.tirada') IS NOT 1"),
     "v_custo_ia": "SELECT d.id AS dia, t.key AS tipo, json_extract(t.value, '$.ia') AS ia, json_extract(t.value, '$.chamadas') AS pedidos, json_extract(t.value, '$.entrada') AS tokens_de_ida, "
                   "json_extract(t.value, '$.saida') AS tokens_de_volta, json_extract(t.value, '$.usd') AS custo_dolar FROM custo_ia_dias d, json_each(d.dados) t ORDER BY dia, tipo",
@@ -66,7 +66,7 @@ def _ficou_de_fora(texto):
     copias.guardar(backup.VERSOES_DIR, z, copias.MAX_VERSOES, motivo="antiga")
 
 
-BANCO = banco.Banco(settings.DATA_DIR, "correria", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
+BANCO = database.Banco(settings.DATA_DIR, "correria", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
 
 
 def _doc(caminho):
@@ -96,7 +96,7 @@ def _tirar_dado(caminho):
     if doc:
         BANCO.apagar(doc)
     else:
-        arquivos.apagar(caminho)
+        safe_files.apagar(caminho)
 
 
 def _guardar_conta(caminho, d):
@@ -130,7 +130,7 @@ def _gravar(caminho, conteudo):
     doc = _doc(caminho)
     if doc:
         return _gravar_no_banco(doc, caminho, json.loads(conteudo) if isinstance(conteudo, str) else conteudo)
-    arquivos.gravar(caminho, conteudo, 0o600)
+    safe_files.gravar(caminho, conteudo, 0o600)
     return None
 
 
@@ -138,12 +138,12 @@ def _gravar_no_banco(doc, caminho, d):
     try:
         try:
             BANCO.gravar(doc, d)
-        except banco.Estragou as e:  # estragou desde a última leitura
+        except database.Estragou as e:  # estragou desde a última leitura
             _refazer_banco(e)
             if nao_abriu(caminho):
                 raise copias.ErroDados(NAO_ABRIU_TXT) from e
             BANCO.gravar(doc, d)
-    except banco.Estragou as e:  # para quem grava, é o disco com defeito
+    except database.Estragou as e:  # para quem grava, é o disco com defeito
         raise OSError(str(e)) from e
 
 
@@ -179,10 +179,10 @@ VOLTOU_ARQ = os.path.join(settings.DATA_DIR, "voltou.json")
 NAO_ABRIRAM = set()
 NAO_ABRIU_TXT = "Não consegui abrir os dados guardados, e nada foi gravado. Restaure um backup em Mais › Configurações › Dados."
 _RUINS = {}  # o arquivo ruim que já foi copiado e procurado nas versões: {nome: (data, tamanho)}
-SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "emails_gov.json", "agendas.json", "rastreio.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
+SO_CONTAS = ("uso_ia.json", "custo_ia.json", "youtube.json", "ronda_pulos.json", "planilhas.json", "gov_mailbox.json", "agendas.json", "rastreio.json")  # sem versão boa, recomeçam (a cópia fica ao lado)
 DE_QUE = {"config.json": "das configurações", "conversas.json": "das conversas", "rondas.json": "das rondas", "rondas_minhas.json": "das rondas", "ronda_pulos.json": "das rondas",
           "mcp.json": "das IAs conectadas", "uso_ia.json": "do Uso da IA", "custo_ia.json": "do Uso da IA",
-          "planilhas.json": "das planilhas do Google", "emails_gov.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
+          "planilhas.json": "das planilhas do Google", "gov_mailbox.json": "dos e-mails do governo", "agendas.json": "das agendas do Google e do Outlook",
           "rastreio.json": "das encomendas acompanhadas pelo código"}
 
 
@@ -191,13 +191,13 @@ def nao_abriu(caminho):
 
 
 def _guardar_ruim(caminho, erro):
-    return bool(arquivos.guardar_ruim(_onde(caminho), f"não abriu ({erro})", settings.log))
+    return bool(safe_files.guardar_ruim(_onde(caminho), f"não abriu ({erro})", settings.log))
 
 
 def _voltar_versao(caminho):
     """O arquivo dos dados que existe e não abriu: o da última versão boa, já gravado, ou {} (e aí nada é gravado por cima)."""
     nome = os.path.basename(caminho)
-    with arquivos.trava(caminho):
+    with safe_files.trava(caminho):
         try:
             v = _abrir_json(caminho)  # outro pedido, ao mesmo tempo, já voltou
             NAO_ABRIRAM.discard(nome)
@@ -242,7 +242,7 @@ def _voltar_versao(caminho):
             return json.loads(texto)
         if nome in SO_CONTAS:
             NAO_ABRIRAM.discard(nome)
-            arquivos.apagar(caminho)
+            safe_files.apagar(caminho)
         else:
             settings.log(f"Dados: nenhuma versão anterior do {nome} abre. Nada é gravado por cima até restaurar, importar ou começar do zero.")
         return {}
@@ -348,7 +348,7 @@ def dados_aviso():
 
 def esquecer_volta():
     """O Entendi do aviso, ou os dados trocados por outros (Importar, Restaurar, Começar do zero)."""
-    arquivos.apagar(VOLTOU_ARQ)
+    safe_files.apagar(VOLTOU_ARQ)
 
 
 TRAVA_BACKUP = threading.RLock()  # Um backup de cada vez

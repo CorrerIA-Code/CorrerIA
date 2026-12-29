@@ -4,7 +4,7 @@
 # sidebar; every screen of Mais fits from 320 px to the computer, light and dark.
 import asyncio
 from stack_lib import Stack, URL, SP, check, summary
-from mais_lib import open_more
+from more_lib import open_more
 from playwright.async_api import async_playwright
 
 ROWS = [("calendarios", "Calendários"), ("rotinas", "Rotinas"), ("recompensas", "Pontuação"), ("avisos", "Família"), ("graficos", "Gráficos"), ("relatorio", "Relatório"), ("config", "Configurações"), ("sobre", "Sobre")]
@@ -14,7 +14,7 @@ TABS = [("integracoes", "Integrações", "/config"), ("dados", "Dados", "/config
 MARK = {"calendarios": ".cal-row", "rotinas": ".cat-sec", "avisos": "#pessoas", "ferias": "#ferias", "graficos": "#cg-filtros", "relatorio": ".rep-tools", "config": "#leitura-ia", "sobre": ".about-hero",
         "integracoes": "#leitura-ia", "recompensas": "#demeritos-ajustes", "dados": "#dados", "aparencia": ".seg.themes", "opcoes": ".week-seg"}
 
-# o Agrupar por e os Filtros começam fechados na primeira vez no celular (o cr_agrupar confere): aqui, abertos
+# o Agrupar por e os Filtros começam fechados na primeira vez no celular (o cr_group_by confere): aqui, abertos
 ABERTOS = "try{for(const k of ['cronologia-rotinas-agrupar-fechado','cronologia-graficos-filtros-fechado'])if(localStorage.getItem(k)===null)localStorage.setItem(k,'false')}catch(e){}"
 
 async def main():

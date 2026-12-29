@@ -1,5 +1,5 @@
 """CorrerIA 1.201.0: a conta da Microsoft para a agenda do Outlook no site do CorrerIA: o login pelo código, o acesso que se renova, as agendas e o
-que cada recusa diz. Contra a Microsoft de mentira (google_falso.py). A leitura e a gravação têm os testes da ponte (site/tests/outlook.test.mjs)."""
+que cada recusa diz. Contra a Microsoft de mentira (fake_google.py). A leitura e a gravação têm os testes da ponte (site/tests/outlook.test.mjs)."""
 import io
 import json
 import os
@@ -8,11 +8,11 @@ import unittest
 import urllib.error
 import urllib.request
 
-from tests.google_falso import APLICATIVO, NoServidor
-from tests.test_agendas import Base
-from tests.test_rondas import Base as RBase, S
-from integrations import microsoft_conta  # noqa: E402
-from integrations.google_conta import ErroGoogle  # noqa: E402
+from tests.fake_google import APLICATIVO, NoServidor
+from tests.test_calendars import Base
+from tests.test_rounds import Base as RBase, S
+from integrations import microsoft_account  # noqa: E402
+from integrations.google_account import ErroGoogle  # noqa: E402
 
 SEGREDOS = ("segredo-", "refresh-ms", "acesso-ms", "ana.inventada")
 
@@ -87,7 +87,7 @@ class TestLogin(DoOutlook):
         # aceitou, mas sem a agenda
         self.ms.recusa, self.ms.escopo = None, "openid email"
         self.entra()
-        self.assertEqual((self.c.conectado(), self.c.publico()["erro"]), (False, microsoft_conta.FALTOU))
+        self.assertEqual((self.c.conectado(), self.c.publico()["erro"]), (False, microsoft_account.FALTOU))
 
     def test_o_codigo_que_vence_ou_se_cancela(self):
         self.c.esperar(self.c.pedir_codigo())
@@ -111,8 +111,8 @@ class TestLogin(DoOutlook):
         self.assertFalse(self.c.conectado())
 
     def test_a_pagina_so_vale_se_for_da_microsoft(self):
-        for veio, fica in (("https://golpe.com/microsoft.com", microsoft_conta.PAGINA), ("http://microsoft.com/x", microsoft_conta.PAGINA), ("https://login.microsoft.com/device", "https://login.microsoft.com/device"),
-                           ("https://naomicrosoft.com/", microsoft_conta.PAGINA)):
+        for veio, fica in (("https://golpe.com/microsoft.com", microsoft_account.PAGINA), ("http://microsoft.com/x", microsoft_account.PAGINA), ("https://login.microsoft.com/device", "https://login.microsoft.com/device"),
+                           ("https://naomicrosoft.com/", microsoft_account.PAGINA)):
             self.ms.pagina = veio
             self.c.pedir_codigo()
             self.assertEqual(self.c.publico()["pagina"], fica)
@@ -139,7 +139,7 @@ class TestAcesso(DoOutlook):
         self.ms.refresh = "outro"
         self.hora[0] += 4000
         self.a.volta()
-        self.assertEqual((self.c.publico()["vencido"], self.site.levados[-1]["outlook"]["parou"], self.site.levados[-1]["outlook"]["acesso"]), (microsoft_conta.VENCEU, True, ""))
+        self.assertEqual((self.c.publico()["vencido"], self.site.levados[-1]["outlook"]["parou"], self.site.levados[-1]["outlook"]["acesso"]), (microsoft_account.VENCEU, True, ""))
         n = len(self.ms.pedidos)
         self.assertIn("venceu", self.frase(self.c.acesso))
         self.assertEqual(len(self.ms.pedidos), n, "não tenta mais até entrar de novo")
@@ -193,7 +193,7 @@ class TestServidor(NoServidor, RBase):
         self.site.base = "site"
         self.agendas.levar()
         self.assertEqual(self.j("/api/agendas/mudar", {"qual": "outlook", "on": True})[0], 200)
-        self.assertEqual(self.j("/api/outlook/cliente", {"client_id": "x"}), (400, {"erro": microsoft_conta.NAO_E_ID}))
+        self.assertEqual(self.j("/api/outlook/cliente", {"client_id": "x"}), (400, {"erro": microsoft_account.NAO_E_ID}))
         self.assertEqual(self.j("/api/outlook/cliente", {"client_id": APLICATIVO})[1]["outlook"]["cliente"], "••••4444")
         self.assertEqual(self.j("/api/outlook/login", {})[1]["outlook"]["codigo"], "ABCD1EFG")
         self.assertEqual(self.j("/api/outlook/cancelar", {})[1]["outlook"]["codigo"], "")

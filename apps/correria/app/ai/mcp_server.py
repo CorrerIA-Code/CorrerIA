@@ -6,18 +6,18 @@ import threading
 import time
 import urllib.request
 
-from services import acessos
-from services import aprovar
-from integrations import avisos_correria as avisos
-from integrations import casa
-from services import dados as copias
-from ai import ferramentas_correria as ferramentas
-from shared.depois import depois
+from services import access_log
+from services import approvals
+from integrations import notify_correria as avisos
+from integrations import house_assist
+from services import data_panel as copias
+from ai import tools_correria as ferramentas
+from shared.late_call import depois
 from shared import ws_ha
-from ai import ia_correria as ia
+from ai import ai_correria as ia
 from ai import mcp
 from ai import oauth
-from ai import voz
+from ai import house_voice
 from ai import app_tools
 import context
 from data import store
@@ -46,13 +46,13 @@ def instrucoes_mcp():
 def espera_sim_mcp(f, args):
     """O pedido à casa que uma IA
     de fora não faz. É a mesma conferência da Conversa (casa.precisa_sim), e o casa_comando é o único que manda na casa."""
-    return f["app"]["app"] == casa.ID and f.get("direto") is True and casa.precisa_sim(str((args or {}).get("pedido") or ""))
+    return f["app"]["app"] == house_assist.ID and f.get("direto") is True and house_assist.precisa_sim(str((args or {}).get("pedido") or ""))
 
 
 def registrar_mcp(quem, f, args, texto, erro):
     """Uma mudança feita por uma IA conectada (MCP) vai para Últimas mudanças. A da casa leva o que foi pedido."""
     nome = (quem.get("pessoa") or {}).get("nome")
-    pedido = re.sub(r"\s+", " ", str((args or {}).get("pedido") or "")).strip()[:120] if f["app"]["app"] == casa.ID else ""
+    pedido = re.sub(r"\s+", " ", str((args or {}).get("pedido") or "")).strip()[:120] if f["app"]["app"] == house_assist.ID else ""
     so_ver = texto == mcp.SO_VER  # O que ela tentou, com o nome da ferramenta
     linha = ("Não fiz: espera o Sim na Conversa" if texto == mcp.SO_NA_CONVERSA else "Não fiz: está em Só ver" if so_ver
              else (ia.sem_ids(texto.splitlines()[0]) if texto else "") or f["titulo"])  # Sem o id, como no «Feito!»
@@ -92,7 +92,7 @@ def _tentar(fn, *args):
         settings.log("Home Assistant:", e)
 
 
-# ---------------------------------------------------------------- O Aprovar no celular (aprovar.py)
+# ---------------------------------------------------------------- O Aprovar no celular (approvals.py)
 
 def aprovar_ligado():
     """O que a casa.precisa_sim segura vai ao celular de quem aprova? Só com a chave, com a Casa e dentro do Home Assistant."""
@@ -123,7 +123,7 @@ def fazer_aprovado(texto, quem):
     """O pedido com o Sim, para o Assist: (o que ele disse, erro)."""
     try:
         return app_tools.CASA.usar("comando", {"pedido": texto}, quem.get("pessoa")), False
-    except casa.ErroCasa as e:
+    except house_assist.ErroCasa as e:
         return str(e), True
 
 
@@ -146,10 +146,10 @@ def anotar_aprovacao(quem, texto, resposta, erro):
         settings.log("Aprovar no celular: não consegui guardar nas Últimas mudanças:", repr(e))
 
 
-APROVACOES = aprovar.Aprovacoes(ligado=depois(__name__, "aprovar_ligado"), quem_aprova=depois(__name__, "quem_aprova"), mandar=depois(__name__, "mandar_aprovar"),
+APROVACOES = approvals.Aprovacoes(ligado=depois(__name__, "aprovar_ligado"), quem_aprova=depois(__name__, "quem_aprova"), mandar=depois(__name__, "mandar_aprovar"),
                                 fazer=depois(__name__, "fazer_aprovado"), vale=depois(__name__, "aprovacao_vale"),
                                 anotar=depois(__name__, "anotar_aprovacao"), url=depois(state, "atalho"), log=settings.log,
-                                ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, aprovar.EVENTO, *a))
+                                ouvir=lambda *a: ws_ha.ouvir(settings.HA_WS, settings.TOKEN, approvals.EVENTO, *a))
 
 
 def testar_aprovar(usuario):
@@ -161,13 +161,13 @@ def testar_aprovar(usuario):
         raise ValueError("Nenhum celular seu recebe os avisos.")
     falha = APROVACOES.testar(eu)
     if falha:
-        raise ValueError("O Home Assistant não aceitou o aviso." if falha == aprovar.NAO_FOI else "Não consegui falar com o Home Assistant. Tente de novo.")
+        raise ValueError("O Home Assistant não aceitou o aviso." if falha == approvals.NAO_FOI else "Não consegui falar com o Home Assistant. Tente de novo.")
     return {"ok": True, "celulares": len(eu["celulares"])}
-ACESSOS = acessos.Acessos(os.path.join(settings.DATA_DIR, "acessos.json"), settings.log)  # O que cada IA conectada leu, e de onde o Claude entrou
+ACESSOS = access_log.Acessos(os.path.join(settings.DATA_DIR, "acessos.json"), settings.log)  # O que cada IA conectada leu, e de onde o Claude entrou
 ACESSO_CANAL = "Acesso do conector MCP"
 
 
-# ---------- Perguntar por voz: o Home Assistant pergunta aos apps (voz.py) ----------
+# ---------- Perguntar por voz: o Home Assistant pergunta aos apps (house_voice.py) ----------
 def config_voz():
     """O que a voz pode agora. Com visita em casa, o dinheiro fica de fora, como no painel."""
     c = config.ler_config()
@@ -176,7 +176,7 @@ def config_voz():
 
 def leu_voz(quem, f):
     if f["app"]["app"] != ferramentas.PROPRIO["app"]:  # a busca de ferramenta não é leitura de app nenhum
-        ACESSOS.leu(voz.CON, f)
+        ACESSOS.leu(house_voice.CON, f)
 VOZ_ACORDA = threading.Event()
 
 
@@ -190,7 +190,7 @@ def cuidar_da_voz():
     v = home_alerts.versao_ha(True)
     if not v:
         return 60  # o Home Assistant reiniciando
-    if not voz.versao_serve(v):
+    if not house_voice.versao_serve(v):
         return 600  # pode ser que atualizem
     return None if context.VOZ.anunciar() else 60
 
@@ -215,9 +215,9 @@ def pessoa_da_voz(usuario):
 def estado_voz(c):
     ligados = {a["app"]: a["nome"] for a in context.APPS.lista() if a["ferramentas"]}
     return {"ligado": c["voz_on"], "muda": c["voz_muda"], "disponivel": bool(settings.TOKEN) or settings.DEV, **context.VOZ.publico(),
-            "versao_velha": "" if voz.versao_serve(home_alerts._versao_ha["v"]) else home_alerts._versao_ha["v"],
-            "apps": [{"id": a, "nome": ligados[a], "fora": a in c["voz_fora"]} for a in voz.APPS if a in ligados],
-            "leu": ACESSOS.publico(voz.CON)}
+            "versao_velha": "" if house_voice.versao_serve(home_alerts._versao_ha["v"]) else home_alerts._versao_ha["v"],
+            "apps": [{"id": a, "nome": ligados[a], "fora": a in c["voz_fora"]} for a in house_voice.APPS if a in ligados],
+            "leu": ACESSOS.publico(house_voice.CON)}
 
 
 def conferir_acesso(con, ip):
@@ -233,7 +233,7 @@ def avisar_acesso(con, ip):
     texto = (f"A conexão do {nome}{f' de {dono}' if dono else ''} foi usada de um endereço que não é do Claude: {ip}. Na dúvida, desconecte: "
              "para voltar, é só conectar de novo.")
     settings.log("Conector MCP: a conexão do Claude foi usada de fora dos endereços dele")
-    url, ate, donos = state.atalho(), time.time() + acessos.REPETE, {}
+    url, ate, donos = state.atalho(), time.time() + access_log.REPETE, {}
     try:
         for p in home_alerts.quem_administra():
             for cel in p["celulares"]:
@@ -277,7 +277,7 @@ def desconectar_ia(conid=None):
     for c in saem:
         home_alerts.BOTOES.tirar("acesso", c)
         for cel in ACESSOS.tirar(c):
-            mandar_aprovar(cel, aprovar.tirar(f"correria-acesso-{c}"), ACESSO_CANAL)
+            mandar_aprovar(cel, approvals.tirar(f"correria-acesso-{c}"), ACESSO_CANAL)
 
 
 def _gravar_mcp(caminho, texto):

@@ -71,8 +71,8 @@
 .agrupar-l .agrupar-val { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
 .seg.agrupar-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 0; }
 .seg.agrupar-seg button { min-height: 42px; padding: 8px 6px; }
-.seg.agrupar-seg button > span { min-width: 0; } /* Sem as reticências: por menos de 1 px, que o semcorte.js não vê, o «Tipo e IA» virava «Tipo e …» a 390 px */
-/* No celular, as escolhas que não cabem numa linha com 14 px vão para duas linhas, com o ícone, em vez de o semcorte.js diminuir a letra (o Agrupar
+.seg.agrupar-seg button > span { min-width: 0; } /* Sem as reticências: por menos de 1 px, que o no-clipping.js não vê, o «Tipo e IA» virava «Tipo e …» a 390 px */
+/* No celular, as escolhas que não cabem numa linha com 14 px vão para duas linhas, com o ícone, em vez de o no-clipping.js diminuir a letra (o Agrupar
    por do Investimentos ficava com uns 11 px). Quatro opções em 2 × 2 e cinco em 3 + 2; com 360 px ou menos, as três de nomes longos em 2 + 1 e as
    cinco em 2 + 2 + 1. A última sozinha ocupa a linha toda (sem vão no fim); cada botão com os 50 px, como numa linha só. Saiu o 13 px do De quanto
    em quanto tempo das Dicas a 360 px (em 2 + 1, cabe em 14 px). As cinco valem também nas escolhas de tempo, que ganharam o Outro no fim (o Repetir,
@@ -89,7 +89,7 @@
 .chips.c2:not(.sc-linha) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 600px) { .chips.c4 > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 440px) { .chips:not(.rola, .c3, .c4, .c5) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-/* A 390 px, o «Recebimento» do Tipo encostava nas bordas, e o semcorte.js diminuía a letra da fileira: dois numa linha e o terceiro na de baixo, de
+/* A 390 px, o «Recebimento» do Tipo encostava nas bordas, e o no-clipping.js diminuía a letra da fileira: dois numa linha e o terceiro na de baixo, de
    ponta a ponta */
 @media (min-width: 361px) and (max-width: 407px) {
   .seg.tipo-seg:has(> button:nth-child(3):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -196,12 +196,12 @@
 /* No computador, o foco do teclado aparece nas escolhas e nos botões das janelas; a janela com o foco, sem contorno */
 .folha:focus { outline: none; }
 
-/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
-/* Nas janelas, no alto (o dobrartudo.js põe) */
+/* Nas janelas, no alto (o fold-all.js põe) */
 .folha-corpo > .dobrar-linha.dt-janela { margin: 0 0 8px; }
 /* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
 .folha-cab > .dobrar-tudo.dt-cab { flex: none; margin-left: auto; }
@@ -226,7 +226,7 @@
   }
 }
 
-/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+/* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o voltarFoco), nada: o campo de
    texto fica só com a borda dele. */
 .menu-row:focus-visible, .side-link:focus-visible, .side-item:focus-visible, .op:focus-visible, .inv:focus-visible,
@@ -349,7 +349,7 @@ header.cab::after {
 .sub-box > .comp-ex:first-child { margin-top: 0; }
 .comp-faixa { display: block; font: 500 12px var(--font); color: var(--muted); letter-spacing: 0; text-transform: none; margin-top: 2px; }
 /* O mesmo vão das outras opções do cartão (20 px); 10 px da frase para os botões e dos botões para o quadro do Dia, que fica na largura dos botões;
-   os nomes já em até duas linhas, sem esperar o semcorte.js (no celular, o nome em negrito do escolhido passava da borda) */
+   os nomes já em até duas linhas, sem esperar o no-clipping.js (no celular, o nome em negrito do escolhido passava da borda) */
 .comp-campo { margin-top: 0; }
 .comp-campo > .linha-sw.sem-sw { padding-bottom: 0; margin-bottom: 10px; }
 .comp-campo > .sub-op { padding: 10px 0 0; }

@@ -45,7 +45,7 @@ export function economiaReal(mensal, anual) {
 export const realDe = x => memo('real:' + x.id + ':' + x.valor + ':' + x.preco_anual, () => economiaReal(x.valor, x.preco_anual));
 
 /* À vista ou parcelado? Quanto precisa estar rendendo hoje para pagar as parcelas (a primeira em 30 dias), contra o preço à vista; e se, à vista, o
-   mês fecha no vermelho. O avista.py */
+   mês fecha no vermelho. O cash_or_installments.py */
 export let AV = null;
 function comparaCompra(avista, vezes, parcela) {
   const rs = rendaReserva(), rm = Math.pow(1 + rs.r, 1 / 12) - 1;
@@ -77,7 +77,7 @@ export const cardAVista = () => html`<section class="card" id="avista">${maisCab
   <button class="btn out pe-status" data-a="avista">${ic('percent')}Fazer a conta</button></section>`;
 
 /* O financiamento da casa, do carro ou o empréstimo. Quanto falta, e se vale antecipar contra deixar o dinheiro rendendo. As contas são as do
-   financia.py, centavo a centavo: parcelas, resumo, simular */
+   financing.py, centavo a centavo: parcelas, resumo, simular */
 export const finOn = () => S.d.ajustes.financia === true;
 const FIN_TIPOS = [['casa', 'Casa', 'home'], ['carro', 'Carro', 'car'], ['emprestimo', 'Empréstimo', 'hand-coins'], ['outro', 'Outro', 'dots']];
 const icFin = f => (FIN_TIPOS.find(t => t[0] === f.tipo) || FIN_TIPOS[3])[2];

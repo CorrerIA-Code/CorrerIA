@@ -1,6 +1,6 @@
 // Tarefas: os cartões das listas e o Agrupar por deles. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/busca.js";
+import { altoFechado } from "../shared/search.js";
 import { colorVars, plural, listasGrupos } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";
 

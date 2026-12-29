@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { csp } from "./seguranca.js";
+import { csp } from "./security.js";
 
 const stamp = () => new Date().toISOString().replace("T", " ").slice(0, 19);
 /** O registro do app (o log que o Home Assistant mostra). */

@@ -59,8 +59,8 @@ export function setSemDobra(v) { return (semDobra = v); }
 // outOfSearch: o Procurar da tela não esconde este título
 export const cab = (icone, titulo, extra = '', chave = titulo, outOfSearch = false) => (semDobra ? html`<div class="rot"><span class="rot-ic">${ic(icone)}</span><h2>${titulo}</h2>${extra}</div>`
   : html`<div class="rot" ?data-busca-fora=${outOfSearch} role="button" tabindex="-1" data-dobra="${chave}" aria-expanded="${!fechadas().has(chave)}"><span class="rot-ic">${ic(icone)}</span><h2>${titulo}</h2>${extra}<span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`);
-// O botão do dobrartudo.js (o mesmo em todos os apps), à direita
-/* O botão nasce à vista, com a altura dele (o dobrartudo.js esconde depois, se não há o que dobrar); escondido, a linha sumia até o dobrartudo.js
+// O botão do fold-all.js (o mesmo em todos os apps), à direita
+/* O botão nasce à vista, com a altura dele (o fold-all.js esconde depois, se não há o que dobrar); escondido, a linha sumia até o fold-all.js
    mostrar, a tela ficava 50 px mais curta e, perto do fim, a rolagem era cortada e a tela pulava */
 // inHeader: no cabeçalho de uma janela, antes do X; allTabs: também os cartões das outras abas
 export const dobrarTudoB = (cabecas, escopo = '#app', { inHeader = false, allTabs = false } = {}) => html`<button type="button" class="dobrar-tudo${inHeader ? ' dt-cab' : ''}" ?data-todas=${allTabs} data-cabecas="${cabecas}" data-escopo="${escopo}"><span class="dt-l">Fechar tudo</span></button>`;

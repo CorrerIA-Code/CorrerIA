@@ -1,6 +1,6 @@
 // A ordem dos cartões dos Gráficos e do Relatório, e a janela que a muda.
-import { CARTOES_RELATORIO, ordemDosCartoes } from "../../../../rootfs/app/reports/relatorio-textos.js";
-import { ordemJanela } from "../../components/ordem-cartoes.js";
+import { CARTOES_RELATORIO, ordemDosCartoes } from "../../../../rootfs/app/reports/report-texts.js";
+import { ordemJanela } from "../../components/card-order-window.js";
 
 /**
  * Os cartões dos Gráficos, na ordem de sempre, com o ícone e o nome da linha da Ordem dos cartões (o botão no fim dos Gráficos). A ordem e os
@@ -32,7 +32,7 @@ export function moverGrafico(ordem, id, para) {
 }
 
 /**
- * Gráficos › Ordem dos cartões: a janela da Agora (ordem-cartoes.js), com a chave Mostrar de cada cartão. A do Relatório, igual, com a ordem dele.
+ * Gráficos › Ordem dos cartões: a janela da Agora (card-order-window.js), com a chave Mostrar de cada cartão. A do Relatório, igual, com a ordem dele.
  */
 export const renderGraficosOrdem = (host, icon) => janelaDaOrdem(host, icon, CARTOES_GRAFICOS, ["charts_order", "charts_hidden"], "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.");
 export const renderRelatorioOrdem = (host, icon) => janelaDaOrdem(host, icon, CARTOES_RELATORIO, ["relatorio_ordem", "relatorio_ocultos"], "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.");

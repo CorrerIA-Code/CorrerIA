@@ -1,5 +1,5 @@
 """O manual e o recall de um item, e o que ele usa."""
-from shared import central_ia
+from shared import central_ai
 import contextlib
 import http.client
 import json
@@ -9,8 +9,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from ai import busca
-from services import pecas
+from ai import web_search
+from services import spare_parts
 from ai import requests_inventaria as requests, usage
 from data import files, store
 from helpers import text_inventaria as text
@@ -19,7 +19,7 @@ from services import devices, enabled, news, news_settings
 import settings
 from services import jobs
 
-# A busca com fonte (busca.py). A chave é a do CorrerIA (a central dele, share/correria/central.json, com o Usar com o CorrerIA ligado
+# A busca com fonte (web_search.py). A chave é a do CorrerIA (a central dele, share/correria/central.json, com o Usar com o CorrerIA ligado
 # aqui). O gemini.key é a chave própria de antigamente: quem a usava passa ao CorrerIA ou fica desligado (busca_migrar). Daqui só saem a
 # marca, o modelo e a categoria. A resposta fica 30 dias por marca e modelo em /data/busca.json, com as conferências de recall.
 GEMINI_KEY_VELHA = os.path.join(settings.DATA_DIR, "gemini.key")  # só para apagar a de antes
@@ -30,13 +30,13 @@ RECALL_TICK = settings.NEWS_TICK  # de quanto em quanto tempo o app olha se est�
 RECALL_AVISO_DIAS = 90  # o item que já recebeu o aviso de recall das Novidades (ou daqui) não recebe outro nesse tempo
 BUSCA_LOCK = threading.Lock()
 SEM_CORRERIA = "Ligue o Usar com o CorrerIA, aqui em Integrações."
-BUSCA_SEM_CENTRAL = busca.LIGAR_NO_CORRERIA
+BUSCA_SEM_CENTRAL = web_search.LIGAR_NO_CORRERIA
 BUSCA_DESLIGADA = "A busca com fonte está desligada. Ligue em Mais › Configurações › Integrações › Manual e recall."
 
 
 def busca_central() -> dict | None:
     """A central do CorrerIA oferece a busca (e o Usar com o CorrerIA está ligado aqui)?"""
-    return busca.central(settings.CENTRAL_ARQ) if integrations_apps.correria_enabled() else None
+    return web_search.central(settings.CENTRAL_ARQ) if integrations_apps.correria_enabled() else None
 
 
 def busca_motivo() -> str:
@@ -93,7 +93,7 @@ def busca_ia() -> str:
     """A IA da busca com fonte (correria.claude ou correria.gemini); vazia, o padrão da central. É a Para pesquisar na internet (vazia, a de
     conversar); uma do Home Assistant não busca pelo CorrerIA: aí vale o padrão da central."""
     v = store.STORE.settings.get("ai_search") or store.STORE.settings.get("ai_chat") or ""
-    return v if v in busca.IAS else ""
+    return v if v in web_search.IAS else ""
 
 
 def busca_ia_pedido(info: dict | None) -> tuple[str | None, str]:
@@ -101,9 +101,9 @@ def busca_ia_pedido(info: dict | None) -> tuple[str | None, str]:
     ela saiu da lista) ou, sem escolha, (None, o padrão da central)."""
     lista, esc = (info or {}).get("ia"), busca_ia()
     if not lista or not esc:
-        return None, busca.ia_padrao(info)
+        return None, web_search.ia_padrao(info)
     if esc not in lista:
-        raise settings.ApiError(409, central_ia.saiu(esc))
+        raise settings.ApiError(409, central_ai.saiu(esc))
     return esc, esc
 
 
@@ -145,8 +145,8 @@ def busca_info() -> dict:
     info = busca_central()
     lista, esc = (info or {}).get("ia") or [], busca_ia()
     return {"modo": busca_modo(), "escolha": busca_escolha(), "central": info is not None, "motivo": busca_motivo(),
-            "ias": [{"id": x, "nome": central_ia.IAS[x]} for x in lista], "ia": (esc or busca.ia_padrao(info)) if lista else "",
-            "ia_saiu": central_ia.saiu(esc) if esc and lista and esc not in lista else "",
+            "ias": [{"id": x, "nome": central_ai.IAS[x]} for x in lista], "ia": (esc or web_search.ia_padrao(info)) if lista else "",
+            "ia_saiu": central_ai.saiu(esc) if esc and lista and esc not in lista else "",
             "recall_every": recall_every(), "recall_hora": recall_hora(), "recall_aviso": recall_aviso(), "recall_para": recall_para(),
             "recall_max": recall_max(), "recall_mes": int(((busca_estado().get("meses") or {}).get(mes)) or 0)}
 
@@ -163,30 +163,30 @@ def buscar_manual(it: dict, de_novo: bool = False, agora: datetime | None = None
     """O Manual e recall de um item: a resposta guardada (menos de 30 dias) ou uma busca nova. {em, r, fonte, cache}."""
     if busca_modo() == "desligado":
         raise settings.ApiError(409, BUSCA_DESLIGADA)
-    marca, modelo = busca.limpo(it.get("brand")), busca.limpo(it.get("model"))
-    k = busca.chave_de(marca, modelo)
+    marca, modelo = web_search.limpo(it.get("brand")), web_search.limpo(it.get("model"))
+    k = web_search.chave_de(marca, modelo)
     if not marca or not k:
         raise settings.ApiError(400, "Escreva a marca e o modelo do item (no Editar) para buscar o manual e os recalls.")
     agora = agora or datetime.now()
     if not de_novo:
         with BUSCA_LOCK:
-            e = busca.do_cache(busca_estado(), k, agora)
+            e = web_search.do_cache(busca_estado(), k, agora)
         if e:
             return {**e, "cache": True}
-    perg, instr = busca.pergunta(marca, modelo, busca_categoria(it), requests.IA_SO_MATERIAL)
+    perg, instr = web_search.pergunta(marca, modelo, busca_categoria(it), requests.IA_SO_MATERIAL)
     info = busca_central()
     ia, quem = busca_ia_pedido(info)  # O Claude ou o Gemini (a escolhida que saiu: 409, nada vai)
-    with usage.AiCall("manual", central_ia.IAS[quem], perg + instr) as call:  # no Uso da IA, com o nome das caixas da IA
+    with usage.AiCall("manual", central_ai.IAS[quem], perg + instr) as call:  # no Uso da IA, com o nome das caixas da IA
         try:
-            raw = busca.pela_central(info, integrations_apps.CORRERIA.chave(), perg, instr, ia=ia)
-        except busca.Erro as e:
+            raw = web_search.pela_central(info, integrations_apps.CORRERIA.chave(), perg, instr, ia=ia)
+        except web_search.Erro as e:
             call.result = "cota" if e.status == 429 else "erro"
             raise settings.ApiError(e.status, e.msg) from None
         call.answer(raw["texto"])
-    r = busca.resposta(raw["texto"], raw.get("dados"), raw.get("fontes"))
+    r = web_search.resposta(raw["texto"], raw.get("dados"), raw.get("fontes"))
     with BUSCA_LOCK:
         est = busca_estado()
-        e = busca.guardar(est, k, r, "correria", agora, quem)
+        e = web_search.guardar(est, k, r, "correria", agora, quem)
         files.write_json_atomic(BUSCA_ARQ, est)
     return {**e, "cache": False}
 
@@ -216,7 +216,7 @@ def web_destino(url: str, timeout: float = 6) -> str:
         conn = web_pages._PinnedHTTPS(u.hostname, 443, web_pages._public_ip(u.hostname, 443), timeout)
         try:
             conn.request("GET", (u.path or "/") + (f"?{u.query}" if u.query else ""), headers={"User-Agent": web_pages.WEB_UA})
-            return busca._url(conn.getresponse().getheader("Location")) or url
+            return web_search._url(conn.getresponse().getheader("Location")) or url
         finally:
             conn.close()
     except (OSError, ValueError, http.client.HTTPException, web_pages.WebError):
@@ -225,13 +225,13 @@ def web_destino(url: str, timeout: float = 6) -> str:
 
 def _fontes_abertas(fontes) -> list:
     """As páginas da pesquisa, com o endereço de cada uma no lugar do de passagem do Google (que vence)."""
-    fs = pecas.fontes_de(fontes)
-    passa = [f for f in fs if pecas.do_google(f["url"])]
+    fs = spare_parts.fontes_de(fontes)
+    passa = [f for f in fs if spare_parts.do_google(f["url"])]
     if passa:
         with ThreadPoolExecutor(max_workers=6) as ex:
             for f, url in zip(passa, ex.map(web_destino, [f["url"] for f in passa])):
-                if not pecas.do_google(url):
-                    f.update(url=url, site=busca.site_de(url).lower())
+                if not spare_parts.do_google(url):
+                    f.update(url=url, site=web_search.site_de(url).lower())
     return fs
 
 
@@ -239,32 +239,32 @@ def buscar_pecas(it: dict, de_novo: bool = False, agora: datetime | None = None)
     """As peças da marca e do modelo de um item: a resposta guardada (menos de 30 dias) ou uma busca nova. {em, r: {achadas}, ia, cache}."""
     if busca_modo() == "desligado":
         raise settings.ApiError(409, BUSCA_DESLIGADA)
-    marca, modelo = busca.limpo(it.get("brand")), busca.limpo(it.get("model"))
-    k = busca.chave_de(marca, modelo)
+    marca, modelo = web_search.limpo(it.get("brand")), web_search.limpo(it.get("model"))
+    k = web_search.chave_de(marca, modelo)
     if not marca or not k:
         raise settings.ApiError(400, PECAS_SEM_MODELO)
     agora = agora or datetime.now()
     if not de_novo:
         with BUSCA_LOCK:
-            e = busca.do_cache(busca_estado().get("pecas") or {}, k, agora)
+            e = web_search.do_cache(busca_estado().get("pecas") or {}, k, agora)
         if e:
             return {**e, "cache": True}
-    perg, instr = pecas.pergunta(marca, modelo, busca_categoria(it), requests.IA_SO_MATERIAL)
+    perg, instr = spare_parts.pergunta(marca, modelo, busca_categoria(it), requests.IA_SO_MATERIAL)
     info = busca_central()
     ia, quem = busca_ia_pedido(info)
-    with usage.AiCall("pecas", central_ia.IAS[quem], perg + instr) as call:
+    with usage.AiCall("pecas", central_ai.IAS[quem], perg + instr) as call:
         try:
-            raw = busca.pela_central(info, integrations_apps.CORRERIA.chave(), perg, instr, ia=ia)
-        except busca.Erro as e:
+            raw = web_search.pela_central(info, integrations_apps.CORRERIA.chave(), perg, instr, ia=ia)
+        except web_search.Erro as e:
             call.result = "cota" if e.status == 429 else "erro"
             raise settings.ApiError(e.status, e.msg) from None
         call.answer(raw["texto"])
-    r = {"achadas": pecas.achadas(raw["texto"], raw.get("dados"), _fontes_abertas(raw.get("fontes")))}
+    r = {"achadas": spare_parts.achadas(raw["texto"], raw.get("dados"), _fontes_abertas(raw.get("fontes")))}
     with BUSCA_LOCK:
         est = busca_estado()
         if not isinstance(est.get("pecas"), dict):
             est["pecas"] = {}
-        e = busca.guardar(est["pecas"], k, r, "correria", agora, quem)
+        e = web_search.guardar(est["pecas"], k, r, "correria", agora, quem)
         files.write_json_atomic(BUSCA_ARQ, est)
     return {**e, "cache": False}
 
@@ -272,7 +272,7 @@ def buscar_pecas(it: dict, de_novo: bool = False, agora: datetime | None = None)
 def peca_achada(it: dict, pid) -> dict:
     """Uma das que a busca deste item trouxe (com a página), para guardar."""
     with BUSCA_LOCK:
-        e = ((busca_estado().get("pecas") or {}).get("cache") or {}).get(busca.chave_de(it.get("brand"), it.get("model")) or "-") or {}
+        e = ((busca_estado().get("pecas") or {}).get("cache") or {}).get(web_search.chave_de(it.get("brand"), it.get("model")) or "-") or {}
     p = next((p for p in (e.get("r") or {}).get("achadas") or [] if p.get("id") == str(pid)), None)
     if not p:
         raise settings.ApiError(400, "Esta peça não veio da pesquisa deste item. Procure de novo.")
@@ -286,9 +286,9 @@ def peca_guardar(iid, body: dict, user) -> dict:
     with store.STORE.lock:
         it = item_de_pecas(iid)
         try:
-            nova = peca_achada(it, body["achada"]) if body.get("achada") else pecas.escrita(body)
-            lista, peca = pecas.por(it.get("pecas"), nova, str(body.get("id") or ""), news.news_today().isoformat())
-        except pecas.Erro as e:
+            nova = peca_achada(it, body["achada"]) if body.get("achada") else spare_parts.escrita(body)
+            lista, peca = spare_parts.por(it.get("pecas"), nova, str(body.get("id") or ""), news.news_today().isoformat())
+        except spare_parts.Erro as e:
             raise settings.ApiError(400, str(e)) from None
         item = store.STORE.update_item(it["id"], {"pecas": lista}, user)
         return {"item": item, "rev": store.STORE.data["rev"], "peca": peca}
@@ -334,8 +334,8 @@ def manual_grupos() -> dict:
         vis = json.loads(json.dumps(vis))
     grupos = {}
     for it in vis:
-        marca, modelo = busca.limpo(it.get("brand")), busca.limpo(it.get("model"))
-        k = busca.chave_de(marca, modelo) if marca else ""
+        marca, modelo = web_search.limpo(it.get("brand")), web_search.limpo(it.get("model"))
+        k = web_search.chave_de(marca, modelo) if marca else ""
         if k:
             grupos.setdefault(k, []).append(it)
     return grupos
@@ -350,7 +350,7 @@ def manual_overview(agora: datetime | None = None) -> dict:
         est = busca_estado()
     itens, grupos = {}, {}
     for k, ms in manual_grupos().items():
-        e = busca.do_cache(est, k, agora)
+        e = web_search.do_cache(est, k, agora)
         r = (e or {}).get("r") or {}
         for it in ms:
             itens[it["id"]] = {"em": e.get("em"), "ia": e.get("ia") or "", "manual": r.get("manual"), "recall": r.get("recall") or {},
@@ -373,7 +373,7 @@ def manual_lote_start(body: dict, agora: datetime | None = None) -> dict:
         with BUSCA_LOCK:
             est = busca_estado()
         agora = agora or datetime.now()
-        todo = [ms for k, ms in grupos.items() if busca.falta(est, k, agora)]  # Também o que um Limpar apagou
+        todo = [ms for k, ms in grupos.items() if web_search.falta(est, k, agora)]  # Também o que um Limpar apagou
         if not todo:
             raise settings.ApiError(400, "Todos os itens com marca e modelo já foram buscados." if grupos else
                            "Nenhum item com marca e modelo. Escreva os dois no Editar do item.")
@@ -390,7 +390,7 @@ def manual_lote_start(body: dict, agora: datetime | None = None) -> dict:
 def manual_apagar(iid) -> dict:
     """Apaga a resposta guardada da marca e do modelo de um item (vale para os iguais); o link guardado na ficha fica."""
     it = busca_item(iid)
-    k = busca.chave_de(busca.limpo(it.get("brand")), busca.limpo(it.get("model")))
+    k = web_search.chave_de(web_search.limpo(it.get("brand")), web_search.limpo(it.get("model")))
     with BUSCA_LOCK:
         est = busca_estado()
         if k and k in (est.get("cache") or {}):
@@ -411,7 +411,7 @@ def manual_limpar(so: str = "") -> dict:
         if est.get("cache"):
             if so:
                 for e in est["cache"].values():
-                    busca.limpar_parte(e, so)
+                    web_search.limpar_parte(e, so)
             else:
                 est["cache"] = {}
             files.write_json_atomic(BUSCA_ARQ, est)

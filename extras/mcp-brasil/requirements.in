@@ -1,0 +1,12 @@
+# O que o MCP Brasil usa. O requirements.txt sai daqui, com a versão e o resumo de cada arquivo, para as duas arquiteturas:
+#
+#   uv pip compile requirements.in --python-version 3.13 --python-platform x86_64-unknown-linux-musl --generate-hashes --no-annotate --no-header \
+#     --no-emit-package anthropic --no-emit-package jiter --no-emit-package duckdb --no-emit-package openpyxl \
+#     --no-emit-package et-xmlfile --no-emit-package beautifulsoup4 --no-emit-package soupsieve --no-emit-package lxml --no-emit-package pydantic-monty \
+#     --no-emit-package pydantic-monty-client --no-emit-package pydantic-monty-runtime -o requirements.txt
+#
+# O que fica de fora de propósito: a biblioteca que pergunta a uma IA (anthropic), a que guarda bases grandes em disco (duckdb) e as que só as partes
+# que não entram usam. São 150 MB a menos, e o que elas fariam não tem como acontecer.
+#
+# Versão nova do mcp-brasil: leia o que mudou no código dele, rode os testes (eles acusam a ferramenta nova) e chame cada uma de verdade.
+mcp-brasil==0.16.0

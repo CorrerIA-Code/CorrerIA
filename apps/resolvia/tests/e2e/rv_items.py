@@ -8,7 +8,7 @@ import asyncio, subprocess, os, time, shutil, re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from banco_lib import guardado
+from database_lib import guardado
 from playwright.async_api import Locator as _Locator, Page as _Page
 import contextlib
 
@@ -155,7 +155,7 @@ async def main():
         check(abs(boxes[0]["width"] - boxes[1]["width"]) < 1 and abs(boxes[0]["y"] - boxes[1]["y"]) < 1 and abs(boxes[0]["height"] - boxes[2]["height"]) < 1, f"the same size, aligned ({boxes})")
         await picks.nth(1).click(); await pg.wait_for_timeout(150)
         check((await hora.locator(".pick.on").inner_text()).strip() == "08:00", "08:00 with a tap")
-        # Outro horário opens the times in the sheet of the app (selectsheet.js), from half to half an hour, 24 hours: never the clock of the phone
+        # Outro horário opens the times in the sheet of the app (select-sheet.js), from half to half an hour, 24 hours: never the clock of the phone
         # (with AM/PM)
         check(await pg.locator(".sheet input[type=time], .sheet input[type=date]").count() == 0, "no field of the phone for the date or the time")
         await picks.nth(2).click(); await pg.wait_for_timeout(600)
@@ -241,7 +241,7 @@ async def main():
         # Sem prazo, and the notes cleared
         await open_edit("Comprar pilhas AA")
         await pg.locator(".sheet .pick", has_text="Sem prazo").click()
-        # 2.107.4 («nada abre o teclado sozinho»): no celular, o foco num campo só vem do toque nele; o fill("") apaga com o
+        # No celular, o foco num campo só vem do toque nele; o fill("") apaga com o
         # Delete, que precisa do foco
         await tas.nth(1).click(); await tas.nth(1).fill("")
         await pg.locator(".sheet .btn.primary").click(); await pg.wait_for_timeout(700)

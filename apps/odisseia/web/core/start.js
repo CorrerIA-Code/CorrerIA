@@ -27,16 +27,16 @@ try { matchMedia(LADO_MQ).addEventListener('change', render); } catch { /* naveg
 
 history.replaceState({ t: 'agora' }, '');
 abrir();
-// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
+// O Tab preso na janela de cima e as setas nas escolhas, no computador (o keyboard-keys.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
 // tudo; Nas janelas também, numa linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.folha-corpo', topo: '.folha-cab', cabecas: '.campo > .dobra-campo[aria-expanded]' }] });  // o botão no .folha-cab, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
 document.addEventListener('dobrartudo-todas', (e) => { S.cfgTodas = !!e.detail.liga; semPular('#app .dobrar-tudo', render); });
-/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o abanova.js, o mesmo em todos os apps), pelo
+/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o new-tab.js, o mesmo em todos os apps), pelo
    painel do Home Assistant (/app/<slug>/<caminho>), que passa o resto do endereço por mensagem (home-assistant/properties) */
 if (window.abaNova) window.abaNova.ligar(document);
 if (window.appsDoSite) window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
-// Sem o ícone, a linha de baixo, a letra menor (o semcorte.js, o mesmo em todos os apps)
+// Sem o ícone, a linha de baixo, a letra menor (o no-clipping.js, o mesmo em todos os apps)
 if (window.semCorte) window.semCorte.observar(document, { botoes: '.seg > button, .modo > button, .temas > button, .btn, .escolha, .chip, .f-chip' });
 // A ordem da página em volta (o CorrerIA), só dela e da mesma origem: fechar é o mesmo que tocar no X (o + daqui não tem Salvar: nunca pergunta)
 if (JANELA) {
@@ -58,7 +58,7 @@ if (JANELA) {
   });
 }
 if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: '#janela .folha, #janela .sair-caixa', grupos: '.escolhas, .modo, .cores, .temas, [role=radiogroup], [role=group]', adicionar: '.add-top, #nav [data-a="adicionar"]' });
-// O teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3 fecha
+// O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3 fecha
 // pelo mesmo caminho do X dela (o guardaFechar)
 /* A tecla «/» leva ao Procurar da tela, como no ResolvIA; sem ele, ao das Mídias. Não vale com uma janela aberta nem enquanto se escreve. */
 document.addEventListener('keydown', ev => {

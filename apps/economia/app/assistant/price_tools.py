@@ -1,10 +1,10 @@
 """Ferramentas: preços, ofertas e marcas."""
 import json
 
-from services import ano_economia as ano
+from services import year_economia as ano
 from integrations import anp
 from integrations import cmed
-from services import graficos_economia as graficos
+from services import charts_economia as graficos
 from ai import meaning, search_prompts
 from assistant import common
 from data import config, export, files as data_files
@@ -294,7 +294,7 @@ def _ferr_carrinho(a, cfg, of):
         r = cart.simular_carrinho(cfg, loja, [{"produto": p, "quantidade": qtd.get(text.norm(p)) or 1} for p in prods])
     except settings.ErroBusca as e:
         raise schema.ErroFerramenta(str(e)) from e
-    except Exception as e:  # noqa: BLE001 (1.144.0: a página de erro do site dava o texto do programa, em inglês)
+    except Exception as e:  # noqa: BLE001 (a página de erro do site dava o texto do programa, em inglês)
         raise schema.ErroFerramenta(settings.com_motivo(cart.CARRINHO_MUDO, e)) from e
     return json.dumps(r, ensure_ascii=False)
 

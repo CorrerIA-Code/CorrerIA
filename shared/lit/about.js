@@ -45,7 +45,7 @@ const dobra = (e) => {
   e.currentTarget.setAttribute("aria-expanded", String(!fechado));
 };
 
-/** Novidades da versão: a que está rodando e, numa linha que dobra, as de antes. versoes: [{versao, itens}] (shared/novidades.js). */
+/** Novidades da versão: a que está rodando e, numa linha que dobra, as de antes. versoes: [{versao, itens}] (shared/release-notes.js). */
 export function novidadesCard(versoes) {
   const [esta, ...antes] = versoes || [];
   if (!esta) return "";

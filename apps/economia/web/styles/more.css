@@ -38,7 +38,7 @@
 .sb-report,.sb-github{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;text-decoration:none}
 .sb-report svg,.sb-github svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* o Tema: três escolhas numa linha, como as outras (.seg.escolhas), com o ícone ao lado. Ele aparece também nas telas de até 380 px (uma regra daqui
-   o tirava); por falta de lugar, só o semcorte.js tira o ícone de um botão, e por último */
+   o tirava); por falta de lugar, só o no-clipping.js tira o ícone de um botão, e por último */
 .seg.temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .seg.temas button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:var(--altura,50px);padding:0 5px;font-size:14px;line-height:1.2}
 @media (max-width:359px){.seg.temas button{gap:4px}}

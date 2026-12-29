@@ -3,9 +3,9 @@ import { ICONS } from "../../helpers/icons.js";
 import {
   everyLabel, foldText, namesOf, periodInfo, periodOfHour, periodRank, periodPassed, CADA_MAX, cadaDaRegra, rruleDe,
 } from "../../../../rootfs/app/services/kinds.js";
-import { fimDoMes } from "../../../../rootfs/app/helpers/repeticao.js";
-import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
-import { faixa, vale } from "../now/outro.js";
+import { fimDoMes } from "../../../../rootfs/app/helpers/recurrence.js";
+import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
+import { faixa, vale } from "../now/other-number.js";
 import { ymd, fromYmd, startOfDay, addDays, dayDiff, dayLabel, dateShort, freqOf } from "../../helpers/util.js";
 
 export const icon = (name, cls = "") =>
@@ -160,7 +160,7 @@ export const byPeriod = (list, now, of = periodOf) =>
     .sort((a, b) => a[0] - b[0] || a[1] - b[1])
     .map((x) => x[2]);
 
-// 1.219.0 (o Outro das frequências): o tempo que a pessoa escreve, conferido ao salvar
+// O tempo que a pessoa escreve, conferido ao salvar
 export const cadaCerto = (e, max, oQue) => {
   if (!vale(e, max)) throw new Error(`${oQue}: ${faixa(e, max).toLowerCase()}`);
   return { n: Number(e.n), unit: e.unit };

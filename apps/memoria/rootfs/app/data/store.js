@@ -1,17 +1,17 @@
-// MemorIA data in the banco (/data/memoria.db; shared/banco.js, 1.146.0): notebooks ("blocos"), pages, the day's
+// MemorIA data in the banco (/data/memoria.db; shared/database.js, 1.146.0): notebooks ("blocos"), pages, the day's
 // periods and app settings. A block can have an owner (De quem é: the name of a person of the house; none:
 // everyone's) and be archived (archived: when, in ms; none: not archived). Everything is validated here.
 // Like the other apps, a copy goes to /data/versoes every 10 minutes of use (the 3 most recent, the PADROES.md)
 // and before importing, restoring or erasing.
 import crypto from "node:crypto";
-import { bancoDoApp } from "./tabelas.js";
-import { Guardados } from "./guardados.js";
-import { lerTextos } from "../services/textos.js";
-import { comOsDosOutros } from "../services/privado.js";
+import { bancoDoApp } from "./tables.js";
+import { Guardados } from "./kept.js";
+import { lerTextos } from "../services/text-files.js";
+import { comOsDosOutros } from "../services/private.js";
 import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "../services/schedule.js";
-import { juntar } from "./juntar.js";
-import { diaOk, menuIn, mudaMenu } from "../services/cardapio.js";
-import { FOI, linhaFoi } from "../ai/folha-conversa.js";
+import { juntar } from "./merge.js";
+import { diaOk, menuIn, mudaMenu } from "../services/week-menu.js";
+import { FOI, linhaFoi } from "../ai/conversation-page.js";
 import { MAX_TEXT, dobrado, freeColor, setCheck } from "../helpers/writing.js";
 import { erroDoWifi, limpaWifi, wifiDe } from "../services/wifi.js";
 import { ditoLimpo, ditosDe, fotosDe } from "../helpers/links.js";
@@ -161,7 +161,7 @@ export function normalize(raw, current = {}) {
       ...idsIn("equips", b.equips, MAX_EQUIPS),
       // Arquivar bloco: when (old files: not archived)
       ...(Number.isFinite(b.archived) && b.archived > 0 ? { archived: b.archived } : b.archived === true ? { archived: now } : {}),
-      ...(typeof b.so === "string" && SO_RE.test(b.so) ? { so: b.so } : {}), // Só eu vejo (services/privado.js)
+      ...(typeof b.so === "string" && SO_RE.test(b.so) ? { so: b.so } : {}), // Só eu vejo (services/private.js)
       ...(b.nb === true ? { nb: true } : {}), // A opção Gemini Notebook ligada
       ...(b.nb_auto === true ? { nb_auto: true } : {}), // Mandar de novo ao Gemini Notebook quando mudar
       // O Cardápio da semana (a opção e o que vai em cada dia)
@@ -246,7 +246,7 @@ function sample(now) {
 export class Store extends StoreBase {
   constructor(dir, log) {
     super();
-    // O histórico dos Gráficos (data/historico.js) fica sabendo de cada folha escrita (onText(folha, antes, quem)) e de cada bloco usado no Agora
+    // O histórico dos Gráficos (data/history.js) fica sabendo de cada folha escrita (onText(folha, antes, quem)) e de cada bloco usado no Agora
     // (onMark(bloco)); autor é quem está escrevendo agora (comAutor)
     this.onText = null;
     this.onMark = null;
@@ -545,7 +545,7 @@ export class Store extends StoreBase {
   }
 
   /**
-   * Importar arquivos de texto ([{nome, texto}]; textos.js): um bloco para cada um, com as folhas dele, ao lado do que já
+   * Importar arquivos de texto ([{nome, texto}]; text-files.js): um bloco para cada um, com as folhas dele, ao lado do que já
    * existe: [{block, pages, marks}]. A categoria escrita no arquivo vale quando a casa tem uma com o mesmo nome.
    */
   trazerTextos(textos) {
@@ -637,7 +637,7 @@ export class Store extends StoreBase {
       else delete p.dur;
     }
     // Last write wins, but never let an older edit overwrite a newer one. Outra pessoa mudou a folha no meio: linhas diferentes se juntam
-    // (juntar.js); a mesma linha é um conflito, e a tela guarda as duas versões
+    // (merge.js); a mesma linha é um conflito, e a tela guarda as duas versões
     if (existing && Number.isFinite(input.base) && input.base < existing.updated && "text" in input && input.text !== existing.text) {
       const junto = typeof input.antes === "string" ? juntar(input.antes, p.text, existing.text) : null;
       if (junto == null || junto.length > MAX_TEXT) fail("Esta página mudou em outro aparelho", "conflict", existing);
@@ -666,7 +666,7 @@ export class Store extends StoreBase {
     const p = this.page(pageId);
     if (!p) fail("A folha foi apagada em outro aparelho", "gone");
     if (!Number.isInteger(n) || typeof texto !== "string") fail("linha inválida");
-    // A linha do O que fazer que foi para a agenda, os remédios ou as tarefas (ai/folha-conversa.js)
+    // A linha do O que fazer que foi para a agenda, os remédios ou as tarefas (ai/conversation-page.js)
     const text = done && Object.hasOwn(FOI, foi) ? linhaFoi(p.text, n, texto, foi) : setCheck(p.text, n, texto, done);
     if (text == null) fail("Esta linha mudou em outro aparelho. Marque de novo.", "changed", p);
     return this.savePage({ id: pageId, text });
@@ -704,7 +704,7 @@ export class Store extends StoreBase {
     return this.saveMarks(pageId, at, [...set]);
   }
 
-  /** O que há numa foto da folha, escrito pela IA (ai/olhar.js) ou corrigido pela pessoa; o texto da folha não muda. */
+  /** O que há numa foto da folha, escrito pela IA (ai/look-at-photos.js) ou corrigido pela pessoa; o texto da folha não muda. */
   saveFoto(pageId, foto, texto) {
     const p = this.page(pageId);
     if (!p) fail("Esta folha foi apagada em outro aparelho", "gone");
@@ -819,7 +819,7 @@ export class Store extends StoreBase {
       if ("correria" in app) next.correria = app.correria === true ? true : undefined;
       // Dados › Criar backup sozinho (ligado de início)
       if ("backup_auto" in app) next.backup_auto = app.backup_auto === false ? false : undefined;
-      // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/graficos.js)
+      // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/charts.js)
       if ("charts_order" in app) next.charts_order = listaIds(app.charts_order);
       if ("charts_hidden" in app) next.charts_hidden = listaIds(app.charts_hidden);
       // A do Relatório, à parte

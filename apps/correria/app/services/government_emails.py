@@ -6,19 +6,19 @@ import secrets
 import threading
 import time
 import urllib.request
-from shared import aviso_celular, uso
+from shared import phone_notice, usage_estimate
 from datetime import datetime
 
-from services import agenda_email
-from services import aprovar
-from integrations import avisos_correria as avisos
-from services import dados as copias
-from integrations import emails_gov
-from integrations import google_conta
-from services import gov
-from ai import ia_correria as ia
+from services import email_events
+from services import approvals
+from integrations import notify_correria as avisos
+from services import data_panel as copias
+from integrations import gov_mailbox
+from integrations import google_account
+from services import gov_rules
+from ai import ai_correria as ia
 from ai import openrouter
-from ai import provedores
+from ai import provider_apis
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, providers, round_tools, screen_chat
 import context
@@ -27,7 +27,7 @@ from integrations import browser_bridge, home_assistant
 from services import config, home_alerts, notices, parcels, state
 import settings
 
-# O emails_gov.py procura no Gmail e guarda o que chegou. Daqui vêm a IA que resume, a mensagem na Conversa e no celular de quem recebe, e
+# O gov_mailbox.py procura no Gmail e guarda o que chegou. Daqui vêm a IA que resume, a mensagem na Conversa e no celular de quem recebe, e
 # os botões, que põem no GerencIA ou no CronologIA só com o toque e o Sim da pessoa.
 EMAILS_TITULO = "E-mails do governo"
 FALHA_IA_EMAIL = {"cota": "Sem cota (429).", "formato": "A resposta não veio no formato pedido."}  # para o Uso da IA: nunca o texto do e-mail
@@ -43,7 +43,7 @@ SEM_EMAIL = "Esse e-mail não está mais guardado aqui. Ele continua no Gmail."
 
 def ia_do_compromisso(pedido):
     """Os campos do compromisso de um e-mail (agenda_email.ESTRUTURA)."""
-    return ia_dos_emails(pedido, agenda_email.ESTRUTURA, "compromisso", "compromisso do e-mail")
+    return ia_dos_emails(pedido, email_events.ESTRUTURA, "compromisso", "compromisso do e-mail")
 
 
 def agenda_falta():
@@ -51,7 +51,7 @@ def agenda_falta():
     return "ia" if not config.ler_config()["ia_on"] else "" if any(a["app"] == "cronologia" for a in context.APPS.lista()) else "cronologia"
 
 
-def ia_dos_emails(pedido, estrutura=gov.ESTRUTURA, tipo="email", tarefa="e-mail do governo", who=None):
+def ia_dos_emails(pedido, estrutura=gov_rules.ESTRUTURA, tipo="email", tarefa="e-mail do governo", who=None):
     """Os campos do resumo de um e-mail (a estrutura), pela IA que conversa, sem ferramenta nenhuma: uma ordem escondida nele não
     tem com o que ser feita. None com a IA desligada, ou sem nenhuma; na falha, levanta, e a mensagem vai com o assunto."""
     c = config.ler_config()
@@ -68,10 +68,10 @@ def ia_dos_emails(pedido, estrutura=gov.ESTRUTURA, tipo="email", tarefa="e-mail 
             nome = home_assistant.nome_da_ia(c)
             dados, falha = _resumir_pelo_ha(pedido, c["ia_entidade"], estrutura, tarefa)
         else:
-            dados, gasto, nome = provedores.gerar(prov, c[f"{prov}_chave"], c[f"{prov}_modelo"], pedido, estrutura)
-    except provedores.ErroProvedor as e:
+            dados, gasto, nome = provider_apis.gerar(prov, c[f"{prov}_chave"], c[f"{prov}_modelo"], pedido, estrutura)
+    except provider_apis.ErroProvedor as e:
         gasto, falha, other = e.uso, e.tecnico, openrouter.fallback(c, e)
-    erro = None if dados else FALHA_IA_EMAIL.get(uso.resultado(falha), "A IA não respondeu.")
+    erro = None if dados else FALHA_IA_EMAIL.get(usage_estimate.resultado(falha), "A IA não respondeu.")
     if prov == "ha":
         home_assistant.contar_uso(tipo, len(pedido), len(json.dumps(dados, ensure_ascii=False)) if dados else 0, time.time() - comeco, erro, ia=nome)
     else:
@@ -92,11 +92,11 @@ def _resumir_pelo_ha(pedido, entidade, estrutura, tarefa):
             r = home_assistant.ha_post("/services/ai_task/generate_data?return_response", {**corpo, **mais}, timeout=150)
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             falha = home_assistant.erro_ha(e)[1]
-            if not isinstance(e, urllib.error.HTTPError) or uso.resultado(falha) == "cota":  # sem os campos também não iria
+            if not isinstance(e, urllib.error.HTTPError) or usage_estimate.resultado(falha) == "cota":  # sem os campos também não iria
                 break
             continue
         dados = ((r or {}).get("service_response") or {}).get("data")
-        dados = provedores.json_do_texto(dados) if isinstance(dados, str) else dados
+        dados = provider_apis.json_do_texto(dados) if isinstance(dados, str) else dados
         if isinstance(dados, dict) and dados:
             return dados, ""
         falha = "formato"
@@ -110,13 +110,13 @@ def _conversa_do_email(tela, it):
 def email_na_conversa(chave, it):
     """A mensagem na conversa «E-mails do governo» desse login (cada um tem a sua; a dos compromissos é outra), sem mudar a que está
     aberta. Devolve o id dela."""
-    m = {"papel": "ia", "texto": whatsapp.para_whatsapp(emails_gov.mensagem(it)), "em": settings.agora_iso(), "app": "CorrerIA", "app_id": "_ia",
+    m = {"papel": "ia", "texto": whatsapp.para_whatsapp(gov_mailbox.mensagem(it)), "em": settings.agora_iso(), "app": "CorrerIA", "app_id": "_ia",
          "gov": it["id"], "nova": secrets.token_hex(4), **({"falso": True} if it["tipo"] == "falso" else {}), **({"agenda": True} if it.get("agenda") else {})}
 
     def mudar(t):
         conv = _conversa_do_email(t, it)
         if not conv:
-            conv = {"id": secrets.token_hex(4), "titulo": agenda_email.TITULO if it.get("agenda") else EMAILS_TITULO, "gov": True, **({"agenda": True} if it.get("agenda") else {}),
+            conv = {"id": secrets.token_hex(4), "titulo": email_events.TITULO if it.get("agenda") else EMAILS_TITULO, "gov": True, **({"agenda": True} if it.get("agenda") else {}),
                     "criada": settings.agora_iso(), "mensagens": []}
             t["lista"].append(conv)
         if any(isinstance(x, dict) and x.get("gov") == it["id"] for x in conv["mensagens"]):
@@ -130,7 +130,7 @@ def chegou_email(it):
     """Um e-mail do governo para cada um do Quem recebe: a mensagem na Conversa e o aviso no celular, que a abre. Quem já recebeu
     entra no it["foram"] (a pessoa, pela Conversa, e cada celular); se faltou alguém, levanta, e a volta seguinte é só de quem faltou.
     O que não passou na conferência fica só na Conversa."""
-    foram, falta, aviso = it.setdefault("foram", []), "", emails_gov.aviso(it)
+    foram, falta, aviso = it.setdefault("foram", []), "", gov_mailbox.aviso(it)
     c, recebe = config.ler_config(), context.EMAILS.escolhas()["recebe"]
     gente = [p for p in notices.pessoas_com_celular(True) if p["id"] in recebe]
     for p in gente:
@@ -160,26 +160,26 @@ def chegou_email(it):
 def _aviso_da_agenda(it, cel, titulo, texto, botoes_=(), cid=""):
     """O aviso de um compromisso num celular: a pergunta com os botões ou o que houve depois dela."""
     url = state.atalho()
-    corpo = avisos.corpo(titulo, texto, f"correria-gov-{it['id']}", url and url + (f"/conversa/{cid}/{it['id']}" if cid else "/agora"), grupo="correria-agenda", canal=agenda_email.TITULO)
+    corpo = avisos.corpo(titulo, texto, f"correria-gov-{it['id']}", url and url + (f"/conversa/{cid}/{it['id']}" if cid else "/agora"), grupo="correria-agenda", canal=email_events.TITULO)
     if botoes_:
         agora = context.EMAILS.agora()
-        ate = agenda_email.ate_quando(it, datetime.fromtimestamp(agora))
+        ate = email_events.ate_quando(it, datetime.fromtimestamp(agora))
         corpo["data"].update(actions=list(botoes_), timeout=max(60, int(ate - agora)))  # no Android, o aviso sai quando os botões vencem
-    return mcp_server.mandar_aprovar(cel, corpo, agenda_email.TITULO)
+    return mcp_server.mandar_aprovar(cel, corpo, email_events.TITULO)
 
 
 def perguntar_agenda(it, cel, logins, cid=""):
     """O «Pôr na agenda?», com o Sim e o Não. O Home Assistant aceitou?"""
     agora = context.EMAILS.agora()
-    ate = agenda_email.ate_quando(it, datetime.fromtimestamp(agora))
+    ate = email_events.ate_quando(it, datetime.fromtimestamp(agora))
     if ate <= agora:  # o aviso não saiu, e a hora do compromisso passou
         return True
     acoes = home_alerts.BOTOES.novos("agenda", it["id"], {"sim": "Sim", "nao": "Não"}, logins, ate)
-    return _aviso_da_agenda(it, cel, *agenda_email.pergunta(it, bool(acoes)), acoes, cid)
+    return _aviso_da_agenda(it, cel, *email_events.pergunta(it, bool(acoes)), acoes, cid)
 
 
 def _celulares_do_email(it):
-    return [x for x in it.get("foram") or [] if aviso_celular.CELULAR_RE.match(x)]
+    return [x for x in it.get("foram") or [] if phone_notice.CELULAR_RE.match(x)]
 
 
 def responder_agenda(mid, qual, pessoa):
@@ -194,7 +194,7 @@ def responder_agenda(mid, qual, pessoa):
     except (ValueError, copias.ErroDados) as e:
         titulo, texto = "📅 Não foi para a agenda", f"{it['titulo']}: {e}"
     else:
-        titulo, texto = "📅 " + dito, f"{it['titulo']}: {agenda_email.quando(it)}. {pessoa['nome']} disse Sim."
+        titulo, texto = "📅 " + dito, f"{it['titulo']}: {email_events.quando(it)}. {pessoa['nome']} disse Sim."
     for cel in _celulares_do_email(it):
         _aviso_da_agenda(it, cel, titulo, texto)
     return None
@@ -205,7 +205,7 @@ def fechar_pergunta(mid):
     home_alerts.BOTOES.tirar("agenda", mid)
     it = next((i for i in context.EMAILS.estado()["itens"] if i["id"] == mid and i["tipo"] == "compromisso"), None)
     for cel in _celulares_do_email(it or {}):
-        mcp_server.mandar_aprovar(cel, aprovar.tirar(f"correria-gov-{mid}"), agenda_email.TITULO)
+        mcp_server.mandar_aprovar(cel, approvals.tirar(f"correria-gov-{mid}"), email_events.TITULO)
 
 
 def _emails_do_login(chave, conversas=None):
@@ -265,7 +265,7 @@ def procurar_emails():
     def faz():
         try:
             context.EMAILS.conferir()
-        except google_conta.ErroGoogle:  # a frase já está no cartão
+        except google_account.ErroGoogle:  # a frase já está no cartão
             pass
         except Exception as e:  # noqa: BLE001
             settings.log("E-mails do governo:", type(e).__name__)
@@ -295,8 +295,8 @@ def emails_post(p, c, pessoa, chave):
         e = context.EMAILS.escolhas()
         if not (e["on"] and context.EMAILS.de_quem(e) and e["recebe"]):
             raise ValueError("Os E-mails do governo estão desligados." if not e["on"] else "Escolha de quem são os e-mails." if not context.EMAILS.de_quem(e) else "Escolha quem recebe.")
-        if not context.GOOGLE.permite(emails_gov.LER):
-            raise ValueError(emails_gov.PERMITIR)
+        if not context.GOOGLE.permite(gov_mailbox.LER):
+            raise ValueError(gov_mailbox.PERMITIR)
         procurar_emails()
         r = state.estado(chave)
         r["emails"]["lendo"] = True  # a leitura pode não ter começado

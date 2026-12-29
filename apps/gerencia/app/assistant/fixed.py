@@ -1,8 +1,8 @@
 """Os fixos: criar, editar, encerrar e reabrir."""
 
 from services import calc
-from services import horas
-from integrations import integracao
+from services import hourly_salary
+from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
@@ -53,7 +53,7 @@ def _novo_fixo(d, a, hoje):
         freq = calc.repeticao(repete, cada)
     except ValueError:
         raise definitions.ErroFerramenta("cada: de 2 a 120 meses (24 = a cada 2 anos).") from None
-    r = {"id": "r-" + integracao.uid(), "tipo": tipo, "descricao": desc, "valor": valor, "categoria": cat, "conta": conta, "cartao": cartao,
+    r = {"id": "r-" + shared_data.uid(), "tipo": tipo, "descricao": desc, "valor": valor, "categoria": cat, "conta": conta, "cartao": cartao,
          "obs": "", "dia": data.day, "inicio": data.isoformat()[:7], "fim": None, **freq}
     if a.get("fim_de_semana") is not None and _fds(a["fim_de_semana"]):
         r["fds"] = _fds(a["fim_de_semana"])
@@ -91,7 +91,7 @@ def _editar_fixo(d, a, hoje):
         r["descricao"] = values._texto(a["descricao"], 60)
         mud.append("descrição")
     if a.get("valor") is not None:
-        c = horas.config(d)
+        c = hourly_salary.config(d)
         if c["ligado"] and c["fixo"] == r.get("id"):
             raise definitions.ErroFerramenta("O valor desse fixo vem das horas: mude o valor da hora ou a estimativa do mês em gerencia_salario_por_hora.")
         r["valor"] = values._valor(a["valor"])

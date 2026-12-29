@@ -1,4 +1,4 @@
-// 1.106.0: «Mandar ao Gemini Notebook». O MemorIA não guarda nenhuma
+// «Mandar ao Gemini Notebook». O MemorIA não guarda nenhuma
 // chave do Google: ele põe o bloco em Markdown na pasta de entrada dele no share (o contrato da pasta, no CONTRATO.md do
 // CorrerIA) e o CorrerIA, conectado ao Gemini Notebook, manda cada arquivo, apaga o que mandou e diz como foi no
 // share/correria/notebook/estado.json ({conectado, ultimo: {"memoria/<slug>": {estado, em, motivo}}}).

@@ -1,11 +1,11 @@
-// CronologIA 1.67.0: the date field of the family (frontend/src/components/datepick.js), the model being the Prazo of the ResolvIA:
+// CronologIA 1.67.0: the date field of the family (frontend/src/components/date-picker.js), the model being the Prazo of the ResolvIA:
 // the shortcuts in buttons and Outra data, which opens the month right under them (calendar.js, the same file as in the
 // ResolvIA), never the date window of the phone. Drawn without a browser (the template), as the other screen tests.
 import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, render, click, labels, controls } from "./_lit.mjs";
-import { DatePick, datePickField, otherLabel } from "../frontend/src/components/datepick.js";
+import { DatePick, datePickField, otherLabel } from "../frontend/src/components/date-picker.js";
 import { ymd } from "../frontend/src/helpers/util.js";
 import { quickPicks, longDate, monthTitle, monthOf, renderCalendar } from "../frontend/src/shared/calendar.js";
 const dateText = (v) => otherLabel(v);

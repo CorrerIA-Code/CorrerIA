@@ -7,7 +7,7 @@ existe em troca disso responde 404.
 - Os grátis têm limite: 20 por minuto e 50 por dia (1.000 para quem já comprou 10 créditos na vida). O dia vira à meia-noite de Londres.
 - O limite do dia é o único erro que passa para outra IA, e só se a pessoa deixou (fallback).
 
-A conversa com as ferramentas dos apps é do openrouter_chat.py. O provedores.py acha este arquivo pelo OTHERS."""
+A conversa com as ferramentas dos apps é do openrouter_chat.py. O provider_apis.py acha este arquivo pelo OTHERS."""
 import http.client
 import json
 import math
@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime
 
-from ai import provedores as P
+from ai import provider_apis as P
 
 API = os.environ.get("CORRERIA_OPENROUTER_API") or "https://openrouter.ai/api/v1"  # os testes trocam por um OpenRouter de mentira
 FREE = "openrouter/free"  # ele escolhe um grátis para cada pedido, e só cai em outro grátis
@@ -335,5 +335,5 @@ def fallback(cfg, error):
     return other if other == "ha" or cfg.get(f"{other}_chave") else ""
 
 
-# o provedores.py (listar, gerar…) chama este arquivo pelo nome da IA, sem conhecer nada dele
+# o provider_apis.py (listar, gerar…) chama este arquivo pelo nome da IA, sem conhecer nada dele
 P.OTHERS["openrouter"] = sys.modules[__name__]

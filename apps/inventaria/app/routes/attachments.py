@@ -8,7 +8,7 @@ from data import store
 from integrations import notebook
 from services import attachments as services_attachments, email_receipt
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def r_nota_procurar(h, iid, query):
@@ -73,7 +73,7 @@ def r_nota_menor_guardar(h, iid, file, query):
             out.write(dado)
         os.replace(p + ".tmp", p)
     except OSError as e:
-        arquivos.apagar(p + ".tmp")
+        safe_files.apagar(p + ".tmp")
         raise settings.nao_gravou(e) from e
     h.send_json({"ok": True}, 201)
 

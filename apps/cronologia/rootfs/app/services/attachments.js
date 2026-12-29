@@ -2,7 +2,7 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { foldText } from "./kinds.js";
-import { ROTULOS, hashDe, notebookEstado, slugDe } from "../data/arquivos.js";
+import { ROTULOS, hashDe, notebookEstado, slugDe } from "../data/attached-files.js";
 import { log } from "../shared/http.js";
 import { SHARE_DIR, store, arquivos, coded } from "./context.js";
 import { home } from "./wiring.js";

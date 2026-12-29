@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.214.0
+
+- **MCP Brasil**: um extra para a Conversa e o WhatsApp responderem com dados públicos, como CEP, dólar, Selic, feriados, UPA, dengue e marés. Instale o **MCP Brasil** e ligue em **Mais › Configurações › MCP › Outros MCPs**.
+
 ## 1.213.0
 
 - **Qualidade do ar**: aparece junto do tempo, com o que evitar quando está ruim. Não precisa de chave. Ligue em **Mais › Configurações › Integrações › Qualidade do ar**.

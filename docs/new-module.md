@@ -35,8 +35,8 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 ## 4. Ligar aos outros
 
 - **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
-- **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/procurar.py`, `board/` (os quadros),
-  `services/rondas.py` e `integrations/mcp_fora.py` (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
+- **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/search_apps.py`, `board/` (os quadros),
+  `services/rounds.py` e `integrations/mcp_client.py` (`RESERVADOS`). O `apparmor.txt` dele só muda se for ler um arquivo novo da pasta share.
 - **O site**: `site/compose.yml`, `site/app/lib/addresses.js`, `site/app/www/icons.js` e a demonstração (`site/demo/`).
 - **A lista dos apps**: o `AGENTS.md` da raiz e o `README.md`.
 - Procure se faltou algum: `grep -rln odisseia apps/correria/app site shared tools .github`.
@@ -45,3 +45,13 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 
 `python3 tools/check.py`, os testes, o `/code-review` e a skill `release`. A imagem nova nasce fechada no GitHub: quem administra a organização abre o pacote uma vez
 (Packages › o pacote › Package settings › Change visibility › Public).
+
+## Um extra, que não é um módulo
+
+Um programa de terceiro que a casa instala à parte, como o `extras/mcp-brasil`. Ele não entra na lista dos módulos nem nas contas deles.
+
+- A pasta é `extras/<nome>/`, com o `config.yaml`, o `Dockerfile`, o `apparmor.txt`, os testes e o manual (`DOCS.md`), escrito ali mesmo. O código de terceiro vem do pacote dele, com a versão e o
+  resumo de cada arquivo, e nunca é copiado para cá.
+- O nome entra no `EXTRAS` do `tools/ci_plan.py` (a imagem e os testes), no `EXTRAS` do `apps/correria/app/integrations/mcp_extras.py` (o CorrerIA o acha), no `site/compose.yml`, com um perfil só
+  dele, e no `THIRD_PARTY_NOTICES.md`.
+- **A primeira imagem sai antes de o `main` ter a pasta**: a loja lê o `main`. Leve o commit a um ramo, rode a ação **CorrerIA - Release** nele, abra o pacote no GitHub e rode de novo.

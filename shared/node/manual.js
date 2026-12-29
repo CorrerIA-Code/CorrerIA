@@ -1,11 +1,11 @@
 // FA-V01, «Como faço para…?»: a Conversa responde como usar o app com o que o manual dele (o DOCS.md) diz. Este arquivo é igual nos apps em
-// Node da família (tools/iguais.py); o dos apps em Python é o manual.py, com as mesmas contas.
+// Node da família; o dos apps em Python é o manual.py, com as mesmas contas.
 //
 // - como(texto): é uma pergunta de como usar? Só nela o manual vai junto: a conversa de todo dia não gasta nada a mais.
 // - procurar(texto): os trechos do manual que falam disso, pelas palavras, sem IA e sem internet.
 // - bloco(falas, ligado): o que entra no pedido à IA: os trechos, o que está ligado agora e as regras (curto, só o que está escrito).
 // - resposta(pergunta, ligado): a ferramenta como_usar, para o CorrerIA e as outras IAs.
-// - caminhos(resposta): os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir (abrecaminho.js).
+// - caminhos(resposta): os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir (open-path.js).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

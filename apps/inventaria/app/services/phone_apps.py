@@ -1,6 +1,6 @@
 """As novidades dos apps do celular."""
 import base64
-from shared import central_ia
+from shared import central_ai
 import os
 import re
 import secrets
@@ -551,12 +551,12 @@ def _ler_apps_com_ia(body: dict, prompt_de, tarefa: str, simulado: dict):
         raise settings.ApiError(400, "Escolha os prints ou cole os nomes dos apps.")
     prompt = prompt_de(texto, len(imgs))
     entity = requests.photo_entity()
-    if settings.AI_MOCK and not central_ia.eh_central(entity):  # a IA simulada (simulado aqui é a resposta de exemplo)
+    if settings.AI_MOCK and not central_ai.eh_central(entity):  # a IA simulada (simulado aqui é a resposta de exemplo)
         with usage.AiCall("apps", "ai_task.simulado", prompt, images=len(imgs)) as call:
             time.sleep(0.6)
             call.answer(simulado)
         return simulado
-    if imgs and not os.path.isdir(settings.MEDIA_ROOT) and not central_ia.eh_central(entity):
+    if imgs and not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
         raise settings.ApiError(500, restore.SEM_MIDIA)
     with usage.AiCall("apps", entity, prompt, images=len(imgs)) as call:
         data = requests.ia_gerar(tarefa, prompt, entity, imgs)

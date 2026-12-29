@@ -3,15 +3,15 @@ import contextlib
 import os
 import re
 
-from ai import ferramentas_inventaria as ferramentas
-from services import juntar
+from ai import tools_inventaria as ferramentas
+from services import merge_rules
 from shared import nfce
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
 from integrations import apps as integrations_apps, economia, image_search
 from services import enabled
 import settings
-from integrations import codigo_barras
+from integrations import barcodes
 from assistant import values_inventaria as values
 from assistant import definitions_inventaria as definitions
 
@@ -79,7 +79,7 @@ def r_integracao_itens(h, query):
                 "valor_em": str(it.get("valueAt") or it.get("createdAt") or "")[:10],
                 "quantidade": quantos(it.get("qty")),  # Para o Já tem em casa do EconomIA
                 # Os ids de quem o Juntar pôs nele, para o MemorIA trocar nos blocos
-                **({"juntados": [j["id"] for j in juntar.clean_joined(it.get("joined"))]} if it.get("joined") else {})} for it in items if it.get("id")]
+                **({"juntados": [j["id"] for j in merge_rules.clean_joined(it.get("joined"))]} if it.get("joined") else {})} for it in items if it.get("id")]
         cats = store.STORE.cat_map()  # as categorias da casa (editáveis em Mais > Categorias)
     h.send_json({"versao": settings.VERSION, "itens": out[:2000], "categorias": cats})
 
@@ -157,8 +157,8 @@ def r_ean(h, cod, query):
     ean = nfce.ean_valido(cod)
     if not ean:
         raise settings.ApiError(400, "Este número não é um código de barras. Confira os dígitos.")
-    info = codigo_barras.buscar_ean_com_cache(ean, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None) or {}
-    h.send_json({"ean": ean, "nome": info.get("nome") or "", "categoria": info.get("categoria") or "", "foto": bool(codigo_barras.foto_do_ean(ean, settings.EAN_CACHE_FILE))})
+    info = barcodes.buscar_ean_com_cache(ean, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None) or {}
+    h.send_json({"ean": ean, "nome": info.get("nome") or "", "categoria": info.get("categoria") or "", "foto": bool(barcodes.foto_do_ean(ean, settings.EAN_CACHE_FILE))})
 
 
 def r_integracao_ean(h, cod, query):
@@ -167,7 +167,7 @@ def r_integracao_ean(h, cod, query):
     ean = nfce.ean_valido(cod)
     if not ean:
         raise settings.ApiError(400, "Código de barras inválido.")
-    info = codigo_barras.buscar_ean_com_cache(ean, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None)
+    info = barcodes.buscar_ean_com_cache(ean, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None)
     if isinstance(info, dict) and info.get("nome"):
         h.send_json({
             "ok": True,

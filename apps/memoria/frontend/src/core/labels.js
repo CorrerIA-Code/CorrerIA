@@ -1,6 +1,6 @@
 // O que o componente e as partes dele perguntam sobre as janelas: quais são largas, o ícone de cada título e o nome de um campo que
 // fecha.
-import { RECEITA_DA_INTERNET } from "../screens/receita.js";
+import { RECEITA_DA_INTERNET } from "../screens/recipe.js";
 
 /** The icon of each screen (the family: every title with its icon). */
 /* As janelas de adicionar e de editar (.sheet.larga, até 1280 px a partir de 1000 px); as confirmações, os menus, o link e a Conversa ficam como

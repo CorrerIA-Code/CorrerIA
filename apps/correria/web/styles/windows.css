@@ -257,7 +257,7 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .janela:focus { outline: none; }
 .janela button:focus-visible, .janela [role="radio"]:focus-visible, #app button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
-/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }

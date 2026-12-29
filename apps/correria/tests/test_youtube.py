@@ -11,9 +11,9 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
-from tests.test_servidor import pedir_url
+from tests.test_server import pedir_url
 S = importar_servidor()
-from ai import ferramentas_correria as ferramentas  # noqa: E402
+from ai import tools_correria as ferramentas  # noqa: E402
 from integrations import youtube as Y  # noqa: E402
 
 CHAVE = "AIzaChaveDeTeste_" + "x" * 22

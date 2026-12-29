@@ -455,9 +455,9 @@ def patrimonio(data, hoje=None, bens_casa=0.0):
     """O patrimônio como o placar do Agora mostra: só o seu, os investimentos (sem os do tipo Bens) mais os bens (os do InventarIA, já com o
     valor de hoje, em bens_casa, e os seus do tipo Bens), menos o que falta dos financiamentos. O rende por mês é só dos investimentos; o
     dinheiro de outras pessoas fica fora."""
-    from services import financia  # aqui dentro: o financia.py usa o calc
+    from services import financing  # aqui dentro: o financing.py usa o calc
 
-    deve = financia.falta_total(data, hoje)
+    deve = financing.falta_total(data, hoje)
     ind = data.get("indices", {})
     corrigir = corrige_valores(data)
     investido = mes = bens_meus = terc = 0.0

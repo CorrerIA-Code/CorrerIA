@@ -5,10 +5,10 @@ import os
 import re
 import time
 
-from services import assinaturas
+from services import subscription_tips
 from integrations import brasilapi
-from services import extrato
-from services import oportunidades
+from services import bank_statement
+from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from helpers import pdf_passwords
@@ -52,12 +52,12 @@ def extrato_ler(corpo):
         dados = base64.b64decode(str(corpo.get("b64") or "").split(",", 1)[-1], validate=True)
     except (ValueError, TypeError):
         raise ValueError("Arquivo inválido.") from None
-    lido, d = extrato.ler(dados), store.ler()
+    lido, d = bank_statement.ler(dados), store.ler()
     banco = prompts.banco_visto({"banco": lido["banco"], "banco_codigo": lido["banco_codigo"]}, d)
     if not banco:  # o CSV não diz de que banco é: o cadastrado que aparece no nome do arquivo
         nome, curto = brasilapi._norm(corpo.get("nome")), lambda b: re.sub(r"\bbanco\b", "", brasilapi._norm(b.get("nome"))).strip()
         banco = next((str(b["nome"]) for b in d["bancos"] if len(curto(b)) > 2 and curto(b) in nome), "")
-    return {"lancamentos": [dict(x, banco=banco) for x in extrato.para_conferir(lido)], "investimentos": []}
+    return {"lancamentos": [dict(x, banco=banco) for x in bank_statement.para_conferir(lido)], "investimentos": []}
 
 
 def ia_ler(corpo):
@@ -222,14 +222,14 @@ def _fonte_ia(corpo, rotulo, vazio=False):
     if texto and not arquivos and not re.search(r"\s", texto):
         if re.fullmatch(r"(?i)(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?", texto):  # o endereço sem o https://
             texto = "https://" + texto
-        url = oportunidades.limpar_url(texto)
+        url = rate_opportunities.limpar_url(texto)
         if not url and re.match(r"(?i)[a-z]+:", texto):
             raise ValueError("Cole um endereço que comece com https://.")
     if url:
         try:
             with investment_offers._abrir_url(url) as r:
                 bruto = r.read(4 * 1024 * 1024)
-                texto = assinaturas.html_texto(bruto.decode(r.headers.get_content_charset() or "utf-8", "replace"))
+                texto = subscription_tips.html_texto(bruto.decode(r.headers.get_content_charset() or "utf-8", "replace"))
         except Exception as e:  # noqa: BLE001
             settings.log(f"{rotulo}: não abriu", url, e)
             raise ValueError("Não consegui abrir a página. Tente um print dela.") from None

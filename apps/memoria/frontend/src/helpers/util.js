@@ -57,7 +57,7 @@ export const local = {
   },
 };
 
-/** O Enter de verdade, e não o que fecha a composição do teclado (acentos, japonês, o teclado do celular): o PADROES.md. */
+/** O Enter de verdade, e não o que fecha a composição do teclado (acentos, japonês, o teclado do celular). */
 export const enterKey = (e) => e.key === "Enter" && !e.isComposing && e.keyCode !== 229;
 
 // ---------- dates ----------

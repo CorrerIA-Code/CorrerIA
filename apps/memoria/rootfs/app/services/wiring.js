@@ -2,13 +2,13 @@
 // abertas. (Fora do context.js, que abre primeiro e não conhece nenhuma delas.)
 import { default as path } from "node:path";
 import { VERSION } from "../helpers/version.js";
-import { avisoPara } from "./privado.js";
-import { CASOS_DA_IA, Olhar } from "../ai/olhar.js";
+import { avisoPara } from "./private.js";
+import { CASOS_DA_IA, Olhar } from "../ai/look-at-photos.js";
 import { Correria } from "../shared/correria.js";
-import { Integracao, NOTES_ROUTE } from "../integrations/integracao.js";
+import { Integracao, NOTES_ROUTE } from "../integrations/shared-now.js";
 import { Inventaria } from "../integrations/inventaria.js";
-import { Gravacoes, peloCorreria } from "../data/gravacoes.js";
-import { janelasDosApps } from "../integrations/janelas.js";
+import { Gravacoes, peloCorreria } from "../data/recordings.js";
+import { janelasDosApps } from "../integrations/app-windows.js";
 import { log } from "../shared/http.js";
 import { tela, recursosAqui, novosDaqui } from "../integrations/notebook-screen.js";
 import { juntados, paraTela, dadosDaTela, leuInventaria } from "../integrations/inventory-screen.js";
@@ -41,7 +41,7 @@ export const correria = new Correria({
   // E o recursos (o que está ligado aqui, com os ids da família: categorias, comodos, equipamentos, bens e ia)
   extra: () => ({ ...(tela ? { tela } : {}), novos: novosDaqui(), recursos: recursosAqui() }),
 });
-// O Gravar conversa (data/gravacoes.js). O som vai ao Gemini do CorrerIA, que separa as vozes, e a IA de conversar daqui resume; a folha nasce no
+// O Gravar conversa (data/recordings.js). O som vai ao Gemini do CorrerIA, que separa as vozes, e a IA de conversar daqui resume; a folha nasce no
 // bloco escolhido, por quem gravou
 export const vozes = peloCorreria(correria, usage);
 export const gravacoes = new Gravacoes({
@@ -74,7 +74,7 @@ export const gravarTela = () => ({ kind: "gravacoes", da: vozes.segundos() > 0, 
 export const integracao = new Integracao({ dataDir: DATA_DIR, shareDir: SHARE_DIR, port: PORT, version: VERSION, log, extra: () => (equipsOn() ? { anotacoes: NOTES_ROUTE, ...(tela ? { tela } : {}) } : {}) });
 export const inventaria = new Inventaria({ shareDir: path.dirname(SHARE_DIR), log, enabled: roomsOn, items: equipsOn, bens: bensOn, onChange: () => leuInventaria() });
 
-/** Avisa as telas. `antes`: como o bloco ou a folha era, para quem deixou ou passou a ver (services/privado.js). */
+/** Avisa as telas. `antes`: como o bloco ou a folha era, para quem deixou ou passou a ver (services/private.js). */
 export function broadcast(event, antes) {
   const e = dadosDaTela(event);
   const vai = juntados.size ? { ...e, ...(e.block ? { block: paraTela(e.block) } : {}), ...(e.data ? { data: dadosDaTela(e.data) } : {}) } : e;

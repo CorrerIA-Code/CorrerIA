@@ -97,7 +97,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     // um CorrerIA de antes da 1.158.0: só a novidade
     manda(app, { conversa: { aberta: false, novidade: true } });
     assert.match(conv().attrs, /class="full-btn conv\s+novo"/);
-    const css = readFileSync(new URL("../../frontend/src/screens/now/painel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
+    const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
     assert.equal((css.match(/\.full-btn\.conv > \.side-badge \{ position: absolute; top: -6px; right: -6px;/g) || []).length, 3, "sem o nome no botão, no canto dele");
   });
 
@@ -140,7 +140,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     assert.match(yt().attrs, /aria-pressed="true"/);
     // A classe do YouTube, aberto cheio na cor do app como as Anotações (o .memo-btn.on) e o Conversar
     assert.match(yt().attrs, /class="full-btn yt-btn on"/);
-    const css = readFileSync(new URL("../../frontend/src/screens/now/painel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
+    const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
     const regra = (sel) => (css.match(new RegExp(`\\.painel > \\.brand-head \\.full-btn${sel} \\{([^}]*)\\}`, "g")) || []).map((r) => r.replace(/^[^{]*\{|\}$/g, "").trim());
     assert.deepEqual(regra("\\.yt-btn\\.on"), regra("\\.memo-btn\\.on"), "aberto: o mesmo cheio das Anotações");
     assert.deepEqual(regra("\\.yt-btn"), regra("\\.memo-btn"), "fechado: o mesmo claro das Anotações");

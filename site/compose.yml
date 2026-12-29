@@ -142,6 +142,24 @@ services:
     init: true
     volumes: ["./dados/odisseia:/data", "./dados/share:/share", "./dados/media:/media"]
 
+  # um extra (COMPOSE_PROFILES=casa,brasil): os dados públicos do Brasil na Conversa. É código de terceiro: das pastas da casa, só vê a dele
+  correria-mcp-brasil:
+    <<: *comum
+    profiles: [brasil]
+    image: ghcr.io/correria-code/mcp-brasil:latest
+    hostname: correria-mcp-brasil
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, KILL] # para criar a pasta e deixar de ser root; o KILL, para o init avisar da parada
+    networks: [casa]
+    depends_on:
+      pastas: {condition: service_completed_successfully}
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes: ["./dados/share/mcp_brasil:/share/mcp_brasil"]
+    tmpfs: [/tmp]
+
   # num computador de casa: o túnel da Cloudflare
   tunel:
     <<: *comum

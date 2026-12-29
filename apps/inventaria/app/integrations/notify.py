@@ -1,14 +1,14 @@
 """Os avisos no celular: as pessoas, os celulares e o envio."""
 import time
 
-from shared import aviso_celular
+from shared import phone_notice
 from integrations import home_assistant
 from services import news_settings
 import settings
 
 
 def ingress_path() -> str | None:
-    return aviso_celular.endereco_app("inventario", "INV_HOST")
+    return phone_notice.endereco_app("inventario", "INV_HOST")
 
 
 def news_notice(n: int, test: bool = False, apps: int = 0) -> dict:
@@ -66,7 +66,7 @@ def ha_notify(phones, note: dict, data: dict, rotulo: str) -> int:
     return sent
 
 
-# -- as pessoas que recebem avisos (shared/aviso_celular.py)
+# -- as pessoas que recebem avisos (shared/phone_notice.py)
 _people_cache = {"at": 0.0, "value": None}
 
 
@@ -80,11 +80,11 @@ def news_people() -> list[dict]:
         return _people_cache["value"]
     states, services = (home_assistant.ha_request("GET", p, timeout=15) for p in ("/states", "/services"))
     try:
-        devices = aviso_celular.aparelhos(home_assistant.ha_ws({"type": "config/entity_registry/list_for_display"}),
+        devices = phone_notice.aparelhos(home_assistant.ha_ws({"type": "config/entity_registry/list_for_display"}),
                                           home_assistant.ha_ws({"type": "config/device_registry/list"}))
     except (settings.ApiError, OSError, ValueError):  # sem os registros: pelo id do rastreador
         devices = None
-    out = [{"id": p["id"], "name": p["nome"], "user_id": p["user_id"], "phones": p["celulares"]} for p in aviso_celular.dos_estados(states, services, devices)]
+    out = [{"id": p["id"], "name": p["nome"], "user_id": p["user_id"], "phones": p["celulares"]} for p in phone_notice.dos_estados(states, services, devices)]
     _people_cache.update(at=time.time(), value=out)
     return out
 

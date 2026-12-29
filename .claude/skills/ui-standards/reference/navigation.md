@@ -72,8 +72,8 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **Novidades da versão**: no
   **Sobre**, logo abaixo do cartão CorrerIA Code, o cartão com o megafone (`megaphone`) mostra o que o `CHANGELOG.md` diz
   da versão que está rodando, com «Versão X» em cima. As cinco de antes ficam no fim do cartão, em **Versões anteriores**, uma
-  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/node/novidades.js` e o
-  `shared/python/novidades.py`), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.
+  linha que dobra, fechada. O texto vem do `CHANGELOG.md` que vai na imagem (o `shared/node/release-notes.js` e o
+  `shared/python/release_notes.py`), nunca de uma cópia escrita na tela. Sem o arquivo, o cartão não aparece.
 - O Voltar do celular fecha o que abriu por último (a janela, a Conversa, o menu do clipe, a seleção, uma confirmação,
   o outro horário espiado) e nunca sai do app sem querer: cada coisa aberta ocupa uma entrada no histórico. Gravando
   (o Falar, o microfone da Conversa), o Voltar só para de gravar; com o menu do clipe aberto, fecha só o menu. A entrada de cada
@@ -89,7 +89,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   embaixo, à direita, o botão redondo com a seta para cima (44 px, «Ir para o começo» no `aria-label`, a cor do cartão,
   sem transparência), bem no fim da tela: 16 px da borda (24 no computador) ou, com a barra de baixo do app, 12 px acima
   dela. O toque leva ao começo e põe o foco no título da tela. Ele some com uma janela, a Conversa ou uma
-  confirmação aberta. Com o **Selecionar** aberto, fica acima da barra da seleção, sem tapar os botões dela. No alto, uma barra fina mostra quanto a tela já rolou. O `teclas.js` (igual em todos) faz os dois.
+  confirmação aberta. Com o **Selecionar** aberto, fica acima da barra da seleção, sem tapar os botões dela. No alto, uma barra fina mostra quanto a tela já rolou. O `keyboard-keys.js` (igual em todos) faz os dois.
   Na Conversa com a IA, ao contrário: o **Ir para o fim**, com a seta para baixo, aparece quando a pessoa sobe e leva à última mensagem;
   fica logo acima da caixa de escrever.
 - Os links `/app/<slug>/<caminho>` (dos avisos e das rondas do CorrerIA) chegam pelo painel do Home Assistant
@@ -97,7 +97,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **Aba nova pela barra lateral**: no computador, o botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre aquela tela
   numa aba nova, dentro do Home Assistant, no mesmo painel em que o app está: `/<slug>/<caminho>` (o app aberto pela
   barra lateral do Home Assistant, o jeito de sempre) ou `/app/<slug>/<caminho>` (os links); o clique comum continua no
-  app. Cada linha diz o caminho dela (`data-caminho`), o `abanova.js` (igual em todos) abre a aba e o app abre a tela
+  app. Cada linha diz o caminho dela (`data-caminho`), o `new-tab.js` (igual em todos) abre a aba e o app abre a tela
   pelo caminho.
 - **Sem o Home Assistant**:
   no site do CorrerIA, a casa pode não ter o Home Assistant, ou ter só os aparelhos dele. Cartão, passo ou frase que só existe
@@ -106,6 +106,6 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
 - **A lista de apps no site do CorrerIA**: os 8 abrem também num
   site só, fora do Home Assistant (`site/`, na raiz), cada um em `/correria/<app>` e o CorrerIA em `/correria`. Lá, o
   `<apps-do-site>` fica no pé da barra lateral, com os apps que a pessoa abre e a conta dela; com a barra recolhida, um
-  botão; no celular, o nome do app no alto da tela abre a lista. O `appsdosite.js` (igual em todos) faz tudo e só aparece com
+  botão; no celular, o nome do app no alto da tela abre a lista. O `site-apps.js` (igual em todos) faz tudo e só aparece com
   a página do site em volta (`window.correriaSite`): dentro do Home Assistant nada muda. Os endereços da barra lateral
-  (`abanova.js`) também seguem o do site.
+  (`new-tab.js`) também seguem o do site.

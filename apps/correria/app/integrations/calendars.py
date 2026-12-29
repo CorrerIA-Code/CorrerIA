@@ -3,7 +3,7 @@ import threading
 import time
 import urllib.request
 
-from integrations import emails_gov
+from integrations import gov_mailbox
 import context
 from integrations import home_assistant
 from services import config, government_emails, state
@@ -49,11 +49,11 @@ def google_post(p, c):
     elif p == "/api/google/esquecer":  # o ID e a chave secreta escritos aqui, com o login
         context.GOOGLE.esquecer()
     elif p == "/api/google/login":
-        return {"url": context.GOOGLE.endereco_login([*([emails_gov.LER] if emails else []), *context.AGENDAS.escopos("google")])}
+        return {"url": context.GOOGLE.endereco_login([*([gov_mailbox.LER] if emails else []), *context.AGENDAS.escopos("google")])}
     elif p == "/api/google/concluir":
         context.GOOGLE.concluir_login(c.get("endereco"))
         context.PLAN.pedir()  # as que já estavam escolhidas (um login que tinha vencido) vão agora
-        if context.GOOGLE.permite(emails_gov.LER):  # quem desmarcou a caixa do Gmail vê na tela o que falta
+        if context.GOOGLE.permite(gov_mailbox.LER):  # quem desmarcou a caixa do Gmail vê na tela o que falta
             government_emails.procurar_emails()
         context.AGENDAS.entrou("google")
     elif p == "/api/google/escolher":

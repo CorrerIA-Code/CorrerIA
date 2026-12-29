@@ -1,7 +1,7 @@
 // Os remédios, o estoque, as medidas, a diarista, os carros, os voos e os avisos.
-import { medKey, cleanMedCtx } from "../ai/medinfo.js";
+import { medKey, cleanMedCtx } from "../ai/medicine-info.js";
 import { foldText } from "../services/kinds.js";
-import { numeroDe, TEM_MAX } from "../services/estoque.js";
+import { numeroDe, TEM_MAX } from "../services/medicine-stock.js";
 import { store, ai } from "../services/context.js";
 import { compras, home, voos } from "../services/wiring.js";
 import { lembrarDe } from "../services/alerts.js";
@@ -9,7 +9,7 @@ import { lembrarDe } from "../services/alerts.js";
 /** Os avisos no celular e os lembretes. */
 export const alertRoutes = {
   // the tests go to a person (on the phones tied to them in Home Assistant), never to a device picked here
-  // 1.234.0: Lembrar alguém, na ficha: {key, para: "person.x"}
+  // Lembrar alguém, na ficha: {key, para: "person.x"}
   async "cronologia/lembrar"(id, type, msg) {
     if (typeof msg.key !== "string" || !msg.key) return this.error(id, "invalid_format", "Item inválido");
     return this.result(id, await lembrarDe(msg.key, String(msg.para || ""), home.personOfUser(this.user.id, this.user.name)));
@@ -100,7 +100,7 @@ export const healthRoutes = {
     return this.result(id);
   },
 
-  // Os carros e as leituras do painel (services/carros.js)
+  // Os carros e as leituras do painel (services/cars.js)
   async "cronologia/carros/salva"(id, type, msg) {
     return this.result(id, { carro: await home.carros.salva(msg.carro || {}) });
   },
@@ -125,7 +125,7 @@ export const healthRoutes = {
     return this.result(id, { sensores: await home.carros.sensores() });
   },
 
-  // Peso, pressão e temperatura de uma pessoa ou de um pet (services/medidas.js)
+  // Peso, pressão e temperatura de uma pessoa ou de um pet (services/measures.js)
   "cronologia/medidas/lista"(id, type, msg) {
     return this.result(id, { medidas: home.medidas.de(String(msg.quem || "")) });
   },

@@ -12,8 +12,8 @@ from datetime import date, datetime
 
 from tests.base import importar_servidor
 S = importar_servidor()
-from tests.test_integracao import dados as dados_base  # noqa: E402
-from ai import ferramentas_gerencia as F  # noqa: E402
+from tests.test_integration import dados as dados_base  # noqa: E402
+from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 from integrations import cvm, fund_quotas as Q  # noqa: E402
 

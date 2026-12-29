@@ -3,19 +3,19 @@ import json
 import os
 import re
 
-from services import bens
+from services import house_goods
 from services import calc
-from services import financia
-from services import reembolso
+from services import financing
+from services import refund
 from ai import reading, usage, whatsapp
 from data import store
 from integrations import energy, fund_quotas, quotes
 from services import investment_offers, promotions, work_hours
 import settings
-from shared import arquivos
-from shared import ligacao
+from shared import safe_files
+from shared import app_link
 
-BENS = bens.Bens(settings.log, os.path.join(settings.DATA_DIR, "bens_lidos.json"), arquivos.gravar)
+BENS = house_goods.Bens(settings.log, os.path.join(settings.DATA_DIR, "bens_lidos.json"), safe_files.gravar)
 
 
 def bens_estado(d, forcar=False):
@@ -24,8 +24,8 @@ def bens_estado(d, forcar=False):
     if d["ajustes"].get("bens") is False:
         return {"ok": False, "desligado": True}
     try:
-        return bens.resumo(BENS.ler(forcar), d["ajustes"])
-    except bens.ErroBens as e:
+        return house_goods.resumo(BENS.ler(forcar), d["ajustes"])
+    except house_goods.ErroBens as e:
         return {"ok": False, "motivo": str(e), **({"fora": True} if BENS.conexao() else {})}
     except Exception as e:  # noqa: BLE001
         settings.log("Bens:", e)
@@ -36,7 +36,7 @@ CAMPOS_USUARIO = ("bancos", "investimentos", "ajustes", "exemplo", "lancamentos"
 
 # share/gerencia/integracao.json: o mesmo começo em todos os apps da família (app, nome, versao, gravado_em com o fuso)
 def _conexao(nome, **campos):
-    return ligacao.Conexao(settings.DATA_DIR, settings.SHARE_DIR, nome, {"app": "gerencia", "nome": "GerencIA", **campos}, settings.VERSAO, settings.PORTA, "GERENCIA_URL_INTERNA", settings.log)
+    return app_link.Conexao(settings.DATA_DIR, settings.SHARE_DIR, nome, {"app": "gerencia", "nome": "GerencIA", **campos}, settings.VERSAO, settings.PORTA, "GERENCIA_URL_INTERNA", settings.log)
 
 
 CONEXAO = _conexao("integracao")
@@ -55,7 +55,7 @@ def depreciacao(d):
     """A perda de valor por ano, em %, de cada categoria do InventarIA (Configurações › Opções › Valor dos bens por ano; negativa: valoriza),
     no integracao.json: com a opção de lá, o InventarIA mostra o valor de hoje com a mesma conta (bens.valor_hoje).
     Com Bens da casa desligado, nada."""
-    return None if d.get("ajustes", {}).get("bens") is False else bens.taxas(d.get("ajustes"))
+    return None if d.get("ajustes", {}).get("bens") is False else house_goods.taxas(d.get("ajustes"))
 
 
 # Quem publica lê o que está gravado na hora, com a trava dos dados (a mesma do salvar, na mesma ordem, para um não travar o outro). A
@@ -103,7 +103,7 @@ def recursos(d):
     aj = d.get("ajustes", {})
     return {"horas": aj.get("hora_on") is True, "beneficios": True, "oportunidades": investment_offers.oport_on(d), "promocoes": promotions.promos_on(d),
             "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": aj.get("dicas") is not False, "integracao": integracao_ligada(d),
-            "ia": usage.ia_ligada(d), "financiamentos": financia.ligado(d), "reembolsos": reembolso.ligado(d), "fundos": fund_quotas.is_on()}
+            "ia": usage.ia_ligada(d), "financiamentos": financing.ligado(d), "reembolsos": refund.ligado(d), "fundos": fund_quotas.is_on()}
 
 
 # As chaves de Mais › Configurações, com o nome da tela e o ajuste de cada uma
@@ -156,7 +156,7 @@ def publicar_se_mudou(antes, d):
 TELA_ARQ = os.path.join(settings.DATA_DIR, "tela.txt")
 RE_INGRESS = re.compile(r"/api/hassio_ingress/[A-Za-z0-9_-]{8,128}")
 # O que dá para criar pela janela de cadastro ({tipo, nome, ic}), na ordem do +; nenhum depende de uma opção. Os tipos são os do NOVOS da
-# tela (o tests/test_novo_correria.py confere).
+# tela (o tests/test_new_correria.py confere).
 NOVOS = [{"tipo": "despesa", "nome": "Despesa", "ic": "receipt"}, {"tipo": "receita", "nome": "Recebimento", "ic": "banknote"},
          {"tipo": "aporte", "nome": "Aporte", "ic": "piggy-bank"}, {"tipo": "investimento", "nome": "Investimento", "ic": "trending-up"},
          {"tipo": "fixo", "nome": "Fixo", "ic": "repeat"}, {"tipo": "banco", "nome": "Banco", "ic": "landmark"},

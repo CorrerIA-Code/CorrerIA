@@ -165,7 +165,7 @@ $('views').addEventListener('click', function(e){ var b = e.target.closest('butt
 
 // ----- Mais › Sobre: a última linha do menu de Mais. Quem faz os apps (CorrerIA Code), os apps da família, cada um com a sua
 // linha e o link para o GitHub, e Meu GitHub. A mesma página dos outros apps (o about.js do CronologIA): só muda "Este app".
-// a versão fica só no config.yaml: o tools/montar_pagina.py põe aqui, na página do add-on (na fonte, fica o marcador)
+// a versão fica só no config.yaml: o tools/build_page.py põe aqui, na página do add-on (na fonte, fica o marcador)
 export var VERSAO = '__VERSAO__';
 if (!/^\d/.test(VERSAO)) VERSAO = '';
 $('maisVolta').addEventListener('click', function(){ irPara('mais'); window.scrollTo(0, 0); });

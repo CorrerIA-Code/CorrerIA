@@ -1,4 +1,4 @@
-// As ferramentas dos serviços de fora: os jogos do time (integrations/football.js) e a cota dos voos (integrations/voos.js), em texto.
+// As ferramentas dos serviços de fora: os jogos do time (integrations/football.js) e a cota dos voos (integrations/flights.js), em texto.
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
 

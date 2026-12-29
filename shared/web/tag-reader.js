@@ -1,5 +1,5 @@
 /* A etiqueta de encostar (NFC) numa tela: os passos do Ler agora, com as mesmas frases em todos os apps. Quem lê e grava é o aplicativo do Android
-   (window.CorreriaNfc, do android/phone/src/main/assets/pagina.js); um navegador não alcança o NFC. window.tagReader:
+   (window.CorreriaNfc, do android/phone/src/main/assets/page.js); um navegador não alcança o NFC. window.tagReader:
 
      available()               a tela está no aplicativo que lê etiquetas
      needsApp()                a frase para quem não está

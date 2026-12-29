@@ -1,4 +1,4 @@
-"""Os gráficos do EconomIA para quem vê e para quem ouve: as formas (graficos_economia.py) em SVG, na página, e no PDF, com o nome e os números no
+"""Os gráficos do EconomIA para quem vê e para quem ouve: as formas (charts_economia.py) em SVG, na página, e no PDF, com o nome e os números no
 texto que o leitor de tela lê."""
 import html
 import math

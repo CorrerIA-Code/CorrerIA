@@ -37,7 +37,7 @@ export function buildElement(template) {
   render(template, fragment);
   return fragment.firstElementChild;
 }
-/** O mesmo pedaço em texto, para o arquivo solto que não tem o Lit: o ícone que o selectsheet.js recebe. */
+/** O mesmo pedaço em texto, para o arquivo solto que não tem o Lit: o ícone que o select-sheet.js recebe. */
 export function renderToText(template) {
   const element = buildElement(template), walker = document.createTreeWalker(element, NodeFilter.SHOW_COMMENT), marks = [];
   while (walker.nextNode()) marks.push(walker.currentNode); // as marcas do Lit
@@ -122,7 +122,7 @@ class Atributos extends Directive {
 export const attrs = directive(Atributos);
 
 /* <li class="pk" ${classes({ on: x })}>: a classe que o código também liga e desliga à mão, conferida no elemento a cada pintura; as outras (as do
-   semcorte.js) ficam como estão. Com class="pk${x ? ' on' : ''}", o Lit lembra o que pôs, e não o que está lá. */
+   no-clipping.js) ficam como estão. Com class="pk${x ? ' on' : ''}", o Lit lembra o que pôs, e não o que está lá. */
 class ClassToggles extends Directive {
   constructor(p) { super(p); if (p.type !== PartType.ELEMENT) throw new Error('classes(…) vai no lugar de um atributo'); }
   render() { return noChange; }

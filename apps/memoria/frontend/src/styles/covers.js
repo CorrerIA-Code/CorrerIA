@@ -298,13 +298,13 @@ export const coversStyles = css`
     width: 15px;
     height: 15px;
   }
-  /* + Horário: the hour and the minutes in the sheets of selectsheet.js; their two boxes never show */
+  /* + Horário: the hour and the minutes in the sheets of select-sheet.js; their two boxes never show */
   .add-time-wrap {
     display: flex;
   }
   .tp-box {
     display: none;
-    font-family: var(--rv-body); /* A janela (selectsheet.js) copia a letra da caixa: saía em Arial */
+    font-family: var(--rv-body); /* A janela (select-sheet.js) copia a letra da caixa: saía em Arial */
   }
   /* Digitar o horário, no lugar do + Horário */
   .tp-digitar {

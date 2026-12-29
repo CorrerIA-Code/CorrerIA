@@ -2,8 +2,8 @@
 import { html, nothing, repeat, live } from "../../../vendor/lit-all.min.js";
 import { colorPicker } from "../../shared/look.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
-import { offFold } from "../../components/offfold.js";
-import { corPessoa } from "../family/donos.js";
+import { offFold } from "../../components/off-fold.js";
+import { corPessoa } from "../family/calendar-owners.js";
 import { PALETTE, colorById, colorVars } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 

@@ -4,7 +4,7 @@ import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, fakeApi, hostOf } from "./_lit.mjs";
-import { CarroMixin } from "../frontend/src/screens/family/carro-ui.js";
+import { CarroMixin } from "../frontend/src/screens/family/car-ui.js";
 import { RewardsMixin } from "../frontend/src/screens/score/rewards.js";
 import { colorById } from "../frontend/src/helpers/util.js";
 

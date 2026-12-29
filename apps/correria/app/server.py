@@ -7,15 +7,15 @@ Dois servidores, só com a biblioteca padrão do Python:
 ligadas, o MCP (/mcp) e o login (/.well-known/*, /registrar, /autorizar, /token); o resto responde 404."""
 import os
 import settings
-from shared import mudanca
+from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    mudanca.receber(settings.DATA_DIR, os.path.join(settings.SHARE_DIR, "correria"), "correria", settings.log)
+    moved_app.receber(settings.DATA_DIR, os.path.join(settings.SHARE_DIR, "correria"), "correria", settings.log)
 
 from shared.http_app import Pedido, Servidor
-from shared import acesso
+from shared import access_control
 import base64
-from shared import fala
+from shared import speech_text
 import json
 import re
 import threading
@@ -23,16 +23,16 @@ import urllib.request
 from datetime import datetime
 
 import context  # primeiro: cria as peças do app depois de carregar todos os módulos
-from services import ano_correria as ano
+from services import year_correria as ano
 from integrations import apps
-from integrations import celular
+from integrations import phone_share
 from ai import central
-from services import dados as copias
-from integrations import google_conta
+from services import data_panel as copias
+from integrations import google_account
 from shared import nfce
-from reports import relatorio_correria as relatorio
-from services import vendido
-from ai import voz
+from reports import report_correria as relatorio
+from services import sold_item
+from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
 from ai import answer, mcp_server, memory, providers, round_tools, screen_chat
@@ -94,7 +94,7 @@ class Tela(Pedido):
         login = self.usuario()
         apps.quem_pede(login)
         if login and self.caminho().startswith("/api/"):
-            apps.sem_abrir(k for k, _, _ in apps.FAMILIA if not acesso.abre(settings.SHARE_DIR, k, login))
+            apps.sem_abrir(k for k, _, _ in apps.FAMILIA if not access_control.abre(settings.SHARE_DIR, k, login))
         return True
 
     def handle_one_request(self):
@@ -137,9 +137,9 @@ class Tela(Pedido):
             self.descartar(n)
             return self.enviar(413 if n > settings.MAX_MCP else 400, {"erro": "Pedido inválido."})
         corpo = self.rfile.read(n)
-        perguntou, usuario = voz.pedido(corpo)
+        perguntou, usuario = house_voice.pedido(corpo)
         context.VOZ.viu(perguntou)
-        status, resp = context.VOZ_MCP.http(corpo, {"id": voz.CON, "pessoa": mcp_server.pessoa_da_voz(usuario), "cliente": voz.CLIENTE, "so_ver": not c["voz_muda"]})
+        status, resp = context.VOZ_MCP.http(corpo, {"id": house_voice.CON, "pessoa": mcp_server.pessoa_da_voz(usuario), "cliente": house_voice.CLIENTE, "so_ver": not c["voz_muda"]})
         return self.enviar(status, b"" if resp is None else resp)
 
     # o que passa de 1 MB, em MB: os anexos (em base64), o áudio e o .zip do backup
@@ -242,14 +242,14 @@ class Tela(Pedido):
         return self.enviar(404, {"erro": "Não achei."})
 
     def central_venda(self, p):
-        """O InventarIA vendeu um item: o que era dele nos outros apps, parar o que a pessoa escolheu e voltar (vendido.py)."""
+        """O InventarIA vendeu um item: o que era dele nos outros apps, parar o que a pessoa escolheu e voltar (sold_item.py)."""
         try:
             if context.CENTRAL._quem(self.headers) != "inventario":
                 return self.enviar(403, {"erro": "Só o InventarIA usa esta rota."})
         except central.Recusa as r:
             return self.enviar(r.status, r.corpo)
         try:
-            return self.enviar(200, getattr(context.VENDA, vendido.ROTAS[p])(self.corpo_json()))
+            return self.enviar(200, getattr(context.VENDA, sold_item.ROTAS[p])(self.corpo_json()))
         except ValueError as e:
             return self.enviar(400, {"erro": str(e)})
 
@@ -268,7 +268,7 @@ class Tela(Pedido):
             else:
                 r = context.EMAILS.pegar_nota(quem, str(c.get("email") or ""))
             return self.enviar(200, r)
-        except google_conta.ErroGoogle as e:
+        except google_account.ErroGoogle as e:
             settings.log("Nota no e-mail:", str(e))
             return self.enviar(502, {"erro": str(e)})
         except ValueError as e:
@@ -276,7 +276,7 @@ class Tela(Pedido):
 
     def do_GET(self):
         p = self.caminho()
-        if p == voz.CAMINHO:  # Sem conversa aberta: cada pergunta é um POST
+        if p == house_voice.CAMINHO:  # Sem conversa aberta: cada pergunta é um POST
             return self.enviar(405, {"erro": "Use POST."}, extra={"Allow": "POST"})
         if not p.startswith("/api/"):
             return self.ler(p)
@@ -338,7 +338,7 @@ class Tela(Pedido):
             try:
                 return self.enviar(200, {"blocos": from_phone.blocos_do_memoria()})
             except (apps.ErroApp, apps.ErroFerramenta) as e:
-                settings.log(f"{celular.TITULO}: o MemorIA não mandou os blocos:", type(e).__name__)
+                settings.log(f"{phone_share.TITULO}: o MemorIA não mandou os blocos:", type(e).__name__)
                 return self.enviar(502, {"erro": "O MemorIA não respondeu. Tente de novo."})
         if p == "/api/encomendas/comodos":
             try:
@@ -355,7 +355,7 @@ class Tela(Pedido):
                 return self.enviar(502, {"erro": str(e)})
         if p == "/api/mcps":  # Só quem administra
             nao = access.recusa_dados("/api/mcps/salvar", str(self.headers.get("X-Remote-User-Id") or ""))
-            return self.enviar(nao[0], {"erro": nao[1]}) if nao else self.enviar(200, {"mcps": outside_mcp.MCPS.tela()})
+            return self.enviar(nao[0], {"erro": nao[1]}) if nao else self.enviar(200, outside_mcp.screen())
         if p == "/api/chegadas":
             try:
                 return self.enviar(200, arrivals.chegadas_tela())
@@ -477,13 +477,13 @@ class Tela(Pedido):
         n = self.tamanho()
         if n < 0:
             return self.enviar(400, {"erro": "Pedido inválido."})
-        if n > fala.PCM_MAX:
+        if n > speech_text.PCM_MAX:
             self.descartar(n)
             return self.enviar(413, {"erro": "Fale até 2 minutos de cada vez."})
         audio = self.rfile.read(n) if n > 0 else b""
         try:
             return self.enviar(200, {"texto": context.FALA.texto(audio, "wav", config.ler_config()["fala"])})
-        except fala.ErroFala as e:
+        except speech_text.ErroFala as e:
             return self.enviar(400, {"erro": str(e)})
 
     def do_POST(self):
@@ -494,11 +494,11 @@ class Tela(Pedido):
             return self.central_chrome(p)
         if p.startswith("/api/central/gerencia/"):  # Lançar gasto da nota no GerencIA pelo InventarIA
             return self.central_gerencia(p)
-        if p in vendido.ROTAS:
+        if p in sold_item.ROTAS:
             return self.central_venda(p)
         if p in ("/api/central/nota/procurar", "/api/central/nota/pegar"):
             return self.central_nota(p)
-        if p == voz.CAMINHO:  # O Home Assistant, com a chave que ele recebeu deste app
+        if p == house_voice.CAMINHO:  # O Home Assistant, com a chave que ele recebeu deste app
             return self.voz()
         if not self.permitido():
             return None

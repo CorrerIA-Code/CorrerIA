@@ -4,8 +4,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, fakeHass, hostOf } from "./_lit.mjs";
 import { ExternalMixin } from "../frontend/src/components/external.js";
-import { DividirMixin } from "../frontend/src/components/dividir.js";
-import { ConsertosMixin } from "../frontend/src/screens/consertos.js";
+import { DividirMixin } from "../frontend/src/components/split-tasks.js";
+import { ConsertosMixin } from "../frontend/src/screens/who-repaired.js";
 import { F } from "../frontend/src/helpers/util.js";
 import { nothing, html } from "../frontend/vendor/lit-all.min.js";
 

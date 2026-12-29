@@ -1,7 +1,7 @@
 // A small PDF writer (no dependencies): A4 pages with text in Helvetica (regular and bold, WinAnsi, the accents of
 // Portuguese), lines, rectangles (rounded too) and paths. Coordinates from the top-left, in points. It makes the
 // report of the app a file to download, since the app Home Assistant on the phone doesn't print a page.
-// The same file in the ResolvIA, the CronologIA and the MemorIA (tools/iguais.py): the name of the app goes in `producer`.
+// The same file in the ResolvIA, the CronologIA and the MemorIA: the name of the app goes in `producer`.
 //
 // The arrows and the signs Helvetica has not (→ ≥ ≤) come from Symbol; what neither has becomes something similar, and
 // an emoji is left out with its space (plain). As the pdf.py of the apps in Python.

@@ -19,7 +19,7 @@ export function pintarLado() {
   const comIA = iaOn(S.e);  // Sem a IA, o Agora no lugar da Conversa, e sem a lista das conversas
   if (comIA && S.ch.lista === undefined && !carregandoLista) carregarLista();
   const t = S.tela, naConversa = !t || t === 'conversas';
-  // O data-caminho do abanova.js
+  // O data-caminho do new-tab.js
   const link = (k, n, i, on, num = '') => html`<button class="side-link" data-a="lado-ir" data-v="${k}" data-caminho="/${k}" aria-current=${on ? 'page' : nothing} title=${CURTO ? n : nothing}>${ic(i)}<span>${n}</span>${num}</button>`;
   const comRondas = comIA && S.e && (S.e.apps || []).length && rondasOn(S.e), naEscolha = t === 'ronda-escolha';
   // O ponto dos atrasados vem para cá

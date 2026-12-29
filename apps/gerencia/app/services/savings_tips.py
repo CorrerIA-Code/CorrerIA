@@ -1,25 +1,25 @@
 """As dicas de economia nas assinaturas: conferir os preços e avisar."""
-from shared import central_ia
+from shared import central_ai
 import json
 import os
-from shared import pessoas_cor
+from shared import people_colors
 import threading
 import urllib.request
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
-from services import assinaturas
-from integrations import avisos_gerencia as avisos
+from services import subscription_tips
+from integrations import notify_gerencia as avisos
 from services import calc
 from integrations import emails
-from services import vencimentos
+from services import due_notices
 from ai import prompts, requests_gerencia as requests, usage
 from data import house, store
 from integrations import bill_emails, central_bank, energy, home_assistant
 from services import benefits
 import settings
 from shared import ws_ha
-from shared import arquivos
+from shared import safe_files
 
 # ---------------------------------------------------------------- dicas de economia (assinaturas conferidas na origem)
 
@@ -78,7 +78,7 @@ def ia_disponivel(d):
     if settings.IA_MOCK:
         return True
     sel = requests.ia_ent(d)
-    if central_ia.eh_central(sel):  # O Claude ou o Gemini do CorrerIA, só enquanto o central.json lista
+    if central_ai.eh_central(sel):  # O Claude ou o Gemini do CorrerIA, só enquanto o central.json lista
         return any(e["id"] == sel for e in requests.ia_centrais(d))
     if not settings.TOKEN:
         return False
@@ -108,8 +108,8 @@ def conferir_fonte(serv, d):
     except Exception as e:  # noqa: BLE001
         settings.log("Dicas: não abriu", serv["url"], e)
         return {**base, "status": "sem_acesso"}
-    texto = assinaturas.html_texto(pagina)
-    trechos = assinaturas.trechos_preco(texto)
+    texto = subscription_tips.html_texto(pagina)
+    trechos = subscription_tips.trechos_preco(texto)
     if not trechos:
         return {**base, "status": "sem_precos"}
     if not usage.ia_ligada(d):
@@ -121,8 +121,8 @@ def conferir_fonte(serv, d):
             dados = DICAS_SIMULADAS.get(serv["id"], {"planos": []})
             usage.registrar_uso("precos", "ai_task.simulada", len(trechos), 400, 0, 0.6, "ok")
         else:
-            dados = ia_gerar(d, "GerencIA: Conferir preço de assinatura", assinaturas.prompt(serv, trechos))
-        planos, recusados = assinaturas.limpar_planos(prompts.extrair_json(dados), texto)
+            dados = ia_gerar(d, "GerencIA: Conferir preço de assinatura", subscription_tips.prompt(serv, trechos))
+        planos, recusados = subscription_tips.limpar_planos(prompts.extrair_json(dados), texto)
     except (home_assistant.ErroHA, ValueError) as e:
         settings.log("Dicas: IA em", serv["id"], e)
         return {**base, "status": "erro_ia"}
@@ -153,14 +153,14 @@ def assinaturas_do_usuario(d, hoje=None):
     out = []
     ja_anuais = set()
     for r in d["recorrencias"]:
-        serv = assinaturas.identificar(r.get("descricao")) if calc.meses_fixo(r) >= 12 else None
+        serv = subscription_tips.identificar(r.get("descricao")) if calc.meses_fixo(r) >= 12 else None
         if serv and not r.get("fim"):
             ja_anuais.add(serv["id"])
     for r in d["recorrencias"]:
         # fixo com data para acabar não é assinatura que continua
         if r.get("tipo") == "receita" or r.get("fim"):
             continue
-        serv = assinaturas.identificar(r.get("descricao"))
+        serv = subscription_tips.identificar(r.get("descricao"))
         n = calc.meses_fixo(r)
         if not serv or (n < 12 and serv["id"] in ja_anuais):
             continue
@@ -176,7 +176,7 @@ def assinaturas_do_usuario(d, hoje=None):
         if (l.get("tipo") == "receita" or l.get("pulado") or l.get("recorrencia") or l.get("ajuste")
                 or str(l.get("data") or "") < limite):
             continue
-        serv = assinaturas.identificar(l.get("descricao"))
+        serv = subscription_tips.identificar(l.get("descricao"))
         if serv and serv["id"] not in cobertos:
             grupos.setdefault(serv["id"], []).append(l)
     for sid, ls in grupos.items():
@@ -222,15 +222,15 @@ def _conferir(forcar, manual=False):
         velhas = [sid for sid in sorted({s["servico"] for s in assinaturas_do_usuario(d) if not s["freq_anual"]})
                   if _velha(fontes.get(sid), forcar, dias_dicas(d))]
         for i, sid in enumerate(velhas):
-            _dicas_prog.update(atual=assinaturas.POR_ID[sid]["curto"], feitos=i, total=len(velhas))
-            fontes[sid] = conferir_fonte(assinaturas.POR_ID[sid], d)
+            _dicas_prog.update(atual=subscription_tips.POR_ID[sid]["curto"], feitos=i, total=len(velhas))
+            fontes[sid] = conferir_fonte(subscription_tips.POR_ID[sid], d)
             settings.log("Dicas:", sid, fontes[sid]["status"], len(fontes[sid]["planos"]), "planos")
         cache["fontes"] = fontes
         if any(p.get("moeda") == "USD" for f in fontes.values() for p in f.get("planos", [])):
             cache["dolar"] = dolar_atual(cache)
         cache["atualizado"] = settings.agora_iso()
         os.makedirs(settings.DATA_DIR, exist_ok=True)
-        arquivos.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
+        safe_files.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
     except Exception as e:  # noqa: BLE001
         settings.log("Dicas:", e)
     finally:
@@ -261,7 +261,7 @@ def hora_das_dicas(d, agora=None):
 def dicas_estado(d, disparar=True):
     if d["ajustes"].get("dicas") is False:
         return {"dicas": [], "assinaturas": [], "conferindo": False, "desligadas": True,
-                "catalogo": [c["curto"] for c in assinaturas.CATALOGO], "dolar": None, "atualizado": None}
+                "catalogo": [c["curto"] for c in subscription_tips.CATALOGO], "dolar": None, "atualizado": None}
     cache = dicas_ler()
     fontes = cache.get("fontes") or {}
     dolar = float(DOLAR_FIXO) if DOLAR_FIXO else (cache.get("dolar") or {}).get("valor")
@@ -278,28 +278,28 @@ def dicas_estado(d, disparar=True):
         cache["atualizado"] = settings.agora_iso()
         try:
             os.makedirs(settings.DATA_DIR, exist_ok=True)
-            arquivos.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
+            safe_files.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
         except OSError as e:
             settings.log("Dicas:", e)
     lista, dicas = [], []
     for s in subs:
-        serv = assinaturas.POR_ID[s["servico"]]
+        serv = subscription_tips.POR_ID[s["servico"]]
         fonte = fontes.get(s["servico"])
-        av = {"status": "ja_anual"} if s["freq_anual"] else assinaturas.avaliar(s["valor"], fonte, dolar)
+        av = {"status": "ja_anual"} if s["freq_anual"] else subscription_tips.avaliar(s["valor"], fonte, dolar)
         if av["status"] == "ia_desligada" and usage.ia_ligada(d):  # visto com a IA desligada; ligada de novo, ainda não foi conferido
             av = {"status": "pendente"}
         if av["status"] == "pendente" and _conferindo.is_set():
             av["status"] = "conferindo"
         item = {**s, **av, "nome": serv["curto"], "fonte": serv["url"],
                 "dominio": (urlparse(serv["url"]).hostname or "").replace("www.", ""),
-                "conferido": (fonte or {}).get("conferido"), "texto": assinaturas.TEXTOS.get(av["status"], "")}
+                "conferido": (fonte or {}).get("conferido"), "texto": subscription_tips.TEXTOS.get(av["status"], "")}
         lista.append(item)
         if av["status"] == "ok":
             dicas.append({"id": "anual:" + s["chave"], **item})
     dicas.sort(key=lambda x: -x["economia_ano"])
     return {"dicas": dicas, "assinaturas": lista, "conferindo": _conferindo.is_set(),
             **({"progresso": dict(_dicas_prog)} if _dicas_prog.get("total") else {}),
-            "catalogo": [c["curto"] for c in assinaturas.CATALOGO], "dolar": cache.get("dolar") if not DOLAR_FIXO else {"valor": dolar, "data": "teste"},
+            "catalogo": [c["curto"] for c in subscription_tips.CATALOGO], "dolar": cache.get("dolar") if not DOLAR_FIXO else {"valor": dolar, "data": "teste"},
             "atualizado": cache.get("atualizado"), "auto": auto, "freq": d["ajustes"].get("dicas_freq", "mes")}
 
 
@@ -351,7 +351,7 @@ def avisar_dicas(d, silencioso=False):
     if avisadas != antes:
         cache["avisadas"] = avisadas
         try:
-            arquivos.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
+            safe_files.gravar(DICAS_ARQ, json.dumps(cache, ensure_ascii=False, indent=1))
         except OSError as e:
             settings.log("Aviso de dicas:", e)
     return enviados
@@ -361,9 +361,9 @@ def pessoas_aviso(user_id=None):
     """Quem pode receber o aviso: [{"id", "nome", "celular": tem celular, "eu": é quem está usando o app}]."""
     if not settings.TOKEN:
         raise home_assistant.ErroHA("Fora do Home Assistant não dá para avisar no celular.")
-    cores = pessoas_cor.ler(settings.CRONOLOGIA_ARQ)  # A cor de cada pessoa, a da CronologIA achada pelo nome; sem achar, sem cor
+    cores = people_colors.ler(settings.CRONOLOGIA_ARQ)  # A cor de cada pessoa, a da CronologIA achada pelo nome; sem achar, sem cor
     return [dict({"id": p["id"], "nome": p["nome"], "celular": bool(p["celulares"]), "eu": bool(user_id) and p["user_id"] == user_id},
-                 **({"cor": c} if (c := pessoas_cor.cor_de(p["nome"], cores)) else {})) for p in AVISOS.pessoas(forcar=True)]
+                 **({"cor": c} if (c := people_colors.cor_de(p["nome"], cores)) else {})) for p in AVISOS.pessoas(forcar=True)]
 
 
 def testar_aviso(user_id, tipo="dicas"):
@@ -399,9 +399,9 @@ def testar_aviso(user_id, tipo="dicas"):
                              caminho="/horas"):
             raise ValueError("O aviso não chegou ao celular.")
         return {"enviados": len(eu["celulares"])}
-    if tipo in vencimentos.ASSUNTOS:  # O da conta ou o do investimento que vence, com o que há agora ou um exemplo
-        a = vencimentos.ASSUNTOS[tipo]
-        o = vencimentos.o_que_avisar(tipo, store.ler(), date.today())
+    if tipo in due_notices.ASSUNTOS:  # O da conta ou o do investimento que vence, com o que há agora ou um exemplo
+        a = due_notices.ASSUNTOS[tipo]
+        o = due_notices.o_que_avisar(tipo, store.ler(), date.today())
         if not AVISOS.enviar(eu["celulares"], o[0] if o else a["nada"], a["tag"] + "-teste", grupo=a["tag"], canal=a["canal"], caminho=a["caminho"]):
             raise ValueError("O aviso não chegou ao celular.")
         return {"enviados": len(eu["celulares"])}

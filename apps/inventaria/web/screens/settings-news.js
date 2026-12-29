@@ -69,7 +69,7 @@ export const horaHtml = (id, hora) => html`<div class="field"><label for="${id}"
 export let newsPeople = null;
 export function setNewsPeople(v) { return (newsPeople = v); }
 export const joinE = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l[0] || "");
-// quem recebe; do jeito antigo (até a 1.42), "todos" marca todas as pessoas com celular
+// quem recebe; do jeito antigo, "todos" marca todas as pessoas com celular
 export function newsPara() {
   const p = S.settings.news_para || [];
   return p.includes("todos") ? (newsPeople || []).filter((x) => x.phone).map((x) => x.id) : p;

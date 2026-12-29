@@ -1,11 +1,11 @@
-// integrations/awaycal.js: Modo férias nos calendários que avisam no celular (Google…): the days of the vacation out of each repeating routine (the
+// integrations/away-calendar.js: Modo férias nos calendários que avisam no celular (Google…): the days of the vacation out of each repeating routine (the
 // series ends the day before and a new one starts on its first day after), what waits for its Feito to the day back, and everything back when the
 // vacation ends early, is cancelled or moves.
 import { at, ymd, isoLocal, makeLog } from "./helpers.mjs";
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { createCalendars } from "../frontend/preview/fake-calendars.js";
-import { AwayCal, window, onDay, dayOf, pausable, waiting } from "../rootfs/app/integrations/awaycal.js";
+import { AwayCal, window, onDay, dayOf, pausable, waiting } from "../rootfs/app/integrations/away-calendar.js";
 
 const G = "calendar.familia"; // Google: creates and deletes
 const L = "calendar.casa_local"; // the Home Assistant's own

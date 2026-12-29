@@ -9,8 +9,8 @@ from unittest import mock
 
 RAIZ = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "apps", "correria")
 sys.path[:0] = [RAIZ, os.path.join(RAIZ, "tools")]
-import prints_readme as P  # noqa: E402  a casa das capturas (importa o servidor numa pasta temporária)
-from tests import test_indicadores as I  # noqa: E402
+import readme_shots as P  # noqa: E402  a casa das capturas (importa o servidor numa pasta temporária)
+from tests import test_indicators as I  # noqa: E402
 
 S, hoje = P.S, datetime.now()
 dia = lambda n: (hoje + timedelta(days=n)).strftime("%Y-%m-%d")  # noqa: E731

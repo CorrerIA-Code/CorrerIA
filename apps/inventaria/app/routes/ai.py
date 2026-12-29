@@ -1,5 +1,5 @@
 """Rotas: a IA, o Falar, a Conversa, a internet e as chaves."""
-from shared import memoria_ia
+from shared import ai_memory
 import os
 import re
 
@@ -25,10 +25,10 @@ def r_memoria_post(h, query):
     body = body if isinstance(body, dict) else {}
     try:
         if body.get("acao") == "apagar":
-            memoria_ia.esquecer(body.get("id"), requests.MEMORIA_ARQ)
+            ai_memory.esquecer(body.get("id"), requests.MEMORIA_ARQ)
         else:
-            memoria_ia.lembrar(body.get("texto"), "InventarIA", h.user() or "", requests.MEMORIA_ARQ)
-    except memoria_ia.ErroMemoria as e:
+            ai_memory.lembrar(body.get("texto"), "InventarIA", h.user() or "", requests.MEMORIA_ARQ)
+    except ai_memory.ErroMemoria as e:
         raise settings.ApiError(400, str(e)) from None
     h.send_json(requests.memoria_estado())
 

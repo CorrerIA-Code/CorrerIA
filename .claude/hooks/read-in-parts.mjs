@@ -1,5 +1,5 @@
 // Hook do Claude (PreToolUse em Read, Bash e PowerShell): barra a leitura inteira dos arquivos grandes de consulta
-// (CHANGELOG.md, DOCS.md, docs/code-map, docs/tecnico.md), a do código com mais de 40 KB e a dos gerados
+// (CHANGELOG.md, DOCS.md, docs/code-map, docs/technical.md), a do código com mais de 40 KB e a dos gerados
 // pelo build. Ler só o trecho do assunto gasta uma fração dos tokens. Só módulos do Node.
 // Saída 2 = barrado, e o texto do stderr vai para o Claude; qualquer outro problema deixa passar (saída 0).
 import { statSync } from "node:fs";

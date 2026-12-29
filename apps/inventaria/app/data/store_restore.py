@@ -1,6 +1,6 @@
 """Conferir um inventário inteiro e trocar pelo de um arquivo."""
 
-from services import conferencia, touch_tags
+from services import room_check, touch_tags
 from data import clean, files, restore
 from helpers import text_inventaria as text
 from services import attachments as services_attachments
@@ -31,7 +31,7 @@ class Conferencia:
                 r["photos"] = []
             r.setdefault("cover", 0)
             r["photos"] = [p if isinstance(p, dict) else {"file": p, "label": ""} for p in r["photos"]]
-            conf = conferencia.limpa(r.pop("conf", None))
+            conf = room_check.limpa(r.pop("conf", None))
             if conf:
                 r["conf"] = conf
             try:  # um "2" num cômodo e um 3 no outro não se comparam na hora de ordenar

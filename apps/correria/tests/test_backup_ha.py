@@ -8,7 +8,7 @@ import unittest.mock as mock
 from tests.base import importar_servidor
 
 S = importar_servidor()
-B, Q, Casa = S.backup_ha, S, S.casa.Casa
+B, Q, Casa = S.backup_ha, S, S.house_assist.Casa
 AGORA = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
 CASA, DRIVE, ONE = "hassio.local", "google_drive.conta_da_ana", "onedrive.x1"
 SEGREDO = "chave-inventada-que-nao-sai-daqui"

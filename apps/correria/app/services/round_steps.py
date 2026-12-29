@@ -6,18 +6,18 @@ import threading
 import time
 from datetime import datetime
 
-from services import ano_correria as ano
-from services import dados as copias
-from ai import ia_correria as ia
-from reports import relatorio_correria as relatorio
-from services import rondas
+from services import year_correria as ano
+from services import data_panel as copias
+from ai import ai_correria as ia
+from reports import report_correria as relatorio
+from services import rounds
 from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, screen_chat
 import context
 from data import store
 from services import config, home_alerts, incoming, notices
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # A ronda em andamento de cada login fica na memória e, no fim de cada passo, no arquivo. Cada etapa entra na conversa como uma mensagem da
 # pessoa (só o rótulo: "Ronda da casa · Sala · Tarefas (1 de 4)") e a resposta da IA, que leu o app e faz a pergunta; o que a pessoa
@@ -45,7 +45,7 @@ def guardar_ronda(chave):
 
 def _gravar_agora(todas):
     if not todas:
-        return arquivos.apagar(RONDA_AGORA_ARQ)
+        return safe_files.apagar(RONDA_AGORA_ARQ)
     try:
         store.gravar_arquivo(RONDA_AGORA_ARQ, json.dumps(todas, ensure_ascii=False))
     except OSError as e:  # o disco cheio não para a ronda: ela segue na memória
@@ -63,7 +63,7 @@ def acabar_rondas():
     """Todas acabam: uma ronda mudou no editor ou os dados foram trocados por outros."""
     with TRAVA_AGORA:  # um passo que termina neste instante não põe de volta no arquivo as que acabaram
         RONDAS_ATIVAS.clear()
-        arquivos.apagar(RONDA_AGORA_ARQ)
+        safe_files.apagar(RONDA_AGORA_ARQ)
 
 
 def voltar_rondas(agora=None):
@@ -72,7 +72,7 @@ def voltar_rondas(agora=None):
     agora, fica = time.time() if agora is None else agora, {}
     for chave, r in (store.ler_json(RONDA_AGORA_ARQ) if config.rondas_ligadas() else {}).items():
         try:
-            etapas = [(n, e) for n, e in enumerate(r["etapas"]) if rondas.etapa_de(r["id"], e)]
+            etapas = [(n, e) for n, e in enumerate(r["etapas"]) if rounds.etapa_de(r["id"], e)]
             if etapas and agora - r["em"] <= (incoming.RONDA_WA_HORAS if chave.startswith("wa:") else RONDA_HORAS) * 3600:
                 fica[chave] = {"id": r["id"], "onde": str(r["onde"]), "i": min(sum(n < r["i"] for n, _e in etapas), len(etapas) - 1),
                                "etapas": [e for _n, e in etapas], "opcoes": [str(x) for x in r["opcoes"]], "em": r["em"]}
@@ -97,7 +97,7 @@ def ler_minhas():
 
 
 def montar_rondas():
-    rondas.montar(ler_minhas())
+    rounds.montar(ler_minhas())
 
 
 def _leituras():
@@ -109,7 +109,7 @@ def _leituras():
 def comodos_da_casa(pessoa=None):
     """Os nomes dos cômodos do InventarIA (para o Quando perguntar de uma etapa), ou [] sem ele."""
     try:
-        inv = rondas._resumo_inventaria(context.FERR, context.FERR.todas(), pessoa)
+        inv = rounds._resumo_inventaria(context.FERR, context.FERR.todas(), pessoa)
     except Exception:  # noqa: BLE001
         return []
     return [str(c.get("nome")) for c in inv.get("comodos") or [] if isinstance(c, dict) and c.get("nome")][:60]
@@ -118,10 +118,10 @@ def comodos_da_casa(pessoa=None):
 def editor_rondas():
     m, todas = ler_minhas(), context.FERR.todas()
     ids = {f["id"] for f in todas}
-    return {"avancado": m["avancado"], "rondas": rondas.para_editor(ids), "comodos": comodos_da_casa(),
-            "catalogo": [dict(c, ligada=all(f in ids for f in (c["precisa"], *c["tambem"]))) for c in rondas.catalogo()],
+    return {"avancado": m["avancado"], "rondas": rounds.para_editor(ids), "comodos": comodos_da_casa(),
+            "catalogo": [dict(c, ligada=all(f in ids for f in (c["precisa"], *c["tambem"]))) for c in rounds.catalogo()],
             "leituras": [dict(v, id=k) for k, v in sorted(_leituras().items(), key=lambda kv: (kv[1]["nome_app"], kv[1]["titulo"]))] if m["avancado"] else [],
-            "max": {"etapas": rondas.MAX_ETAPAS, "pergunta": rondas.MAX_PERGUNTA, "pedido": rondas.MAX_PEDIDO, "quando": rondas.MAX_QUANDO, "objetivo": rondas.MAX_OBJETIVO}}
+            "max": {"etapas": rounds.MAX_ETAPAS, "pergunta": rounds.MAX_PERGUNTA, "pedido": rounds.MAX_PEDIDO, "quando": rounds.MAX_QUANDO, "objetivo": rounds.MAX_OBJETIVO}}
 
 
 def editar_rondas(c):
@@ -134,23 +134,23 @@ def editar_rondas(c):
         elif acao == "salvar":
             r = c.get("ronda") if isinstance(c.get("ronda"), dict) else {}
             rid = str(r.get("id") or "")
-            if rid and rid not in rondas.RONDAS:
+            if rid and rid not in rounds.RONDAS:
                 raise ValueError("Essa ronda não existe mais.")
             tem_quando = r.get("onde") is True and any(isinstance(x, dict) and str(x.get("quando") or "").strip() for x in r.get("etapas") or [])
-            nova = rondas.conferir_ronda(r, m["rondas"].get(rid), m["avancado"], _leituras() if m["avancado"] else None,
+            nova = rounds.conferir_ronda(r, m["rondas"].get(rid), m["avancado"], _leituras() if m["avancado"] else None,
                                          comodos_da_casa() if tem_quando else None)
             if not rid:  # A resposta do Salvar se perdeu e a pessoa tocou de novo: é a mesma ronda, não outra igual
-                rid = next((k for k, v in m["rondas"].items() if k not in rondas.PADRAO and v == nova), "")
+                rid = next((k for k, v in m["rondas"].items() if k not in rounds.PADRAO and v == nova), "")
             if not rid:
-                if len([k for k in m["rondas"] if k not in rondas.PADRAO]) >= rondas.MAX_RONDAS:
-                    raise ValueError(f"Já são {rondas.MAX_RONDAS} rondas suas. Apague alguma.")
-                rid = rondas.nova_id(set(rondas.RONDAS) | set(m["rondas"]))
+                if len([k for k in m["rondas"] if k not in rounds.PADRAO]) >= rounds.MAX_RONDAS:
+                    raise ValueError(f"Já são {rounds.MAX_RONDAS} rondas suas. Apague alguma.")
+                rid = rounds.nova_id(set(rounds.RONDAS) | set(m["rondas"]))
             m["rondas"][rid] = nova
-            if rid in rondas.PADRAO and m["rondas"][rid].get("resumo") == rondas.PADRAO[rid]["resumo"]:
+            if rid in rounds.PADRAO and m["rondas"][rid].get("resumo") == rounds.PADRAO[rid]["resumo"]:
                 m["rondas"][rid].pop("resumo")  # o objetivo igual ao de fábrica não fica guardado: segue o do app
         elif acao in ("apagar", "restaurar"):
             rid = str(c.get("id") or "")
-            if rid not in m["rondas"] or (acao == "apagar") != (rid not in rondas.PADRAO):
+            if rid not in m["rondas"] or (acao == "apagar") != (rid not in rounds.PADRAO):
                 raise ValueError("Essa ronda não existe mais.")
             m["rondas"].pop(rid)
         else:
@@ -167,12 +167,12 @@ TRAVA_RONDAS = threading.Lock()
 
 def historico_rondas():
     h = store.ler_json(settings.RONDAS_ARQ).get("historico")
-    return [x for x in h if isinstance(x, dict) and x.get("em") and x.get("ronda") in rondas.RONDAS] if isinstance(h, list) else []
+    return [x for x in h if isinstance(x, dict) and x.get("em") and x.get("ronda") in rounds.RONDAS] if isinstance(h, list) else []
 
 
 def rondas_disponiveis(pessoa=None):
     """O rondas.disponiveis, com os cômodos das rondas de antes (os mais recentes primeiro) para quando o InventarIA não responde."""
-    return rondas.disponiveis(context.FERR, pessoa, de_antes=[x.get("onde") for x in reversed(historico_rondas())])
+    return rounds.disponiveis(context.FERR, pessoa, de_antes=[x.get("onde") for x in reversed(historico_rondas())])
 
 
 def apps_sem_resposta():
@@ -242,7 +242,7 @@ def pular_ronda(corpo, agora=None):
     vence hoje passa a contar o prazo de hoje, sem ser feita; o histórico e o «feita há…» ficam como estão."""
     rid = str(corpo.get("ronda") or "")
     prazo = config.ler_config()["ronda_prazos"].get(rid, 0)
-    if rid not in rondas.RONDAS or not prazo:
+    if rid not in rounds.RONDAS or not prazo:
         raise ValueError("Esta ronda não tem prazo: não há o que pular.")
     onde = corpo.get("onde") if isinstance(corpo.get("onde"), list) else [""]
     ult, pul = ultimas_de_todas(agora).get(rid, {}), pulos_rondas(agora).get(rid, {})
@@ -283,7 +283,7 @@ def atrasadas_todas(disps, agora=None):
 
 
 def nomes_das_rondas():
-    return {rid: r.get("nome") or rid for rid, r in rondas.RONDAS.items()}
+    return {rid: r.get("nome") or rid for rid, r in rounds.RONDAS.items()}
 
 
 def ano_da_casa(qual="", dinheiro=False):
@@ -315,8 +315,8 @@ def rondas_estado(chave, pessoa=None, listar=False):
     r = RONDAS_ATIVAS.get(chave)
     ativa = None
     if r:
-        e = rondas.etapa_de(r["id"], r["etapas"][r["i"]])
-        ativa = {"id": r["id"], "nome": rondas.RONDAS[r["id"]]["nome"], "onde": r["onde"], "n": r["i"] + 1, "total": len(r["etapas"]),
+        e = rounds.etapa_de(r["id"], r["etapas"][r["i"]])
+        ativa = {"id": r["id"], "nome": rounds.RONDAS[r["id"]]["nome"], "onde": r["onde"], "n": r["i"] + 1, "total": len(r["etapas"]),
                  "etapa": e["titulo"], "grupo": e["grupo"], "app": e["nome_app"]}
     ult = ultimas_rondas()
     c = config.ler_config()
@@ -349,7 +349,7 @@ def ronda_passo(corpo, pessoa, chave):
         elif not onde or (disp["onde"] and onde not in disp["onde"]):
             raise ValueError("Escolha o cômodo.")
         # O Quando perguntar de cada etapa: as que não valem neste cômodo ficam de fora
-        etapas = [e["id"] for e in disp["etapas"] if rondas.vale_em(rondas.etapa_de(rid, e["id"]), onde)]
+        etapas = [e["id"] for e in disp["etapas"] if rounds.vale_em(rounds.etapa_de(rid, e["id"]), onde)]
         if not etapas:
             raise ValueError("Nenhuma pergunta desta ronda vale neste cômodo.")
         r = RONDAS_ATIVAS[chave] = {"id": rid, "onde": onde, "i": 0, "etapas": etapas, "opcoes": disp["opcoes"]}
@@ -358,7 +358,7 @@ def ronda_passo(corpo, pessoa, chave):
     elif acao == "proxima":
         if r["i"] + 1 >= len(r["etapas"]):  # a última etapa: o cômodo fica feito e a ronda espera o próximo
             sair_da_ronda(chave)
-            nome = rondas.RONDAS[r["id"]]["nome"]
+            nome = rounds.RONDAS[r["id"]]["nome"]
             cid, lista = screen_chat._acrescentar_tela(chave, screen_chat._ABERTA, [
                 {"papel": "eu", "texto": f"{r['onde'] or nome} · concluída", "em": settings.agora_iso(), "ronda": True},
                 {"papel": "ia", "texto": "Ronda concluída. Quando quiser, escolha o próximo cômodo." if r["onde"] else f"{nome} concluída.",
@@ -394,10 +394,10 @@ def _ronda_etapa(r, chave_ia, hist, pessoa, canal, cliente):
     """A etapa de agora de uma ronda (r muda: as etapas que saem com o TOTAL 0): (o rótulo, o texto, os apps, espera o sim, o link do Abrir). A mesma
     para a tela e para o WhatsApp."""
     eid, total = r["etapas"][r["i"]], len(r["etapas"])
-    ped = rondas.pedido(r["id"], eid, r["onde"], context.FERR.todas(), r["i"] + 1, total, r.get("opcoes") or ())
-    etapa = rondas.etapa_de(r["id"], eid)
+    ped = rounds.pedido(r["id"], eid, r["onde"], context.FERR.todas(), r["i"] + 1, total, r.get("opcoes") or ())
+    etapa = rounds.etapa_de(r["id"], eid)
     if ped is None:  # a etapa só pergunta: sem a IA, na hora
-        texto, nomes, confirmar = rondas.arrumar("", r["id"], eid, r["onde"]), [etapa["nome_app"]], False
+        texto, nomes, confirmar = rounds.arrumar("", r["id"], eid, r["onde"]), [etapa["nome_app"]], False
     else:
         resp = answer.responder_ia(chave_ia, ped, hist, pessoa, canal, cliente, foco={etapa["app"]})
         texto, nomes, confirmar = resp if resp is not None else ("", [etapa["nome_app"]], False)
@@ -406,17 +406,17 @@ def _ronda_etapa(r, chave_ia, hist, pessoa, canal, cliente):
             # não deu (rondas.vazio)
             settings.log(f"Ronda: a IA não leu o {etapa['nome_app']} na etapa {eid}: {texto}")
             texto, nomes, confirmar = "", [etapa["nome_app"]], False
-        achou, texto = rondas.total(texto)  # Sem nada ali, as perguntas que não fazem sentido saem
+        achou, texto = rounds.total(texto)  # Sem nada ali, as perguntas que não fazem sentido saem
         # O que o app diz se a resposta não deixar texto (da etapa que leu); sem IA nenhuma (resp None), a etapa é só o guia
-        sem_texto = rondas.vazio(r["id"], eid, achou) if resp is not None else None
-        r["etapas"] = rondas.sem_o_que_perguntar(r["id"], r["etapas"], r["i"], achou)
-        junta = rondas.junta_com(r["id"], r["etapas"], r["i"], achou)
+        sem_texto = rounds.vazio(r["id"], eid, achou) if resp is not None else None
+        r["etapas"] = rounds.sem_o_que_perguntar(r["id"], r["etapas"], r["i"], achou)
+        junta = rounds.junta_com(r["id"], r["etapas"], r["i"], achou)
         if junta is not None:  # Nada ali: a pergunta seguinte do grupo vem na mesma mensagem (a etapa que leu sai)
             r["etapas"] = r["etapas"][:r["i"]] + r["etapas"][junta:]
             eid = r["etapas"][r["i"]]
-            etapa = rondas.etapa_de(r["id"], eid)
-        texto = rondas.arrumar(texto, r["id"], eid, r["onde"], perguntar=junta is not None or not (achou == 0 and etapa.get("se_tem")), vazio=sem_texto)
-        texto = rondas.e_mais(texto, achou)
+            etapa = rounds.etapa_de(r["id"], eid)
+        texto = rounds.arrumar(texto, r["id"], eid, r["onde"], perguntar=junta is not None or not (achou == 0 and etapa.get("se_tem")), vazio=sem_texto)
+        texto = rounds.e_mais(texto, achou)
     # O botão embaixo da mensagem abre o app da etapa, já no lugar. Só na etapa que leu o app e mostrou o que há lá; numa pergunta só, não
-    link = rondas.abrir(r["id"], eid, r["onde"], {a["app"]: a.get("painel") for a in context.APPS.lista()}) if ped is not None else None
-    return rondas.rotulo(r["id"], eid, r["onde"], r["i"] + 1, len(r["etapas"])), texto, nomes, confirmar, link
+    link = rounds.abrir(r["id"], eid, r["onde"], {a["app"]: a.get("painel") for a in context.APPS.lista()}) if ped is not None else None
+    return rounds.rotulo(r["id"], eid, r["onde"], r["i"] + 1, len(r["etapas"])), texto, nomes, confirmar, link

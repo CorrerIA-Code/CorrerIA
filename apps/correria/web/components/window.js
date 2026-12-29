@@ -108,7 +108,7 @@ export function pintarJanela(e) {
   // Os cartões da janela também fecham pelo cabeçalho, e os campos dela e da Prévia, pelo título
   fecharCartoes(el);
   dobrarCampos(el);
-  // A linha do Fechar tudo (a do app e a que o dobrartudo.js põe nas outras janelas) antes de voltar a rolagem
+  // A linha do Fechar tudo (a do app e a que o fold-all.js põe nas outras janelas) antes de voltar a rolagem
   if (window.dobrarTudo) window.dobrarTudo.rotular(document);
   el.querySelector('.janela').scrollTop = topo;
   // a linha que mudou de lugar larga o foco; o que saiu da página o passa para o vizinho

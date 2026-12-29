@@ -1,6 +1,6 @@
 // A rede e a senha que uma folha mostra num QR Code. O texto do desenho, o que o caderno guarda (data.wifi, fora da folha), quem recebe, o PDF de
 // imprimir, o cartão e a janela; e que a senha, um segredo da casa, não sai por mais lugar nenhum. O desenho do QR Code: qr.test.mjs; a folha
-// apagada e o Desfazer: salvar.test.mjs. Uma casa inventada.
+// apagada e o Desfazer: save.test.mjs. Uma casa inventada.
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
@@ -10,18 +10,18 @@ import { html, nothing } from "../frontend/vendor/lit-all.min.js";
 import { MAX_REDE, MAX_SENHA, MIN_SENHA, erroDoWifi, limpaWifi, qrDoWifi, textoDoQr, wifiDe } from "../rootfs/app/services/wifi.js";
 import { faixas, MARGEM, matriz } from "../rootfs/app/reports/qr.js";
 import { wifiPdf } from "../rootfs/app/reports/wifi-pdf.js";
-import { avisoPara, comOsDosOutros, deFora, vistos } from "../rootfs/app/services/privado.js";
+import { avisoPara, comOsDosOutros, deFora, vistos } from "../rootfs/app/services/private.js";
 import { normalize, Store } from "../rootfs/app/data/store.js";
 import { readZip } from "../rootfs/app/shared/zip.js";
 import { toCSV, toMarkdown } from "../rootfs/app/data/data.js";
 import { anotacoes, reportHtml } from "../rootfs/app/reports/report.js";
-import { blocosDaCasa, trechos } from "../rootfs/app/integrations/integracao.js";
+import { blocosDaCasa, trechos } from "../rootfs/app/integrations/shared-now.js";
 import { markdownDoBloco } from "../rootfs/app/integrations/notebook.js";
-import { callTool, FERRAMENTAS } from "../rootfs/app/ai/ferramentas.js";
+import { callTool, FERRAMENTAS } from "../rootfs/app/ai/tools.js";
 import { SENHA_SAI, WifiMixin } from "../frontend/src/screens/wifi.js";
 import { casa } from "./fixtures/home.mjs";
 import { fakeLog, tmpDir } from "./_helpers.mjs";
-import { ate, fechar, ligar } from "./_servidor.mjs";
+import { ate, fechar, ligar } from "./_server.mjs";
 import { problems } from "./_pdf.mjs";
 
 after(fechar);
@@ -209,7 +209,7 @@ describe("a senha não sai por mais lugar nenhum", () => {
   it("nenhum arquivo além destes toca em data.wifi", () => {
     const raiz = new URL("../rootfs/app/", import.meta.url);
     const quem = fs.readdirSync(raiz).filter((f) => /\bwifi\b/i.test(fs.readFileSync(new URL(f, raiz), "utf8")));
-    assert.deepEqual(quem.sort(), ["data/store.js", "reports/wifi-pdf.js", "routes/http.js", "routes/pages.js", "routes/report.js", "routes/session.js", "server.js", "services/privado.js", "services/wifi.js"]);
+    assert.deepEqual(quem.sort(), ["data/store.js", "reports/wifi-pdf.js", "routes/http.js", "routes/pages.js", "routes/report.js", "routes/session.js", "server.js", "services/private.js", "services/wifi.js"]);
   });
 });
 

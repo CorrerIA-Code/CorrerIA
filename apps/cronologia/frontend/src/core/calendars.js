@@ -2,17 +2,17 @@
 import { colorOfDay } from "../shared/look.js";
 import { parentHass } from "../api/api.js";
 import { personCalendar, ondeDe, esperaAparelho } from "../../../rootfs/app/services/kinds.js";
-import { plataforma, ordemCalendarios } from "../../../rootfs/app/helpers/cores.js";
+import { plataforma, ordemCalendarios } from "../../../rootfs/app/helpers/colors.js";
 import { TODO_COLOR } from "../screens/routines/tasks.js";
 import { isShowOnly } from "../screens/routines/labels.js";
-import { calLabel, emCal, calOpcoes } from "../screens/family/donos.js";
+import { calLabel, emCal, calOpcoes } from "../screens/family/calendar-owners.js";
 import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, naoDeu } from "../helpers/util.js";
 import { feriado } from "./keys.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 const has = (features, bit) => (Number(features) & bit) === bit;
 
-// the name of the group comes from helpers/cores.js (the server sorts the calendars the same way, for the colors of the people); here, the icon of
+// the name of the group comes from helpers/colors.js (the server sorts the calendars the same way, for the colors of the people); here, the icon of
 // each
 const PLATFORM_IC = { google: "calendar-days", caldav: "server", ms365_calendar: "briefcase", o365: "briefcase", remote_calendar: "link", ics_calendar: "link", holiday: "party-popper", workday: "briefcase", todo: "list-checks" };
 const platformOf = (pl) => ({ label: plataforma(pl), icon: PLATFORM_IC[pl] || "calendar" });
@@ -128,7 +128,7 @@ export const CalendarsCore = (Base) => class extends Base {
     return this._donosMemo;
   }
 
-  /** O nome da pessoa do calendário ou, sem dono, o nome dele (donos.js). */
+  /** O nome da pessoa do calendário ou, sem dono, o nome dele (calendar-owners.js). */
   _calLabel(c) {
     return calLabel(this, c);
   }
@@ -198,7 +198,7 @@ export const CalendarsCore = (Base) => class extends Base {
     }
   }
 
-  /** Quem administra importa, restaura e apaga tudo (dados-aviso.js e a aba Dados); o servidor confere. */
+  /** Quem administra importa, restaura e apaga tudo (data-notice.js e a aba Dados); o servidor confere. */
   _administra() {
     return this._isAdmin();
   }

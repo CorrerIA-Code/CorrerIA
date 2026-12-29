@@ -1,7 +1,7 @@
 // Outra data in the look of the app: the month opens under the choices of the date (the Prazo here), in place of the
 // date window of the phone (a rule of every app of the family: no native window). ‹ and › change the month; a tap on
 // the name of the month shows the months of the year (for a date far away); a tap on a day picks it. Pure helpers
-// (tested) and renderCalendar(). The same file in the ResolvIA and in the CronologIA (tools/iguais.py); the GerencIA
+// (tested) and renderCalendar(). The same file in the ResolvIA and in the CronologIA; the GerencIA
 // has the same field in its app.js (campoData), the model being this one.
 import { html, nothing } from "../../vendor/lit-all.min.js";
 

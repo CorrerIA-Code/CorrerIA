@@ -3,7 +3,7 @@
 import { registerHooks } from "node:module";
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { novaPagina } from "./_pagina.mjs";
+import { novaPagina } from "./_page.mjs";
 
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 const p = novaPagina();

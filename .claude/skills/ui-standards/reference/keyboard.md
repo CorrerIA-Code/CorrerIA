@@ -7,7 +7,7 @@ As regras do teclado no computador e no celular.
 - **Nada abre o teclado sozinho**: no celular, o teclado só abre quando a pessoa toca no campo. Abrir uma aba, uma janela, a Conversa ou um
   formulário não põe o foco num campo; o foco que o app põe só vale se a pessoa já estava escrevendo (o `tecladoCalmo`
   segura isso em todos os apps; `data-escrever` marca uma área onde o toque é para escrever, como a folha do MemorIA).
-- **Teclado no computador** (o `teclas.js`, igual em todos):
+- **Teclado no computador** (o `keyboard-keys.js`, igual em todos):
   com uma janela aberta, o Tab fica dentro dela (da última para a primeira e o contrário) e o foco vai para a janela ao
   abrir; o Tab para uma vez em cada campo de escolhas (no escolhido, ou no primeiro) e vai para o que vem depois dele,
   também nas cores, nos rádios (a Duração estimada) e fora de uma janela; as setas andam entre as
@@ -17,11 +17,11 @@ As regras do teclado no computador e no celular.
   Tab; também ficam fora o **Abrir tudo** e o **Fechar tudo**, o X que fecha a janela, a alça de arrastar e
   a lixeira sozinha de uma linha, o ‹ Voltar do alto de uma janela (o Esc faz o mesmo), o
   **Ver mais** de uma lista, os links das
-  fontes de uma pesquisa e os rótulos de uma ficha que levam a outra tela: `tabindex="-1"` neles (o Voltar e o Ver mais, o `teclas.js` põe sozinho); o mouse e o dedo continuam iguais, e o Esc fecha a janela; numa busca com a lista de resultados embaixo, a seta para
+  fontes de uma pesquisa e os rótulos de uma ficha que levam a outra tela: `tabindex="-1"` neles (o Voltar e o Ver mais, o `keyboard-keys.js` põe sozinho); o mouse e o dedo continuam iguais, e o Esc fecha a janela; numa busca com a lista de resultados embaixo, a seta para
   baixo vai do campo ao primeiro resultado, as setas andam entre eles (para cima no primeiro, volta ao campo) e o Tab pula
   a lista. Com os resultados em vários cartões, a seta passa de um cartão para o outro. Numa linha com mais de um botão (o
   círculo, o lápis, a chave), as setas para cima e para baixo param no que abre o item, e as do lado andam entre os botões da
-  linha. **A linha que se arrasta ou se apaga vale também pelo teclado** (o `accessibility.js`, ligado pelo `teclas.js`): com o foco em qualquer
+  linha. **A linha que se arrasta ou se apaga vale também pelo teclado** (o `accessibility.js`, ligado pelo `keyboard-keys.js`): com o foco em qualquer
   coisa dela, o Alt com as setas para cima e para baixo a leva de lugar, com o foco junto e o lugar novo dito ao leitor de tela, e o Alt+Delete
   toca na lixeira. A alça é o `.grip`, com «Arrastar <nome>» no `aria-label`, e quem arrasta ouve também o `row-move` nela; a lixeira, um botão que
   começa com Apagar, Tirar, Remover ou Excluir, na mesma linha (`li`, `tr` ou `data-row`). Sem outro botão nem campo na linha, a lista ganha **uma** parada do Tab, na
@@ -36,7 +36,7 @@ As regras do teclado no computador e no celular.
   **Procurar** da tela nova, quando ela tem um; no celular, nunca (abriria o teclado).
 - **O contorno do foco só com o teclado**: o
   `:focus-visible` desenha o contorno só quando a pessoa anda pelo teclado; nunca no clique do mouse nem no toque, também
-  quando o app põe o foco de volta depois de desenhar a tela (o mesmo botão, a linha). O `teclas.js` marca o jeito da
+  quando o app põe o foco de volta depois de desenhar a tela (o mesmo botão, a linha). O `keyboard-keys.js` marca o jeito da
   última mexida no `data-foco` do `<html>` e do host do app: «teclado» com o Tab e as setas, «ponteiro» com o mouse e o
   dedo; o CSS só desenha com `data-foco="teclado"`. O contorno tem 2 px, na cor do app, com os cantos do próprio elemento
   (o `border-radius` dele); nas linhas de uma lista, por dentro (`outline-offset: -2px`), para não passar da borda do

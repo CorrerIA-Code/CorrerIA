@@ -1,6 +1,6 @@
 // Os calendários, os eventos e o que acompanha um compromisso.
 import { parseKind, temComo } from "../services/kinds.js";
-import { FOLHA_FECHADA } from "../services/por-pessoa.js";
+import { FOLHA_FECHADA } from "../services/per-person.js";
 import { store, memoriaOn, ha, memoria, folhas } from "../services/context.js";
 import { home } from "../services/wiring.js";
 import { isCal, fetchEvents, checkRange, createEvent, changeEvent } from "../services/calendars.js";
@@ -8,7 +8,7 @@ import { applyApp, pushPrefs } from "../services/options.js";
 
 /** O que acompanha um compromisso: os preparativos, a contagem, a mala, a folha e a hora de sair. */
 export const eventRoutes = {
-  // Os preparativos de um compromisso: as tarefas dele no ResolvIA, com o prazo contado para trás (services/preparos.js)
+  // Os preparativos de um compromisso: as tarefas dele no ResolvIA, com o prazo contado para trás (services/preparations.js)
   async "cronologia/preparos/criar"(id, type, msg) {
     if (!isCal(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.error(id, "invalid_format", "Compromisso inválido");
     const rid = typeof msg.recurrence_id === "string" ? msg.recurrence_id : "";
@@ -34,7 +34,7 @@ export const eventRoutes = {
     return this.result(id, home.preparos.mudaModelo(String(msg.modelo || ""), msg.valor && typeof msg.valor === "object" ? msg.valor : null));
   },
 
-  // Os dias que faltam para um compromisso (services/contagem.js)
+  // Os dias que faltam para um compromisso (services/countdown.js)
   "cronologia/contagem/por"(id, type, msg) {
     if (!isCal(msg.entity_id) || typeof msg.uid !== "string" || !msg.uid) return this.error(id, "invalid_format", "Compromisso inválido");
     const rid = typeof msg.recurrence_id === "string" ? msg.recurrence_id : "";
@@ -49,7 +49,7 @@ export const eventRoutes = {
     return this.result(id, {});
   },
 
-  // Os remédios da viagem (services/mala.js), de um compromisso ou dos Dias fora: a conta, e o que a pessoa muda na janela
+  // Os remédios da viagem (services/travel-medicine.js), de um compromisso ou dos Dias fora: a conta, e o que a pessoa muda na janela
   ...Object.fromEntries(
     ["cronologia/mala/ver", "cronologia/mala/guarda"].map((tipo) => [
       tipo,

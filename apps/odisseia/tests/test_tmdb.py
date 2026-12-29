@@ -2,21 +2,21 @@
 import unittest
 import unittest.mock as mock
 
-from tests import apoio
+from tests import support
 from integrations import tmdb as T
 
 
-def cliente(chave=apoio.CHAVE):
-    return T.TMDB(chave, f"http://127.0.0.1:{apoio.TMDB.porta}/3", f"http://127.0.0.1:{apoio.TMDB.porta}/t/p")
+def cliente(chave=support.CHAVE):
+    return T.TMDB(chave, f"http://127.0.0.1:{support.TMDB.porta}/3", f"http://127.0.0.1:{support.TMDB.porta}/t/p")
 
 
 class TestTMDB(unittest.TestCase):
     def test_chave_nas_duas_formas(self):
         self.assertTrue(cliente().testar())
-        self.assertEqual(apoio.TMDB.pedidos[-1][1]["api_key"], apoio.CHAVE)
-        self.assertTrue(cliente(apoio.TOKEN).testar())
-        self.assertEqual(apoio.TMDB.pedidos[-1][2], "Bearer " + apoio.TOKEN, "o token de leitura vai no cabeçalho")
-        self.assertNotIn("api_key", apoio.TMDB.pedidos[-1][1])
+        self.assertEqual(support.TMDB.pedidos[-1][1]["api_key"], support.CHAVE)
+        self.assertTrue(cliente(support.TOKEN).testar())
+        self.assertEqual(support.TMDB.pedidos[-1][2], "Bearer " + support.TOKEN, "o token de leitura vai no cabeçalho")
+        self.assertNotIn("api_key", support.TMDB.pedidos[-1][1])
         with self.assertRaisesRegex(T.ErroTMDB, "não aceitou a chave"):
             cliente("b" * 32).testar()
         with self.assertRaisesRegex(T.ErroTMDB, "Falta a chave"):
@@ -25,11 +25,11 @@ class TestTMDB(unittest.TestCase):
     def test_buscar(self):
         rs = cliente().buscar("mar")
         self.assertEqual([(r["tipo"], r["nome"]) for r in rs], [("serie", "Mar de Estrelas")])
-        self.assertEqual(apoio.TMDB.pedidos[-1][1]["language"], "pt-BR")
+        self.assertEqual(support.TMDB.pedidos[-1][1]["language"], "pt-BR")
         self.assertEqual([r["tipo"] for r in cliente().buscar("ana")], [], "pessoas ficam de fora")
         self.assertEqual([r["nome"] for r in cliente().buscar("a", "filme")], [])
         self.assertEqual([r["nome"] for r in cliente().buscar("farol", "filme")], ["Farol Distante"])
-        self.assertEqual([p[0] for p in apoio.TMDB.pedidos[-2:]], ["/3/search/movie", "/3/search/collection"])
+        self.assertEqual([p[0] for p in support.TMDB.pedidos[-2:]], ["/3/search/movie", "/3/search/collection"])
         self.assertEqual([r["tipo"] for r in cliente().buscar("casa", "serie")], ["serie"])
 
     def test_detalhes(self):
@@ -53,7 +53,7 @@ class TestTMDB(unittest.TestCase):
         self.assertIsNone(cliente().imagem("/nao-existe.jpg"))
         self.assertIsNone(cliente().imagem("../x.jpg"))
         self.assertIsNone(cliente().imagem("/viagem.jpg", "original"))
-        fora = T.TMDB(apoio.CHAVE, "http://127.0.0.1:9/3", "http://127.0.0.1:9", timeout=2)
+        fora = T.TMDB(support.CHAVE, "http://127.0.0.1:9/3", "http://127.0.0.1:9", timeout=2)
         with self.assertRaisesRegex(T.ErroTMDB, "internet"):
             fora.testar()
         self.assertIsNone(fora.imagem("/viagem.jpg"))
@@ -62,7 +62,7 @@ class TestTMDB(unittest.TestCase):
 class TestTMDBBordas(unittest.TestCase):
     def test_respostas_estranhas(self):
         with self.assertRaisesRegex(T.ErroTMDB, "não aceitou a chave"):
-            cliente(apoio.CHAVE_RECUSADA).testar()
+            cliente(support.CHAVE_RECUSADA).testar()
         with self.assertRaisesRegex(T.ErroTMDB, "pediu um tempo"):
             cliente().detalhes("filme", 429)
         with self.assertRaisesRegex(T.ErroTMDB, r"erro \(500\)"):
@@ -90,6 +90,6 @@ class TestColecoes(unittest.TestCase):
             cliente().colecao("x")
         with self.assertRaisesRegex(T.ErroTMDB, "não achou"):
             cliente().colecao(999)
-        fora = T.TMDB(apoio.CHAVE, f"http://127.0.0.1:{apoio.TMDB.porta}/3", "")
+        fora = T.TMDB(support.CHAVE, f"http://127.0.0.1:{support.TMDB.porta}/3", "")
         with mock.patch.object(fora, "colecoes", side_effect=T.ErroTMDB("x")):
             self.assertEqual([r["tipo"] for r in fora.buscar("grande viagem")], ["filme", "filme", "filme"], "sem as coleções, os filmes")

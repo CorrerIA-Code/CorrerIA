@@ -17,7 +17,7 @@ export const themeStyles = css`
     --rule-dot: rgba(72, 105, 160, 0.38);
     --margin: rgba(226, 88, 88, 0.55);
     --wire: #9ba1aa;
-    /* the background and the cards are the ones of the Home Assistant theme (hatema.js, the same in all the apps); the
+    /* the background and the cards are the ones of the Home Assistant theme (ha-theme.js, the same in all the apps); the
        grays come from them and the text, so every app of the family has the same background */
     --rv-r-card: 20px; /* os cantos dos 8 apps: o cartão */
     --rv-r-ctl: 12px; /* o botão, a escolha e o campo */
@@ -272,7 +272,7 @@ export const themeStyles = css`
   .item.done .lnk {
     opacity: 0.6;
   }
-  /* o que se procurou, nas linhas de Folhas: a mesma marca da busca das outras telas (o ::highlight do busca.js) */
+  /* o que se procurou, nas linhas de Folhas: a mesma marca da busca das outras telas (o ::highlight do search.js) */
   mark {
     background: color-mix(in srgb, var(--rv-accent) 26%, var(--rv-surface));
     color: inherit;
@@ -281,7 +281,7 @@ export const themeStyles = css`
   }
 
   /* ---------- search ---------- */
-  /* A busca do Buscar (era branca) com o visual do Procurar das Configurações (o .busca-rapida do busca.js): o fundo cinza, a borda fina, os cantos
+  /* A busca do Buscar (era branca) com o visual do Procurar das Configurações (o .busca-rapida do search.js): o fundo cinza, a borda fina, os cantos
      de 12 px, 50 px e a lupa dentro, à esquerda */
   .search-box {
     display: flex;
@@ -341,7 +341,7 @@ export const themeStyles = css`
     background: var(--rv-surface-2);
     color: var(--rv-muted);
   }
-  /* No Buscar, a busca com o Abrir tudo e o Fechar tudo à direita (a .busca-linha do busca.js) */
+  /* No Buscar, a busca com o Abrir tudo e o Fechar tudo à direita (a .busca-linha do search.js) */
   .busca-linha > .search-box {
     flex: 1;
     min-width: 0;

@@ -50,7 +50,7 @@ export const MosaicMixin = (Base) => class extends Base {
   _aparaFolga() {
     const p = this._folgaEm;
     if (!p || !p._folgaPx) return;
-    // 1.209.5 (o cr_sempular vermelho só no GitHub, com a folga vazia logo depois de fechar): com o título preso, a folga fica;
+    // Com o título preso, a folga fica;
     // um desenho no meio (o mosaico, os dados que chegam) não a tira antes da hora. Ela sai quando o título é solto
     const s = this._segura;
     if (s && s.el.isConnected && performance.now() <= s.ate) return;

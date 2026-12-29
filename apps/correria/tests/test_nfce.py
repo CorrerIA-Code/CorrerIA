@@ -320,7 +320,7 @@ class TestChromeCdpEServer(unittest.TestCase):
         with mock.patch.object(S, "CHROME", c), \
              mock.patch.object(S.FERR, "achar", side_effect=_achar), \
              mock.patch.object(S.FERR, "usar", side_effect=_usar), \
-             mock.patch.object(S.rondas, "_resumo_inventaria", return_value={"comodos": [{"nome": "Cozinha"}, {"nome": "Sala"}], "opcoes": {"consumiveis": True}}):
+             mock.patch.object(S.rounds, "_resumo_inventaria", return_value={"comodos": [{"nome": "Cozinha"}, {"nome": "Sala"}], "opcoes": {"consumiveis": True}}):
             st, dest = j("GET", "/api/nfce/destinos")
             self.assertEqual(st, 200)
             self.assertTrue(dest["inventario"]["ligado"])

@@ -425,7 +425,7 @@ class Notebook:
     def mandar(self, titulo, conteudo, tipo="text/markdown", origem="correria"):
         """Manda uma fonte: o texto (Markdown) ou o arquivo (bytes). Devolve {estado: enviado|repetido, fonte_id, em};
         ErroNotebook com a frase quando não dá."""
-        from integrations.planilhas_ler import sem_numeros  # aqui dentro: o planilhas_ler importa os meses daqui
+        from integrations.sheet_rows import sem_numeros  # aqui dentro: o planilhas_ler importa os meses daqui
         titulo = " ".join(sem_numeros(titulo).split())[:200] or "Sem título"
         texto = isinstance(conteudo, str)
         if texto:

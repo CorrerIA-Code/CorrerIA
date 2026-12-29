@@ -3,7 +3,7 @@
 //   {start, end, summary, description?, location?, uid?, recurrence_id?, rrule?, all_day}
 // start/end are "AAAA-MM-DD" for all-day events or ISO date-times with offset.
 import { seriesDe, emUTC, noDia } from "../data/series.js";
-import { soDia } from "./repeticao.js";
+import { soDia } from "./recurrence.js";
 
 const invalido = (m) => Object.assign(new Error(m), { code: "invalid_format" });
 const EVENT_KEYS = ["start", "end", "summary", "description", "location", "rrule"];

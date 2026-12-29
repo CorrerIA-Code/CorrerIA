@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.error, urllib.request, re, datetime
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 # A régua da skill padroes-tela (medidas.md): o elemento contra a referência do mesmo papel; [] quando iguais
 REGUA = """((novo, ref) => {
   const acha = (s, r = document) => { const e = r.querySelector(s); if (e) return e;
@@ -42,7 +42,7 @@ def start():
     procs.clear(); time.sleep(0.4)
     data = f"{SP}/crm-data"; shutil.rmtree(data, ignore_errors=True)
     os.makedirs(f"{data}/media"); os.makedirs(f"{data}/share"); os.makedirs(f"{data}/gdata")
-    subprocess.run(["python3", f"{FIX}/gerencia_dados.py", f"{data}/gdata/gerencia.json"], check=True)
+    subprocess.run(["python3", f"{FIX}/gerencia_data.py", f"{data}/gdata/gerencia.json"], check=True)
     genv = dict(os.environ, TZ="America/Sao_Paulo", GERENCIA_DEV="1", GERENCIA_PORTA="8191", GERENCIA_DATA=f"{data}/gdata", GERENCIA_SHARE=f"{data}/share/gerencia", GERENCIA_URL_INTERNA="http://127.0.0.1:8191", GERENCIA_HA_API="http://127.0.0.1:1/api")
     with open(f"{data}/g.log", "w") as saida:
         procs.append(subprocess.Popen(["python3", f"{GREPO}/app/server.py"], env=genv, stdout=saida, stderr=subprocess.STDOUT))
@@ -300,7 +300,7 @@ async def main():
         await a.locator(".bill", has_text="Internet").locator(".dose-btn").click()
         async def internet_paid(): return await a.locator(".bill.paid", has_text="Internet").count() == 1
         await wait_for(internet_paid, "#conta event paid with a check")
-        # 1.193.0 (os Anexos): o Paguei de uma conta do calendário pergunta do comprovante; Agora não pula
+        # O Paguei de uma conta do calendário pergunta do comprovante; Agora não pula
         await A.wait_for_timeout(300)
         check(await a.locator(".sheet .sheet-head", has_text="Comprovante").count() == 1, "1.193.0: o Paguei pergunta do comprovante")
         await a.locator(".sheet button", has_text="Agora não").click(); await A.wait_for_timeout(300)

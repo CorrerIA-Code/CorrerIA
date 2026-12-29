@@ -5,8 +5,8 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from services import devolucao
-from services import graficos_inventaria as graficos
+from services import return_period
+from services import charts_inventaria as graficos
 from data import files, store
 from helpers import dates, text_inventaria as text
 from integrations import notify, sensors
@@ -58,7 +58,7 @@ def bilhete_falta(it, hoje=None) -> bool:
 def prazo_devolver(it, hoje=None):
     """(tipo, até, dias) do prazo que vale agora num item comprado pela internet (devolucao.prazo); None sem ele ou
      com Controlar garantia desligado."""
-    return devolucao.prazo((it or {}).get("arrived"), it.get("warranty"), hoje or news.news_today()) if it and garantia_enabled() else None
+    return return_period.prazo((it or {}).get("arrived"), it.get("warranty"), hoje or news.news_today()) if it and garantia_enabled() else None
 
 
 # Avisar a garantia que vence (Opções › Garantia), sem a IA. Uma conferência por dia, a partir do horário, e uma mensagem só com todas as
@@ -106,7 +106,7 @@ def garantia_notice(itens, hoje, test: bool = False) -> dict:
     return {"title": "InventarIA · 📅 Garantia" + (" (teste)" if test else ""), "message": msg, "link": link if base else None}
 
 
-def devolver_logo(hoje, ate_dias: int = devolucao.AVISA) -> list[tuple[int, dict]]:
+def devolver_logo(hoje, ate_dias: int = return_period.AVISA) -> list[tuple[int, dict]]:
     """[(quantos dias faltam, o item, com o até no devolver)] do que ainda dá para devolver nos próximos dias, o que
      acaba primeiro antes: o aviso no celular (o Agora da tela mostra os 7 dias)."""
     with store.STORE.lock:
@@ -150,7 +150,7 @@ def r_garantias_notify_test(h, query):
     """Testar no meu celular, embaixo do Avisar a garantia que vence e do Avisar o prazo de devolver (só com ele, o dele)."""
     hoje = news.news_today()
     if devolver_aviso() and not garantia_aviso():
-        exemplo = {"id": "", "name": "Fone de exemplo", "devolver": (hoje + timedelta(days=devolucao.AVISA)).isoformat()}
+        exemplo = {"id": "", "name": "Fone de exemplo", "devolver": (hoje + timedelta(days=return_period.AVISA)).isoformat()}
         h.send_json({"ok": True, "sent": send_devolver_notice([exemplo], hoje, who=notify.pessoa_da_tela(h)["id"], test=True)})
         return
     exemplo = {"id": "", "name": "Geladeira de exemplo", "warranty": (hoje + timedelta(days=graficos.GAR_LOGO)).isoformat()}

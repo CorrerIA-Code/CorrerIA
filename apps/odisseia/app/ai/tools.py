@@ -3,14 +3,14 @@ import json
 import time
 from datetime import date
 
-from ai import ferramentas_odisseia as ferramentas
-from ai import ia_odisseia as IA
-from services import novidades_jogos as NV
-from services import regras as R
-from reports import relatorio_odisseia as relatorio
-from services import ritmo as RT
+from ai import tools_odisseia as ferramentas
+from ai import ai_odisseia as IA
+from services import game_news as NV
+from services import title_rules as R
+from reports import report_odisseia as relatorio
+from services import pace as RT
 from services import sagas as SG
-from integrations import streamings as ST
+from integrations import streaming_services as ST
 from data import backup
 from data import progress
 from data import store

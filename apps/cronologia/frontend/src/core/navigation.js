@@ -2,8 +2,8 @@
 import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
 import { chatFresh } from "../shared/chat.js";
 import { MENU, CONFIG_TABS, viewOf, pathOf, canonPath, underMore } from "./routes.js";
-import { outroSai } from "../screens/now/outro.js";
-import { TIPOS_LIDOS } from "../screens/calendar/lidos.js";
+import { outroSai } from "../screens/now/other-number.js";
+import { TIPOS_LIDOS } from "../screens/calendar/read-items.js";
 import { startOfDay } from "../helpers/util.js";
 import { NavigationBase } from "../shared/navigation.js";
 
@@ -20,7 +20,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     return viewOf(this._path);
   }
 
-  /** As telas do Mais e as abas das Configurações pelo nome, para o abrecaminho.js. */
+  /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
   _mapaTelas() {
     return {
       telas: [...MENU.map(([, path, nome]) => [path, nome]), ["/mais/avisos", "Férias"], ["/mais/avisos", "Dias fora"]],

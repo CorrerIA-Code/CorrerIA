@@ -57,9 +57,9 @@ export async function waitFor(fn, { timeout = 8000, every = 40, what = "conditio
 }
 
 // No Windows, o kill do Node encerra o processo na hora: o app não recebe o SIGTERM, não grava o que ficou para depois e
-// não deixa a cobertura dele. Lá o app sobe com um canal de mensagens (sinal-windows.mjs) e o stop() manda o SIGTERM por ele.
+// não deixa a cobertura dele. Lá o app sobe com um canal de mensagens (windows-signal.mjs) e o stop() manda o SIGTERM por ele.
 const WIN = process.platform === "win32";
-const SINAL_WIN = pathToFileURL(path.join(ROOT, "tests", "integration", "sinal-windows.mjs")).href;
+const SINAL_WIN = pathToFileURL(path.join(ROOT, "tests", "integration", "windows-signal.mjs")).href;
 
 function launch(name, file, env, sinal = false) {
   const args = sinal ? ["--import", SINAL_WIN, file] : [file];

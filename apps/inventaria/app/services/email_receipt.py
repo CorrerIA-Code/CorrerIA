@@ -1,15 +1,15 @@
 """A nota de um item no e-mail, pelo CorrerIA."""
 import re
 
-from integrations import nota_email
-from services import seguro
+from integrations import receipt_mail
+from services import insurance
 from ai import requests_inventaria as requests, usage
 from data import clean, files, store
 from integrations import apps as integrations_apps, correria_browser
 from services import attachments as services_attachments, market_price
 import settings
 
-# --: a nota que falta está no e-mail da pessoa. Quem procura é o CorrerIA, com o Gmail ligado lá (nota_email.py)
+# --: a nota que falta está no e-mail da pessoa. Quem procura é o CorrerIA, com o Gmail ligado lá (receipt_mail.py)
 NOTA_ESPERA = 60
 
 
@@ -37,10 +37,10 @@ def _nota_item(iid: str) -> dict:
 def nota_procurar(iid: str, quem: str, termos: str = "") -> dict:
     """POST /api/items/<id>/nota {procurar}: os e-mails que podem ser o da nota, do mais provável para o menos."""
     it = _nota_item(iid)
-    procurado = " ".join(str(termos or "").split())[:200] or nota_email.termos(it)
-    loja = seguro.compra(it)[0]
+    procurado = " ".join(str(termos or "").split())[:200] or receipt_mail.termos(it)
+    loja = insurance.compra(it)[0]
     r = correria_browser.correria_chrome_chamar("POST", "/api/central/nota/procurar", {"quem": quem, "nome": procurado, "loja": loja, "dia": market_price.conserto_dia(it)}, NOTA_ESPERA)
-    return {"procurado": procurado, "emails": nota_email.lista(r)}
+    return {"procurado": procurado, "emails": receipt_mail.lista(r)}
 
 
 def nota_pegar(iid: str, quem: str, email: str) -> dict:
@@ -48,13 +48,13 @@ def nota_pegar(iid: str, quem: str, email: str) -> dict:
     data e a loja). ler: o arquivo que falta a IA ler."""
     it = _nota_item(iid)
     r = correria_browser.correria_chrome_chamar("POST", "/api/central/nota/pegar", {"quem": quem, "email": str(email or "")}, NOTA_ESPERA)
-    sug, pdfs, guardado = {}, [x for x in nota_email.arquivos(r, "pdf") if clean.tipo_do_arquivo(x[1]) == "application/pdf"], ""
-    for _, dado in nota_email.arquivos(r, "xml")[:1]:
-        sug = services_attachments.anexo_sugestoes(nota_email.do_xml(dado, it))
+    sug, pdfs, guardado = {}, [x for x in receipt_mail.arquivos(r, "pdf") if clean.tipo_do_arquivo(x[1]) == "application/pdf"], ""
+    for _, dado in receipt_mail.arquivos(r, "xml")[:1]:
+        sug = services_attachments.anexo_sugestoes(receipt_mail.do_xml(dado, it))
     out = {"item": it}
     if pdfs:
         antes = {a["file"] for a in clean.clean_anexos(it.get("anexos"))}
-        out["item"] = services_attachments.anexo_guardar(iid, pdfs[0][1], nota_email.nome_do_pdf(pdfs[0][0], str(r.get("loja") or "")))
+        out["item"] = services_attachments.anexo_guardar(iid, pdfs[0][1], receipt_mail.nome_do_pdf(pdfs[0][0], str(r.get("loja") or "")))
         guardado = next((a["file"] for a in clean.clean_anexos(out["item"].get("anexos")) if a["file"] not in antes), "")
     ler = guardado if guardado and "valor" not in sug and requests.ai_enabled() else ""
     if not pdfs and "valor" not in sug and requests.ai_enabled() and r.get("texto"):

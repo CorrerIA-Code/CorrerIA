@@ -1,13 +1,13 @@
 """A Conversa: as mensagens, o que ela vê e as mudanças que propõe."""
 import time
-from shared import uma_vez
+from shared import only_once
 from datetime import date
 
 from services import calc
 from ai import chat
-from services import graficos_gerencia as graficos
-from services import oportunidades
-from services import promocoes
+from services import charts_gerencia as graficos
+from services import rate_opportunities
+from services import promotion_search
 from ai import prompts, reading, requests_gerencia as requests, usage
 from data import store
 from integrations import apps, bill_emails, home_assistant
@@ -40,7 +40,7 @@ CHAT_MAX_ARQ = 6
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou), a tela manda de novo com o mesmo número, e a mensagem não
 # entra em dobro na conversa nem vai duas vezes à IA
-CHAT_UMA_VEZ = uma_vez.UmaVez()
+CHAT_UMA_VEZ = only_once.UmaVez()
 
 
 def chat_enviar(corpo, usuario=None):
@@ -131,7 +131,7 @@ def chat_extras(d):
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (dicas):", e)
     try:
-        av = oportunidades.avaliar(investment_offers.oport_todas(d, investment_offers.oport_ler()), d) if investment_offers.oport_on(d) else []
+        av = rate_opportunities.avaliar(investment_offers.oport_todas(d, investment_offers.oport_ler()), d) if investment_offers.oport_on(d) else []
         if av:
             un = {"pos": "% do CDI", "pre": "% ao ano", "ipca": "IPCA +"}
             L.append("Oportunidades de investimento (o rendimento como o de um CDB, antes do IR; * passa do que a pessoa quer):")
@@ -147,7 +147,7 @@ def chat_extras(d):
             ps = promotions.promos_estado(d, disparar=False).get("promocoes") or []
             if ps:
                 L.append("Assinaturas em promoção nos aparelhos da casa:")
-                L += ["- " + promocoes.linha(x["nome"], x) + (f", até {x['ate']}" if x.get("ate") else "") for x in ps[:10]]
+                L += ["- " + promotion_search.linha(x["nome"], x) + (f", até {x['ate']}" if x.get("ate") else "") for x in ps[:10]]
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (promoções):", e)
     try:  # Os sinais vermelhos dos Gráficos (a renda comprometida, o mês no vermelho, o cartão no limite)

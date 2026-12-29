@@ -3,7 +3,7 @@
 As regras do programa do site (`site/`): a entrada, os avisos, os lugares, os aparelhos e a ligação com o Home Assistant. Os nomes `lib/…` são de `site/app/lib/`; os `.py`, de `apps/correria/app/`.
 
 - **O site do CorrerIA**: fora do Home Assistant, os 8 abrem em `/correria/<app>` (a pasta `site/` da raiz). A lista de apps da barra
-  lateral e a do nome no alto são do `shared/web/appsdosite.js`, que só aparece com `window.parent.correriaSite`.
+  lateral e a do nome no alto são do `shared/web/site-apps.js`, que só aparece com `window.parent.correriaSite`.
   Cartão ou frase que só existe com o Home Assistant pergunta ao `appsDoSite.casa()` (`ha`, `aparelhos`) antes de aparecer.
 - **A base e os aparelhos do site** são duas escolhas (`Ponte.modo()`; na tela, `appsDoSite.casa()`: `ha` e `aparelhos`): `ha` (tudo vem do Home Assistant), `site` (sem ele) e `aparelhos` (a base no site,
   e ele só com as luzes, as portas e os sensores); vazio, ninguém escolheu ainda e os apps esperam. `lib/house.js` guarda as listas e as agendas em `dados/site/casa/`,

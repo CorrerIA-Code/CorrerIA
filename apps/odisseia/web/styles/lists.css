@@ -82,7 +82,7 @@ textarea.inp.umalinha::placeholder { white-space: nowrap; overflow: hidden; text
 /* ---------- Configurações › Aparência (o tema e a cor, como nos outros apps) */
 .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 /* O Tema com a letra e o ícone dos outros botões de escolha, e o ícone cabe também em 320 px; quem ajusta o nome que não cabe, medindo, é só o
-   semcorte.js */
+   no-clipping.js */
 .temas button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: var(--altura); padding: 6px; border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 14px/1.2 var(--font); }
 .temas button .ic { width: 17px; height: 17px; }
 @media (max-width: 340px) { .temas button { gap: 4px; } }

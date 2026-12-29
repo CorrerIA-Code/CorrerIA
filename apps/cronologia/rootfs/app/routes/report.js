@@ -1,12 +1,12 @@
 // Os Gráficos, o Relatório e a Folha para o médico, na tela e em PDF.
-import { NAO_ABRIU } from "../shared/dados-aviso.js";
+import { NAO_ABRIU } from "../shared/data-notice.js";
 import { HA_FORA } from "../shared/ha.js";
 import { foldText } from "../services/kinds.js";
-import { rangeFromKey, cronologiaReportData, cronologiaReportPdf } from "../reports/relatorio.js";
-import { cartoesDoRelatorio } from "../reports/relatorio-textos.js";
-import { chaveDe } from "../services/medidas-regras.js";
-import { FOLHA_DIAS, comecos, dosesDe, pessoasDaFolha, dadosDaFolha, folhaPdf } from "../reports/folha-medica.js";
-import { repeteTexto } from "../ai/ferramentas.js";
+import { rangeFromKey, cronologiaReportData, cronologiaReportPdf } from "../reports/report.js";
+import { cartoesDoRelatorio } from "../reports/report-texts.js";
+import { chaveDe } from "../services/measure-rules.js";
+import { FOLHA_DIAS, comecos, dosesDe, pessoasDaFolha, dadosDaFolha, folhaPdf } from "../reports/doctor-sheet.js";
+import { repeteTexto } from "../ai/tools.js";
 import { download, log, sendJson } from "../shared/http.js";
 import { store, ha, dizer, calStates, arquivos, historico, coded } from "../services/context.js";
 import { home } from "../services/wiring.js";

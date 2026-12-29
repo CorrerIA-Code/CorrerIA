@@ -1,5 +1,5 @@
 /* O que se muda no OdisseIA da demonstração: os títulos, as categorias e as opções, na memória. As regras inteiras ficam no servidor
-   (odisseia/app/regras.py); aqui, só o que a tela precisa para responder ao toque. */
+   (odisseia/app/title_rules.py); aqui, só o que a tela precisa para responder ao toque. */
 (function () {
   const D = window.DEMONSTRACAO, E = D.guardado("api/estado"), NAO = "Na demonstração, isto não é guardado.";
   const agora = () => {

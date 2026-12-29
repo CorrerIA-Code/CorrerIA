@@ -6,13 +6,13 @@ import unittest
 import unittest.mock as mock
 
 from tests.base import ServidorFalso, importar_servidor
-from tests import test_direto as TD
+from tests import test_direct as TD
 from tests.test_central import CLAUDE, GEMINI, Base
 
 S = importar_servidor()
-from ai import direto as D  # noqa: E402
-from ai import modelos as MD  # noqa: E402
-from ai import provedores as P  # noqa: E402
+from ai import direct as D  # noqa: E402
+from ai import model_list as MD  # noqa: E402
+from ai import provider_apis as P  # noqa: E402
 
 CHATGPT = "sk-proj-chave-de-teste-" + "w" * 40
 USO = {"input_tokens": 1000, "output_tokens": 200, "input_tokens_details": {"cached_tokens": 700, "cache_write_tokens": 100}}
@@ -234,7 +234,7 @@ class TestModelos(unittest.TestCase):
 
 class Servidor(ComOpenAI, Base):
     def post(self, rota, corpo):
-        from tests.test_servidor import pedir_url
+        from tests.test_server import pedir_url
         st, r = pedir_url(self.url + "/api/" + rota, "POST", corpo)
         return st, json.loads(r or b"{}")
 
@@ -293,7 +293,7 @@ class TestServidor(Servidor):
         self.assertEqual([u["tipo"] for u in S.USO.resumo()["ultimas"][:3]], ["fala:correria:chatgpt", "arquivo:chatgpt", "pesquisa:chatgpt"])
         custo = S.custo_estado()
         self.assertEqual((custo["sem_preco"], {t["ia"] for t in custo["tipos"]}), ([], {"chatgpt"}))
-        with self.assertRaisesRegex(S.fala.ErroFala, "recusou a chave do ChatGPT"):
+        with self.assertRaisesRegex(S.speech_text.ErroFala, "recusou a chave do ChatGPT"):
             S.FALA.texto(bytes(32000), "wav", "correria.chatgpt")
 
     def test_a_central_dos_apps(self):

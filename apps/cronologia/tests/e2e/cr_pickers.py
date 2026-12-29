@@ -1,16 +1,16 @@
 import re
 # CronologIA 1.63.0, two rules of all the apps of the family:
 # - Caixas de seleção no visual do app: no window of the phone. The times and dates are fields like the others (no
-#   AM/PM, no mm/dd/yyyy) that open the app's window (whenpick.js, the look of the boxes of selectsheet.js): the 24
+#   AM/PM, no mm/dd/yyyy) that open the app's window (when-picker.js, the look of the boxes of select-sheet.js): the 24
 #   hours and the minutes, or a month; the Back of the phone, the X, a tap outside and Esc close only it. No
-#   <input type=time|date> nor <datalist> on any screen; every box goes through selectsheet.js; the box closed looks
+#   <input type=time|date> nor <datalist> on any screen; every box goes through select-sheet.js; the box closed looks
 #   like the other fields (height, corners, arrow), light and dark, 390 and 320 px, nothing cut.
 # - Inativos no fim, recolhidos: the hidden calendars last, under Ocultos (n), closed until tapped.
 import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 from pick_lib import pick_time, pick_date, field_of, value
 
 today = datetime.date.today()

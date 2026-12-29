@@ -1,17 +1,17 @@
 """A ligação com o CorrerIA: a chave, o arquivo na pasta share e o endereço da tela."""
 import os
 
-from services import regras as R
+from services import title_rules as R
 from ai import tools
 from data import store
 from integrations import gamerpower
 import settings
-from shared import arquivos
-from shared import ligacao
+from shared import safe_files
+from shared import app_link
 
 # ---------------------------------------------------------------- CorrerIA (o WhatsApp e qualquer IA com MCP)
 
-class Conexao(ligacao.Conexao):
+class Conexao(app_link.Conexao):
     def __init__(self):
         super().__init__(settings.DATA_DIR, settings.SHARE_DIR, "correria", {
             "app": "odisseia", "nome": "OdisseIA", "ferramentas": "/api/integracao/ferramentas",
@@ -69,7 +69,7 @@ def notar_ingress(headers):
         return
     TELA["v"] = p
     try:
-        arquivos.gravar(settings.TELA_ARQ, p, 0o600)
+        safe_files.gravar(settings.TELA_ARQ, p, 0o600)
     except OSError as e:  # só depois de reiniciar ele falta, até a tela abrir de novo
         settings.log("Não consegui guardar o endereço da tela:", e)
     publicar_correria()

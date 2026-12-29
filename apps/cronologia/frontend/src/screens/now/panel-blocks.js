@@ -258,7 +258,7 @@ export const PanelBlocks = (Base) =>
       if (q.tempo) return this._pnTempo(q, bloco);
       const nums = q.linhas.filter((l) => typeof l.n === "number");
       const max = nums.length ? Math.max(...nums.map((l) => l.n)) : 0;
-      // 1.197.0 (o CorrerIA 1.135.0): a linha com de (a bateria, a umidade: de 0 a 100) vai na escala dela
+      // A linha com de (a bateria, a umidade: de 0 a 100) vai na escala dela
       const escala = (l) => (l.de > 0 ? l.de : max);
       const barras = nums.some((l) => escala(l) > 0);
       let k = 0;
@@ -333,7 +333,7 @@ export const PanelBlocks = (Base) =>
         };
         return html`<div class="pn-vnum" style=${`--k:${k}`}>${q.linhas.map(um)}</div>`;
       }
-      /* 1.197.0 (o CorrerIA 1.135.0): de, a escala da linha (a bateria, a umidade: de 0 a 100); ref, a marca de outro dia (o de
+      /* De, a escala da linha (a bateria, a umidade: de 0 a 100); ref, a marca de outro dia (o de
          ontem dos medidores), que entra na escala: um medidor só não enche mais a barra toda */
       if (vis === "barras") {
         const ns = ls.filter((l) => typeof l.n === "number").map((l) => Math.max(l.n, typeof l.ref === "number" ? l.ref : 0));
@@ -356,7 +356,7 @@ export const PanelBlocks = (Base) =>
         });
         return html`${hero}${ls.length
           ? html`<ul class="pn-vest">${ls.map((l) => {
-              // 1.197.0 (o CorrerIA 1.135.0): o tom que chega decide (o Tocando agora manda o dele: o nome da música não é
+              // O tom que chega decide (o Tocando agora manda o dele: o nome da música não é
               // alerta); sem ele, as palavras: o alerta em vermelho, o seguro em verde, o resto na cor do app
               const tom = l.tom || (VIS_ALERTA.test(`${l.nome} ${l.valor}`) ? "atrasado" : VIS_OK.test(l.valor) ? "hoje" : "");
               return html`<li class=${tom === "atrasado" ? "alerta" : tom === "hoje" ? "ok" : ""}><i class="pn-vdot" aria-hidden="true"></i><span><b>${l.nome}</b>${l.valor ? html`<small>${l.valor}</small>` : nothing}</span></li>`;

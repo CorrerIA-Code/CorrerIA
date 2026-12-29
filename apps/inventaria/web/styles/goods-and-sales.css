@@ -172,12 +172,12 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
   dialog.modal.chat::backdrop { background: rgba(0, 0, 0, .12); backdrop-filter: none; }
 }
 
-/* o Abrir tudo e o Fechar tudo (o dobrartudo.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
+/* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
 .dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
-/* Nas janelas, no alto (o dobrartudo.js põe), mantendo a linha fina à esquerda do botão */
+/* Nas janelas, no alto (o fold-all.js põe), mantendo a linha fina à esquerda do botão */
 .dlg-b > .dobrar-linha.dt-janela { margin: -6px 0 10px; }
 /* O Abrir tudo e o Fechar tudo no cabeçalho, antes do X, sem a linha fina; numa tela estreita, só o ícone */
 .dlg-h > .dobrar-tudo.dt-cab { flex: none; margin-left: auto; }
@@ -190,7 +190,7 @@ dialog button:focus-visible, dialog [role="radio"]:focus-visible { outline: 2px 
 .busca-linha > .busca-rapida, .busca-linha > form { flex: 1; min-width: 0; }
 .busca-linha > .dobrar-tudo { flex: none; }
 
-/* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+/* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de uma lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o restoreFocus), nada: o campo
    de texto fica só com a borda dele. */
 .irow:focus-visible, .rrow:focus-visible, .menu-row:focus-visible, .catrow:focus-visible, .ab-row:focus-visible, .zone-h:focus-visible,

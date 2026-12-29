@@ -1,12 +1,12 @@
-// frontend/src/components/whenpick.js (horário e data no visual do app) and offfold.js (inativos no fim, recolhidos), and a look at every screen's
+// frontend/src/components/when-picker.js (horário e data no visual do app) and off-fold.js (inativos no fim, recolhidos), and a look at every screen's
 // source: no box, time or date of the phone.
 import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "./_source.mjs";
 import { text, render, click } from "./_lit.mjs";
-import { normTime, dateText, monthDays, timeField, dateField } from "../frontend/src/components/whenpick.js";
-import { offFold } from "../frontend/src/components/offfold.js";
+import { normTime, dateText, monthDays, timeField, dateField } from "../frontend/src/components/when-picker.js";
+import { offFold } from "../frontend/src/components/off-fold.js";
 import { at } from "./helpers.mjs";
 
 describe("whenpick: the values", () => {
@@ -69,14 +69,14 @@ describe("offFold: the section of the off ones", () => {
 
 describe("no box, time or date of the phone in the screens", () => {
   const dir = new URL("../frontend/src/", import.meta.url);
-  const files = readdirSync(dir).filter((f) => f.endsWith(".js") && !/(styles\/.*|whenpick|selectsheet)\.js$/.test(f));
+  const files = readdirSync(dir).filter((f) => f.endsWith(".js") && !/(styles\/.*|when-picker|select-sheet)\.js$/.test(f));
   const src = files.map((f) => [f, readFileSync(new URL(f, dir), "utf8")]);
   it("no <datalist>, <input type=time|date|datetime-local|month|week> nor showPicker", () => {
     for (const [f, s] of src) {
       assert.doesNotMatch(s, /<datalist|\blist=\$\{|type="(time|date|datetime-local|month|week)"|showPicker/, f);
     }
   });
-  it("every <select> has the look of the app (class select) and opens the sheet of selectsheet.js", () => {
+  it("every <select> has the look of the app (class select) and opens the sheet of select-sheet.js", () => {
     let n = 0;
     for (const [f, s] of src) {
       for (const m of s.matchAll(/<select\b[^>]*>/g)) {
@@ -89,6 +89,6 @@ describe("no box, time or date of the phone in the screens", () => {
     const css = readFileSync(new URL("styles.js", dir), "utf8");
     assert.match(css, /select:not\(\[multiple\]\) \{\s*pointer-events: none;/, "inside the shadow root, the tap never reaches the box");
     const main = readFileSync(new URL("main.js", dir), "utf8");
-    assert.ok(main.indexOf("selectsheet.js") < main.indexOf("whenpick.js") && main.indexOf("whenpick.js") < main.indexOf("cronologia-app.js"), "their Back before the app's");
+    assert.ok(main.indexOf("select-sheet.js") < main.indexOf("when-picker.js") && main.indexOf("when-picker.js") < main.indexOf("cronologia-app.js"), "their Back before the app's");
   });
 });

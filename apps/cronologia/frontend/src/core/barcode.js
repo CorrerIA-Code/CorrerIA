@@ -93,7 +93,7 @@ export const BarcodeMixin = (Base) => class extends Base {
     const t = (e.composedPath && e.composedPath()[0]) || e.target;
     if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
-    // 1.224.0 (a tecla / nos 8 apps): o Procurar da tela em que a pessoa está (o do Agora abre a busca na primeira letra); sem ele, a busca de sempre
+    // O Procurar da tela em que a pessoa está (o do Agora abre a busca na primeira letra); sem ele, a busca de sempre
     const raiz = this.renderRoot;
     const aqui = raiz && raiz.querySelectorAll ? [...raiz.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
     if (aqui) aqui.focus();

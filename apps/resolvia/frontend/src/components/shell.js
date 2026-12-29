@@ -1,12 +1,12 @@
 // A moldura do app: a barra de baixo, a lateral, o alto da tela, a marca, o botão de adicionar e os avisos. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { BUSCA_NADA, temTudo } from "../shared/busca.js";
+import { BUSCA_NADA, temTudo } from "../shared/search.js";
 import { colorVars, fold, plural, greeting } from "../helpers/util.js";
 import { VERSION, JANELAS_LARGAS } from "../core/labels.js";
 import { icon, IN_MORE, LADO_CURTO, store } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 
-// 2.65.0 (padrão da família): o título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
+// O título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
 const PAGE_IC = { Agora: "clock", Tarefas: "square-check-big", Catálogo: "list-todo", Mais: "ellipsis", Listas: "list-checks", "Gráficos": "chart-column", "Configurações": "settings-2", Sobre: "info", "Relatório": "clipboard-list" };
 /** O que o número em vermelho do Agora diz a quem ouve a tela. */
 const precisam = (n) => `${plural(n, "item precisa", "itens precisam")} de atenção`;
@@ -84,7 +84,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     const sideQ = fold((this._sideQ || "").trim());
     const sideShown = lists.filter((l) => temTudo(l.name, sideQ));
     const cur = view.name === "graficos" || view.name === "relatorio" ? view.name : IN_MORE.includes(view.name) ? "more" : view.name;
-    // O data-caminho do abanova.js
+    // O data-caminho do new-tab.js
     const item = (name, path, label, ic, badge = 0, key = "") => html`<button class="side-link" data-caminho=${path || "/"} aria-current=${cur === name ? "page" : "false"} @click=${() => this._goTab(path)} title=${this._ladoCurto ? label : nothing}>
       ${icon(ic)}<span>${label}</span>${badge ? html`<span class="side-badge" aria-label=${precisam(badge)}>${badge > 99 ? "99+" : badge}</span>` : nothing}${key ? html`<kbd>${key}</kbd>` : nothing}
     </button>`;
@@ -141,7 +141,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     </header>${title === "Agora" ? this._dadosCard() : nothing}`;
   }
 
-  /** The top line of every screen (PADROES.md, «O alto das telas»): the app, the hello, Conversar and Falar. */
+  /** The top line of every screen: the app, the hello, Conversar and Falar. */
   _renderBrandRow(name, micList = undefined) {
     return html`<div class="head-row"><p class="eyebrow">${this._marca("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn(micList)}${this._renderTopActs()}</div>`;
   }

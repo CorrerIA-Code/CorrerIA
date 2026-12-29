@@ -1,8 +1,8 @@
 """Os dados da casa no banco: abrir, ler, salvar, as versões anteriores e a volta de um arquivo que não abre."""
-from shared import banco
+from shared import database
 import filecmp
 import json
-from shared import novidades
+from shared import release_notes
 import os
 import re
 import shutil
@@ -14,15 +14,15 @@ from services import calc
 from data import house
 from integrations import sensors
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 TRAVA = threading.RLock()
 ultima_versao = 0.0
-NOVIDADES = novidades.ler()  # as novidades da versão que está rodando e das cinco anteriores, para o Sobre
+NOVIDADES = release_notes.ler()  # as novidades da versão que está rodando e das cinco anteriores, para o Sobre
 
 
-# Um banco só, o /data/gerencia.db (banco.py). As senhas dos PDFs, as chaves, a ligação com os bancos e o que vem da internet e se refaz sozinho
+# Um banco só, o /data/gerencia.db (database.py). As senhas dos PDFs, as chaves, a ligação com os bancos e o que vem da internet e se refaz sozinho
 # continuam em arquivos
 DOCS = {
     "dados": {"arquivo": "gerencia.json", "listas": {k: k for k in settings.LISTAS}, "principal": True,
@@ -40,7 +40,7 @@ def _nome_de(tabela, chave, coluna="$.nome"):
 
 
 def _colunas(tabela, campos, extra=""):
-    return banco.colunas(tabela, [(n, c.replace("{t}", tabela)) for n, c in campos], extra)
+    return database.colunas(tabela, [(n, c.replace("{t}", tabela)) for n, c in campos], extra)
 
 
 _CONTA = ("(SELECT json_extract(b.dados, '$.nome') || coalesce(' · ' || nullif(json_extract(c.value, '$.pessoa'), ''), '') FROM bancos b, "
@@ -62,17 +62,17 @@ VISOES = {
     "v_contas": "SELECT json_extract(c.value, '$.id') AS id, json_extract(b.dados, '$.nome') AS banco, json_extract(c.value, '$.pessoa') AS pessoa, "
                 "json_extract(c.value, '$.cartao') AS tem_cartao, json_extract(c.value, '$.limite') AS limite, json_extract(c.value, '$.fechamento') AS fecha_dia, "
                 "json_extract(c.value, '$.vencimento') AS vence_dia FROM bancos b, json_each(b.dados, '$.contas') c ORDER BY b.ordem, c.key",
-    "v_categorias": banco.colunas("categorias", [("id", "id"), ("nome", "$.nome"), ("tipo", "$.tipo"), ("limite_por_mes", "$.limite"), ("cor", "$.cor")]),
-    "v_patrimonio": banco.colunas("historico", [("dia", "$.d"), ("total", "$.total"), ("meu", "$.meu"), ("de_terceiros", "$.terceiros")]),
-    "v_horas": banco.colunas("horas", [("id", "id"), ("data", "$.data"), ("horas", "$.horas"), ("inicio", "$.ini"), ("fim", "$.fim"), ("pausa_min", "$.pausa"), ("observacao", "$.obs")]),
-    "v_beneficios": banco.colunas("beneficios", [
+    "v_categorias": database.colunas("categorias", [("id", "id"), ("nome", "$.nome"), ("tipo", "$.tipo"), ("limite_por_mes", "$.limite"), ("cor", "$.cor")]),
+    "v_patrimonio": database.colunas("historico", [("dia", "$.d"), ("total", "$.total"), ("meu", "$.meu"), ("de_terceiros", "$.terceiros")]),
+    "v_horas": database.colunas("horas", [("id", "id"), ("data", "$.data"), ("horas", "$.horas"), ("inicio", "$.ini"), ("fim", "$.fim"), ("pausa_min", "$.pausa"), ("observacao", "$.obs")]),
+    "v_beneficios": database.colunas("beneficios", [
         ("id", "id"), ("nome", "$.nome"), ("tipo", "$.tipo"), ("total", "$.total"), ("moeda", "$.moeda"), ("renova", "$.renova"), ("condicao", "$.condicao"), ("site", "$.site")]),
     "v_cofrinhos": "SELECT json_extract(k.dados, '$.nome') AS cofrinho, json_extract(m.value, '$.data') AS data, json_extract(m.value, '$.nome') AS nome, "
                    "json_extract(m.value, '$.valor') AS valor FROM cofrinhos k, json_each(k.dados, '$.mov') m ORDER BY k.ordem, m.key",
-    "v_financiamentos": banco.colunas("financiamentos", [
+    "v_financiamentos": database.colunas("financiamentos", [
         ("id", "id"), ("nome", "$.nome"), ("tipo", "$.tipo"), ("valor", "$.valor"), ("juros", "$.juros"), ("juros_por", "$.juros_em"), ("vezes", "$.vezes"),
         ("primeira_parcela", "$.primeira")]),
-    "v_uso_ia": banco.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.calls"), ("tokens", "$.tokens"), ("segundos", "$.seconds"), ("erros", "$.errors"),
+    "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.calls"), ("tokens", "$.tokens"), ("segundos", "$.seconds"), ("erros", "$.errors"),
                                               ("sem_limite", "$.quota"), ("custo_dolar", "$.custo_usd")]),
 }
 
@@ -80,10 +80,10 @@ VISOES = {
 def _ficou_de_fora(texto):
     """O banco e um gerencia.json de uma versão antiga, os dois com dados: o que não vale mais vai para as Versões anteriores."""
     os.makedirs(settings.VERSOES, exist_ok=True)
-    arquivos.gravar(os.path.join(settings.VERSOES, f"gerencia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), texto, 0o600)
+    safe_files.gravar(os.path.join(settings.VERSOES, f"gerencia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), texto, 0o600)
 
 
-BANCO = banco.Banco(settings.DATA_DIR, "gerencia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
+BANCO = database.Banco(settings.DATA_DIR, "gerencia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
 
 
 # Os dados que existem e não abrem (o cartão com defeito, a luz que caiu). A cópia deles fica ao lado (gerencia.db.ruim-<quando>, que nada
@@ -140,7 +140,7 @@ def _arquivo_ruim(e):
 
 def _abrir_versao(caminho):
     """Uma versão anterior, como está gravada. ValueError: cortada, vazia ou de outra coisa."""
-    bruto = arquivos.ler_json(caminho)
+    bruto = safe_files.ler_json(caminho)
     if not isinstance(bruto, dict):
         raise ValueError("o arquivo não tem os dados do GerencIA")
     return bruto
@@ -161,7 +161,7 @@ def _voltar_versao():
                 continue
             bruto["rev"] = int(time.time())
             BANCO.repor("dados", bruto)
-            arquivos.gravar(VOLTOU_ARQ, json.dumps({"em": em, "versao": nome or ""}))
+            safe_files.gravar(VOLTOU_ARQ, json.dumps({"em": em, "versao": nome or ""}))
         except (OSError, ValueError) as e:
             settings.log("Não consegui voltar à", nome or "cópia do dia", e)
             continue
@@ -179,7 +179,7 @@ def dados_aviso():
         return {"nao_abriu": True}
     sem = {"sem_banco": True} if BANCO.falhou else {}  # Não passaram para o banco: seguem nos arquivos de antes
     try:
-        v = arquivos.ler_json(VOLTOU_ARQ)
+        v = safe_files.ler_json(VOLTOU_ARQ)
     except (OSError, ValueError):
         return sem
     return dict(sem, voltou=str(v["em"])) if isinstance(v, dict) and v.get("em") else sem
@@ -192,7 +192,7 @@ def com_aviso(d):
 
 def esquecer_volta():
     """O Entendi do cartão, ou os dados que vieram de outro lugar (importar, restaurar, começar do zero)."""
-    arquivos.apagar(VOLTOU_ARQ)
+    safe_files.apagar(VOLTOU_ARQ)
 
 
 def ler_certo():
@@ -259,7 +259,7 @@ def guardar_versao(motivo="auto", forcar=False):
     os.makedirs(settings.VERSOES, exist_ok=True)
     nome = f"gerencia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{motivo}.json"
     try:
-        arquivos.gravar(os.path.join(settings.VERSOES, nome), BANCO.texto("dados"), 0o600)
+        safe_files.gravar(os.path.join(settings.VERSOES, nome), BANCO.texto("dados"), 0o600)
     except ValueError:  # o que não abre não vira versão
         return None
     ultima_versao = time.time()

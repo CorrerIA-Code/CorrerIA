@@ -5,15 +5,15 @@ import secrets
 import time
 from datetime import datetime, timedelta
 
-from services import compras
+from services import purchase_notices
 from integrations import emails
 from data import store
 from integrations import bill_emails, home_assistant
 from services import savings_tips
 import settings
-from shared import aviso_celular, ws_ha
+from shared import phone_notice, ws_ha
 
-# As compras do cartão pelo aviso do banco (o compras.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
+# As compras do cartão pelo aviso do banco (o purchase_notices.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
 # conferir com as do e-mail; o texto do aviso não se guarda.
 COMPRAS_MAX = 300
 _cels = {"t": 0, "v": None}
@@ -31,9 +31,9 @@ def compras_celulares(forcar=False):
         reg = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/entity_registry/list"})
         dev = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/device_registry/list"})
         estados = home_assistant.ha_request("GET", "/states")
-        achados = compras.celulares(reg, dev, estados)
-        donos, pelo_aparelho = {c: p["nome"] for p in savings_tips.AVISOS.pessoas() for c in p["celulares"]} if achados else {}, compras.donos(reg, estados)
-        v = [{"ent": x["ent"], "nome": x["nome"], "pessoa": donos.get("mobile_app_" + aviso_celular.slug(x["aparelho"])) or pelo_aparelho.get(x["ent"], "")} for x in achados]
+        achados = purchase_notices.celulares(reg, dev, estados)
+        donos, pelo_aparelho = {c: p["nome"] for p in savings_tips.AVISOS.pessoas() for c in p["celulares"]} if achados else {}, purchase_notices.donos(reg, estados)
+        v = [{"ent": x["ent"], "nome": x["nome"], "pessoa": donos.get("mobile_app_" + phone_notice.slug(x["aparelho"])) or pelo_aparelho.get(x["ent"], "")} for x in achados]
     except Exception as e:  # noqa: BLE001
         settings.log("Compras do cartão: não consegui ver os celulares do Home Assistant:", e)
         return _cels["v"]
@@ -70,8 +70,8 @@ def compra_chegou(estado):
     d, ent = store.ler(), str(estado.get("entity_id") or "")
     if d["ajustes"].get("compras") is not True or ent in d["ajustes"]["compras_fora"]:
         return None
-    x = compras.do_sensor(estado, [b.get("nome") for b in d.get("bancos", [])])
-    hora = compras.quando(estado) if x else None
+    x = purchase_notices.do_sensor(estado, [b.get("nome") for b in d.get("bancos", [])])
+    hora = purchase_notices.quando(estado) if x else None
     if not x or not timedelta(days=-1) < datetime.now() - hora < timedelta(days=1):
         return None
     a = estado["attributes"]

@@ -87,7 +87,7 @@ button.zone-h .seta { color: var(--muted); flex: none; transition: transform .2s
 .field { position: relative; }
 .field > select.fora { position: absolute; left: 0; top: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .pick-grid .pk { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; min-width: 0; padding: 6px 10px; border: 1.5px solid var(--line-2); border-radius: var(--r);
-  background: var(--surface); color: var(--ink-2); font: 500 14px/1.2 var(--font); text-align: center; cursor: pointer; } /* Sem partir a palavra no meio («Lavander-ia»): quando não cabe, quem mede é o semcorte.js */
+  background: var(--surface); color: var(--ink-2); font: 500 14px/1.2 var(--font); text-align: center; cursor: pointer; } /* Sem partir a palavra no meio («Lavander-ia»): quando não cabe, quem mede é o no-clipping.js */
 .pick-grid .pk svg { flex: none; }
 .pick-grid .pk.on { background: var(--tag); border-color: var(--tag-edge); color: var(--tag-ink); font-weight: 600; }
 /* O banco e a categoria com a cor do GerencIA: o pontinho e, marcado, o fundo na cor */
@@ -117,10 +117,10 @@ button.zone-h .seta { color: var(--muted); flex: none; transition: transform .2s
 /* A barra na largura do cartão */
 .seg.agrupar-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); width: 100%; }
 .seg.agrupar-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 50px; min-height: 50px; padding: 0 6px; min-width: 0; font-size: 14px; cursor: pointer; }
-.seg.agrupar-seg button > span { min-width: 0; white-space: nowrap; } /* Sem o corte (o «Vencimento» perdia um pedaço do «o»); quem ajusta a letra é o semcorte.js */
+.seg.agrupar-seg button > span { min-width: 0; white-space: nowrap; } /* Sem o corte (o «Vencimento» perdia um pedaço do «o»); quem ajusta a letra é o no-clipping.js */
 .seg.agrupar-seg button[aria-pressed="true"] { font-weight: 600; }
 .seg.agrupar-seg button[aria-pressed="true"] .ic { color: inherit; }
-/* nenhum CSS esconde o ícone de um botão por falta de lugar; quem decide, medindo, é o semcorte.js (o texto em duas linhas, a letra
+/* nenhum CSS esconde o ícone de um botão por falta de lugar; quem decide, medindo, é o no-clipping.js (o texto em duas linhas, a letra
    menor e só então a fileira sem os ícones) */
 /* Cheia na cor do app, como o .pk.on */
 .chip[aria-pressed="true"] { background: var(--tag); border-color: var(--tag-edge); color: var(--tag-ink); font-weight: 600; }

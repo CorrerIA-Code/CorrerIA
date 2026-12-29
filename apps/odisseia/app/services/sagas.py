@@ -2,7 +2,7 @@
 coleções do que a casa já viu; a parte que sai depois da última vista, e que não está na lista, é a continuação."""
 from datetime import date, timedelta
 
-from services import regras as R
+from services import title_rules as R
 
 CADA = timedelta(days=7)
 DE_NOVO = timedelta(hours=6)  # depois de uma leitura que falhou

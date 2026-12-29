@@ -1,5 +1,5 @@
-# CronologIA 1.63.0: times and dates in the look of the app (frontend/src/components/whenpick.js), no <input type=time|date>; The dates of the forms
-# in the field of the family (datepick.js: the shortcuts and the month under them). A field (button.pickf, or the Outra data chip) opens a window at
+# CronologIA 1.63.0: times and dates in the look of the app (frontend/src/components/when-picker.js), no <input type=time|date>; The dates of the forms
+# in the field of the family (date-picker.js: the shortcuts and the month under them). A field (button.pickf, or the Outra data chip) opens a window at
 # the bottom: the 24 hours and the minutes (5 by 5), or a month with ‹ and ›. These choose in it as a person would; the value of a field is in its
 # data-value.
 
@@ -18,7 +18,7 @@ async def pick_time(field, hm):
     await pg.wait_for_timeout(150)
 
 async def pick_date(field, ymd):
-    """Taps the field, goes to the month (‹ ›) and taps the day. Outra data of a date field (datepick.js) opens the month right under it, in the
+    """Taps the field, goes to the month (‹ ›) and taps the day. Outra data of a date field (date-picker.js) opens the month right under it, in the
     form; the small fields of the list of the AI still open the window."""
     pg = field.page
     await field.scroll_into_view_if_needed()

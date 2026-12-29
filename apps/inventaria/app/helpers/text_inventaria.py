@@ -1,5 +1,5 @@
 """Textos: sem acento, sem número de série, o valor em reais."""
-from shared import sem_ids as sem_ids_mod
+from shared import strip_ids as sem_ids_mod
 import math
 import re
 import unicodedata

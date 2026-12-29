@@ -108,7 +108,7 @@ async def main():
         await pg.wait_for_timeout(1500)
         check(await offline.count() == 0 and len(await texts()) >= 3, "Home Assistant gone: the list stays on the screen")
         # The item goes by the + of the bar (the field at the top left): added meanwhile, it waits for Home Assistant 2.184.0: o item novo fica
-        # guardado no aparelho, no cartão «Vai quando a conexão voltar», e vai sozinho, uma vez (rv_fila.py)
+        # guardado no aparelho, no cartão «Vai quando a conexão voltar», e vai sozinho, uma vez (rv_queue.py)
         fila = pg.locator("resolvia-panel .fila")
         na_lista = lambda: pg.locator(".items:not(.fila) .item .it-text").all_inner_texts()
         sheet = pg.locator("resolvia-panel .sheet")

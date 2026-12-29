@@ -129,7 +129,7 @@ export function selEdit() {
 }
 
 // Juntar N itens, os cadastrados mais de uma vez: a pessoa diz qual fica (o mais completo já vem marcado) e a janela mostra o que vem dos outros. O
-// servidor junta tudo (juntar.py) e guarda o que o Desfazer precisa; os outros vão para os Apagados. A Quantidade: Somar (duas cadeiras iguais) ou É
+// servidor junta tudo (merge_rules.py) e guarda o que o Desfazer precisa; os outros vão para os Apagados. A Quantidade: Somar (duas cadeiras iguais) ou É
 // o mesmo item (cadastrado duas vezes: a quantidade e o valor do que fica)
 export async function openJuntar(its, bt) {
   const cons = isCons(its[0].room), dois = its.length === 2;

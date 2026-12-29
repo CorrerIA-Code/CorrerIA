@@ -100,7 +100,7 @@ export const tasksCalendarStyles = css`
     animation: rv-shimmer 1.2s linear infinite;
   }
   /* ---------- search ---------- */
-  /* A busca da Lista, a do Agora e a dos cadastros com o visual do Procurar das Configurações (o .busca-rapida do busca.js): o fundo cinza, a borda
+  /* A busca da Lista, a do Agora e a dos cadastros com o visual do Procurar das Configurações (o .busca-rapida do search.js): o fundo cinza, a borda
      fina, os cantos de 12 px, 50 px e a lupa dentro, à esquerda */
   .search-box {
     display: flex;
@@ -191,7 +191,7 @@ export const tasksCalendarStyles = css`
     color: var(--rv-text-2);
     margin-bottom: 18px;
   }
-  /* the boxes open the sheet of selectsheet.js, never the window of the phone */
+  /* the boxes open the sheet of select-sheet.js, never the window of the phone */
   select:not([multiple]) {
     pointer-events: none;
   }

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from data import store
 from integrations import cvm
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # O que está ligado, a última cota de cada fundo da casa e o Last-Modified do arquivo. A lista de fundos do país, para a procura, se baixa de novo: fica
 # fora do backup (config.yaml)
@@ -37,7 +37,7 @@ def _read():
 
 
 def _write(s):
-    arquivos.gravar(STATE_FILE, json.dumps(s, ensure_ascii=False))
+    safe_files.gravar(STATE_FILE, json.dumps(s, ensure_ascii=False))
 
 
 def is_on():
@@ -177,7 +177,7 @@ def _fund_list():
                 if not file:
                     raise cvm.Erro(cvm.NO_ANSWER)
                 with file:
-                    arquivos.gravar(LIST_FILE, "".join(f"{c};{s};{n}\n" for c, s, n in cvm.read_registry(file)))
+                    safe_files.gravar(LIST_FILE, "".join(f"{c};{s};{n}\n" for c, s, n in cvm.read_registry(file)))
             except cvm.Erro as e:
                 if fresh is None:
                     raise

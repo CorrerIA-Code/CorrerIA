@@ -1,10 +1,10 @@
-// O lado da página da etiqueta de encostar: o window.CorreriaNfc que o aplicativo do Android põe em cada quadro do site (android/phone, pagina.js).
+// O lado da página da etiqueta de encostar: o window.CorreriaNfc que o aplicativo do Android põe em cada quadro do site (android/phone, page.js).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const PAGE = fs.readFileSync(new URL("../../android/phone/src/main/assets/pagina.js", import.meta.url), "utf8");
+const PAGE = fs.readFileSync(new URL("../../android/phone/src/main/assets/page.js", import.meta.url), "utf8");
 
 /** Uma página com o canal do aplicativo: sent, o que ela pediu; say(d), o que ele responde. */
 function page(origin = "https://casa.exemplo") {

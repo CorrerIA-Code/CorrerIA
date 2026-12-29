@@ -1,10 +1,10 @@
-# CronologIA 1.57.0: the boxes of choice open a sheet in the look of the app (selectsheet.js, the same file in all the
+# CronologIA 1.57.0: the boxes of choice open a sheet in the look of the app (select-sheet.js, the same file in all the
 # apps), never the window of the phone: the options in rows, the current one marked in the color of the app, light
 # and dark; choosing goes into the box (the app hears change as always); the Back of the phone, the X and a tap
 # outside close only the sheet. The title is the name of the box (its label when it has no name of its own). On a
 # computer, a card in the middle; the keyboard opens and chooses.
 import os as _os
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright

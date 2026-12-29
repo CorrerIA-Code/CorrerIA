@@ -3,19 +3,19 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { Home } from "./home.js";
-import { Voos } from "../integrations/voos.js";
-import { AwayCal } from "../integrations/awaycal.js";
+import { Voos } from "../integrations/flights.js";
+import { AwayCal } from "../integrations/away-calendar.js";
 import { Gerencia } from "../integrations/gerencia.js";
 import { Odisseia } from "../integrations/odisseia.js";
 import { Football } from "../integrations/football.js";
-import { Noites } from "../integrations/sono.js";
-import { Compras } from "../integrations/compras.js";
+import { Noites } from "../integrations/sleep.js";
+import { Compras } from "../integrations/shopping-list.js";
 import { Todos } from "../integrations/todos.js";
 import { Mirror } from "../integrations/mirror.js";
-import { Apagados } from "../data/apagados.js";
-import { copiasAntigas } from "../data/copias.js";
+import { Apagados } from "../data/deleted.js";
+import { copiasAntigas } from "../data/old-copies.js";
 import { Correria } from "../shared/correria.js";
-import { Ferramentas } from "../ai/ferramentas.js";
+import { Ferramentas } from "../ai/tools.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import { telaPath, publishPresence } from "../integrations/presence.js";
@@ -69,7 +69,7 @@ export const correria = new Correria({
   about: { app: "cronologia", nome: "CronologIA", assunto: "agenda da família: compromissos, rotinas da casa, remédios, contas, manutenção e recompensas" },
   dir: path.join(SHARE_DIR, "cronologia"), dataDir: DATA_DIR, port: PORT, version: VERSION, log, enabled: correriaOn,
   url: process.env.CRONOLOGIA_URL_INTERNA || "", onUse: () => home.changed(),
-  // 1.151.0 («Adicionar pelo CorrerIA»): the address of the screen (none before it was first opened) and what the + of
+  // The address of the screen (none before it was first opened) and what the + of
   // this app creates (tipo, nome, ic), which the CorrerIA opens in its own window: <tela>/?novo=<tipo>&janela=1
   extra: () => ({ tela: telaPath || undefined, novos: novosAgora(), recursos: recursosAgora() }),
 });
@@ -87,7 +87,7 @@ export const awayCal = new AwayCal({
 // Dados › Apagados: o que a tela, o Selecionar e o CorrerIA apagam (pelo changeEvent)
 export const apagados = (home.trocas.apagados = new Apagados({ dir: DATA_DIR, banco: store.banco, log, home, arquivos, nome: nomeDoCal, dizer }));
 
-// The tools of the CorrerIA (ai/ferramentas.js): the same functions as the screen's commands
+// The tools of the CorrerIA (ai/tools.js): the same functions as the screen's commands
 export const ferramentas = new Ferramentas({
   indicadores: indicadoresAgora,
   arquivos,

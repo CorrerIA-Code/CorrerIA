@@ -421,7 +421,7 @@ export const notebookStyles = css`
     white-space: pre;
     overflow-wrap: normal;
   }
-  /* o link e o nome dele, campos de uma linha: sem a alça de esticar, que o textareas.js põe em todos */
+  /* o link e o nome dele, campos de uma linha: sem a alça de esticar, que o text-areas.js põe em todos */
   textarea.grow[rows="1"] {
     resize: none !important;
   }

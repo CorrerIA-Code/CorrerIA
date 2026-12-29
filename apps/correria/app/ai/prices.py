@@ -2,7 +2,7 @@
 
 O que serve fica em /data/precos_ia.json, fora do backup (a casa lê de novo): {em, precos: {modelo: {preco: [entrada, saída, cache lido, cache
 gravado], grande?: [a partir de tantos tokens de entrada, os quatro]}}}, em US$ por milhão de tokens. Daqui os preços vão para o LATEST do
-provedores.py, que vale antes da tabela fixa dele; ela fica de reserva: sem internet, com uma resposta estranha ou para o modelo que não veio.
+provider_apis.py, que vale antes da tabela fixa dele; ela fica de reserva: sem internet, com uma resposta estranha ou para o modelo que não veio.
 
 O preço da busca na internet e o da fala por minuto não vêm de lá, e os do OpenRouter vêm dele. O gasto já somado não muda."""
 import http.client
@@ -17,7 +17,7 @@ import zlib
 from datetime import datetime
 
 from ai import central
-from ai import provedores as P
+from ai import provider_apis as P
 from shared import internet
 
 URL = os.environ.get("CORRERIA_MODELS_DEV") or "https://models.dev/api.json"  # os testes trocam por um de mentira

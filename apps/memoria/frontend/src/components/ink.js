@@ -1,7 +1,7 @@
 // Escrever na folha: a medida das duas páginas, o cursor, os códigos escondidos, a barra de escrever e os links. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { botoesDoTelefone } from "./telefone.js";
-import { telefonesDe, temTelefone } from "../../../rootfs/app/helpers/telefones.js";
+import { botoesDoTelefone } from "./phone-number.js";
+import { telefonesDe, temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
 import { colorById, local, writtenAt, enterKey } from "../helpers/util.js";
 import { parseLinks, hasLinks } from "../../../rootfs/app/helpers/links.js";
 import { hasFormat, parseFormat, formatText, formatAt, markRuns, codigosDoCursor, FORMAT_COLORS } from "../../../rootfs/app/helpers/format.js";

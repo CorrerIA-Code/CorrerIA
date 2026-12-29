@@ -57,7 +57,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "pc", "light", accent="grafite")
     await r.open(pg, "#/config/dados", ".more-tabs")
     await pg.wait_for_selector('[data-act="backups"]', timeout=10000)
-    # 1.118.0 (PADROES.md): Criar backup (o único na cor do app) e Ver backups lado a lado, do mesmo tamanho; sem a lista no cartão
+    # Criar backup (o único na cor do app) e Ver backups lado a lado, do mesmo tamanho; sem a lista no cartão
     dois = await pg.evaluate("[...document.querySelectorAll('#p-backup .sec-acao.dois > .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
     r.check([x[0] for x in dois] == ["Criar backup", "Ver backups"] and dois[0][1:] == dois[1][1:] and dois[0][3] == 50, f"Criar backup e Ver backups lado a lado ({dois})")
     r.eq(await pg.locator("#p-backup .bk-lista li").count(), 0, "a lista não fica no cartão")

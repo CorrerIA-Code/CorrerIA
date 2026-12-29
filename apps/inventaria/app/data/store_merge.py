@@ -3,7 +3,7 @@ import copy
 import secrets
 from datetime import date
 
-from services import juntar
+from services import merge_rules
 from data import clean
 from helpers import dates, text_inventaria as text
 from integrations import gerencia
@@ -15,8 +15,8 @@ class Juntar:
     def _juntaveis(self, ids) -> tuple[list, bool]:
         """Os itens pedidos e se são consumíveis; de 2 a 6, todos da casa, todos bens ou todos consumíveis."""
         ids = list(dict.fromkeys(str(x) for x in ids)) if isinstance(ids, list) else []
-        if not juntar.MIN <= len(ids) <= juntar.MAX:
-            raise settings.ApiError(400, f"Escolha de {juntar.MIN} a {juntar.MAX} itens para juntar.")
+        if not merge_rules.MIN <= len(ids) <= merge_rules.MAX:
+            raise settings.ApiError(400, f"Escolha de {merge_rules.MIN} a {merge_rules.MAX} itens para juntar.")
         itens = [self.item(x) for x in ids]
         if None in itens:
             raise settings.ApiError(404, "Um dos itens não existe mais. Atualize a página.")
@@ -30,8 +30,8 @@ class Juntar:
         com cada um no lugar do que fica."""
         with self.lock:
             itens, cons = self._juntaveis(ids)
-            return {"fica": juntar.mais_completo(itens)["id"], "cons": cons,
-                    "opcoes": {f["id"]: tuple(juntar.junta(f, [i for i in itens if i is not f], cons, soma)[1] for soma in (True, False)) for f in itens}}
+            return {"fica": merge_rules.mais_completo(itens)["id"], "cons": cons,
+                    "opcoes": {f["id"]: tuple(merge_rules.junta(f, [i for i in itens if i is not f], cons, soma)[1] for soma in (True, False)) for f in itens}}
 
     def join_items(self, fica, ids, user, soma=True) -> dict:
         """Um fica com o que os outros tinham; os outros vão para os Apagados (junto). Sem fica, o mais completo; sem soma, a
@@ -39,14 +39,14 @@ class Juntar:
         precisa}."""
         with self.lock:
             itens, cons = self._juntaveis(ids)
-            it = next((i for i in itens if i["id"] == fica), None) if fica else juntar.mais_completo(itens)
+            it = next((i for i in itens if i["id"] == fica), None) if fica else merge_rules.mais_completo(itens)
             if not it:
                 raise settings.ApiError(400, "O que fica precisa ser um dos escolhidos.")
             saem = [i for i in itens if i is not it]
-            novo, veio = juntar.junta(it, saem, cons, soma)
+            novo, veio = merge_rules.junta(it, saem, cons, soma)
             if soma and not cons:  # O valor de hoje continua o mesmo, também com os valores de datas diferentes
                 taxas = gerencia.gerencia_taxas() or {}
-                dia = juntar.dia_do_total(novo, itens, lambda i: enabled.taxa_do_item(i, taxas), enabled.valor_hoje, date.today())
+                dia = merge_rules.dia_do_total(novo, itens, lambda i: enabled.taxa_do_item(i, taxas), enabled.valor_hoje, date.today())
                 if dia:
                     novo["valueAt"] = dia
             if not cons:
@@ -94,13 +94,13 @@ class Juntar:
 
     def _separa(self, d: dict) -> None:
         """Um que o Juntar pôs em outro voltou a ser um item: o outro não responde mais por ele."""
-        dele = {d["id"], *(j["id"] for j in juntar.clean_joined(d.get("joined")))}
+        dele = {d["id"], *(j["id"] for j in merge_rules.clean_joined(d.get("joined")))}
         nomes = {text.fold(n) for n in d.get("oldNames") or []}
         for i in self.data["items"]:
-            if i is not d and d["id"] in (j["id"] for j in juntar.clean_joined(i.get("joined"))) and i.get("oldNames"):
+            if i is not d and d["id"] in (j["id"] for j in merge_rules.clean_joined(i.get("joined"))) and i.get("oldNames"):
                 i["oldNames"] = [n for n in i["oldNames"] if text.fold(n) not in nomes]
             if i is not d and i.get("joined"):
-                i["joined"] = [j for j in juntar.clean_joined(i["joined"]) if j["id"] not in dele]
+                i["joined"] = [j for j in merge_rules.clean_joined(i["joined"]) if j["id"] not in dele]
                 if not i["joined"]:
                     i.pop("joined")
 

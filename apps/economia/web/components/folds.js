@@ -27,7 +27,7 @@ export function alternaDobra(alvo){
     if (i >= 0) f.splice(i, 1); else f.push(k);
     try { localStorage.setItem(FECHADAS_KEY, JSON.stringify(f)); } catch {}
   }
-  // O título tocado fica no mesmo lugar da tela, também no fim da página (o sempular.js)
+  // O título tocado fica no mesmo lugar da tela, também no fim da página (o steady-title.js)
   window.semPular.segurar(alvo);
   aplicaDobras();
   window.semPular.acertar();

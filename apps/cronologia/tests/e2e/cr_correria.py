@@ -6,7 +6,7 @@ import os, sys, asyncio, json, stat, urllib.request, urllib.error
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
-from mais_lib import open_more
+from more_lib import open_more
 from playwright.async_api import async_playwright
 
 st = Stack("crcorreria", app_env={"CRONOLOGIA_URL_INTERNA": URL.rstrip("/")})
@@ -38,7 +38,7 @@ async def main():
         check(await card.count() == 1, "Integrações: the CorrerIA card")
         order = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.page .panel[id]')].map((x) => x.id)")
         # O Tempo, a Hora de sair e o Voos (AirLabs) entre o CorrerIA e a IA
-        check(order.index("correria") == order.index("tempo") - 1 == order.index("sair") - 2 == order.index("airlabs") - 3 == order.index("leitura-ia") - 4, f"after the apps of the family, before the AI ({order})")
+        check(order.index("correria") == order.index("tempo") - 1 == order.index("sair") - 2 == order.index("airlabs") - 3 == order.index("football") - 4 == order.index("leitura-ia") - 5, f"after the apps of the family, before the AI ({order})")
         t = " ".join((await card.inner_text()).split())
         check("O CorrerIA junta os apps" not in t and "Usar com o CorrerIA" in t and "Desligado" not in t, f"off: what it is and the switch ({t})")
         sw = card.locator("input[aria-label='Usar com o CorrerIA']")

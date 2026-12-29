@@ -20,9 +20,11 @@ const ferrs = n => `${n} ${n === 1 ? 'ferramenta' : 'ferramentas'}`;
 const MC_CAMPOS = ['nome', 'url', 'token', 'assunto'];
 const mcDito = (X, k) => String(S.num['mc-' + k] == null ? X[k] || '' : S.num['mc-' + k]).trim();
 export const sigMc = X => JSON.stringify([MC_CAMPOS.map(k => mcDito(X, k)), X.todos, [...X.fora].sort(), [...X.direto].sort()]);
+/* extras: os programas à parte que a casa instalou e que já trazem um MCP pronto (mcp_extras.py); ligado, ele vira um dos MCPs */
+const receiveMcps = r => { S.mcps = r.mcps; S.mcpExtras = r.extras || []; veio('mcps'); };
 export function carregarMcps() {
   return pedir('mcps').then(r => {
-    S.mcps = r.mcps; veio('mcps'); render();
+    receiveMcps(r); render();
     clearTimeout(S.mcpsT);
     if (S.mcps.some(x => x.lendo)) S.mcpsT = setTimeout(carregarMcps, 3000);
   }).catch(err => { FALTOU.mcps = err; render(); });
@@ -34,9 +36,11 @@ export function cardMcps(e) {
   const estado = x => (x.lendo ? 'Lendo as ferramentas…' : x.erro || `${ferrs(x.ferramentas.filter(f => !x.fora.includes(f.nome)).length)} · ${x.todos ? 'a casa toda usa' : 'só quem administra usa'}`);
   const linha = x => html`<li data-mcp="${x.id}"><span><b>${x.nome}</b><small class=${x.erro ? 'erro' : nothing}>${estado(x)}</small></span>
       ${x.erro ? html`<button class="bt-icone" data-a="mc-ler" data-v="${x.id}" aria-label="Tentar de novo o ${x.nome}" title="Tentar de novo">${ic('refresh', 'ic-s')}</button>` : ''}<button class="bt-icone" data-a="mc-editar" data-v="${x.id}" aria-label="Editar o ${x.nome}" title="Editar">${ic('nova', 'ic-s')}</button></li>`;
+  const extras = S.mcpExtras || [], extra = x => html`<li data-extra="${x.app}"><span><b>${x.nome}</b><small>${x.resumo}</small></span>
+      <button class="btn out peq" data-a="mc-extra" data-v="${x.app}" aria-label="Ligar o ${x.nome}" ?disabled=${!!S.mcpConnecting} aria-busy=${S.mcpConnecting === x.app ? 'true' : nothing}>${ic('plug', 'ic-s')}${S.mcpConnecting === x.app ? 'Ligando…' : 'Ligar'}</button></li>`;
   return html`<section class="card" id="mcps">${cab('layers', 'Outros MCPs')}
       <p class="lead">A Conversa usa as ferramentas de outro serviço que tenha um MCP${daCasa().ha ? ', como o do Home Assistant' : ''}.</p>
-      ${FALTOU.mcps ? deNovo('mcps') : !L ? html`<p class="vazio">Abrindo…</p>` : html`${L.length ? html`<ul class="zips">${L.map(linha)}</ul>` : html`<p class="vazio">Nenhum MCP.</p>`}<div class="dados-acoes">${nova}</div>`}</section>`;
+      ${FALTOU.mcps ? deNovo('mcps') : !L ? html`<p class="vazio">Abrindo…</p>` : html`${L.length || extras.length ? html`<ul class="zips">${L.map(linha)}${extras.map(extra)}</ul>` : html`<p class="vazio">Nenhum MCP.</p>`}<div class="dados-acoes">${nova}</div>`}</section>`;
 }
 export function abrirMcp(x) {
   MC_CAMPOS.forEach(k => delete S.num['mc-' + k]);
@@ -63,11 +67,17 @@ export function mcpCorpo() {
 }
 export async function mcpMudar(rota, corpo, dito, volta) {
   try {
-    S.mcps = (await api.post(`mcps/${rota}`, corpo)).mcps; veio('mcps');
+    receiveMcps(await api.post(`mcps/${rota}`, corpo));
     const t = typeof dito === 'function' ? dito() : dito;
     if (t) toast(t, volta ? { rotulo: 'Desfazer', fazer: volta } : undefined);
     return true;
   } catch (err) { toast(err.message); return false; }
+}
+export async function connectExtra(app) {
+  const name = S.mcpExtras.find(x => x.app === app).nome;
+  S.mcpConnecting = app; render();
+  await mcpMudar('extra', { app }, () => `${name} ligado: ${ferrs(S.mcps.find(x => x.nome === name).ferramentas.length)}`);
+  S.mcpConnecting = ''; render();
 }
 export async function salvarMcp() {
   const X = S.mc, v = { ...(X.id ? { id: X.id } : {}), todos: X.todos, fora: X.fora, direto: X.direto };

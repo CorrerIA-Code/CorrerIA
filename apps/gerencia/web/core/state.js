@@ -48,10 +48,10 @@ function salarioFixo(cats) {
   else { const k = cats.findIndex(c => c && c.tipo === 'receita'); cats.splice(k < 0 ? cats.length : k, 0, clone(CATEGORIAS_PADRAO.find(c => c.id === SALARIO))); }
   return cats;
 }
-// Os dias marcados com Não trabalhei (o limpar_folgas do horas.py) e os avisos já vistos (o normalizar do server.py)
+// Os dias marcados com Não trabalhei (o limpar_folgas do hourly_salary.py) e os avisos já vistos (o normalizar do server.py)
 export const limparFolgas = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && iso(pData(x)) === x))].sort().slice(-400);
 export const limparVistos = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x && x.length <= 160))].slice(-100);
-/* O reembolso de cada despesa, o limpar do reembolso.py: os campos certos, só em despesa, e o que perdeu a entrada (apagada, ou que deixou de ser um
+/* O reembolso de cada despesa, o limpar do refund.py: os campos certos, só em despesa, e o que perdeu a entrada (apagada, ou que deixou de ser um
    recebimento) volta a esperar */
 export const REEMB_PRAZO = 30, REEMB_FALTA = 7;  // o prazo do plano de saúde é o da ANS, contado do pedido; sem pedir há 7 dias, o Agora avisa
 const diaCerto = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(pData(s)) === s;

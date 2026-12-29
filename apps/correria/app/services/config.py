@@ -1,6 +1,6 @@
 """As configurações: ler, conferir e salvar."""
 import json
-from shared import memoria_ia
+from shared import ai_memory
 import os
 import re
 import secrets
@@ -8,19 +8,19 @@ import threading
 import urllib.request
 from datetime import datetime
 
-from integrations import alexas
-from integrations import caixas
+from integrations import echo_devices
+from integrations import house_speakers
 from ai import central
-from services import chegada
-from services import despertador
-from integrations import mcp_fora
-from ai import modelos
+from services import arrival_rules
+from services import alarm_clock
+from integrations import mcp_client
+from ai import model_list
 from ai import openrouter
-from services import programar
-from services import rondas
-from services import saiu
+from services import coding_queue
+from services import rounds
+from services import last_one_out
 from services import outside_keys
-from ai import voz
+from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
 from ai import home_ai, mcp_server, memory, providers, screen_chat
@@ -80,7 +80,7 @@ def _quem_recebe(v):
 
 
 def _folga_vale(v):
-    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= despertador.FOLGA_MAX
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= alarm_clock.FOLGA_MAX
 
 
 def _config_de(c):
@@ -112,7 +112,7 @@ def _config_de(c):
            # O botão Visita da Tela cheia, desligado de início, e o dia em que alguém o tocou (vale até a meia-noite): a voz do Home Assistant
            # pergunta aos apps: desligada; ligada, só vê, e o voz_fora são os apps de fora
            "voz_on": c.get("voz_on") is True, "voz_muda": c.get("voz_muda") is True,
-           "voz_fora": [a for a in voz.APPS if a in c["voz_fora"]] if isinstance(c.get("voz_fora"), list) else list(voz.FORA_INICIO),
+           "voz_fora": [a for a in house_voice.APPS if a in c["voz_fora"]] if isinstance(c.get("voz_fora"), list) else list(house_voice.FORA_INICIO),
            "visita_on": c.get("visita_on") is True, "visita": str(c.get("visita") or ""),
            "youtube_chave": str(c.get("youtube_chave") or "") if youtube.CHAVE_RE.match(str(c.get("youtube_chave") or "")) else "",
            # O Chrome virtual dentro do CorrerIA (no amd64), desligado de início
@@ -134,27 +134,27 @@ def _config_de(c):
            # A correção urgente do Home Assistant, no celular de quem administra; desligado de início
            "urgente_aviso": c.get("urgente_aviso") is True, "acesso_aviso": c.get("acesso_aviso") is True,  # O acesso estranho do MCP
            "mcp_telas": c.get("mcp_telas") is True,  # As telas dentro do Claude
-           "prog_ia": c["prog_ia"] if c.get("prog_ia") in programar.PROGRAMAS else "auto",  # A IA de início e os projetos não liberados
+           "prog_ia": c["prog_ia"] if c.get("prog_ia") in coding_queue.PROGRAMAS else "auto",  # A IA de início e os projetos não liberados
         "prog_fora": [x for x in c.get("prog_fora") or [] if isinstance(x, str) and re.fullmatch(r"[0-9a-f]{12}", x)][:500] if isinstance(c.get("prog_fora"), list) else [],
         "alexa_compras": c.get("alexa_compras") is True,  # As listas da Alexa iguais às dos apps
-        "alexa_tarefas": c["alexa_tarefas"] if isinstance(c.get("alexa_tarefas"), str) and alexas.LISTA_ID.fullmatch(c["alexa_tarefas"]) else "",
-        "mcps": mcp_fora.limpa(c.get("mcps")),  # Os MCPs de fora; o endereço e o token nunca saem daqui
+        "alexa_tarefas": c["alexa_tarefas"] if isinstance(c.get("alexa_tarefas"), str) and echo_devices.LISTA_ID.fullmatch(c["alexa_tarefas"]) else "",
+        "mcps": mcp_client.limpa(c.get("mcps")),  # Os MCPs de fora; o endereço e o token nunca saem daqui
            # Saiu e esqueceu ligado: desligado de início; o que conta (tudo), quem recebe e o que pode ficar ligado: o Despertador de amanhã,
            # desligado de início; o Horário, quanto antes do compromisso e quem recebe
            "desp_on": c.get("desp_on") is True, "desp_para": _quem_recebe(c.get("desp_para")),
            "desp_hora": c["desp_hora"] if round_steps.HORA_RE.match(str(c.get("desp_hora") or "")) else "21:00",
-           "desp_folga": c["desp_folga"] if _folga_vale(c.get("desp_folga")) else despertador.FOLGA,
+           "desp_folga": c["desp_folga"] if _folga_vale(c.get("desp_folga")) else alarm_clock.FOLGA,
            # Chegou em casa: desligado de início; cada chegada é {id, pessoa, lugar, ate, dias, para, descansa}
-           "chegada_on": c.get("chegada_on") is True, "chegadas": chegada.limpa(c.get("chegadas")),
+           "chegada_on": c.get("chegada_on") is True, "chegadas": arrival_rules.limpa(c.get("chegadas")),
            "saiu_aviso": c.get("saiu_aviso") is True, "saiu_para": _quem_recebe(c.get("saiu_para")),
-           "saiu_conta": [t for t in saiu.TIPOS if t in c["saiu_conta"]] if isinstance(c.get("saiu_conta"), list) else list(saiu.TIPOS),
+           "saiu_conta": [t for t in last_one_out.TIPOS if t in c["saiu_conta"]] if isinstance(c.get("saiu_conta"), list) else list(last_one_out.TIPOS),
            "saiu_fora": [x for x in c["saiu_fora"] if isinstance(x, str) and catalog.ID_RE.match(x)][:100] if isinstance(c.get("saiu_fora"), list) else [],
            # Falar nas caixas da casa: desligado de início; em quais, o quê, com o sininho antes e o horário de silêncio
            "falar_on": c.get("falar_on") is True, "falar_sino": c.get("falar_sino") is True,
-           "falar_onde": [x for x in c["falar_onde"] if isinstance(x, str) and caixas.ID.fullmatch(x)][:30] if isinstance(c.get("falar_onde"), list) else [],
-           "falar_que": [t for t in caixas.TIPOS if t in c["falar_que"]] if isinstance(c.get("falar_que"), list) else list(caixas.BASICO),
-           **({"falar_de": c["falar_de"], "falar_ate": c["falar_ate"]} if all(isinstance(c.get(k), str) and (c[k] == "" or caixas.HORA.fullmatch(c[k])) for k in ("falar_de", "falar_ate"))
-              else {"falar_de": caixas.DE, "falar_ate": caixas.ATE}),
+           "falar_onde": [x for x in c["falar_onde"] if isinstance(x, str) and house_speakers.ID.fullmatch(x)][:30] if isinstance(c.get("falar_onde"), list) else [],
+           "falar_que": [t for t in house_speakers.TIPOS if t in c["falar_que"]] if isinstance(c.get("falar_que"), list) else list(house_speakers.BASICO),
+           **({"falar_de": c["falar_de"], "falar_ate": c["falar_ate"]} if all(isinstance(c.get(k), str) and (c[k] == "" or house_speakers.HORA.fullmatch(c[k])) for k in ("falar_de", "falar_ate"))
+              else {"falar_de": house_speakers.DE, "falar_ate": house_speakers.ATE}),
            # O mais novo da lista de modelos de cada um: troca sozinho; desligado de início, e só com a chave
            **{f"{q}_novo": c.get(f"{q}_novo") is True and bool(c.get(f"{q}_chave")) for q in settings.CHAVE_RE},
            # Do OpenRouter: mostrar também os modelos que gastam crédito, e a outra IA que responde quando o limite do dia acaba (vazio: nenhuma)
@@ -164,7 +164,7 @@ def _config_de(c):
            # início: «Os apps podem usar estas chaves»), com os limites de cada app
            **{f"{q}_chave": str(c.get(f"{q}_chave") or "") if rx.match(str(c.get(f"{q}_chave") or "")) else "" for q, rx in settings.CHAVE_RE.items()},
            # O modelo é qualquer um no formato certo (a lista vem do provedor); quem já usava continua no que tem
-           **{f"{q}_modelo": c[f"{q}_modelo"] if modelos.vale(q, c.get(f"{q}_modelo")) else modelos.PADRAO[q] for q in settings.CHAVE_RE},
+           **{f"{q}_modelo": c[f"{q}_modelo"] if model_list.vale(q, c.get(f"{q}_modelo")) else model_list.PADRAO[q] for q in settings.CHAVE_RE},
            "central_apps": c.get("central_apps") is not False, "central_limites": central.limites(c.get("central_limites")),
            # Quem responde na Conversa (a da tela e a do WhatsApp): a IA do Home Assistant (ha, de início) ou o Claude direto, com a chave daqui
            "conversa_ia": c["conversa_ia"] if c.get("conversa_ia") in settings.QUEM_RESPONDE else "ha",
@@ -326,13 +326,13 @@ def salvar_config(corpo):
                 raise ValueError("Ligado ou desligado.")
             c["alexa_compras"] = corpo["alexa_compras"]
         if "alexa_tarefas" in corpo:
-            if not isinstance(corpo["alexa_tarefas"], str) or corpo["alexa_tarefas"] and not alexas.LISTA_ID.fullmatch(corpo["alexa_tarefas"]):
+            if not isinstance(corpo["alexa_tarefas"], str) or corpo["alexa_tarefas"] and not echo_devices.LISTA_ID.fullmatch(corpo["alexa_tarefas"]):
                 raise ValueError("Escolha uma lista do ResolvIA.")
             c["alexa_tarefas"] = corpo["alexa_tarefas"]
         if "voz_fora" in corpo:  # Os apps que não respondem por voz
-            if not isinstance(corpo["voz_fora"], list) or any(a not in voz.APPS for a in corpo["voz_fora"]):
+            if not isinstance(corpo["voz_fora"], list) or any(a not in house_voice.APPS for a in corpo["voz_fora"]):
                 raise ValueError("Módulo desconhecido.")
-            c["voz_fora"] = [a for a in voz.APPS if a in corpo["voz_fora"]]
+            c["voz_fora"] = [a for a in house_voice.APPS if a in corpo["voz_fora"]]
         if "visita" in corpo:  # Chegou ou saiu a visita
             if not isinstance(corpo["visita"], bool):
                 raise ValueError("Ligado ou desligado.")
@@ -380,27 +380,27 @@ def salvar_config(corpo):
             c["desp_hora"] = corpo["desp_hora"]
         if "desp_folga" in corpo:
             if not _folga_vale(corpo["desp_folga"]):
-                raise ValueError(f"Quanto antes do compromisso: de 0 a {despertador.FOLGA_MAX} minutos.")
+                raise ValueError(f"Quanto antes do compromisso: de 0 a {alarm_clock.FOLGA_MAX} minutos.")
             c["desp_folga"] = corpo["desp_folga"]
-        for k, todos in (("saiu_conta", saiu.TIPOS), ("saiu_fora", None)):
+        for k, todos in (("saiu_conta", last_one_out.TIPOS), ("saiu_fora", None)):
             if k in corpo:
                 v = corpo[k]
                 if not isinstance(v, list) or len(v) > 100 or not all(isinstance(x, str) and (x in todos if todos else catalog.ID_RE.match(x)) for x in v):
-                    raise ValueError("O que conta: " + ", ".join(saiu.TIPOS) + "." if todos else "O que pode ficar ligado: os aparelhos do Home Assistant.")
+                    raise ValueError("O que conta: " + ", ".join(last_one_out.TIPOS) + "." if todos else "O que pode ficar ligado: os aparelhos do Home Assistant.")
                 c[k] = [x for x in todos or dict.fromkeys(v) if x in v]
         if "falar_onde" in corpo:
             v = corpo["falar_onde"]
-            if not isinstance(v, list) or len(v) > 30 or not all(isinstance(x, str) and caixas.ID.fullmatch(x) for x in v):
+            if not isinstance(v, list) or len(v) > 30 or not all(isinstance(x, str) and house_speakers.ID.fullmatch(x) for x in v):
                 raise ValueError("Escolha as caixas da lista.")
             c["falar_onde"] = list(dict.fromkeys(v))
         if "falar_que" in corpo:
             v = corpo["falar_que"]
-            if not isinstance(v, list) or not all(x in caixas.TIPOS for x in v):
-                raise ValueError("O que falar: " + ", ".join(caixas.TIPOS) + ".")
-            c["falar_que"] = [t for t in caixas.TIPOS if t in v]
+            if not isinstance(v, list) or not all(x in house_speakers.TIPOS for x in v):
+                raise ValueError("O que falar: " + ", ".join(house_speakers.TIPOS) + ".")
+            c["falar_que"] = [t for t in house_speakers.TIPOS if t in v]
         if "falar_de" in corpo or "falar_ate" in corpo:  # os dois juntos; vazios, sem silêncio
             de, ate = str(corpo.get("falar_de") or ""), str(corpo.get("falar_ate") or "")
-            if (de or ate) and not (caixas.HORA.fullmatch(de) and caixas.HORA.fullmatch(ate) and de != ate):
+            if (de or ate) and not (house_speakers.HORA.fullmatch(de) and house_speakers.HORA.fullmatch(ate) and de != ate):
                 raise ValueError("O horário de silêncio vai de uma hora até outra, como 22:00 e 07:00.")
             c["falar_de"], c["falar_ate"] = de, ate
         for k in ("resumo_para", "ronda_para", "modelo_para", "saiu_para", "desp_para"):  # quem recebe cada aviso; O do modelo novo; O de quem saiu
@@ -417,7 +417,7 @@ def salvar_config(corpo):
         if "ronda_prazo" in corpo:  # {ronda, dias}: o aviso de cada ronda (0 desliga)
             pz = corpo.get("ronda_prazo") if isinstance(corpo.get("ronda_prazo"), dict) else {}
             rid, n = str(pz.get("ronda") or ""), pz.get("dias")
-            if rid not in rondas.RONDAS:
+            if rid not in rounds.RONDAS:
                 raise ValueError("Essa ronda não existe mais.")
             if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 365:
                 raise ValueError("Escolha de 1 a 365 dias.")
@@ -510,7 +510,7 @@ def salvar_config(corpo):
         threading.Thread(target=sensors.publicar_sensores if c["sensores"] else sensors.remover_sensores, daemon=True).start()
     if any(k in corpo for k in providers.CENTRAL_CHAVES):  # O central.json dos outros apps muda junto
         providers.publicar_central(c)
-    for prov in modelos.FIXOS:  # A lista de modelos sai com a chave; e a escolha tira o aviso do que saiu do ar
+    for prov in model_list.FIXOS:  # A lista de modelos sai com a chave; e a escolha tira o aviso do que saiu do ar
         if f"{prov}_chave" in corpo and not c[f"{prov}_chave"]:
             context.MODELOS.apagar(prov)
         elif f"{prov}_modelo" in corpo:
@@ -573,9 +573,9 @@ def migrar_lembrancas():
     v = store.ler_json(memory.LEMBRANCAS_ARQ).get("lista")
     if isinstance(v, list) and v:
         try:
-            n = memoria_ia.juntar(v, "CorrerIA", memory.MEMORIA_ARQ)
+            n = ai_memory.juntar(v, "CorrerIA", memory.MEMORIA_ARQ)
             settings.log(f"Memória da IA: {n} {'frase foi' if n == 1 else 'frases foram'} para a memória compartilhada.")
-        except memoria_ia.ErroMemoria as e:
+        except ai_memory.ErroMemoria as e:
             settings.log("Memória da IA:", e)   # fica onde está; tenta de novo no próximo início
             return
     for arq in (memory.LEMBRANCAS_ARQ, memory.LEMBRANCAS_SHARE):

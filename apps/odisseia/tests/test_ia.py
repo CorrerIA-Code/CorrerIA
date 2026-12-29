@@ -9,21 +9,21 @@ import unittest
 from datetime import datetime
 import unittest.mock as mock
 
-from tests import apoio
-from tests.apoio import S
+from tests import support
+from tests.support import S
 
 IA = S.IA
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        apoio.limpar()
-        apoio.fixar_hoje(self)
-        self.base = apoio.Servidor.subir()
-        S.guardar_chave(apoio.CHAVE)
+        support.limpar()
+        support.fixar_hoje(self)
+        self.base = support.Servidor.subir()
+        S.guardar_chave(support.CHAVE)
 
     def pedir(self, metodo, rota, corpo=None, cab=None):
-        return apoio.pedir(self.base, metodo, rota, corpo, cab)
+        return support.pedir(self.base, metodo, rota, corpo, cab)
 
     def falar(self, texto, **mais):
         st, r = self.pedir("POST", "/api/conversa", dict({"texto": texto}, **mais))
@@ -86,7 +86,7 @@ class TestConversa(Base):
         self.assertTrue(r["mensagens"][-1]["erro"])
 
     def test_uma_foto_vai_para_a_ia(self):
-        foto = base64.b64encode(apoio.CAPAS["/viagem.jpg"]).decode()
+        foto = base64.b64encode(support.CAPAS["/viagem.jpg"]).decode()
         r = self.falar("", anexo={"tipo": "image/jpeg", "b64": foto, "mini": "data:image/jpeg;base64,AAAA"})
         eu = r["mensagens"][0]
         self.assertEqual((eu["texto"], eu["foto"], eu["mini"]), ("", True, "data:image/jpeg;base64,AAAA"))
@@ -146,13 +146,13 @@ class TestLerComIA(Base):
         st, e = self.pedir("POST", "/api/ia/ler", {"anexos": [{"tipo": "application/pdf", "b64": "AAAA"}]})
         self.assertIn("Mande uma foto", e["erro"])
         self.assertIn("numa lista", self.pedir("POST", "/api/ia/ler", {"anexos": {"tipo": "image/jpeg"}})[1]["erro"])
-        foto = base64.b64encode(apoio.CAPAS["/viagem.jpg"]).decode()
+        foto = base64.b64encode(support.CAPAS["/viagem.jpg"]).decode()
         self.assertEqual(self.pedir("POST", "/api/ia/ler", {"anexos": [{"tipo": "image/jpeg", "b64": foto}] * 7})[1]["erro"], "No máximo 6 fotos de uma vez.")
         self.pedir("POST", "/api/ajustes", {"ia": False})
         self.assertEqual(self.pedir("POST", "/api/ia/ler", {"texto": "Farol Distante"})[0], 409)
 
     def test_pela_ia_de_verdade(self):
-        foto = base64.b64encode(apoio.CAPAS["/viagem.jpg"]).decode()
+        foto = base64.b64encode(support.CAPAS["/viagem.jpg"]).decode()
         resp = '```json\n{"titulos": [{"tipo": "filme", "nome": "Farol Distante", "ano": 2026}, {"tipo": "carro", "nome": "x"}, "nada", {"nome": "Farol distante"}]}\n```'
         with mock.patch.object(S, "IA_MOCK", False), mock.patch.object(S, "ia_chamar", return_value=resp) as ia:
             st, r = self.pedir("POST", "/api/ia/ler", {"anexos": [{"tipo": "image/jpeg", "b64": foto}]})
@@ -177,7 +177,7 @@ class TestIADeVerdade(Base):
     def setUp(self):
         super().setUp()
         self.pedidos = []
-        self.media = os.path.join(apoio.PASTA, "media")
+        self.media = os.path.join(support.PASTA, "media")
         os.makedirs(self.media, exist_ok=True)
         for p in (mock.patch.object(S, "IA_MOCK", False), mock.patch.object(S, "MEDIA_ROOT", self.media)):
             p.start()
@@ -209,11 +209,11 @@ class TestIADeVerdade(Base):
         self.assertEqual(caminho, "/services/ai_task/generate_data?return_response")
         self.assertEqual((p1["task_name"], p1["entity_id"]), ("OdisseIA: Conversa por chat", "ai_task.conversa"))
         # O nome de cada tipo é o do Uso da IA
-        tela = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"const USO_TIPO = \{([^}]*)\}", apoio.fonte_da_tela()).group(1)))
+        tela = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"const USO_TIPO = \{([^}]*)\}", support.fonte_da_tela()).group(1)))
         self.assertEqual(tela, S.TAREFAS_IA)
         self.assertTrue(all(len(n) <= 40 for n in S.TAREFAS_IA.values()), "o CorrerIA corta depois de 40 letras")
         # A guarda na frente de tudo e logo depois a Memória da IA
-        self.assertTrue(p1["instructions"].startswith(S.IA_SO_MATERIAL + "\n\n" + S.memoria_ia.para_a_ia(S.MEMORIA_ARQ)))
+        self.assertTrue(p1["instructions"].startswith(S.IA_SO_MATERIAL + "\n\n" + S.ai_memory.para_a_ia(S.MEMORIA_ARQ)))
         self.assertIn("Pessoa: O que eu quero ver?", p1["instructions"])
         p2 = self.pedidos[1][1]["instructions"]
         self.assertIn('buscar({"situacao": "quero"}) → 1 títulos:', p2)
@@ -228,7 +228,7 @@ class TestIADeVerdade(Base):
 
     def test_a_foto_vai_como_anexo_pela_ia_de_fotos(self):
         self.pedir("POST", "/api/ajustes", {"ia_fotos": "ai_task.fotos"})
-        foto = base64.b64encode(apoio.CAPAS["/viagem.jpg"]).decode()
+        foto = base64.b64encode(support.CAPAS["/viagem.jpg"]).decode()
         with self.ha([{"resposta": "É um pôster do Farol Distante. Quer pôr na lista?"}]):
             r = self.falar("o que é isto?", anexo={"tipo": "image/jpeg", "b64": foto})
         p = self.pedidos[0][1]
@@ -246,9 +246,9 @@ class TestIADeVerdade(Base):
         self.assertEqual([a["media_content_type"] for a in p["attachments"]], ["image/jpeg", "image/png"])
         self.assertIn("A pessoa mandou 2 fotos com a última mensagem: você vê as fotos.", p["instructions"])
         self.assertEqual(os.listdir(os.path.join(self.media, "odisseia", "ia-temp")), [], "as fotos saem depois")
-        # 0.60.0 (os textos da família): sem a pasta de mídia, o erro diz o que houve e o que fazer; nada vai à IA
+        # Sem a pasta de mídia, o erro diz o que houve e o que fazer; nada vai à IA
         self.pedidos.clear()
-        with mock.patch.object(S, "MEDIA_ROOT", os.path.join(apoio.PASTA, "sem-media")), self.ha([]):
+        with mock.patch.object(S, "MEDIA_ROOT", os.path.join(support.PASTA, "sem-media")), self.ha([]):
             r = self.falar("e esta?", anexo={"tipo": "image/jpeg", "b64": foto})
         self.assertEqual(r["mensagens"][-1]["texto"], "O OdisseIA não consegue gravar na pasta de mídia do Home "
                          "Assistant, por onde os arquivos vão à IA. Confira se há espaço livre e reinicie o OdisseIA em Configurações › "
@@ -269,7 +269,7 @@ class TestIADeVerdade(Base):
         self.assertIn("ERRO: você escreveu que fez ou vai fazer uma mudança", self.pedidos[2][1]["instructions"])
         self.assertEqual(r["mensagens"][-1]["texto"], "Vou fazer isto:\n- Marcar A Grande Viagem como Visto\n\nToque em *Sim* para confirmar.")
         self.pedidos.clear()
-        foto = base64.b64encode(apoio.CAPAS["/viagem.jpg"]).decode()
+        foto = base64.b64encode(support.CAPAS["/viagem.jpg"]).decode()
         with self.ha([{"chamar": [{"ferramenta": "apagar", "argumentos": {"titulo": t}}]}, {"resposta": "Vi o pôster."}]):
             r = self.falar("o que é isto?", anexo={"tipo": "image/jpeg", "b64": foto})
         self.assertIn("a pessoa não falou em apagar", self.pedidos[1][1]["instructions"])

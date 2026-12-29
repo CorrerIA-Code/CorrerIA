@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import zip_longest
 
 from integrations import igdb as G
-from integrations import livros as L
-from services import regras as R
+from integrations import book_search as L
+from services import title_rules as R
 from integrations import tmdb as T
 from data import store
 from integrations import catalogs

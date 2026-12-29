@@ -7,7 +7,7 @@ import { attrs, html, live } from "./lit.js";
    atributos da barra, mil(tokens), num(n), dia(d, hoje), openai } */
 export const DIA_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 export const diaSem = d => DIA_SEM[new Date(d + 'T12:00:00').getDay()];
-// o Claude, o Gemini, o ChatGPT e o OpenRouter do CorrerIA (central_ia.py): o mesmo nome em todos os apps
+// o Claude, o Gemini, o ChatGPT e o OpenRouter do CorrerIA (central_ai.py): o mesmo nome em todos os apps
 export const IA_CENTRAL = { 'correria.claude': 'Claude pelo CorrerIA', 'correria.gemini': 'Gemini pelo CorrerIA', 'correria.chatgpt': 'ChatGPT pelo CorrerIA', 'correria.openrouter': 'OpenRouter pelo CorrerIA' };
 export const usdCurto = n => (n > 0 && n < 0.01 ? 'menos de US$\u00a00,01' : `US$\u00a0${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')}`);
 export const usdPedido = v => `US$\u00a0${(v >= 0.01 ? v.toFixed(2) : v.toFixed(4)).replace('.', ',')}`;  // o de um pedido, com os milésimos

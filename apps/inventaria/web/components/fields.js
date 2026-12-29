@@ -123,7 +123,7 @@ export function diasAte(v) {
   const h = new Date();
   return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
 }
-/* a garantia que o cartão dá a mais (Integrações › GerencIA; vem desligada). O ate é a conta do cartao.py, gravada no item. Só com o
+/* a garantia que o cartão dá a mais (Integrações › GerencIA; vem desligada). O ate é a conta do card_warranty.py, gravada no item. Só com o
    bilhete emitido a garantia do item vai até a do cartão (o garantia_ate do warranty.py) */
 export const cartaoOn = () => S.settings.garantia_cartao === true && garOn();
 export const vendaOn = () => S.settings.venda_apps === true && correriaOn() && S.venda === true; // Vendeu? O resto vai junto
@@ -135,7 +135,7 @@ export const bilhetesFaltam = () => D.pat.map((it) => [cartaoDe(it) && !it.card.
 // quantos dias faltam para a garantia acabar (negativo: acabou); null sem garantia
 export const garDias = (it) => (garOn() ? diasAte(garAte(it)) : null);
 export const garTxt = (it) => { const n = garDias(it); return n == null ? "" : garBr(garAte(it)) + (n < 0 ? " · acabou" : n === 0 ? " · acaba hoje" : n <= 60 ? ` · ${n === 1 ? "falta 1 dia" : `faltam ${n} dias`}` : ""); };
-// o prazo que vale agora no que veio pela internet (a conta do devolucao.py): 7 dias para devolver, contados do dia em que chegou; depois,
+// o prazo que vale agora no que veio pela internet (a conta do return_period.py): 7 dias para devolver, contados do dia em que chegou; depois,
 // 90 para reclamar de defeito, contados da chegada ou do fim da garantia. null sem prazo
 const DESISTIR = 7, DEFEITO = 90;
 export function prazoDe(it) {

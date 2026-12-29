@@ -239,7 +239,7 @@ function fakeAI(msg) {
   const tipo = Object.keys(TIPOS).find((k) => (d.instructions || "").includes(`encontre ${TIPOS[k].nome} para colocar no CronologIA`));
   if (tipo) {
     const item = model.aiItem({ tipo, text });
-    // 1.193.0 (os Anexos): a foto ou o PDF de uma nota traz o número de série e o IMEI (o servidor tira) e a garantia;
+    // A foto ou o PDF de uma nota traz o número de série e o IMEI (o servidor tira) e a garantia;
     // o da receita, a validade
     const daqui = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
     if (item && files.length && tipo === "manutencao") Object.assign(item, { notes: `${item.notes}, série: SN4821377 IMEI 356938035643809`, warranty_until: daqui(365) });
@@ -302,7 +302,7 @@ class Conn {
       switch (msg.type) {
         case "ping":
           return this.send({ id: msg.id, type: "pong" });
-        // quem administra (shared/administra.js): o Davi e a Ana; o Beto, não
+        // quem administra (shared/admin-only.js): o Davi e a Ana; o Beto, não
         case "config/auth/list":
           return ok([
             { id: "u-ana", name: "Ana", is_owner: true, group_ids: ["system-admin"] },

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "../_source.mjs";
 import path from "node:path";
 import { Stack, waitFor, items, rawPost, APP_VERSION } from "./_harness.mjs";
-import { TIPOS } from "../../frontend/src/core/janela.js";
+import { TIPOS } from "../../frontend/src/core/window-only.js";
 
 const ROUTE = "/api/integracao/ferramentas";
 const CASA = "todo.casa";
@@ -35,7 +35,7 @@ const ok = async (nome, args, opts) => {
   assert.equal(r.status, 200, JSON.stringify(r.body));
   return r.body.texto;
 };
-// Each one takes the id of its recado (recados.test.mjs)
+// Each one takes the id of its recado (app-messages.test.mjs)
 const events = async () => (await stack.firedEvents("cronologia_pontos")).map(({ data: { recado, ...data } }) => ({ data }));
 
 before(async () => {

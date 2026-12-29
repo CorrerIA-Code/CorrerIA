@@ -2,7 +2,7 @@
 import os
 from datetime import datetime, timedelta
 
-from services import avisos
+from services import phone_notices
 from data import config, documents, export, files as data_files
 from helpers import dates, money, text_economia as text
 from services import notices, price_history, restock, shopping_list
@@ -65,7 +65,7 @@ def avisar_o_que_baixou():
         else:
             ja[text.norm(x["produto"])] = {"preco": y["preco"], "visto": hoje}
     grupo, canal, caminho = BAIXOU_AVISO
-    if novos and notices.avisar(cfg, "baixou", avisos.texto_baixou([linha_baixou(x) for x in novos]), grupo, canal, caminho):
+    if novos and notices.avisar(cfg, "baixou", phone_notices.texto_baixou([linha_baixou(x) for x in novos]), grupo, canal, caminho):
         ja.update({text.norm(x["produto"]): {"preco": x["preco"], "visto": hoje} for x in novos})
     else:
         novos = []  # o aviso que não foi fica para a próxima busca

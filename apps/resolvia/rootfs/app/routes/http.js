@@ -1,7 +1,7 @@
 // Cada endereço do app e quem responde por ele.
 import { fileURLToPath } from "node:url";
-import { NAO_DEU } from "../integrations/frase.js";
-import { ROTA as ROTA_ACESSO } from "../shared/acesso.js";
+import { NAO_DEU } from "../integrations/error-phrase.js";
+import { ROTA as ROTA_ACESSO } from "../shared/access.js";
 import { lembrarTela } from "../shared/correria.js";
 import { arquivosDaTela, log, sendJson } from "../shared/http.js";
 import { ha, acesso, TELA_ARQ, correria, usuarioDe } from "../services/context.js";
@@ -12,7 +12,7 @@ import { handleReport } from "./report.js";
 import { publishPresence } from "../integrations/presence.js";
 
 const WWW = fileURLToPath(new URL("../www", import.meta.url));
-const telaEstatica = arquivosDaTela(WWW, ["resolvia", "selectsheet", "hatema"]);
+const telaEstatica = arquivosDaTela(WWW, ["resolvia", "select-sheet", "ha-theme"]);
 
 export const naoFoi = (res) => (err) => { log.warn(`HTTP: ${err.message}`); if (!res.headersSent) sendJson(res, 500, { error: NAO_DEU, erro: NAO_DEU }); };
 

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { LiveTables } from "../rootfs/app/shared/live-tables.js";
-import { calendarVersion, checkCalendar, conhecida, dosesDe, nomeDe, useCalendar } from "../rootfs/app/services/vacinas-regras.js";
+import { calendarVersion, checkCalendar, conhecida, dosesDe, nomeDe, useCalendar } from "../rootfs/app/services/vaccine-rules.js";
 
 const HOUR = 3600000;
 const NOW = Date.parse("2026-12-29T15:00:00Z");

@@ -3,19 +3,19 @@ import math
 import re
 from datetime import date
 
-from services import acerto
+from services import who_owes
 from services import calc
-from services import cofrinho
-from services import contasano
+from services import piggy_bank
+from services import yearly_bills
 from integrations import emails
-from services import financia
-from services import horas
-from services import oportunidades
-from services import reembolso
-from services import reserva
-from services import vencimentos
+from services import financing
+from services import hourly_salary
+from services import rate_opportunities
+from services import refund
+from services import emergency_fund
+from services import due_notices
 import settings
-from shared import aviso_celular
+from shared import phone_notice
 
 # ---------------------------------------------------------------- dados
 
@@ -34,9 +34,9 @@ def vazio():
         "categorias": calc.categorias_padrao(),
         "beneficios": [],  # Mais › Benefícios: salas VIP, créditos… ligados a um fixo ou a uma conta (calc.ciclo_beneficio)
         "metas": [],  # Mais › Benefícios › Oportunidades: o que falta para ganhar mais (calc.progresso_meta)
-        "cofrinhos": [],  # O dinheiro que a casa guarda para cada criança (cofrinho.py)
-        "financiamentos": [],  # A casa, o carro ou o empréstimo que se paga em parcelas (financia.py)
-        "horas": [],  # As horas lançadas do Salário por hora (horas.py)
+        "cofrinhos": [],  # O dinheiro que a casa guarda para cada criança (piggy_bank.py)
+        "financiamentos": [],  # A casa, o carro ou o empréstimo que se paga em parcelas (financing.py)
+        "horas": [],  # As horas lançadas do Salário por hora (hourly_salary.py)
     }
 
 
@@ -85,7 +85,7 @@ def normalizar(d):
     n = dias_ou(aj.get("dicas_freq"), 0)  # A semana, a quinzena, o mês ou, no Outro, os dias
     aj["dicas_freq"] = next((k for k, v in settings.DICAS_FREQ.items() if aj.get("dicas_freq") == k or n == v), n or settings.AJUSTES_PADRAO["dicas_freq"])
     para = aj.get("dicas_para") if isinstance(aj.get("dicas_para"), list) else []
-    aj["dicas_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["dicas_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     # Faturas por e-mail: de quem (endereço ou o fim dele, como bancoazul.com.br) e quem recebe o aviso no celular
     aj["email"] = aj.get("email") is True
     aj["correria"] = aj.get("correria") is True
@@ -107,7 +107,7 @@ def normalizar(d):
         regras = [x for x in regras if x["de"] != de_r] + [dict({"de": de_r, "acao": r["acao"]}, **({"fixo": r["fixo"].strip()[:40]} if r["acao"] == "fixo" else {}))]
     aj["email_remetentes"] = regras[-50:]
     para = aj.get("email_para") if isinstance(aj.get("email_para"), list) else []
-    aj["email_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["email_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     # Oportunidades de investimento: os alvos e o aviso no celular (como o das dicas); as páginas de ofertas são as dos
     # bancos cadastrados (a Página de ofertas do banco: http/https). As que eram postas à mão vão para o banco delas.
     for k, (lo, hi) in settings.OP_FAIXA.items():
@@ -115,10 +115,10 @@ def normalizar(d):
         aj[k] = round(float(v), 2) if isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi else None
     for b in base["bancos"]:
         if isinstance(b, dict) and "ofertas" in b:
-            b["ofertas"] = oportunidades.limpar_url(b["ofertas"])
+            b["ofertas"] = rate_opportunities.limpar_url(b["ofertas"])
             if not b["ofertas"]:
                 del b["ofertas"]
-    oportunidades.migrar_paginas(base, aj.pop("op_paginas", None))
+    rate_opportunities.migrar_paginas(base, aj.pop("op_paginas", None))
     aj["op_aviso"] = aj.get("op_aviso") is True
     aj["op_hora"] = aj.get("op_hora") if settings.HORA_RE.match(str(aj.get("op_hora") or "")) else settings.AJUSTES_PADRAO["op_hora"]
     dias = aj.get("op_dias")
@@ -126,20 +126,20 @@ def normalizar(d):
     sim = aj.get("op_simular")  # quanto simular nas oportunidades (R$ 10 mil rendem…)
     aj["op_simular"] = round(float(sim), 2) if isinstance(sim, (int, float)) and not isinstance(sim, bool) and 100 <= sim <= 1e8 else 10000
     para = aj.get("op_para") if isinstance(aj.get("op_para"), list) else []
-    aj["op_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["op_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     para = aj.get("hora_aviso_para") if isinstance(aj.get("hora_aviso_para"), list) else []  # O aviso das horas do dia
-    aj["hora_aviso_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["hora_aviso_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     # O preço do kWh sozinho e o aviso dele
     aj["en_cada"] = dias_ou(aj.get("en_cada"), 0)  # de quantos em quantos dias (0: nunca)
     aj["en_aviso"] = aj.get("en_aviso") is True
     para = aj.get("en_para") if isinstance(aj.get("en_para"), list) else []
-    aj["en_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["en_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     # O Procurar sozinho dos benefícios (Configurações › Opções › Benefícios)
     aj["ben_auto"] = aj.get("ben_auto") is True
     aj["ben_dias"] = dias_ou(aj.get("ben_dias"), 30)
     aj["ben_hora"] = aj.get("ben_hora") if settings.HORA_RE.match(str(aj.get("ben_hora") or "")) else settings.AJUSTES_PADRAO["ben_hora"]
     para = aj.get("ben_para") if isinstance(aj.get("ben_para"), list) else []
-    aj["ben_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and aviso_celular.PESSOA_RE.match(p)))[:20]
+    aj["ben_para"] = list(dict.fromkeys(p for p in para if isinstance(p, str) and phone_notice.PESSOA_RE.match(p)))[:20]
     # O mês fecha e o Salário por hora
     aj["mes_fecha"] = aj.get("mes_fecha") if aj.get("mes_fecha") in calc.FECHA_MODOS else "ultimo"
     md = aj.get("mes_dia")
@@ -162,20 +162,20 @@ def normalizar(d):
     aj["relatorio_ocultos"] = calc.cartoes_graficos(aj.get("relatorio_ocultos"), calc.REL_TODOS)
     vistos = aj.get("avisos_vistos") if isinstance(aj.get("avisos_vistos"), list) else []  # O número do Agora
     aj["avisos_vistos"] = list(dict.fromkeys(x for x in vistos if isinstance(x, str) and 0 < len(x) <= 160))[-settings.AVISOS_VISTOS_MAX:]
-    horas.limpar_ajustes(aj)
-    contasano.limpar_ajustes(aj)
-    reserva.limpar_ajustes(aj)
-    acerto.limpar_ajustes(aj)
+    hourly_salary.limpar_ajustes(aj)
+    yearly_bills.limpar_ajustes(aj)
+    emergency_fund.limpar_ajustes(aj)
+    who_owes.limpar_ajustes(aj)
     aj["financia"] = aj.get("financia") is True
-    reembolso.limpar_ajustes(aj)
-    vencimentos.limpar_ajustes(aj)
+    refund.limpar_ajustes(aj)
+    due_notices.limpar_ajustes(aj)
     pedidos = [x for x in d["pedidos"] if isinstance(x, str) and 0 < len(x) <= 40][-settings.PEDIDOS_MAX:] if isinstance(d.get("pedidos"), list) else []
     if pedidos:
         base["pedidos"] = pedidos
-    base["horas"] = horas.limpar_lances(base["horas"])
-    base["cofrinhos"] = cofrinho.limpar(base["cofrinhos"])
-    base["financiamentos"] = financia.limpar(base["financiamentos"])
-    reembolso.limpar(base)
+    base["horas"] = hourly_salary.limpar_lances(base["horas"])
+    base["cofrinhos"] = piggy_bank.limpar(base["cofrinhos"])
+    base["financiamentos"] = financing.limpar(base["financiamentos"])
+    refund.limpar(base)
     for l in base["lancamentos"]:  # O número da compra separada por categoria
         if "compra" in l and not (isinstance(l["compra"], str) and calc.COMPRA_RE.fullmatch(l["compra"])):
             del l["compra"]

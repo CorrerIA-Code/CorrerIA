@@ -1,11 +1,11 @@
 // In-memory stand-in for the MemorIA server, used by the preview page.
 // Mirrors the server's rules (ids, times, conflicts) closely enough for the UI.
 import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "../../rootfs/app/services/schedule.js";
-import { juntar } from "../../rootfs/app/data/juntar.js";
+import { juntar } from "../../rootfs/app/data/merge.js";
 import { MAX_TEXT, setCheck } from "../../rootfs/app/helpers/writing.js";
-import { linhaFoi, montarFolha } from "../../rootfs/app/ai/folha-conversa.js";
-import { mudaMenu } from "../../rootfs/app/services/cardapio.js";
-import { lerTextos } from "../../rootfs/app/services/textos.js";
+import { linhaFoi, montarFolha } from "../../rootfs/app/ai/conversation-page.js";
+import { mudaMenu } from "../../rootfs/app/services/week-menu.js";
+import { lerTextos } from "../../rootfs/app/services/text-files.js";
 import { wifiDe } from "../../rootfs/app/services/wifi.js";
 import { ditoLimpo, fotosDe } from "../../rootfs/app/helpers/links.js";
 
@@ -46,16 +46,16 @@ function sample() {
   return { version: 1, periods: { ...DEFAULT_PERIODS }, app: {}, categories, blocks, pages };
 }
 
-// 1.113.0: as pessoas e os pets da CronologIA com a cor de cada um (o pessoas do integracao.json de lá)
+// As pessoas e os pets da CronologIA com a cor de cada um (o pessoas do integracao.json de lá)
 const PESSOAS = [{ nome: "Ana", pet: false, cor: "rosa" }, { nome: "Beto", pet: false, cor: "menta" }, { nome: "Rex", pet: true, cor: "ouro" }];
 
-// 1.86.0: um InventarIA inventado para a prévia (Integrações › InventarIA), lido só com as opções ligadas
+// Um InventarIA inventado para a prévia (Integrações › InventarIA), lido só com as opções ligadas
 const INV = {
   comodos: [
-    { id: "cozinha", nome: "Cozinha", itens: 2, cor: "laranja" }, // 1.113.0: a cor do cômodo no InventarIA
+    { id: "cozinha", nome: "Cozinha", itens: 2, cor: "laranja" }, // A cor do cômodo no InventarIA
     { id: "sala", nome: "Sala", itens: 2, cor: "azul" },
     { id: "lavanderia", nome: "Lavanderia", itens: 1 },
-    { id: "bens", nome: "Bens", itens: 1, tipo: "bens" }, // 1.87.0: a área Bens (sem o Usar bens, fica de fora)
+    { id: "bens", nome: "Bens", itens: 1, tipo: "bens" }, // A área Bens (sem o Usar bens, fica de fora)
   ],
   itens: [
     { id: "geladeira", nome: "Geladeira", comodo: "cozinha", zona: "" },
@@ -83,7 +83,7 @@ export class MockApi {
   constructor() {
     this.data = sample();
     this.subs = new Set();
-    this.lista = new Set(); // 1.130.0: a lista do EconomIA inventado
+    this.lista = new Set(); // A lista do EconomIA inventado
     this.compras = true;
     this.grava = { da: true, gravacoes: [], janelas: { cronologia: "/app/cronologia", resolvia: "/app/resolvia" } }; // 1.136.0
   }
@@ -251,7 +251,7 @@ export class MockApi {
     const block = "block" in input ? input.block : p && p.block;
     if (!d.blocks.some((b) => b.id === block)) throw Object.assign(new Error("bloco não existe"), { code: "invalid_format" });
     if (p && Number.isFinite(input.base) && input.base < p.updated && "text" in input && input.text !== p.text) {
-      // como o servidor (1.119.0): linhas diferentes se juntam
+      // como o servidor: linhas diferentes se juntam
       const junto = typeof input.antes === "string" ? juntar(input.antes, String(input.text), p.text) : null;
       if (junto == null) throw Object.assign(new Error("Esta página mudou em outro aparelho"), { code: "conflict", page: clone(p) });
       input = { ...input, text: junto };
@@ -329,8 +329,8 @@ export class MockApi {
     return null;
   }
 
-  // 1.131.0: o Cardápio da semana
-  // 1.135.0: os consumíveis do InventarIA inventado que estão para vencer: el.api.vencendo = [{nome, tambem, vence}]
+  // O Cardápio da semana
+  // Os consumíveis do InventarIA inventado que estão para vencer: el.api.vencendo = [{nome, tambem, vence}]
   async cardapioVencendo() {
     await wait(40);
     return { itens: clone(this.vencendo || []) };
@@ -441,7 +441,7 @@ export class MockApi {
   async deleteCategory(cid) {
     await wait(40);
     const d = this.data;
-    // 1.100.0: em algum bloco, ela fica inativa, como no servidor
+    // Em algum bloco, ela fica inativa, como no servidor
     if (d.blocks.some((b) => b.category === cid)) {
       const category = await this.saveCategory({ id: cid, inactive: true });
       return { inativa: true, category, blocks: [] };
@@ -513,7 +513,7 @@ export class MockApi {
     return this.savePage({ id, text: v.text });
   }
 
-  /** 1.128.0: Importar arquivos de texto (textos.js), como o servidor. */
+  /** 1.128.0: Importar arquivos de texto (text-files.js), como o servidor. */
   async importTexts(textos) {
     await wait(150);
     const now = Date.now();
@@ -563,7 +563,7 @@ export class MockApi {
     return { administra: true, todos, logins: [["u-ana", "Ana", true], ["u-beto", "Beto", false], ["u-tablet", "Tablet da sala", false]].map(([id, nome, admin]) => ({ id, nome, admin, pode: admin || quem.includes(id) })) };
   }
 
-  // 1.104.0: o histórico dos Gráficos, inventado: Ana no Diário e Beto no Treino nos últimos 40 dias
+  // O histórico dos Gráficos, inventado: Ana no Diário e Beto no Treino nos últimos 40 dias
   async historico() {
     await wait(30);
     const now = new Date();

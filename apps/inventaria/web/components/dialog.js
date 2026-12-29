@@ -52,7 +52,7 @@ export function openDialog({ cls = "modal", html: marca, routed = false, guard =
   });
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     dlg.addEventListener("pointerdown", (e) => { entry.downOnBackdrop = e.target === dlg; });
-    // o toque que começou dentro (selecionar um texto e soltar fora) não fecha: o preventDefault diz ao teclas.js que já foi visto
+    // o toque que começou dentro (selecionar um texto e soltar fora) não fecha: o preventDefault diz ao keyboard-keys.js que já foi visto
     dlg.addEventListener("click", (e) => { if (e.target !== dlg) return; e.preventDefault(); if (entry.downOnBackdrop) requestClose(entry); });
   }
   entry.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null; // antes de abrir: depois, o foco já está na janela

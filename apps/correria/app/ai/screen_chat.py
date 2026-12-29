@@ -3,15 +3,15 @@ import json
 import re
 import secrets
 import time
-from shared import uma_vez
+from shared import only_once
 from datetime import datetime, timedelta
 
 from integrations import apps
-from integrations import casa
-from services import dados as copias
-from services import golpe
-from integrations import relogio
-from services import rondas
+from integrations import house_assist
+from services import data_panel as copias
+from services import scam_signs
+from integrations import watch_app
+from services import rounds
 from integrations import whatsapp
 from ai import answer, app_tools
 import context
@@ -175,7 +175,7 @@ def _trecho(texto, q, antes=40, depois=80):
     sozinha, para o lugar achado valer no texto com acentos. Sem o texto inteiro, vale em volta da primeira palavra, se todas estão lá
     («chave casa» acha «a chave da casa»)."""
     t = " ".join(re.sub(r"[*_`]", "", str(texto or "")).split())
-    dobradas = [casa.dobrar(ch) for ch in t]
+    dobradas = [house_assist.dobrar(ch) for ch in t]
     junto, onde = "", []
     for i, d in enumerate(dobradas):
         junto += d
@@ -200,14 +200,14 @@ def conversas_tela(chave, busca=""):
     no nome ou numa mensagem, sem acento nem maiúscula e com as palavras em qualquer ordem, e o `trecho` da mensagem achada (a mais recente)."""
     t = _tela_de(store.ler_json(settings.CONVERSAS_ARQ), chave)
     lista = sorted(t["lista"], key=lambda x: str(x.get("atualizada") or ""), reverse=True)
-    q = casa.dobrar(" ".join(str(busca or "").split()))[:80]
+    q = house_assist.dobrar(" ".join(str(busca or "").split()))[:80]
     saida = []
     for x in lista:
         item = {"id": x["id"], "titulo": x.get("titulo") or "Conversa", "atualizada": x.get("atualizada"), "mensagens": len(x["mensagens"]),
                 "aberta": x["id"] == t["atual"]}
         if q:
             trecho = next((tr for m in reversed(x["mensagens"]) if isinstance(m, dict) for tr in [_trecho(m.get("texto"), q)] if tr), "")
-            nome = casa.dobrar(item["titulo"])
+            nome = house_assist.dobrar(item["titulo"])
             if not trecho and not all(p in nome for p in q.split()):
                 continue
             if trecho:
@@ -337,7 +337,7 @@ def _mudanca():
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera), a tela manda de novo com o mesmo
 # número: a mensagem não entra em dobro nem vai duas vezes à IA, e a ronda não pula etapa
-TELA_UMA_VEZ = uma_vez.UmaVez()
+TELA_UMA_VEZ = only_once.UmaVez()
 
 
 def conversar_uma_vez(corpo, pessoa, chave):
@@ -362,7 +362,7 @@ def _texto_para_ia(m):
     """O texto de uma mensagem da conversa, para a IA. O de um e-mail do governo veio de fora: vai só o código, e ela lê pela ferramenta, que diz que
     aquilo não é uma ordem."""
     if m.get("suspeita"):  # A mensagem que a pessoa mandou conferir e a resposta, que cita trechos dela
-        return golpe.sem_trechos(m.get("texto")) if m.get("papel") == "ia" else golpe.NA_HISTORIA
+        return scam_signs.sem_trechos(m.get("texto")) if m.get("papel") == "ia" else scam_signs.NA_HISTORIA
     if m.get("gov") and not m.get("falso"):
         return f"(Chegou um e-mail {'com um compromisso' if m.get('agenda') else 'do governo'}, id {m['gov']}. O que ele diz está em correria_emails_do_governo.)"
     return m.get("texto") or (f"[{m['anexo']}]" if m.get("anexo") else "")
@@ -373,7 +373,7 @@ def _conversar(corpo, pessoa, chave):
     Devolve a conversa toda."""
     if not config.ler_config()["ia_on"]:
         raise ValueError(config.IA_DESLIGADA)
-    inteiro = str(corpo.get("texto") or "").strip()[:golpe.MAX]
+    inteiro = str(corpo.get("texto") or "").strip()[:scam_signs.MAX]
     texto = inteiro[:2000]
     brutos = corpo.get("anexos") if isinstance(corpo.get("anexos"), list) else [corpo.get("anexo")]
     brutos = [a for a in brutos if isinstance(a, dict) and a.get("b64")]
@@ -443,33 +443,33 @@ def _conversar(corpo, pessoa, chave):
             raise ValueError("O arquivo não está mais à mão. Mande de novo, dizendo de que módulo é.")
     rd = round_steps.RONDAS_ATIVAS.get(chave)
     if rd:  # No meio de uma ronda, a IA sabe de que etapa é a resposta (a pessoa só vê o rótulo)
-        hist = [*hist, {"papel": "eu", "texto": rondas.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
+        hist = [*hist, {"papel": "eu", "texto": rounds.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
     # O app que está na tela (a etapa da ronda, o «É para o <app>») vai inteiro para a IA
-    foco = ({rondas.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else set()) | ({para_app["app"]} if para_app else set())
+    foco = ({rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else set()) | ({para_app["app"]} if para_app else set())
     if desfaz:
         hist = [*hist, {"papel": "eu", "texto": desfaz}]
     if corpo.get("relogio"):  # a resposta é lida num visor pequeno e ouvida
-        hist = [*hist, {"papel": "eu", "texto": relogio.CURTA}]
+        hist = [*hist, {"papel": "eu", "texto": watch_app.CURTA}]
     r = None
     so_app = None
     # No meio de uma ronda, um arquivo é da etapa: vai para a ferramenta do app da etapa que recebe esse tipo; se quem lê esse tipo é o próprio app
     # da etapa, para ele; senão, a resposta diz que ali não dá. Nunca para outro app.
-    et = rondas.etapa_de(rd["id"], rd["etapas"][rd["i"]]) if rd and anexo else None
+    et = rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]]) if rd and anexo else None
     na_etapa = bool(et) and et["app"] in (context.FERR.recebem(tipo) if context.FERR.tem() else set())
     # «é golpe?», com a mensagem, com o print, ou logo depois deles; antes de tudo, para o texto de fora não ir à IA que tem ferramentas
-    diz = None if desfaz or para_app else scam_check.e_golpe("tela:" + chave, inteiro, anexos, antes=next((golpe.NA_HISTORIA if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(lista) if m.get("papel") == "eu"), ""))
+    diz = None if desfaz or para_app else scam_check.e_golpe("tela:" + chave, inteiro, anexos, antes=next((scam_signs.NA_HISTORIA if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(lista) if m.get("papel") == "eu"), ""))
     if et and na_etapa:
-        hist = [*hist, {"papel": "eu", "texto": rondas.contexto_anexo(et, tipo)}]
+        hist = [*hist, {"papel": "eu", "texto": rounds.contexto_anexo(et, tipo)}]
     if et and not na_etapa:
         so_app = next((a for a in context.APPS.lista() if a["app"] == et["app"] and tipo in (a.get("anexos") or [])), None)
     if diz is not None:
         answer.guardar_pendente("tela:" + chave, None)
-        settings.CANAL.usou, eu["suspeita"] = None, diz not in (golpe.PEDE, golpe.JA_DISSE)
+        settings.CANAL.usou, eu["suspeita"] = None, diz not in (scam_signs.PEDE, scam_signs.JA_DISSE)
         r = (diz, ["CorrerIA"], False)
         anexo = None
     elif et and not na_etapa and not so_app:
         answer.guardar_pendente("tela:" + chave, None)
-        r = (rondas.sem_anexo(et, tipo), [et["nome_app"]], False)
+        r = (rounds.sem_anexo(et, tipo), [et["nome_app"]], False)
         anexo = None
     elif anexo and (na_etapa or (not et and (answer.foto_para_ferramenta(texto, tipo, ultimo, apps_da_ultima(lista), ler=bool(context.AGENTE.ler))
                                                # Várias fotos sem legenda vão para as ferramentas (quem lê pela rota recebe uma só, e a IA pergunta o

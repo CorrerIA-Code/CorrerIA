@@ -2,7 +2,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -10,7 +10,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, datetime
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 from pick_lib import pick_date
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
@@ -80,7 +80,7 @@ async def main():
         await a.locator(".sheet .ev-title-input").fill("Limpar o banheiro")
         print("pick", flush=True); await a.locator(".sheet .seg-grid button", has_text="Depois de feita").click(timeout=5000); await A.wait_for_timeout(200); print("picked", flush=True)
         form = await a.locator(".sheet").inner_text()
-        # 1.219.0 (o Outro em toda escolha de tempo): o Volta em, com o número e a unidade em botões
+        # O Volta em, com o número e a unidade em botões
         check("Volta em" in form and await a.locator(".sheet .outro-row .seg button.on").inner_text() == "dias" and "Primeira vez" in form.replace("PRIMEIRA VEZ", "Primeira vez") and "Até quando".upper() not in form.upper(), "form: Volta em N dias, Primeira vez, no end date")
         check(await a.locator(".sheet input[aria-label='Tempo depois de feita']").input_value() == "2", "starts with 2 days")
         await A.screenshot(path=f"{SP}/shots/cra-form.png")

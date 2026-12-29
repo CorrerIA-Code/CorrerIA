@@ -185,7 +185,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .lista-barra .seg.vis-lista button{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border-radius:var(--r-ctl)}
 .lista-barra .seg.vis-lista button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* a auditoria UX de 9/12: no celular, o Comparar e o Selecionar perdem o ícone e ficam com o nome; sem lugar, a linha quebra */
-/* O ícone fica; o semcorte.js quebra o nome e diminui a letra antes de tirar */
+/* O ícone fica; o no-clipping.js quebra o nome e diminui a letra antes de tirar */
 @media (max-width:430px){.lista-barra > .ghost.big.cmp-btn{padding:0 8px}}
 /* O Abrir tudo e o Fechar tudo dos grupos do Agrupar por; no celular, só o ícone */
 .lista-barra > .dobrar-tudo{flex:none;white-space:nowrap}

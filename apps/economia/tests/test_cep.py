@@ -1,12 +1,12 @@
-"""O CEP vira rua, bairro, cidade e UF (a BrasilAPI falsa do apoio.py, com endereços inventados), guardado em /data/cep.json; o CEP que não existe;
+"""O CEP vira rua, bairro, cidade e UF (a BrasilAPI falsa do support.py, com endereços inventados), guardado em /data/cep.json; o CEP que não existe;
 sem internet, o campo fica à mão; a rota /api/cep, a ferramenta economia_cep do CorrerIA, o CEP do economia_mudar_opcoes e o endereço na busca com
 IA. E o Roteiro sem o combustível, com o guardado intacto."""
 import json
 import os
 from pathlib import Path
 
-from apoio import CEP
-from test_api_rotas import Rotas
+from support import CEP
+from test_api_routes import Rotas
 
 
 class Cep(Rotas):
@@ -58,7 +58,7 @@ class Cep(Rotas):
     def test_o_correria(self):
         S = self.S
         usa = lambda **a: S.usar_ferramenta("cep", a, "Claude")  # noqa: E731
-        # 1.113.0 (privacidade): sem cep, pede o CEP, nunca o endereço da casa; o da casa mandado não vem marcado como tal
+        # Sem cep, pede o CEP, nunca o endereço da casa; o da casa mandado não vem marcado como tal
         self.assertRaisesRegex(S.ErroFerramenta, r"^Qual CEP\? Mande cep com os 8 números", usa)
         self.assertRaisesRegex(S.ErroFerramenta, "Qual CEP", usa, cep="  ")
         self.assertEqual(usa(cep="01001-000"), "CEP 01001-000: Rua das Flores, Jardim Exemplo, Exemplópolis - SP.")
@@ -110,7 +110,7 @@ class RoteiroSemCombustivel(Rotas):
 
 
 class CasaNaoSai(Rotas):
-    """1.113.0 (privacidade): o CEP e o endereço da casa nunca saem por uma ferramenta do CorrerIA (WhatsApp, Claude, MCP),
+    """O CEP e o endereço da casa nunca saem por uma ferramenta do CorrerIA (WhatsApp, Claude, MCP),
     com ou sem argumentos; a tela do app continua com o endereço (a rota /api/cep, só pelo ingress)."""
 
     def test_nenhuma_ferramenta_devolve_a_casa(self):

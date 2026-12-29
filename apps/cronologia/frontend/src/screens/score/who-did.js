@@ -3,7 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { foldText } from "../../../../rootfs/app/services/kinds.js";
 import { colorById, colorVars, clip, fromYmd, dateShort, naoDeu } from "../../helpers/util.js";
 import { partLeft, anelDe } from "../routines/labels.js";
-import { pessoaPorNome } from "../../../../rootfs/app/helpers/cores.js";
+import { pessoaPorNome } from "../../../../rootfs/app/helpers/colors.js";
 import { icon, initial, TODOS } from "./terms.js";
 
 const P_COLORS = ["turquesa", "rosa", "laranja", "lilas", "verde", "azul", "ouro", "coral", "menta", "indigo"];
@@ -38,7 +38,7 @@ export const WhoDid = (Base) =>
 
     /**
      * The color of a person: The one of Mais › Família (the server gives it to each person of the list: the one chosen there or, without it, the
-     * color of their calendar or the next free one; helpers/cores.js), found by the name like the other apps find it. Not in the list: the color of
+     * color of their calendar or the next free one; helpers/colors.js), found by the name like the other apps find it. Not in the list: the color of
      * their calendar when one calendar has their name ("Pessoal (Aurora)", "Agenda do Davi"); the others get the next free color.
      */
     _pColor(name) {

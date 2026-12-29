@@ -41,7 +41,7 @@ export const ConversationBase = (Base) =>
         };
         document.addEventListener?.("paste", this._colar);
       }
-      // o F3 de novo fecha a Conversa: o teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar;
+      // o F3 de novo fecha a Conversa: o keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar;
       // aqui, com a Conversa aberta, o mesmo caminho do X dela
       if (!this._f3) {
         this._f3 = (ev) => {

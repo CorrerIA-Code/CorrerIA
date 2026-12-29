@@ -1,6 +1,6 @@
 # MemorIA «Mandar ao Gemini Notebook» nas Opções do Ajustes do
 # bloco. Sem o CorrerIA ligado aqui ou sem o Gemini Notebook conectado lá (o estado.json do CorrerIA, inventado pela página
-# com el.api.nb), nada aparece; conectado: a chave Gemini Notebook (1.108.2: uma opção de ligar e desligar, sem botão; ligada
+# com el.api.nb), nada aparece; conectado: a chave Gemini Notebook (uma opção de ligar e desligar, sem botão; ligada
 # e salva, vai ao notebook), o status (na fila, enviado, o erro, já estava igual) e, só com ela ligada, a chave «Mandar de
 # novo quando mudar» (desligada de início) com a frase da cópia nova; desconectado com a janela aberta, some. 390 px claro e
 # escuro e 1280 px.

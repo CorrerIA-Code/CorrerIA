@@ -21,6 +21,7 @@ no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo
 ```
 apps/<app>/          o app: servidor, tela, testes, config.yaml, CHANGELOG, DOCS
   AGENTS.md            as regras só dele; docs/rules/, as longas, por assunto
+extras/<nome>/       um programa à parte, com código de terceiro, que o CorrerIA acha sozinho: hoje, o mcp-brasil (o README dele)
 shared/              o que é de mais de um app: python, node, web, lit, vendor, fonts, testing
   manifest.json        quem usa cada arquivo
 site/                o CorrerIA sem o Home Assistant (o site) e a demonstração

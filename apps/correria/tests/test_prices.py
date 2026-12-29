@@ -14,7 +14,7 @@ from tests.test_central import CLAUDE, GEMINI, Base
 S = importar_servidor()
 from ai import central as C  # noqa: E402
 from ai import prices as PR  # noqa: E402
-from ai import provedores as P  # noqa: E402
+from ai import provider_apis as P  # noqa: E402
 from shared import internet  # noqa: E402
 
 DAY = 24 * 3600

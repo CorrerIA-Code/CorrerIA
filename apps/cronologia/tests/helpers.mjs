@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bancoDoApp } from "../rootfs/app/data/tabelas.js";
+import { bancoDoApp } from "../rootfs/app/data/tables.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

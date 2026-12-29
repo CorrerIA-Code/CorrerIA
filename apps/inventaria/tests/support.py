@@ -112,8 +112,8 @@ def banco_de(pasta: str):
     import server  # noqa: F401  carrega os módulos na ordem do app: um chama o outro
     import settings
     from data import store
-    from shared import banco
-    return banco.Banco(pasta, "inventaria", store.DOCS, store._visoes(), settings.VERSION, lambda *a: None)
+    from shared import database
+    return database.Banco(pasta, "inventaria", store.DOCS, store._visoes(), settings.VERSION, lambda *a: None)
 
 
 def um_item_ruim(raiz: str) -> list:
@@ -314,12 +314,12 @@ class FakeSite:
             def do_GET(self):
                 if self.path == "/produto-c.html":
                     self.send_response(302)
-                    self.send_header("Location", "/produto-c2.html")
+                    self.send_header("Location", "/product-c2.html")
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return None
-                if self.path == "/produto-d.html":
-                    with open(os.path.join(SITE, "produto-d.html"), "rb") as f:
+                if self.path == "/product-d.html":
+                    with open(os.path.join(SITE, "product-d.html"), "rb") as f:
                         body = gzip.compress(f.read())
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -343,10 +343,10 @@ class FakeSite:
 
 def search_answer(site: FakeSite, product=True, extra_pages=True) -> dict:
     """A resposta que uma IA com busca na web daria para a cafeteira do site de mentira."""
-    pages = [{"url": site.base + "produto-a.html", "titulo": "Loja A"}, {"url": site.base + "produto-b.html"}]
+    pages = [{"url": site.base + "product-a.html", "titulo": "Loja A"}, {"url": site.base + "product-b.html"}]
     if extra_pages:
-        pages += [{"url": site.base + "produto-c.html"}, {"url": site.base + "produto-d.html"}, {"url": site.base + "pequena.html"},
-                  {"url": site.base + "semfoto.html"}, {"url": site.base + "nao-existe.html"}, {"url": "javascript:alert(1)"}]
+        pages += [{"url": site.base + "produto-c.html"}, {"url": site.base + "product-d.html"}, {"url": site.base + "small.html"},
+                  {"url": site.base + "no_photo.html"}, {"url": site.base + "nao-existe.html"}, {"url": "javascript:alert(1)"}]
     out = {"paginas": pages, "imagens": [site.base + "img/e.jpg", site.base + "img/not-image.txt"]}
     if product:
         out["produto"] = {"nome": "Cafeteira Espresso Exemplo CX-20", "detalhes": "Cafeteira espresso de 15 bar, inox, reservatório de 1,2 L.",

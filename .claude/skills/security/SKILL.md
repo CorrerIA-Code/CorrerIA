@@ -11,10 +11,10 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 ## Antes de criar uma rota
 
 1. **Quem é a pessoa** vem do cabeçalho que o Home Assistant ou o site põem (`X-Remote-User-Id`), nunca do corpo do pedido.
-2. **Quem abre o app** é conferido a cada pedido (`shared/python/acesso.py`, `shared/node/acesso.js`). Uma rota nova da tela passa por essa porta, sem
+2. **Quem abre o app** é conferido a cada pedido (`shared/python/access_control.py`, `shared/node/access.js`). Uma rota nova da tela passa por essa porta, sem
    exceção: o nome da função em cada app está no `AGENTS.md` dele.
 3. **Quem pode**: importar, restaurar, apagar tudo, baixar o banco e gravar, trocar ou apagar uma chave são só de quem
-   administra (`shared/python/administra.py`, `shared/node/administra.js`). Ação nova desse tamanho entra na lista do app (`SO_QUEM`, `SO_ADMIN`,
+   administra (`shared/python/admin_only.py`, `shared/node/admin-only.js`). Ação nova desse tamanho entra na lista do app (`SO_QUEM`, `SO_ADMIN`,
    `SO_QUEM_ADMINISTRA`). Esconder o botão não basta.
 4. **O que é de uma pessoa só** (bloco privado, lançamento privado) não sai em lista, busca, ferramenta, relatório nem
    exportação de outra: procure como o app já filtra e use a mesma função.
@@ -26,9 +26,9 @@ do que entra, limite o que gasta, e quem decide é o servidor.**
 | O que | A regra |
 |---|---|
 | Corpo do pedido | tem tamanho máximo (`MAX_CORPO`, `MAX_BODY`), conferido antes de ler |
-| ZIP, gzip, planilha, PDF | limite do que **abre**, não só do que chega: um arquivo de poucos KB cresce mil vezes. PDF: também objetos e tempo (`pdfsenha.py` do GerencIA) |
+| ZIP, gzip, planilha, PDF | limite do que **abre**, não só do que chega: um arquivo de poucos KB cresce mil vezes. PDF: também objetos e tempo (`locked_pdf.py` do GerencIA) |
 | Nome de arquivo | nunca vira caminho: o app dá o nome ou confere com uma expressão fechada |
-| Endereço escrito por alguém | só pela função que barra a rede de casa e confere cada redirecionamento: `internet.abrir` e `internet.abridor` (`shared/python/internet.py`), `integrations/pagina.js` (MemorIA) e a de cada app (procure `is_global`) |
+| Endereço escrito por alguém | só pela função que barra a rede de casa e confere cada redirecionamento: `internet.abrir` e `internet.abridor` (`shared/python/internet.py`), `integrations/web-page.js` (MemorIA) e a de cada app (procure `is_global`) |
 | Texto na tela | sempre escapado (`esc()`; no Lit, `html`), também no relatório e no PDF. `innerHTML` e `unsafeHTML` nunca com texto de gente |
 | SQL | os valores entram por `?`; nome de tabela só da lista do app |
 | Expressão regular em texto grande | sem repetição dentro de repetição: teste com 1 MB |

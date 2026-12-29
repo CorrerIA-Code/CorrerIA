@@ -395,8 +395,8 @@ class TestResumoEDescoberta(Base):
 # ---------------------------------------------------------------- no servidor (o cartão, a ferramenta, o Resumo do mês, a pasta)
 import unittest.mock as mock  # noqa: E402
 
-from tests.test_rondas import Base as RBase, S, ferr  # noqa: E402
-from services import rondas  # noqa: E402
+from tests.test_rounds import Base as RBase, S, ferr  # noqa: E402
+from services import rounds  # noqa: E402
 
 
 class TestNoServidor(RBase):
@@ -491,7 +491,7 @@ class TestNoServidor(RBase):
         self.ligar("odisseia", "OdisseIA", [ferr("agora")], {"agora": {"linhas": [{"nome": "Série de Exemplo", "valor": "ep. 3"}, {"nome": "Festa da Ana \ud83c", "valor": "11 98888-7777."}]}})
         self.ligar("memoria", "MemorIA", [ferr("buscar")], {"buscar": "nada"})
         S.APPS.lista(forcar=True)
-        rid = next(iter(rondas.RONDAS))
+        rid = next(iter(rounds.RONDAS))
         S.gravar_arquivo(S.RONDAS_ARQ, json.dumps({"historico": [{"ronda": rid, "onde": "", "em": "2026-11-20T10:00:00-03:00", "pessoa": "Ana", "perguntas": 3},
                                                                  {"ronda": rid, "onde": "", "em": "2026-10-20T10:00:00-03:00", "pessoa": "Beto", "perguntas": 1}]}))
         S.rodada_notebook(datetime(2026, 12, 1, 6, 0))
@@ -509,7 +509,7 @@ class TestNoServidor(RBase):
         self.assertIn("## OdisseIA\n\n### No dia 01/12/2026\n\n- linhas:", md, "o app de antes, sem o indicadores: o agora dele")
         self.assertNotIn("## MemorIA", md, "sem indicadores, resumo nem agora")
         self.assertNotIn("98888", md, "nunca o telefone")
-        self.assertIn(f"Rondas feitas: {rondas.RONDAS[rid]['nome']} (1)", md)
+        self.assertIn(f"Rondas feitas: {rounds.RONDAS[rid]['nome']} (1)", md)
         self.assertIn("Uso da IA:", md)
         self.assertIn("Módulos ligados: GerencIA, MemorIA, OdisseIA", md)
         S.rodada_notebook(datetime(2026, 12, 1, 9, 0))

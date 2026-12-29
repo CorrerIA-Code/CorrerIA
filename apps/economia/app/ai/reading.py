@@ -3,7 +3,7 @@ import base64
 import re
 import threading
 
-from services import emcasa
+from services import at_home_rules
 from ai import requests_economia as requests, usage
 from assistant import files as assistant_files
 from data import config, files as data_files
@@ -102,7 +102,7 @@ def ler_lista(job, fotos, texto_msg, tipo="lista", origem="mensagem"):
                 item["obs"] = text.texto(it.get("obs"), 60)
             itens.append(item)
         # O que a casa já tem e, na lista da escola, o que ela não pode pedir
-        da_escola = isinstance(bruto, dict) and bruto.get("escola") is True or emcasa.lista_escolar(texto_msg)
+        da_escola = isinstance(bruto, dict) and bruto.get("escola") is True or at_home_rules.lista_escolar(texto_msg)
         ja = at_home.em_casa([i["produto"] for i in itens[:60 if da_escola else 40]], cfg)["itens"]
         ruins = allergy.alergias([(i["produto"], "", "") for i in itens], cfg)["itens"]
         for item in itens:
@@ -110,7 +110,7 @@ def ler_lista(job, fotos, texto_msg, tipo="lista", origem="mensagem"):
                 item["em_casa"] = ja[item["produto"]]
             if ruins.get(item["produto"]):
                 item["alergia"] = ruins[item["produto"]]
-            if da_escola and emcasa.escola(item["produto"]):
+            if da_escola and at_home_rules.escola(item["produto"]):
                 item["escola"] = True
         state.LEITURAS[job].update({"status": "pronto", "itens": itens[:60 if da_escola else 40]})
         settings.log(f"leitura {job}: {len(itens)} item(ns)")

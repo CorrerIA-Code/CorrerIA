@@ -4,7 +4,7 @@ import { default as path } from "node:path";
 import { medsList } from "../services/kinds.js";
 import { lembrarTela, telaGuardada } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
-import { alergiasDaCasa } from "../services/alergias.js";
+import { alergiasDaCasa } from "../services/allergies.js";
 import { log } from "../shared/http.js";
 import { DATA_DIR, SHARE_DIR, store, resolviaOn } from "../services/context.js";
 import { home, mirror } from "../services/wiring.js";
@@ -47,7 +47,7 @@ export function publishPresence() {
   const tela = telaPath || null;
   // remedios: the medicines registered (name, dose, how many times), for the Reposição of the EconomIA
   const remedios = medsList(home.index && home.index.catalog);
-  // recados: what the ResolvIA sends while this app is closed waits for it (shared/recados.js): there it shows the points longer pessoas: every
+  // recados: what the ResolvIA sends while this app is closed waits for it (shared/app-messages.js): there it shows the points longer pessoas: every
   // person and pet of Mais › Família with the color (a palette id, always filled), for the buttons of the other apps, which find a person by the
   // name
   const pessoas = home.pessoasComCor();

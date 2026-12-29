@@ -4,8 +4,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { pendencias, reportHtml, dueText, reportPdf, pdfName, graficos, listLooks, BAIXAR } from "../rootfs/app/reports/report.js";
 import { Pdf, winAnsi, textWidth, wrap, rgb, glyphChar, isGlyph } from "../rootfs/app/shared/pdf.js";
-import { tendencias, curto } from "../rootfs/app/services/tendencias.js";
-import { ymd, DIA } from "../rootfs/app/data/historico.js";
+import { tendencias, curto } from "../rootfs/app/services/trends.js";
+import { ymd, DIA } from "../rootfs/app/data/history.js";
 import { drawing, problems, readTags } from "./_pdf.mjs";
 import { colorById } from "../frontend/src/helpers/util.js";
 
@@ -78,7 +78,7 @@ describe("Relatório", () => {
     assert.doesNotMatch(html, /window\.print/);
     assert.match(html, /@media print\{[^}]*\} \.barra\{display:none\}/, "on paper: no buttons, always light");
     // only the box of choice in the look of the app and the background of the Home Assistant theme
-    assert.deepEqual(html.match(/<script[^>]*>/gi), ['<script src="selectsheet.js">', '<script src="hatema.js">']);
+    assert.deepEqual(html.match(/<script[^>]*>/gi), ['<script src="select-sheet.js">', '<script src="ha-theme.js">']);
     // Closed, the box is like the boxes of the app: its own arrow and a long name ending in "…"
     assert.match(html, /\.barra select\{[^}]*text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient\(45deg,transparent 50%,var\(--mut\) 50%\)/);
     // The charts of Mais › Gráficos, then the lists; at the end the mark of CorrerIA Code (as in Mais › Sobre)
@@ -173,7 +173,7 @@ describe("the PDF (2.45.1)", () => {
     const s = reportPdf(rep, { cor: "#ff5a4f" }).toString("latin1");
     const has = (t) => assert.ok(s.includes(t), t);
     has("(Relat\\363rio) Tj");
-    has("/Producer (ResolvIA)"); // the writer is the MemorIA's too (tools/iguais.py): the name goes in producer
+    has("/Producer (ResolvIA)"); // the writer is the MemorIA's too: the name goes in producer
     has("(\\267 listas de tarefas) Tj");
     // The charts and, at the foot, the mark of CorrerIA Code
     has("(Por lista) Tj");

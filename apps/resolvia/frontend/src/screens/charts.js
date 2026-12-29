@@ -2,14 +2,14 @@
 // deadline with Controlar prazos on; and who does it (Nós mesmos × Serviço externo) when some task is done by someone from outside. Drawn by hand
 // like the Divisão of the GerencIA (a split bar on top, then a row per part with its bar) and the Uso da IA: no chart library. summarize counts
 // (pure, tested); ChartsMixin draws it into <resolvia-panel>. A tap on a list opens it; on a room, an equipment or Serviço externo, Buscar with the
-// word; on a deadline, Prazos. And the ones of the history the server keeps (data/historico.js, services/tendencias.js): the late ones over time,
+// word; on a deadline, Prazos. And the ones of the history the server keeps (data/history.js, services/trends.js): the late ones over time,
 // created × done per week, the age of the pending ones, who did them and the repeated ones on time × late.
 import { html, svg, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { plural, colorVars, colorById, dueInfo, fold } from "../helpers/util.js";
-import { deNovo, naoVeio } from "../shared/busca.js";
+import { deNovo, naoVeio } from "../shared/search.js";
 import { semCartoes } from "./suggest.js";
-import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../../../rootfs/app/services/sinal-graficos.js";
+import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../../../rootfs/app/services/chart-signal.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;
@@ -296,7 +296,7 @@ export const ChartsMixin = (Base) =>
     _gResumo(s, h = this._hist) {
       const parte = (k) => ((s.due || []).find((p) => p.key === k) || { n: 0 }).n;
       const listas = this._visible().length;
-      // 2.159.0: as Concluídas eram as marcadas que ainda estavam nas listas (um % que não dizia nada): agora, as dos últimos 7 dias, do histórico,
+      // As Concluídas eram as marcadas que ainda estavam nas listas (um % que não dizia nada): agora, as dos últimos 7 dias, do histórico,
       // com as criadas ao lado (verde quando a fila anda)
       const feitas = h ? h.feitas7 : null;
       const kpis = [
@@ -356,7 +356,7 @@ export const ChartsMixin = (Base) =>
       const tone = (l) => colorVars(l.color, this._dark);
       const d7 = (l) => (h && h.listas && h.listas[l.id] ? h.listas[l.id].d7 : 0);
       const sub = (l) => subLugar(l.late, d7(l));
-      // O sinal do alto (services/sinal-graficos.js), o mesmo do Relatório
+      // O sinal do alto (services/chart-signal.js), o mesmo do Relatório
       const s = sinalLugares(rows.map((l) => ({ ...l, d7: d7(l) })), h && h.listas ? somaD7(Object.fromEntries(Object.entries(h.listas).map(([k, v]) => [k, v.d7]))) : null);
       const split = [...f.shown.map((l) => ({ name: l.name, n: l.n, style: tone(l) })), ...(f.more ? [{ name: `+${plural(f.more, "lista", "listas")}`, n: f.moreN, cls: "k-rest" }] : [])];
       return this._gPanel(

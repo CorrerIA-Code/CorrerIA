@@ -1,7 +1,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, re
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
 URL = "http://127.0.0.1:8099/"
@@ -95,7 +95,7 @@ async def main():
         boxes = [await x.bounding_box() for x in await a.locator("#dados .opts .btn, #dados .sec-actions:not(.two) .btn").all()]
         ws, hs = [round(x["width"]) for x in boxes], [round(x["height"]) for x in boxes]
         check(len(boxes) >= 6 and min(ws) >= 300 and max(ws) - min(ws) <= 1 and min(hs) >= 48 and max(hs) - min(hs) <= 1, f"Dados: the buttons the width of the card, the same height ({ws}, {hs})")
-        # 1.128.0 (PADROES.md): Criar backup (the only one in the app's color) and Ver backups side by side, the same size;
+        # Criar backup (the only one in the app's color) and Ver backups side by side, the same size;
         # Apagar tudo red
         two = [await x.bounding_box() for x in await a.locator("#dados .sec-actions.two .btn").all()]
         check(len(two) == 2 and round(two[0]["y"]) == round(two[1]["y"]) and abs(two[0]["width"] - two[1]["width"]) <= 1 and two[0]["height"] >= 48, f"Criar backup and Ver backups side by side ({two})")

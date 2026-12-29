@@ -5,7 +5,7 @@
 import path from "node:path";
 import { fonte, openZip } from "../shared/zip.js";
 import { taskKey as taskKeyOf } from "./store.js";
-import { rotulo } from "../services/repete.js";
+import { rotulo } from "../services/repeat-types.js";
 import { BackupFolder, csvCell, dateTime, listVersions as versoes, MAX_ABERTO, MAX_DADOS, naoEBackup, readVersion as versao, safeName, versionRe } from "../shared/backup-files.js";
 
 export { erroDoDisco, fileStamp, MAX_BACKUPS, receberArquivo } from "../shared/backup-files.js";
@@ -22,7 +22,7 @@ const dueText = (due) => {
 
 /**
  * Everything: the app data plus every list with its items. Idades ({todo.x: {uid: ms}}, data/ages.js), since when each pending item is there, and
- * historico (data/historico.js), what the charts tell: Restaurar gives both back.
+ * historico (data/history.js), what the charts tell: Restaurar gives both back.
  */
 export function snapshot(store, lists, version, { idades = {}, historico = null } = {}) {
   return {
@@ -136,7 +136,7 @@ export function parseImport(x, fileName = "") {
   try {
     return abrirCopia(x, fileName);
   } catch (err) {
-    // O que o shared/zip.js diz do arquivo (com senha, incompleto) é para a pessoa: ganha um code (integrations/frase.js)
+    // O que o shared/zip.js diz do arquivo (com senha, incompleto) é para a pessoa: ganha um code (integrations/error-phrase.js)
     throw err.code || err.name !== "Error" ? err : Object.assign(err, { code: "invalid_format" });
   }
 }

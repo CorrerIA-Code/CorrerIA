@@ -66,7 +66,7 @@ function acaoOk(a){ return !!(a && ACAO_CHAT[a.tipo] && (a.tipo === 'abrir' ? TI
 function guardaChat(){ gravarLocal(KEY_CHAT, {msgs:CHAT.msgs.filter(function(m){ return m.de !== 'erro'; }).slice(-CHAT_MAX)}); }
 function textoAcao(a, feito){ return ACAO_CHAT[a.tipo][feito ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITULOS[a.tela] : a.produto); }
 function fmtChat(t){ return trechos(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
-// As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
+// As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 export function mapaTelas(){
   return {telas:Object.keys(MAIS_TELAS).map(function(k){ return [k, MAIS_TELAS[k]]; }), config:'config',
     abas:CONFIG_ABAS.map(function(k){ return [k, $('aba-' + k).textContent.trim()]; }),
@@ -218,7 +218,7 @@ window.addEventListener('popstate', function(){
 $('chatFechar').addEventListener('click', function(){ fechaChat(); });
 $('chatFundo').addEventListener('click', function(){ fechaChat(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && CHAT.aberto) fechaChat(); });
-// O teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta (a Conversa é uma), deixa a tecla passar; aqui, com a Conversa
+// O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta (a Conversa é uma), deixa a tecla passar; aqui, com a Conversa
 // por cima (nenhuma janela nem caixa de seleção sobre ela), o F3 fecha pelo mesmo caminho do X dela
 /* A tecla «/» leva ao Procurar da tela, como no ResolvIA; sem ele, ao das Ofertas. Não vale com uma janela aberta nem enquanto se escreve. */
 document.addEventListener('keydown', function(e){

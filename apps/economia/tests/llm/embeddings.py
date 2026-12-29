@@ -10,7 +10,7 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "app"))
-from ai import sentido  # noqa: E402
+from ai import embeddings  # noqa: E402
 
 # (item da lista, nome da oferta): o mesmo produto
 IGUAIS = [("Leite integral 1 L", "Leite UHT Integral Bemtal 1 litro"), ("Ovos", "Ovos brancos Corvelo 12 unidades"),
@@ -35,12 +35,12 @@ def main():
         sys.exit("Ponha a chave do Gemini em GEMINI_API_KEY (só na variável: nada fica guardado).")
     textos = list(dict.fromkeys([t for p in IGUAIS + OUTROS for t in p] + [t for d in DISPUTA for t in d]))
     vs = {}
-    for i in range(0, len(textos), sentido.LOTE):
-        lote = textos[i:i + sentido.LOTE]
-        _, v = sentido.pelo_gemini(lote, chave)
-        vs.update({t: sentido.unitario(x) for t, x in zip(lote, v)})
-    cos = lambda a, b: sentido.cosseno(vs[a], vs[b])  # noqa: E731
-    print(f"Modelo {sentido.MODELO}, {sentido.DIM} números por nome.\n\nO mesmo produto:")
+    for i in range(0, len(textos), embeddings.LOTE):
+        lote = textos[i:i + embeddings.LOTE]
+        _, v = embeddings.pelo_gemini(lote, chave)
+        vs.update({t: embeddings.unitario(x) for t, x in zip(lote, v)})
+    cos = lambda a, b: embeddings.cosseno(vs[a], vs[b])  # noqa: E731
+    print(f"Modelo {embeddings.MODELO}, {embeddings.DIM} números por nome.\n\nO mesmo produto:")
     iguais = sorted((cos(a, b), a, b) for a, b in IGUAIS)
     for s, a, b in iguais:
         print(f"  {s:.3f}  {a} × {b}")

@@ -44,7 +44,7 @@ function renderAbout(){
     linkFora(GITHUB, html`${svgSobre('fora')}Meu GitHub`, 'btn sb-github')}`, $('mp-sobre'));
 }
 renderAbout();
-/* Embaixo do cartão CorrerIA Code, o que o CHANGELOG.md diz da versão que está rodando (GET /api/novidades, o novidades.py) e, em Versões
+/* Embaixo do cartão CorrerIA Code, o que o CHANGELOG.md diz da versão que está rodando (GET /api/novidades, o release_notes.py) e, em Versões
    anteriores, as cinco de antes. Pedido uma vez, ao abrir o Sobre; sem versões (o exemplo, sem conexão), o cartão não aparece. */
 export function carregaNovidades(){
   if (NOVIDADES || MODO !== 'addon') return;

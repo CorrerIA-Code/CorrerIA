@@ -3,7 +3,7 @@ import { HA_FORA, ESPERA_DA_TELA } from "../shared/ha.js";
 import { normalizeApiEvent, cleanEvent } from "../helpers/events.js";
 import { seriesDe, doApp } from "../data/series.js";
 import { parseKind, temComo } from "./kinds.js";
-import { somaDias, ymdDe } from "../data/historico.js";
+import { somaDias, ymdDe } from "../data/history.js";
 import { log } from "../shared/http.js";
 import { HA_REST, TOKEN, store, ha, SEM_CONEXAO, calStates, calWatchers, coded } from "./context.js";
 import { noites, todos, home } from "./wiring.js";
@@ -124,8 +124,8 @@ export function checkRange(start, end) {
 
 /** Novo › Evento (and the tools of the CorrerIA): a new event; a model one makes the app follow that calendar. */
 /**
- * avisar: com quantos minutos o celular avisa antes do compromisso (services/agenda-avisa.js); sair: quanto antes a pessoa quer chegar, para o aviso
- * da hora de sair (services/hora-de-sair.js).
+ * avisar: com quantos minutos o celular avisa antes do compromisso (services/calendar-notices.js); sair: quanto antes a pessoa quer chegar, para o aviso
+ * da hora de sair (services/leave-notice.js).
  */
 export async function createEvent(entityId, ev, { pedido, de_novo, avisar, sair, etiqueta, aparelho, folha } = {}) {
   if (!isCal(entityId)) throw coded("invalid_format", "Não é um calendário");
@@ -145,7 +145,7 @@ export async function createEvent(entityId, ev, { pedido, de_novo, avisar, sair,
 
 /**
  * Editar and Apagar (one day, this and the next ones, or the whole series of a repeating event). Also para, another calendar, and outro, a series
- * that turns into another event («depois de feita»); antes: the event as the screen knows it (data/trocar.js, mudar). The uid may be the one of
+ * that turns into another event («depois de feita»); antes: the event as the screen knows it (data/swap-event.js, mudar). The uid may be the one of
  * before. avisar: the minutes of the Avisar antes; null: none; not sent: as it was. sair: the same, for the Hora de sair. folha: the one of the Como
  * se faz, of the whole routine.
  */
@@ -221,7 +221,7 @@ export async function lerCalendario(id, desde = Infinity, semLonge = null) {
 /** O que o backup, ou o Começar do zero, diz que ficou de fora quando só as de longe não responderam. */
 export const deLonge = (name) => `as manutenções de ${name} para daqui a mais de um ano`;
 
-/** As vezes em volta dos dias ditos e, com serie, também as de um ano atrás a 400 dias à frente (data/trocar.js). */
+/** As vezes em volta dos dias ditos e, com serie, também as de um ano atrás a 400 dias à frente (data/swap-event.js). */
 export async function lerPerto(id, dias, serie) {
   const janelas = dias.map((d) => [-1, 2].map((n) => new Date(`${somaDias(d, n)}T00:00:00`)));
   if (serie) janelas.push([daquiA(0, -1), daquiA(400)]);

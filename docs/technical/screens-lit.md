@@ -13,7 +13,7 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 ## Como escrever
 
 - `${x}` já escapa: não há `esc()`. `pronto()` é só para o que já vem pronto do nosso servidor (um gráfico, o relatório), nunca de pessoa ou de fora.
-- O arquivo solto, sem o Lit (`selectsheet.js`), recebe texto: `renderToText(ic(k))`. Um `` html`…` `` ali vira `[object Object]`.
+- O arquivo solto, sem o Lit (`select-sheet.js`), recebe texto: `renderToText(ic(k))`. Um `` html`…` `` ali vira `[object Object]`.
 - Atributo que liga e desliga: `?disabled=${x}`. Que pode faltar: `title=${x || nothing}`. Um grupo: `${attrs({ title, 'aria-pressed': on })}`.
 - Campo: `.value=${valorVivo(x)}`, também no `<textarea>`; põe também o valor de início (o `defaultValue`, para onde o `reset()` volta). `<option>`: `.selected=${live(x)}`. `<details>`: `?open=${live(x)}`.
 - Montar aos poucos: `` h = juntar(h, html`…`) ``. A peça que pode faltar guarda o lugar: `juntar(h, x ? y : '')`; sem isso, o campo que vem depois
@@ -49,7 +49,7 @@ Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até 
     o pedido (`travar`, `markBusy`) fica com ele. O que sai com a tela inteira larga o foco antes (`blur()`): senão o navegador mede a
     página pela metade, e a rolagem guardada para o Voltar muda.
 11. **O que ficava zerado por nascer de novo** agora continua: a rolagem de uma barra, a classe posta à mão (`${classes({ on })}`), o escrito de um botão depois do erro, a
-    altura que o `semcorte.js` deu. Onde a tela contava com o zero, zere.
+    altura que o `no-clipping.js` deu. Onde a tela contava com o zero, zere.
 12. **`form.reset()`** volta ao `checked` e ao `selected` do HTML, que o Lit não escreve: marque o de início à mão. O `valorVivo` já cuida do texto.
 13. **O que muda a tela depois de pintada** (o ícone que o app põe pelo texto do botão, o título que fecha o campo) roda de novo no mesmo elemento: tem de atualizar o
     que pôs (`acrescentar`) e tirar quando não vale mais. O Lit troca só o texto, no mesmo botão.

@@ -94,7 +94,7 @@ export function fecharPerguntas() {
 export const MAX_FOTOS = 6;
 // o app do Home Assistant no Android perde o que se escolhe com multiple: lá, uma de cada vez (o Adicionar mais põe a próxima)
 export const haAndroid = () => /Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent);
-// As telas que a resposta diz, cada uma com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
+// As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 export const mapaTelas = () => ({
   telas: MAIS.filter(([k]) => (k !== 'pesquisas' || novOn()) && (k !== 'biblioteca' || bibOn())).map(([k, , , n]) => [k, n]), abas: ABAS, config: 'config',
   abre: (tela, aba) => {
@@ -154,7 +154,7 @@ function carregarConversa() {
   api.get('conversa').then(r => { S.conv = r; S.ch.rolar = true; }).catch(err => faltou('conversa', err, carregarConversa)).finally(render);
 }
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o endereço de fora da casa cortou a espera): o servidor
-   já fez o que foi pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o uma_vez.py). Se nem assim vier, o texto volta
+   já fez o que foi pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o only_once.py). Se nem assim vier, o texto volta
    para a caixa, e o Enviar leva o mesmo número */
 const CONV_ESPERAS = [600, 1800, 4000];
 let convPerdida = null;  // {oQue, pedido}: o que ficou sem resposta

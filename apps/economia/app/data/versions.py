@@ -1,5 +1,5 @@
 """As versões anteriores."""
-from shared import banco
+from shared import database
 import os
 import re
 import time
@@ -83,5 +83,5 @@ def restaurar_versao(nome):
 def _restaurar(cfg, dados):
     try:
         return config.gravar_config(cfg, troca=True, dados=dados)
-    except (OSError, banco.Estragou) as e:
+    except (OSError, database.Estragou) as e:
         raise settings.ErroBusca(settings.com_motivo(settings.SEM_RESTAURAR, e)) from e

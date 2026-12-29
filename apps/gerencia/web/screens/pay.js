@@ -66,7 +66,7 @@ export function faturaPorChave(k) {
   return faturasDe(lancamentosEntre(ym, ym)).find(x => x.k === k);
 }
 /* A janela confere a fatura com o banco. O Total no banco já vem com o do app; com outro, ela diz quanto falta ou sobra aqui e mostra as compras, e
-   a diferença entra na fatura como um lançamento (dif_fatura; a dif_da_fatura do integracao.py) */
+   a diferença entra na fatura como um lançamento (dif_fatura; a dif_da_fatura do shared_data.py) */
 export let PF = null;
 // chat: a fatura que a IA propôs pagar (por cima da conversa, e volta para ela), com o valor que a pessoa disse
 export function pagarFatura(k, chat, valor) {

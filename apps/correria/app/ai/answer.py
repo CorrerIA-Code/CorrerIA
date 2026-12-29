@@ -5,18 +5,18 @@ import re
 import secrets
 import threading
 import time
-from shared import uso
+from shared import usage_estimate
 from collections import deque
 from datetime import datetime, timedelta
 
 from integrations import apps
-from integrations import casa
-from ai import direto
-from ai import ia_correria as ia
+from integrations import house_assist
+from ai import direct
+from ai import ai_correria as ia
 from ai import openrouter
 from ai import openrouter_chat
-from ai import provedores
-from services import rondas
+from ai import provider_apis
+from services import rounds
 from integrations import whatsapp
 from ai import app_tools, memory, providers
 import context
@@ -149,11 +149,11 @@ def foto_para_ferramenta(texto, tipo, ultimo=None, recentes=(), ler=False):
     if not donos and not (ler and context.FERR.tem() and tipo in ia.LEITURA["anexo"]):
         return False
     # A nota de compra é dos dois (o gasto no GerencIA e os itens no EconomIA): com o EconomIA lendo a nota, vai para a IA
-    if "economia" in donos and NOTA_RE.search(casa.dobrar(texto)) and any(f["id"] == "economia_comprei" for f in context.FERR.todas()):
+    if "economia" in donos and NOTA_RE.search(house_assist.dobrar(texto)) and any(f["id"] == "economia_comprei" for f in context.FERR.todas()):
         return True
     # O pedido fala de um benefício (um saldo, um crédito, um vale) e o GerencIA sabe cadastrar e ler o arquivo: vai para a IA com as ferramentas
     # (gerencia_novo_beneficio), não para o leitor de gastos dele
-    if "gerencia" in donos and BENEF_RE.search(casa.dobrar(texto)) and any(f["id"] == "gerencia_novo_beneficio" for f in context.FERR.todas()):
+    if "gerencia" in donos and BENEF_RE.search(house_assist.dobrar(texto)) and any(f["id"] == "gerencia_novo_beneficio" for f in context.FERR.todas()):
         return True
     leitor = context.APPS.escolher(texto, ultimo, tipo=tipo)
     if not leitor:
@@ -221,7 +221,7 @@ def executar(acoes, pessoa, cliente, chave=None, falhas=None):
     return ("Feito!\n" if ok else "") + "\n".join(linhas), nomes
 
 
-# O tamanho dos últimos pedidos à IA (as letras de cada rodada, quantas ferramentas foram), na memória: o registro e o Uso da IA mostram (o uso.py é
+# O tamanho dos últimos pedidos à IA (as letras de cada rodada, quantas ferramentas foram), na memória: o registro e o Uso da IA mostram (o usage_estimate.py é
 # igual ao do OdisseIA e conta só as chamadas)
 PEDIDOS_IA = deque(maxlen=30)
 
@@ -277,15 +277,15 @@ def motor_conversa(canal, c=None):
     tipo = ("whatsapp" if canal == "whatsapp" else "resumo" if canal == "resumo" else "conversa") + ":"
     q, pq = quem_responde(c), "tavily" if context.TAVILY.ready() else ia_de(c, "pesquisa")[0]
     if q in ("claude", "chatgpt"):
-        m = (direto.Claude if q == "claude" else direto.ChatGPT)(c[f"{q}_chave"], c[f"{q}_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
+        m = (direct.Claude if q == "claude" else direct.ChatGPT)(c[f"{q}_chave"], c[f"{q}_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
         if pq != q:  # Outra IA pesquisa (a internet_pesquisar), não a busca na web desta
             m.busca_web = lambda canal: False
         return m
     if q == "openrouter":
         return openrouter_chat.OpenRouter(c["openrouter_chave"], c["openrouter_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + q)
     if q == "gemini":  # As ferramentas pelo sentido (os vetores guardados em /data)
-        m = direto.Gemini(c["gemini_chave"], c["gemini_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + "gemini",
-                          sentido=direto.Sentido(c["gemini_chave"], VETORES_ARQ, log=settings.log, registrar=providers.registrar_direta))
+        m = direct.Gemini(c["gemini_chave"], c["gemini_modelo"], registrar=providers.registrar_direta, log=settings.log, tipo=tipo + "gemini",
+                          sentido=direct.Sentido(c["gemini_chave"], VETORES_ARQ, log=settings.log, registrar=providers.registrar_direta))
         if pq != "gemini":  # Outra IA pesquisa, pelo pesquisar_internet
             m.pesquisar = None
         return m
@@ -305,7 +305,7 @@ def sentido_ligado(c):
 
 def sentido_ha(c):
     """O Sentido do caminho da IA do Home Assistant (3 s; os vetores que faltam em segundo plano) ou None."""
-    return (direto.Sentido(c["gemini_chave"], VETORES_ARQ, log=settings.log, registrar=providers.registrar_direta, timeout=3, esperar=False)
+    return (direct.Sentido(c["gemini_chave"], VETORES_ARQ, log=settings.log, registrar=providers.registrar_direta, timeout=3, esperar=False)
             if sentido_ligado(c) else None)
 
 
@@ -321,12 +321,12 @@ def agente_responder(hist, pessoa, canal, cliente, info, c=None, **kw):
     if motor:
         try:
             r = context.AGENTE.responder(hist, pessoa, canal, cliente, info=info, motor=motor, **kw)
-        except provedores.ErroProvedor as e:
+        except provider_apis.ErroProvedor as e:
             other = openrouter.fallback(c, e)
             if other and not _changed_something(info):
                 r = agente_responder(hist, pessoa, canal, cliente, info, dict(c, conversa_ia=other), **kw)
                 return dict(r, resposta=f"{fallback_note(other)}\n\n{r['resposta']}")
-            raise ErroDireto(direto.frase(e), f"{motor.nome} não respondeu: {e.tecnico}") from e
+            raise ErroDireto(direct.frase(e), f"{motor.nome} não respondeu: {e.tecnico}") from e
         settings.CANAL.fontes = motor.fontes
         return r
     return context.AGENTE.responder(hist, pessoa, canal, cliente, info=info, sentido=sentido_ha(c), **kw)
@@ -400,7 +400,7 @@ def responder_ia(chave, texto, hist, pessoa, canal, cliente, foco=(), mudanca=""
         settings.log("IA:", e.tecnico)
         # O Claude ou o Gemini direto não tem reserva. Fora do ar, sobrecarregada ou sem cota, a mesma IA não responde pelo app: diz logo. Só a
         # frase; o que o provedor disse fica no registro e no Uso da IA
-        passageiro = isinstance(e, ErroDireto) or apps.erro_cru(e.tecnico) or uso.resultado(e.tecnico) == "cota"
+        passageiro = isinstance(e, ErroDireto) or apps.erro_cru(e.tecnico) or usage_estimate.resultado(e.tecnico) == "cota"
         if not passageiro and any(a["rota"] for a in context.APPS.lista()):
             return None
         return str(e), [], False
@@ -426,8 +426,8 @@ def responder_pergunta(texto, pessoa, numero=None, confirmar=None, mudanca=""):
     hist = messages.historico(numero) if numero else []
     rd = round_steps.RONDAS_ATIVAS.get("wa:" + whatsapp.canonico(numero)) if numero else None
     if rd:  # No meio de uma ronda pelo WhatsApp, a resposta é da etapa (como na tela)
-        hist = [*hist, {"papel": "eu", "texto": rondas.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
-    foco = {rondas.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else ()
+        hist = [*hist, {"papel": "eu", "texto": rounds.contexto(rd["id"], rd["etapas"][rd["i"]], rd["onde"])}]
+    foco = {rounds.etapa_de(rd["id"], rd["etapas"][rd["i"]])["app"]} if rd else ()
     r = responder_ia("wa:" + whatsapp.canonico(numero) if numero else "wa:", texto, hist, pessoa, "whatsapp", "WhatsApp", foco=foco, mudanca=mudanca)
     if r is not None:
         if confirmar is not None and r[2]:

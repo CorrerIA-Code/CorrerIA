@@ -3,7 +3,7 @@ import { default as fs } from "node:fs";
 import { default as crypto } from "node:crypto";
 import { default as path } from "node:path";
 import { ESPERA_DA_TELA } from "../shared/ha.js";
-import { paraTela } from "../integrations/frase.js";
+import { paraTela } from "../integrations/error-phrase.js";
 import { toCSV, parseImport, receberArquivo, listVersions, readVersion, fileStamp } from "../data/data.js";
 import { download, log, SEC_HEADERS, sendJson } from "../shared/http.js";
 import { DEV, DATA_DIR, store, guardados, ha, historico, backups, usuarioDe, soQuemAdministra, ages } from "../services/context.js";

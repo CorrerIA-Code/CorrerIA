@@ -5,6 +5,7 @@
 
 - código de um app (ou de shared/, em cada app que usa o arquivo): a versão do config.yaml sobe
 - código de um app ou de shared/: algum teste dele muda junto
+- um extra (extras/<nome>): o que vai na imagem pede a versão nova, e o código, um teste dele
 - tela de um app: o assunto do manual (docs/topics) e a imagem dela (apps/<app>/docs) mudam junto
 
 Quando não é o caso, o texto de um dos commits diz por quê, numa linha: «Sem teste: …», «Sem manual: …», «Sem imagem: …» ou «Sem versão: …».
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REASON = re.compile(r"^Sem (teste|manual|imagem|versão): *(\S.{9,})$", re.M)
 CODE = re.compile(r"^apps/([a-z]+)/(?:app|web|rootfs|frontend/src)/.+\.(?:py|js|mjs|css|html)$")
 SCREEN = re.compile(r"^apps/([a-z]+)/(?:web|frontend/src)/(?:screens|components)/.+\.js$")
+EXTRA = re.compile(r"^extras/([a-z-]+)/(?!tests/|tools/|[^/]+\.(?:md|png|in)$).+$")  # o que vai na imagem
 SHARED = re.compile(r"^shared/(?!tests/|testing/).+\.(?:py|js|mjs|css)$")
 
 
@@ -45,11 +47,14 @@ def missing(files, reasons, bumped, manifest):
     shared = [f for f in files if SHARED.match(f)]
     reach = code | {app for f in shared for app in users(manifest, f)}
     common = any(f.startswith("docs/topics/common/") for f in files)
+    extras = {m[1] for f in files if (m := EXTRA.match(f))}
     bad = []
     if "versão" not in reasons:
-        bad += [f"{app}: o código mudou e a versão do config.yaml não subiu" for app in sorted(reach - bumped)]
+        bad += [f"{app}: o código mudou e a versão do config.yaml não subiu" for app in sorted(reach | extras) if app not in bumped]
     if "teste" not in reasons:
         bad += [f"{app}: o código mudou sem nenhum teste junto" for app in sorted(code) if not any(f.startswith(f"apps/{app}/tests/") for f in files)]
+        bad += [f"{x}: o código mudou sem nenhum teste junto" for x in sorted(extras) if any(re.match(rf"extras/{x}/\w+\.py$", f) for f in files)
+                and not any(f.startswith(f"extras/{x}/tests/") for f in files)]
         if shared and not any("/tests/" in f or f.startswith("shared/testing/") for f in files):
             bad.append("shared/: o código mudou sem nenhum teste junto")
     if "manual" not in reasons and not common:
@@ -68,8 +73,8 @@ def main(args):
         return 1 if os.environ.get("GITHUB_ACTIONS") else 0
     files = git("diff", "--name-only", start, "HEAD").split("\n")
     reasons = {m[1]: m[2] for m in REASON.finditer(git("log", "--format=%B", f"{start}..HEAD"))}
-    apps = [p.parent.name for p in ROOT.glob("apps/*/config.yaml")]
-    bumped = {a for a in apps if version(git("show", f"HEAD:apps/{a}/config.yaml")) != version(git("show", f"{start}:apps/{a}/config.yaml"))}
+    cards = {p.parent.name: p.relative_to(ROOT).as_posix() for area in ("apps", "extras") for p in ROOT.glob(f"{area}/*/config.yaml")}
+    bumped = {name for name, card in cards.items() if version(git("show", f"HEAD:{card}")) != version(git("show", f"{start}:{card}"))}
     bad = missing(files, reasons, bumped, json.loads((ROOT / "shared" / "manifest.json").read_text(encoding="utf-8")))
     print("\n".join(bad))
     return 1 if bad else 0

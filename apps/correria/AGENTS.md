@@ -18,7 +18,7 @@ casa e a criação clara vão na hora; o resto, só depois do «sim» da pessoa.
 - **A porta do painel só atende o Home Assistant** (`PERMITIDOS`), nunca a própria máquina: o Chrome virtual roda nela, e um site aberto ali mandaria
   pedidos como se fosse o painel. Nada daqui pode chamar o 8099 por dentro; nos testes, sem o `DEV`, use o `pelo_painel(S)` do `tests/base.py`.
 - **Quem abre**: nasce só para quem administra, porque aqui ficam o token da Meta, a chave secreta, os números das pessoas e a aprovação das IAs
-  conectadas. É conferido em cada pedido do Ingress (`shared/python/acesso.py`).
+  conectadas. É conferido em cada pedido do Ingress (`shared/python/access_control.py`).
 - **Os dados**: `/data/config.json` (as chaves e as escolhas), o banco `/data/correria.db` (as conversas, as rondas, o uso) e `/data/mcp.json` (as conexões,
   com os tokens só em hash), todos com permissão 600.
 - **O contrato com os outros apps** está nos `contract*.md` da skill `ai-standards`. Mudar um formato exige mudar os outros apps na mesma versão.
@@ -35,7 +35,7 @@ Abra `http://localhost:8099` (Ana e Beto aparecem como pessoas de exemplo). A po
 (`CORRERIA_PORTA` e `CORRERIA_PORTA_WEBHOOK` mudam as portas). `CORRERIA_GRAPH` troca o endereço da Graph API (os testes usam uma Meta de mentira). Fora do Home
 Assistant, a IA é simulada (`ia.simulado`: "lança 25 de padaria" propõe, uma pergunta lê o resumo). Para um app de verdade, rode o GerencIA com
 `GERENCIA_SHARE=/tmp/c/share/gerencia GERENCIA_PORTA=8191 GERENCIA_URL_INTERNA=http://127.0.0.1:8191` e ligue nele **Integrações › CorrerIA**. As capturas do README:
-`tools/prints_readme.py`.
+`tools/readme_shots.py`.
 
 ## O que mais escapa aqui
 

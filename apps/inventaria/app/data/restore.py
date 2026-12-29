@@ -10,7 +10,7 @@ import zlib
 
 from data import backup, files, store
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 
@@ -62,10 +62,10 @@ def _extract_media(z: zipfile.ZipFile) -> int:
                 with z.open(info) as src, open(dst + ".tmp", "wb") as out:
                     shutil.copyfileobj(src, out)
             except OSError as e:  # o disco cheio: a foto pela metade não fica
-                arquivos.apagar(dst + ".tmp")
+                safe_files.apagar(dst + ".tmp")
                 raise settings.nao_gravou(e) from e
             except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as e:  # RuntimeError: a senha e o NotImplementedError
-                arquivos.apagar(dst + ".tmp")
+                safe_files.apagar(dst + ".tmp")
                 settings.log.warning("Importar: %s %s não abre: %s", "o anexo" if kind == "anexos" else "a foto", name, e)
                 raise settings.ApiError(400, COMPACTADO if isinstance(e, NotImplementedError) else COM_SENHA if isinstance(e, RuntimeError) else DANIFICADO) from None
             if kind == "anexos":

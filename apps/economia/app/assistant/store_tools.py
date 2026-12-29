@@ -1,7 +1,7 @@
 """Ferramentas: lojas, cupons e clubes."""
 import secrets
 
-from services import limite
+from services import spending_limit
 from ai import search_prompts
 from assistant import common
 from data import config, export
@@ -120,7 +120,7 @@ def _ferr_roteiro(a, cfg, of):
         linhas.append("Alguns preços são de antes da última busca: o dia de cada um está em economia_lista.")
     lim = month_limit.limite_mercado(cfg)
     if lim.get("limite"):  # Quanto sobra do limite do mês
-        linhas.append(limite.texto(lim, lim["ate"], money.br_preco))
+        linhas.append(spending_limit.texto(lim, lim["ate"], money.br_preco))
     # De carro, pelo TomTom ou pelo Routes do Google: a ida de cada loja e a melhor ordem das de menor total
     rl = google_routes.rotas_lojas(cfg, of)
     if rl:

@@ -31,7 +31,7 @@ Todos em `reference/`. Ache o item pelo nome (`grep -n -F "**Conversa**" .claude
 ## Ferramenta nova, na ordem
 
 1. Procure uma parecida no mesmo app: talvez falte só um argumento. Os nomes `de`, `ate`, `quem` são os mesmos em todos.
-2. Escreva em `ferramentas.py` ou `ai/ferramentas.js`, chamando a função que a tela já usa. Diga se ela **grava** e se **apaga**.
+2. Escreva em `ferramentas.py` ou `ai/tools.js`, chamando a função que a tela já usa. Diga se ela **grava** e se **apaga**.
 3. O que está desligado no app some da ferramenta também. O que é de uma pessoa só não sai para outra.
 4. Quem cria responde com o `id`; quem apaga tem o Desfazer.
 5. A `agora` e as outras que o CorrerIA lê sozinho a cada minuto não contam como uso.

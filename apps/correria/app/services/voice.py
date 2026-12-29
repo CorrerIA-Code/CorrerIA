@@ -1,9 +1,9 @@
 """Falar: a fala em texto pelas chaves do Gemini e do ChatGPT."""
-from shared import fala
+from shared import speech_text
 import time
 
 from ai import central
-from ai import provedores
+from ai import provider_apis
 from ai import providers
 from services import config
 import settings
@@ -15,13 +15,13 @@ def fala_direta(prov):
     def texto(audio, formato):
         comeco, uso, erro = time.time(), {}, None
         try:
-            falar = provedores.transcrever_chatgpt if prov == "chatgpt" else provedores.transcrever
+            falar = provider_apis.transcrever_chatgpt if prov == "chatgpt" else provider_apis.transcrever
             dito, uso = falar(config.ler_config()[f"{prov}_chave"], audio, formato)
             return dito
-        except provedores.ErroProvedor as e:
+        except provider_apis.ErroProvedor as e:
             uso, erro = e.uso, e.tecnico
             settings.log(f"Falar pelo {central.NOME_IA[prov]}:", e.tecnico)
-            raise fala.ErroFala(str(e), de_novo=True) from None
+            raise speech_text.ErroFala(str(e), de_novo=True) from None
         finally:
-            providers.registrar_direta(f"fala:correria:{prov}", provedores.FALA_CHATGPT if prov == "chatgpt" else provedores.FALA_MODELO, uso, time.time() - comeco, erro)
+            providers.registrar_direta(f"fala:correria:{prov}", provider_apis.FALA_CHATGPT if prov == "chatgpt" else provider_apis.FALA_MODELO, uso, time.time() - comeco, erro)
     return lambda: settings.QUEM_RESPONDE[prov] if config.ler_config()[f"{prov}_chave"] else "", texto

@@ -7,7 +7,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 SP = _os.environ["E2E_TMP"]; REPO = CRONOLOGIA
 n_ok, failed = 0, []
 def check(c, label):
@@ -44,7 +44,7 @@ async def main():
         await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1800)
         a = pg.locator("cronologia-app"); sheet = a.locator(".sheet")
         # Configurações › Opções › Avisos de remédio no celular (the screenshot): Avisar de novo, Quem cuida
-        # 1.130.2: in a new house the medicine alerts start off, and their choices only show with them on
+        # In a new house the medicine alerts start off, and their choices only show with them on
         await pg.evaluate("() => document.querySelector('cronologia-app')._saveAppPrefs({ alerts: { meds: true, late: 60 } })"); await pg.wait_for_timeout(600)
         await a.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(300)
         await open_more(a, "Opções"); await pg.wait_for_timeout(600)  # The alert is in Configurações › Opções

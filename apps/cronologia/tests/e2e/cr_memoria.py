@@ -10,10 +10,10 @@ from datetime import datetime
 from urllib.parse import urlsplit, parse_qs
 from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from banco_lib import guardado
+from database_lib import guardado
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
-from mais_lib import open_more
+from more_lib import open_more
 from playwright.async_api import async_playwright
 
 KEY = {"ok": "segredo"}

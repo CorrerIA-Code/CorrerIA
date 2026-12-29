@@ -16,7 +16,7 @@
 /* Criar backup e Ver backups lado a lado, do mesmo tamanho (a linha toda no celular; 250 px cada no computador) */
 .sec-acao.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sec-acao.dois > .btn { width: auto; min-width: 0; white-space: nowrap; padding: 0 10px; }
-/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+/* O Criar backup e o Ver backups ficam com o ícone; o no-clipping.js quebra o nome antes */
 @media (min-width: 1000px) { .sec-acao.dois { grid-template-columns: 280px 280px; justify-content: end; } }
 /* cada backup como no ResolvIA: a data e a hora, embaixo o tamanho e o nome do arquivo (cortado com …, inteiro ao segurar o
    dedo), e o Restaurar ao lado, do tamanho do texto */
@@ -113,7 +113,7 @@ dialog.camera::backdrop { background: #000; }
 @media (pointer: coarse) { .btn:not(.icon), .btn.sm:not(.icon) { height: var(--altura); } }
 .input, .select, .sfilters .select { height: var(--altura); }
 /* A text of one line that can be long (the name, the note, the task, the hint for the AI) shows all of it, growing with the text; the corner makes
-   it bigger (textareas.js), like the other apps of the family */
+   it bigger (text-areas.js), like the other apps of the family */
 textarea.input.grow { height: auto; min-height: var(--altura); max-height: 40vh; padding: 12px; field-sizing: content; resize: vertical; display: block; line-height: 1.4; }
 .more-panel .opts .oa > .btn:not(.icon), .more-panel .opts .oa > .select, .mscreen .opts .oa > .btn:not(.icon) { height: var(--altura); }
 /* O padrão da família: no celular, os botões (e as escolhas) das linhas de Mais e de Configurações na largura do cartão; dois lado a lado dividem a

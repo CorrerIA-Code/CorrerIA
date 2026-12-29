@@ -1,25 +1,25 @@
 // In-memory stand-in for the CronologIA server, used by the preview page.
 import { createCalendars, createTodos } from "./fake-calendars.js";
-import { MockApagados } from "./mock-apagados.js";
+import { MockApagados } from "./mock-deleted.js";
 import { withFootball } from "./mock-football.js";
 import { withVoice } from "./mock-voice.js";
 import { mockPlaces } from "./mock-places.js";
 import { Todos } from "../../rootfs/app/integrations/todos.js";
-import { junta, ultimas } from "../../rootfs/app/services/medidas-regras.js";
-import { linkDoZap, mensagem } from "../../rootfs/app/services/diarista-regras.js";
+import { junta, ultimas } from "../../rootfs/app/services/measure-rules.js";
+import { linkDoZap, mensagem } from "../../rootfs/app/services/cleaner-rules.js";
 import { buildIndex, occurrenceKey, parseKind, maintDone, ymdOf } from "../../rootfs/app/services/kinds.js";
-import { rotinasEsquecidas } from "../../rootfs/app/services/esquecidas.js";
+import { rotinasEsquecidas } from "../../rootfs/app/services/forgotten.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "../../rootfs/app/services/score.js";
-import { Noites } from "../../rootfs/app/integrations/sono.js";
-import { medInfoKey as medKey } from "../src/screens/routines/medinfo-ui.js";
-import { estoqueDaCasa, saiDaDose, tira, soma } from "../../rootfs/app/services/estoque.js";
-import { etiquetaDo } from "../../rootfs/app/services/etiqueta.js";
-import { Preparos } from "../../rootfs/app/services/preparos.js";
-import { limpaPreparos } from "../../rootfs/app/services/preparos-regras.js";
-import { Contagens } from "../../rootfs/app/services/contagem.js";
-import { Malas } from "../../rootfs/app/services/mala.js";
-import { Carros } from "../../rootfs/app/services/carros.js";
-import { turnosDe, depoisDe, aVez } from "../../rootfs/app/services/reveza.js";
+import { Noites } from "../../rootfs/app/integrations/sleep.js";
+import { medInfoKey as medKey } from "../src/screens/routines/medicine-info-ui.js";
+import { estoqueDaCasa, saiDaDose, tira, soma } from "../../rootfs/app/services/medicine-stock.js";
+import { etiquetaDo } from "../../rootfs/app/services/touch-tag.js";
+import { Preparos } from "../../rootfs/app/services/preparations.js";
+import { limpaPreparos } from "../../rootfs/app/services/preparation-rules.js";
+import { Contagens } from "../../rootfs/app/services/countdown.js";
+import { Malas } from "../../rootfs/app/services/travel-medicine.js";
+import { Carros } from "../../rootfs/app/services/cars.js";
+import { turnosDe, depoisDe, aVez } from "../../rootfs/app/services/take-turns.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -28,7 +28,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
   constructor() {
     super();
     this.model = createCalendars();
-    this.fora = new MockApagados(this.model); // 1.231.0: Dados › Apagados
+    this.fora = new MockApagados(this.model); // Dados › Apagados
     this.prefs = { calendars: {}, app: { resolvia_on: true, gerencia_on: true, memoria_on: true, todo_hidden: ["todo.problem_list"], week_start: 1, score: { enabled: true, participants: ["Aurora", "Davi"], period: "semana", anchor: null, notify: true, manual: true }, demerits: [{ id: "toalha01", title: "Toalha molhada na cama", points: 5 }, { id: "louca001", title: "Louça suja na pia", points: 5 }, { id: "luzacesa", title: "Luz acesa sem ninguém", points: 2 }] } };
     this.evSubs = new Set();
     this.calSubs = new Set();
@@ -40,7 +40,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
       this.todos.states.set(id, this.todoModel.stateOf(id));
       this.todos.items.set(id, this.todoModel.items(id));
     }
-    // 1.249.0: os preparativos, com o services/preparos.js de verdade numa casa de mentira
+    // Os preparativos, com o services/preparations.js de verdade numa casa de mentira
     this.todos.ha.send = async (m) => {
       const id = m.target.entity_id;
       this.todoModel[{ add_item: "add", update_item: "update", remove_item: "remove" }[m.service]](id, m.service_data);
@@ -64,10 +64,10 @@ export class MockApi extends withFootball(withVoice(Object)) {
         changed: () => this._pushHome(),
       },
     });
-    // 1.253.0: os dias que faltam, com o services/contagem.js de verdade
+    // Os dias que faltam, com o services/countdown.js de verdade
     const app = () => this.prefs.app;
     this.contagem = new Contagens({ store: { data: { contagens: {}, get app() { return app(); } }, save() {} }, log: { info() {}, warn() {} }, home: { ...this.preparos.home, preparos: this.preparos } });
-    // 1.255.0: os remédios da viagem, com o services/mala.js de verdade
+    // Os remédios da viagem, com o services/travel-medicine.js de verdade
     const eu = this;
     this.malas = new Malas({
       store: { data: { malas: {}, get app() { return app(); }, get checks() { return eu.checks; }, get estoque() { return eu.estoque; } }, save() {} },
@@ -79,7 +79,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
         occurrences: () => eu._ocorrencias(),
       },
     });
-    // 1.251.0: os carros, com o services/carros.js de verdade; na prévia, um sensor de quilômetros
+    // Os carros, com o services/cars.js de verdade; na prévia, um sensor de quilômetros
     const api = this;
     this.carrosStore = { data: { carros: [], carros_dia: {}, get app() { return api.prefs.app; } }, save() {} };
     this.carros = new Carros({
@@ -96,9 +96,9 @@ export class MockApi extends withFootball(withVoice(Object)) {
       },
     });
     this.checks = {};
-    // 1.232.0 (CR-R03): quanto resta de cada remédio; na prévia, ninguém conta até preencher o Tenho em casa
+    // Quanto resta de cada remédio; na prévia, ninguém conta até preencher o Tenho em casa
     this.estoque = {};
-    this.vez = {}; // 1.232.0 (CR-R02): de quem é a vez em cada rotina que reveza
+    this.vez = {}; // De quem é a vez em cada rotina que reveza
     this.compras = true; // o EconomIA que aceita pedidos daqui
     this.naLista = new Set();
     // Morning doses already taken, so the preview shows every state.
@@ -193,7 +193,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     };
   }
 
-  // 1.232.0 (CR-R49): o Google Health da prévia, desligado de início como no app: um aparelho de cada pessoa, com a noite de hoje inventada
+  // O Google Health da prévia, desligado de início como no app: um aparelho de cada pessoa, com a noite de hoje inventada
   _sono(names) {
     const noites = new Noites({ ha: { send: async () => [] }, log: console, onChange() {}, enabled: () => this.prefs.app.sono_on === true, escolhas: () => this.prefs.app.sono_de });
     const hoje = (h, m) => new Date().setHours(h, m, 0, 0);
@@ -255,20 +255,20 @@ export class MockApi extends withFootball(withVoice(Object)) {
       }),
       caregivers: (this.prefs.app.alerts || {}).caregivers || [],
       tracked: ["calendar.remedios", "calendar.casa"],
-      avisar: this.avisar || {}, // 1.235.0: o Avisar antes
-      etiquetas: this.etiquetas || {}, // 1.236.0: a Etiqueta de encostar
-      aparelhos: this.aparelhos || {}, // 1.246.0: o aparelho que marca a rotina
-      preparos: this.preparos.indice(), // 1.249.0: os preparativos
-      contagens: (this.contagem.sync(), this.contagem.indice()), // 1.253.0: os dias que faltam
-      malas: (this.malas.arruma(), this.malas.indice()), // 1.255.0: os remédios da viagem
-      folhas: this.prefs.app.folhas_on ? this.folhasDe || {} : {}, // 1.254.0: o Como se faz
+      avisar: this.avisar || {}, // O Avisar antes
+      etiquetas: this.etiquetas || {}, // A Etiqueta de encostar
+      aparelhos: this.aparelhos || {}, // O aparelho que marca a rotina
+      preparos: this.preparos.indice(), // Os preparativos
+      contagens: (this.contagem.sync(), this.contagem.indice()), // Os dias que faltam
+      malas: (this.malas.arruma(), this.malas.indice()), // Os remédios da viagem
+      folhas: this.prefs.app.folhas_on ? this.folhasDe || {} : {}, // O Como se faz
       football: this.football.index(),
-      tempo: this.tempo || { tem: true }, // 1.237.0: a previsão e os avisos do INMET
-      diarista: this._diarista(), // 1.242.0: o dia da diarista
-      // 1.244.0: a última medida de cada um
+      tempo: this.tempo || { tem: true }, // A previsão e os avisos do INMET
+      diarista: this._diarista(), // O dia da diarista
+      // A última medida de cada um
       medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([quem, l]) => ({ quem, ultimas: ultimas(l).map((x) => ({ ...x, recente: true })) })), sensores: this.semCelular ? 0 : 1 } : null,
-      sair: { tem: this.semEconomia !== true, de: this.sair || {}, ...(this.sairAgora ? { agora: this.sairAgora } : {}) }, // 1.238.0: a hora de sair
-      // 1.191.0: as Mais puladas e as Esquecidas de Mais › Rotinas, como o servidor
+      sair: { tem: this.semEconomia !== true, de: this.sair || {}, ...(this.sairAgora ? { agora: this.sairAgora } : {}) }, // A hora de sair
+      // As Mais puladas e as Esquecidas de Mais › Rotinas, como o servidor
       esquecidas: rotinasEsquecidas({ occurrences, checks: this.checks, away: this.prefs.app.away || null, now }),
       gerencia: this.prefs.app.gerencia_on ? clone(this.gerencia) : { ligado: false, desligado: true, contas: [], categorias: [] },
       sono: this._sono(names),
@@ -779,7 +779,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     }, 120);
   }
 
-  /** 1.242.0: o dia da diarista, como o services/diarista.js: o compromisso de amanhã e a guia, com a chave ligada. */
+  /** 1.242.0: o dia da diarista, como o services/cleaner.js: o compromisso de amanhã e a guia, com a chave ligada. */
   _diarista() {
     const o = this.prefs.app.diarista;
     if (!o || !o.on) return null;
@@ -813,7 +813,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return null;
   }
 
-  /** 1.236.0: a Etiqueta de encostar, como o integrations/etiquetas.js; na demonstração, a etiqueta chega sozinha. */
+  /** 1.236.0: a Etiqueta de encostar, como o integrations/touch-tags.js; na demonstração, a etiqueta chega sozinha. */
   _etiqueta(ev, tag) {
     const chave = etiquetaDo(ev);
     this.etiquetas = Object.fromEntries(Object.entries(this.etiquetas || {}).filter(([c, t]) => c !== chave && t !== tag));
@@ -832,7 +832,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     this._etiqueta(this.model.calendars[cal].events.find((e) => e.uid === uid), tag);
   }
 
-  /** 1.246.0: o aparelho que marca a rotina, como o integrations/aparelhos.js. */
+  /** 1.246.0: o aparelho que marca a rotina, como o integrations/devices.js. */
   _aparelho(ev, v) {
     const { [etiquetaDo(ev)]: _, ...outros } = this.aparelhos || {};
     this.aparelhos = v ? { ...outros, [etiquetaDo(ev)]: { ...v, ...(v.modo === "lembra" ? { dias: [] } : {}) } } : outros;
@@ -941,7 +941,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return "#";
   }
 
-  /** 1.244.0: as medidas, como o services/medidas.js. */
+  /** 1.244.0: as medidas, como o services/measures.js. */
   _medidas() {
     return (this.asMedidas ||= {});
   }
@@ -969,7 +969,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return { medida: m };
   }
 
-  /** 1.235.0: o Avisar antes, como o services/agenda-avisa.js; 1.238.0: e a Hora de sair (onde: "sair"). */
+  /** 1.235.0: o Avisar antes, como o services/calendar-notices.js; 1.238.0: e a Hora de sair (onde: "sair"). */
   _avisa(cal, uid, min, rid = "", onde = "avisar") {
     if (min === undefined) return;
     this[onde] = { ...this[onde] };
@@ -978,7 +978,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     else this[onde][k] = min == null ? -1 : min;
   }
 
-  /** Como o servidor (data/trocar.js): onde o calendário não deixa mudar, ou para ir a outro, o novo entra e só então o de antes sai. */
+  /** Como o servidor (data/swap-event.js): onde o calendário não deixa mudar, ou para ir a outro, o novo entra e só então o de antes sai. */
   async updateEvent(de, deUid, event, { recurrenceId, range, para, outro, avisar, sair, folha } = {}) {
     await wait(80);
     const { entity_id: id, uid } = await this.eventoAtual(de, deUid);
@@ -1037,7 +1037,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return r;
   }
 
-  /** As que o app esconde (o buildIndex), como o data/copias.js. */
+  /** As que o app esconde (o buildIndex), como o data/old-copies.js. */
   _copias() {
     const chaves = this._homeIndex().copias || [];
     const [de, ate] = [Date.now() - 200 * 86400000, Date.now() + 800 * 86400000];
@@ -1095,7 +1095,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
 
   async extract({ text, images, tipo }) {
     await wait(1100);
-    // 1.243.0: a caderneta de vacinas, com o dia de ontem
+    // A caderneta de vacinas, com o dia de ontem
     if (tipo === "caderneta") {
       const data = ymdOf(new Date(Date.now() - 86400000));
       return { provider: "Google AI Task", item: { doses: [{ id: "gripe", data }, { id: "dt", data }], outras: [{ nome: "Herpes-zóster", data }] } };
@@ -1104,7 +1104,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
     return { provider: "Google AI Task", events: this.model.aiEvents({ photos: !!(images && images.length), text }) };
   }
 
-  // 1.193.0: os Anexos, na memória (a prévia e os testes da tela); this.notebook: o CorrerIA conectado
+  // Os Anexos, na memória (a prévia e os testes da tela); this.notebook: o CorrerIA conectado
   _anx() {
     if (!this.anexosMem) this.anexosMem = new Map();
     return this.anexosMem;

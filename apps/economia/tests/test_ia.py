@@ -8,8 +8,8 @@ import json
 import os
 import sys
 
-from apoio import CEP, Cenario, categoria, existe, tira
-from ha_falso import Erro
+from support import CEP, Cenario, categoria, existe, tira
+from fake_ha import Erro
 
 
 class ChamarIA(Cenario):
@@ -25,11 +25,11 @@ class ChamarIA(Cenario):
         # lê e escreve nela
         import tempfile
         from unittest import mock
-        M = S.memoria_ia
-        arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
+        M = S.ai_memory
+        arq = os.path.join(tempfile.mkdtemp(), "familia", "ai_memory.json")
         M._GUARDADO.clear()
         self.addCleanup(M._GUARDADO.clear)
-        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "memoria_ia.json")))
+        self.assertTrue(S.MEMORIA_ARQ.endswith(os.path.join("familia", "ai_memory.json")))
         with mock.patch.object(S, "MEMORIA_ARQ", arq), mock.patch.object(S, "correria_ligada", return_value=False):
             self.assertEqual(S.lembrancas_da_casa(), "", "sem nada na memória, nada")
             self.assertEqual(S.memoria_mudar({"acao": "nova", "texto": "  Café é   sempre o Pilão "}, "Ana")["lista"][0]["texto"], "Café é sempre o Pilão")
@@ -227,11 +227,11 @@ class Conversa(Cenario):
         self.assertEqual(p[3], {"text": S.IA_SO_MATERIAL + "\n\nprocure", "agent_id": "conversation.gemini"})
         import tempfile
         from unittest import mock
-        arq = os.path.join(tempfile.mkdtemp(), "familia", "memoria_ia.json")
-        S.memoria_ia._GUARDADO.clear()
-        self.addCleanup(S.memoria_ia._GUARDADO.clear)
+        arq = os.path.join(tempfile.mkdtemp(), "familia", "ai_memory.json")
+        S.ai_memory._GUARDADO.clear()
+        self.addCleanup(S.ai_memory._GUARDADO.clear)
         with mock.patch.object(S, "MEMORIA_ARQ", arq):
-            S.memoria_ia.lembrar("Café é sempre o Pilão", "ResolvIA", arquivo=arq)
+            S.ai_memory.lembrar("Café é sempre o Pilão", "ResolvIA", arquivo=arq)
             S.chamar_ai_task("EconomIA: Pesquisar preços da lista na internet", "procure")
             bloco = S.lembrancas_da_casa()
         self.assertEqual(ha.pedidos_de("/services/conversation/process")[-1][3]["text"], S.IA_SO_MATERIAL + "\n\n" + bloco + "\n\nprocure",

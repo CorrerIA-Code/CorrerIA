@@ -32,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          folder=android/phone/src/main/assets/demonstracao
+          folder=android/phone/src/main/assets/demo
           if gh release download demo -p demo.tar.gz -D "$RUNNER_TEMP"; then
             rm -rf "$folder" && mkdir -p "$folder" && tar -xzf "$RUNNER_TEMP/demo.tar.gz" -C "$folder" --no-same-owner
             test -f "$folder/index.html"
@@ -130,7 +130,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         env:
-          COM_GOOGLE: ${{ matrix.api == 35 && '1' || '' }}
+          WITH_GOOGLE: ${{ matrix.api == 35 && '1' || '' }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis

@@ -110,7 +110,7 @@ export const editItemStyles = css`
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6em), 1fr));
   }
   ${unsafeCSS(ESCOLHAS_CSS)}
-  /* no computador, a fileira que o semcorte.js pôs numa linha só */
+  /* no computador, a fileira que o no-clipping.js pôs numa linha só */
   .chip-row.grid.sc-linha > .pick {
     grid-column: auto !important;
   }
@@ -124,7 +124,7 @@ export const editItemStyles = css`
     min-width: 0;
   }
 
-  /* Outro horário: the box of the times, out of sight (the button opens it in the sheet of selectsheet.js) */
+  /* Outro horário: the box of the times, out of sight (the button opens it in the sheet of select-sheet.js) */
   .time-box {
     position: absolute;
     width: 1px;

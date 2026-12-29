@@ -53,9 +53,14 @@ def tool(name, *args):
     return run(sys.executable, path, *args) if os.path.exists(path) else []
 
 
+def cards():
+    """A ficha de cada módulo e de cada extra: é por ela que o Home Assistant acha um app no repositório."""
+    return sorted(p for area in ("apps", "extras") for p in glob.glob(os.path.join(ROOT, area, "*", "config.yaml")))
+
+
 def versions():
     bad = []
-    for config in sorted(glob.glob(os.path.join(ROOT, "apps", "*", "config.yaml"))):
+    for config in cards():
         folder = os.path.dirname(config)
         with open(config, encoding="utf-8") as f:
             version = re.search(r'^version:\s*"?([^"\s]+)', f.read(), re.M)[1]
@@ -69,7 +74,7 @@ def versions():
 def store_cards():
     """A ficha de cada módulo (config.yaml): com dois-pontos ou # num texto sem aspas, o Home Assistant não a lê, e o módulo some da loja."""
     bad = []
-    for config in sorted(glob.glob(os.path.join(ROOT, "apps", "*", "config.yaml"))):
+    for config in cards():
         with open(config, encoding="utf-8") as f:
             for i, line in enumerate(f, 1):
                 value = re.match(r"\s*(?:- )?[\w/]+: +([^\"'\[{>|#\s].*)", line.split(" #")[0])

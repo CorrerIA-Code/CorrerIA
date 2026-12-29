@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime
 from integrations import apps
-from services import indicadores
+from services import indicators
 import context
 from services import config
 import settings
@@ -148,13 +148,13 @@ def casa_graficos(forcar=False):
     manda (guardados 10 minutos), com o «Abrir o <app>» pelo endereço dele no Home Assistant."""
     t = context.IND.todos(forcar=forcar)
     links = {a["app"]: (a["painel"], a["nome"]) for a in context.APPS.lista() if a.get("painel")}
-    return {"graficos": indicadores.tela(t, links), "em": datetime.now().astimezone().isoformat(timespec="seconds")}
+    return {"graficos": indicators.tela(t, links), "em": datetime.now().astimezone().isoformat(timespec="seconds")}
 
 
 def quadro_saude(esperar=False):
     """A nota da casa (o indicadores.saude), da leitura guardada do quadro_casa. E os mudos, quem não respondeu."""
     t = feeds.quadro_casa(esperar)
-    return {**(indicadores.saude(t["apps"]) or {}), "mudos": indicadores.mudos(t)} if t else None
+    return {**(indicators.saude(t["apps"]) or {}), "mudos": indicators.mudos(t)} if t else None
 
 
 def agora_dados(pessoa, forcar=False):

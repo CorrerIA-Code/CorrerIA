@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
 import { Ages } from "../rootfs/app/data/ages.js";
-import { bancoDoApp } from "../rootfs/app/data/tabelas.js";
+import { bancoDoApp } from "../rootfs/app/data/tables.js";
 import { tmpDir, fakeLog, guarda, guardado } from "./_helpers.mjs";
 
 const T0 = Date.UTC(2026, 10, 1, 12, 0, 0);

@@ -6,9 +6,9 @@ import urllib.request
 from datetime import date, datetime
 
 from services import calc
-from services import financia
-from services import graficos_gerencia as graficos
-from integrations import integracao
+from services import financing
+from services import charts_gerencia as graficos
+from integrations import shared_data
 from ai import usage
 from data import store
 from integrations import apps
@@ -47,7 +47,7 @@ def remover_sensores(d=None):
     criadas desde que o app abriu e as dos cartões de agora)."""
     faturas = set(_sensores.get("faturas") or ())
     try:
-        faturas |= {e for e in integracao.sensores_contas(d) if e.startswith("sensor.gerencia_fatura_")} if d else set()
+        faturas |= {e for e in shared_data.sensores_contas(d) if e.startswith("sensor.gerencia_fatura_")} if d else set()
     except Exception:  # noqa: BLE001
         pass
     _sensores["faturas"], _sensores["pub"] = set(), set()
@@ -88,8 +88,8 @@ def publicar_sensores(d):
     if b.get("ok"):
         sensores["sensor.gerencia_bens"] = (b["hoje"], "GerencIA: bens da casa", "mdi:sofa", {"registrado": b["registrado"], "perde_por_ano": b["perde_ano"], "itens": b["n"]})
         sensores["sensor.gerencia_patrimonio"][3]["com_bens"] = round(t["meu"] + b["hoje"], 2)
-    if financia.ligado(d):
-        sensores["sensor.gerencia_patrimonio"][3]["financiamentos"] = financia.falta_total(d)
+    if financing.ligado(d):
+        sensores["sensor.gerencia_patrimonio"][3]["financiamentos"] = financing.falta_total(d)
     corpos = {ent: {"state": valor, "attributes": {**base, "friendly_name": nome, "icon": icone, **extra}}
               for ent, (valor, nome, icone, extra) in sensores.items()}
     # o que entrou e o que saiu zeram no começo do mês do caixa; o last_reset diz isso ao Home Assistant, e o gráfico de estatística não
@@ -99,7 +99,7 @@ def publicar_sensores(d):
         corpos[ent]["attributes"]["last_reset"] = zera
     corpos.update(sensores_do_mes(d))
     # A próxima conta, a conta vencida e a fatura de cada cartão (sem state_class: não é um total que só cresce)
-    contas = integracao.sensores_contas(d)
+    contas = shared_data.sensores_contas(d)
     corpos.update({ent: {"state": valor, "attributes": attrs} for ent, (valor, attrs) in contas.items()})
     faturas = {e for e in contas if e.startswith("sensor.gerencia_fatura_")}
     for ent in sorted(_sensores["faturas"] - faturas):  # um cartão que saiu (ou mudou de nome): o sensor dele some

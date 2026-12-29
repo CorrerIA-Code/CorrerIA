@@ -1,0 +1,162 @@
+# EconomIA: no Comprar agora, cada item com a foto pequena do que foi comprado por último (o consumível do InventarIA) e o toque que abre grande, com
+# o nome e o preço pago; o item sem foto fica com o desenho dele, e os textos continuam alinhados. Num item novo, quem pede põe a foto (na janela
+# Novo item ou nas Ações), e o mesmo botão tira. Desligado, nada aparece. Casa e fotos inventadas (geradas aqui); 390 px claro, 1280 px escuro e 320
+# px claro.
+import asyncio
+import json
+import os
+
+from playwright.async_api import async_playwright
+
+from base_e2e import CEP, App, abrir_mais, categoria, check, espera, novo_item, pagina, resumo, shot
+from test_restocking import InventariaFalso
+
+XAMPU, CAFE, SAL = "Xampu da Ana", "Café Serra Azul 500 g", "Sal grosso"
+OFERTAS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [categoria("mercados", [("merc-solaris", "Mercado Solaris", 0.8)])],
+           "lista": [{"produto": XAMPU, "precos": {"merc-solaris": 24.9}}, {"produto": CAFE, "precos": {"merc-solaris": 18.9}}]}
+CONFIG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "roteiro": {"paradas": 3}, "lista": [{"produto": XAMPU}, {"produto": CAFE, "qtd": 2}, {"produto": SAL}]}
+FORA = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+LINHAS = """() => [...document.querySelectorAll('#cpLista .cp-linha')].map((l) => { const f = l.querySelector('.cp-foto'), r = (x) => x.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(l.querySelector('.cp-t b'));
+  return {nome: l.querySelector('b').textContent, foto: f && f.tagName === 'BUTTON' && f.querySelector('img').naturalWidth > 0, vazia: !!(f && f.classList.contains('vazia') && f.textContent.trim()),
+    texto: Math.round(r(t).left - r(l).left), lado: f ? [Math.round(r(f).left - r(l).left), Math.round(r(f).width), Math.abs(r(f).top - r(l).top - (r(l).bottom - r(f).bottom)) <= 2] : null}; })"""
+LB = "() => document.getElementById('fotoLb').hidden ? null : [document.getElementById('fotoLbTit').textContent, document.getElementById('fotoLbSub').textContent.replace(/\\u00a0/g, ' '), document.getElementById('fotoLbImg').naturalWidth > 0]"
+
+
+async def foto_gerada(p):
+    """Um JPEG desenhado aqui, nunca uma foto de verdade."""
+    b = await p.chromium.launch()
+    pg = await b.new_page(viewport={"width": 240, "height": 240})
+    await pg.set_content('<body style="margin:0"><div style="width:240px;height:240px;background:linear-gradient(135deg,#e8a33d,#3d7be8)"></div></body>')
+    d = await pg.screenshot(type="jpeg", quality=80)
+    await b.close()
+    return d
+
+
+async def roteiro(pg, largura):
+    await pg.click('#lado [data-lado="roteiro"]' if largura >= 1000 else '.tabbar [data-view="roteiro"]')
+    await espera(pg, "() => !!document.querySelector('#rotRes .parada')")
+
+
+async def abre(pg):
+    await pg.click('[data-comprar="merc-solaris"]')
+    await espera(pg, "() => !!document.getElementById('cpLista') && document.getElementById('jnCorpo').getAnimations({subtree: false}).length === 0")
+
+
+async def parado(pg):
+    """A linha marcada desce 450 ms depois do último toque e anda 220 ms."""
+    await pg.wait_for_timeout(520)
+    await espera(pg, "() => ![...document.querySelectorAll('#cpLista .cp-linha')].some((x) => x.getAnimations().length)")
+
+
+def antes(S, inv):
+    S.gravar_json(S.OFERTAS, OFERTAS)
+    S.anotar_pago("Xampu Lume da Ana 400 ml", "2026-11-20", 23.9, "Drogaria Sol")
+    pasta = os.path.join(S.SHARE_CASA, "inventario")
+    os.makedirs(pasta, exist_ok=True)
+    with open(os.path.join(pasta, "integracao.json"), "w", encoding="utf-8") as f:
+        json.dump({"url": inv.url, "chave": inv.chave}, f)
+
+
+async def tela(p, inv, largura, escuro):
+    tag, pc = f"[{largura}]", largura >= 1000
+    with App(CONFIG, buscar=False, antes=lambda S: antes(S, inv)) as app:
+        item = lambda nome: next(i for i in app.config_salva()["lista"] if i["produto"] == nome)  # noqa: E731
+        b, pg = await pagina(p, largura=largura, altura=800, escuro=escuro, toque=not pc, abertos=True)
+        await pg.goto(app.url)
+        await espera(pg, "() => document.querySelectorAll('#wish .item').length === 3")
+        check(await pg.locator("#wish .i-foto-btn, [data-por-foto]:visible").count() == 0, f"{tag} desligado, nada de foto na lista")
+        await roteiro(pg, largura)
+        await abre(pg)
+        ls = await pg.evaluate(LINHAS)
+        check([x["lado"] for x in ls] == [None] * 3 and len({x["texto"] for x in ls}) == 1, f"{tag} desligado, o Comprar agora como antes ({ls})")
+        await pg.keyboard.press("Escape")
+        await espera(pg, "() => document.getElementById('janela').hidden")
+        # a chave
+        await abrir_mais(pg, "opcoes", pc)
+        await pg.click("#opFotos", force=True)
+        await espera(pg, "() => /1 consumível com foto/.test(document.getElementById('opFotosSt').textContent)")
+        await pg.locator("#opListaSec").scroll_into_view_if_needed()
+        await pg.wait_for_timeout(400)
+        await shot(pg, f"ec-fotos-opcoes-{largura}")
+        check(app.config_salva()["repor"]["fotos"] is True and await pg.evaluate(FORA) <= 0, f"{tag} a chave ficou gravada")
+        # o Comprar agora
+        await roteiro(pg, largura)
+        await abre(pg)
+        await espera(pg, "() => { const i = document.querySelector('#cpLista .cp-foto img'); return i && i.complete; }")
+        ls = await pg.evaluate(LINHAS)
+        check([(x["nome"], x["foto"], x["vazia"]) for x in ls] == [(XAMPU, True, False), (CAFE, False, True), (SAL, False, True)], f"{tag} a foto do xampu, e o desenho nos outros ({ls})")
+        check(len({x["texto"] for x in ls}) == 1 and all(x["lado"] == [40, 48, True] for x in ls), f"{tag} tudo alinhado ({ls})")
+        await shot(pg, f"ec-fotos-compra-{largura}")
+        await pg.click("#cpLista button.cp-foto")
+        await espera(pg, "() => !document.getElementById('fotoLb').hidden && document.getElementById('fotoLbImg').complete")
+        check(await pg.evaluate(LB) == ["Xampu Lume da Ana 400 ml", "Última compra: R$ 23,90 · Drogaria Sol · 20/11/2026", True], f"{tag} grande, com o nome, o preço e a loja ({await pg.evaluate(LB)})")
+        check(await pg.locator('#cpLista [aria-checked="true"]').count() == 0, f"{tag} o toque na foto não marca o item")
+        await pg.wait_for_timeout(300)
+        await shot(pg, f"ec-fotos-grande-{largura}")
+        await pg.click("#fotoLbX")
+        await espera(pg, "() => document.getElementById('fotoLb').hidden && !document.getElementById('janela').hidden")
+        await pg.locator("#cpLista .cp-l", has_text=XAMPU).click()
+        await parado(pg)
+        ls = await pg.evaluate(LINHAS)
+        check([x["nome"] for x in ls] == [CAFE, SAL, XAMPU] and ls[2]["foto"], f"{tag} a marcada desce com a foto dela ({[x['nome'] for x in ls]})")
+        await pg.locator("#cpLista .cp-l", has_text=XAMPU).click()
+        await parado(pg)
+        await pg.keyboard.press("Escape")
+        await espera(pg, "() => document.getElementById('janela').hidden")
+        # nas Ações do item: põe e tira
+        await pg.click('#lado [data-lado="lista"]' if pc else '.tabbar [data-view="lista"]')
+        cartao = pg.locator("#wish .item", has_text=SAL)
+        if await cartao.locator('[data-abrir]').count():
+            await cartao.locator('[data-abrir]').click()
+        async with pg.expect_file_chooser() as esc:
+            await cartao.locator("[data-por-foto]").click()
+        jpg = await foto_gerada(p)
+        await (await esc.value).set_files({"name": "sal.jpg", "mimeType": "image/jpeg", "buffer": jpg})
+        await espera(pg, "() => /Foto em Sal grosso/.test(document.getElementById('toast').textContent)")
+        await espera(pg, "() => [...document.querySelectorAll('#wish .i-foto')].some((i) => /foto-item/.test(i.src) && i.complete && i.naturalWidth > 0)")
+        await pg.wait_for_timeout(500)
+        fid = item(SAL).get("foto")
+        check(bool(fid) and await pg.evaluate(FORA) <= 0, f"{tag} a foto da pessoa fica no item ({fid})")
+        await cartao.scroll_into_view_if_needed()
+        await shot(pg, f"ec-fotos-item-{largura}")
+        await cartao.locator("[data-tira-foto]").click()
+        await espera(pg, "() => /Foto tirada de Sal grosso/.test(document.getElementById('toast').textContent)")
+        await pg.wait_for_timeout(500)
+        check("foto" not in item(SAL), f"{tag} o mesmo botão tira")
+        await pg.click("#toast #selDesfazer")
+        await pg.wait_for_timeout(700)
+        check(item(SAL).get("foto") == fid, f"{tag} e o Desfazer devolve")
+        # no Novo item
+        await novo_item(pg)
+        await pg.fill("#novoItem", "Biscoito do Davi")
+        async with pg.expect_file_chooser() as esc:
+            await pg.click("#novaFotoBt")
+        await (await esc.value).set_files({"name": "b.jpg", "mimeType": "image/jpeg", "buffer": jpg})
+        await espera(pg, "() => { const i = document.querySelector('#novaFotoVe img'); return i && i.complete && i.naturalWidth > 0; }")
+        await pg.locator("#addFoto").scroll_into_view_if_needed()
+        await pg.wait_for_timeout(300)
+        await shot(pg, f"ec-fotos-novo-{largura}")
+        await pg.click("#addOk")
+        await espera(pg, "() => document.getElementById('janela').hidden && document.querySelectorAll('#wish .item').length === 4")
+        await pg.wait_for_timeout(500)
+        check(bool(item("Biscoito do Davi").get("foto")), f"{tag} o item novo entra com a foto")
+        await novo_item(pg)
+        check(await pg.evaluate("() => document.getElementById('novaFotoVe').hidden") and "Nenhuma" in await pg.text_content("#addFoto .jn-tit"), f"{tag} a janela seguinte começa sem foto")
+        await pg.keyboard.press("Escape")
+        check(not pg.erros, f"{tag} sem erros na página {pg.erros}")
+        await b.close()
+
+
+async def main():
+    inv = InventariaFalso()
+    async with async_playwright() as p:
+        inv.fotos["x1"] = await foto_gerada(p)
+        inv.resposta = (200, {"ligado": True, "consumiveis": [{"id": "x1", "nome": "Xampu Lume da Ana 400 ml", "foto": True, "duracao_dias": 30, "dura_ate": "2026-12-20"},
+                                                             {"id": "x2", "nome": "Sabão Coral", "duracao_dias": 30}]})
+        for largura, escuro in ((390, False), (1280, True), (320, False)):
+            await tela(p, inv, largura, escuro)
+    inv.fecha()
+
+
+asyncio.run(main())
+resumo()

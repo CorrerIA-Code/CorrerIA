@@ -8,7 +8,7 @@ export const lerJSON = (k, padrao) => { try { return JSON.parse(guardada(k) || '
 const PARAMS = new URLSearchParams(location.search);
 export const JANELA = PARAMS.get('janela') === '1' && PARAMS.has('novo') ? { tipo: PARAMS.get('novo'), aberta: false, fim: false, criado: null } : null;
 // Nesse modo, nenhuma entrada no histórico do navegador (quem cuida do Voltar é o CorrerIA): as do app e as das caixas
-// de seleção (o selectsheet.js) vão para uma pilha na memória, e o voltar delas (o X, o Esc, o código lido) chega como o
+// de seleção (o select-sheet.js) vão para uma pilha na memória, e o voltar delas (o X, o Esc, o código lido) chega como o
 // popstate de sempre, depois, como no navegador
 if (JANELA) {
   const H = window.history, pilha = [H.state], at = { i: 0 };

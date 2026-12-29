@@ -30,7 +30,7 @@ export function viewPesq() {
       ${T.map(([k, l, i]) => html`<button type="button" role="tab" id="pt-${k}" aria-controls="pp" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-act="pesq-tab" data-tab="${k}">${ic(i, "sm")}<span>${l}</span></button>`)}
     </div><span class="tabs-fim esq" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-fim dir" aria-hidden="true">${ic("chev", "sm")}</span></div>` : "";
   // No fim de uma linha fina. Acima das abas, com o data-todas (como nas Configurações: o PESQ_TODAS desenha por um instante os cartões de todas as
-  // abas, e o dobrartudo.js toca em cada título): o Procurar no alto, com o Abrir tudo ao lado; com algo escrito, os cartões de todas as abas, sem
+  // abas, e o fold-all.js toca em cada título): o Procurar no alto, com o Abrir tudo ao lado; com algo escrito, os cartões de todas as abas, sem
   // as abas (como nas Configurações)
   const dobrar = html`<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#pp" ?data-todas=${T.length > 1} hidden></button>`;
   const busca = campoBusca("pesq", "Procurar nas pesquisas", dobrar);
@@ -111,7 +111,7 @@ function pesqNovidades() {
         : html`<div class="oa limpar-um"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar novidades</button></div>`}</li></ul>
     </section>`;
 }
-// Recursos: os eletrônicos (Novidades › Eletrônicos até a 1.106) e Buscar recursos
+// Recursos: os eletrônicos (Novidades › Eletrônicos) e Buscar recursos
 const pesqRecLista = () => html`
     <section class="panel" id="p-news-rec">
       <h2>${secIc("sliders")}Eletrônicos</h2>

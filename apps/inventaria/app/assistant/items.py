@@ -20,10 +20,10 @@ from services import news as news_mod
 from services import opinion
 from services import warranty
 import settings
-from integrations import aparelhos as aparelhos_m
+from integrations import ha_devices as aparelhos_m
 from integrations import fipe as fipe_m
-from services import juntar as juntar_m
-from services import luz as luz_m
+from services import merge_rules as juntar_m
+from services import item_energy as luz_m
 from assistant import values_inventaria as values
 from assistant import definitions_inventaria as definitions
 from assistant import overview

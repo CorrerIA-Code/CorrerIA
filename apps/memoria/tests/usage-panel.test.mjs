@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, labels, controls, render } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/uso-nomes.js";
+import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
 import { local } from "./_helpers.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday

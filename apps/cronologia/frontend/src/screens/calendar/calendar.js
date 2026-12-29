@@ -1,8 +1,8 @@
 // Calendário: o mês, a semana, o dia e a lista. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { temTudo } from "../../shared/busca.js";
+import { temTudo } from "../../shared/search.js";
 import { eventsOfDay, layoutDay, linhasDoBloco, onDay } from "../../core/events.js";
-import { BUSCA_LISTA, janelaBusca } from "./lateral.js";
+import { BUSCA_LISTA, janelaBusca } from "./event-search.js";
 import {
   colorVars, fold, plural, cap, WEEKDAYS_SHORT, MONTHS, ymd, hm, startOfDay, addDays, addMonths, sameDay, startOfWeek, dayLabel, dayName,
 } from "../../helpers/util.js";

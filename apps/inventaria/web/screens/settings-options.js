@@ -94,7 +94,7 @@ export function nfceIgnorarAdd() {
   nfceIgnorar([...l, t], `Adicionado: ${/^\d+$/.test(so) ? ncmTxt(so) : t}`);
 }
 // Os logins do Home Assistant que abrem o InventarIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
-// acesso.py).
+// access_control.py).
 export let ACESSO = null;
 const acessoPanel = () => (administra() && !PREVIEW && !(ACESSO && !ACESSO.administra) ? html`<section class="panel" id="p-acesso">
       <h2>${secIc("lock")}Quem abre este módulo</h2>

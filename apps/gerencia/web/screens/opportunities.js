@@ -66,7 +66,7 @@ function compararMeus(x, invs = S.d.investimentos, I = S.d.indices, h = hoje()) 
 // (anual_do_grupo e rende_um_ano no calc.py)
 const anualGrupo = (grupo, v, I = S.d.indices) => { const cdi = (+I.cdi || 0) / 100, ipca = (+I.ipca || 0) / 100; return grupo === 'pos' ? v / 100 * cdi : grupo === 'pre' ? v / 100 : (1 + ipca) * (1 + v / 100) - 1; };
 const rendeUmAno = (grupo, v, valor, I = S.d.indices) => r2((+valor || 0) * anualGrupo(grupo, v, I) * (1 - taxRate(taxBands({}), 365)));
-// como o banco escreve (taxa_txt e valor_txt no oportunidades.py)
+// como o banco escreve (taxa_txt e valor_txt no rate_opportunities.py)
 // casas = 0: inteiro quando dá, senão uma casa (113,9% do CDI)
 export const numOp = (v, casas = 2) => casas === 0 ? (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',')) : v.toFixed(casas).replace('.', ',');
 function taxaOp(x) {
@@ -94,7 +94,7 @@ const ST_BUSCA = { sem_ofertas: 'Nenhuma oferta achada.', nao_confere: 'As taxas
 const ST_PAGINA = { ok: '', sem_ofertas: 'nenhuma oferta', nao_confere: 'as taxas não bateram', sem_acesso: 'a página não abriu',
   erro_ia: 'a IA não respondeu', sem_ia: 'sem IA no Home Assistant', ia_desligada: 'IA desligada', pendente: 'falta ler' };
 // as ofertas vêm dos bancos cadastrados: a página pronta do banco, achada pelo nome, ou a Página de ofertas dele
-// (igual ao oportunidades.py: PAGINAS_BANCOS, pagina_pronta e paginas_dos_bancos)
+// (igual ao rate_opportunities.py: PAGINAS_BANCOS, pagina_pronta e paginas_dos_bancos)
 const PAGINAS_BANCOS = [
   ['Mercado Pago', ['mercado pago', 'mercadopago'], 'https://www.mercadopago.com.br/cofrinhos'],
   ['Nubank', ['nubank', 'nu', 'nu pagamentos', 'nu bank'], 'https://nubank.com.br/nu/caixinhas'],

@@ -3,7 +3,7 @@
 # abre a página no Chromium (Playwright), clica, digita e confere. Capturas em $E2E_TMP/shots, saídas em $E2E_TMP/logs.
 #
 #   tests/e2e/run.sh              todos
-#   tests/e2e/run.sh ec_lista ...   só esses
+#   tests/e2e/run.sh ec_list ...   só esses
 #
 # Precisa de python3 e playwright (pip install playwright; python3 -m playwright install chromium).
 set -u

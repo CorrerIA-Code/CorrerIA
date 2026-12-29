@@ -137,7 +137,7 @@ async def main():
         old = evs("Jantar com amigos")[0]
         await sheet.locator(".sheet-actions .btn.danger", has_text="Apagar").click()
         await wait_for(lambda: evs("Jantar com amigos") == [], "deleted")
-        # 1.210.1 (o CI vermelho da 1.209.5, «toast with Desfazer» com os outros 31 certos): o evento sai do Home Assistant antes
+        # O evento sai do Home Assistant antes
         # de o app mostrar o aviso; o teste espera o aviso, até 5 s, em vez de ler uma vez só
         tt = await aviso("Desfazer")
         check("Evento apagado" in tt and await a.locator(".toast button", has_text="Desfazer").count() == 1, f"toast with Desfazer ({tt!r})")

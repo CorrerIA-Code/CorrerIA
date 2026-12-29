@@ -1,7 +1,7 @@
 // Mais › Relatório: o que entra, a folha feita pelo servidor e o Baixar PDF. Mixed into <resolvia-panel>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { altoFechado, deNovo, naoVeio } from "../shared/busca.js";
-import { baixarNoTopo, nomeDoDia } from "../shared/relatorio.js";
+import { altoFechado, deNovo, naoVeio } from "../shared/search.js";
+import { baixarNoTopo, nomeDoDia } from "../shared/report-screen.js";
 import { colorVars, semFrase } from "../helpers/util.js";
 import { icon, store } from "../core/keys.js";
 
@@ -18,7 +18,7 @@ const repAviso = (t) => `<style>p{margin:16px 0;color:var(--rv-text-2,#888)}</st
 export const ReportScreen = (Base) => class extends Base {
   /**
    * Mais › Relatório: uma tela do app (/relatorio), com a barra lateral e o ‹ Mais; o relatório é a parte que o servidor faz (relatorio?parte=1), no
-   * <rel-corpo> (relatorio.js), e o Baixar PDF continua o do servidor.
+   * <rel-corpo> (report-screen.js), e o Baixar PDF continua o do servidor.
    */
   _openReport() {
     if (this._view().name !== "relatorio") this._go("/relatorio");
@@ -110,7 +110,7 @@ export const ReportScreen = (Base) => class extends Base {
     this.requestUpdate();
   }
 
-  /** A conexão voltou: o relatório e os gráficos que não tinham carregado, sozinhos. E a fila (fila.js). */
+  /** A conexão voltou: o relatório e os gráficos que não tinham carregado, sozinhos. E a fila (offline-queue.js). */
   _voltou() {
     this._filaDepois(400);
     if (this._repErro) this._repDeNovo();

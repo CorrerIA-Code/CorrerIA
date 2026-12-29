@@ -6,7 +6,7 @@ import { icon, LADO_CURTO, local } from "../core/keys.js";
 import { ShellBase } from "../shared/shell.js";
 import { sheetIc } from "../core/labels.js";
 
-// 1.82.0 (padrão da família): an icon on every title (of each screen, each window, each option and each field), every
+// An icon on every title (of each screen, each window, each option and each field), every
 // section folds with a tap on its heading and each field of choices of a window with a tap on its title (the device
 // keeps the closed ones)
 const PAGE_IC = { Hoje: "clock-3", Agora: "clock-3", Recompensas: "trophy", "Pontuação": "award", Rotinas: "repeat", "Gráficos": "chart-column", "Relatório": "clipboard-list", Mais: "ellipsis", "Calendários": "layers", "Calendário": "calendar-days", Avisos: "bell-ring", "Férias": "plane", "Família": "users", "Configurações": "settings-2", Sobre: "info" };
@@ -65,7 +65,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
   _renderSide(view) {
     const on = (name) => view.name === name;
     const badge = this._agoraAtencao();
-    // O data-caminho do abanova.js: .side-badge no Agora
+    // O data-caminho do new-tab.js: .side-badge no Agora
     const item = (name, path, label, ic, n = 0) => html`<button class="side-link" data-caminho=${path || "/"} aria-current=${on(name) ? "page" : "false"} @click=${() => this._goTab(path)} title=${this._ladoCurto ? label : nothing}>${icon(ic)}<span>${label}</span>${n ? html`<span class="side-badge" aria-label="${n} ${n === 1 ? "item precisa" : "itens precisam"} de atenção">${n > 99 ? "99+" : n}</span>` : nothing}</button>`;
     // Embaixo do mês, nada (até a 1.158.0, os Remédios; antes, os Calendários)
     return html`<aside class="side" aria-label="Navegação">
@@ -110,7 +110,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
       this.requestUpdate();
     };
     // a auditoria UX de 9/12: o mês é uma parada só do Tab, no dia que tinha o foco, senão no escolhido, em hoje ou no dia 1; as setas andam entre
-    // os dias (o teclas.js, pelo role=group)
+    // os dias (o keyboard-keys.js, pelo role=group)
     const noMes = (x) => x && days.some((y) => sameDay(y, x));
     const roda = [this._smFoco, sel, now].find(noMes) || first;
     return html`<div class="side-month">

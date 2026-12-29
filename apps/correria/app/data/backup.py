@@ -5,14 +5,14 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from services import dados as copias
+from services import data_panel as copias
 from ai import answer, home_ai, mcp_server, providers
 import context
 from data import store
 from integrations import alexa_devices, browser_bridge, outside_mcp
 from services import config, from_phone, home_alerts, public_door, round_steps
 import settings
-from shared import arquivos
+from shared import safe_files
 from board import nasa
 from board import screen
 
@@ -201,7 +201,7 @@ def comecar_do_zero():
     context.TRACKED.forget()  # A chave do rastreio e o CPF; a lista saiu com os dados
     home_alerts.BOTOES.esquecer()
     mcp_server.ACESSOS.esquecer()
-    arquivos.apagar(from_phone.CELULAR_ARQ)
+    safe_files.apagar(from_phone.CELULAR_ARQ)
     config.salvar_config({"planilhas_on": False})
     _dados_trocados()
     settings.log("Dados: começou do zero (as configurações ficam).")

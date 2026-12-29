@@ -7,7 +7,7 @@ from e2e_lib import OVERFLOW, SIZES, main
 SIZES.setdefault("c390", (390, 844, True))
 D = "dialog.modal"
 A, B = "etiqueta-de-teste-000a", "etiqueta-de-teste-000b"
-# o que o aplicativo põe em cada página (android/phone, pagina.js): answer(r) responde o pedido mais novo
+# o que o aplicativo põe em cada página (android/phone, page.js): answer(r) responde o pedido mais novo
 PHONE = """window.asked = []; window.CorreriaNfc = {
   read: (d) => (window.asked.push(d), new Promise((ok) => (window.answer = ok))),
   cancel: () => window.asked.push('cancel'), openSettings: () => window.asked.push('settings') };"""

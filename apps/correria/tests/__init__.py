@@ -6,5 +6,5 @@ import sys
 APP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
-if os.environ.get("COBERTURA_TELA"):  # a pasta da medida da tela (tools/cobertura_tela.py): importar já liga
-    importlib.import_module(f"{__name__}.cobertura_tela")
+if os.environ.get("COBERTURA_TELA"):  # a pasta da medida da tela (tools/screen_coverage.py): importar já liga
+    importlib.import_module(f"{__name__}.screen_coverage")

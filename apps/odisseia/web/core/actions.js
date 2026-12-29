@@ -723,7 +723,7 @@ export const ACOES = {
   'ass-quem': el => { const q = S.ass.quem, v = el.dataset.v; S.ass.quem = q.includes(v) ? q.filter(x => x !== v) : [...q, v]; render(); },
   'ass-programa': async () => {
     try {
-      const r = await fetch('ja-vi.js', { cache: 'no-cache' });
+      const r = await fetch('already-seen.js', { cache: 'no-cache' });
       if (!r.ok) throw new Error(r.status);
       await copiar(await r.text());
       toast('Programa copiado. Cole no Console do site.');

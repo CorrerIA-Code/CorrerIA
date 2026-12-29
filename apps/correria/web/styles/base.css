@@ -14,7 +14,7 @@
   --r-card: 20px;
   --r-ctl: 12px;
   color-scheme: dark;
-  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); os cinzas saem deles e do
+  /* o fundo e os cartões são os do tema do Home Assistant (ha-theme.js, igual em todos os apps); os cinzas saem deles e do
      texto, para todos os apps da família terem o mesmo fundo */
   --bg: var(--ha-bg-dark, #111111); --card: var(--ha-card-dark, #1c1c1c);
   --card-2: color-mix(in srgb, var(--card) 95%, var(--text)); --line: color-mix(in srgb, var(--card) 91%, var(--text));

@@ -1,7 +1,7 @@
 """O andamento de cada dia: o que cada um viu, para os números e para o O que está parado."""
 from datetime import datetime, timedelta
 
-from services import regras as R
+from services import title_rules as R
 from data import store
 import settings
 

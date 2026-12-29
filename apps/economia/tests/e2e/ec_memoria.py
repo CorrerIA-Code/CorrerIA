@@ -13,7 +13,7 @@ from base_e2e import CEP, App, abrir_mais, check, espera, pagina, resumo, shot
 async def main():
     cfg = {"cep": CEP, "categorias": ["mercados"], "usar_ia": True, "lista": [{"produto": "Café Pilão 500 g", "compras": []}]}
     with App(cfg, buscar=False) as app:
-        arq = os.path.join(app.pasta, "familia", "memoria_ia.json")
+        arq = os.path.join(app.pasta, "familia", "ai_memory.json")
         os.makedirs(os.path.dirname(arq), exist_ok=True)
         with open(arq, "w", encoding="utf-8") as f:   # o que outro app da casa já escreveu
             json.dump({"versao": 1, "lista": [{"id": "r1", "texto": "A feira é no sábado", "em": "2026-11-02T09:30:00-0300", "app": "ResolvIA"}]}, f)

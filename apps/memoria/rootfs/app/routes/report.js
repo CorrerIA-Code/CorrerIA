@@ -1,10 +1,10 @@
 // O relatório dos blocos e o Wi-Fi da visita, em PDF.
-import { NAO_ABRIU } from "../shared/dados-aviso.js";
-import { historicoPara, vistos } from "../services/privado.js";
+import { NAO_ABRIU } from "../shared/data-notice.js";
+import { historicoPara, vistos } from "../services/private.js";
 import { anotacoes, reportHtml, reportPdf, pdfName, emojisOf } from "../reports/report.js";
 import { wifiPdf } from "../reports/wifi-pdf.js";
 import { download, SEC_HEADERS } from "../shared/http.js";
-import { csp } from "../shared/seguranca.js";
+import { csp } from "../shared/security.js";
 import { store, historico, emojis, fotos } from "../services/context.js";
 
 export function handleReport(url, res, pdf, uid) {

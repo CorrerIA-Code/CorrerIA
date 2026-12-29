@@ -1,16 +1,16 @@
 """As pastas, os endereços, os limites, as categorias de início e os erros do app."""
-from shared import versao
-from shared import banco
+from shared import app_version
+from shared import database
 import errno
 import logging
-from shared import novidades
+from shared import release_notes
 import os
 import re
 import threading
 
 
-VERSION = versao.do_app(os.path.dirname(os.path.abspath(__file__)))
-NOVIDADES_VERSAO = novidades.ler()  # O CHANGELOG.md desta versão e das de antes (Sobre › Novidades da versão)
+VERSION = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+NOVIDADES_VERSAO = release_notes.ler()  # O CHANGELOG.md desta versão e das de antes (Sobre › Novidades da versão)
 DEV = os.environ.get("INV_DEV") == "1"
 DATA_DIR = os.environ.get("INV_DATA", "/data")
 SEED_DIR = os.environ.get("INV_SEED", "/app/seed")
@@ -160,7 +160,7 @@ def disco_cheio(e) -> bool:
 
 def nao_gravou(e) -> NaoGravou:
     log.error("não gravou no disco: %s", e)
-    if isinstance(e, banco.Estragou) or isinstance(e.__cause__, banco.Estragou):  # as opções moram no mesmo banco dos dados que não abriram
+    if isinstance(e, database.Estragou) or isinstance(e.__cause__, database.Estragou):  # as opções moram no mesmo banco dos dados que não abriram
         return NaoGravou(409, NAO_ABRIU)
     return NaoGravou(507, DISCO_CHEIO) if disco_cheio(e) else NaoGravou(500, NAO_GRAVOU)
 

@@ -7,8 +7,8 @@ import unicodedata
 from datetime import date
 from datetime import timedelta
 from services import calc
-from integrations import cambio
-from integrations import integracao
+from integrations import exchange_rates
+from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 
 
@@ -107,13 +107,13 @@ def _br_data(dt):
 
 
 def _fmt_moeda(v, cod):
-    return f"{cambio.MOEDAS[cod][1]} {calc.fmt_num(v, 2)}"
+    return f"{exchange_rates.MOEDAS[cod][1]} {calc.fmt_num(v, 2)}"
 
 
 def _real(d, l):
     """O lançamento que fica nos dados: um fixo ainda não lançado vira lançamento daquele mês."""
     if l.get("virtual"):
-        x = integracao._materializar(l, pago=False)
+        x = shared_data._materializar(l, pago=False)
         d["lancamentos"].append(x)
         return x
     return l

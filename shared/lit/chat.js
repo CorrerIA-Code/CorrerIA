@@ -132,7 +132,7 @@ function edToggle(app, k) {
   }
 }
 
-/** «Como faço para…?» (FA-V01): as telas de que a resposta fala, cada uma com o Abrir; a que o app não tem fica de fora (abrecaminho.js). */
+/** «Como faço para…?» (FA-V01): as telas de que a resposta fala, cada uma com o Abrir; a que o app não tem fica de fora (open-path.js). */
 export const chatCaminhos = (caminhos, mapa) =>
   (Array.isArray(caminhos) ? caminhos : [])
     .filter((c) => Array.isArray(c) && window.abreCaminho.sabe(c, mapa))

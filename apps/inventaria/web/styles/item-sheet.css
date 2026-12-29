@@ -163,7 +163,7 @@ dialog:modal { overscroll-behavior: contain; }
   .pick-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5em), 1fr)); }
   .chips.colunas { grid-template-columns: repeat(auto-fit, minmax(min(50% - 4px, 12.5em), 1fr)); } /* Num quadro estreito, as duas colunas do celular */
   .chips.grid.durs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); }
-  /* A mesma em cima, os 6 e o Outra numa linha (a grade fica fora da linha só do semcorte.js, data-sc-grade) */
+  /* A mesma em cima, os 6 e o Outra numa linha (a grade fica fora da linha só do no-clipping.js, data-sc-grade) */
   .chips.grid.durs.sb-dur { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .chips.grid.sb-dur > .sb-dur-outra-c { grid-column: auto; }
 }
@@ -182,7 +182,7 @@ dialog:modal { overscroll-behavior: contain; }
 .anx-n > span { color: var(--muted); font-size: 13.5px; }
 .anx-n > .anx-nb.fim { color: var(--danger, #e5484d); }
 /* No celular também em duas colunas iguais, o nome comprido em duas linhas; o que sobra sozinho ocupa a linha. O data-sc-grade do app.js deixa a
-   grade fora do «numa linha só» do semcorte.js, que juntaria os quatro na tela grande */
+   grade fora do «numa linha só» do no-clipping.js, que juntaria os quatro na tela grande */
 .anx-b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .anx-b .btn { min-width: 0; height: auto; min-height: 38px; padding-block: 6px; justify-content: center; white-space: normal; text-align: center; line-height: 1.2; }
 .anx-b:not(.sc-linha) .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -17,25 +17,27 @@
 
     <application
         android:allowBackup="false"
-        android:dataExtractionRules="@xml/fora_do_backup"
-        android:icon="@mipmap/icone"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
         android:label="CorrerIA"
-        android:networkSecurityConfig="@xml/rede"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="false"
-        android:theme="@style/Tema"
+        android:theme="@style/AppTheme"
         tools:targetApi="31">
 
         <!-- quem liga o relógio é o aplicativo do celular -->
         <meta-data android:name="com.google.android.wearable.standalone" android:value="false" />
 
-        <activity android:name=".Principal" android:exported="true">
+        <activity android:name=".MainActivity" android:exported="false" />
+        <!-- O nome que o relógio de quem instalou já gravou para o ícone -->
+        <activity-alias android:name=".Principal" android:exported="true" android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity android:name=".Lista" android:exported="false" />
-        <activity android:name=".Perguntar" android:exported="false" />
+        </activity-alias>
+        <activity android:name=".ChecklistActivity" android:exported="false" />
+        <activity android:name=".AskActivity" android:exported="false" />
 
         <!-- aberto ao Google Play Services, que entrega o que o celular manda: a WearableListenerService confere que é ele -->
         <service android:name=".DoCelular" android:exported="true" tools:ignore="ExportedService">

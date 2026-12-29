@@ -4,20 +4,20 @@
 # exemplo (fixtures/fonts) e o dólar fixo; os testes de bens sobem também o InventarIA (../inventaria).
 #
 #   tests/e2e/run.sh                 todos
-#   tests/e2e/run.sh fluxo2 bens_e2e  só esses
+#   tests/e2e/run.sh main_flow goods_e2e  só esses
 #
 # Precisa de python3 e playwright (pip install playwright; playwright install chromium).
 # Usa as portas 8099 (GerencIA) e 8098 (InventarIA): não rode duas baterias ao mesmo tempo.
 # Um teste falha se o script der erro, se aparecer "Traceback", se a linha "ERROS [...]" (erros do JavaScript) não
-# estiver vazia ou se uma verificação imprimir "FALHOU ..." (_confere.py: igual, tem, sim...).
+# estiver vazia ou se uma verificação imprimir "FALHOU ..." (_checks.py: igual, tem, sim...).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # a tabela do Tesouro pelo file://: no Git Bash do Windows, o caminho /c/... não é um caminho do Windows (cygpath -m)
-TESOURO_CSV="file://$HERE/fixtures/tesouro-investir.csv"
-command -v cygpath >/dev/null 2>&1 && TESOURO_CSV="file:///$(cygpath -m "$HERE")/fixtures/tesouro-investir.csv"
+TESOURO_CSV="file://$HERE/fixtures/treasury_invest.csv"
+command -v cygpath >/dev/null 2>&1 && TESOURO_CSV="file:///$(cygpath -m "$HERE")/fixtures/treasury_invest.csv"
 export E2E_INVENTARIA="${E2E_INVENTARIA:-$(dirname "$ROOT")/inventaria}"
-# 1.169.0: a pasta do mktemp sai no fim quando tudo passa (com falha, fica, pelas capturas); a que vem de fora (o GitHub) fica
+# A pasta do mktemp sai no fim quando tudo passa (com falha, fica, pelas capturas); a que vem de fora (o GitHub) fica
 criada=0
 if [ -z "${E2E_TMP:-}" ]; then E2E_TMP="$(mktemp -d)"; criada=1; fi
 export E2E_TMP
@@ -44,7 +44,7 @@ for t in "${names[@]}"; do
   if [ $inv = 1 ] && [ ! -d "$E2E_INVENTARIA" ]; then echo "-- $t (pulado: falta o InventarIA)"; skip=$((skip+1)); continue; fi
   parar
   D="$E2E_TMP/run-$t"; rm -rf "$D"; mkdir -p "$D/data" "$D/share/gerencia" "$D/share/inventario" "$D/inv" "$D/media"
-  # 1.109.0: numa casa nova (sem o gerencia.json) os bens, a ligação com o CronologIA e as Dicas começam desligados; os
+  # Numa casa nova (sem o gerencia.json) os bens, a ligação com o CronologIA e as Dicas começam desligados; os
   # visuais começam como uma casa que já usava, com o arquivo vazio (o casa_que_ja_usava dos testes do servidor)
   printf "{}" > "$D/data/gerencia.json"
   if [ $inv = 1 ]; then

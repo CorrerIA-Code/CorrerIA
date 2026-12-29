@@ -40,7 +40,7 @@ function reportPdfHref(withPhotos, withItems = true, withCons = false) {
 }
 
 /* nos Filtros, o Tipo: o Completo, de sempre, e o Para o seguro: só os itens da casa a partir de um valor, do mais caro para o mais
-   barato, o total e, no fim, as notas anexadas em imagem (as que são PDF, só o nome). O PDF é do seguro.py, com estas mesmas contas. */
+   barato, o total e, no fim, as notas anexadas em imagem (as que são PDF, só o nome). O PDF é do insurance.py, com estas mesmas contas. */
 export const SEG_MAX = 1e7;
 export const repSeguro = () => D.houseCount > 0 && LS.get("reportTipo", "") === "seguro";
 export const segMin = () => { const n = Math.round(+LS.get("reportMin", 500)); return n >= 1 && n <= SEG_MAX ? n : 500; };

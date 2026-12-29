@@ -10,10 +10,10 @@ from datetime import date, datetime, timedelta
 
 from tests.base import pelo_painel
 from tests.fake_tracking import CPF, CREDIT, DOG_FOOD, JT_CODE, KEY, LAMP, OTHER_KEY, SHOES, SHOPEE_CODE, error, event, package, serve
-from tests.test_emails_servidor import ANA, CAB_BETO, S
-from tests.test_encomendas import Base, diz
+from tests.test_email_server import ANA, CAB_BETO, S
+from tests.test_parcels import Base, diz
 from integrations import pacotevicio
-from services import encomendas as E
+from services import parcel_rules as E
 from services import tracking as T
 from services import tracking_codes as C
 

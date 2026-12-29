@@ -160,7 +160,7 @@ class TestAdicionar(unittest.TestCase):
 
 
 class TestPontos(unittest.TestCase):
-    """1.39.1 (a foto com uma legenda que pedia o InventarIA foi para o GerencIA): o «para» do assunto do GerencIA contava."""
+    """O «para» do assunto do GerencIA contava."""
 
     GER = {"app": "gerencia", "nome": "GerencIA", "assunto": "finanças da casa: caixa, gastos, contas a pagar, as faturas que chegam por e-mail para conferir"}
     INV = {"app": "inventario", "nome": "InventarIA", "assunto": "inventário da casa: cômodos, itens com valor, categorias e os bens"}

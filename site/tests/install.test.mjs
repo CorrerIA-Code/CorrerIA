@@ -36,7 +36,7 @@ test("o compose.yml liga os 8, cada um no nome que o site procura, com a pasta d
 
 test("nenhum contêiner tem poder de sobra, e o que vem de fora tem a versão escrita", () => {
   const yml = ler("compose.yml"), servicos = yml.slice(yml.indexOf("\nservices:"), yml.indexOf("\nnetworks:\n")).split(/\n(?= {2}[a-z-]+:)/).slice(1);
-  assert.equal(servicos.length, APPS.length + 5);
+  assert.equal(servicos.length, APPS.length + 6);
   for (const s of servicos) {
     const nome = s.trim().split(":")[0];
     assert.match(s, /cap_drop: \[ALL\]|<<: \*(app|limites|pastas)\n/, nome);
@@ -45,6 +45,17 @@ test("nenhum contêiner tem poder de sobra, e o que vem de fora tem a versão es
   }
   assert.match(yml, /x-limites: &limites\n {2}cap_drop: \[ALL\]\n {2}cap_add: \[CHOWN, DAC_OVERRIDE, FOWNER, FSETID\]\n/);
   assert.match(yml, /x-app: &app\n {2}<<: \[\*comum, \*limites\]\n/);
+});
+
+test("o MCP Brasil só liga com o perfil dele, e das pastas da casa só vê a dele", () => {
+  const servico = /\n {2}correria-mcp-brasil:\n((?: {4}.*\n)+)/.exec(ler("compose.yml"))[1], linha = (nome) => new RegExp(`^ {4}${nome}: (.*?)(?: #.*)?$`, "m").exec(servico)?.[1];
+  const ficha = ler("../extras/mcp-brasil/config.yaml");
+  assert.equal(linha("profiles"), "[brasil]");
+  assert.equal(linha("image"), `${/^image: (\S+)$/m.exec(ficha)[1]}:latest`);
+  assert.equal(linha("volumes"), '["./dados/share/mcp_brasil:/share/mcp_brasil"]');
+  assert.deepEqual([linha("networks"), linha("read_only"), linha("cap_add")], ["[casa]", "true", "[CHOWN, SETUID, SETGID, KILL]"]);
+  assert.ok(!/ports:|SITE_CHAVE|SUPERVISOR_TOKEN/.test(servico), "sem porta aberta e sem a chave dos módulos");
+  assert.match(ler(".env.example"), /casa,brasil/);
 });
 
 test("tudo o que o compose.yml pede ao .env está no exemplo", () => {

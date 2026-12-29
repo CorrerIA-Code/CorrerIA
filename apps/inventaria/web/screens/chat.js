@@ -20,7 +20,7 @@ import { setCFG_TODAS } from "./settings-data.js";
 
 // ------------------------------------------------------------------ conversar com a IA (ao lado do microfone, em qualquer tela) A conversa fica até
 // fechar o app. Cada pergunta leva onde a pessoa está (o item, o cômodo, a busca) e o servidor junta os dados. As telas que a resposta diz, cada uma
-// com o Abrir (o abrecaminho.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
+// com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 const mapaTelas = (nomes = []) => ({
   telas: [itensOn() && ["#/itens", "Itens"], itensOn() && ["#/comodos", "Cômodos"], bensOn() && ["#/bens", "Bens"], consOn() && ["#/consumiveis", "Consumíveis"],
     consOn() && ["#/amados", "Gostos"], ["#/vendas", "Vendas"], ["#/graficos", "Gráficos"], pesqOn() && ["#/pesquisas", pesqNome()],
@@ -165,7 +165,7 @@ export function openChat() {
       redraw();
     },
   });
-  // O teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3
+  // O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3
   // fecha pelo mesmo caminho do X dela
   function f3(e) {
     if (e.key !== "F3" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.defaultPrevented) return;

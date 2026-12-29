@@ -1,9 +1,9 @@
 // O relatório das listas, na tela e em PDF.
 import { datesInfo } from "../data/store.js";
 import { pendencias, reportHtml, reportPdf, pdfName } from "../reports/report.js";
-import { rotulo } from "../services/repete.js";
+import { rotulo } from "../services/repeat-types.js";
 import { SEC_HEADERS } from "../shared/http.js";
-import { csp } from "../shared/seguranca.js";
+import { csp } from "../shared/security.js";
 import { store, roomsOn, equipsOn, bensOn, itemsOn, ownerOf } from "../services/context.js";
 import { inventaria } from "../services/wiring.js";
 import { recurring, dueLists, lookOfLists } from "../services/lists.js";

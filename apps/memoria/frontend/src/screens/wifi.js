@@ -2,7 +2,7 @@
 // senha ficam fora da folha (data.wifi, pelo id dela; o porquê está no services/wifi.js), então nada que lê o texto alcança a senha.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { baixarNoTopo } from "../shared/relatorio.js";
+import { baixarNoTopo } from "../shared/report-screen.js";
 import { enterKey } from "../helpers/util.js";
 import { MARGEM, faixas } from "../../../rootfs/app/reports/qr.js";
 import { MAX_REDE, MAX_SENHA, erroDoWifi, qrDoWifi, textoDoQr } from "../../../rootfs/app/services/wifi.js";
@@ -27,7 +27,7 @@ function desenho(wifi) {
 
 export const WifiMixin = (Base) =>
   class extends Base {
-    /** Ao sair da folha, a senha volta a ficar escondida (o _wifiDa e o _poeWifi, os dados da tela, estão no salvar.js). */
+    /** Ao sair da folha, a senha volta a ficar escondida (o _wifiDa e o _poeWifi, os dados da tela, estão no save.js). */
     _leave(pad) {
       this._senhaVista = "";
       super._leave(pad);

@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ler } from "../rootfs/app/shared/novidades.js";
+import { ler } from "../rootfs/app/shared/release-notes.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -46,9 +46,9 @@ await build({
 });
 
 // The boxes of the pages made by the server (the Relatório).
-copyFileSync(resolve(here, "src/shared/selectsheet.js"), resolve(root, "rootfs/app/www/selectsheet.js"));
+copyFileSync(resolve(here, "src/shared/select-sheet.js"), resolve(root, "rootfs/app/www/select-sheet.js"));
 // the background and the cards of the Home Assistant theme, for the report page too
-copyFileSync(resolve(here, "src/shared/hatema.js"), resolve(root, "rootfs/app/www/hatema.js"));
+copyFileSync(resolve(here, "src/shared/ha-theme.js"), resolve(root, "rootfs/app/www/ha-theme.js"));
 
 // The preview is a single file, so fonts are inlined there (and what is new in the version, that the server reads).
 const out = await build({ ...common, define: { ...common.define, __NOVIDADES__: JSON.stringify(ler()) }, entryPoints: [resolve(here, "preview/preview.js")], write: false });

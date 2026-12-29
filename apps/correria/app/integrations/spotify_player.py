@@ -35,7 +35,7 @@ def page_csp(body):
     csp = youtube_player.csp_pagina(body)
     if not config.ler_config()["spotify_on"]:
         return csp
-    # o shared/seguranca.py é igual em todos os apps e não soma nada no script-src
+    # o shared/security.py é igual em todos os apps e não soma nada no script-src
     return csp.replace("script-src 'self'", f"script-src 'self' {SDK}", 1).replace("img-src 'self'", f"img-src 'self' {COVERS}", 1) + f" {SDK}"
 
 

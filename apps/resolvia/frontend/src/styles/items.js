@@ -53,7 +53,7 @@ export const itemsStyles = css`
     color: var(--rv-on-accent);
     animation: rv-pop 0.32s cubic-bezier(0.2, 1.8, 0.4, 1);
   }
-  /* Selecionar (a marca e a barra: busca.js): a linha marcada tem o fundo suave, de cantos redondos, 10 px além do texto;
+  /* Selecionar (a marca e a barra: search.js): a linha marcada tem o fundo suave, de cantos redondos, 10 px além do texto;
      nas duas colunas do computador, ele para antes da linha em pé (--sel-e e --sel-d) */
   .item.selecting {
     isolation: isolate;
@@ -128,7 +128,7 @@ export const itemsStyles = css`
     grid-column: 1 / -1;
   }
   .chip-row.ext-row.bulk-ext.sc-linha .keep {
-    grid-column: auto; /* No computador, os três numa linha só (o semcorte.js), sem sobrar um vão */
+    grid-column: auto; /* No computador, os três numa linha só (o no-clipping.js), sem sobrar um vão */
   }
   /* 2.177.0 (o nome principal sai inteiro): quando uma palavra do nome não cabe ao lado dos pontos e da alça (no celular
      estreito), são eles que descem, à direita; ela não parte no meio. Só o nome conta: a nota e as etiquetas, não */
@@ -381,7 +381,7 @@ export const itemsStyles = css`
     padding-left: 6px;
     padding-right: 6px;
   }
-  /* Em 320 px, com três escolhas, o «Cômodo» perdia a última letra (o semcorte.js aceita 1 px) */
+  /* Em 320 px, com três escolhas, o «Cômodo» perdia a última letra (o no-clipping.js aceita 1 px) */
   @media (max-width: 360px) {
     .seg.agrupar-seg button {
       gap: 4px;

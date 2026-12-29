@@ -3,8 +3,8 @@
 import os
 from datetime import datetime
 from integrations import apps
-from integrations import casa
-from integrations import fotos as album_fotos
+from integrations import house_assist
+from integrations import photo_album as album_fotos
 import context
 from services import config
 from services import home_alerts
@@ -79,7 +79,7 @@ def _app_do_quadro(tipo):
     return catalog.MODELO[tipo][3] if tipo in catalog.MODELO else catalog.SO_COM.get(tipo, "").split(".")[0]
 
 
-# ---------------------------------------------------------------- O quadro Fotos (fotos.py)
+# ---------------------------------------------------------------- O quadro Fotos (photo_album.py)
 PAINEL_FOTOS = (1, 261, 0)  # a versão a partir da qual o painel da CronologIA desenha uma foto
 
 
@@ -164,7 +164,7 @@ def quadro_texto():
         ok = states.assist_expostos()
     except Exception as e:  # noqa: BLE001
         settings.log(f"Quadros: não consegui ver o que está exposto ao Assist ({e}).")
-        raise ValueError(casa.NAO_RESPONDEU) from e
+        raise ValueError(house_assist.NAO_RESPONDEU) from e
     if ok is not None:
         est = [x for x in est if x.get("entity_id") in ok or str(x.get("entity_id", "")).startswith("weather.")]
     q = config.ler_config()["quadro"]

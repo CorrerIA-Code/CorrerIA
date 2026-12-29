@@ -50,7 +50,7 @@ export function filtrosResumo(grupos) {
   return t ? html`<span class="filtros-val"> · ${t}</span>` : '';
 }
 // embaixo: o que o grupo abre depois dos botões (o De e o Até do Período). O id de cada botão é o que devolve o foco a ele quando a tela se
-// redesenha. O Período fica em quatro e três também no computador (o data-sc-grade do semcorte.js): os sete numa linha só quebravam o nome de dois
+// redesenha. O Período fica em quatro e três também no computador (o data-sc-grade do no-clipping.js): os sete numa linha só quebravam o nome de dois
 export function filtroGrupo(k, ic_, rot, opcoes, atual, embaixo = '') {
   return html`<div class="fg"><span class="fg-l">${ic(ic_, 'ic-s')}${rot}</span><div class="fg-ops" role="group" aria-label="${rot}" ?data-sc-grade=${k === 'g-periodo'}>${opcoes.map(([v, n, extra, cor]) => html`<button type="button" id="fs-${k}-${v}" class="f-chip${cor ? ' cor' : ''}${v === atual ? ' on' : ''}" style=${cor ? estiloCor(cor) : nothing} data-a="filtro-set" data-k="${k}" data-v="${v}" aria-pressed="${v === atual}">${cor ? html`<span class="dot"></span>` : extra || ''}${n}</button>`)}</div>${embaixo}</div>`;
 }

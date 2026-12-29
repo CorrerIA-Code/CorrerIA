@@ -6,6 +6,8 @@ O do celular (`android/phone`), o do relógio (`android/watch`) e a página de d
   aplicativo do Home Assistant: nenhum app sabe a diferença. Tudo nasce desligado, e o endereço do site, a sessão, a posição e o texto de um aviso nunca vão para o registro. Com a base no Home
   Assistant, a localização é a do aplicativo dele (`baseHA`). Um texto que manda ligar algo no aplicativo do Home Assistant tem o par sem ele (`noCel`, no `web/screens/settings-apps.js`). Quem monta, assina e prova é a
   ação **CorrerIA - Android**: a chave só existe nos segredos do repositório.
+- **Os nomes já gravados no aparelho não mudam**: componente do `AndroidManifest.xml`, chave do `Store.kt`, canal, atalho, ação e campo de Intent, caminho entre o celular e o relógio. A lista e o porquê: `android/README.md`,
+  «Os nomes que ficam em português». Trocou o nome de uma Activity? O de antes fica num `activity-alias`.
 - **A etiqueta de encostar (NFC)**: na etiqueta vai só um código sorteado, nunca um nome, um endereço ou uma chave; quem sabe o que ele faz é cada app, na rota `/api/etiqueta/toque`, com a pessoa da
   sessão. O código nunca vai para o registro. Um app novo que use a etiqueta entra no `WHO_KNOWS` do `lib/tag-touch.js`, com a tela pelo `shared/web/tag-reader.js`. Toque que muda alguma coisa leva o número dele, e o
   mesmo número não vale duas vezes.

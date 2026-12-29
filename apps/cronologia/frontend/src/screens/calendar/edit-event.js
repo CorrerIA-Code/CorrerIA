@@ -1,12 +1,12 @@
 // Criar, mudar e apagar um evento: o formulário, a repetição e o que muda numa série. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
-import { diaSemFrase, duracaoDe } from "./titulo-data.js";
+import { diaSemFrase, duracaoDe } from "./title-date.js";
 import { PERIODS, CADA_MAX, cadaVale, cadaDaRegra, rruleDe } from "../../../../rootfs/app/services/kinds.js";
-import { noDiaCerto } from "../../../../rootfs/app/helpers/repeticao.js";
-import { timeField, dateText } from "../../components/whenpick.js";
-import { campoRecusado } from "../../shared/teclado.js";
-import { outroBotao, outroLinha, quanto, faixa } from "../now/outro.js";
-import { corCal } from "../family/donos.js";
+import { noDiaCerto } from "../../../../rootfs/app/helpers/recurrence.js";
+import { timeField, dateText } from "../../components/when-picker.js";
+import { campoRecusado } from "../../shared/phone-keyboard.js";
+import { outroBotao, outroLinha, quanto, faixa } from "../now/other-number.js";
+import { corCal } from "../family/calendar-owners.js";
 import {
   plural, clip, cap, WEEKDAYS, WEEKDAYS_SHORT, weekDaysOf, withWeekDays, comCada, firstWeekDay, ymd, hm, fromYmd, startOfDay, addDays,
   sameDay, dayDiff, isoLocal, dayLabel, REPEATS, repeteNome, rruleLabel, freqOf, abriuNaVez, diaDaSerie, naoDeu,
@@ -82,7 +82,7 @@ export const EditEvent = (Base) => class extends Base {
         origCal: ev.cal,
         uid: ev.uid,
         rid: copy ? null : ev.rid,
-        raw: ev.raw, // Como estava ao abrir, para o Salvar saber se outra pessoa mudou (mudou.js)
+        raw: ev.raw, // Como estava ao abrir, para o Salvar saber se outra pessoa mudou (edit-conflict.js)
         title: ev.summary,
         allDay: ev.allDay,
         date: ymd(ev.start),
@@ -443,7 +443,7 @@ export const EditEvent = (Base) => class extends Base {
             </div>`
           : nothing}
       <div class="field">
-        ${/* 1.221.0 (um nome para cada coisa, como na rotina, no remédio e na conta): Repete, Todo dia, Toda semana… */ ""}
+        ${/* Repete, Todo dia, Toda semana… */ ""}
         <span class="flabel">Repete<span class="fl-val">· ${f.cada ? `A cada ${quanto(f.cada)}` : repeteNome(f.repeat)}</span></span>
         <div class="seg seg-grid rep-seg" role="radiogroup" aria-label="Repete">${REPEATS.map((r) => {
           const on = !f.cada && f.repeat === r.id;

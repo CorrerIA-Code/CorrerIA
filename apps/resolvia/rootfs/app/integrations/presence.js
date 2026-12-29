@@ -3,7 +3,7 @@ import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { datesInfo } from "../data/store.js";
 import { listLooks } from "../reports/report.js";
-import { paraOsApps } from "../services/consertos.js";
+import { paraOsApps } from "../services/repairs.js";
 import { telaGuardada } from "../shared/correria.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
@@ -60,10 +60,10 @@ export function publishPresence() {
     // prazos: Mais › Configurações › Opções › Controlar prazos (false: the CronologIA doesn't offer a deadline for new tasks either)
     const prazos = !store.prefs.app.due_off;
     // comodos: the rooms of the InventarIA and the room of each task, so the CronologIA shows and asks for them too
-    // 2.169.0: with the color of each room (the one of the InventarIA), so the CronologIA paints its buttons with it too
+    // With the color of each room (the one of the InventarIA), so the CronologIA paints its buttons with it too
     const comodos = roomsOn() && inventaria.state.comodos.length ? { lista: inventaria.state.comodos.map((c) => ({ id: c.id, nome: c.nome, ...(c.tipo ? { tipo: c.tipo } : {}), ...(c.cor ? { cor: c.cor } : {}) })), tarefas: store.rooms } : null;
     // equipamentos: the items of the InventarIA (with their room) and the item of each task
-    // 2.185.6: sem a resposta do InventarIA, as ligações vão mesmo sem os nomes: sem elas, ele achava Usar equipamentos desligado
+    // Sem a resposta do InventarIA, as ligações vão mesmo sem os nomes: sem elas, ele achava Usar equipamentos desligado
     const equipamentos = itemsOn() && (inventaria.state.itens.length || inventaria.state.erro) ? { lista: inventaria.state.itens.map((i) => ({ id: i.id, nome: i.nome, comodo: inventaria.nameOf(i.comodo) || "" })), tarefas: store.equips } : null;
     // donos: whose each list is (De quem é, 2.42.0+): the CronologIA shows it only to that person
     const donos = ownersOn() ? store.owners : {};
@@ -85,7 +85,7 @@ export function publishPresence() {
     // com_prazo_app: the lists whose deadline the app keeps, so the CronologIA offers one in Adicionar › Tarefa (and sends it in resolvia_comodo)
     const comPrazoApp = prazos ? [...appDueIds].filter((id) => !(store.prefs.lists[id] || {}).dates_info) : [];
     // the start is the same in every app of the family (app, nome, versao, gravado_em); app is still the name here, for the CronologIA of before
-    // 1.66 (it checks it): the id ("resolvia") comes in a next version, the readers already take both tela: o endereço desta tela no navegador (o
+    // The id ("resolvia") comes in a next version, the readers already take both tela: o endereço desta tela no navegador (o
     // X-Ingress-Path, o mesmo do correria.json), para o InventarIA abrir a janela Novo item daqui (?novo=item&janela=1&equipamento=<id>) na ficha de
     // um item de lá
     const tela = telaGuardada(TELA_ARQ);

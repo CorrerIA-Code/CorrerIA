@@ -2,12 +2,12 @@
 import re
 
 from integrations import apps
-from services import programar
+from services import coding_queue
 from integrations import alexa_devices
 from services import config, notices, public_door
 import settings
 
-# ---------- O Claude Code, o Antigravity e o Codex do computador da pessoa (programar.py e ajudante.py) ----------
+# ---------- O Claude Code, o Antigravity e o Codex do computador da pessoa (coding_queue.py e coding_helper.py) ----------
 def avisar_programar(p, titulo, texto):
     """O pedido acabou ou espera o Sim: vai para o celular de quem pediu, se ele tem um."""
     try:
@@ -17,7 +17,7 @@ def avisar_programar(p, titulo, texto):
     notices.mandar_aviso(cels, titulo, texto, f"correria-programar-{p['id']}", grupo="correria-programar", canal="Programar", abrir="/programar")
 
 
-PROG = programar.Programar(settings.DATA_DIR, lambda: {"ia": config.ler_config()["prog_ia"], "fora": config.ler_config()["prog_fora"]}, settings.log, avisar=avisar_programar)
+PROG = coding_queue.Programar(settings.DATA_DIR, lambda: {"ia": config.ler_config()["prog_ia"], "fora": config.ler_config()["prog_fora"]}, settings.log, avisar=avisar_programar)
 
 
 def programar_post(p, c, pessoa, login):
@@ -38,7 +38,7 @@ def programar_post(p, c, pessoa, login):
     elif r == "limites":
         PROG.ler_limites()
     elif r == "opcoes":
-        if "ia" in c and c["ia"] not in ("auto", *programar.PROGRAMAS):
+        if "ia" in c and c["ia"] not in ("auto", *coding_queue.PROGRAMAS):
             raise ValueError("Escolha uma IA.")
         if "fora" in c and (not isinstance(c["fora"], list) or not all(isinstance(x, str) and re.fullmatch(r"[0-9a-f]{12}", x) for x in c["fora"])):
             raise ValueError("Projeto desconhecido.")
@@ -59,4 +59,4 @@ def programar_tela():
 def ferr_programar(a, pessoa):
     PROG.pedir(a.get("pedido"), PROG.por_nome(a.get("projeto")), str(a.get("programa") or "auto"), {"nome": str((pessoa or {}).get("nome") or ""), "login": apps.quem_pede()})
     p = PROG.tela()["pedidos"][0]
-    return f"Pedido enviado: {programar.NOMES[p['programa']]}, projeto {p['projeto_nome']}."
+    return f"Pedido enviado: {coding_queue.NOMES[p['programa']]}, projeto {p['projeto_nome']}."

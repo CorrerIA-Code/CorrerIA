@@ -48,7 +48,7 @@ busca e as lojas) e `chrome/`, ao lado do `app/` (CorrerIA: o Chrome virtual, co
 
 Nos apps em Node, um pedido do WebSocket é um método com o nome dele (`"resolvia/versions/list"(id, type, msg)`, com a sessão no `this`), reunidos no
 `ROTAS` do `routes/session.js`; os endereços HTTP da tela estão no `daTela` do `routes/http.js`, depois da barreira de quem abre. O que vai para o
-banco está no `data/tabelas.js`.
+banco está no `data/tables.js`.
 
 ## A tela
 
@@ -72,4 +72,4 @@ A página é o `page.html` (em `web/` ou em `frontend/`). No lugar do `{{opening
 abrir: o que é igual em todos mora em `shared/opening`, e o desenho e o movimento de cada um, no `opening.html` ao lado da página.
 
 O que o `tools/build.py` monta (a página, a tela junta, as prévias em `preview/`, a página do EconomIA em `page/`) não vai para o git. A fonte da prévia é o
-`frontend/preview/` (Lit), o `preview/preview.js` (InventarIA) e o `tools/montar_previa.py` (GerencIA).
+`frontend/preview/` (Lit), o `preview/preview.js` (InventarIA) e o `tools/build_preview.py` (GerencIA).

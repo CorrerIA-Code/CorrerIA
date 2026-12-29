@@ -1,33 +1,33 @@
 """As peças do app, criadas uma vez só: cada ligação com um app, um site, uma IA. O server.py importa este arquivo primeiro."""
-from shared.depois import depois
-from shared import fala
+from shared.late_call import depois
+from shared import speech_text
 import json
 import os
 
-from integrations import agendas
+from integrations import cloud_calendars
 from integrations import air_quality
-from services import ano_correria as ano
+from services import year_correria as ano
 from integrations import apps
 from ai import central
 from integrations import chrome
-from integrations import emails_gov
-from ai import ferramentas_correria as ferramentas
-from integrations import google_conta
-from ai import ia_correria as ia
-from services import indicadores
+from integrations import gov_mailbox
+from ai import tools_correria as ferramentas
+from integrations import google_account
+from ai import ai_correria as ia
+from services import indicators
 from ai import mcp
-from integrations import microsoft_conta
-from ai import modelos
+from integrations import microsoft_account
+from ai import model_list
 from ai import prices
 from integrations import notebook
-from integrations import planilhas
-from integrations import relogio
+from integrations import google_sheets
+from integrations import watch_app
 from integrations import safe_browsing
 from integrations import tavily
 from integrations import tracked_parcels
-from ai import telas_ia
-from services import vendido
-from ai import voz
+from ai import chat_apps
+from services import sold_item
+from ai import house_voice
 from integrations import youtube
 from ai import answer, app_tools, home_ai, mcp_server, memory, providers, round_tools, screen_chat
 from data import backup, store
@@ -52,15 +52,15 @@ AIR = air_quality.AirQuality(depois(home_assistant, "ha_get"), lambda: config.le
 CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", ligado=lambda: config.ler_config()["chrome_on"])
 NB = notebook.Notebook(os.path.join(settings.DATA_DIR, "notebook.json"), settings.SHARE_DIR, settings.log, ligado=lambda: config.ler_config()["notebook_on"])  # O Gemini Notebook (só mandar)
 # A conta do Google (o login, com o ID e a chave secreta do Gemini Notebook, se ele já tem) e as listas em planilhas
-GOOGLE = google_conta.Conta(os.path.join(settings.DATA_DIR, "google.json"), lambda: tuple(str(NB.ler().get(k) or "") for k in ("client_id", "client_secret")), settings.log)
+GOOGLE = google_account.Conta(os.path.join(settings.DATA_DIR, "google.json"), lambda: tuple(str(NB.ler().get(k) or "") for k in ("client_id", "client_secret")), settings.log)
 PLANILHAS_ARQ = os.path.join(settings.DATA_DIR, "planilhas.json")
-PLAN = planilhas.Planilhas(GOOGLE, os.path.join(settings.DATA_DIR, "planilhas_estado.json"), lambda: store.ler_json(PLANILHAS_ARQ),
+PLAN = google_sheets.Planilhas(GOOGLE, os.path.join(settings.DATA_DIR, "planilhas_estado.json"), lambda: store.ler_json(PLANILHAS_ARQ),
                            lambda d: store.gravar_arquivo(PLANILHAS_ARQ, json.dumps(d, ensure_ascii=False)), lambda: APPS, settings.log,
                            ligado=lambda: config.ler_config()["planilhas_on"], resumo=lambda agora: notebooks.resumo_do_mes(agora, "O resumo da casa pelo CorrerIA"),
                            fuso=os.environ.get("TZ") or "")
 # Os e-mails do governo do Gmail, com a mesma conta. As escolhas vão no backup; o que chegou, não
-EMAILS_ARQ = os.path.join(settings.DATA_DIR, "emails_gov.json")
-EMAILS = emails_gov.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
+EMAILS_ARQ = os.path.join(settings.DATA_DIR, "gov_mailbox.json")
+EMAILS = gov_mailbox.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
                            depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),
                            ia_entrega=depois(parcels, "ia_da_encomenda"), entrega_falta=depois(parcels, "entrega_falta"))
@@ -70,21 +70,21 @@ TRACKED = tracked_parcels.TrackedParcels(os.path.join(settings.DATA_DIR, "rastre
                                          lambda d: store._guardar_conta(TRACKED_ARQ, d), settings.log)
 # As agendas do Google e do Outlook e as listas do Google Tasks, só no site do CorrerIA com a base nele (site/app/lib/external.js)
 AGENDAS_ARQ = os.path.join(settings.DATA_DIR, "agendas.json")
-MICROSOFT = microsoft_conta.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
-AGENDAS = agendas.Agendas({"google": GOOGLE, "outlook": MICROSOFT}, lambda: store.ler_json(AGENDAS_ARQ), lambda d: store.gravar_arquivo(AGENDAS_ARQ, json.dumps(d, ensure_ascii=False)),
+MICROSOFT = microsoft_account.Conta(os.path.join(settings.DATA_DIR, "microsoft.json"), settings.log)
+AGENDAS = cloud_calendars.Agendas({"google": GOOGLE, "outlook": MICROSOFT}, lambda: store.ler_json(AGENDAS_ARQ), lambda d: store.gravar_arquivo(AGENDAS_ARQ, json.dumps(d, ensure_ascii=False)),
                           depois(calendars, "site_agendas"), settings.log)
-IND = indicadores.Indicadores(lambda: APPS, settings.log)  # Os números de todos os apps (a Conversa e os gráficos da casa)
+IND = indicators.Indicadores(lambda: APPS, settings.log)  # Os números de todos os apps (a Conversa e os gráficos da casa)
 ANO = ano.OAno(IND, settings.log)  # O ano da casa, um cartão por app
 
 
-FALA = fala.Fala(settings.HA_API, settings.TOKEN, settings.log, simulada=settings.DEV and not settings.TOKEN, centrais={fala.GEMINI: voice.fala_direta("gemini"), fala.CHATGPT: voice.fala_direta("chatgpt")})
+FALA = speech_text.Fala(settings.HA_API, settings.TOKEN, settings.log, simulada=settings.DEV and not settings.TOKEN, centrais={speech_text.GEMINI: voice.fala_direta("gemini"), speech_text.CHATGPT: voice.fala_direta("chatgpt")})
 
 
 CENTRAL = central.Central(os.path.join(settings.DATA_DIR, "central.json"), settings.SHARE_DIR, settings.log, registrar=providers.registrar_direta)
-VENDA = vendido.Venda(APPS, settings.log)
+VENDA = sold_item.Venda(APPS, settings.log)
 CUSTOS = central.Custos(os.path.join(settings.DATA_DIR, "custo_ia.json"), store.ler_json, store._guardar_conta)
 PRICES = prices.Prices(os.path.join(settings.DATA_DIR, "precos_ia.json"), settings.log)
-MODELOS = modelos.Modelos(os.path.join(settings.DATA_DIR, "modelos.json"), settings.log)  # Os modelos que o Google, a Anthropic e a OpenAI servem
+MODELOS = model_list.Modelos(os.path.join(settings.DATA_DIR, "modelos.json"), settings.log)  # Os modelos que o Google, a Anthropic e a OpenAI servem
 
 
 FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tools.CASA if (settings.TOKEN and config.ler_config()["casa"]) else None, mcps=outside_mcp.MCPS, admin=outside_mcp.pedido_de_admin,
@@ -125,17 +125,17 @@ FERR = ferramentas.Ferramentas(lambda: APPS, settings.log, casa=lambda: app_tool
 AGENTE = ia.Agente(FERR, home_ai.chamar_ia, settings.log, simulada=settings.DEV and not settings.TOKEN, pesquisar=home_ai.pesquisar_internet, ler=home_ai.ler_arquivo_ia, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()])
 
 
-RELOGIO = relogio.Relogio(FERR, lambda: APPS, depois(home_assistant, "pessoas_ha"), depois(screen_chat, "conversar_uma_vez"),
+RELOGIO = watch_app.Relogio(FERR, lambda: APPS, depois(home_assistant, "pessoas_ha"), depois(screen_chat, "conversar_uma_vez"),
                           lambda: config.ler_config()["ia_on"], app_tools.SIM_RE.match, depois(answer, "erro_para_gente"))  # o aplicativo do relógio (apk/relogio)
 FERR_DAQUI = ferramentas.SoDaqui(FERR)  # As IAs conectadas e a voz não usam os MCPs de fora
 MCP = mcp.Servidor(FERR_DAQUI, settings.VERSAO, mcp_server.instrucoes_mcp, ao_gravar=mcp_server.registrar_mcp, lembrancas=lambda: [x["texto"] for x in memory.lembrancas()],
                    espera_sim=mcp_server.espera_sim_mcp, aprovacoes=mcp_server.APROVACOES, ao_ler=lambda quem, f: mcp_server.ACESSOS.leu(quem["id"], f),
-                   telas=telas_ia.Telas(FERR_DAQUI, lambda: config.ler_config()["mcp_telas"], mcp.muda, ao_ler=lambda quem, f: mcp_server.ACESSOS.leu(quem["id"], f)))
+                   telas=chat_apps.Telas(FERR_DAQUI, lambda: config.ler_config()["mcp_telas"], mcp.muda, ao_ler=lambda quem, f: mcp_server.ACESSOS.leu(quem["id"], f)))
 
 
-VOZ_FERR = voz.Ferramentas(FERR_DAQUI, mcp_server.config_voz, anotar=mcp_server.registrar_mcp, leu=mcp_server.leu_voz)
+VOZ_FERR = house_voice.Ferramentas(FERR_DAQUI, mcp_server.config_voz, anotar=mcp_server.registrar_mcp, leu=mcp_server.leu_voz)
 VOZ_MCP = mcp.Servidor(VOZ_FERR, settings.VERSAO, mcp_server.instrucoes_mcp, ao_gravar=mcp_server.registrar_mcp, ao_ler=mcp_server.leu_voz)
-VOZ = voz.Ligacao(os.path.join(settings.DATA_DIR, "voz.json"), settings.SUPERVISOR, settings.TOKEN or "", settings.PORTA, settings.log)
+VOZ = house_voice.Ligacao(os.path.join(settings.DATA_DIR, "voz.json"), settings.SUPERVISOR, settings.TOKEN or "", settings.PORTA, settings.log)
 
 
 home_alerts.BOTOES.fazer["acesso"] = mcp_server.responder_acesso

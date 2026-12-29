@@ -42,7 +42,7 @@ integrations.web_pages routes.ai routes.apps routes.attachments routes.data rout
 routes.options routes.receipts routes.reports routes.research routes.sold routes.table services.access services.attachments
 services.computer_apps services.deleted services.devices services.email_receipt services.enabled services.features services.manual_recall
 services.market_price services.merge services.news services.news_batch services.news_settings services.numbers services.opinion
-services.phone_apps services.photos services.recall_alerts services.receipts services.sale services.warranty settings assistant.consumables assistant.definitions_inventaria assistant.files assistant.items assistant.options assistant.overview assistant.research assistant.rooms assistant.sales assistant.values_inventaria services.jobs ai.web_answer shared.uso_dias shared.ligacao shared.http_app"""
+services.phone_apps services.photos services.recall_alerts services.receipts services.sale services.warranty settings assistant.consumables assistant.definitions_inventaria assistant.files assistant.items assistant.options assistant.overview assistant.research assistant.rooms assistant.sales assistant.values_inventaria services.jobs ai.web_answer shared.usage_days shared.app_link shared.http_app"""
 facade.install(server, SERVER_MODULES)
 
 logging.getLogger("inventaria").setLevel(logging.CRITICAL)

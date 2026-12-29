@@ -27,7 +27,7 @@ def gerencia():
 
 def economia():
     sys.path.insert(0, str(APPS / "economia" / "app"))
-    from services import graficos_economia as graficos
+    from services import charts_economia as graficos
     sun, moon, star = "Mercado Sol", "Mercado Lua", "Mercado Estrela"
     paid = {"cafe": [[day(70), 18.9, sun], [day(40), 21.5, moon], [day(8), 18.5, star]], "arroz": [[day(35), 27.0, sun], [day(6), 26.5, sun]],
             "leite": [[day(50), 5.2, sun], [day(20), 4.9, star], [day(3), 4.7, star]]}

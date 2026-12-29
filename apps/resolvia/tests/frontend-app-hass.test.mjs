@@ -2,7 +2,7 @@
 // with reconnection, queued messages, subscriptions and the fetch calls (Falar, IA, Dados).
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import "./_lit.mjs"; // o app-hass.js traz o acesso.js, que é da tela
+import "./_lit.mjs"; // o app-hass.js traz o access.js, que é da tela
 
 class FakeWS {
   static all = [];

@@ -61,7 +61,7 @@ A busca, os Filtros, o Agrupar por, o Selecionar, a ordem e o que abre e fecha. 
   também numa lista com a linha da contagem e o **Selecionar**; sem busca, numa lista com a linha da contagem, nela, logo à
   esquerda do **Selecionar**; sem as duas, no fim de uma linha fina, à direita, nunca solto, e essa linha vem antes do cartão do **Filtros**, quando a tela tem um; quando ele fecha
   só o que está dentro de um cartão, no título do cartão, à direita. Numa janela com um campo que fecha ou mais (o modelo é o Novo quadro do CorrerIA), no cabeçalho dela, à direita do título e logo
-  antes do X, sem uma linha a mais embaixo do cabeçalho; numa tela estreita, só o ícone. Nas Configurações, vale para os cartões de todas as abas. O `dobrartudo.js`, igual em todos os apps, toca em cada título, e o aparelho lembra como sempre.
+  antes do X, sem uma linha a mais embaixo do cabeçalho; numa tela estreita, só o ícone. Nas Configurações, vale para os cartões de todas as abas. O `fold-all.js`, igual em todos os apps, toca em cada título, e o aparelho lembra como sempre.
 - **Setas** de tudo o que fecha e abre (seções, campos, grupos, Filtros, Agrupar por): a mesma seta (chevron), cinza;
   aberto, aponta para baixo; fechado, para o lado (direita); nunca para cima.
 - **Abrir e fechar sem a tela subir**: o título que fecha e abre, a escolha do Agrupar por e de um filtro ficam no mesmo lugar da tela depois

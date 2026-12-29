@@ -1,7 +1,7 @@
 """Rotas: a etiqueta de encostar de um cômodo ou de uma zona, gravada e lida pelo aplicativo do Android."""
 from data import backup, store
 from integrations import notify
-from reports import etiqueta
+from reports import room_label
 from services import touch_tags
 import settings
 
@@ -31,4 +31,4 @@ def r_touch(h, query):
     if not place:
         return h.send_json({"conhece": False})
     room, zone = place
-    return h.send_json({"conhece": True, "lugar": etiqueta.link("", notify.ingress_path() or "", room["id"], zone), "nome": zone or room["name"]})
+    return h.send_json({"conhece": True, "lugar": room_label.link("", notify.ingress_path() or "", room["id"], zone), "nome": zone or room["name"]})

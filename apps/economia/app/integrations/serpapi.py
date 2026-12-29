@@ -15,7 +15,7 @@ from services import shopping_list
 import settings
 import state
 from stores import names
-from shared import arquivos
+from shared import safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_opcao). Os resultados ficam guardados por 12 h, para economizar buscas do plano
@@ -134,7 +134,7 @@ def serpapi_conta():
     completa = _serpapi_completa(cota)
     if completa:
         cota = completa
-        with arquivos.trava(SERPAPI_CACHE):
+        with safe_files.trava(SERPAPI_CACHE):
             data_files.gravar_json(SERPAPI_CACHE, dict(data_files.ler_json(SERPAPI_CACHE, {}) or {}, _conta=cota))
     return cota
 
@@ -149,7 +149,7 @@ def serpapi_busca(params, cache_key=None):
         return cache[cache_key].get("dados") or {}
     d = serpapi_pede(settings.SERPAPI_API, dict(params, api_key=chave))
     # A nota da loja e o Testar agora perguntam no meio de uma busca: relê, para não apagar o que a outra guardou enquanto esta esperava
-    with arquivos.trava(SERPAPI_CACHE):
+    with safe_files.trava(SERPAPI_CACHE):
         _serpapi_guarda(cache_key, d)
     return d
 

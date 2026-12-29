@@ -1,6 +1,6 @@
 // O Selecionar dos blocos, os filtros e a Tela cheia. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/busca.js";
+import { altoFechado } from "../shared/search.js";
 import { local, plural } from "../helpers/util.js";
 import { sameName } from "../../../rootfs/app/services/schedule.js";
 import { icon } from "../core/keys.js";
@@ -116,7 +116,7 @@ export const SelectionMixin = (Base) => class extends Base {
     }
   }
 
-  /** 1.52.0 (PADROES.md, "O alto das listas"): the Filtros row, that folds what is under it (the device remembers); folded,
+  /** 1.52.0 ("O alto das listas"): the Filtros row, that folds what is under it (the device remembers); folded,
    *  what is on goes beside the name. Blocos and Buscar. */
   _renderFiltros(id, key, val, body) {
     const shut = altoFechado(local.get(key));

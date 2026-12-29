@@ -1,33 +1,33 @@
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
 import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
-import "../shared/teclas.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
-import "../shared/abrecaminho.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
-import "../shared/abanova.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
-import "../shared/appsdosite.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
-import "../shared/dobrartudo.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
-import "../shared/sempular.js"; // O título do cartão que fecha fica no lugar (o mesmo arquivo no ResolvIA e no EconomIA)
-import "../shared/semcorte.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
-import { renderMemoriaGraficos } from "../screens/graficos.js";
+import "../shared/keyboard-keys.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
+import "../shared/open-path.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
+import "../shared/new-tab.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
+import "../shared/site-apps.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
+import "../shared/fold-all.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
+import "../shared/steady-title.js"; // O título do cartão que fecha fica no lugar (o mesmo arquivo no ResolvIA e no EconomIA)
+import "../shared/no-clipping.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
+import { renderMemoriaGraficos } from "../screens/charts.js";
 import { ICONS } from "../helpers/icons.js";
-import { AcessoMixin } from "../shared/acesso.js";
-import { MemoriaIaMixin } from "../shared/memoria-ia.js";
-import { BuscaMixin } from "../shared/busca.js";
-import { GuardaMixin } from "../shared/guarda.js";
-import { SalvarMixin } from "./salvar.js";
-import { FolhasMixin } from "../screens/folhas.js";
-import { ComprasMixin } from "../screens/compras.js";
-import { CardapioMixin } from "../screens/cardapio.js";
-import { GravarMixin } from "../screens/gravar.js";
-import { OutroAppMixin } from "../screens/outro-app.js";
-import { FotosMixin } from "../components/fotos.js";
-import { ReceitaMixin } from "../screens/receita.js";
+import { AcessoMixin } from "../shared/access.js";
+import { MemoriaIaMixin } from "../shared/ai-memory.js";
+import { BuscaMixin } from "../shared/search.js";
+import { GuardaMixin } from "../shared/unsaved-changes.js";
+import { SalvarMixin } from "./save.js";
+import { FolhasMixin } from "../screens/pages.js";
+import { ComprasMixin } from "../screens/shopping-list.js";
+import { CardapioMixin } from "../screens/week-menu.js";
+import { GravarMixin } from "../screens/record.js";
+import { OutroAppMixin } from "../screens/other-app.js";
+import { FotosMixin } from "../components/photos.js";
+import { ReceitaMixin } from "../screens/recipe.js";
 import { WifiMixin } from "../screens/wifi.js";
-import { DadosAvisoMixin } from "../shared/dados-aviso.js";
-import { paintFieldVals } from "../shared/campovalor.js";
+import { DadosAvisoMixin } from "../shared/data-notice.js";
+import { paintFieldVals } from "../shared/field-value.js";
 import { opening } from "../shared/opening.js";
 import { ensureFonts } from "./fonts.js";
 import { ChatMixin } from "../screens/chat-panel.js";
-import { ouvirOrdens } from "./janela.js";
+import { ouvirOrdens } from "./window-only.js";
 import { hexToRgba, local, ymd, enterKey } from "../helpers/util.js";
 import { detectDark } from "../api/api.js";
 import { THEME_KEY, icon, LADO_CURTO } from "./keys.js";
@@ -53,7 +53,7 @@ import { appStyles } from "../styles/index.js";
 export { foldKeyOf } from "../shared/folds.js";
 
 // A caixa de escolher um horário fora de um campo (os Períodos do dia) abre com o relógio; a de dentro de um campo já vem com o ícone dele (sem
-// isso, o selectsheet.js punha o de uma lista)
+// isso, o select-sheet.js punha o de uma lista)
 if (window.__selectSheet)
   window.__selectSheet.icon = (sel) =>
     sel.matches(".time-select") ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.clock}</svg>` : null;
@@ -333,8 +333,8 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     this._novidadesLoad(); // As novidades da versão, no Sobre
     this._buscaConfig();
     if (this._querBusca && this._view().name === "search") this._querBusca = !this._focaBusca(); // A tecla «/», de outra tela
-    this._cfgPares(); // As Configurações em linhas de dois no computador (busca.js)
-    // o que se procurou, marcado depois de a tela parar de mudar (busca.js). O de Folhas já vem marcado nas linhas dela e segue só na folha que ela
+    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
+    // o que se procurou, marcado depois de a tela parar de mudar (search.js). O de Folhas já vem marcado nas linhas dela e segue só na folha que ela
     // achou (antes, em todas as telas e nos botões do Filtros)
     this._realcarDepois(this._pad && this._pad.page === this._achada ? this._query : "");
     this._folhasVigia();
@@ -419,7 +419,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     }
   }
 
-  /** A faixa do alto sem conexão ("": com tudo). Sem o MemorIA, o que se escreve fica no aparelho (salvar.js). */
+  /** A faixa do alto sem conexão ("": com tudo). Sem o MemorIA, o que se escreve fica no aparelho (save.js). */
   _semConexao() {
     if (!this._online) return "Sem conexão. O que você escrever fica guardado neste aparelho.";
     return this._haFora ? `Sem conexão com o ${window.appsDoSite.casa().ha ? "Home Assistant" : "site"}. Reconectando…` : "";
@@ -475,7 +475,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
   }
 
   /**
-   * O histórico dos Gráficos (data/historico.js: as folhas escritas por dia e pessoa, os blocos usados no Agora e desde quando cada item aberto está
+   * O histórico dos Gráficos (data/history.js: as folhas escritas por dia e pessoa, os blocos usados no Agora e desde quando cada item aberto está
    * aberto), pedido cada vez que a tela abre; até chegar, as contas usam as datas das folhas, e o que está na tela fica à vista (Trocar o filtro não
    * pisca).
    */

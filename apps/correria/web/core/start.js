@@ -34,10 +34,10 @@ window.CORRERIA_TESTE = { S, render, carregar, get CAM() { return CAM; } };
 // O Tab preso na janela de cima e as setas nas escolhas. O Abrir tudo e o Fechar tudo; Nas janelas sem a linha delas também
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '#janela .janela', cabeca: '.jn-cab', cabecas: '.campo > .dobra-campo[aria-expanded], .card > .rot[aria-expanded], .rd-cab > [aria-expanded]' }] });
 document.addEventListener('dobrartudo-todas', (ev) => { S.cfgTodas = !!ev.detail.liga; render(); });
-/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o abanova.js), pelo painel do Home
+/* O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o new-tab.js), pelo painel do Home
    Assistant (/app/<slug>/<caminho>), que passa o resto do endereço por mensagem (home-assistant/properties); a tela abre depois de os
    dados chegarem */
-// Sem o ícone, a linha de baixo, a letra menor (o semcorte.js, o mesmo em todos os apps). O ícone também só sai por ele, que mede, e nunca pelo CSS
+// Sem o ícone, a linha de baixo, a letra menor (o no-clipping.js, o mesmo em todos os apps). O ícone também só sai por ele, que mede, e nunca pelo CSS
 // (o Tema e o Agrupar por ficavam sem ícone no celular mesmo com lugar)
 if (window.semCorte) window.semCorte.observar(document, { botoes: '.seg > button, .temas > button, .btn, .chip, .quem-p' });
 if (window.abaNova) window.abaNova.ligar(document);

@@ -11,7 +11,7 @@
 @font-face { font-family: "Caveat"; src: url("fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
 
 :root {
-  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); os cinzas saem deles e do
+  /* o fundo e os cartões são os do tema do Home Assistant (ha-theme.js, igual em todos os apps); os cinzas saem deles e do
      texto, para todos os apps da família terem o mesmo fundo */
   --paper: var(--ha-bg-light, #fafafa);
   --surface: var(--ha-card-light, #ffffff);
@@ -30,7 +30,7 @@
   --tag-ink: #1d2125;
   --tag-soft: var(--a-soft);
   --tag-text: var(--a-text);
-  --rv-accent-ink: var(--tag-text); /* A cor de ler do tema, com o nome que o selectsheet.js procura (no escuro, a --a-text é a tinta do claro) */
+  --rv-accent-ink: var(--tag-text); /* A cor de ler do tema, com o nome que o select-sheet.js procura (no escuro, a --a-text é a tinta do claro) */
   --warn: #f5c400;
   --warn-edge: #d4a800;
   --warn-soft: #fff4c4;

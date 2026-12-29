@@ -6,17 +6,17 @@ import threading
 from datetime import date, datetime, timedelta
 
 from services import aneel
-from integrations import avisos_gerencia as avisos
+from integrations import notify_gerencia as avisos
 from services import calc
-from integrations import energia
-from integrations import integracao
+from integrations import energy_meter
+from integrations import shared_data
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from integrations import apps, home_assistant
 from services import investment_offers, savings_tips
 import settings
 from shared import ws_ha
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # A conta de luz pelo consumo. A escolha fica em /data/energia.json (o fixo, o medidor do Home Assistant, o preço do kWh, o percentual a mais e a
@@ -53,7 +53,7 @@ _kwh_publicado = {"v": None}  # o preço do kWh que está no correria.json
 
 
 def _energia_gravar(c):
-    arquivos.gravar(ENERGIA_ARQ, json.dumps(c, ensure_ascii=False))
+    safe_files.gravar(ENERGIA_ARQ, json.dumps(c, ensure_ascii=False))
     if (c.get("preco") or None) != _kwh_publicado["v"]:  # o preço mudou: o CorrerIA fica sabendo
         for publica in (apps.publicar_correria, apps.publicar_integracao):  # E o InventarIA, que conta o gasto de luz de cada item
             try:
@@ -99,7 +99,7 @@ def energia_medidores():
     except Exception as e:  # noqa: BLE001
         settings.log("Energia: os medidores:", e)
         return []
-    return energia.medidores(est, energia_onde(energia.ids_medidores(est)))
+    return energy_meter.medidores(est, energia_onde(energy_meter.ids_medidores(est)))
 
 
 def energia_kwh(sensor, agora):
@@ -107,7 +107,7 @@ def energia_kwh(sensor, agora):
     m = _energia_mock()
     if m is not None:
         return m.get("kwh")
-    return energia.kwh_da_resposta(ws_ha.perguntar(settings.HA_WS, settings.TOKEN, energia.pedido(sensor, agora)), sensor)
+    return energy_meter.kwh_da_resposta(ws_ha.perguntar(settings.HA_WS, settings.TOKEN, energy_meter.pedido(sensor, agora)), sensor)
 
 
 def energia_auto():
@@ -156,7 +156,7 @@ def energia_horas(sensor, agora):
 def energia_por_hora(agora=None):
     """Refaz os últimos meses com os preços oficiais e guarda a conta. Sem resposta, a de antes fica, se é da mesma escolha."""
     c = _energia_ler()
-    agora = agora or energia.agora_local()
+    agora = agora or energy_meter.agora_local()
     pedido = _hora_pedido(c, agora)
     if not pedido:
         return
@@ -211,7 +211,7 @@ def _hora_mudar(c, corpo):
             raise ValueError("Escolha uma distribuidora da lista.")
         h.update(de=de, ini=aneel.HORAS.get(de, (0, 0, 0))[1])
     if "hora_ini" in corpo:
-        n = energia.numero(corpo["hora_ini"], aneel.INI_DE, aneel.INI_ATE)
+        n = energy_meter.numero(corpo["hora_ini"], aneel.INI_DE, aneel.INI_ATE)
         if n is None:
             raise ValueError("Escolha a hora mais cara, das 15h às 21h.")
         h["ini"] = int(n)
@@ -247,14 +247,14 @@ def energia_buscar_preco(onde):
             raise ValueError(str(e)) from None
         except ValueError:
             dados = None
-    p = energia.numero((dados or {}).get("preco_kwh"), 0.05, 10) if isinstance(dados, dict) else None
+    p = energy_meter.numero((dados or {}).get("preco_kwh"), 0.05, 10) if isinstance(dados, dict) else None
     if not p:
         raise ValueError("A IA não achou o preço do kWh com confiança: escreva o da sua conta de luz (o total dividido pelos kWh).")
     fonte = str(dados.get("fonte") or "")[:300]
     with _energia_trava:
         c = _energia_ler()
         c.update(onde=onde, preco=round(p, 4), tarifa={"distribuidora": str(dados.get("distribuidora") or "")[:60], "bandeira": str(dados.get("bandeira") or "")[:20],
-                                                      "sem_impostos": energia.numero(dados.get("sem_impostos"), 0.05, 10), "como": str(dados.get("como") or "")[:200],
+                                                      "sem_impostos": energy_meter.numero(dados.get("sem_impostos"), 0.05, 10), "como": str(dados.get("como") or "")[:200],
                                                       "fonte": fonte if fonte.startswith("https://") else "", "em": settings.agora_iso()})
         _energia_gravar(c)
     return atualizar_energia() if c.get("ligado") else energia_estado()
@@ -266,7 +266,7 @@ def atualizar_energia(agora=None):
     c = _energia_ler()
     if c.get("ligado") is not True:
         return energia_estado()
-    agora = agora or energia.agora_local()
+    agora = agora or energy_meter.agora_local()
     ym = f"{agora.year:04d}-{agora.month:02d}"
     erro, conta, pago = "", None, False
     try:
@@ -277,7 +277,7 @@ def atualizar_energia(agora=None):
     if kwh is None:
         erro = erro or "O medidor ainda não tem consumo guardado neste mês."
     else:
-        conta = energia.conta(float(kwh), float(c.get("preco") or 0), float(c.get("extra") or 0), agora)
+        conta = energy_meter.conta(float(kwh), float(c.get("preco") or 0), float(c.get("extra") or 0), agora)
     with _energia_trava:
         atual = _energia_ler()
         if any(atual.get(k) != c.get(k) for k in ENERGIA_ESCOLHA):
@@ -294,10 +294,10 @@ def atualizar_energia(agora=None):
                     if not pago:
                         if not x:
                             o = next(o for o in calc.ocorrencias_mes(d, ym) if o.get("recorrencia") == r["id"] and o.get("competencia") == ym)
-                            x = integracao._materializar(o, pago=False)
+                            x = shared_data._materializar(o, pago=False)
                             d["lancamentos"].append(x)
                         resto = re.sub(r"(?:^| · )?Energia: .*$", "", str(x.get("obs") or "")).strip(" ·")
-                        novo_obs = (resto + " · " if resto else "") + energia.obs(conta)
+                        novo_obs = (resto + " · " if resto else "") + energy_meter.obs(conta)
                         if x.get("valor") != conta["projetado"] or x.get("obs") != novo_obs:
                             x.update(valor=conta["projetado"], obs=novo_obs)
                             d["rev"] = d["rev"] + 1  # a tela aberta vê o valor novo pelo /api/rev
@@ -334,12 +334,12 @@ def energia_mudar(corpo):
                 raise ValueError("Escolha um medidor de energia do Home Assistant.")
             c["sensor"] = str(corpo["sensor"] or "")
         if "preco" in corpo:
-            p = 0 if corpo["preco"] in ("", None, 0) else energia.numero(corpo["preco"], 0.01, 10)
+            p = 0 if corpo["preco"] in ("", None, 0) else energy_meter.numero(corpo["preco"], 0.01, 10)
             if p is None:
                 raise ValueError("O preço do kWh fica entre R$ 0,01 e R$ 10,00.")
             c["preco"] = round(p, 4)
         if "extra" in corpo:
-            e = 0 if corpo["extra"] in ("", None) else energia.numero(corpo["extra"], 0, 200)
+            e = 0 if corpo["extra"] in ("", None) else energy_meter.numero(corpo["extra"], 0, 200)
             if e is None:
                 raise ValueError("O percentual a mais vai de 0 a 200.")
             c["extra"] = round(e, 2)
@@ -354,7 +354,7 @@ def energia_mudar(corpo):
         if any(k in corpo for k in ("hora", "hora_de", "hora_ini")):
             _hora_mudar(c, corpo)
         _energia_gravar(c)
-    if _hora_pedido(c, energia.agora_local()) != (c.get("hora") or {}).get("pedido"):
+    if _hora_pedido(c, energy_meter.agora_local()) != (c.get("hora") or {}).get("pedido"):
         energia_por_hora()
     return atualizar_energia() if c.get("ligado") else energia_estado(d)
 

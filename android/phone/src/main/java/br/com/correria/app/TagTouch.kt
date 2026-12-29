@@ -23,16 +23,16 @@ class TagTouch : Activity() {
         super.onCreate(saved)
         val code = codeOf(intent)
         if (saved != null || code == null || TagReader.justRead(code)) return finish()
-        val store = Guarda(this)
-        if (store.endereco.isEmpty()) return end("Entre no site primeiro, e encoste de novo.", Intent(this, Principal::class.java))
-        val touch = Touches.add(this, code, store.pessoa)
-        naTela.postDelayed({ show(TouchReply.Later, touch) }, PATIENCE)
+        val store = Store(this)
+        if (store.address.isEmpty()) return end("Entre no site primeiro, e encoste de novo.", Intent(this, MainActivity::class.java))
+        val touch = Touches.add(this, code, store.person)
+        mainThread.postDelayed({ show(TouchReply.Later, touch) }, PATIENCE)
         Touches.send(this, touch.id) { reply -> runOnUiThread { show(reply, touch) } }
     }
 
     private fun show(reply: TouchReply, touch: Touch) {
         if (over && reply !is TouchReply.Say) return
-        val store = Guarda(this)
+        val store = Store(this)
         when (reply) {
             is TouchReply.Say -> {
                 store.places -= touch.code
@@ -40,7 +40,7 @@ class TagTouch : Activity() {
             }
             is TouchReply.Open -> {
                 store.places += touch.code
-                end("", Intent(this, Principal::class.java).setAction(Principal.ABRIR).putExtra("lugar", reply.place))
+                end("", Intent(this, MainActivity::class.java).setAction(MainActivity.OPEN).putExtra("lugar", reply.place))
             }
             TouchReply.Later -> if (touch.code in store.places) {
                 Touches.forget(this, touch.id) // um lugar que se abrisse sozinho daqui a uma hora só atrapalharia
@@ -48,7 +48,7 @@ class TagTouch : Activity() {
             } else {
                 end("Sem ligação com o site. O toque vai sozinho quando ela voltar.")
             }
-            TouchReply.SignIn -> end("Entre de novo no site. O toque vai em seguida.", Intent(this, Principal::class.java))
+            TouchReply.SignIn -> end("Entre de novo no site. O toque vai em seguida.", Intent(this, MainActivity::class.java))
             TouchReply.Done -> end("")
         }
     }
@@ -83,13 +83,13 @@ object Touches {
 
     private fun queue(ctx: Context): TouchQueue = made ?: synchronized(this) {
         made ?: Site(ctx.applicationContext).let { site ->
-            TouchQueue({ site.guarda.touches }, { site.guarda.touches = it }, { touch, age -> post(site, touch, age) }, System::currentTimeMillis)
+            TouchQueue({ site.store.touches }, { site.store.touches = it }, { touch, age -> post(site, touch, age) }, System::currentTimeMillis)
         }.also { made = it }
     }
 
     private fun post(site: Site, touch: Touch, age: Long): TouchReply {
-        val r = site.pedir("etiqueta", JSONObject().put("codigo", touch.code).put("toque", touch.id).put("idade_ms", age).put("pessoa", touch.person))
-        return TouchReply.from(r.status, r.corpo.optString("titulo"), r.corpo.optString("frase"), r.corpo.optString("lugar"), r.corpo.optBoolean("nada"))
+        val r = site.request("etiqueta", JSONObject().put("codigo", touch.code).put("toque", touch.id).put("idade_ms", age).put("pessoa", touch.person))
+        return TouchReply.from(r.status, r.body.optString("titulo"), r.body.optString("frase"), r.body.optString("lugar"), r.body.optBoolean("nada"))
     }
 
     fun add(ctx: Context, code: String, person: String): Touch = queue(ctx).add(code, person)
@@ -98,7 +98,7 @@ object Touches {
 
     fun flush(ctx: Context, current: String = "", then: (TouchReply) -> Unit) {
         val app = ctx.applicationContext
-        line.execute { then(queue(app).flush(Guarda(app).pessoa, current)) }
+        line.execute { then(queue(app).flush(Store(app).person, current)) }
     }
 
     /** Manda o que espera; sem ligação, o Android tenta de novo quando ela voltar. */

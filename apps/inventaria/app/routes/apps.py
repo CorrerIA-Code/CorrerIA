@@ -1,7 +1,7 @@
 """Rotas: o que a tela pede dos outros apps da casa."""
 import urllib.request
 
-from services import juntar
+from services import merge_rules
 from data import clean, store
 from integrations import cronologia, economia, memoria, resolvia
 from routes import items
@@ -55,7 +55,7 @@ def r_memoria_anotacoes(h, query):
     if not it or not memoria.memoria_on() or store.STORE.is_cons(it.get("room")):
         raise settings.ApiError(404, "Item não encontrado.")
     # E as de quem o Juntar pôs nele (o bloco de lá continua com o id de antes)
-    outs = [memoria.memoria_pedir(i) for i in [it["id"], *(j["id"] for j in juntar.clean_joined(it.get("joined"))[-5:])]]
+    outs = [memoria.memoria_pedir(i) for i in [it["id"], *(j["id"] for j in merge_rules.clean_joined(it.get("joined"))[-5:])]]
     ligado, anotacoes = outs[0].get("ligado") is not False, []
     for out in outs if ligado else []:
         ja = {a["bloco_id"] for a in anotacoes}

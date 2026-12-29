@@ -2,18 +2,18 @@
 import os
 import secrets
 
-from services import extrato
+from services import bank_statement
 from integrations import pluggy
 from ai import prompts
 from data import store
 from integrations import bill_emails, card_purchases
 import settings
-from shared import arquivos
+from shared import safe_files
 from assistant import email_bills
 
 # O extrato que chega sozinho: o pluggy.py lê os bancos; aqui, o que já está lançado só ganha o número do banco (e não aparece de novo) e o resto
 # fica para conferir, um item do emails.json por conta (a origem «banco»), na conferência do extrato em arquivo.
-BANCOS = pluggy.Bancos(os.path.join(settings.DATA_DIR, "bancos.json"), lambda t: arquivos.gravar(BANCOS.arq, t, 0o600), settings.log)
+BANCOS = pluggy.Bancos(os.path.join(settings.DATA_DIR, "bancos.json"), lambda t: safe_files.gravar(BANCOS.arq, t, 0o600), settings.log)
 
 
 def bancos_parados(d):
@@ -27,7 +27,7 @@ def bancos_parados(d):
 def extrato_chegou(banco, conta, linhas):
     """As linhas novas de uma conta. Devolve os ids que ficaram resolvidos: já lançadas, pagamento da própria fatura ou postas na fila. A
     compra que também espera a conferência pelo aviso do celular fica para a próxima, quando já tiver sido lançada ou ignorada."""
-    itens = [dict(x, pessoa=conta["dono"]) for x in extrato.para_conferir({"cartao": conta["cartao"], "banco": banco, "itens": sorted(linhas, key=lambda x: x["data"])})]
+    itens = [dict(x, pessoa=conta["dono"]) for x in bank_statement.para_conferir({"cartao": conta["cartao"], "banco": banco, "itens": sorted(linhas, key=lambda x: x["data"])})]
     pronto = {x["id_banco"] for x in itens if x.get("pagamento_fatura")}
     with store.TRAVA:
         d, mudou = store.ler(), False

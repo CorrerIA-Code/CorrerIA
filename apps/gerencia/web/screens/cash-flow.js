@@ -109,7 +109,7 @@ export function caixaFluxo() {
   </tbody></table></div><p class="nota">* previsto</p>`, '', true));
   return page;
 }
-/* Com o Dividir gastos ligado, a despesa guarda com quem se divide (racha) e o Acerto diz quem deve a quem. As contas são as do acerto.py: racha_de,
+/* Com o Dividir gastos ligado, a despesa guarda com quem se divide (racha) e o Acerto diz quem deve a quem. As contas são as do who_owes.py: racha_de,
    parte, abertos, acertos */
 export const dividirOn = () => S.d.ajustes.dividir === true;
 export const semDesde = x => { const { desde, ...r } = x; return r; };
@@ -199,7 +199,7 @@ export function gerarPix() {
   }).catch(e => { x.erro = naoDeu('Não consegui gerar o código.', e); }).then(() => { x.lendo = false; if (FOLHA && PIX === x) pintarFolha(); });
 }
 /* O cofrinho de cada criança. A mesada dos pontos do CronologIA cai aqui quando o placar fecha; o que ela gasta sai. Não entra no Caixa nem no
-   patrimônio: o dinheiro de verdade continua com a casa. As contas do cofrinho.py: saldo, resumo */
+   patrimônio: o dinheiro de verdade continua com a casa. As contas do piggy_bank.py: saldo, resumo */
 const saldoCofre = c => c.mov.reduce((s, m) => s + Math.round((+m.valor || 0) * 100), 0) / 100;
 const faltaCofre = c => c.quer ? Math.max(0, round2(c.quer.valor - saldoCofre(c))) : 0;
 const querCofre = c => !c.quer ? '' : faltaCofre(c) ? `Faltam ${brl(faltaCofre(c))} para ${c.quer.nome}` : `Já dá para ${c.quer.nome}`;
@@ -277,7 +277,7 @@ export function salvarQuerCofre(tirar) {
   persistir(d => { const c = d.cofrinhos.find(x => x.id === id); if (c) { if (tirar) delete c.quer; else c.quer = { nome, valor: round2(f.valor) }; } }, tirar ? 'Tirado do cofrinho' : 'Salvo', tirar)
     .then(ok => { if (ok) fecharFolha(false, true); });
 }
-/* Quanto separar por mês para o que não vence todo mês. As contas são as do contasano.py: proxima, entradas, resumo */
+/* Quanto separar por mês para o que não vence todo mês. As contas são as do yearly_bills.py: proxima, entradas, resumo */
 function proximaConta(r) {
   let ym = ymHoje() < (r.inicio || '') ? r.inicio : ymHoje();
   for (let k = 0; k <= Math.max(12, mesesFixo(r)); k++, ym = addYm(ym, 1)) {

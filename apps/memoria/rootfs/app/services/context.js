@@ -2,20 +2,20 @@
 import { default as path } from "node:path";
 import { HAClient } from "../shared/ha.js";
 import { Store } from "../data/store.js";
-import { Historico } from "../data/historico.js";
+import { Historico } from "../data/history.js";
 import { AI } from "../ai/ai.js";
 import { Voice } from "../shared/voice.js";
 import { Sensor, SensoresMais } from "../integrations/sensor.js";
 import { AiUsage, resultOf } from "../shared/usage.js";
 import { Backups } from "../data/data.js";
-import { deFora, historicoPara } from "./privado.js";
-import { Fotos } from "../data/fotos.js";
+import { deFora, historicoPara } from "./private.js";
+import { Fotos } from "../data/photos.js";
 import { Emojis } from "../reports/emojis.js";
-import { Compras } from "../integrations/compras.js";
+import { Compras } from "../integrations/shopping-list.js";
 import { Notebook } from "../integrations/notebook.js";
-import { recusa } from "../shared/administra.js";
-import { Acesso } from "../shared/acesso.js";
-import { falhaDoPrograma } from "../shared/falha.js";
+import { recusa } from "../shared/admin-only.js";
+import { Acesso } from "../shared/access.js";
+import { falhaDoPrograma } from "../shared/failure-text.js";
 import { log } from "../shared/http.js";
 
 export const DEV = process.env.MEMORIA_DEV === "1";
@@ -42,7 +42,7 @@ export const aiOff = () => store.data.app.ai_off === true;
 export const offError = () => Object.assign(new Error("A IA está desligada em Mais › Configurações › Integrações."), { code: "ai_off" });
 // Criar sensores (like the ResolvIA): one switch for all of them (MemorIA agora and Chamadas de IA hoje)
 export const sensorsOn = () => store.data.app.sensor !== false;
-// 1.109.0 (sensores.md): o próximo e os dias sem escrever vão e saem com ele (SensoresMais)
+// O próximo e os dias sem escrever vão e saem com ele (SensoresMais)
 export const sensor = new Sensor({ store: fora, log, restUrl: HA_REST, token: TOKEN, enabled: () => store.data.app.sensor !== false, outros: new SensoresMais({ store: fora, log, restUrl: HA_REST, token: TOKEN, enabled: () => store.data.app.sensor !== false, hist: () => historicoPara(historico.estado(), store.data) }) });
 // Uso da IA (like the other apps): the calls to ai_task counted here; sensor.memoria_ia_hoje only when turned on
 export const usage = new AiUsage({ dir: DATA_DIR, sensor: "sensor.memoria_ia_hoje", label: "MemorIA", rest: HA_REST, token: TOKEN, log, enabled: () => sensorsOn() && !aiOff(), banco: store.banco });
@@ -57,7 +57,7 @@ export const correriaOn = () => store.data.app.correria === true;
 // Notebook lá (o estado.json dele)
 export const notebook = new Notebook({ shareRoot: path.dirname(SHARE_DIR), appDir: SHARE_DIR, dataDir: DATA_DIR, log });
 export const nbOn = () => correriaOn() && notebook.conectado();
-// Os ingredientes de uma folha na lista de compras do EconomIA, quando ele aceita (integrations/compras.js)
+// Os ingredientes de uma folha na lista de compras do EconomIA, quando ele aceita (integrations/shopping-list.js)
 export const compras = new Compras({ shareDir: path.dirname(SHARE_DIR) });
 export const comprasOn = () => compras.info() !== null;
 // as lembranças da casa (do CorrerIA) vão para a IA daqui, só com a opção CorrerIA ligada

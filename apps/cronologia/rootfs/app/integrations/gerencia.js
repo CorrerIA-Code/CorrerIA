@@ -4,7 +4,7 @@
 // uma chave; aqui só lemos esse arquivo e chamamos /api/integracao/*.
 import fs from "node:fs";
 import path from "node:path";
-import { deNovo } from "../shared/de-novo.js";
+import { deNovo } from "../shared/retry.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -98,7 +98,7 @@ export class Gerencia {
           const out = await this.request("GET", `/api/integracao/contas?de=${ymd(addDays(t, -62))}&ate=${ymd(addDays(t, 124))}`);
           // avisos (GerencIA 1.61.0): os do Início de lá, sem as contas (já estão aqui); painel: /app/<slug> de lá paga_com_data (GerencIA 1.199.0):
           // lá, uma conta pode ser paga num dia que já passou cofrinhos (GerencIA 1.209.0): o dinheiro de cada criança, para a mesada pelos pontos
-          // (services/mesada.js) no_mes: ela pode cair no último dia do mês ou no último dia útil, se ele diz que sabe (como o repete)
+          // (services/allowance.js) no_mes: ela pode cair no último dia do mês ou no último dia útil, se ele diz que sabe (como o repete)
           this.state = { ligado: true, ...((this.info() || {}).paga_com_data === true ? { paga_com_data: true } : {}), contas: out.contas || [], categorias: out.categorias || [], ...(Array.isArray(out.cofrinhos) ? { cofrinhos: out.cofrinhos.filter((c) => c && typeof c.nome === "string").slice(0, 20) } : {}), repete: Array.isArray(out.repete) ? out.repete.filter((r) => typeof r === "string").slice(0, 10) : [], ...(Array.isArray(out.no_mes) && ["ultimo_dia", "ultimo_dia_util"].every((x) => out.no_mes.includes(x)) ? { no_mes: ["ultimo_dia", "ultimo_dia_util"] } : {}), avisos: Array.isArray(out.avisos) ? out.avisos.slice(0, 20) : [], painel: typeof out.painel === "string" && /^\/app\/[a-z0-9_]+$/.test(out.painel) ? out.painel : null, erro: null, versao: out.versao || null, at: new Date().toISOString() };
         } catch (err) {
           this.state = { ...this.state, ligado: true, erro: err.message };

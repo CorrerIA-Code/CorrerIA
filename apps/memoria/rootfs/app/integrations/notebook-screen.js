@@ -1,8 +1,8 @@
 // O NotebookLM pelo CorrerIA, e o que há de novo para a tela.
 import { default as path } from "node:path";
 import { lembrarTela, telaGuardada } from "../shared/correria.js";
-import { recursosDe } from "../ai/ferramentas.js";
-import { comCardapio } from "../services/cardapio.js";
+import { recursosDe } from "../ai/tools.js";
+import { comCardapio } from "../services/week-menu.js";
 import { log } from "../shared/http.js";
 import { DATA_DIR, store, fora, correriaOn, notebook, nbOn, comprasOn, equipsOn } from "../services/context.js";
 import { correria, integracao } from "../services/wiring.js";

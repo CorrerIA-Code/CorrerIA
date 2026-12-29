@@ -1,5 +1,5 @@
 """Rotas: as novidades e as pesquisas da IA."""
-from shared import pessoas_cor
+from shared import people_colors
 
 from ai import requests_inventaria as requests, web_photos
 from integrations import notify, web_pages
@@ -39,9 +39,9 @@ def r_news_all(h, query):
 def r_news_people(h, query):
     me = notify.my_person(h.headers.get("X-Remote-User-Id") or "")
     # A cor de cada pessoa vem do CronologIA (o `pessoas` do integracao.json de lá), achada pelo nome; sem achar, sem cor
-    cores = pessoas_cor.ler(settings.CRONOLOGIA_ARQ)
+    cores = people_colors.ler(settings.CRONOLOGIA_ARQ)
     h.send_json({"people": [{"id": p["id"], "name": p["name"], "phone": bool(p["phones"]), "eu": bool(me and me["id"] == p["id"]),
-                             **({"cor": c} if (c := pessoas_cor.cor_de(p["name"], cores)) else {})} for p in notify.news_people()]})
+                             **({"cor": c} if (c := people_colors.cor_de(p["name"], cores)) else {})} for p in notify.news_people()]})
 
 
 def r_news_notify_test(h, query):

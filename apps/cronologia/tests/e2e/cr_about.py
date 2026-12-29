@@ -5,7 +5,7 @@ import os, sys, asyncio, re
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, summary
-from mais_lib import open_more
+from more_lib import open_more
 from playwright.async_api import async_playwright
 
 GH = "https://github.com/CorrerIA-Code"

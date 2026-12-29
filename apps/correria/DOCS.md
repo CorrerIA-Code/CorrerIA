@@ -470,6 +470,33 @@ O contrário do conector: traz para a **Conversa** e o WhatsApp as ferramentas d
 - Não funciona o MCP que só entra com uma conta, sem token, o que roda como um programa no computador, sem endereço, nem um token num endereço de fora sem `https`.
 - São até 10 MCPs, com 200 ferramentas cada.
 
+### MCP Brasil
+
+Um extra, instalado à parte, para a **Conversa** e o WhatsApp responderem com dados públicos do Brasil. O CorrerIA funciona sem ele.
+
+1. **No Home Assistant**, em **Configurações › Aplicativos › Loja de aplicativos**, instale o **MCP Brasil** e toque em **Iniciar**. **Sem o Home Assistant**, siga **O MCP Brasil**, em **Sem o Home Assistant**.
+2. No CorrerIA, em **Mais › Configurações › MCP › Outros MCPs**, toque em **Ligar** na linha **MCP Brasil**. Ela aparece até um minuto depois de ele iniciar.
+
+O que dá para perguntar:
+
+| Assunto | Por exemplo |
+|---|---|
+| Endereço | «de onde é o CEP 01310-100?», «que escolas e postos há perto dele?», «de que cidades é o DDD 13?» |
+| Dinheiro | «quanto está o dólar?», «qual é a Selic?», «quanto a poupança está rendendo?», «o que o mercado espera da inflação?» |
+| Saúde | «onde tem UPA em Santos?», «qual é o telefone da Santa Casa?», «como está a dengue na minha cidade?» |
+| Datas | «em que dia cai o Carnaval de 2027?», «quais são os feriados do ano que vem?» |
+| Praia | «que horas a maré sobe amanhã em Santos?» |
+| Empresas e bancos | «de quem é este CNPJ?», «qual é o banco 260?» |
+| Notícias e leis | «quais são as últimas notícias?», «saiu algo do salário mínimo no Diário Oficial?» |
+| Curiosidades | «quantas pessoas se chamam Ana?», «quantos habitantes tem Santos?», «há queimadas no meu estado?» |
+
+- Ele só lê: a resposta vem sem o **Sim**. De início, só quem administra usa; no lápis da linha, **Liberar para a casa toda** abre para os outros.
+- Os dados são públicos e vêm de fora: IBGE, Banco Central, Ministério da Saúde, INPE, Diário Oficial, Agência Brasil e outros. Podem ter erro ou atraso. Confira na fonte antes de decidir algo de saúde, de dinheiro ou de prazo.
+- Para fora vai o que a consulta pede, como o CEP, o CNPJ, a cidade ou a data. O extra não vê os dados dos módulos.
+- Numa emergência, ligue 192. A lista de hospitais não diz se o lugar está aberto agora.
+- Ocupa uns 150 MB no disco e uns 130 MB de memória.
+- Se ele parar, a linha dele diz que não deu para chegar no endereço. Não é um serviço do governo. De onde vem cada dado está no [manual do MCP Brasil](https://github.com/CorrerIA-Code/CorrerIA/blob/main/extras/mcp-brasil/DOCS.md).
+
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/user.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conta do Google
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
@@ -1377,6 +1404,16 @@ Para mostrar os módulos a uma visita sem mostrar os seus dados: com o nome **de
 2. Rode `docker compose up -d --build`.
 
 A mesma demonstração está numa página aberta, sem instalar nada: https://correria-code.github.io/CorrerIA/
+
+### O MCP Brasil
+
+Um extra para a **Conversa** responder com dados públicos, como CEP, dólar, feriados, UPA e marés. O que dá para perguntar está em **Outros MCPs na Conversa**.
+
+1. No arquivo `.env`, escreva `COMPOSE_PROFILES=casa,brasil` (ou `servidor,brasil`). Se já houver outro nome na linha, como `demo`, só junte o `brasil`.
+2. Rode `docker compose up -d`.
+3. No CorrerIA, em **Mais › Configurações › MCP › Outros MCPs**, toque em **Ligar** na linha **MCP Brasil**.
+
+Para tirar, apague o MCP Brasil no CorrerIA, tire o `brasil` da linha e rode `docker compose rm -sf correria-mcp-brasil`.
 
 ### O endereço seguro
 

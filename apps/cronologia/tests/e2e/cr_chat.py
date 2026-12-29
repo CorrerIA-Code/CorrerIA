@@ -3,7 +3,7 @@
 import contextlib
 import os as _os
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")
@@ -101,7 +101,7 @@ async def main():
             await card.locator("button", has_text="Fazer").click()
             await wait_for(marked, "the dose is marked")
         # the microphone: what is heard is sent
-        # 1.105.0: listening, Cancelar in the place of the clip: the microphone stops and nothing is sent
+        # Listening, Cancelar in the place of the clip: the microphone stops and nothing is sent
         n0 = await chat.locator(".chat-msg").count()
         await chat.locator(".chat-mic").click(); await pg.wait_for_timeout(1200)
         check(await chat.locator(".chat-cancel").count() == 1 and await chat.locator(".chat-clip").count() == 0, "listening: Cancelar in the place of the clip")

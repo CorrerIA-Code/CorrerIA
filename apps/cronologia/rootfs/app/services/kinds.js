@@ -9,9 +9,9 @@
 //   Tomar em jejum            <- anything after the fields is a note
 //
 // Shared by the server (lib/) and the UI (bundled from frontend/src).
-import { feriado } from "../shared/feriados.js";
+import { feriado } from "../shared/holidays.js";
 
-/** Os tipos com o Como se faz, a folha do MemorIA (integrations/como.js); o compromisso e a conta, não. */
+/** Os tipos com o Como se faz, a folha do MemorIA (integrations/how-to.js); o compromisso e a conta, não. */
 export const temComo = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
 
 export const KINDS = {
@@ -79,7 +79,7 @@ export function parseEvery(text) {
   return unit ? { n, unit } : null;
 }
 
-// 1.219.0 (o Outro das frequências): «a cada N dias, semanas, meses ou anos» na regra da agenda, e até quanto vai cada um
+// «a cada N dias, semanas, meses ou anos» na regra da agenda, e até quanto vai cada um
 const FREQ_DE = { dias: "DAILY", semanas: "WEEKLY", meses: "MONTHLY", anos: "YEARLY" };
 export const CADA_MAX = { dias: 365, semanas: 52, meses: 120, anos: 10 };
 /** O {n, unit} que vale (n inteiro, dentro do máximo da unidade), ou null. */
@@ -108,10 +108,10 @@ export function vezSeguinte(d, e) {
 // [ids]}); every card is in it, also the ones with nothing now or with the integration off. One missing from a saved order (new in a later version)
 // goes back to its place, after the one before it by default. now: the Agora or A seguir card (the appointment of now or the next one); day: the
 // Hoje card. One card until 1.69 ("day" was both): an order saved then gets "now" right before "day", where the two were. noite: how each person
-// slept, from the Google Health (integrations/sono.js) diarista: the eve and the day of the cleaner (services/diarista.js) vacinas: the doses due,
-// by person and pet (services/vacinas-regras.js) documentos: the ones that expire in up to 30 days (services/documentos-regras.js) preparos: a
-// compromisso that left with its preparativos in the ResolvIA (services/preparos.js) contagem: the days left until a compromisso
-// (services/contagem.js)
+// slept, from the Google Health (integrations/sleep.js) diarista: the eve and the day of the cleaner (services/cleaner.js) vacinas: the doses due,
+// by person and pet (services/vaccine-rules.js) documentos: the ones that expire in up to 30 days (services/document-rules.js) preparos: a
+// compromisso that left with its preparativos in the ResolvIA (services/preparations.js) contagem: the days left until a compromisso
+// (services/countdown.js)
 export const NOW_CARDS = ["away", "search", "meds", "bills", "gavisos", "now", "day", "contagem", "diarista", "vacinas", "medidas", "documentos", "preparos", "noite", "memoria", "home", "todos"];
 const NOW_NEXT_TO = { now: "day" };
 export function nowOrder(saved) {
@@ -164,7 +164,7 @@ export const cadaLabel = (k) => `${everyLabel(k.every)}${k.km ? ` ou ${milhar(k.
 
 /**
  * O mesmo dia e a mesma hora `meses` meses depois (12: um ano); no mês sem esse dia, o último dele, como a regra que o app grava (a noDiaCerto do
- * helpers/repeticao.js): 31/01 → 28/02.
+ * helpers/recurrence.js): 31/01 → 28/02.
  */
 export function mesmoDiaDepois(d, meses) {
   const ultimo = new Date(d.getFullYear(), d.getMonth() + meses + 1, 0).getDate();
@@ -250,7 +250,7 @@ export function parseKind(description) {
     out.equip = out.equips[0] || "";
     // "Feriados: pular", no feriado nacional ela não fica pendente
     if (/^(pul|sim)/.test(foldText(raw.skipHolidays))) out.skipHolidays = true;
-    // "Reveza: Davi; Aurora", quem se reveza, na ordem (services/reveza.js); uma pessoa só não reveza
+    // "Reveza: Davi; Aurora", quem se reveza, na ordem (services/take-turns.js); uma pessoa só não reveza
     const ordem = nameList(raw.reveza, MAX_REVEZA);
     if (ordem.length > 1) out.reveza = ordem;
   } else {
@@ -265,7 +265,7 @@ export function parseKind(description) {
     out.equips = nameList(raw.equip);
     out.room = out.rooms[0] || "";
     out.equip = out.equips[0] || "";
-    // A cada quantos quilômetros, de qual carro, e com quantos foi feita da última vez (carro-regras.js)
+    // A cada quantos quilômetros, de qual carro, e com quantos foi feita da última vez (car-rules.js)
     if (raw.km) Object.assign(out, { km: lerInteiro(raw.km), carro: raw.carro || "", kmFeita: raw.kmFeita ? lerInteiro(raw.kmFeita) : null });
   }
   return out;
@@ -525,7 +525,7 @@ export function afterCopies(occurrences) {
 }
 
 /**
- * A rotina que espera um aparelho (k.espera: os dias em que ele terminou; integrations/aparelhos.js) ainda não é para fazer neste dia. depois: a que
+ * A rotina que espera um aparelho (k.espera: os dias em que ele terminou; integrations/devices.js) ainda não é para fazer neste dia. depois: a que
  * tem uma data só, ou volta depois de feita: vale o aparelho daquele dia em diante.
  */
 export const esperaAparelho = (k, dia, depois = false) => !!k.espera && !k.espera.some((d) => (depois ? d >= dia : d === dia));
@@ -569,7 +569,7 @@ export function umaVezPassadas({ occurrences, checks = {}, parts = {}, feriados 
 export function recriadaDe(c, cal, raw, k) {
   const m = c && c.moved;
   if (!m || !m.recreated || !m.summary || m.cal !== cal || m.summary !== raw.summary || !k || raw.rrule) return false;
-  // O uid do novo é sabido (data/trocar.js): o nome não decide mais; e o de outro cômodo, ou equipamento, é outro
+  // O uid do novo é sabido (data/swap-event.js): o nome não decide mais; e o de outro cômodo, ou equipamento, é outro
   if (m.certo) return m.uid === raw.uid;
   if (m.onde !== undefined && m.onde !== ondeDe(k)) return false;
   if (c.kind === "manutencao" ? k.kind !== "manutencao" : !k.after) return false;

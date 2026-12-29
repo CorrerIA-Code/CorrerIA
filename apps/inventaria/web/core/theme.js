@@ -3,7 +3,7 @@ import { LS } from "../helpers/format.js";
 import { CORES_ID, PALETA, corDoDia } from "../shared/palette.js";
 
 export const ACCENT0 = "ouro"; // a cor do app quando ninguém escolheu (a etiqueta do ícone)
-// as cores de antes da paleta da família (até a 1.41): uma gravada vira a mais próxima
+// as cores de antes da paleta da família: uma gravada vira a mais próxima
 const OLD_ACCENTS = { amarelo: "#f5c400", kraft: "#caa377", cinza: "#acb2b9" };
 export function nearestAccent(a) {
   if (CORES_ID.includes(a)) return a;

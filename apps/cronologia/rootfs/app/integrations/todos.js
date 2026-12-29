@@ -4,7 +4,7 @@
 // does on completion (repeating tasks) keeps working.
 
 import { foldText } from "../services/kinds.js";
-import { CORES } from "../helpers/cores.js";
+import { CORES } from "../helpers/colors.js";
 
 const DAY = 86400000;
 /** How the ResolvIA keys its points: the task name, folded. */

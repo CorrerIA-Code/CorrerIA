@@ -11,7 +11,7 @@ APP = os.path.join(os.path.dirname(__file__), "..", "..", "app")
 if APP not in sys.path:
     sys.path.insert(0, APP)
 
-from integrations import codigo_barras  # noqa: E402
+from integrations import barcodes  # noqa: E402
 from shared import nfce  # noqa: E402
 from assistant import research  # noqa: E402
 
@@ -191,7 +191,7 @@ class TestNfceEan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = os.path.join(tmp, "ean_cache.json")
             nota = nfce.parse_conteudo(XML_COM_EAN)
-            n = codigo_barras.enriquecer_por_ean(nota["itens"], cache_arq=cache, abrir=abrir_fake)
+            n = barcodes.enriquecer_por_ean(nota["itens"], cache_arq=cache, abrir=abrir_fake)
             self.assertEqual(n, 1)
             self.assertEqual(len(chamadas), 1)
             cafe, jarra = nota["itens"]
@@ -203,7 +203,7 @@ class TestNfceEan(unittest.TestCase):
 
             # segunda vez usa o cache sem chamar a rede de novo
             nota2 = nfce.parse_conteudo(XML_COM_EAN)
-            n2 = codigo_barras.enriquecer_por_ean(nota2["itens"], cache_arq=cache, abrir=abrir_fake)
+            n2 = barcodes.enriquecer_por_ean(nota2["itens"], cache_arq=cache, abrir=abrir_fake)
             self.assertEqual((n2, len(chamadas)), (1, 1))
             self.assertEqual(nota2["itens"][0]["nome"], "Café Torrado e Moído Tradicional Marca Exemplo 500 g")
 
@@ -261,7 +261,7 @@ class TestNfceServidor(UnitBase):
     def test_ler_xml_e_identificar_com_ia(self):
         self.store.settings.update(itens=True, consumiveis=True, ai=True)
         h_ler = _H({"conteudo": XML_COM_EAN})
-        with mock.patch.object(codigo_barras, "enriquecer_por_ean", side_effect=AssertionError("não deve consultar EAN ao abrir a nota")):
+        with mock.patch.object(barcodes, "enriquecer_por_ean", side_effect=AssertionError("não deve consultar EAN ao abrir a nota")):
             S.r_nfce_ler(h_ler, {})
         self.assertEqual(h_ler.code, 200)
         nota = h_ler.data["nota"]
@@ -338,7 +338,7 @@ class TestNfceServidor(UnitBase):
 
         # se o EAN já estiver salvo no ean_cache.json local, aplicar_cache_ean já preenche sem rede
         with open(S.EAN_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"7891000100103": {"em": int(codigo_barras.time.time()), "info": {"nome": "Café Torrado Especial 500g", "fonte": "Open Food Facts", "categoria": "c-despensa"}}}, f)
+            json.dump({"7891000100103": {"em": int(barcodes.time.time()), "info": {"nome": "Café Torrado Especial 500g", "fonte": "Open Food Facts", "categoria": "c-despensa"}}}, f)
         h_ab4 = _H({"url": "42261212345678000190650020000123451000123456"})
         S.r_nfce_abrir(h_ab4, {})
         self.assertEqual(h_ab4.data["nota"]["itens"][0]["nome"], "Café Torrado Especial 500g")
@@ -346,10 +346,10 @@ class TestNfceServidor(UnitBase):
 
     def test_si5_global_e_open_products_pet_facts(self):
         # Open Products Facts e Open Pet Food Facts estao nas bases abertas
-        nomes_fontes = list(codigo_barras.open_facts.BASES.values())
+        nomes_fontes = list(barcodes.open_facts.BASES.values())
         self.assertIn("Open Products Facts", nomes_fontes)
         self.assertIn("Open Pet Food Facts", nomes_fontes)
-        self.assertEqual(codigo_barras._categoria_off([], "Open Pet Food Facts"), "c-pets")
+        self.assertEqual(barcodes._categoria_off([], "Open Pet Food Facts"), "c-pets")
 
         # consultar_si5 parseia produto, marca, categoria e NCM
         class _Resp:
@@ -367,7 +367,7 @@ class TestNfceServidor(UnitBase):
             chamadas.append((req.full_url, req.get_header("Authorization")))
             return _Resp({"gtin": "7891000100103", "produto": "Leite Condensado Moça 395g", "marca": "Nestlé", "categoria": "ALIMENTOS", "ncm": "04029900"})
 
-        res = codigo_barras.consultar_si5("7891000100103", "tok_si5_123", abrir=_abrir_si5)
+        res = barcodes.consultar_si5("7891000100103", "tok_si5_123", abrir=_abrir_si5)
         self.assertEqual(res["fonte"], "SI5 Global")
         self.assertIn("Nestlé", res["nome"])
         self.assertEqual(res["categoria"], "c-despensa")
@@ -380,14 +380,14 @@ class TestNfceServidor(UnitBase):
         self.assertEqual(h_put.code, 200)
         self.assertTrue(h_put.data["si5"]["tem_chave"])
 
-        with mock.patch.object(codigo_barras, "consultar_si5", return_value=res):
+        with mock.patch.object(barcodes, "consultar_si5", return_value=res):
             h_tst = _H({"servico": "si5"})
             S.r_integracoes_testar(h_tst, {})
         self.assertTrue(h_tst.data["ok"])
         self.assertEqual(h_tst.data["cota"]["usadas"], 1)
         self.assertEqual(h_tst.data["cota"]["restam"], 29)
 
-        from ai import ferramentas_inventaria as F
+        from ai import tools_inventaria as F
         cot = json.loads(research._cotas())
         si5_cot = [a for a in cot["apis"] if "SI5 Global" in a["nome"]]
         self.assertEqual(len(si5_cot), 1)
@@ -401,7 +401,7 @@ class TestNfceServidor(UnitBase):
 
     def test_integracao_ean_usa_cache_e_si5(self):
         # GET /api/integracao/ean/<codigo> aproveita cache local + Open Facts + SI5 Global
-        with mock.patch.object(codigo_barras, "consultar_ean", return_value={"nome": "Sabonete Liquido Exemplo 250 ml", "marca": "Marca Exemplo", "quantidade": "250 ml", "categoria": "c-higiene", "fonte": "SI5 Global"}) as m_cons:
+        with mock.patch.object(barcodes, "consultar_ean", return_value={"nome": "Sabonete Liquido Exemplo 250 ml", "marca": "Marca Exemplo", "quantidade": "250 ml", "categoria": "c-higiene", "fonte": "SI5 Global"}) as m_cons:
             h1 = _H()
             S.r_integracao_ean(h1, "7891000100103", {})
             self.assertEqual(h1.code, 200)

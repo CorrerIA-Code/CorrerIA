@@ -4,7 +4,7 @@
 # ou computador, clica, confere o que aparece e grava capturas de tela.
 #
 #   tests/e2e/run.sh                     todos
-#   tests/e2e/run.sh e2e_itens e2e_mais  só esses
+#   tests/e2e/run.sh e2e_items e2e_more  só esses
 #   E2E_JOBS=4 tests/e2e/run.sh          quatro de cada vez (cada um usa portas livres próprias)
 #
 # Precisa de python3 e playwright (pip install playwright; playwright install chromium).

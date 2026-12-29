@@ -7,11 +7,11 @@ from datetime import date, datetime, timedelta
 
 from integrations import brasilapi
 from services import calc
-from integrations import cambio
-from integrations import cotacoes
+from integrations import exchange_rates
+from integrations import stock_quotes
 from data import store
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------- senhas dos PDFs (faturas com senha)
@@ -56,14 +56,14 @@ def cambio_estado(buscar=True):
         except (OSError, ValueError):
             c = {}
         c = c if isinstance(c, dict) else {}
-        moedas = {k: v for k, v in (c.get("moedas") or {}).items() if k in cambio.MOEDAS and isinstance(v, dict) and v.get("valor")}
+        moedas = {k: v for k, v in (c.get("moedas") or {}).items() if k in exchange_rates.MOEDAS and isinstance(v, dict) and v.get("valor")}
         velho = True
         with contextlib.suppress(ValueError):
             velho = datetime.now() - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(hours=CAMBIO_HORAS)
         if buscar and velho:
-            moedas.update(cambio.todas())
+            moedas.update(exchange_rates.todas())
             c = {"moedas": moedas, "buscado_em": settings.agora_iso()[:19]}
-            arquivos.gravar(CAMBIO_ARQ, json.dumps(c, ensure_ascii=False))
+            safe_files.gravar(CAMBIO_ARQ, json.dumps(c, ensure_ascii=False))
         return {"moedas": moedas, "buscado_em": c.get("buscado_em") or ""}
 
 
@@ -77,7 +77,7 @@ def _brapi_ler():
 
 
 def _brapi_gravar(d):
-    arquivos.gravar(BRAPI_ARQ, json.dumps(d, ensure_ascii=False), 0o600)
+    safe_files.gravar(BRAPI_ARQ, json.dumps(d, ensure_ascii=False), 0o600)
 
 
 def _brapi_cota(b):
@@ -99,7 +99,7 @@ def cotacoes_estado(d=None):
     b = _brapi_ler()
     tok = str(b.get("token") or "")
     return dict({"tem": bool(tok), "fim": ("••••" + tok[-4:]) if len(tok) >= 8 else ("••••" if tok else ""),
-                 "atualizado_em": b.get("em") or "", "erro": b.get("erro") or "", "papeis": len(cotacoes.papeis(d if d is not None else store.ler()))},
+                 "atualizado_em": b.get("em") or "", "erro": b.get("erro") or "", "papeis": len(stock_quotes.papeis(d if d is not None else store.ler()))},
                 **({"cota": _brapi_cota(b)} if tok else {}))
 
 
@@ -113,11 +113,11 @@ def atualizar_cotacoes():
         with store.TRAVA:
             d = store.ler()
         precos, erros, feitas = {}, [], 0
-        for t in dict.fromkeys(t for _, t, _ in cotacoes.papeis(d)):
+        for t in dict.fromkeys(t for _, t, _ in stock_quotes.papeis(d)):
             try:
-                precos[t] = cotacoes.cotacao(t, tok)
+                precos[t] = stock_quotes.cotacao(t, tok)
                 feitas += 1
-            except cotacoes.Erro as e:
+            except stock_quotes.Erro as e:
                 erros.append(str(e))
                 settings.log("Cotações:", e)
                 if e.fatal:
@@ -125,7 +125,7 @@ def atualizar_cotacoes():
         if precos:
             with store.TRAVA:
                 d = store.ler()
-                if cotacoes.aplicar(d, precos, date.today().isoformat()):
+                if stock_quotes.aplicar(d, precos, date.today().isoformat()):
                     d["rev"] = d["rev"] + 1  # a tela aberta vê o valor novo pelo /api/rev
                     store.salvar(d, versao=False)
         if feitas:
@@ -148,16 +148,16 @@ def cotacoes_mudar(c):
     with store.TRAVA:
         d = store.ler()
     # as ações de teste da brapi (PETR4, VALE3…) respondem sem chave: a conferência usa um papel da casa ou outro qualquer
-    teste = next((t for _, t, _ in cotacoes.papeis(d)), "BBAS3")
+    teste = next((t for _, t, _ in stock_quotes.papeis(d)), "BBAS3")
     try:
-        cotacoes.cotacao(teste, tok)
-    except cotacoes.Erro as e:
+        stock_quotes.cotacao(teste, tok)
+    except stock_quotes.Erro as e:
         if e.fatal:
             raise ValueError(str(e) + " A chave não foi guardada.") from None
     b_novo = {"token": tok}
     _brapi_somar(b_novo, 1)
     _brapi_gravar(b_novo)
-    return atualizar_cotacoes() if cotacoes.papeis(d) else cotacoes_estado(d)
+    return atualizar_cotacoes() if stock_quotes.papeis(d) else cotacoes_estado(d)
 
 
 def cotacoes_sem_erro():
@@ -171,7 +171,7 @@ def cotacoes_na_hora(agora=None):
     """Está na hora de atualizar sozinho? Com chave e papéis, de 6 em 6 horas; no fim de semana, só se nunca atualizou."""
     agora = agora or datetime.now()
     b = _brapi_ler()
-    if not b.get("token") or not cotacoes.papeis(store.ler()):
+    if not b.get("token") or not stock_quotes.papeis(store.ler()):
         return False
     try:
         ult = datetime.fromisoformat(str(b.get("em") or "")).replace(tzinfo=None)

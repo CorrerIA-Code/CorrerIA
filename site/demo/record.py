@@ -17,7 +17,7 @@ CAB = {"X-Remote-User-Id": "u-ana", "X-Remote-User-Display-Name": "Ana Exemplo"}
 # o que cada tela pede ao servidor sem a pessoa tocar em nada; o resto vem do passeio
 APPS = {
     "odisseia": {
-        "liga": ["dev/rodar.py"], "porta": "PORTA",
+        "liga": ["dev/run.py"], "porta": "PORTA",
         "rotas": ["estado", "rev", "biblioteca", "precos", "lojas", "assistidos", "graficos", "novidades", "novidades/pessoas", "novidades/versao", "juntos", "ia", "uso", "dados",
                   "conversa", "acesso", "memoria-ia"],
     },

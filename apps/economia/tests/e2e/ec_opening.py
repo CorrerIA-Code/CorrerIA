@@ -1,5 +1,5 @@
 # EconomIA: a logo do app, animada, até a lista chegar (o roteiro é o tests/opening.py, igual nos 8 apps). O que a abertura diz sem conexão está no
-# ec_abertura.py.
+# ec_first_opening.py.
 import os
 import sys
 

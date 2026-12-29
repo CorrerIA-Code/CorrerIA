@@ -1,13 +1,13 @@
 """Lançamentos: listar, lançar, editar, dividir, marcar como pago e os reembolsos."""
 
 from services import calc
-from services import gratis
-from services import horas
-from services import acerto
-from services import imposto
-from integrations import integracao
-from services import reembolso
-from services import separada
+from services import free_trials
+from services import hourly_salary
+from services import who_owes
+from services import income_tax
+from integrations import shared_data
+from services import refund
+from services import split_purchase
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 
@@ -158,14 +158,14 @@ def _lancar(d, a, hoje):
               and abs(calc.num(x.get("valor")) - valor) < 0.005 and values._norm(x.get("descricao")) == values._norm(desc)]
     novos = []
     if total:
-        grupo = "g-" + integracao.uid()
+        grupo = "g-" + shared_data.uid()
         for p in range(atual, total + 1):
             dt = calc._data_mes(data.year, data.month + (p - atual), data.day).isoformat()
-            novos.append(dict(base, id=integracao.uid(), data=dt, parcela=f"{p}/{total}", grupo=grupo, pago=False))
+            novos.append(dict(base, id=shared_data.uid(), data=dt, parcela=f"{p}/{total}", grupo=grupo, pago=False))
         novos[-1]["valor"] = ultima
         novos[0]["pago"] = a["pago"] if isinstance(a.get("pago"), bool) else _pago_pela_data(d, novos[0], hoje)
     else:
-        l = dict(base, id=integracao.uid(), data=data.isoformat())
+        l = dict(base, id=shared_data.uid(), data=data.isoformat())
         l["pago"] = a["pago"] if isinstance(a.get("pago"), bool) else _pago_pela_data(d, l, hoje)
         novos.append(l)
     compra = dict(base, valor=round(valor * (total - 1) + ultima, 2) if total else valor)
@@ -198,7 +198,7 @@ def _achar_lanc(d, lid):
     if lid.startswith("f:"):
         raise definitions.ErroFerramenta("Isso é uma fatura de cartão: mude as compras dela, uma a uma.")
     try:
-        return integracao._achar(d, lid)
+        return shared_data._achar(d, lid)
     except LookupError:
         raise definitions.ErroFerramenta(f"Não encontrei o lançamento {lid}. Busque o id com gerencia_lancamentos.") from None
     except ValueError:
@@ -223,7 +223,7 @@ def _trava_horas(d, a, hoje):
     if "valor" not in a:
         return
     l = _achar_lanc(d, a.get("id"))
-    if horas.travado(d, l, hoje) and a.get("pago") is not True:
+    if hourly_salary.travado(d, l, hoje) and a.get("pago") is not True:
         raise definitions.ErroFerramenta("O valor desse salário vem das horas lançadas e muda sozinho até ser recebido. Para pôr o valor "
                              "que entrou, mande pago: true junto (ou use marcar_pago com o valor).")
 
@@ -232,13 +232,13 @@ def _abate(d, a, l, fixo):
     """O Abate no imposto pelo CorrerIA, no lançamento l (o fixo: o dele). O CPF ou CNPJ que ele já tem fica."""
     if "abate_no_imposto" not in a and "gasto_de" not in a:
         return
-    ir = imposto.ir_de(l, {l.get("recorrencia"): fixo})
+    ir = income_tax.ir_de(l, {l.get("recorrencia"): fixo})
     if a.get("abate_no_imposto", bool(ir) or "gasto_de" in a) is not True:
         l["ir"] = None
         if not fixo.get("ir"):
             l.pop("ir")
         return
-    if l.get("tipo") == "receita" or not imposto.tipo(next((c for c in d.get("categorias", []) if c.get("id") == l.get("categoria")), None)):
+    if l.get("tipo") == "receita" or not income_tax.tipo(next((c for c in d.get("categorias", []) if c.get("id") == l.get("categoria")), None)):
         raise definitions.ErroFerramenta("abate_no_imposto: só numa despesa da categoria Saúde ou Educação.")
     l["ir"] = {"quem": "", "doc": "", **(ir or {}), **({"quem": values._texto(a["gasto_de"], 60)} if "gasto_de" in a else {})}
 
@@ -252,7 +252,7 @@ def _gratis(d, a, r, hoje):
         return
     if r.get("tipo") == "receita" or r.get("aporte") or r.get("vinculo"):
         raise definitions.ErroFerramenta("teste_gratis: só num gasto fixo.")
-    dia, pagina = gratis.acaba(r), gratis.link(a.get("link_para_cancelar"))
+    dia, pagina = free_trials.acaba(r), free_trials.link(a.get("link_para_cancelar"))
     if not dia or dia < hoje:
         raise definitions.ErroFerramenta("teste_gratis: a data é o dia em que o teste acaba, de hoje em diante.")
     if a.get("link_para_cancelar") and not pagina:
@@ -266,7 +266,7 @@ def _divide(d, a, l, fixo, ym=""):
         return
     if d.get("ajustes", {}).get("dividir") is not True:
         raise definitions.ErroFerramenta("Dividir gastos está desligado. A pessoa liga em Mais › Configurações › Opções › Fluxo de caixa.")
-    antes = l.get("racha") if ym else acerto.racha_de(l, {l.get("recorrencia"): fixo})
+    antes = l.get("racha") if ym else who_owes.racha_de(l, {l.get("recorrencia"): fixo})
     com = values._texto(a["dividir_com"], 60) if "dividir_com" in a else (antes or {}).get("com") or ""
     if not com:
         if "dividir_com" not in a:
@@ -305,13 +305,13 @@ def _divide(d, a, l, fixo, ym=""):
 def _acertar(d, a, hoje):
     """O Acertado do cartão Acerto (o acertar da tela)."""
     quem = {values._norm(a.get("quem_deve")), values._norm(a.get("quem_recebe"))}
-    p = next((x for x in acerto.acertos(d, hoje) if {values._norm(x["deve"]), values._norm(x["recebe"])} == quem), None)
+    p = next((x for x in who_owes.acertos(d, hoje) if {values._norm(x["deve"]), values._norm(x["recebe"])} == quem), None)
     if not p:
         raise definitions.ErroFerramenta("Nada aberto entre essas duas pessoas. Veja em gerencia_acerto.")
     for i in p["itens"]:
-        racha, l = {**acerto.sem_desde(i["racha"]), "ok": hoje.isoformat()}, i["l"]
+        racha, l = {**who_owes.sem_desde(i["racha"]), "ok": hoje.isoformat()}, i["l"]
         if l.get("virtual"):  # o mês de um fixo no cartão passa a estar lançado
-            d["lancamentos"].append(integracao._materializar(l, racha=racha))
+            d["lancamentos"].append(shared_data._materializar(l, racha=racha))
         else:
             l["racha"] = racha
     return f"Acertado: {p['deve']} e {p['recebe']}, {values._brl(p['valor'])} de {len(p['itens'])} {'gasto' if len(p['itens']) == 1 else 'gastos'}."
@@ -321,11 +321,11 @@ def _marcar_reemb(d, a, l):
     """O reembolso novo (ou o de antes, mudado) do lançamento l."""
     if l.get("tipo") == "receita" or l.get("aporte") or l.get("ajuste"):
         raise definitions.ErroFerramenta("Só uma despesa pode ser pedida de volta.")
-    x = dict(reembolso.reembolso_de(l, {r.get("id"): r for r in d["recorrencias"]}) or {})
+    x = dict(refund.reembolso_de(l, {r.get("id"): r for r in d["recorrencias"]}) or {})
     for de, para in (("a_quem", "a"), ("nome", "nome"), ("espera", "espera"), ("prazo_dias", "prazo")):
         if a.get(de) is not None:
             x[para] = values._valor(a[de], de) if de == "espera" else a[de]
-    x = reembolso.limpar_um(x)
+    x = refund.limpar_um(x)
     if not x:
         raise definitions.ErroFerramenta("Diga quem devolve (a_quem): plano, empresa, pessoa ou outro.")
     if x["a"] in ("pessoa", "outro") and not x.get("nome"):
@@ -337,13 +337,13 @@ def _entrada_reemb(d, a, i, hoje):
     """(o id da entrada, quanto dela voltou ou None): a que a pessoa confirmou ou, sem ela, uma nova."""
     valor = values._valor(a["valor"]) if a.get("valor") is not None else None
     if values._texto(a.get("entrada"), 60):
-        e = next((e for e in reembolso.entradas(d, i, hoje) if e["id"] == a["entrada"].strip()), None)
+        e = next((e for e in refund.entradas(d, i, hoje) if e["id"] == a["entrada"].strip()), None)
         if not e:
             raise definitions.ErroFerramenta("Essa entrada não serve: use o id de um recebimento de depois do gasto que ainda não fechou outro reembolso.")
         if valor and valor > e["livre"]:
             raise definitions.ErroFerramenta(f"Dessa entrada só sobram {values._brl(e['livre'])}.")
         l, voltou = _achar_lanc(d, e["id"]), valor or e["livre"]
-        if l.get("categoria") in reembolso.SEM_CATEGORIA:
+        if l.get("categoria") in refund.SEM_CATEGORIA:
             l["categoria"] = _cat_reemb(d)
         return e["id"], voltou if voltou != e["valor"] else None
     if not valor:
@@ -351,25 +351,25 @@ def _entrada_reemb(d, a, i, hoje):
     dia = values._data(a.get("data"), hoje).isoformat()
     if not i["data"] <= dia <= hoje.isoformat():
         raise definitions.ErroFerramenta("data: do dia do gasto até hoje.")
-    l = {"id": integracao.uid(), "tipo": "receita", "descricao": f"Reembolso: {i['nome']}"[:120], "valor": valor, "categoria": _cat_reemb(d),
+    l = {"id": shared_data.uid(), "tipo": "receita", "descricao": f"Reembolso: {i['nome']}"[:120], "valor": valor, "categoria": _cat_reemb(d),
          "conta": values._conta(d, a.get("conta")), "cartao": False, "data": dia, "pago": True, "obs": ""}
     d["lancamentos"].append(l)
     return l["id"], None
 
 
 def _cat_reemb(d):
-    return reembolso.CATEGORIA if any(c.get("id") == reembolso.CATEGORIA for c in d["categorias"]) else ""
+    return refund.CATEGORIA if any(c.get("id") == refund.CATEGORIA for c in d["categorias"]) else ""
 
 
 def _mudar_reemb(d, a, hoje):
     """A chave Vou pedir de volta, o Já pedi, O dinheiro caiu, o Não vai voltar e o Reabrir."""
-    if not reembolso.ligado(d):
+    if not refund.ligado(d):
         raise definitions.ErroFerramenta("Os Reembolsos estão desligados em Mais › Configurações › Opções › Fluxo de caixa.")
     acao, dia = a.get("acao"), hoje.isoformat()
     if acao not in definitions._ACOES_REEMB:
         raise definitions.ErroFerramenta(f"acao: {', '.join(definitions._ACOES_REEMB[:-1])} ou {definitions._ACOES_REEMB[-1]}.")
     l = _achar_lanc(d, a.get("id"))
-    i = next((i for i in reembolso.itens(d, hoje) if l["id"] in i["ids"]), None)
+    i = next((i for i in refund.itens(d, hoje) if l["id"] in i["ids"]), None)
     if acao == "marcar":
         x = _marcar_reemb(d, a, l)
     elif not i:
@@ -396,8 +396,8 @@ def _mudar_reemb(d, a, hoje):
             y.pop("reembolso", None)
     if not x:
         return f"Tirado dos reembolsos: {l.get('descricao', '')}."
-    i = next(i for i in reembolso.itens(d, hoje) if ls[0]["id"] in i["ids"])
-    return f"{i['nome']}: {reembolso.estado_escrito(i)}. Quem devolve: {i['quem']}. id: {i['id']}"
+    i = next(i for i in refund.itens(d, hoje) if ls[0]["id"] in i["ids"])
+    return f"{i['nome']}: {refund.estado_escrito(i)}. Quem devolve: {i['quem']}. id: {i['id']}"
 
 
 def _editar(d, a, hoje):
@@ -435,7 +435,7 @@ def _editar(d, a, hoje):
     _abate(d, a, dict(l, **novo), fixo)  # o que não vale, antes de mudar
     _divide(d, a, dict(l, **novo), fixo)
     x = values._real(d, l)
-    estava, tinha = bool(x.get("pago")), integracao.aplicado(x)
+    estava, tinha = bool(x.get("pago")), shared_data.aplicado(x)
     if any(k in novo and (novo[k] or "") != (x.get(k) or "") for k in ("data", "conta", "cartao")):
         x.pop("fatura", None)  # A compra paga que mudou de dia ou de cartão vai para a fatura de agora
     x.update(novo)
@@ -443,8 +443,8 @@ def _editar(d, a, hoje):
     _divide(d, a, x, fixo)
     if x.get("aporte"):
         x["cartao"] = False
-    if "pago" in novo and integracao.e_aporte(d, x):
-        integracao.somar_aporte(d, x, estava, tinha, hoje)
+    if "pago" in novo and shared_data.e_aporte(d, x):
+        shared_data.somar_aporte(d, x, estava, tinha, hoje)
     _baixa_vinculados(d, x)  # como o Salvar da tela: o recebimento fixo leva junto as despesas vinculadas (o plano de saúde)
     calc.igualar_compra(d, x)
     return f"Alterado: {_descrever(d, x, contas)}. Antes: {antes}." + _texto_aporte(d, x, estava, tinha, hoje) + f" id: {x['id']}"
@@ -452,10 +452,10 @@ def _editar(d, a, hoje):
 
 def _texto_aporte(d, x, estava, tinha, hoje):
     """O que o aporte marcado (ou desfeito) fez no investimento, para a resposta dizer."""
-    if not integracao.e_aporte(d, x):
+    if not shared_data.e_aporte(d, x):
         return ""
     inv = next((i for i in d.get("investimentos", []) if i.get("id") and i["id"] == x.get("investimento")), None)
-    dif = round(integracao.aplicado(x) - tinha, 2)
+    dif = round(shared_data.aplicado(x) - tinha, 2)
     if inv and dif:
         fica = calc.valor_hoje(inv, d.get("indices", {}), calc.corrige_valores(d), hoje)
         return f" {'Somou' if dif > 0 else 'Tirou'} {values._brl(abs(dif))} {'em' if dif > 0 else 'de'} {inv.get('nome', '')}, que fica com {values._brl(fica)}."
@@ -498,7 +498,7 @@ def _baixa_vinculados(d, rec):
             if not x.get("pulado"):
                 x.update(pago=pago, data=rec.get("data"), conta=rec.get("conta") or x.get("conta", ""), cartao=False)
         elif pago:
-            d["lancamentos"].append(integracao._materializar(dict(r, data=rec.get("data"), recorrencia=r["id"], competencia=ym),
+            d["lancamentos"].append(shared_data._materializar(dict(r, data=rec.get("data"), recorrencia=r["id"], competencia=ym),
                                                              pago=True, conta=rec.get("conta") or r.get("conta", ""), cartao=False))
     for x in d["lancamentos"]:
         if x.get("tipo") != "receita" and not x.get("recorrencia") and x.get("vinculo") == rec["recorrencia"] and str(x.get("data") or "")[:7] == ym:
@@ -538,7 +538,7 @@ def _alterar_lote(d, a, hoje):
             muda["pago"] = a["pago"]
         if not muda:
             continue
-        x = integracao._materializar(l, **muda) if l.get("virtual") else l
+        x = shared_data._materializar(l, **muda) if l.get("virtual") else l
         if l.get("virtual"):
             d["lancamentos"].append(x)
         else:
@@ -558,14 +558,14 @@ def _apagar(d, a, hoje):
     l = _achar_lanc(d, a.get("id"))
     txt = _descrever(d, l)
     if l.get("recorrencia"):  # num fixo, só o daquele mês: a ocorrência fica marcada como pulada (como no app)
-        x = integracao._materializar(l, pulado=True) if l.get("virtual") else l
+        x = shared_data._materializar(l, pulado=True) if l.get("virtual") else l
         if l.get("virtual"):
             d["lancamentos"].append(x)
         x["pulado"] = True
         return f"Apagado só deste mês (o fixo continua nos outros): {txt}"
-    juntas = [x for x in separada.de(d, l.get("compra")) if x.get("id") != l.get("id")]
+    juntas = [x for x in split_purchase.de(d, l.get("compra")) if x.get("id") != l.get("id")]
     if a.get("compra_inteira") is True and juntas:
-        n = separada.tirar(d, l["compra"])
+        n = split_purchase.tirar(d, l["compra"])
         return f"Apagada a compra inteira ({n} lançamentos): {txt}"
     d["lancamentos"] = [x for x in d["lancamentos"] if x.get("id") != l.get("id")]
     return f"Apagado: {txt}" + (". O resto da compra continua; para apagar tudo, use compra_inteira." if juntas else "")
@@ -578,7 +578,7 @@ def _marcar_pago(d, a, hoje):
     banco = values._valor(a["total_no_banco"], "total_no_banco") if pago and a.get("total_no_banco") not in (None, "", 0) else None
     if cid.startswith("f:"):
         try:
-            f = integracao._achar_fatura(d, cid)
+            f = shared_data._achar_fatura(d, cid)
         except (LookupError, ValueError):
             raise definitions.ErroFerramenta(f"Fatura não encontrada: {cid}. Veja em gerencia_contas_a_pagar.") from None
         if valor is not None:
@@ -587,10 +587,10 @@ def _marcar_pago(d, a, hoje):
         if banco and f["pago"]:
             raise definitions.ErroFerramenta("Essa fatura já está paga. Para mudar o total, desfaça antes (pago false) e marque de novo.")
         antes = len(d["lancamentos"])
-        integracao.pagar(d, cid, None, pago=pago, hoje=hoje)
-        dif = integracao.dif_da_fatura(d, f, banco, hoje) if banco else 0
+        shared_data.pagar(d, cid, None, pago=pago, hoje=hoje)
+        dif = shared_data.dif_da_fatura(d, f, banco, hoje) if banco else 0
         if len(d["lancamentos"]) < antes:  # o desfeito tirou a diferença: a fatura volta ao total das compras
-            f = integracao._achar_fatura(d, cid)
+            f = shared_data._achar_fatura(d, cid)
         return (f"{'Paga' if pago else 'Voltou para a pagar'}: {f['descricao']} · {values._brl(f['valor'] + dif)} · vence {values._dm(f['vencimento'])} ({f['itens']} compras)."
                 + (f" {'Faltavam' if dif > 0 else 'Sobravam'} {values._brl(abs(dif))} aqui: entrou na fatura como Diferença da fatura." if dif else ""))
     if banco:
@@ -600,9 +600,9 @@ def _marcar_pago(d, a, hoje):
         raise definitions.ErroFerramenta("Esse lançamento foi apagado deste mês.")
     if l.get("ajuste") or l.get("desconto"):
         raise definitions.ErroFerramenta("Esse lançamento não se paga.")
-    estava, tinha, inv = bool(l.get("pago")), integracao.aplicado(l), str(a.get("investimento") or "").strip()
+    estava, tinha, inv = bool(l.get("pago")), shared_data.aplicado(l), str(a.get("investimento") or "").strip()
     if inv and pago:
-        if not integracao.e_aporte(d, l):
+        if not shared_data.e_aporte(d, l):
             raise definitions.ErroFerramenta("investimento: só num aporte.")
         if not any(i.get("id") == inv and i.get("titular") != "terceiros" for i in d.get("investimentos", [])):
             raise definitions.ErroFerramenta(f"Investimento não encontrado: {inv}. Veja os ids em gerencia_investimentos.")
@@ -610,7 +610,7 @@ def _marcar_pago(d, a, hoje):
             raise definitions.ErroFerramenta("Esse aporte já somou em outro investimento. Desfaça antes (pago false) e marque de novo.")
     if pago and not (valor or l.get("valor") or 0) > 0:  # Entrava com R$ 0,00
         raise definitions.ErroFerramenta(f"{l.get('descricao')} está sem valor: mande valor (quanto foi pago).")
-    x = integracao._marcar(d, l, pago, valor if pago else None, hoje=hoje, investimento=inv or None)
+    x = shared_data._marcar(d, l, pago, valor if pago else None, hoje=hoje, investimento=inv or None)
     if x is None:
         return f"Já estava a pagar: {_descrever(d, l)}."
     _baixa_vinculados(d, x)  # o salário recebido leva junto o plano vinculado (o mutPagar da tela)

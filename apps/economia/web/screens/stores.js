@@ -90,7 +90,7 @@ export function chaveLoja(nome){
   var w = norm(base).split(' ').filter(function(x){ return x && !GENERICAS_LOJA.test(x); });
   return w.join(' ') || norm(base);
 }
-// Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e, desde a 1.153.0, o Mercado Livre, pelo SerpApi. Pela chave
+// Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e o Mercado Livre, pelo SerpApi. Pela chave
 // ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço · Ligue a IA para ter o preço». A chave
 // que entrou ou saiu agora já vale
 export var PELA_API = [], MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};

@@ -1,10 +1,10 @@
 // A Tela cheia: a busca e o que ela achou. Mixed into <cronologia-app>.
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
-import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
+import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
 import { colorById, colorVars, startOfDay, addDays } from "../../helpers/util.js";
 import { placeText } from "../routines/labels.js";
 import { memoKey } from "./memoria-card.js";
-import { calLabel } from "../family/donos.js";
+import { calLabel } from "../family/calendar-owners.js";
 import { icon, KIND_IC, achadosEsquerda, BUSCA_DIAS, buscaPainel, quandoPainel } from "./panel-rules.js";
 
 export const PanelSearch = (Base) =>

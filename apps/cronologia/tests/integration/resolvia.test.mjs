@@ -51,7 +51,7 @@ const fired = (type) =>
   stack.fake.lines
     .filter((l) => l.startsWith(`fired ${type} `))
     .map((l) => JSON.parse(l.slice(`fired ${type} `.length)));
-/** O evento leva o id do recado, guardado em share/cronologia/recados.json (tests/integration/recados.test.mjs). */
+/** O evento leva o id do recado, guardado em share/cronologia/recados.json (tests/integration/app-messages.test.mjs). */
 const semRecado = ({ recado, ...ev }) => (assert.match(recado, /^[a-z0-9]{8}-[a-f0-9]{8}$/), ev);
 const entry = (ix, key) => ix.score.entries.find((e) => e.key === key);
 

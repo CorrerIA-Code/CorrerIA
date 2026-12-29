@@ -1,5 +1,5 @@
 """O Relatório dos gráficos, em HTML e em PDF."""
-from shared import pdf_partes
+from shared import pdf_parts
 import html
 import json
 from shared import pdf
@@ -7,9 +7,9 @@ import re
 from datetime import date, datetime
 
 from services import calc
-from services import chart_output, graficos_gerencia as graficos
-from services import horas
-from services import imposto
+from services import chart_output, charts_gerencia as graficos
+from services import hourly_salary
+from services import income_tax
 from reports import common, wealth
 
 # A aba Gráficos do Relatório, na página e no PDF: os mesmos gráficos da tela, do graficos.py.
@@ -72,8 +72,8 @@ def dados_relatorio_graficos(d, hoje=None, uso=None, agora=None, com_horas=False
     evo = graficos.evolucao(d)[-graficos.MESES:]
     # Depois do Fluxo, o Saldo em caixa e a Evolução do patrimônio, com o sinal e a frase, como os de cima
     fim = [b for b in ([] if vazio else [graficos.bloco_saldo(d, hoje, saldos, **tam)]) + [graficos.bloco_evolucao(d, **tam)] if b]
-    hs = horas.apontamento(d, hoje) if com_horas else []
-    ir = imposto.resumo(d, hoje, ano_ir)  # Os gastos que abatem no Imposto de renda, de um ano
+    hs = hourly_salary.apontamento(d, hoje) if com_horas else []
+    ir = income_tax.resumo(d, hoje, ano_ir)  # Os gastos que abatem no Imposto de renda, de um ano
     rel = wealth.cartoes_rel(d, "graficos", {"g_resumo", *(b["id"] for b in blocos + fim), *(["fluxo"] if fluxo else []), *(["imposto"] if ir else []),
                                       *(["apontamento"] if hs else [])})
     n_ruim = sum(1 for b in blocos + fim if b["sinal"] == "ruim" and b["id"] in rel["ordem"])  # os que aparecem
@@ -137,8 +137,8 @@ def _parte_graficos(r, e):
                 return f"<tr class=nt><td colspan=2>{e(texto)}</td></tr>"
             return f"<tr{' class=pes' if t == 'pessoa' else ''}><td>{e(texto)}{f'<small>{e(sub)}</small>' if sub else ''}</td><td class=n>{e(valor)}</td></tr>"
         por["imposto"] = (f"<section><h2><span><span class=hic>{common.svg_rel('receipt')}</span>{TIT_IR} {r['imposto']['ano'] + 1}</span></h2>"
-                          f"<table class=irt><tbody>{''.join(linha(*x) for x in imposto.linhas(r['imposto']))}</tbody></table>"
-                          f"<p class=\"gnota\">{e(' '.join(imposto.notas(r['imposto'])))} <a href=\"{imposto.PAGINA}\" target=\"_blank\" rel=\"noopener\">Ver as regras na Receita</a></p></section>")
+                          f"<table class=irt><tbody>{''.join(linha(*x) for x in income_tax.linhas(r['imposto']))}</tbody></table>"
+                          f"<p class=\"gnota\">{e(' '.join(income_tax.notas(r['imposto'])))} <a href=\"{income_tax.PAGINA}\" target=\"_blank\" rel=\"noopener\">Ver as regras na Receita</a></p></section>")
     for m in r.get("horas") or []:  # O apontamento das horas, um mês por seção
         cols = colunas_horas(m)
         cab = "".join(f"<th{' class=n' if t == 'Horas' else ''}>{t}</th>" for _, t in cols)
@@ -180,7 +180,7 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
     return f"""<!doctype html><html lang="pt-BR"{attr_tema}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Relatório · GerencIA</title>{script_tema}<script src="hatema.js"></script>
+<title>Relatório · GerencIA</title>{script_tema}<script src="ha-theme.js"></script>
 <style>
 :root{{--a:{r['cor']};{claro};color-scheme:light}}
 :root[data-theme="dark"]{{{escuro};color-scheme:dark}}
@@ -367,8 +367,8 @@ def gerar_relatorio_graficos_pdf(d, uso=None, com_horas=False, ano_ir=None):
             doc.texto(x, yy + 18, f"Total: {m['total']}{sal}.", 8.5, True, TXT)
 
     # O Imposto de renda, em partes que cabem na folha; a nota vai com a última
-    ir_linhas = [(t, a, b, v, 28 if b else 24 if t == "pessoa" else 18) for t, a, b, v in imposto.linhas(r["imposto"])] if r["imposto"] else []
-    ir_notas = [q for n in imposto.notas(r["imposto"]) for q in pdf.quebrar(n, COLW, 7.5)] if r["imposto"] else []
+    ir_linhas = [(t, a, b, v, 28 if b else 24 if t == "pessoa" else 18) for t, a, b, v in income_tax.linhas(r["imposto"])] if r["imposto"] else []
+    ir_notas = [q for n in income_tax.notas(r["imposto"]) for q in pdf.quebrar(n, COLW, 7.5)] if r["imposto"] else []
     ir_partes, soma = [], 0
     for x in ir_linhas:
         if not ir_partes or soma + x[4] > ALTO - 60 - 10 * len(ir_notas):
@@ -424,5 +424,5 @@ def gerar_relatorio_graficos_pdf(d, uso=None, com_horas=False, ano_ir=None):
     pares(juntos)
     if r["vazio"] or not r["ordem"]:
         doc.texto(M, y[0] + 14, VAZIO_GRAF if r["ordem"] else wealth.SEM_CARTOES, 10.5, False, MUT)
-    pdf_partes.pe(doc, M, DIR, COR, LETRA, 30)
+    pdf_parts.pe(doc, M, DIR, COR, LETRA, 30)
     return doc.bytes()

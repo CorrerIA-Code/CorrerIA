@@ -1,4 +1,4 @@
-# ResolvIA 2.46.0: the boxes of choice open a sheet in the look of the app (selectsheet.js, the same file in all the
+# ResolvIA 2.46.0: the boxes of choice open a sheet in the look of the app (select-sheet.js, the same file in all the
 # apps), never the window of the phone: the options in rows, the current one marked in the color of the app, light
 # and dark; choosing goes into the box (the app hears change as always); the Back of the phone, the X and a tap
 # outside close only the sheet. On a computer, a card in the middle; the keyboard opens and chooses. The Relatório de
@@ -7,7 +7,7 @@ import os as _os
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 import asyncio, os, subprocess, time, shutil
 from playwright.async_api import async_playwright
-from banco_lib import guardado
+from database_lib import guardado
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")
 APP_PORT = _os.environ.get("E2E_APP_PORT", "8099")

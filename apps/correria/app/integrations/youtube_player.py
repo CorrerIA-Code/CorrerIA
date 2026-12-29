@@ -1,5 +1,5 @@
 """O YouTube da Tela cheia."""
-from shared import seguranca
+from shared import security
 
 from integrations import youtube
 import context
@@ -10,7 +10,7 @@ import settings
 # O player do YouTube (www.youtube.com/embed, o normal: a conta do Google do navegador da TV vale, com o Premium e o
 # histórico) num quadro, e as capas da busca (i.ytimg.com): a CSP da página soma os dois.
 def csp_pagina(corpo):
-    return seguranca.csp(corpo, img="https://i.ytimg.com") + "; frame-src 'self' https://www.youtube.com"
+    return security.csp(corpo, img="https://i.ytimg.com") + "; frame-src 'self' https://www.youtube.com"
 
 
 def youtube_ligado(c=None):

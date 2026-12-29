@@ -1,10 +1,10 @@
 // A IA pela tela: a leitura de mensagens e fotos, a receita, a Conversa, o Falar, a gravação e os pedidos do WebSocket.
-import * as memoriaIa from "../shared/memoria-ia.js";
+import * as memoriaIa from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
-import { CASOS_DA_IA } from "../ai/olhar.js";
-import { Paginas } from "../integrations/pagina.js";
-import { lerReceita } from "../services/receita.js";
-import { MAX_PEDACO } from "../data/gravacoes.js";
+import { CASOS_DA_IA } from "../ai/look-at-photos.js";
+import { Paginas } from "../integrations/web-page.js";
+import { lerReceita } from "../services/recipe.js";
+import { MAX_PEDACO } from "../data/recordings.js";
 import { log, sendJson } from "../shared/http.js";
 import { DEV, store, ai, voice, aiOff, offError, usage, countAi, MEMORIA_ARQ, usuarioDe, dizer } from "../services/context.js";
 import { gravacoes } from "../services/wiring.js";
@@ -17,7 +17,7 @@ const gravarOn = () => store.data.app.gravar_on === true && !aiOff();
 
 /** A IA, o Falar e a gravação de conversa. */
 export const aiRoutes = {
-  // O Gravar conversa (data/gravacoes.js): só quem gravou mexe na gravação dele
+  // O Gravar conversa (data/recordings.js): só quem gravou mexe na gravação dele
   "memoria/gravar/comecar"(id, type, msg) {
     const uid = this.user.id;
     if (!gravarOn()) throw Object.assign(new Error("Ligue Gravar conversa em Mais › Configurações › Integrações › Falar."), { code: "invalid_format" });
@@ -45,7 +45,7 @@ export const aiRoutes = {
     return this.result(id, await voice.status({ fresh: !!msg.fresh }));
   },
 
-  // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/memoria-ia.js)
+  // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/ai-memory.js)
   ...Object.fromEntries(
     ["memoria/memoria_ia/get", "memoria/memoria_ia/add", "memoria/memoria_ia/del"].map((tipo) => [
       tipo,
@@ -230,7 +230,7 @@ export async function handleVoice(req, res) {
   }
 }
 
-/** POST /api/gravar?id=&pos= (o som, PCM de 16 kHz, 16 bits, mono) -> {tem}: um pedaço da conversa (data/gravacoes.js). */
+/** POST /api/gravar?id=&pos= (o som, PCM de 16 kHz, 16 bits, mono) -> {tem}: um pedaço da conversa (data/recordings.js). */
 export async function handleGravar(url, req, res) {
   try {
     const id = url.searchParams.get("id");

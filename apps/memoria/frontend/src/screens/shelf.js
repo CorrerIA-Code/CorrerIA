@@ -1,9 +1,9 @@
 // Blocos: a estante, a categoria, de quem é, o Agrupar por, as capas e a lista. Mixed into <memoria-app>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/busca.js";
+import { altoFechado } from "../shared/search.js";
 import { colorById, colorVars, local, plural, clip, firstLine } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
-import { corDaPessoa } from "../../../rootfs/app/shared/cor-pessoas.js";
+import { corDaPessoa } from "../../../rootfs/app/shared/people-colors.js";
 import { PERIODS, timeline, fmtMin, periodAt, periodTimes, sameName, ownerName, toMin } from "../../../rootfs/app/services/schedule.js";
 import { SHELF_KEY, icon, COMECE, periodOf } from "../core/keys.js";
 
@@ -115,7 +115,7 @@ export const ShelfScreen = (Base) => class extends Base {
     return this._whoField([...this._whoNames().map((n) => [n, n, "user-round", this._pessoaCor(n)]), ["*", "Todos", "users", ""]], who, (v) => this._setShelfWho(v, key));
   }
 
-  /** O De quem é de um Filtros (Blocos, Folhas e, desde a 1.119.0, os Gráficos): [valor, nome, ícone, cor] de cada botão. */
+  /** O De quem é de um Filtros (Blocos, Folhas e os Gráficos): [valor, nome, ícone, cor] de cada botão. */
   _whoField(opcoes, who, escolher) {
     return html`<div class="field"><span class="flabel" id="filtro-quem">${icon("user-round", "lbl-ic")}De quem é</span><div class="chip-row who-filter" role="radiogroup" aria-labelledby="filtro-quem"><div class="chip-track">
       ${opcoes.map(([v, nome, ic, cor]) => {
@@ -176,7 +176,7 @@ export const ShelfScreen = (Base) => class extends Base {
       <section class="page">
         ${this._renderHead("Blocos", null)}
         ${this._buscaCampo("blocos", "Procurar bloco", !blocks.length && !archived.length, dobrar)}
-        ${/* A classe busca deixa o Filtros e o Agrupar por de fora da marca do que se procura (o teclas.js) */ ""}
+        ${/* A classe busca deixa o Filtros e o Agrupar por de fora da marca do que se procura (o keyboard-keys.js) */ ""}
         <div class="panel alto-lista busca">
           ${this._whoOn() || cats.length
             ? this._renderFiltros("blocos-filtros", SHELF_FOLD_KEY, this._filtrosVal(who, fcat) || "Todos os blocos", html`${this._renderWhoChips(who, WHO_KEY)}${this._renderCatChips(cats, fcat, SHELF_KEY)}`)
@@ -215,7 +215,7 @@ export const ShelfScreen = (Base) => class extends Base {
   }
 
   /** Fecha ou abre um grupo de Blocos ou de Folhas; o aparelho lembra os fechados (key), e o título fica no mesmo lugar da
-   *  tela, também no fim da página (o sempular.js). */
+   *  tela, também no fim da página (o steady-title.js). */
   _dobraGrupo(key, id, titulo) {
     const shut = new Set(local.get(key, []) || []);
     if (!shut.delete(id)) shut.add(id);
@@ -229,7 +229,7 @@ export const ShelfScreen = (Base) => class extends Base {
    * Noite, Sem horário; um bloco que abre em mais de um período aparece em cada um).
    */
   _shelfAgrupar() {
-    // 1.52.0 (PADROES.md): de início, a que mais ajuda (a primeira); o Nenhum por último
+    // De início, a que mais ajuda (a primeira); o Nenhum por último
     return [
       ...(this._catsOn() && this._cats().length ? [["cat", "Categoria", "tag"]] : []),
       ...(this._whoOn() ? [["quem", "De quem é", "user-round"]] : []),

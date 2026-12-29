@@ -91,7 +91,7 @@ class Tela(HandlerCase):
                 self.assertIn("geolocation=()", h.get("Permissions-Policy", ""))
         _st, h, _ = self.app.get("/")
         self.assertIn("frame-ancestors 'self'", h.get("Content-Security-Policy", ""))
-        # o script que pinta a cor antes de carregar roda pelo hash (seguranca.py), nunca pelo 'unsafe-inline'
+        # o script que pinta a cor antes de carregar roda pelo hash (security.py), nunca pelo 'unsafe-inline'
         self.assertIn("script-src 'self' 'sha256-", h.get("Content-Security-Policy", ""))
         st304, h304, _ = self.app.get("/", headers={"If-None-Match": h["ETag"]})
         # o 304 leva a mesma CSP: o navegador troca a guardada pela do 304, e sem o hash o script do tema não rodava

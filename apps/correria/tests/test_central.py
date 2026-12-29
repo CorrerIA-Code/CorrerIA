@@ -1,4 +1,4 @@
-"""A central do CorrerIA (central.py e provedores.py): o central.json, a chave de cada app, a chave «Os apps podem usar estas chaves», os limites, os
+"""A central do CorrerIA (central.py e provider_apis.py): o central.json, a chave de cada app, a chave «Os apps podem usar estas chaves», os limites, os
 vetores na ordem, as fontes da busca, a estrutura do ai_task em JSON Schema, os anexos, os erros e o que nunca sai (IMEI, série, telefone). Sem
 rede: um Google e uma Anthropic de mentira. Dados inventados."""
 import base64
@@ -15,12 +15,12 @@ from http.server import ThreadingHTTPServer
 import unittest.mock as mock
 
 from tests.base import importar_servidor, ServidorFalso, apagar_pasta, remover
-from tests.test_servidor import pedir_url
+from tests.test_server import pedir_url
 
 S = importar_servidor()
 from ai import central as C  # noqa: E402
-from ai import modelos as MD  # noqa: E402
-from ai import provedores as P  # noqa: E402
+from ai import model_list as MD  # noqa: E402
+from ai import provider_apis as P  # noqa: E402
 
 GEMINI = "teste-gemini-chave-de-mentira_" + "x" * 14
 CLAUDE = "sk-ant-api03-chave-de-teste-" + "y" * 30
@@ -642,11 +642,11 @@ class TestServicos(Base):
         self.assertEqual(self.f.pedidos("google", "/interactions")[-1][3]["input"][0], {"type": "audio", "mime_type": "audio/ogg", "data": base64.b64encode(b"OggS-audio").decode()})
         self.assertEqual({t["tipo"]: t["chamadas"] for t in S.CUSTOS.resumo()["tipos"]}, {"fala:correria:gemini": 2})
         self.f.modo["gemini"] = "torto"
-        with self.assertRaisesRegex(S.fala.ErroFala, "não passou a fala para texto") as x:
+        with self.assertRaisesRegex(S.speech_text.ErroFala, "não passou a fala para texto") as x:
             S.FALA.texto(bytes(32000), "wav", "correria.gemini")
         self.assertTrue(x.exception.de_novo)
         self.f.modo["gemini"] = "vazio"
-        with self.assertRaisesRegex(S.fala.ErroFala, "Não entendi"):
+        with self.assertRaisesRegex(S.speech_text.ErroFala, "Não entendi"):
             S.FALA.texto(bytes(32000), "wav", "correria.gemini")
         self.chaves(gemini=False)
         self.assertEqual((S.estado()["fala_tela"]["nome"], S.estado()["fala_tela"]["escolha_sumiu"]), ("Fala simulada (teste)", True))

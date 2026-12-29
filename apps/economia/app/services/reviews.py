@@ -10,7 +10,7 @@ from data import files as data_files
 from helpers import dates, money, text_economia as text
 from services import options
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # As avaliações do produto exato (o nome, a marca e o tamanho), pela IA com a busca na web: a nota e quantas avaliações em cada fonte, 3
 # prós e 3 contras, os problemas que se repetem e uma linha comparando com o item de agora da lista. Toda afirmação vem com o link de onde
@@ -38,7 +38,7 @@ def _avaliacao_valida(d):
 
 
 def avaliacao_guardada(produto, atual=None):
-    with arquivos.trava(AVALIACOES):
+    with safe_files.trava(AVALIACOES):
         d = (data_files.ler_json(AVALIACOES, {}) or {}).get(chave_avaliacao(produto, atual))
     return d if isinstance(d, dict) and _avaliacao_valida(d) else None
 
@@ -111,7 +111,7 @@ def avaliar_agora(produto, atual=None):
     if not isinstance(r, dict) or set(r) == {"resposta"}:
         raise settings.ErroBusca("A IA não respondeu do jeito esperado. Tente de novo.")
     d = limpa_avaliacao(r, produto, atual)
-    with arquivos.trava(AVALIACOES):
+    with safe_files.trava(AVALIACOES):
         tudo = {k: v for k, v in (data_files.ler_json(AVALIACOES, {}) or {}).items() if isinstance(v, dict) and _avaliacao_valida(v)}
         tudo[chave_avaliacao(produto, atual)] = d
         data_files.gravar_json(AVALIACOES, dict(sorted(tudo.items(), key=lambda kv: kv[1].get("em") or "")[-AVALIA_MAX:]))

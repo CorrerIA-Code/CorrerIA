@@ -6,8 +6,8 @@ import time
 import urllib.request
 
 from integrations import apps
-from integrations import casa
-from ai import ia_correria as ia
+from integrations import house_assist
+from ai import ai_correria as ia
 from integrations import whatsapp
 from ai import home_ai
 import context
@@ -154,7 +154,7 @@ def erro_ha(e):
             msg = None
         msg = str(msg or f"O Home Assistant respondeu {e.code}.")
         return home_ai.SEM_IA if _ias_cache["v"] == [] else apps.frase_da_ia(msg), msg
-    return casa.NAO_RESPONDEU, f"Não consegui falar com o Home Assistant ({getattr(e, 'reason', e)})."
+    return house_assist.NAO_RESPONDEU, f"Não consegui falar com o Home Assistant ({getattr(e, 'reason', e)})."
 
 
 def ha_texto(caminho, corpo, timeout=15):

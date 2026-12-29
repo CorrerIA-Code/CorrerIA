@@ -108,14 +108,14 @@ class TestTaxas(unittest.TestCase):
         self.assertEqual(r("poupanca"), "Poupança")
         self.assertEqual(r("estimado", 9), "≈ 9% a.a. estimado")
         self.assertEqual(r("parado"), "Sem rendimento")
-        # bens (era bug até a 1.29.0: o relatório dizia "Sem rendimento" num bem, que perde ou ganha a taxa da categoria)
+        # bens (era bug: o relatório dizia "Sem rendimento" num bem, que perde ou ganha a taxa da categoria)
         self.assertEqual(r("deprecia", 15), "perde 15% a.a.")
         self.assertEqual(r("deprecia", -2.5), "valoriza 2,5% a.a.")
         self.assertEqual(r("deprecia", 0), "mantém o valor")
 
 
 class TestValorHoje(unittest.TestCase):
-    D0, HOJE = "2025-01-06", date(2026, 1, 6)  # 252 dias úteis (sem os feriados nacionais, desde a 1.165.0)
+    D0, HOJE = "2025-01-06", date(2026, 1, 6)  # 252 dias úteis (sem os feriados nacionais,)
 
     def test_um_ano_de_dias_uteis_rende_a_taxa(self):
         inv = {"valor": 1000, "indexador": "pre", "taxa": 10, "data_valor": self.D0}
@@ -149,7 +149,7 @@ class TestValorHoje(unittest.TestCase):
 
 class TestValorEm(unittest.TestCase):
     """O valor daqui a uns anos (Relatório de patrimônio: em 1 e em 5 anos), como a projeção do app."""
-    D0, HOJE = "2025-01-06", date(2026, 1, 6)  # 252 dias úteis (sem os feriados nacionais, desde a 1.165.0)
+    D0, HOJE = "2025-01-06", date(2026, 1, 6)  # 252 dias úteis (sem os feriados nacionais,)
 
     def test_cresce_a_taxa_a_partir_de_hoje(self):
         inv = {"valor": 1000, "indexador": "pre", "taxa": 10, "data_valor": self.D0}
@@ -796,7 +796,7 @@ class TestOportunidadesDosBeneficios(unittest.TestCase):
 
 
 class TestAteOMesmoDia(unittest.TestCase):
-    """1.199.0 (a linha do alto do Caixa): o total dos gastos do mês até hoje contra o do mês passado até o mesmo dia."""
+    """O total dos gastos do mês até hoje contra o do mês passado até o mesmo dia."""
 
     def casa(self, *gastos, **mais):
         """gastos: (a data, o valor[, os campos a mais])."""
@@ -1022,7 +1022,7 @@ class TestFeriados1165(unittest.TestCase):
         self.assertTrue(calc.dia_util(date(2026, 4, 22)))
 
     def test_os_dias_uteis_sem_os_feriados(self):
-        """1.165.0 (o Salário por hora e o rendimento dos investimentos, base 252): o feriado nacional em dia de semana não é
+        """O feriado nacional em dia de semana não é
         dia útil; o do fim de semana não sai duas vezes."""
         self.assertEqual(calc.dias_uteis(date(2025, 1, 6), date(2025, 12, 24)), 245, "252 de segunda a sexta, menos 7 feriados")
         self.assertEqual(calc.dias_uteis(date(2026, 12, 24), date(2026, 12, 28)), 1, "o Natal (sexta): só a segunda")

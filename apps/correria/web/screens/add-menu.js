@@ -289,8 +289,8 @@ document.addEventListener('focusin', ev => {
   if (b) escolherApp(b.dataset.v);
 });
 window.addEventListener('resize', () => { if (S.add) pintarAdd(); });
-// antes do teclas.js (registrado depois, no fim): o Esc fecha a janela do app (ou o menu), e as setas para o lado passam
-// do app para o que criar nele e de volta (para cima e para baixo, o teclas.js anda em cada lista)
+// antes do keyboard-keys.js (registrado depois, no fim): o Esc fecha a janela do app (ou o menu), e as setas para o lado passam
+// do app para o que criar nele e de volta (para cima e para baixo, o keyboard-keys.js anda em cada lista)
 /* A tecla «/» leva ao Procurar da tela, como no ResolvIA; sem ele, ao das conversas (com o menu recolhido, ele abre). Não vale com uma janela aberta
    nem enquanto se escreve. */
 document.addEventListener('keydown', ev => {

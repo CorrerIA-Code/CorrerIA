@@ -10,5 +10,5 @@ object ProtectedMedia {
     /** site: a origem do site da pessoa; page: a página aberta; origin: quem pediu. Só com a página do site aberta, para ela ou para o tocador. */
     fun isAllowed(site: String, page: String, origin: String, resources: Array<String>) =
         resources.contentEquals(arrayOf(PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID)) &&
-            Endereco.doSite(site, page) && (Endereco.doSite(site, origin) || Endereco.doSite(SPOTIFY_PLAYER, origin))
+            SiteAddress.isFromSite(site, page) && (SiteAddress.isFromSite(site, origin) || SiteAddress.isFromSite(SPOTIFY_PLAYER, origin))
 }

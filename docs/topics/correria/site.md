@@ -177,6 +177,16 @@ Para mostrar os módulos a uma visita sem mostrar os seus dados: com o nome **de
 
 A mesma demonstração está numa página aberta, sem instalar nada: https://correria-code.github.io/CorrerIA/
 
+### O MCP Brasil
+
+Um extra para a **Conversa** responder com dados públicos, como CEP, dólar, feriados, UPA e marés. O que dá para perguntar está em **Outros MCPs na Conversa**.
+
+1. No arquivo `.env`, escreva `COMPOSE_PROFILES=casa,brasil` (ou `servidor,brasil`). Se já houver outro nome na linha, como `demo`, só junte o `brasil`.
+2. Rode `docker compose up -d`.
+3. No CorrerIA, em **Mais › Configurações › MCP › Outros MCPs**, toque em **Ligar** na linha **MCP Brasil**.
+
+Para tirar, apague o MCP Brasil no CorrerIA, tire o `brasil` da linha e rode `docker compose rm -sf correria-mcp-brasil`.
+
 ### O endereço seguro
 
 O celular só libera o microfone e a câmera num endereço `https`. O `.env` tem dois jeitos, na linha `COMPOSE_PROFILES`:

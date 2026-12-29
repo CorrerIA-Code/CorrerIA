@@ -1,5 +1,5 @@
 """Faturas por e-mail: a escuta do evento imap_content, que a integração IMAP do Home Assistant manda a cada e-mail novo, e as regras de
-quem é fatura. O PDF, as senhas e a IA ficam no bill_emails.py. A conexão é a do voz.py (ConexaoWS), que fica aberta e reconecta sozinha."""
+quem é fatura. O PDF, as senhas e a IA ficam no bill_emails.py. A conexão é a do voice_input.py (ConexaoWS), que fica aberta e reconecta sozinha."""
 import base64
 import binascii
 import email.utils
@@ -10,7 +10,7 @@ import time
 import unicodedata
 from datetime import datetime
 
-from shared import voz
+from shared import voice_input
 from shared import ws_ha
 
 EVENTO = "imap_content"
@@ -206,9 +206,9 @@ class Escuta:
             c.enviar({"id": 1, **pedido})
             m = c.ler(self.espera)
             if not m or m.get("id") != 1 or m.get("type") != "result":
-                raise voz.ErroVoz("O Home Assistant não respondeu.")
+                raise voice_input.ErroVoz("O Home Assistant não respondeu.")
             if not m.get("success"):
-                raise voz.ErroVoz((m.get("error") or {}).get("message") or "O Home Assistant recusou o pedido.")
+                raise voice_input.ErroVoz((m.get("error") or {}).get("message") or "O Home Assistant recusou o pedido.")
             self.conectada, self.erro = True, ""
             if self.ao_ligar:
                 threading.Thread(target=self._receber, args=(None,), daemon=True).start()
@@ -222,7 +222,7 @@ class Escuta:
                         return
                     # um ping de tempos em tempos: uma conexão que caiu calada aparece aqui
                     if ping is not None and agora - ping > passo * 2:
-                        raise voz.ErroVoz("O Home Assistant parou de responder.")
+                        raise voice_input.ErroVoz("O Home Assistant parou de responder.")
                     if ping is None and agora - visto > self.espera:
                         c.enviar({"id": n, "type": "ping"})
                         n, ping = n + 1, agora

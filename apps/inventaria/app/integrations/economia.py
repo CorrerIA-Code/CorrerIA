@@ -7,7 +7,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-from services import juntar
+from services import merge_rules
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
 from integrations import apps as integrations_apps, gerencia, memoria
@@ -278,7 +278,7 @@ def _compras_juntadas(it: dict, c: dict) -> dict:
     """Com um item que recebeu outros no Juntar, as compras que o EconomIA guarda pelos nomes de antes entram na conta (as de
     outro item de lá: o nome parecido já acha as dele). A lista de compras e a Reposição são as do nome de agora."""
     achou = {text.fold(c["item"])}
-    for j in juntar.clean_joined(it.get("joined"))[-5:]:
+    for j in merge_rules.clean_joined(it.get("joined"))[-5:]:
         if text.fold(j["name"]) in {"", text.fold(it["name"])}:
             continue
         try:

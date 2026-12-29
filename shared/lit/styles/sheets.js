@@ -181,7 +181,7 @@ export const sheetsStyles = css`
   .btn:active {
     transform: scale(0.97);
   }
-  /* Nas janelas, logo depois do título (o dobrartudo.js põe) */
+  /* Nas janelas, logo depois do título (o fold-all.js põe) */
   .sheet .dobrar-linha.dt-janela {
     margin: -6px 0 8px;
   }

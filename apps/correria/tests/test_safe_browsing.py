@@ -7,8 +7,8 @@ import unittest.mock as mock
 import urllib.parse
 
 from integrations import safe_browsing as B
-from services import golpe
-from tests import test_servidor as TS
+from services import scam_signs
+from tests import test_server as TS
 from tests.base import ServidorFalso
 
 S = TS.S
@@ -121,7 +121,7 @@ class Check(unittest.TestCase):
 
     def test_in_the_answer(self):
         checker = self.use("entrega-lojaazul.com.br/")
-        r = golpe.conferir(f"Pague em {BAD}", lambda site: "2013-05-02", da_lista=checker.lines(BAD))
+        r = scam_signs.conferir(f"Pague em {BAD}", lambda site: "2013-05-02", da_lista=checker.lines(BAD))
         self.assertIn("**1 sinal de golpe**", r["texto"])
         self.assertIn("Não toque no link", r["texto"])
 
@@ -150,7 +150,7 @@ class Key(TS.Base):
         S.salvar_config({"ia_on": False, "safe_browsing_key": KEY})
         google = FakeGoogle("entrega-lojaazul.com.br/")
         self.addCleanup(google.fechar)
-        with mock.patch.object(B, "API", google.url), mock.patch.object(golpe, "criado_em", return_value=None):
+        with mock.patch.object(B, "API", google.url), mock.patch.object(scam_signs, "criado_em", return_value=None):
             self.assertIn("está na lista do Google", S.texto_e_golpe({"mensagem": f"Pague em {BAD}"}))
 
 

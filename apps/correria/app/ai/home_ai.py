@@ -7,14 +7,14 @@ import re
 import secrets
 import time
 import urllib.request
-from shared import uso
+from shared import usage_estimate
 from datetime import datetime
 
 from integrations import apps
-from ai import direto
-from ai import ia_correria as ia
+from ai import direct
+from ai import ai_correria as ia
 from ai import openrouter
-from ai import provedores
+from ai import provider_apis
 from ai import answer, providers
 from integrations import home_assistant
 from services import config
@@ -87,7 +87,7 @@ def _chamar_ia(instrucoes):
                 msg = ""
             except (http.client.HTTPException, OSError):
                 msg = "UNAVAILABLE"  # A recusa que chegou cortada não diz o motivo: tenta sem, mas não culpa a estrutura
-            if uso.resultado(msg) == "cota":  # sem cota: não é da estrutura, e sem ela também não iria
+            if usage_estimate.resultado(msg) == "cota":  # sem cota: não é da estrutura, e sem ela também não iria
                 raise falhou(apps.LIMITE, msg) from None
             # Qualquer outro erro tenta sem a estrutura: o provedor pode recusar o esquema com o erro cru dele (o INVALID_ARGUMENT). Só o
             # passageiro não deixa essa IA sem a estrutura
@@ -125,11 +125,11 @@ def pesquisar_direto(c, prov, pesquisa):
     em «Para pesquisar na internet»: o texto, com as fontes no fim (levanta ia.ErroIA)."""
     modelo, comeco = c[f"{prov}_modelo"], time.time()
     try:
-        r = provedores.pesquisar(prov, c[f"{prov}_chave"], modelo, provedores.limpar(pesquisa), direto.GEMINI_PESQUISA)
-    except provedores.ErroProvedor as e:
+        r = provider_apis.pesquisar(prov, c[f"{prov}_chave"], modelo, provider_apis.limpar(pesquisa), direct.GEMINI_PESQUISA)
+    except provider_apis.ErroProvedor as e:
         providers.registrar_direta(f"pesquisa:{prov}", e.uso.get("modelo") or modelo, e.uso, time.time() - comeco, e.tecnico)
         settings.log(f"IA ({modelo}): a pesquisa na internet não deu certo: {e.tecnico}")
-        raise ia.ErroIA(direto.frase(e), e.tecnico) from None
+        raise ia.ErroIA(direct.frase(e), e.tecnico) from None
     providers.registrar_direta(f"pesquisa:{prov}", r.get("modelo") or modelo, r["uso"], time.time() - comeco, None)
     fontes = "\n".join(f"- {x['titulo']}: {x['url']}" for x in (r.get("fontes") or [])[:8])
     return (str(r["texto"]).strip() + (f"\n\nFontes:\n{fontes}" if fontes else ""))[:6000]
@@ -139,7 +139,7 @@ def pesquisar_internet(pesquisa):
     """A pesquisa na internet da conversa da tela, pela IA "Para pesquisar na internet" (vazia: a de conversar), que
     precisa ter a busca na web ligada no Home Assistant. Com o Tavily ligado e com créditos, ele vem antes, e ela só entra se ele não achar. Devolve o
     texto do que achou (levanta ia.ErroIA)."""
-    found = context.TAVILY.search(provedores.limpar(pesquisa))
+    found = context.TAVILY.search(provider_apis.limpar(pesquisa))
     if found:
         return found
     c = config.ler_config()
@@ -184,7 +184,7 @@ SEM_MIDIA = "A pasta media do Home Assistant não está à mão. Atualize o Corr
 def ler_arquivo_ia(anexo, pergunta, who=None):
     """O que há na foto ou no PDF à mão, pela IA «Para ler fotos e PDFs» (vazia: a de conversar); levanta ia.ErroIA. who: (a IA, a entidade),
     no lugar da escolhida."""
-    fotos = [a for a in (anexo if isinstance(anexo, list) else [anexo]) if isinstance(a, dict) and a.get("b64")][-provedores.MAX_ANEXOS:]
+    fotos = [a for a in (anexo if isinstance(anexo, list) else [anexo]) if isinstance(a, dict) and a.get("b64")][-provider_apis.MAX_ANEXOS:]
     if not fotos:
         raise ia.ErroIA("Não há arquivo nesta conversa.")
     c = config.ler_config()
@@ -194,16 +194,16 @@ def ler_arquivo_ia(anexo, pergunta, who=None):
     if prov != "ha":
         modelo = c[f"{prov}_modelo"]
         try:
-            anexos = provedores.conferir_anexos([{"nome": a.get("nome"), "tipo": a.get("tipo"), "base64": str(a["b64"])} for a in fotos])
-            texto, uso_, modelo = provedores.gerar(prov, c[f"{prov}_chave"], modelo, instr, anexos=anexos)
-        except (provedores.ErroProvedor, ValueError) as e:
+            anexos = provider_apis.conferir_anexos([{"nome": a.get("nome"), "tipo": a.get("tipo"), "base64": str(a["b64"])} for a in fotos])
+            texto, uso_, modelo = provider_apis.gerar(prov, c[f"{prov}_chave"], modelo, instr, anexos=anexos)
+        except (provider_apis.ErroProvedor, ValueError) as e:
             tecnico, gasto = getattr(e, "tecnico", str(e)), getattr(e, "uso", {})
             providers.registrar_direta(f"arquivo:{prov}", gasto.get("modelo") or modelo, gasto, time.time() - comeco, tecnico)
             settings.log(f"IA ({modelo}): a leitura do arquivo não deu certo: {tecnico}")
             other = openrouter.fallback(c, e)
             if other:
                 return ler_arquivo_ia(anexo, pergunta, (other, c["ia_entidade"] if other == "ha" else "")) + f"\n\n({answer.fallback_note(other)})"
-            raise ia.ErroIA(direto.frase(e) if isinstance(e, provedores.ErroProvedor) else str(e), tecnico) from None
+            raise ia.ErroIA(direct.frase(e) if isinstance(e, provider_apis.ErroProvedor) else str(e), tecnico) from None
         providers.registrar_direta(f"arquivo:{prov}", modelo, uso_, time.time() - comeco, None)
         return str(texto).strip()[:6000]
     if not settings.TOKEN:
@@ -222,7 +222,7 @@ def ler_arquivo_ia(anexo, pergunta, who=None):
         os.makedirs(pasta, exist_ok=True)
         for a in fotos:
             tipo = str(a.get("tipo") or "")
-            if tipo not in provedores.TIPOS_ANEXO:
+            if tipo not in provider_apis.TIPOS_ANEXO:
                 continue
             arq = f"{secrets.token_hex(8)}.{tipo.split('/')[-1].replace('jpeg', 'jpg')}"
             tmps.append(os.path.join(pasta, arq))

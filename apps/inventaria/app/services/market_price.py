@@ -2,8 +2,8 @@
 import re
 import threading
 
-from services import conserto
-from services import seguro
+from services import repair_or_replace
+from services import insurance
 from ai import requests_inventaria as requests, usage, web_photos
 from data import clean, files, restore, store
 from helpers import dates
@@ -244,7 +244,7 @@ def merc_lote_start(body: dict) -> dict:
                      serpapi=image_search.serpapi_mercado_on())
 
 
-# ---------- Consertar ou trocar? Junta o que o app já sabe do item; as contas são do conserto.py, e a
+# ---------- Consertar ou trocar? Junta o que o app já sabe do item; as contas são do repair_or_replace.py, e a
 # ferramenta do CorrerIA usa a mesma resposta. O preço de um novo vem da mesma busca do Preço de mercado, e só quando a pessoa pede.
 def mercado_ligado() -> bool:
     return requests.ai_enabled() or image_search.serpapi_mercado_on()
@@ -257,7 +257,7 @@ def conserto_vale(it) -> bool:
 
 def conserto_dia(it) -> str:
     """O dia da compra (AAAA-MM-DD), quando o app sabe: o que chegou, a nota lida ou o anexo lido. Senão, vazio."""
-    return clean.anexo_dia(it.get("arrived")) or clean.anexo_dia(seguro.compra(it)[1])
+    return clean.anexo_dia(it.get("arrived")) or clean.anexo_dia(insurance.compra(it)[1])
 
 
 def conserto_de(iid: str, preco=None) -> dict:
@@ -269,7 +269,7 @@ def conserto_de(iid: str, preco=None) -> dict:
         raise settings.ApiError(400, "O Consertar ou trocar não vale para consumíveis nem para imóveis.")
     hoje, veiculo = news.news_today(), it.get("cat") == "veiculos"
     m = merc_of(it["id"]) if mercado_ligado() else {}
-    m = m if conserto.recente(m.get("at"), hoje) else {}
+    m = m if repair_or_replace.recente(m.get("at"), hoje) else {}
     vale = enabled.item_hoje(it, gerencia.gerencia_taxas() if enabled.deprec_enabled() else {}) / family.quantos(it.get("qty"))
     dias, prazo = warranty.warranty_days(it, hoje), warranty.prazo_devolver(it, hoje)
     feitos = resolvia.resolvia_consertos(it["id"])
@@ -279,17 +279,17 @@ def conserto_de(iid: str, preco=None) -> dict:
     out = {
         "usado": {"valor": m["preco_medio"], "de": "mercado", "em": m["at"][:10]} if m.get("preco_medio") else {"valor": round(vale, 2), "de": "item", "em": ""} if vale else None,
         "novo": {"valor": m["preco_novo"], "em": m["at"][:10]} if m.get("preco_novo") and not veiculo else None,
-        "idade": conserto.idade(conserto_dia(it), min(datas, default=""), hoje),
+        "idade": repair_or_replace.idade(conserto_dia(it), min(datas, default=""), hoje),
         # Cartao: a do fabricante acabou, e vale a do cartão, com o bilhete
         "garantia": {"ate": warranty.garantia_ate(it), "dias": dias, **({"cartao": True} if warranty.garantia_ate(it) != it.get("warranty") and it["warranty"] < hoje.isoformat() else {})}
         if dias is not None else None,
         "prazo": {"tipo": prazo[0], "ate": prazo[1]} if prazo else None,
         "servico": {"quem": serv["nome"] or "quem consertou", "ate": serv["garantia"]} if serv else None,
         "gasto": {"valor": round(sum(pagos), 2), "vezes": len(pagos)} if pagos else None,
-        "vida": conserto.VIDA.get(it.get("cat")) or 0,
+        "vida": repair_or_replace.VIDA.get(it.get("cat")) or 0,
         "pesquisar": mercado_ligado() and not veiculo and not m.get("preco_novo"),  # o botão que procura o preço de um novo
     }
-    out["palpite"] = conserto.palpite(preco, out) if preco else None
+    out["palpite"] = repair_or_replace.palpite(preco, out) if preco else None
     return out
 
 

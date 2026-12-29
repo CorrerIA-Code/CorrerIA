@@ -10,7 +10,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 COPY app/ /app/
-# as Novidades da versão, no Sobre (novidades.py)
+# as Novidades da versão, no Sobre (release_notes.py)
 COPY CHANGELOG.md /app/CHANGELOG.md
 # o manual, para a Conversa responder «Como faço para…?» (manual.py)
 COPY DOCS.md /app/DOCS.md

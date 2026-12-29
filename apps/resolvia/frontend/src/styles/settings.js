@@ -452,7 +452,7 @@ export const settingsStyles = css`
     min-width: 0;
     padding: 0 10px;
   }
-  /* O ícone do Criar backup e do Ver backups fica; o semcorte.js quebra o nome antes */
+  /* O ícone do Criar backup e do Ver backups fica; o no-clipping.js quebra o nome antes */
   @media (min-width: 1000px) {    #dados .sec-actions.two .btn {
       width: 280px;
     }

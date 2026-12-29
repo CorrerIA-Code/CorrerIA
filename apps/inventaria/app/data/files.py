@@ -1,12 +1,12 @@
 """Ler e gravar arquivos sem deixar nada pela metade."""
-from shared import banco
+from shared import database
 import json
 import os
 import secrets
 
 from data import store
 from helpers import text_inventaria as text_mod
-from shared import arquivos
+from shared import safe_files
 
 
 def free_code(wanted, used: set) -> str:
@@ -51,12 +51,12 @@ def write_json_atomic(path: str, obj) -> None:
     if path in store.DO_BANCO:
         try:
             store.BANCO.gravar(store.DO_BANCO[path], obj)
-        except banco.Estragou as e:  # para quem grava, é o disco com defeito
+        except database.Estragou as e:  # para quem grava, é o disco com defeito
             raise OSError(str(e)) from e
         return
-    arquivos.gravar(path, json.dumps(obj, ensure_ascii=False, indent=1))
+    safe_files.gravar(path, json.dumps(obj, ensure_ascii=False, indent=1))
 
 
 def write_private(path: str, text: str) -> None:
     """As chaves e os arquivos com a chave na pasta share."""
-    arquivos.gravar(path, text, 0o600)
+    safe_files.gravar(path, text, 0o600)

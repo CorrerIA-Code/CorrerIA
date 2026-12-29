@@ -1,13 +1,13 @@
 // O que o app avisa: o Lembrar alguém, os recados dos outros apps e o próximo compromisso num sensor.
-import { NextSensor } from "../integrations/proximo.js";
+import { NextSensor } from "../integrations/next-sensor.js";
 import { ingressUrl } from "./home.js";
-import { Lembrar } from "../shared/lembrar.js";
-import { Recados } from "../shared/recados.js";
+import { Lembrar } from "../shared/remind.js";
+import { Recados } from "../shared/app-messages.js";
 import { log } from "../shared/http.js";
 import { HA_REST, TOKEN, DATA_DIR, SHARE_DIR, store, ha } from "./context.js";
 import { home, ferramentas } from "./wiring.js";
 
-// O que este app e o ResolvIA mandam um ao outro espera o que estava fechado (shared/recados.js)
+// O que este app e o ResolvIA mandam um ao outro espera o que estava fechado (shared/app-messages.js)
 export const recados = new Recados({
   app: "cronologia",
   outro: "resolvia",
@@ -21,7 +21,7 @@ export const recados = new Recados({
     store.flush(); // o recado já está anotado como feito: os pontos não esperam a próxima gravação (a luz pode cair)
   },
 });
-// Lembrar alguém: uma rotina ou manutenção que falta, no celular da pessoa, com Concluir e Mais tarde (shared/lembrar.js, igual no ResolvIA). A
+// Lembrar alguém: uma rotina ou manutenção que falta, no celular da pessoa, com Concluir e Mais tarde (shared/remind.js, igual no ResolvIA). A
 // chave é a da ocorrência, a do Feito
 export const lembrar = new Lembrar({
   app: "CronologIA",

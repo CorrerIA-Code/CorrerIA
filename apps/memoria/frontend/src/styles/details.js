@@ -127,7 +127,7 @@ export const detailsStyles = css`
     color: var(--rv-muted);
     line-height: 1.45;
   }
-  /* the boxes open the sheet of selectsheet.js, never the window of the phone */
+  /* the boxes open the sheet of select-sheet.js, never the window of the phone */
   select:not([multiple]) {
     pointer-events: none;
     text-overflow: ellipsis;
@@ -365,7 +365,7 @@ export const detailsStyles = css`
     grid-column: 1 / -1;
   }
 
-  /* O contorno só com o teclado (o data-foco="teclado" que o teclas.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
+  /* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
      linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
      borda). */
   .more-row:focus-visible,
@@ -483,7 +483,7 @@ export const detailsStyles = css`
     .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
   }
   
-  /* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+  /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
     :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn) { position: relative; }
     :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }

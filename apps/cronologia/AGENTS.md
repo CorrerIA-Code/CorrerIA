@@ -13,9 +13,9 @@ por IA.
 - **A tela** é Lit, em componentes e mixins de `frontend/src/`. O `rootfs/app/www/` e o `preview/` são gerados pelo
   `tools/build.py cronologia`: não se editam.
 - **Os eventos** moram no calendário (do Home Assistant, do site ou do Google), com a marca do app na descrição (`parseKind`,
-  `services/kinds.js`). O resto fica no banco `/data/cronologia.db`, só pelo `shared/node/banco.js`.
+  `services/kinds.js`). O resto fica no banco `/data/cronologia.db`, só pelo `shared/node/database.js`.
 - **Quem abre**: a casa toda (`panel_admin: false`), porque a agenda é de todos. É conferido a cada pedido da tela e na ligação `/ws`
-  (`shared/node/acesso.js`; na tela, `shared/lit/acesso.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`).
+  (`shared/node/access.js`; na tela, `shared/lit/access.js`). **Uma rota nova da tela entra no `daTela`, depois da barreira** (`acesso.entrar`).
 - **O que é de administrador**: importar, restaurar, apagar tudo e a chave dos voos (`SO_QUEM_ADMINISTRA`, no `routes/session.js`). Para adicionar
   calendários e integrações do Home Assistant, a tela leva até ele, que pede a permissão.
 
@@ -27,7 +27,7 @@ CRONOLOGIA_DEV=1 HA_WS_URL=ws://127.0.0.1:8123/api/websocket HA_REST_URL=http://
   DATA_DIR=/tmp/cr/data SHARE_DIR=/tmp/cr/share MEDIA_DIR=/tmp/cr/media PORT=8099 node rootfs/app/server.js
 ```
 
-Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/prints_readme.py`.
+Sem servidor: a prévia que o build faz em `preview/`. As capturas do README: `tools/readme_shots.py`.
 
 ## O que mais escapa aqui
 

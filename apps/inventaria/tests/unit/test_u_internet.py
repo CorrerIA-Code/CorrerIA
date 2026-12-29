@@ -235,8 +235,8 @@ class Baixar(Base):
         return str(cm.exception)
 
     def test_pagina_com_tipo_e_conteudo(self):
-        url, tipo, corpo = S.web_get(self.site.base + "produto-a.html", 100000, "text/html")
-        self.assertEqual((url, tipo), (self.site.base + "produto-a.html", "text/html"))
+        url, tipo, corpo = S.web_get(self.site.base + "product-a.html", 100000, "text/html")
+        self.assertEqual((url, tipo), (self.site.base + "product-a.html", "text/html"))
         self.assertIn(b'og:image" content="/img/a2.png"', corpo)
 
     def test_redirecionamento_relativo(self):
@@ -295,7 +295,7 @@ class Baixar(Base):
         self.assertEqual(self.erro(self.loja.base + "sem-tamanho", max_bytes=1000), "arquivo grande demais")
 
     def test_gzip_e_descompactado(self):
-        _, _tipo, corpo = S.web_get(self.site.base + "produto-d.html", 100000, "text/html")
+        _, _tipo, corpo = S.web_get(self.site.base + "product-d.html", 100000, "text/html")
         self.assertTrue(corpo.startswith(b"<html>"), corpo[:20])
         self.assertIn(b"/img/d.jpg", corpo)
 
@@ -339,7 +339,7 @@ class Baixar(Base):
         self.assertEqual(self.loja.pedidos[-1][0], "/")
 
     def test_esquema_em_maiusculas(self):
-        url = self.site.base.replace("http://", "HTTP://") + "produto-b.html"
+        url = self.site.base.replace("http://", "HTTP://") + "product-b.html"
         self.assertIn(b"b.webp", S.web_get(url, 100000, "*/*")[2])
 
     def test_site_fora_do_ar(self):
@@ -461,7 +461,7 @@ class FotosDaPagina(Base):
         self.assertEqual(S.page_images(self.loja.base + "ruins.html")[1], [self.loja.base + "boa.jpg"])
 
     def test_pagina_sem_foto(self):
-        self.assertEqual(S.page_images(self.site.base + "semfoto.html"), (self.site.base + "semfoto.html", []))
+        self.assertEqual(S.page_images(self.site.base + "no_photo.html"), (self.site.base + "no_photo.html", []))
 
     def test_html_quebrado_e_bytes_estranhos_nao_derrubam(self):
         self.loja.pagina("/quebrada.html", b'<html><head>\xff\xfe<meta property="og:image" content="/q.jpg"><<<>>><script type="application/ld+json">{quebrado'
@@ -469,7 +469,7 @@ class FotosDaPagina(Base):
         self.assertEqual(S.page_images(self.loja.base + "quebrada.html")[1], [self.loja.base + "q.jpg"])
 
     def test_foto_pequena_ainda_e_listada(self):
-        self.assertEqual(S.page_images(self.site.base + "pequena.html")[1], [self.site.base + "img/tiny.png"], "quem descarta é a conferência da foto")
+        self.assertEqual(S.page_images(self.site.base + "small.html")[1], [self.site.base + "img/tiny.png"], "quem descarta é a conferência da foto")
 
 
 # ---------------------------------------------------------------------------- tipo e tamanho das fotos
@@ -816,7 +816,7 @@ class CicloDaBusca(Base):
 
     def test_erro_inesperado_vira_mensagem_generica(self):
         with mock.patch.object(S, "page_images", side_effect=RuntimeError("defeito")):
-            _, job = self.rodar({"paginas": [self.site.base + "produto-a.html"]})
+            _, job = self.rodar({"paginas": [self.site.base + "product-a.html"]})
         self.assertEqual((job["stage"], job["msg"]), ("error", "Não consegui buscar agora. Tente de novo em instantes."))
 
     def test_cancelada_antes_das_fotos_nao_baixa_nada(self):
@@ -824,7 +824,7 @@ class CicloDaBusca(Base):
 
         def achou(*a):
             S.WEB_JOBS[jid]["cancelled"] = True
-            return {"pages": [self.site.base + "produto-a.html"], "images": [], "product": {"name": "Cafeteira"}}
+            return {"pages": [self.site.base + "product-a.html"], "images": [], "product": {"name": "Cafeteira"}}
         S.WEB_JOBS[jid] = {"stage": "busy", "msg": "", "results": [], "at": time.time()}
         with mock.patch.object(S, "ai_find_pages", achou), mock.patch.object(S, "page_images") as pagina:
             S._web_job_run(jid, "Cafeteira", "", "", "1")
@@ -839,7 +839,7 @@ class CicloDaBusca(Base):
             S.WEB_JOBS[jid]["cancelled"] = True  # logo depois de gravar a primeira foto
             return real(url)
         with mock.patch.object(S, "site_of", site_e_cancela):
-            _, job = self.rodar({"paginas": [self.site.base + "produto-a.html", self.site.base + "produto-b.html"]})
+            _, job = self.rodar({"paginas": [self.site.base + "product-a.html", self.site.base + "product-b.html"]})
         self.assertTrue(job["cancelled"], "cancelou depois de gravar a primeira foto")
         self.assertEqual(job["stage"], "busy", "cancelada não vira pronta")
         self.assertEqual(len(job.get("results") or []), 0)
@@ -870,16 +870,16 @@ class CicloDaBusca(Base):
         self.assertEqual([r["image"] for r in job["results"]], [self.loja.base + f"foto/{n}.jpg" for n in (0, 1, "x", 2, 3)])
 
     def test_campos_de_cada_foto_e_os_arquivos(self):
-        jid, job = self.rodar({"paginas": [self.site.base + "produto-b.html"], "imagens": [self.site.base + "img/e.jpg"]})
+        jid, job = self.rodar({"paginas": [self.site.base + "product-b.html"], "imagens": [self.site.base + "img/e.jpg"]})
         self.assertEqual(job["results"], [
-            {"n": 0, "kind": "webp", "image": self.site.base + "img/b.webp", "page": self.site.base + "produto-b.html", "site": "127.0.0.1", "w": 700, "h": 700},
+            {"n": 0, "kind": "webp", "image": self.site.base + "img/b.webp", "page": self.site.base + "product-b.html", "site": "127.0.0.1", "w": 700, "h": 700},
             {"n": 1, "kind": "jpeg", "image": self.site.base + "img/e.jpg", "page": "", "site": "127.0.0.1", "w": 900, "h": 700}])
         self.assertEqual(self.arquivos(jid), [f"web-{jid}-0.webp", f"web-{jid}-1.jpg"])
         with open(os.path.join(S.TMP_DIR, f"web-{jid}-1.jpg"), "rb") as f:
             self.assertEqual(f.read(), arquivo("e.jpg"))
 
     def test_estado_da_busca_pela_rota(self):
-        jid, _ = self.rodar({"paginas": [self.site.base + "produto-b.html"], "produto": {"nome": "Cafeteira"}})
+        jid, _ = self.rodar({"paginas": [self.site.base + "product-b.html"], "produto": {"nome": "Cafeteira"}})
         h = Resposta()
         S.r_web_status(h, jid, {})
         status, obj = h.enviado[0]
@@ -887,14 +887,14 @@ class CicloDaBusca(Base):
         self.assertEqual((obj["stage"], obj["product"]["name"], len(obj["results"])), ("done", "Cafeteira", 1))
 
     def test_foto_da_busca_pela_rota(self):
-        jid, _ = self.rodar({"paginas": [self.site.base + "produto-b.html"]})
+        jid, _ = self.rodar({"paginas": [self.site.base + "product-b.html"]})
         h = Resposta()
         S.r_web_image(h, jid, "0", {})
         self.assertEqual(h.arquivos, [(os.path.join(S.TMP_DIR, f"web-{jid}-0.webp"), "image/webp", "no-store")])
         self.assertApiError(404, S.r_web_image, h, jid, "5", {}, msg_part="Foto não encontrada")
 
     def test_cancelar_busca_terminada_apaga_tudo(self):
-        jid, _ = self.rodar({"paginas": [self.site.base + "produto-b.html"]})
+        jid, _ = self.rodar({"paginas": [self.site.base + "product-b.html"]})
         h = Resposta()
         S.r_web_cancel(h, jid, {})
         self.assertEqual(h.enviado, [(200, {"ok": True})])
@@ -913,7 +913,7 @@ class CicloDaBusca(Base):
         self.assertEqual(h.enviado, [(200, {"ok": True})])
 
     def test_limpeza_mantem_as_recentes(self):
-        jid, _ = self.rodar({"paginas": [self.site.base + "produto-b.html"]})
+        jid, _ = self.rodar({"paginas": [self.site.base + "product-b.html"]})
         S.web_jobs_cleanup()
         self.assertIn(jid, S.WEB_JOBS)
         self.assertEqual(len(self.arquivos(jid)), 1)
@@ -934,7 +934,7 @@ class CicloDaBusca(Base):
         self.assertEqual(S._web_job_files("a" * 16), [])
 
     def test_ia_desligada_no_meio_da_busca(self):
-        resposta = json.dumps({"paginas": [self.site.base + "produto-b.html"], "produto": {"nome": "Cafeteira"}})
+        resposta = json.dumps({"paginas": [self.site.base + "product-b.html"], "produto": {"nome": "Cafeteira"}})
 
         def desliga_e_responde(kind, payload):
             self.store.settings["ai"] = False

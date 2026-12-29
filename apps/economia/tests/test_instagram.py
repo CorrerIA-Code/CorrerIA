@@ -4,7 +4,7 @@ com Instagram, a leitura pela IA guardada até vencer, e a chave que nunca vai p
 import json
 from datetime import datetime, timedelta, timezone
 
-from apoio import Cenario, categoria
+from support import Cenario, categoria
 
 IG = "17841400000000001"
 TOKEN = "EAAG-chave-do-instagram-secreta"
@@ -236,7 +236,7 @@ class Bordas(Base):
     def test_ia_que_falha_para_a_loja(self):
         S, ha = self.S, self.ha
         self.chave()
-        ha.responde_ia(("Ler os encartes", "Legenda do post", "Solaris"), __import__("ha_falso").Erro(500, "falhou"))
+        ha.responde_ia(("Ler os encartes", "Legenda do post", "Solaris"), __import__("fake_ha").Erro(500, "falhou"))
         cfg = self.config(lojas={"adicionar": [{"nome": "Solaris", "categoria": "mercados", "site": "@solaris_oficial"}]})
         self.assertEqual(S.busca_instagram(cfg, ["mercados"], {}), [])
         self.assertEqual(len(ha.chamadas_ia), 1, "a IA falhou: não tenta o outro post da mesma loja")

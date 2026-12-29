@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 import facade
-from apoio import APP, CEP, NOMES_VOCAB, LojasFalsas, ean13, limpa, porta_livre, prod, servidor
+from support import APP, CEP, NOMES_VOCAB, LojasFalsas, ean13, limpa, porta_livre, prod, servidor
 
 
 def ip_da_maquina():
@@ -95,7 +95,7 @@ class Pagina(Servidor):
         self.assertEqual(fonte[:4], b"wOFF")
 
     def test_mais_e_um_menu(self):
-        """Mais é um menu (Casa, Lojas, Reposição desde a 1.46.0, Configurações e Sobre por último); as abas são só as de Configurações, e nenhum
+        """Mais é um menu (Casa, Lojas, Reposição, Configurações e Sobre por último); as abas são só as de Configurações, e nenhum
         texto da página ou do servidor manda para o caminho antigo (Mais › Integrações, Mais › Opções)."""
         st, html = self.pede("GET", "/")
         self.assertEqual(st, 200)

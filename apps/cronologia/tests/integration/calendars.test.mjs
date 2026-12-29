@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { tmpDir } from "../helpers.mjs";
-import { noDiaCerto } from "../../rootfs/app/helpers/repeticao.js";
+import { noDiaCerto } from "../../rootfs/app/helpers/recurrence.js";
 
 const P = "calendar.pessoal";
 

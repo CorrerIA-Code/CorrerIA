@@ -1,8 +1,8 @@
 // As fotos das folhas e os desenhos dos emojis do relatório.
 import { readRaw } from "../shared/voice.js";
-import { ocultos } from "../services/privado.js";
+import { ocultos } from "../services/private.js";
 import { marcaDaFoto } from "../helpers/links.js";
-import { MAX_FOTO, medidaDoJpeg } from "../data/fotos.js";
+import { MAX_FOTO, medidaDoJpeg } from "../data/photos.js";
 import { log, SEC_HEADERS, sendJson } from "../shared/http.js";
 import { store, emojis, fotos, usuarioDe, dizer } from "../services/context.js";
 import { paginas } from "./ai.js";

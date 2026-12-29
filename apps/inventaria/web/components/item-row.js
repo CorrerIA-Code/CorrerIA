@@ -183,7 +183,7 @@ export const anel = (feitos, total, tom = "") => {
   const c = 2 * Math.PI * 15, v = total ? Math.min(1, feitos / total) : 1, rot = `${int(feitos)}/${int(total)}`;
   return html`<span class="anel${tom ? ` ${tom}` : v >= 1 ? " ok" : ""}${rot.length > 5 ? " longo" : ""}" role="img" aria-label="${int(feitos)} de ${int(total)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>${v > 0 ? svg`<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}"/>` : ""}</svg><b>${rot}</b></span>`;
 };
-// A janela de uma caixa de seleção (selectsheet.js) abre com o ícone do que se escolhe, como as seções
+// A janela de uma caixa de seleção (select-sheet.js) abre com o ícone do que se escolhe, como as seções
 export const SS_IC = { "search-tipo": "layers", "search-room": "rooms", "search-cat": "grid", "search-emp": "eye", "ai-entity": "camera", "ai-search": "search", "ai-chat": "chat",
   "voice-stt": "mic", room: "rooms", cat: "grid", "news-hora": "clock", "recall-hora": "clock" };
 if (window.__selectSheet) window.__selectSheet.icon = (sel) => {

@@ -1,5 +1,5 @@
 // As folhas e os blocos.
-import { vencendoIn } from "../integrations/vencendo.js";
+import { vencendoIn } from "../integrations/expiring.js";
 import { store } from "../services/context.js";
 import { inventaria, broadcast } from "../services/wiring.js";
 import { paraTela, equipsDaTela } from "../integrations/inventory-screen.js";

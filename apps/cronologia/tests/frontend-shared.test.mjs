@@ -1,18 +1,18 @@
 // frontend/src: usage-panel.js (Uso da IA), look.js (Aparência), swipe.js (arrastar para trocar de aba)
-// (iguais no ResolvIA) and datapanel.js (Mais › Dados).
+// (iguais no ResolvIA) and data-panel.js (Mais › Dados).
 import "./_lit.mjs";
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../frontend/vendor/lit-all.min.js";
 import { text, click, labels, controls, render, fakeApi, hostOf } from "./_lit.mjs";
 import { usagePanel, kTokens, usageStyles } from "../frontend/src/shared/usage-panel.js";
-import { USO_NOMES } from "../frontend/src/helpers/uso-nomes.js";
+import { USO_NOMES } from "../frontend/src/helpers/usage-names.js";
 import { themePicker, colorPicker, lookStyles, colorOfDay } from "../frontend/src/shared/look.js";
 import { swipeStart, swipeEnd, slideIn } from "../frontend/src/shared/swipe.js";
-import { DataMixin } from "../frontend/src/screens/settings/datapanel.js";
-import { DadosAvisoMixin } from "../frontend/src/shared/dados-aviso.js";
-import { ApagadosMixin } from "../frontend/src/screens/settings/apagados.js";
-import { CopiasMixin } from "../frontend/src/screens/settings/copias.js";
+import { DataMixin } from "../frontend/src/screens/settings/data-panel.js";
+import { DadosAvisoMixin } from "../frontend/src/shared/data-notice.js";
+import { ApagadosMixin } from "../frontend/src/screens/settings/deleted.js";
+import { CopiasMixin } from "../frontend/src/screens/settings/old-copies.js";
 import { at as local } from "./helpers.mjs";
 
 const NOW = local(2026, 11, 2, 15, 30); // a Monday
@@ -304,7 +304,7 @@ describe("swipe", () => {
   });
 });
 
-// ------------------------------------------------------------------ datapanel.js
+// ------------------------------------------------------------------ data-panel.js
 
 describe("data panel: Mais › Dados", () => {
   class Base extends DadosAvisoMixin(hostOf(DataMixin, ApagadosMixin, CopiasMixin)) {
@@ -352,7 +352,7 @@ describe("data panel: Mais › Dados", () => {
     await p._loadBackups();
     const v = p._renderDataPanel();
     assert.match(text(v), /Eventos \(CSV\).*Baixar CSV.*Agenda \(\.ics\).*Escolher.*Baixar JSON.*Baixar ZIP/);
-    // 1.128.0 (PADROES.md): Criar backup and Ver backups side by side; the list in the window Backups
+    // Criar backup and Ver backups side by side; the list in the window Backups
     assert.doesNotMatch(text(v), /cronologia-2026-11-01\.zip/);
     assert.match(text(v), /Criar backup Ver backups/);
     click(v, "Ver backups");

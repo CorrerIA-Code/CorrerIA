@@ -3,10 +3,10 @@ import time
 from datetime import datetime
 
 from integrations import apps
-from ai import ferramentas_correria as ferramentas
-from services import indicadores
+from ai import tools_correria as ferramentas
+from services import indicators
 from integrations import notebook
-from services import rondas
+from services import rounds
 import context
 from data import store
 from services import config, round_steps, state
@@ -90,13 +90,13 @@ def resumo_do_mes(hoje, abre="O resumo que o CorrerIA manda ao Gemini Notebook t
             v = now._ler_json(txt)
             # O indicadores diz como a casa está agora, com os meses à parte: o mês do resumo vem primeiro, com o nome dele. Em frases, com os nomes
             # e as unidades da tela Gráficos (o em_texto)
-            num = indicadores.limpar(v, ap) if nome == "indicadores" and isinstance(v, dict) and ("itens" in v or "mensal" in v) else None
+            num = indicators.limpar(v, ap) if nome == "indicadores" and isinstance(v, dict) and ("itens" in v or "mensal" in v) else None
         except Exception as e:  # noqa: BLE001
             settings.log(f"Resumo do mês: {ap['nome']} não respondeu ({e})")
             mudos.append(ap["nome"])
             continue
         if num:
-            corpo = indicadores.em_texto(num, mes, hoje)
+            corpo = indicators.em_texto(num, mes, hoje)
         else:  # sem o indicadores: o resumo ou o agora do app, como vier
             corpo = notebook.json_para_md(v) if isinstance(v, (dict, list)) else str(txt or "").strip()[:20000]
             corpo = corpo and f"### No dia {hoje:%d/%m/%Y}\n\n{corpo}"
@@ -110,7 +110,7 @@ def resumo_do_mes(hoje, abre="O resumo que o CorrerIA manda ao Gemini Notebook t
         feitas = {}
         for x in round_steps.historico_rondas():
             if str(x.get("em") or "")[:7] == mes:
-                n = (rondas.RONDAS.get(x.get("ronda")) or {}).get("nome") or str(x.get("ronda") or "")
+                n = (rounds.RONDAS.get(x.get("ronda")) or {}).get("nome") or str(x.get("ronda") or "")
                 feitas[n] = feitas.get(n, 0) + 1
         proprio.append("- Rondas feitas: " + (", ".join(f"{k} ({v})" for k, v in sorted(feitas.items())) or "nenhuma"))
     if c["ia_on"]:

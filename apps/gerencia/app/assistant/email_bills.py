@@ -4,9 +4,9 @@ import re
 from datetime import date
 from datetime import timedelta
 from services import calc
-from services import contasano
+from services import yearly_bills
 from integrations import emails
-from integrations import integracao
+from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
@@ -132,7 +132,7 @@ def a_baixar(d, it, hoje):
     """A conta a pagar (ou a receber) que esta linha do extrato parece quitar, ou None: o mesmo valor, até 10 dias, também nos fixos do mês."""
     di = date.fromisoformat(it["data"])
     perto = [l for l in calc.juntar_compra(calc.ocorrencias_periodo(d, di - timedelta(days=10), di + timedelta(days=10)))
-             if l.get("tipo") == it["tipo"] and not l.get("pago") and not l.get("cartao") and abs(contasano._liquido(l) - it["valor"]) < 0.01]
+             if l.get("tipo") == it["tipo"] and not l.get("pago") and not l.get("cartao") and abs(yearly_bills._liquido(l) - it["valor"]) < 0.01]
     return min(perto, key=lambda l: abs(((calc.parse_data(l.get("data")) or hoje) - di).days), default=None)
 
 
@@ -291,26 +291,26 @@ def lancar_email(d, it, a, fixo="", hoje=None):
                     m.update(pago=pg, data=i["data"])
                 m.pop("pulado", None)
             else:
-                m = {"id": integracao.uid(), "tipo": r.get("tipo", "despesa"), "descricao": r.get("descricao", i["descricao"]), "valor": i["valor"],
+                m = {"id": shared_data.uid(), "tipo": r.get("tipo", "despesa"), "descricao": r.get("descricao", i["descricao"]), "valor": i["valor"],
                      "categoria": i["categoria"] or r.get("categoria", ""), "conta": i["conta"], "cartao": base["cartao"], "data": i["data"],
                      "pago": pg, "obs": r.get("obs", ""), "recorrencia": r["id"], "competencia": ym}
                 d["lancamentos"].append(m)
             feitos.append(m)
             continue
         if i["parcelas_total"] and i["parcela_atual"]:
-            g = "g-" + integracao.uid()
+            g = "g-" + shared_data.uid()
             d0 = date.fromisoformat(i["data"])
             for p in range(i["parcela_atual"], i["parcelas_total"] + 1):  # as próximas parcelas também (o padrão da tela)
                 dt = calc._data_mes(d0.year, d0.month + (p - i["parcela_atual"]), d0.day).isoformat()
                 if p > i["parcela_atual"]:
                     base.pop("id_banco", None)  # o número do banco é só o desta parcela
-                l = dict(base, id=integracao.uid(), data=dt, parcela=f"{p}/{i['parcelas_total']}", grupo=g,
+                l = dict(base, id=shared_data.uid(), data=dt, parcela=f"{p}/{i['parcelas_total']}", grupo=g,
                          pago=_pago_email(d, i, dt, hoje, contas, pago) if p == i["parcela_atual"] else False)
                 d["lancamentos"].append(l)
                 if p == i["parcela_atual"]:
                     feitos.append(l)
         else:
-            l = dict(base, id=integracao.uid(), data=i["data"], pago=_pago_email(d, i, i["data"], hoje, contas, pago))
+            l = dict(base, id=shared_data.uid(), data=i["data"], pago=_pago_email(d, i, i["data"], hoje, contas, pago))
             d["lancamentos"].append(l)
             feitos.append(l)
     lancadas = {i["_k"] for i in escolhidas}

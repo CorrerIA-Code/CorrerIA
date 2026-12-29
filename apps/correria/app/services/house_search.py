@@ -1,19 +1,19 @@
 """Procurar na casa toda."""
 
 from integrations import apps
-from services import procurar
+from services import search_apps
 import context
 from services import config
 from board import now
 
-# ---------------------------------------------------------------- Procurar na casa toda, sem IA (o procurar.py)
+# ---------------------------------------------------------------- Procurar na casa toda, sem IA (o search_apps.py)
 PROCURAR_SEG = 20
 
 
 def procurar_apps():
     """Os apps ligados que respondem ao Procurar, na ordem da tela."""
     lista = {a["app"]: a for a in context.APPS.lista() if a.get("ferramentas")}
-    return [lista[k] for k in procurar.ORDEM if k in lista]
+    return [lista[k] for k in search_apps.ORDEM if k in lista]
 
 
 def procurar_na_casa(c, pessoa):
@@ -31,7 +31,7 @@ def procurar_na_casa(c, pessoa):
             return ""
         return now._ler_json(txt) or txt
     try:
-        r = procurar.procura(a["app"], c.get("texto"), usar)
+        r = search_apps.procura(a["app"], c.get("texto"), usar)
     except apps.ErroApp:
         return {"app": a["app"], "itens": [], "total": 0, "erro": True}
     painel = a.get("painel") or ""

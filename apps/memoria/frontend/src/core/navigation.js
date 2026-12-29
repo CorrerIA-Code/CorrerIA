@@ -1,5 +1,5 @@
 // As telas, as abas, o Voltar do celular e as janelas que abrem e fecham. Mixed into <memoria-app>.
-import { campoRecusado } from "../shared/teclado.js";
+import { campoRecusado } from "../shared/phone-keyboard.js";
 import { swipeStart, swipeEnd, slideIn } from "../shared/swipe.js";
 import { chatFresh } from "../shared/chat.js";
 import { IN_MORE } from "./keys.js";
@@ -28,7 +28,7 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
     return { name: "now" };
   }
 
-  /** As telas do Mais e as abas das Configurações pelo nome, para o abrecaminho.js. */
+  /** As telas do Mais e as abas das Configurações pelo nome, para o open-path.js. */
   _mapaTelas() {
     return {
       telas: [...(this._catsOn() ? [["/categorias", "Categorias"]] : []), ["/graficos", "Gráficos"], ["/relatorio", "Relatório"], ["/config", "Configurações"], ["/sobre", "Sobre"]],

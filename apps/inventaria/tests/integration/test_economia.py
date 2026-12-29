@@ -150,11 +150,11 @@ class ComprasNoEconomia(unittest.TestCase):
         self.assertEqual(self.app.post("api/economia/compras", {"item": self.creme["id"], "acao": "apagar"})[0], 400)
 
     def test_o_item_parecido_e_as_listas_prontas(self):
-        """1.86.0 (EconomIA 1.48.0): o nome do item de lá que casou, e as listas prontas, para o Pôr na lista perguntar."""
+        """O nome do item de lá que casou, e as listas prontas, para o Pôr na lista perguntar."""
         EconomiaFalso.estado = dict(EconomiaFalso.estado, item="  Creme de mãos   Lume 50 g ", listas=["Mercado", " Farmácia ", 7, "", "x" * 90])
         c = self.app.ok("GET", f"api/economia/compras?item={self.creme['id']}")["compras"]
         self.assertEqual((c["item"], c["listas"]), ("Creme de mãos Lume 50 g", ["Mercado", "Farmácia", "x" * 60]), "o que vem de lá é limpo")
-        # 1.203.0 (EconomIA 1.132.0): a lista padrão, limpa; outra coisa que não texto, nada
+        # A lista padrão, limpa; outra coisa que não texto, nada
         EconomiaFalso.estado = dict(EconomiaFalso.estado, lista_padrao="  Mercado   da semana ")
         self.assertEqual(self.app.ok("GET", f"api/economia/compras?item={self.creme['id']}")["compras"]["lista_padrao"], "Mercado da semana")
         EconomiaFalso.estado = dict(EconomiaFalso.estado, lista_padrao=7)

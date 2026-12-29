@@ -14,7 +14,7 @@ import { QUEM_REEMB, round2, ultimaConta } from "./entry-form-parts.js";
 import { aviso } from "./home.js";
 
 /* O reembolso que falta cair. A despesa guarda de quem (reembolso {a, nome, espera, prazo, pedido, entrada, voltou, ok, desistiu}); as parcelas de
-   uma compra são um só. As contas do reembolso.py: itens, entradas e avisos */
+   uma compra são um só. As contas do refund.py: itens, entradas e avisos */
 export const reembOn = () => S.d.ajustes.reembolsos === true;
 export const prazoReemb = x => x.a === 'plano' ? REEMB_PRAZO : x.prazo ?? REEMB_PRAZO;
 const quemReemb = x => x.nome || QUEM_REEMB.find(q => q[0] === x.a)[1];

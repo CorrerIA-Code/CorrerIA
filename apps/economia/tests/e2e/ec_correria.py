@@ -45,7 +45,7 @@ async def main():
             await espera(pg, "() => document.getElementById('correria').checked")
             await pg.wait_for_timeout(500)
             check(app.config_salva().get("correria") is True, "ligado e salvo")
-            # 1.121.0 (os textos da família): ligado e sem uso, o que fazer
+            # Ligado e sem uso, o que fazer
             check(await pg.text_content("#correriaUso") == "Nenhum pedido. Faça um pedido na Conversa do CorrerIA." and await pg.locator("#correriaUso").is_visible(), "sem uso: o que fazer")
             check(os.path.exists(arq), "ligar grava o arquivo que o CorrerIA lê")
             await card.screenshot(path=SHOTS + "/eccor-ligado.png")

@@ -1,8 +1,8 @@
 // A tela aberta (o WebSocket): quem é, o que pode pedir e as rotas de cada pedido.
 import { ingressUrl } from "../services/home.js";
 import { VERSION } from "../helpers/version.js";
-import { ler as lerNovidades } from "../shared/novidades.js";
-import { abre } from "../shared/acesso.js";
+import { ler as lerNovidades } from "../shared/release-notes.js";
+import { abre } from "../shared/access.js";
 import { asActor } from "../helpers/actor.js";
 import { SessionBase } from "../shared/session.js";
 import {
@@ -22,7 +22,7 @@ import { footballRoutes } from "./football.js";
 
 const NOVIDADES = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
 
-/** O que só quem administra o Home Assistant faz (shared/administra.js): Restaurar, Começar do zero e, a chave dos voos e a do futebol (o Importar é no /api/import). */
+/** O que só quem administra o Home Assistant faz (shared/admin-only.js): Restaurar, Começar do zero e, a chave dos voos e a do futebol (o Importar é no /api/import). */
 const SO_QUEM_ADMINISTRA = { "cronologia/versions/restore": "restaurar", "cronologia/backups/restore": "restaurar", "cronologia/data/reset": "zerar", "cronologia/voos/chave": "chaves", "cronologia/football/key": "chaves" };
 
 export class Session extends SessionBase {

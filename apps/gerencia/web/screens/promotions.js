@@ -13,7 +13,7 @@ import { conferirNumero } from "./home.js";
 import { juntarE, naoConferiu, progConf } from "./saving-tips.js";
 
 /* --------- Assinaturas em promoção: as assinaturas de vídeo, música e jogos que funcionam nos aparelhos do InventarIA, com o preço conferido na
-   página oficial (o servidor lê uma vez por dia; promocoes.py). Ficam no alto das Oportunidades; a nova (dos últimos 7 dias) entra também nos Avisos
+   página oficial (o servidor lê uma vez por dia; promotion_search.py). Ficam no alto das Oportunidades; a nova (dos últimos 7 dias) entra também nos Avisos
    da Agora. Vêm com as Dicas de economia e a IA. */
 // As Oportunidades ligam e desligam também as assinaturas em promoção
 export const oportOn = () => S.d.ajustes.oportunidades !== false;

@@ -3,9 +3,9 @@
 // chamamos /api/integracao/comodos e /api/integracao/itens.
 import fs from "node:fs";
 import path from "node:path";
-import { CORES_PESSOAS as CORES } from "./cor-pessoas.js"; // the palette of 12 (the same in every app)
+import { CORES_PESSOAS as CORES } from "./people-colors.js"; // the palette of 12 (the same in every app)
 
-import { deNovo } from "./de-novo.js";
+import { deNovo } from "./retry.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 /** O que a tela e a IA leem: o que o InventarIA disse ou, sem resposta dele, a frase da família (era «fetch failed»). */

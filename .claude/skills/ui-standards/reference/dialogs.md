@@ -45,7 +45,7 @@ As janelas que criam e editam: os campos, as Opções, o Salvar e o que falta. A
   a lixeira, fica preso no fim dela, com o fundo da janela, e o que rola passa por trás. O vão até o último campo continua
   18 px, e a linha em cima do pé só aparece enquanto há mais para baixo. O pé é o último da janela: nada embaixo dele, e o
   aviso de baixo nunca cobre os botões. Com a tela mais baixa que 420 px (o teclado aberto), ele rola com o resto. O
-  `shared/testing/python/pe.py` abre cada janela em 390, 320 e 1280 px e mede isso.
+  `shared/testing/python/window_footer.py` abre cada janela em 390, 320 e 1280 px e mede isso.
 - **Mudanças sem salvar**: numa janela com **Salvar**, mudou algo e tocou no X, fora da janela ou no Voltar: a pergunta «Salvar as mudanças?», com **Descartar** (vermelho) e **Salvar**. Tocar fora da pergunta continua
   editando; o Voltar de novo, com a pergunta aberta, fecha a janela sem salvar;
   sem mudança, fecha direto. No Voltar, o app volta para a entrada da janela com o `history.forward()`, que não cria

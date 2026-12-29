@@ -1,38 +1,38 @@
-import { openTab, openRoom, watchHaPath, haLink } from "./deeplink.js";
-import { paintFieldVals } from "../shared/campovalor.js";
+import { openTab, openRoom, watchHaPath, haLink } from "./deep-link.js";
+import { paintFieldVals } from "../shared/field-value.js";
 import { aboutPage } from "../shared/about.js";
 import { LitElement, html, nothing } from "../../vendor/lit-all.min.js";
-import { AcessoMixin } from "../shared/acesso.js";
-import { MemoriaIaMixin } from "../shared/memoria-ia.js";
-import { BuscaMixin, altoFechado } from "../shared/busca.js";
-import { GuardaMixin } from "../shared/guarda.js";
-import { DadosAvisoMixin } from "../shared/dados-aviso.js";
-import { JanelaMixin } from "./janela.js"; // A janela de cadastro sozinha, no Adicionar do CorrerIA
-import { CronoMixin } from "./crono.js";
-import { ComoSeFazMixin } from "../shared/como-se-faz.js";
-import { FilaMixin } from "./fila.js"; // O que foi anotado ou marcado sem conexão vai quando ela voltar
-import { SalvarMixin } from "./salvar.js"; // O adicionar, o salvar, o mover e o apagar, e as janelas que esperam o sim do servidor
+import { AcessoMixin } from "../shared/access.js";
+import { MemoriaIaMixin } from "../shared/ai-memory.js";
+import { BuscaMixin, altoFechado } from "../shared/search.js";
+import { GuardaMixin } from "../shared/unsaved-changes.js";
+import { DadosAvisoMixin } from "../shared/data-notice.js";
+import { JanelaMixin } from "./window-only.js"; // A janela de cadastro sozinha, no Adicionar do CorrerIA
+import { CronoMixin } from "./cronologia-tasks.js";
+import { ComoSeFazMixin } from "../shared/how-to.js";
+import { FilaMixin } from "./offline-queue.js"; // O que foi anotado ou marcado sem conexão vai quando ela voltar
+import { SalvarMixin } from "./save.js"; // O adicionar, o salvar, o mover e o apagar, e as janelas que esperam o sim do servidor
 import { ensureFonts } from "./fonts.js";
 import "../shared/accessibility.js"; // O leitor de tela e a linha que se move pelo teclado (o mesmo arquivo em todos os apps)
-import "../shared/teclas.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
-import "../shared/abanova.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
-import "../shared/appsdosite.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
-import "../shared/dobrartudo.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
-import "../shared/abrecaminho.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
-import "../shared/sempular.js"; // O título do cartão que fecha fica no lugar (o mesmo arquivo no MemorIA e no EconomIA)
-import "../shared/semcorte.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
-import { DataMixin } from "../screens/datapanel.js";
+import "../shared/keyboard-keys.js"; // O Tab e as setas no computador (o mesmo arquivo em todos os apps)
+import "../shared/new-tab.js"; // a tela numa aba nova pelo botão do meio (o mesmo arquivo em todos os apps)
+import "../shared/site-apps.js"; // a lista de apps no site do CorrerIA (o mesmo arquivo em todos os apps)
+import "../shared/fold-all.js"; // Abrir tudo e Fechar tudo (o mesmo arquivo em todos os apps)
+import "../shared/open-path.js"; // O Abrir do «Como faço para…?» (o mesmo arquivo em todos os apps)
+import "../shared/steady-title.js"; // O título do cartão que fecha fica no lugar (o mesmo arquivo no MemorIA e no EconomIA)
+import "../shared/no-clipping.js"; // O texto dos botões nunca é cortado (o mesmo arquivo em todos os apps)
+import { DataMixin } from "../screens/data-panel.js";
 import { PointsMixin } from "../screens/points.js";
 import { SuggestMixin } from "../screens/suggest.js";
 import { RoomsMixin } from "../screens/rooms.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { ExternalMixin } from "../components/external.js";
-import { LembrarMixin } from "../components/lembrar.js";
-import { PassosMixin } from "../components/passos.js";
-import { ConsertosMixin } from "../screens/consertos.js";
-import { NoAgoraMixin } from "../screens/no-agora.js";
-import { DividirMixin } from "../components/dividir.js";
-import { ChegarMixin } from "../components/chegar.js";
+import { LembrarMixin } from "../components/remind.js";
+import { PassosMixin } from "../components/steps.js";
+import { ConsertosMixin } from "../screens/who-repaired.js";
+import { NoAgoraMixin } from "../screens/now-extras.js";
+import { DividirMixin } from "../components/split-tasks.js";
+import { ChegarMixin } from "../components/on-arrival.js";
 import { PhotosMixin } from "../components/photos.js";
 import { ChartsMixin } from "../screens/charts.js";
 import { CorreriaMixin } from "../screens/correria.js";
@@ -59,7 +59,7 @@ export { foldKeyOf } from "../shared/folds.js";
 
 // from config.yaml, put here by the build (frontend/build.mjs); the only place the version is written
 // eslint-disable-next-line no-undef
-// 2.113.0: as telas que o painel do Home Assistant pode abrir pelo resto do endereço (/app/<slug>/<caminho>)
+// As telas que o painel do Home Assistant pode abrir pelo resto do endereço (/app/<slug>/<caminho>)
 const HA_TELAS = /^\/(minhas-listas|buscar|mais|listas|graficos|relatorio|consertos|sobre|config(\/(integracoes|dados|aparencia|opcoes))?|lista\/todo\.[^/]+)$/;
 const WHO_KEY = "resolvia-busca-quem";
 
@@ -191,7 +191,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     const t = (e.composedPath && e.composedPath()[0]) || e.target;
     if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
-    // 2.179.0 (a tecla / nos 8 apps): o Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), a busca de sempre
+    // O Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), a busca de sempre
     const raiz = this.renderRoot;
     const aqui = raiz && raiz.querySelectorAll ? [...raiz.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
     if (aqui) aqui.focus();
@@ -288,8 +288,8 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     this.toggleAttribute("dark", this._dark);
     this._overSync();
     this._buscaConfig();
-    this._cfgPares(); // As Configurações em linhas de dois no computador (busca.js)
-    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (busca.js)
+    this._cfgPares(); // As Configurações em linhas de dois no computador (search.js)
+    this._realcarDepois(this._query); // o termo marcado depois de a tela parar de mudar (search.js)
     this._markTabs();
     this._applyFolds();
     this._applyFieldFolds();
@@ -334,7 +334,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     }
     if (changed.has("_path") && view.name === "sobre") this._loadNovidades();
     // Buscar: the lists of the results open again each time Buscar is entered (Incluir is kept, 2.68.0)
-    // 2.89.0: the link of a round (_openRoom) keeps only that room open while the Buscar is on the screen
+    // The link of a round (_openRoom) keeps only that room open while the Buscar is on the screen
     if (changed.has("_path") && this._view().name !== "search") this._openRoom = "";
     if (changed.has("_path") && this._view().name === "search" && this._searchShut.size) {
       this._searchShut.clear();
@@ -509,7 +509,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
   }
 
   get _folhasTipo() {
-    return this.hass.resolvia ? "resolvia/folhas/get" : ""; // O como-se-faz.js
+    return this.hass.resolvia ? "resolvia/folhas/get" : ""; // O how-to.js
   }
 
   _abreNoHA(path) {
@@ -557,7 +557,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
           ? html`<input id="rv-photos" class="sr" type="file" accept="image/*,application/pdf" ?multiple=${!this._isHaAndroid()} tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />
               <input id="rv-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._sobraSai()} />`
           : nothing}`;
-    // 2.126.0 (o Adicionar do CorrerIA): a página é só a janela, sem a barra de baixo, a lateral, o alto e a tela atrás
+    // A página é só a janela, sem a barra de baixo, a lateral, o alto e a tela atrás
     if (this._janela) return html`<div class="root janela" style=${style}>${this._renderJanelaVazia()} ${extras}</div>`;
     let page;
     if (view.name === "list") page = this._renderList(view.id);

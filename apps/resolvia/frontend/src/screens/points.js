@@ -5,7 +5,7 @@
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { plural, clip, taskKey, soNumero, colorById, colorVars, naoSalvou, naoDeu, comPorque } from "../helpers/util.js";
-import { corDaPessoa } from "../../../rootfs/app/shared/cor-pessoas.js";
+import { corDaPessoa } from "../../../rootfs/app/shared/people-colors.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS["list-checks"])}</svg>`;

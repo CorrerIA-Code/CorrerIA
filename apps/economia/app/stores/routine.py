@@ -2,7 +2,7 @@
 import threading
 from datetime import datetime, timedelta, timezone
 
-from services import avisos
+from services import phone_notices
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from search import queue
@@ -70,7 +70,7 @@ def lojas_rodar(agora_=None):
         cfg = config.ler_config()
         novas = sorted(lojas_acompanhadas_nomes(cfg) - antes, key=text.norm)
         if novas:
-            notices.avisar(cfg, "lojas", avisos.texto_lojas(novas), "economia-lojas", "Lojas novas")
+            notices.avisar(cfg, "lojas", phone_notices.texto_lojas(novas), "economia-lojas", "Lojas novas")
         return novas
     finally:
         ROTINA["lojas_rodando"] = False

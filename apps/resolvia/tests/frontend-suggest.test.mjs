@@ -5,13 +5,13 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, controls, render, fakeHass, hostOf } from "./_lit.mjs";
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { FilaMixin } from "../frontend/src/core/fila.js";
+import { FilaMixin } from "../frontend/src/core/offline-queue.js";
 import { SuggestMixin, ageText, NOW_CARDS, nowOrder } from "../frontend/src/screens/suggest.js";
 import { PointsMixin } from "../frontend/src/screens/points.js";
 import { RoomsMixin } from "../frontend/src/screens/rooms.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
-import { NoAgoraMixin } from "../frontend/src/screens/no-agora.js";
-import { DividirMixin } from "../frontend/src/components/dividir.js";
+import { NoAgoraMixin } from "../frontend/src/screens/now-extras.js";
+import { DividirMixin } from "../frontend/src/components/split-tasks.js";
 import { F, colorById, dueInfo } from "../frontend/src/helpers/util.js";
 import { local } from "./_helpers.mjs";
 
@@ -87,7 +87,7 @@ class Base extends hostOf(PointsMixin, RoomsMixin, ExternalMixin, DividirMixin, 
     this.aiOn = false;
     this.ai = { ready: true };
   }
-  // O «Vamos começar» (_comecar): o dados-aviso.js e o charts.js do painel
+  // O «Vamos começar» (_comecar): o data-notice.js e o charts.js do painel
   _dadosNaoAbriu() {
     return false;
   }
@@ -160,7 +160,7 @@ class Base extends hostOf(PointsMixin, RoomsMixin, ExternalMixin, DividirMixin, 
     (this.folded ||= []).push(head);
   }
 }
-const Panel = FilaMixin(SuggestMixin(Base)); // O cartão do que espera a conexão (fila.js)
+const Panel = FilaMixin(SuggestMixin(Base)); // O cartão do que espera a conexão (offline-queue.js)
 const top = (p) => p._suggestions().top.map((r) => `${r.i.summary}: ${r.why}`);
 
 beforeEach(() => mock.timers.enable({ apis: ["Date", "setTimeout"], now: NOW }));

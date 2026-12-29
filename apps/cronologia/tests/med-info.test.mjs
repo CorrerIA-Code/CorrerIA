@@ -6,13 +6,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { medKey, cleanMedCtx, quemToma, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medinfo.js";
+import { medKey, cleanMedCtx, quemToma, medInfoInstructions, cleanMedInfo, cleanSaved, MAX_MED_INFO } from "../rootfs/app/ai/medicine-info.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { AI } from "../rootfs/app/ai/ai.js";
 import { Home } from "../rootfs/app/services/home.js";
 import { AiUsage } from "../rootfs/app/shared/usage.js";
 import { agoraAtencao } from "../frontend/src/screens/routines/labels.js";
-import { perfilOpts, medInfoKey, MedInfoMixin, PERFIL_PESSOA, PERFIL_PET } from "../frontend/src/screens/routines/medinfo-ui.js";
+import { perfilOpts, medInfoKey, MedInfoMixin, PERFIL_PESSOA, PERFIL_PET } from "../frontend/src/screens/routines/medicine-info-ui.js";
 
 const silent = { info() {}, warn() {}, error() {} };
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "cr-medinfo-"));
@@ -503,7 +503,7 @@ describe("frontend/src/medinfo-ui: os casos de borda", () => {
 
 describe("Ferramentas do CorrerIA: informacoes_medicas, resumo e cadastros", () => {
   it("expõe informações médicas salvas com filtro por remédio/quem e enriquece resumo e cadastros", async () => {
-    const { Ferramentas, FERRAMENTAS } = await import("../rootfs/app/ai/ferramentas.js");
+    const { Ferramentas, FERRAMENTAS } = await import("../rootfs/app/ai/tools.js");
     assert.ok(FERRAMENTAS.some((f) => f.nome === "informacoes_medicas" && !f.grava));
     const dir = tmp();
     const store = new Store(path.join(dir, "dados"), silent);

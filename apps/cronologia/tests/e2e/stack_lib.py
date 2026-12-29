@@ -4,7 +4,7 @@
 import contextlib
 import asyncio, json, os, shutil, subprocess, time, urllib.request
 from pathlib import Path
-from banco_lib import guardado
+from database_lib import guardado
 
 REPO = os.environ.get("E2E_CRONOLOGIA", "")
 SP = os.environ["E2E_TMP"]

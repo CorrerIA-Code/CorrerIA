@@ -1,9 +1,9 @@
 """O servidor MCP (Model Context Protocol) do CorrerIA: as IAs chamam POST /mcp (Streamable HTTP, só com respostas JSON, sem sessão) com
 JSON-RPC 2.0. Aqui só o protocolo: initialize, ping, tools/list e tools/call, com as ferramentas de todos os apps, e resources/list e
-resources/read, com a página das telas (telas_ia.py). O login fica no oauth.py; o HTTP, no mcp_server.py."""
+resources/read, com a página das telas (chat_apps.py). O login fica no oauth.py; o HTTP, no mcp_server.py."""
 import json
 
-from ai import ferramentas_correria as F
+from ai import tools_correria as F
 
 VERSOES = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 # O que espera o Sim da pessoa (Servidor.espera_sim) não é feito por aqui: numa IA de fora não há onde tocar no Sim

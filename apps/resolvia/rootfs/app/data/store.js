@@ -1,13 +1,13 @@
-// Persistent state in the banco (/data/resolvia.db; shared/banco.js, 2.201.0): list customization + recurring rules.
+// Persistent state in the banco (/data/resolvia.db; shared/database.js, 2.201.0): list customization + recurring rules.
 // A copy of the data goes to /data/versoes at most every 10 minutes of use
 // (Mais > Configurações > Dados > Versões anteriores), and before every import or restore.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { bancoDoApp } from "./tabelas.js";
-import { fixa } from "../services/repete.js";
-import { consertoOk, consertosOk } from "../services/consertos.js";
-import { CAMPOS, comValor, diaOk, limpaCampo, semVencidas } from "../services/por-tarefa.js";
+import { bancoDoApp } from "./tables.js";
+import { fixa } from "../services/repeat-types.js";
+import { consertoOk, consertosOk } from "../services/repairs.js";
+import { CAMPOS, comValor, diaOk, limpaCampo, semVencidas } from "../services/per-task.js";
 import { StoreBase, stamp } from "../shared/store-base.js";
 
 /** The order of the safety copies: by when they were made ("resolvia-YYYYMMDD-HHMMSS[mmm]-motivo.json"), not by the name. */
@@ -122,7 +122,7 @@ function checkAlert(p) {
 /** A repeating task from a file (import, restore): only the known fields, sane values. */
 function cleanRule(r, id) {
   if (!isObj(r) || typeof r.entity_id !== "string" || !/^todo\.[a-z0-9_]+$/.test(r.entity_id)) return null;
-  // Or a fixed one on the calendar (tipo semana with dias, tipo mes with dia; services/repete.js)
+  // Or a fixed one on the calendar (tipo semana with dias, tipo mes with dia; services/repeat-types.js)
   let fx = null;
   try {
     fx = fixa(r.tipo, r.dias, r.dia, r);
@@ -600,7 +600,7 @@ export class Store extends StoreBase {
     return saiu;
   }
 
-  // ---- O que se guarda por tarefa (por-tarefa.js): campo é tempos ou depois
+  // ---- O que se guarda por tarefa (per-task.js): campo é tempos ou depois
   daTarefa(campo, entityId, summary) {
     const map = (this.data[campo] || {})[entityId];
     return (map && map[taskKey(summary)]) || null;

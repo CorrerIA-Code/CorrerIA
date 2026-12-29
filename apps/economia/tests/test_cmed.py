@@ -1,4 +1,4 @@
-"""A tabela de preços da Anvisa (cmed.py) e o que a lista e as ferramentas dizem dela. A planilha e a página são de mentira (cmed_falsa.py), com o
+"""A tabela de preços da Anvisa (cmed.py) e o que a lista e as ferramentas dizem dela. A planilha e a página são de mentira (fake_cmed.py), com o
 mesmo cabeçalho das de verdade."""
 import json
 import os
@@ -8,9 +8,9 @@ import unittest
 import zipfile
 import unittest.mock as mock
 
-from apoio import APP
-from cmed_falsa import CABECALHO, COM30, LINHAS, SEM, Anvisa, cod, linha, planilha
-from test_api_rotas import Rotas
+from support import APP
+from fake_cmed import CABECALHO, COM30, LINHAS, SEM, Anvisa, cod, linha, planilha
+from test_api_routes import Rotas
 
 if APP not in sys.path:
     sys.path.insert(0, APP)

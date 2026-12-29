@@ -65,7 +65,7 @@ $('opLimiteCat').addEventListener('click', function(e){
   if (MODO !== 'addon'){ pintaLimiteOp(); pintaRoteiro(); } else if (p && p.then) p.then(function(){ pedeLimite(true); });
 });
 /* =====: cada item da lista que já existe no InventarIA diz quantos há e em que cômodo, com o Tirar da lista. O servidor compara os nomes
-   (emcasa.py) e guarda a resposta de lá por 5 minutos. ===== */
+   (at_home_rules.py) e guarda a resposta de lá por 5 minutos. ===== */
 export var CASA = null, CASA_T = 0, CASA_PEDINDO = false, CASA_NOMES = '', CASA_ESPERA = false, CASA_DITOS = {};
 export function casaDe(nome){
   if (!estado.repor.casa) return null;
@@ -191,7 +191,7 @@ export function pintaNovaFoto(){
 }
 $('novaFotoVe').addEventListener('click', function(e){ if (e.target.closest('.foto-rm')){ NOVA_FOTO = ''; pintaNovaFoto(); } });
 /* =====: cada item que alguém da casa não pode comer, pelas Alergias da pessoa no CronologIA. O nome diz o que é («Leite»), e o código de barras, o
-   que a base aberta sabe (alergia.py). Sem saber: «Leia o rótulo». ===== */
+   que a base aberta sabe (allergy_rules.py). Sem saber: «Leia o rótulo». ===== */
 export var ALERG = null, ALERG_T = 0, ALERG_PEDINDO = false, ALERG_K = '', ALERG_ESPERA = false, ALERG_DITOS = {};
 function alergiaDe(nome){
   if (!estado.repor.alergia) return null;

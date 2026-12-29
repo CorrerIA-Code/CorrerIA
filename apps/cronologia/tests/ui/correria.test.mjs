@@ -5,8 +5,8 @@ import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, fire, render, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/carro-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";
+import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
 
 const NOW = at(2026, 11, 8, 10);

@@ -267,7 +267,7 @@ describe("o .ics por séries", () => {
   });
 });
 
-// 1.194.0 (o CI: «94.98% branch coverage does not meet threshold of 95%»): os caminhos que faltavam
+// Os caminhos que faltavam
 describe("parseICS: os caminhos que faltavam", () => {
   it("a linha sem dois pontos fica de fora; a data que não vale tira o evento; a duração ruim ou negativa fica sem fim", () => {
     const evs = parseICS(

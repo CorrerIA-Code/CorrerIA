@@ -75,7 +75,7 @@ function cardSai() {
       <button class="sw${a.sai_aviso ? ' on' : ''}" data-a="aj" data-k="sai_aviso" role="switch" aria-checked="${!!a.sai_aviso}" aria-label="Avisar no celular"></button></div>${!a.sai_aviso ? '' : html`
       <div class="sub-box"><div class="campo">${lbl('clock', 'Horário', 'sai-hora')}<select class="inp select" id="sai-hora" data-ic="clock">${NOV_HORAS.map(x => html`<option value="${x}" .selected=${live(x === a.sai_hora)}>${x}</option>`)}</select></div>${quemRecebe('sai')}</div>`}${saga}`);
 }
-/* Os logins do Home Assistant que abrem o OdisseIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o acesso.py) */
+/* Os logins do Home Assistant que abrem o OdisseIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o access_control.py) */
 function cardAcesso() {
   const A = S.acesso;
   if (!administra() || (A && !A.administra)) return '';

@@ -1,9 +1,9 @@
 """Rotas: o inventário, os itens, os cômodos e as categorias."""
-from shared import acesso
+from shared import access_control
 
-from services import graficos_inventaria as graficos
+from services import charts_inventaria as graficos
 from shared import nfce
-from integrations import nota_email
+from integrations import receipt_mail
 from ai import requests_inventaria as requests
 from data import backup, store
 from helpers import text_inventaria as text
@@ -18,13 +18,13 @@ import settings
 def r_acesso(h, query):
     try:
         h.send_json(access.ACESSO.estado(h.headers.get("X-Remote-User-Id")) if h.command == "GET" else access.ACESSO.mudar(h.headers.get("X-Remote-User-Id"), h.read_body()))
-    except acesso.ErroAcesso as e:
+    except access_control.ErroAcesso as e:
         raise settings.ApiError(e.status, e.frase) from None
 
 
 def de_quem_abre(h, app, valor):
     """O caminho para outro app só vai para quem abre esse app."""
-    return valor if valor and acesso.abre(access.ACESSO.share, app, h.headers.get("X-Remote-User-Id")) else None
+    return valor if valor and access_control.abre(access.ACESSO.share, app, h.headers.get("X-Remote-User-Id")) else None
 
 
 def r_data(h, query):
@@ -67,7 +67,7 @@ def r_data(h, query):
                 "memoria": memoria.memoria_info() is not None, "memoria_painel": de_quem_abre(h, "memoria", memoria.memoria_painel()), "memoria_tela": de_quem_abre(h, "memoria", memoria.memoria_tela()),
                 "correria_uso": integrations_apps.correria_uso() if integrations_apps.correria_enabled() else None, "venda": sale.venda_tem(),
                 # O CorrerIA procura notas no Gmail; meu: no de quem está na tela
-                "nota": {"tem": bool(email_receipt.nota_quem()), "meu": nota_email.login(h.headers.get("X-Remote-User-Id")) in email_receipt.nota_quem()},
+                "nota": {"tem": bool(email_receipt.nota_quem()), "meu": receipt_mail.login(h.headers.get("X-Remote-User-Id")) in email_receipt.nota_quem()},
                 "busca": manual_recall.busca_info(),
                 "apis": {"vision": bool(image_search.vision_chave()), "serpapi_fotos": image_search.serpapi_fotos_on(), "serpapi_mercado": image_search.serpapi_mercado_on()},
                 "features": {"ai": bool(settings.SUPERVISOR_TOKEN) or settings.AI_MOCK, "share": backup.share_available()}})

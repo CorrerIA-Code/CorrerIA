@@ -2,10 +2,10 @@
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { parseICS } from "./ics.js";
 import { seriesDe, comparar } from "../../../../rootfs/app/data/series.js";
-import { noDiaCerto, fimDoMes, noFimDoMes } from "../../../../rootfs/app/helpers/repeticao.js";
-import { timeField, dateField } from "../../components/whenpick.js";
-import { noCal, corCal } from "../family/donos.js";
-import { TIPOS_LIDOS, camposLidos } from "./lidos.js";
+import { noDiaCerto, fimDoMes, noFimDoMes } from "../../../../rootfs/app/helpers/recurrence.js";
+import { timeField, dateField } from "../../components/when-picker.js";
+import { noCal, corCal } from "../family/calendar-owners.js";
+import { TIPOS_LIDOS, camposLidos } from "./read-items.js";
 import { plural, clip, cap, fromYmd, startOfDay, addDays, isoLocal, dayLabel, dateShort, REPEATS, rruleLabel, freqOf, naoDeu, semResposta } from "../../helpers/util.js";
 import { icon } from "../../core/keys.js";
 import { SpeakBase } from "../../shared/speak.js";

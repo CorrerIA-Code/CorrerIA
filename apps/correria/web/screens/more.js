@@ -72,7 +72,7 @@ export const tituloTela = titulo => pedacos([ICONE_TELA[titulo] ? html`<span cla
 export const eyebrowApp = () => html`<p class="eyebrow"><button type="button" class="brand ir-inicio" data-a="lado-ir" data-v="" tabindex="-1" aria-label="CorrerIA: ir para o início" title="Início">${ICONE_APP}Correr<span>IA</span></button>${S.ch.ola ? html`<span class="ola"><span class="ola-sep"> · </span>Olá, ${S.ch.ola}</span>` : ''}</p>`;
 export const topoTela = (titulo, volta) => html`<header class="cab cab-sub" data-busca-fora><div class="cab-l">${eyebrowApp()}<div class="cab-tela">${volta ? html`<button class="voltar" data-a="voltar">${ic('back', 'ic-s')}${volta}${volta === 'Conversa' && !lateral() ? novasB() : ''}</button>` : ''}<h1>${tituloTela(titulo)}</h1></div></div>
         <div class="cab-bts">${S.e ? pedacos([S.tela === 'procurar' ? '' : botaoProcurar(S.e), botaoCheia(S.e), botaoAdicionar(S.e)]) : ''}</div></header>`;
-/* O que mudou na versão que está rodando e, na linha que dobra, nas cinco de antes. O texto vem do CHANGELOG.md da imagem (o novidades.py) */
+/* O que mudou na versão que está rodando e, na linha que dobra, nas cinco de antes. O texto vem do CHANGELOG.md da imagem (o release_notes.py) */
 function carregarNovidades() {
   S.novidades = [];
   pedir('novidades').then(r => { S.novidades = r.versoes || []; if (S.tela === 'sobre') render(); }).catch(() => { S.novidades = undefined; });

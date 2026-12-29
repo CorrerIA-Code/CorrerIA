@@ -1,7 +1,7 @@
 // Builds a `hass`-like object on top of the app's own websocket (/ws),
 // so the same panel component runs inside the Home Assistant app (ingress).
-import { definir as definirFeriados } from "../../../rootfs/app/shared/feriados.js";
-import { pedirAcesso } from "../shared/acesso.js";
+import { definir as definirFeriados } from "../../../rootfs/app/shared/holidays.js";
+import { pedirAcesso } from "../shared/access.js";
 import { AppConnection, appEnv, corpoArquivo, corpoJson, corpoVoz, detectDark, enderecoWs, mql, parentHass, pedir } from "../shared/connection.js";
 import { semConexao } from "../helpers/util.js";
 
@@ -64,7 +64,7 @@ export async function createAppHass(onChange, onEspera) {
     resolvia: {
       ai: boot.ai || { ready: false, images: false, entities: [] },
       atalho: boot.atalho || null,
-      acesso: pedirAcesso, // Opções › Quem abre este app (acesso.js)
+      acesso: pedirAcesso, // Opções › Quem abre este app (access.js)
       aiStatus: () => conn.sendMessagePromise({ type: "resolvia/ai/status" }),
       // Falar: the speech-to-text of Home Assistant
       voiceStatus: (fresh = false) => conn.sendMessagePromise({ type: "resolvia/voice/status", ...(fresh ? { fresh: true } : {}) }),

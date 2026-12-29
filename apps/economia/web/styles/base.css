@@ -4,7 +4,7 @@
    Preços em tipo condensado de etiqueta de gôndola, no padrão "De / Por". */
 :root{
   --r-card:20px;--r-ctl:12px;  /* os cantos dos 8 apps: o cartão; o botão, a escolha e o campo */
-  /* o fundo e os cartões são os do tema do Home Assistant (hatema.js, igual em todos os apps); a linha sai deles e do
+  /* o fundo e os cartões são os do tema do Home Assistant (ha-theme.js, igual em todos os apps); a linha sai deles e do
      texto, para todos os apps da família terem o mesmo fundo */
   --bg:var(--ha-bg-light,#fafafa);
   --surface:var(--ha-card-light,#ffffff);

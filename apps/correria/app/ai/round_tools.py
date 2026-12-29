@@ -1,13 +1,13 @@
 """As rondas e as opções pelas ferramentas da IA."""
 import json
 
-from integrations import agendas
-from integrations import caixas
-from integrations import casa
+from integrations import cloud_calendars
+from integrations import house_speakers
+from integrations import house_assist
 from ai import central
-from ai import modelos
-from services import rondas
-from services import saiu
+from ai import model_list
+from services import rounds
+from services import last_one_out
 from ai import app_tools, home_ai, providers
 import context
 from integrations import home_assistant
@@ -60,13 +60,13 @@ def _pessoas_por_nomes(lista, campo):
     ps = home_assistant.pessoas_ha()
     if not isinstance(lista, list) or not all(isinstance(x, str) for x in lista):
         raise ValueError(f"{campo}: uma lista com os nomes das pessoas da casa.")
-    if any(casa.dobrar(x) in ("todos", "todas", "todo mundo") for x in lista):
+    if any(house_assist.dobrar(x) in ("todos", "todas", "todo mundo") for x in lista):
         return [p["id"] for p in ps]
     ids = []
     for x in lista:
-        alvo = casa.dobrar(x)
-        p = next((p for p in ps if alvo in (p["id"], casa.dobrar(p["nome"]))), None) or next(
-            (p for p in ps if casa.dobrar(p["nome"]).split()[:1] == alvo.split()[:1] and alvo), None)
+        alvo = house_assist.dobrar(x)
+        p = next((p for p in ps if alvo in (p["id"], house_assist.dobrar(p["nome"]))), None) or next(
+            (p for p in ps if house_assist.dobrar(p["nome"]).split()[:1] == alvo.split()[:1] and alvo), None)
         if not p:
             raise ValueError(f"{campo}: não achei «{x}» entre as pessoas da casa ({', '.join(q['nome'] for q in ps) or 'nenhuma'}).")
         ids.append(p["id"])
@@ -90,7 +90,7 @@ def _caixas_por_nomes(nomes):
     todas = home_alerts.caixas_tela()["caixas"] if nomes else []
     ids = []
     for n in nomes:
-        x = next((x for x in todas if casa.dobrar(n) in (casa.dobrar(x["nome"]), x["id"])), None)
+        x = next((x for x in todas if house_assist.dobrar(n) in (house_assist.dobrar(x["nome"]), x["id"])), None)
         if not x:
             raise ValueError(f"caixas: não achei «{n}» ({', '.join(q['nome'] for q in todas) or 'nenhuma caixa para recado no Home Assistant'}).")
         ids.append(x["id"])
@@ -111,11 +111,11 @@ def texto_opcoes():
         "aviso_despertador": c["desp_on"], "despertador_horario": c["desp_hora"], "despertador_antes": c["desp_folga"], "despertador_para": _nomes_de(c["desp_para"]),
         "falar_nas_caixas": c["falar_on"], "caixas": _nomes_das_caixas(c["falar_onde"]) if c["falar_onde"] else [], "caixas_falam": c["falar_que"], "caixas_sininho": c["falar_sino"],
         "caixas_silencio": f"{c['falar_de']}-{c['falar_ate']}" if c["falar_de"] else "nunca",
-        **{f"{prov}_{k}": v for prov in modelos.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))
+        **{f"{prov}_{k}": v for prov in model_list.FIXOS if c[f"{prov}_chave"] for k, v in (("modelo", context.MODELOS.nome(prov, c[f"{prov}_modelo"])), ("mais_novo", c[f"{prov}_novo"]))
            if prov != "openrouter" or k == "modelo"},
         "whatsapp": config.wa_ligado(c), "conector_mcp": c["mcp"], "pessoas_da_casa": [p["nome"] for p in home_assistant.pessoas_ha()],
         "aprovar_no_celular": c["aprovar"], "quem_aprova": _nomes_de(c["aprovar_para"]) or "quem conectou a IA", "listas_em_planilhas": c["planilhas_on"],
-        **({"agendas_de_fora": [agendas.TIPOS[k].nome for k in context.AGENDAS.ligados()]} if context.AGENDAS.disponivel else {}),
+        **({"agendas_de_fora": [cloud_calendars.TIPOS[k].nome for k in context.AGENDAS.ligados()]} if context.AGENDAS.disponivel else {}),
         "emails_do_governo": context.EMAILS.escolhas()["on"],
         "so_na_tela": "O Usar IA, o WhatsApp, o conector MCP (com o aviso de acesso estranho), o Aprovar no celular, a Conta do Google, a Conta do Outlook, o túnel, os tokens e os números das pessoas mudam só na tela."},
         ensure_ascii=False)
@@ -163,19 +163,19 @@ def mudar_opcoes(a):
         mud.append(f"o despertador, pelo menos {a['despertador_antes']} min antes do compromisso")
     if "saiu_conta" in a:
         corpo["saiu_conta"] = a["saiu_conta"]
-        mud.append("o aviso ao sair de casa conta " + (", ".join(saiu.EM_PALAVRAS[t] for t in a["saiu_conta"] if t in saiu.TIPOS) if isinstance(a["saiu_conta"], list) and a["saiu_conta"] else "nada"))
+        mud.append("o aviso ao sair de casa conta " + (", ".join(last_one_out.EM_PALAVRAS[t] for t in a["saiu_conta"] if t in last_one_out.TIPOS) if isinstance(a["saiu_conta"], list) and a["saiu_conta"] else "nada"))
     if "caixas" in a:
         corpo["falar_onde"] = _caixas_por_nomes(a["caixas"])
         mud.append("as caixas que falam: " + (", ".join(_nomes_das_caixas(corpo["falar_onde"])) or "nenhuma"))
     if "caixas_falam" in a:
         corpo["falar_que"] = a["caixas_falam"]
-        mud.append("as caixas falam " + (", ".join(caixas.EM_PALAVRAS[t] for t in a["caixas_falam"] if t in caixas.TIPOS) if isinstance(a["caixas_falam"], list) and a["caixas_falam"] else "nada"))
+        mud.append("as caixas falam " + (", ".join(house_speakers.EM_PALAVRAS[t] for t in a["caixas_falam"] if t in house_speakers.TIPOS) if isinstance(a["caixas_falam"], list) and a["caixas_falam"] else "nada"))
     if "caixas_silencio" in a:
         de, _, ate = ("", "", "") if a["caixas_silencio"] == "nunca" else str(a["caixas_silencio"]).partition("-")
         corpo.update(falar_de=de, falar_ate=ate)
         mud.append(f"as caixas em silêncio das {de} às {ate}" if de else "as caixas sem horário de silêncio")
     ligar = []  # O mais novo de cada IA, pelo mesmo teste do campo Modelo
-    for prov in modelos.FIXOS:
+    for prov in model_list.FIXOS:
         k = f"{prov}_mais_novo"
         if k in a:
             if not isinstance(a[k], bool):
@@ -199,18 +199,18 @@ def mudar_opcoes(a):
 def _achar_ronda(ref):
     """A ronda pelo código ou pelo nome (sem «Ronda» e sem o artigo): (id, ronda). ValueError com as que há."""
     ref = str(ref or "").strip()
-    if ref in rondas.RONDAS:
-        return ref, rondas.RONDAS[ref]
-    alvo = incoming._sem_artigo(casa.dobrar(ref).replace("ronda", "", 1).strip())
-    for rid, r in rondas.RONDAS.items():
-        if alvo and alvo == incoming._sem_artigo(casa.dobrar(r["nome"]).replace("ronda", "", 1).strip()):
+    if ref in rounds.RONDAS:
+        return ref, rounds.RONDAS[ref]
+    alvo = incoming._sem_artigo(house_assist.dobrar(ref).replace("ronda", "", 1).strip())
+    for rid, r in rounds.RONDAS.items():
+        if alvo and alvo == incoming._sem_artigo(house_assist.dobrar(r["nome"]).replace("ronda", "", 1).strip()):
             return rid, r
-    raise ValueError(f"Não achei a ronda «{ref}». As rondas: " + ", ".join(r["nome"] for r in rondas.RONDAS.values()) + ".")
+    raise ValueError(f"Não achei a ronda «{ref}». As rondas: " + ", ".join(r["nome"] for r in rounds.RONDAS.values()) + ".")
 
 
 def _grupo_titulo(e):
     g, t = str(e.get("grupo") or ""), str(e.get("titulo") or "")
-    return f"{g} › {t}" if g and casa.dobrar(g) != casa.dobrar(t) else t
+    return f"{g} › {t}" if g and house_assist.dobrar(g) != house_assist.dobrar(t) else t
 
 
 def _etapas(l, mais=""):
@@ -222,12 +222,12 @@ def texto_etapas_prontas(a):
     """Correria_etapas_prontas: o catálogo do Adicionar etapa."""
     _rondas_ligadas()
     ids = {f["id"] for f in context.FERR.todas()}
-    app, busca, linhas = casa.dobrar(a.get("app") or ""), casa.dobrar(a.get("busca") or ""), []
-    for c in rondas.catalogo():
+    app, busca, linhas = house_assist.dobrar(a.get("app") or ""), house_assist.dobrar(a.get("busca") or ""), []
+    for c in rounds.catalogo():
         ligada = all(f in ids for f in (c["precisa"], *c["tambem"]))
-        if (not ligada and a.get("todas") is not True) or (app and app not in (c["app"], casa.dobrar(c["nome_app"]))):
+        if (not ligada and a.get("todas") is not True) or (app and app not in (c["app"], house_assist.dobrar(c["nome_app"]))):
             continue
-        if busca and busca not in casa.dobrar(f"{c['titulo']} {c['grupo']} {c['pergunta']}"):
+        if busca and busca not in house_assist.dobrar(f"{c['titulo']} {c['grupo']} {c['pergunta']}"):
             continue
         linhas.append(f"- {c['de']} · {c['nome_app']} · {_grupo_titulo(c)}: «{c['pergunta']}»" + ("" if ligada else " (o módulo está desligado)"))
     if not linhas:
@@ -240,7 +240,7 @@ def texto_ver_ronda(ref):
     _rondas_ligadas()
     rid, r = _achar_ronda(ref)
     ids = {f["id"] for f in context.FERR.todas()}
-    ed = next(x for x in rondas.para_editor(ids) if x["id"] == rid)
+    ed = next(x for x in rounds.para_editor(ids) if x["id"] == rid)
     p = config.ler_config()["ronda_prazos"].get(rid, 0)
     tipo = "criada por você" if ed["minha"] else "pronta, mudada por você" if ed["mudada"] else "pronta"
     linhas = [f"{r['nome']} (código {rid}; {tipo}; {'por cômodo' if ed['onde'] else 'sem cômodo'}; {f'aviso a cada {p} dias' if p else 'sem aviso'}):"]
@@ -256,13 +256,13 @@ def _etapa_de(x, atuais):
     """Uma etapa do correria_editar_ronda ({etapa, pergunta?, quando?}) no formato do editor da tela."""
     x = {"etapa": x} if isinstance(x, str) else x
     ref = str((x or {}).get("etapa") or "").strip()
-    alvo = casa.dobrar(ref)
-    e = next((dict(a) for a in atuais if a["id"] == ref or casa.dobrar(a["titulo"]) == alvo), None)
+    alvo = house_assist.dobrar(ref)
+    e = next((dict(a) for a in atuais if a["id"] == ref or house_assist.dobrar(a["titulo"]) == alvo), None)
     if not e:
-        cat = rondas.catalogo()
+        cat = rounds.catalogo()
         c = next((c for c in cat if c["de"] == ref), None)
         if not c:
-            achados = [c for c in cat if casa.dobrar(c["titulo"]) == alvo]
+            achados = [c for c in cat if house_assist.dobrar(c["titulo"]) == alvo]
             if len(achados) > 1:
                 raise ValueError(f"Mais de uma etapa pronta se chama «{ref}» ({', '.join(c['de'] for c in achados)}): mande o código.")
             c = achados[0] if achados else None
@@ -280,35 +280,35 @@ def editar_ronda(a):
     _rondas_ligadas()
     acao = a.get("acao")
     if acao == "nova":
-        antes = set(rondas.RONDAS)
+        antes = set(rounds.RONDAS)
         lista = list(a.get("etapas") or []) + list(a.get("adicionar") or [])
         round_steps.editar_rondas({"acao": "salvar", "ronda": {"nome": a.get("nome"), "onde": a.get("por_comodo") is True, "resumo": a.get("objetivo") or "",
                                                    "etapas": [_etapa_de(x, []) for x in lista]}})
-        rid = next(iter(set(rondas.RONDAS) - antes))
-        txt = f"Ronda criada: {rondas.RONDAS[rid]['nome']} ({_etapas(rondas.RONDAS[rid]['etapas'])})."
+        rid = next(iter(set(rounds.RONDAS) - antes))
+        txt = f"Ronda criada: {rounds.RONDAS[rid]['nome']} ({_etapas(rounds.RONDAS[rid]['etapas'])})."
     else:
         rid, r = _achar_ronda(a.get("ronda"))
         mudada = rid in round_steps.ler_minhas()["rondas"]
         if acao == "apagar":
-            if rid in rondas.PADRAO:
+            if rid in rounds.PADRAO:
                 raise ValueError(f"A {r['nome']} vem pronta: não se apaga." + (" Dá para voltar ao original (voltar_ao_original)." if mudada else ""))
             round_steps.editar_rondas({"acao": "apagar", "id": rid})
             return f"Ronda apagada: {r['nome']}."
         if acao == "voltar_ao_original":
-            if rid not in rondas.PADRAO:
+            if rid not in rounds.PADRAO:
                 raise ValueError(f"A {r['nome']} foi criada por você: não tem original.")
             if not mudada:
                 raise ValueError(f"A {r['nome']} já está como veio.")
             round_steps.editar_rondas({"acao": "restaurar", "id": rid})
-            return f"De volta ao original: {rondas.RONDAS[rid]['nome']}."
-        ed = next(x for x in rondas.para_editor() if x["id"] == rid)
+            return f"De volta ao original: {rounds.RONDAS[rid]['nome']}."
+        ed = next(x for x in rounds.para_editor() if x["id"] == rid)
         atuais = ed["etapas"]
         mexe = any(k in a for k in ("nome", "objetivo", "por_comodo", "etapas", "adicionar", "tirar", "mudar_etapas"))
         if mexe:
             etapas = [_etapa_de(x, atuais) for x in a["etapas"]] if "etapas" in a else [dict(e) for e in atuais]
             for t in a.get("tirar") or []:
-                alvo = casa.dobrar(t)
-                fica = [e for e in etapas if not (e.get("id") == t or casa.dobrar(e.get("titulo")) == alvo)]
+                alvo = house_assist.dobrar(t)
+                fica = [e for e in etapas if not (e.get("id") == t or house_assist.dobrar(e.get("titulo")) == alvo)]
                 if len(fica) == len(etapas):
                     raise ValueError(f"A {r['nome']} não tem a etapa «{t}». As dela estão em correria_ver_ronda.")
                 etapas = fica
@@ -320,7 +320,7 @@ def editar_ronda(a):
             etapas += [_etapa_de(x, []) for x in a.get("adicionar") or []]
             round_steps.editar_rondas({"acao": "salvar", "ronda": {"id": rid, "nome": a.get("nome") or ed["nome"], "resumo": a["objetivo"] if "objetivo" in a else ed["resumo"],
                                                        "onde": a["por_comodo"] if "por_comodo" in a else ed["onde"], "etapas": etapas}})
-            txt = f"Ronda mudada: {rondas.RONDAS[rid]['nome']} ({_etapas(rondas.RONDAS[rid]['etapas'])})."
+            txt = f"Ronda mudada: {rounds.RONDAS[rid]['nome']} ({_etapas(rounds.RONDAS[rid]['etapas'])})."
         elif "avisar_dias" not in a:
             raise ValueError("Nada a mudar: mande nome, objetivo, por_comodo, etapas, adicionar, tirar, mudar_etapas ou avisar_dias.")
         else:

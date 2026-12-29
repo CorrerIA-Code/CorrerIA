@@ -3,7 +3,7 @@
 # handle (Subir and Descer before). The Agora follows the order, it stays (saved for the person, not the device), Voltar à ordem de sempre undoes it,
 # and the Voltar of the phone closes the sheet. People and things invented.
 import os as _os
-from banco_lib import guardado, se_ha
+from database_lib import guardado, se_ha
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 import asyncio, os, subprocess, time, shutil, datetime
 from zoneinfo import ZoneInfo
@@ -132,7 +132,7 @@ async def main():
         await a.locator('.sheet button[aria-label="Fechar"]').click()
         await pg.wait_for_timeout(300)
         check(await pg.evaluate(ORDER) == before, "and Agora as always")
-        # 1.230.0 (como no ResolvIA): todos escondidos, a frase no lugar deles; a janela, com o Voltar no pé, à vista
+        # Todos escondidos, a frase no lugar deles; a janela, com o Voltar no pé, à vista
         await a.evaluate("(el) => el._saveAppPrefs({ now_hidden: { [el._nowKey()]: el._nowOrder() } })"); await pg.wait_for_timeout(700)
         vazio = await a.locator(".page > .panel > .empty").all_inner_texts()
         check([" ".join(x.split()) for x in vazio] == ["Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões."] and await pg.evaluate(ORDER) == [], f"every card hidden: Agora says where to show them ({vazio})")
@@ -143,7 +143,7 @@ async def main():
         await a.locator('.sheet button[aria-label="Fechar"]').click()
         await a.evaluate("(el) => el._saveAppPrefs({ now_hidden: null })"); await pg.wait_for_timeout(500)
         await pg.context.close()
-        # 1.230.0 (como no ResolvIA): the list longer than the window: near the title or the buttons of the foot, that stay, it scrolls by itself
+        # The list longer than the window: near the title or the buttons of the foot, that stay, it scrolls by itself
         pg = await open_at(b, at(10, 0), scheme="light", w=390, h=600)
         a = pg.locator("cronologia-app"); box = a.locator(".sheet")
         await a.locator("button.now-order").click(); await pg.wait_for_timeout(700)

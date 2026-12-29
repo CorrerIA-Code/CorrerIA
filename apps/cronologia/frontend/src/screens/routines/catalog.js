@@ -1,13 +1,13 @@
 // Rotinas › Cadastros: tudo o que está cadastrado, com o Agrupar por, o Selecionar e as esquecidas. Mixed into <cronologia-app>.
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { formatMoney, everyLabel, cadaLabel, UNITS, foldText, namesOf, periodInfo } from "../../../../rootfs/app/services/kinds.js";
-import { feitaTexto, puladaTexto, JANELA } from "../../../../rootfs/app/services/esquecidas.js";
-import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
+import { feitaTexto, puladaTexto, JANELA } from "../../../../rootfs/app/services/forgotten.js";
+import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
 import { placeTags } from "../../components/place-tags.js";
-import { offFold } from "../../components/offfold.js";
-import { altoFechado, temTudo } from "../../shared/busca.js";
+import { offFold } from "../../components/off-fold.js";
+import { altoFechado, temTudo } from "../../shared/search.js";
 import { colorVars, plural, clip, cap, ymd, fromYmd, startOfDay, dayDiff, dayLabel, rruleLabel, naoDeu } from "../../helpers/util.js";
-import { corPessoa } from "../family/donos.js";
+import { corPessoa } from "../family/calendar-owners.js";
 import { icon, KIND_UI, KIND_PLURAL, initial, anelDe, EXEMPLOS } from "./labels.js";
 
 const CAT_AGRUPAR = "cronologia-rotinas-agrupar"; // Mais › Rotinas › Agrupar por (o aparelho lembra)
@@ -239,7 +239,7 @@ export const CatalogScreen = (Base) =>
     }
 
     /**
-     * No fim de Mais › Rotinas, as Mais puladas e as Esquecidas (a conta é a do services/esquecidas.js, no índice da casa), cada uma só quando tem
+     * No fim de Mais › Rotinas, as Mais puladas e as Esquecidas (a conta é a do services/forgotten.js, no índice da casa), cada uma só quando tem
      * alguma. Cada uma na largura toda, uma embaixo da outra, e no computador as rotinas delas em duas colunas, como as seções de cima (o
      * cal-styles.js). Cada linha abre a ficha, e embaixo dela, Fazer hoje (o da ficha) e Mudar a repetição (o Editar). Pausar uma rotina só, não há
      * (só as Férias, para todas). O Procurar também vale aqui: achados, as linhas de Mais › Rotinas que o Procurar achou (a mesma conta das seções,

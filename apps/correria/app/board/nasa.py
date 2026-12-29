@@ -4,7 +4,7 @@ import os
 import time
 import urllib.error
 
-from ai import answer, direto, provedores, providers
+from ai import answer, direct, provider_apis, providers
 from integrations import home_assistant
 from integrations import nasa_photo
 from services import config
@@ -30,11 +30,11 @@ def _ask(c, text):
     if who != "ha":
         model = c[f"{who}_modelo"]
         try:
-            said, used, model = provedores.gerar(who, c[f"{who}_chave"], model, text)
-        except (provedores.ErroProvedor, ValueError) as e:
+            said, used, model = provider_apis.gerar(who, c[f"{who}_chave"], model, text)
+        except (provider_apis.ErroProvedor, ValueError) as e:
             used = getattr(e, "uso", None) or {}
             providers.registrar_direta(f"quadro:{who}", used.get("modelo") or model, used, time.time() - start, getattr(e, "tecnico", str(e)))
-            settings.log("Foto da NASA: a IA não traduziu:", direto.frase(e) if isinstance(e, provedores.ErroProvedor) else e)
+            settings.log("Foto da NASA: a IA não traduziu:", direct.frase(e) if isinstance(e, provider_apis.ErroProvedor) else e)
             return ""
         providers.registrar_direta(f"quadro:{who}", model, used, time.time() - start, None)
         return str(said)

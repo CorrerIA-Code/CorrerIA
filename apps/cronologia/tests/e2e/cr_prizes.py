@@ -3,7 +3,7 @@ import os, sys, asyncio, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_lib import Stack, URL, SP, check, wait_for, summary
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 
 today = datetime.date.today()
 jsday = lambda d: (d.weekday() + 1) % 7

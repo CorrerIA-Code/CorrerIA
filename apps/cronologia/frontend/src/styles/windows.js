@@ -154,7 +154,7 @@ export const windowsStyles = css`
     margin-top: 18px;
   }
   /* 1.191.0 (a ficha no painel do CorrerIA, ao lado da Conversa): os botões com nome do pé do mesmo tamanho (o Duplicar e
-     o Editar), também numa janela estreita (o nome que não cabe, o semcorte.js quebra); a lixeira sozinha, quadrada, à
+     o Editar), também numa janela estreita (o nome que não cabe, o no-clipping.js quebra); a lixeira sozinha, quadrada, à
      esquerda */
   .sheet-actions > .btn:not(.danger) {
     min-width: 0;

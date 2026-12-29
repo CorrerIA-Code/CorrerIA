@@ -1,13 +1,13 @@
 """Vender um item, e o que era dele nos outros apps."""
 
-from services import juntar
+from services import merge_rules
 from data import files, store
 from helpers import text_inventaria as text
 from integrations import apps as integrations_apps, correria_browser, cronologia
 import settings
 
 # O que era do item vendido nos outros apps (a manutenção e o carro no CronologIA, os fixos no GerencIA, as tarefas no ResolvIA). Quem
-# procura, para e traz de volta é o CorrerIA (o vendido.py de lá); aqui, a escolha da pessoa e o soldParou do vendido, com que o Desfazer
+# procura, para e traz de volta é o CorrerIA (o sold_item.py de lá); aqui, a escolha da pessoa e o soldParou do vendido, com que o Desfazer
 # traz tudo de volta.
 VENDA_ESPERA = 90  # o CorrerIA leva até uns 65 s com os três apps devagar
 
@@ -24,7 +24,7 @@ def venda_on() -> bool:
 
 def _venda_corpo(it) -> dict:
     """O item como o CorrerIA pede: o nome do carro no CronologIA vai junto (o de agora ou um de antes, dos dois lados)."""
-    nomes = {text.fold(it.get("name") or "")} | {text.fold(j["name"]) for j in juntar.clean_joined(it.get("joined"))}
+    nomes = {text.fold(it.get("name") or "")} | {text.fold(j["name"]) for j in merge_rules.clean_joined(it.get("joined"))}
     dela = (cronologia.cronologia_info() or {}).get("carros") if it.get("cat") != "imoveis" else None
     carros = [c["nome"] for c in map(cronologia._carro, dela if isinstance(dela, list) else []) if c and nomes & {text.fold(n) for n in (c["nome"], *c["nomes"])}]
     return {"id": it["id"], "nome": it.get("name") or "", "carro": it.get("cat") == "veiculos", "carros": carros[:5]}

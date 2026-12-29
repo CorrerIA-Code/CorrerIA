@@ -1,6 +1,6 @@
-import "../src/shared/selectsheet.js";
-import "../src/shared/hatema.js";
-import "../src/shared/textareas.js";
+import "../src/shared/select-sheet.js";
+import "../src/shared/ha-theme.js";
+import "../src/shared/text-areas.js";
 import "../src/core/resolvia-panel.js";
 import { opening } from "../src/shared/opening.js";
 import { createMockHass } from "./mock-hass.js";

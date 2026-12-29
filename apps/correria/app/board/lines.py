@@ -1,8 +1,8 @@
 """As peças das linhas do quadro: cortar, juntar, contar e dizer que não há nada."""
 
 import datetime
-from services import indicadores
-from integrations.casa import _num
+from services import indicators
+from integrations.house_assist import _num
 from board import catalog
 
 
@@ -20,7 +20,7 @@ def so_nada(pagina):
 
 def nao_respondeu(nomes):
     """«O GerencIA não respondeu agora»; «CronologIA e GerencIA não responderam agora» (o porques dos indicadores)."""
-    return f"O {nomes[0]} não respondeu agora" if len(nomes) == 1 else f"{indicadores.juntar(nomes)} não responderam agora"
+    return f"O {nomes[0]} não respondeu agora" if len(nomes) == 1 else f"{indicators.juntar(nomes)} não responderam agora"
 
 
 def _cortou(v, atrasadas=False):

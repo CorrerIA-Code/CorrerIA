@@ -4,7 +4,7 @@ import json
 import os
 import re
 
-from services import juntar
+from services import merge_rules
 from data import clean, store
 from helpers import text_inventaria as text
 from services import enabled
@@ -77,7 +77,7 @@ def cronologia_carros() -> dict:
     if not carros:
         return {}
     with store.STORE.lock:
-        itens = [(it["id"], it.get("cat") == "veiculos", {text.fold(it.get("name") or "")}, {text.fold(j["name"]) for j in juntar.clean_joined(it.get("joined"))})
+        itens = [(it["id"], it.get("cat") == "veiculos", {text.fold(it.get("name") or "")}, {text.fold(j["name"]) for j in merge_rules.clean_joined(it.get("joined"))})
                  for it in enabled.visible_data(consumiveis=False)[1] if it.get("cat") != "imoveis"]
     out = {}
     for antes in (False, True):  # primeiro o nome de agora dos dois lados; depois, os de antes

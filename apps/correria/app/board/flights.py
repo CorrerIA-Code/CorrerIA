@@ -2,7 +2,7 @@
 
 import datetime
 import re
-from integrations.casa import dobrar
+from integrations.house_assist import dobrar
 from board import house
 from board import lines
 

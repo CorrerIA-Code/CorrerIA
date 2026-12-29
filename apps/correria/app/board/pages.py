@@ -1,8 +1,8 @@
 """As páginas do quadro e o texto delas para a IA."""
 
 import re
-from integrations.casa import _num
-from integrations.casa import dobrar
+from integrations.house_assist import _num
+from integrations.house_assist import dobrar
 from integrations import nasa_photo
 from board import catalog
 from board import settings

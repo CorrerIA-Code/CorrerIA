@@ -1,10 +1,10 @@
 // Os números dos Gráficos e do Relatório dos três apps em Node, que na demonstração não têm servidor: as contas de verdade de cada app, com uma casa
 // inventada. Quem chama é o tools/manual_shots.py; a saída é um JSON: o que cada tela pediria ao servidor.
-import { resumoDosDias, somaDias, ymdDe } from "../apps/cronologia/rootfs/app/data/historico.js";
-import { cronologiaReportData, rangeFromKey } from "../apps/cronologia/rootfs/app/reports/relatorio.js";
+import { resumoDosDias, somaDias, ymdDe } from "../apps/cronologia/rootfs/app/data/history.js";
+import { cronologiaReportData, rangeFromKey } from "../apps/cronologia/rootfs/app/reports/report.js";
 import { occurrenceKey } from "../apps/cronologia/rootfs/app/services/kinds.js";
 import { pendencias, reportHtml as resolviaHtml } from "../apps/resolvia/rootfs/app/reports/report.js";
-import { tendencias } from "../apps/resolvia/rootfs/app/services/tendencias.js";
+import { tendencias } from "../apps/resolvia/rootfs/app/services/trends.js";
 import { anotacoes, reportHtml as memoriaHtml } from "../apps/memoria/rootfs/app/reports/report.js";
 
 const DIA = 86400000;

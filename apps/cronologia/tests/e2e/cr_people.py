@@ -1,7 +1,7 @@
 # CronologIA 1.29.0/1.32.0: people and pets are added only in Mais › Avisos; a pet gets the phone of whoever takes care of it, and stays out of
 # chores and the placar. No device to pick, only people: one without a phone gets theirs on the phone of a person (or Quem cuida).
 import os as _os
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")

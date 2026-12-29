@@ -2,13 +2,13 @@
 // the start screen) or the one chosen on the page; each task with its deadline (late in red), and what is on in the app: repeat, points, rooms,
 // equipment, Serviço externo. The page has Baixar PDF: the app Home Assistant on the phone doesn't print a page, a PDF it opens. The charts of Mais
 // › Gráficos (by list, by deadline, by room, by equipment, who does it), on the page and in the PDF, and at the end the mark of CorrerIA Code as in
-// Mais › Sobre; the header without the name of the house. The charts of the history too (services/tendencias.js, rep.tend): the late ones over time
+// Mais › Sobre; the header without the name of the house. The charts of the history too (services/trends.js, rep.tend): the late ones over time
 // (a line), created × done per week (columns), the age of the pending ones, who did them and the repeated ones on time × late. The cards in the
 // order of the house and without the hidden ones (Ordem dos cartões), on the page and in the PDF.
 import { drawFooter } from "./pdf-footer.js";
 import { Pdf, wrap, textWidth } from "../shared/pdf.js";
-import { curto } from "../services/tendencias.js";
-import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../services/sinal-graficos.js";
+import { curto } from "../services/trends.js";
+import { porcentos, subLugar, somaD7, sinalLugares, sinalPrazo, sinalQuemFaz } from "../services/chart-signal.js";
 
 // The colors of the lists, the same as frontend/src/helpers/util.js (PALETTE and AUTO_COLORS): a list without a chosen
 // color takes the warm ones in turn, in the order of the app (by device, then by name).
@@ -157,7 +157,7 @@ export function graficos(rep) {
   if (!total) return { lists: null, due: null, rooms: null, equips: null, who: null, ...hist };
   const t = rep.tend || null;
   const d7 = (id) => (t && t.listas[id] ? t.listas[id].d7 : 0);
-  // As atrasadas e quanto mudou em 7 dias; E o sinal do alto (services/sinal-graficos.js), o mesmo da tela
+  // As atrasadas e quanto mudou em 7 dias; E o sinal do alto (services/chart-signal.js), o mesmo da tela
   const lists = rank(rep.sections.map((s) => ({ name: s.name, n: s.rows.length, color: s.color, late: s.late, d7: d7(s.id), sub: subLugar(s.late, d7(s.id)) })));
   const parts = Object.fromEntries(DUE_PARTS.map(([k]) => [k, 0]));
   for (const r of rows) parts[r.part]++;
@@ -584,12 +584,12 @@ main{max-width:860px;margin:0 auto}
 .barra a,.barra button,.barra select{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
 .barra a{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
 .barra .i{width:18px;height:18px;flex:none}
-/* the box closed like the boxes of the app: its own arrow, never the one of the phone (it opens in selectsheet.js) */
+/* the box closed like the boxes of the app: its own arrow, never the one of the phone (it opens in select-sheet.js) */
 .barra select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
 .barra .pdf{background:var(--a);border-color:transparent;color:#1a1210}
 ${CSS}
 @media print{:root,:root[data-theme],:root:not([data-theme="light"]){${claro};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} section,.marca{break-inside:avoid-page} .cab,section,.resumo div{border-color:#d6dbe2} .raio{box-shadow:none}}
-</style><script src="selectsheet.js"></script><script src="hatema.js"></script></head><body><main>
+</style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
 <div class="barra">
 <select aria-label="Listas" onchange="var u=new window.URL(window.location.href);if(this.value)u.searchParams.set('lista',this.value);else u.searchParams.delete('lista');location.replace(u.href)">${options}</select>
 <a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${BAIXAR}">${svg("download")}<span>Baixar PDF</span></a>
@@ -692,7 +692,7 @@ export function reportPdf(rep, { cor = "#ff8a65", itens = true, ordem = null, oc
   const ROW = 24;
   const fraseL = (c, iw) => (c.frase ? wrap(c.frase, iw - 16, 9.5, true) : []);
   const footL = (c, iw) => (c.foot ? wrap(c.foot, iw, 9) : []);
-  // 2.177.0 (o nome principal sai inteiro): o nome comprido de uma linha passa para a linha de baixo (antes, só o começo dele ia
+  // O nome comprido de uma linha passa para a linha de baixo (antes, só o começo dele ia
   // para o papel); o que vem ao lado (os números de um cômodo) fica na última linha do nome quando cabe, senão desce inteiro
   const NOME = 12;
   const nomeDe = (p, iw) => {

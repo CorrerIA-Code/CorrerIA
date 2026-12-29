@@ -3,7 +3,7 @@
 // screen shows as cards and only does after a tap. The AI is the one Home Assistant gives the app
 // (ai_task.generate_data), so there is no memory on its side: the conversation goes in every call.
 
-import { fileNames, withFiles, filesNote } from "../shared/anexos.js";
+import { fileNames, withFiles, filesNote } from "../shared/ai-attachments.js";
 
 const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const MONTH = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];

@@ -640,7 +640,7 @@ def look(folder, app, steps):
 
 
 def check():
-    """As imagens dos manuais e dos README contra as que existem e contra a tabela. As .png são de outro programa: apps/<app>/tools/prints_readme.py."""
+    """As imagens dos manuais e dos README contra as que existem e contra a tabela. As .png são de outro programa: apps/<app>/tools/readme_shots.py."""
     pages = [*ROOT.glob("apps/*/DOCS.md"), *ROOT.glob("apps/*/README.md")]
     cited = {m for f in pages for m in IMAGE.findall(f.read_text(encoding="utf-8"))}
     there = {(f.parts[-3], f.name) for ext in ("webp", "png") for f in ROOT.glob(f"apps/*/docs/*.{ext}")}

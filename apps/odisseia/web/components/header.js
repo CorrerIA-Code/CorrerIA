@@ -29,7 +29,7 @@ function barraTopo() {
       ${falaOn() ? html`<button class="mic-top" data-a="falar-top" aria-label="Falar: adicionar título falando" title="Falar">${ic('mic')}<span class="top-lbl">Falar</span></button>` : ''}
       ${/* No computador, o Adicionar no alto, à direita, em laranja */ ''}<button class="btn nova add-top" data-a="adicionar" ${attrs(addRotulo())}>${ic('plus', 'ic-s')}Adicionar</button></div></div>`;
 }
-// O botão do dobrartudo.js (o mesmo em todos os apps), à direita, embaixo da busca
+// O botão do fold-all.js (o mesmo em todos os apps), à direita, embaixo da busca
 export const DOBRAR_TUDO = html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-todas hidden></button>`;
 // as telas com o Procurar no alto e os cartões que fecham: Categorias, Pesquisas da IA e Biblioteca de jogos
 export const DOBRAR_CARTOES = html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" hidden></button>`;

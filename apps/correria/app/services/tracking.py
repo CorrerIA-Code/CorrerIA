@@ -1,13 +1,13 @@
 """As encomendas acompanhadas pelo código: o que a resposta do PacoteVício muda em cada uma, quando perguntar de novo, a junção com as
 encomendas dos e-mails e o aviso de cada mudança. Só as contas, sem rede nem arquivo.
 
-Cada uma tem a forma de uma encomenda de e-mail (encomendas.py) e mais: codigo, transportadora, eventos, falta (o porquê de não haver
+Cada uma tem a forma de uma encomenda de e-mail (parcel_rules.py) e mais: codigo, transportadora, eventos, falta (o porquê de não haver
 resposta), lida e proxima (quando perguntou e quando pergunta de novo), vista e avisar (a última situação e a que espera o aviso)."""
 import re
 import zlib
 from datetime import datetime, timedelta
 
-from services import encomendas
+from services import parcel_rules
 from services import tracking_codes
 
 MAX_OPEN = 40  # ao mesmo tempo
@@ -20,7 +20,7 @@ RESERVE = 100  # as consultas do mês guardadas para o Atualizar agora
 MANUAL_GAP = 60  # segundos: dois toques seguidos não gastam duas consultas
 SITUATION = {"pending": "comprada", "collected": "a_caminho", "in_transit": "a_caminho", "out_for_delivery": "saiu", "available_for_pickup": "retirar", "tax": "imposto",
              "delivered": "entregue", "exception": "falhou", "returned": "devolvida"}  # o status deles: a situação daqui. Um que não está aqui não muda nada
-NOTICES = {"saiu": "Saiu para entrega", "retirar": encomendas.STUCK["retirar"], "imposto": encomendas.STUCK["imposto"], "falhou": encomendas.STUCK["falhou"], "entregue": "Chegou"}
+NOTICES = {"saiu": "Saiu para entrega", "retirar": parcel_rules.STUCK["retirar"], "imposto": parcel_rules.STUCK["imposto"], "falhou": parcel_rules.STUCK["falhou"], "entregue": "Chegou"}
 NEEDS_HAND = ("document_required", "multiple_shipments", "courier_not_detected", "invalid_tracking_code", "invalid_document")  # repetir a pergunta não muda a resposta
 DAY_RE = re.compile(r"\d{4}-\d\d-\d\d")
 
@@ -107,7 +107,7 @@ def miss(parcel, code, courier=""):
 
 
 def tidy(parcels, today):
-    return encomendas.arrumar(parcels, today, KEPT_DAYS)
+    return parcel_rules.arrumar(parcels, today, KEPT_DAYS)
 
 
 # ------------------------------------------------------------ quando perguntar de novo
@@ -119,7 +119,7 @@ def is_quiet(parcel, today):
 def is_followed(parcel, today):
     """Vale a pena perguntar sozinho por ela? A que esperava pelo CPF volta a perguntar quando ele chega (proxima vai a zero)."""
     stuck = parcel["falta"] in NEEDS_HAND and parcel["proxima"]
-    return encomendas.aberta(parcel) and parcel["situacao"] not in ("entregue", "devolvida") and not stuck and not is_quiet(parcel, today)
+    return parcel_rules.aberta(parcel) and parcel["situacao"] not in ("entregue", "devolvida") and not stuck and not is_quiet(parcel, today)
 
 
 def reserve_of(quota):
@@ -186,7 +186,7 @@ def notices(parcels, today):
     e-mail da loja já avisou hoje."""
     day, out = today.isoformat(), []
     for situation, title in NOTICES.items():
-        waiting = [p for p in parcels if p.get("avisar") == situation and encomendas.aberta(p)]
+        waiting = [p for p in parcels if p.get("avisar") == situation and parcel_rules.aberta(p)]
         told = [p for p in waiting if situation == "saiu" and p["avisou"] == day and p.get("email_saiu") == day]
         for group, text in (([p for p in waiting if p not in told], " ".join(_named(p, situation) for p in waiting if p not in told)), (told, "")):
             if group:
@@ -196,7 +196,7 @@ def notices(parcels, today):
 
 def _named(parcel, situation):
     last = moves(parcel)[-1:] if situation == "retirar" else []
-    return f"{encomendas.nome(parcel)}{', em ' + last[0]['onde'] if last and last[0]['onde'] else ''}."
+    return f"{parcel_rules.nome(parcel)}{', em ' + last[0]['onde'] if last and last[0]['onde'] else ''}."
 
 
 # ------------------------------------------------------------ o que dizer de cada recusa

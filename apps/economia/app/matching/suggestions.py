@@ -64,7 +64,7 @@ def _marca_em(ws, j, marcas):
 
 # A lista pronta dos itens comuns (e das marcas mais vendidas com o produto delas), para sugerir o que as lojas ainda não mostraram; OFERTAS_ITENS
 # troca o arquivo (vazio: sem a lista; testes)
-ITENS_ARQ = os.environ.get("OFERTAS_ITENS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "itens_comuns.txt"))
+ITENS_ARQ = os.environ.get("OFERTAS_ITENS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "common_items.txt"))
 _itens = {"arq": None, "lista": []}
 
 

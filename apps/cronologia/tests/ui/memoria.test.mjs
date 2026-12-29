@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "../_source.mjs";
 import { text, render, fire, click, fakeApi, hostOf } from "../_lit.mjs";
 import { MemoriaMixin, memoLong, memoNextChange, memoParts, memoKey, MEMO_BACK_MS } from "../../frontend/src/screens/now/memoria-card.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";
+import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { mock } from "node:test";
 
 const NOW = at(2026, 11, 8, 20, 50);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O shortcutId e o targetClass já estão gravados na tela inicial de quem fixou o atalho: não mudam (o targetClass é um activity-alias do AndroidManifest.xml). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:icon="@drawable/ic_settings" android:shortcutId="contar" android:shortcutLongLabel="@string/what_modules_use" android:shortcutShortLabel="@string/what_modules_use">
+        <intent android:action="android.intent.action.VIEW" android:targetClass="br.com.correria.app.Contar" android:targetPackage="br.com.correria.app" />
+    </shortcut>
+    <shortcut android:icon="@drawable/ic_link" android:shortcutId="endereco" android:shortcutLongLabel="@string/change_address" android:shortcutShortLabel="@string/change_address">
+        <intent android:action="br.com.correria.app.ENDERECO" android:targetClass="br.com.correria.app.Principal" android:targetPackage="br.com.correria.app" />
+    </shortcut>
+</shortcuts>

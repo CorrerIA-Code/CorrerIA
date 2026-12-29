@@ -30,7 +30,7 @@ import { reembOn } from "./refunds.js";
 import { cardSalarioHora } from "./salary-hours.js";
 import { juntarE } from "./saving-tips.js";
 
-// o sensor da fatura de cada cartão (sensor.gerencia_fatura_banco_azul_ana): igual ao _id_cartao do integracao.py
+// o sensor da fatura de cada cartão (sensor.gerencia_fatura_banco_azul_ana): igual ao _id_cartao do shared_data.py
 function sensoresFatura() {
   const usados = new Set();
   return contas().filter(c => c.cartao).map(c => {
@@ -82,7 +82,7 @@ export function maisAparencia() {
       ${etiquetasCor(cor, 'cor', 'Cor do módulo')}</section>`;
 }
 
-/* O Avisar no celular da conta que vence (no Fluxo de caixa) e o do investimento que vence. O que avisar e o texto são do vencimentos.py. O horário
+/* O Avisar no celular da conta que vence (no Fluxo de caixa) e o do investimento que vence. O que avisar e o texto são do due_notices.py. O horário
    em botões, com o Outro abrindo a caixa dos horários, de meia em meia hora */
 const HORAS_AVISO = ['08:00', '09:00', '12:00', '18:00'];
 export const CONTA_DIAS = [[0, 'No dia', 'sun'], [1, '1 dia'], [2, '2 dias'], [3, '3 dias'], [5, '5 dias']], CONTA_DIAS_ATE = 30;
@@ -153,7 +153,7 @@ function opcoesFecha() {
   return html`<div class="comp-campo">${h}${subOpcoes(sub)}</div>`;
 }
 /* Os logins do Home Assistant que abrem o GerencIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
-   acesso.py). */
+   access_control.py). */
 function opcoesAcesso() {
   if (!administra()) return '';
   const A = S.acesso;

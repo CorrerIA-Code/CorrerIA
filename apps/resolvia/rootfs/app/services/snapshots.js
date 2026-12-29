@@ -1,8 +1,8 @@
 // O retrato das listas de hora em hora, para os gráficos: o que foi feito, por quem, o que está parado e os sinais do dia.
 import { datesInfo } from "../data/store.js";
 import { dueText, graficos } from "../reports/report.js";
-import { anoDaCasa } from "./ano.js";
-import { tendencias, mensal, sinais, indicadores, paradasDe } from "./tendencias.js";
+import { anoDaCasa } from "./year.js";
+import { tendencias, mensal, sinais, indicadores, paradasDe } from "./trends.js";
 import { log } from "../shared/http.js";
 import { store, historico, placar, roomsOn, itemsOn, ownerOf, ages } from "./context.js";
 import { inventaria } from "./wiring.js";

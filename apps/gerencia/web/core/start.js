@@ -180,7 +180,7 @@ function janelaOrdem(e) {
 }
 if (JANELA) window.addEventListener('message', janelaOrdem);
 if (!DEMO && !JANELA) caminhoDoHA(p => { ROTA_HA = p; irRotaHA(); });
-// Só nos testes (tests/test_tela*.py abrem a página com window.GERENCIA_TESTE = true): qualquer função ou variável
+// Só nos testes (tests/test_screen*.py abrem a página com window.GERENCIA_TESTE = true): qualquer função ou variável
 // daqui de dentro pelo nome (GERENCIA_TESTE.totais, GERENCIA_TESTE.S, GERENCIA_TESTE.IAS = ...). No app, nada disso existe.
 if (window.GERENCIA_TESTE === true) {
   const ler = nome => { try { return eval(nome); } catch { return undefined; } }; // eslint-disable-line no-eval
@@ -190,7 +190,7 @@ if (window.GERENCIA_TESTE === true) {
   });
 }
 iniciar();
-// O Tab preso na janela de cima e as setas nas escolhas, no computador (o teclas.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
+// O Tab preso na janela de cima e as setas nas escolhas, no computador (o keyboard-keys.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
 // tudo; Nas janelas também, numa linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.folha-corpo', topo: '.folha-cab', cabecas: '.dobra-c > [aria-expanded], .campo > .abre.ttl' }] });  // o botão no .folha-cab, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
@@ -210,7 +210,7 @@ document.addEventListener('click', ev => {
   else if (det.classList.contains('ben-achados')) store.set('achados-aberto', abre);
 });
 if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: '#folhas .folha, .sair-caixa', grupos: '.chips, .seg, .imp-tiles, .escolhas, .cores, [role=radiogroup], [role=group]', adicionar: JANELA ? '' : '#nav [data-a="novo"]' });  // Na janela do CorrerIA, sem o F2
-// O teclas.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3 fecha
+// O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3 fecha
 // pelo mesmo caminho do X dela (o 'fechar' das ações)
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'F3' || ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat || ev.defaultPrevented) return;

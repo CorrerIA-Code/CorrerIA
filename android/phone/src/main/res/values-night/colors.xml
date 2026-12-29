@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As cores do site (site/app/www/site.css) -->
+<resources>
+    <color name="brand">#FFB547</color>
+    <color name="action">#1A7F37</color>
+    <color name="background">#111111</color>
+    <color name="card">#1C1C1C</color>
+    <color name="divider">#2F2F30</color>
+    <color name="border">#48494B</color>
+    <color name="text">#EEF2F6</color>
+    <color name="text_secondary">#B6BFCB</color>
+    <color name="text_muted">#8A94A2</color>
+    <color name="brand_text">#FFB547</color>
+    <color name="danger">#FF7A6B</color>
+</resources>

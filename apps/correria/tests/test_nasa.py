@@ -13,10 +13,10 @@ import unittest
 import unittest.mock as mock
 import urllib.error
 
-from tests.test_fotos import PAINEL
-from tests.test_quadro import Base, Q, S, pedir_url
-from tests.test_tela_166 import Tela166
-from tests.test_tela_172 import CasaEmDia
+from tests.test_photos import PAINEL
+from tests.test_board import Base, Q, S, pedir_url
+from tests.test_screen_read_only_connections import Tela166
+from tests.test_screen_last_backup import CasaEmDia
 from board import nasa as B
 from integrations import nasa_photo as N
 
@@ -157,9 +157,9 @@ class Translating(Base):
                 self.assertEqual(B.translate("a", "b"), ())
             post.side_effect = OSError("x")
             self.assertEqual(B.translate("a", "b"), ())
-        with mock.patch.object(B.answer, "quem_responde", return_value="gemini"), mock.patch.object(B.provedores, "gerar", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "registrar_direta") as used:
+        with mock.patch.object(B.answer, "quem_responde", return_value="gemini"), mock.patch.object(B.provider_apis, "gerar", return_value=("A nuvem\nÉ gás.", {}, "m")) as ask, mock.patch.object(B.providers, "registrar_direta") as used:
             self.assertEqual(B.translate("a", "b"), ("A nuvem", "É gás."))
-            ask.side_effect = B.provedores.ErroProvedor(503, "fora do ar")
+            ask.side_effect = B.provider_apis.ErroProvedor(503, "fora do ar")
             self.assertEqual(B.translate("a", "b"), ())
             self.assertEqual([c.args[0] for c in used.call_args_list], ["quadro:gemini"] * 2)
 

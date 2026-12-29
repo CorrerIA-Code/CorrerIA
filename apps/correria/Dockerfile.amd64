@@ -49,7 +49,7 @@ WORKDIR /app
 COPY app/ /app/
 # a versão fica só no config.yaml: o servidor lê daqui (e a tela recebe pelo /api/estado)
 COPY config.yaml /app/config.yaml
-# as novidades da versão, no Sobre (novidades.py)
+# as novidades da versão, no Sobre (release_notes.py)
 COPY CHANGELOG.md /app/CHANGELOG.md
 
 ENTRYPOINT []

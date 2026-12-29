@@ -1,7 +1,7 @@
 // Uma lista aberta: os itens, os grupos e as seções por prazo. Mixed into <resolvia-panel>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { altoFechado } from "../shared/busca.js";
-import { rotulo } from "../../../rootfs/app/services/repete.js";
+import { altoFechado } from "../shared/search.js";
+import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
 import { stripMark } from "./points.js";
 import { DUE_GROUPS } from "./suggest.js";
 import { F, has, colorVars, fold, plural, clip, dueInfo, splitLinks, keyOf, isDone, haOrdem, marcas, deRede } from "../helpers/util.js";
@@ -35,7 +35,7 @@ export const ListScreen = (Base) => class extends Base {
       clearTimeout(this._recent.get(key));
       this._recent.delete(key);
     }
-    // Sem conexão, a marca fica guardada no aparelho e vai quando ela voltar (fila.js)
+    // Sem conexão, a marca fica guardada no aparelho e vai quando ela voltar (offline-queue.js)
     const antes = this._tiraMarca(list.id, key);
     this._patchItem(list.id, key, { status });
     if (this._semSinal() && this._marcaNaFila(list, item, status, antes)) return;

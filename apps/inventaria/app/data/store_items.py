@@ -3,12 +3,12 @@ import re
 import secrets
 from datetime import date, datetime
 
-from integrations import aparelhos
-from ai import busca
-from services import cartao
-from services import juntar
-from services import luz
-from services import pecas
+from integrations import ha_devices
+from ai import web_search
+from services import card_warranty
+from services import merge_rules
+from services import item_energy
+from services import spare_parts
 from data import clean
 from helpers import dates, text_inventaria as text
 from integrations import gerencia
@@ -61,15 +61,15 @@ class Itens:
                     it[k] = clean.marca_modelo(body[k], campo)
             if restore and clean.clean_manual(body.get("manual")):
                 it["manual"] = clean.clean_manual(body["manual"])
-            if aparelhos.clean_pilha(body.get("pilha")):
-                it["pilha"] = aparelhos.clean_pilha(body["pilha"])
+            if ha_devices.clean_pilha(body.get("pilha")):
+                it["pilha"] = ha_devices.clean_pilha(body["pilha"])
             ha = self._livres(body.get("ha"), None, calado=restore)
             if ha:  # os aparelhos do Home Assistant (no Desfazer, os que ninguém ligou nesse meio tempo)
                 it["ha"] = ha
             if self._medidor(body.get("medidor"), None, calado=restore):
                 it["medidor"] = self._medidor(body["medidor"], None, calado=restore)
-            if pecas.clean(body.get("pecas")):
-                it["pecas"] = pecas.clean(body["pecas"])
+            if spare_parts.clean(body.get("pecas")):
+                it["pecas"] = spare_parts.clean(body["pecas"])
         if room.get("kind") != "consumiveis" and clean.clean_sale(body.get("sale")):  # À venda (um consumível não)
             it["sale"] = clean.clean_sale(body["sale"], body["sale"] if restore else None)
         if room.get("kind") != "consumiveis":  # Um consumível se gasta, não se empresta
@@ -91,10 +91,10 @@ class Itens:
                 it["valueAt"] = it["createdAt"]  # item de antes da data do valor: vale a de criação, como para os outros apps
             if room.get("kind") != "consumiveis" and clean.clean_anexos(body.get("anexos")):  # Os anexos voltam junto
                 it["anexos"] = clean.clean_anexos(body["anexos"])
-            if juntar.clean_joined(body.get("joined")):  # Quem o Juntar pôs nele
-                it["joined"] = juntar.clean_joined(body["joined"])
-            if room.get("kind") == "consumiveis" and juntar.clean_nomes(body.get("oldNames"), it["name"]):
-                it["oldNames"] = juntar.clean_nomes(body["oldNames"], it["name"])
+            if merge_rules.clean_joined(body.get("joined")):  # Quem o Juntar pôs nele
+                it["joined"] = merge_rules.clean_joined(body["joined"])
+            if room.get("kind") == "consumiveis" and merge_rules.clean_nomes(body.get("oldNames"), it["name"]):
+                it["oldNames"] = merge_rules.clean_nomes(body["oldNames"], it["name"])
             if room.get("kind") == "consumiveis" and clean.clean_gosto(body.get("gosto")):  # O Amei ou o Odiei volta junto
                 it["gosto"] = clean.clean_gosto(body["gosto"])
             if room.get("kind") == "consumiveis" and isinstance(body.get("archived"), str) and body["archived"]:
@@ -116,7 +116,7 @@ class Itens:
     def _livres(self, ids, iid, calado=False) -> list:
         """os aparelhos do Home Assistant que este item pode ter. Cada um é de um item só: já em outro, 409 com o nome
          dele (calado, no Desfazer: fica com quem está)."""
-        ha = aparelhos.clean_ha(ids)
+        ha = ha_devices.clean_ha(ids)
         dono = {x: i for i in self.data["items"] if i["id"] != iid for x in i.get("ha") or []}
         if not calado and (outro := next((dono[x] for x in ha if x in dono), None)):
             raise settings.ApiError(409, f"Este aparelho já está associado a {outro.get('name') or 'outro item'}.")
@@ -124,7 +124,7 @@ class Itens:
 
     def _medidor(self, v, iid, calado=False) -> str:
         """o medidor de luz deste item. Como o aparelho, um medidor é de um item só."""
-        v = luz.clean_medidor(v)
+        v = item_energy.clean_medidor(v)
         outro = next((i for i in self.data["items"] if v and i["id"] != iid and i.get("medidor") == v), None)
         if outro and not calado:
             raise settings.ApiError(409, f"Este medidor já é de {outro.get('name') or 'outro item'}.")
@@ -200,7 +200,7 @@ class Itens:
             if cons and text.fold(new["name"]) != text.fold(it.get("name") or ""):  # O EconomIA conhece o consumível pelo nome
                 # O nome que não durou um dia era um engano, já corrigido: o produto dele é outro
                 sai = [] if dates.com_menos_de_um_dia(self.nome_desde.get(iid) or it.get("createdAt")) else [it.get("name")]
-                new["oldNames"] = juntar.clean_nomes([*(it.get("oldNames") or []), *sai], new["name"])
+                new["oldNames"] = merge_rules.clean_nomes([*(it.get("oldNames") or []), *sai], new["name"])
                 self.nome_desde[iid] = dates.now_iso()
             if "cat" in body:
                 new["cat"] = body["cat"] if body["cat"] in self.cat_map() else "outros"
@@ -278,8 +278,8 @@ class Itens:
                 self._empresta(new, body)
             if cons or "pilha" in body:  # Um consumível não tem pilha nem aparelho
                 new.pop("pilha", None)
-                if not cons and aparelhos.clean_pilha(body["pilha"]):
-                    new["pilha"] = aparelhos.clean_pilha(body["pilha"])
+                if not cons and ha_devices.clean_pilha(body["pilha"]):
+                    new["pilha"] = ha_devices.clean_pilha(body["pilha"])
             if cons or "ha" in body:
                 new.pop("ha", None)
                 if not cons and self._livres(body["ha"], iid):
@@ -290,8 +290,8 @@ class Itens:
                     new["medidor"] = self._medidor(body["medidor"], iid)
             if cons or "pecas" in body:  # Um consumível não usa peça: ele é a peça
                 new.pop("pecas", None)
-                if not cons and pecas.clean(body["pecas"]):
-                    new["pecas"] = pecas.clean(body["pecas"])
+                if not cons and spare_parts.clean(body["pecas"]):
+                    new["pecas"] = spare_parts.clean(body["pecas"])
             if cons:  # Um consumível não tem marca, modelo nem manual
                 new.pop("brand", None), new.pop("model", None), new.pop("manual", None)
             else:
@@ -302,7 +302,7 @@ class Itens:
                             new[k] = v
                         else:
                             new.pop(k, None)
-                if busca.chave_de(new.get("brand"), new.get("model")) != busca.chave_de(it.get("brand"), it.get("model")):
+                if web_search.chave_de(new.get("brand"), new.get("model")) != web_search.chave_de(it.get("brand"), it.get("model")):
                     new.pop("manual", None)  # o manual guardado era da marca e do modelo de antes
             if cons or new.get("cat") != "veiculos":  # A Tabela FIPE é só de um veículo
                 new.pop("fipe", None), new.pop("fipeYear", None)
@@ -342,13 +342,13 @@ class Itens:
         """O Comprei no cartão no item (v; None deixa o que está, vazio tira) e até quando a garantia vai com a dele, de novo
         a cada mudança. livre: o Desfazer, com o que estava gravado."""
         try:
-            c = it.get("card") or {} if v is None else cartao.limpa(v, None if livre else gerencia.gerencia_cartoes() or [], it.get("card"), news.news_today())
+            c = it.get("card") or {} if v is None else card_warranty.limpa(v, None if livre else gerencia.gerencia_cartoes() or [], it.get("card"), news.news_today())
         except ValueError as e:
             raise settings.ApiError(400, str(e)) from None
         if not c:
             it.pop("card", None)
             return
-        ate = cartao.ate(it.get("warranty"), c, market_price.conserto_dia(it))
+        ate = card_warranty.ate(it.get("warranty"), c, market_price.conserto_dia(it))
         it["card"] = {**{k: x for k, x in c.items() if k != "ate"}, **({"ate": ate} if ate else {})}
 
     @staticmethod

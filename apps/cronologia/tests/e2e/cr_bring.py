@@ -9,7 +9,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, datetime
 from playwright.async_api import async_playwright
-from mais_lib import open_more
+from more_lib import open_more
 SP = _os.environ["E2E_TMP"]
 REPO = CRONOLOGIA
 n_ok, failed = 0, []
@@ -32,7 +32,7 @@ post("/dev/todo", {"entity_id": "todo.casa", "service": "update_item", "data": {
 now_z = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
 Path(f"{data}/share/resolvia/integracao.json").write_text(json.dumps({"app": "ResolvIA", "versao": "2.11.0", "gravado_em": now_z, "sem_prazo": [], "pontos": {"todo.casa": {"passar pano na casa": 10}},
            "repete": {"todo.casa": {uid("Passar pano na casa"): 2, uid("Pagar o IPVA"): 7, uid("Comprar presente da Ana"): 3}},
-           # 1.232.5 (ResolvIA 2.185.6): os anexos ficam lá
+           # Os anexos ficam lá
            "anexos": {"todo.casa": {"trocar a lampada da varanda": 1}}}))
 with open(f"{data}/app.log", "w") as saida:
     app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DEV_INTEGRATIONS="1", HA_WS_URL="ws://127.0.0.1:8123/api/websocket", HA_REST_URL="http://127.0.0.1:8123/api", HA_TOKEN="dev", DATA_DIR=data, MEDIA_DIR=f"{data}/media", SHARE_DIR=f"{data}/share"), stdout=saida, stderr=subprocess.STDOUT)

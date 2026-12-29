@@ -3,13 +3,13 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
-from integrations import avisos_gerencia as avisos
-from services import horas
-from integrations import integracao
+from integrations import notify_gerencia as avisos
+from services import hourly_salary
+from integrations import shared_data
 from data import store
 from services import investment_offers, savings_tips
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def horas_na_hora(hoje=None):
@@ -17,7 +17,7 @@ def horas_na_hora(hoje=None):
     virada do mês, as horas do mês passado vão para o salário deste. True se gravou."""
     with store.TRAVA:
         d = store.ler()
-        if not horas.aplicar(d, hoje or date.today(), integracao.uid):
+        if not hourly_salary.aplicar(d, hoje or date.today(), shared_data.uid):
             return False
         d["rev"] = d["rev"] + 1  # a tela aberta vê pelo /api/rev
         store.salvar(d, versao=False)
@@ -38,11 +38,11 @@ def horas_aviso_vez(d, agora=None):
     agora = agora or datetime.now()
     if aj.get("hora_on") is not True or aj.get("hora_aviso") is not True or not aj.get("hora_aviso_para"):
         return 0
-    if not horas.hora_de_avisar(aj, agora):
+    if not hourly_salary.hora_de_avisar(aj, agora):
         return 0
     hoje = agora.date().isoformat()
     try:
-        anotado = arquivos.ler_json(HORAS_AVISO_ARQ)
+        anotado = safe_files.ler_json(HORAS_AVISO_ARQ)
     except (OSError, ValueError):  # ainda sem o arquivo (nunca avisou) ou estragado: avisa de novo
         anotado = {}
     if isinstance(anotado, dict) and anotado.get("dia") == hoje:
@@ -51,7 +51,7 @@ def horas_aviso_vez(d, agora=None):
     if ate and ate - HORAS_DE_NOVO <= agora < ate:
         return 0
     enviados = 0
-    if horas.falta_hoje(d, hoje):
+    if hourly_salary.falta_hoje(d, hoje):
         try:
             alvos = investment_offers._celulares_de(aj["hora_aviso_para"])
         except Exception as e:  # noqa: BLE001
@@ -62,10 +62,10 @@ def horas_aviso_vez(d, agora=None):
         if alvos and not enviados:
             _horas_recusa["ate"] = agora + HORAS_DE_NOVO
             return 0
-    arquivos.gravar(HORAS_AVISO_ARQ, json.dumps({"dia": hoje}))
+    safe_files.gravar(HORAS_AVISO_ARQ, json.dumps({"dia": hoje}))
     return enviados
 
 
 def horas_no_novo(d):
     """Com o Salário por hora ligado e pronto, as Horas entram no Adicionar do CorrerIA."""
-    return horas.estado(d)["pronto"]
+    return hourly_salary.estado(d)["pronto"]

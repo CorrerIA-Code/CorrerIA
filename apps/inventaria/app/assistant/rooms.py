@@ -5,7 +5,7 @@ from data import store
 from helpers import dates
 from helpers import text_inventaria as text
 from services import enabled
-from services import conferencia as conferencia_m
+from services import room_check as conferencia_m
 from assistant import values_inventaria as values
 from assistant import items as assistant_items
 

@@ -5,7 +5,7 @@ conferir (as compras já lançadas vêm desmarcadas) e dá para ignorar; os avis
 senha abre sozinha. Capturas no celular (390 px), no tema escuro e no claro."""
 import sys, os, json, base64, urllib.request
 from playwright.sync_api import sync_playwright
-from _confere import igual, tem, sim, ir_mais, foto
+from _checks import igual, tem, sim, ir_mais, foto
 SP = sys.argv[1]; erros = []
 B = 'http://localhost:8099/'
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fixtures', 'locked_pdf')

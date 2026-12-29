@@ -2,10 +2,10 @@
 import threading
 from datetime import datetime
 
-from ai import ia_odisseia as IA
-from integrations import lojas as LJ
-from integrations import precos as PR
-from services import regras as R
+from ai import ai_odisseia as IA
+from integrations import game_stores as LJ
+from integrations import game_prices as PR
+from services import title_rules as R
 from data import store
 from services import covers
 from services import news

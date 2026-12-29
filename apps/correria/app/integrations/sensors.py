@@ -8,9 +8,9 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-from services import indicadores
-from services import rondas
-from ai import voz
+from services import indicators
+from services import rounds
+from ai import house_voice
 from integrations import whatsapp
 from ai import mcp_server, providers, screen_chat
 import context
@@ -82,7 +82,7 @@ def sensores_da_casa(c, validos):
             "itens": [{"app": l["app"], "texto": l["texto"], "detalhe": l.get("detalhe") or "", "tom": l["tom"]} for l in _de_todos(linhas, 20)]}}
     if "sensor.correria_saude_da_casa" in validos:
         t = feeds.quadro_casa(esperar=True) or {}
-        s, mudos = (indicadores.saude(t.get("apps") or []), indicadores.mudos(t)) if isinstance(t, dict) else (None, [])
+        s, mudos = (indicators.saude(t.get("apps") or []), indicators.mudos(t)) if isinstance(t, dict) else (None, [])
         frase = [s["frase"]] if s and (s["linhas"] or not mudos) else []  # Com um app sem responder, «Nada pede atenção agora» não vale
         frase += [f"{lines.nao_respondeu(mudos)}."] if mudos else []
         out["sensor.correria_saude_da_casa"] = {"state": s["nota"] if s else "unknown", "attributes": {
@@ -93,7 +93,7 @@ def sensores_da_casa(c, validos):
         atras = settings.ESTADO.get("rondas_atrasadas") or []
         out["sensor.correria_rondas_atrasadas"] = {"state": len(atras), "attributes": {
             "friendly_name": "CorrerIA: rondas atrasadas", "unit_of_measurement": "rondas", "state_class": "measurement", "icon": "mdi:compass-outline",
-            "itens": [{"ronda": a.get("nome") or rondas.RONDAS.get(a.get("ronda", "casa"), {}).get("nome") or "Ronda", "onde": a.get("onde") or "",
+            "itens": [{"ronda": a.get("nome") or rounds.RONDAS.get(a.get("ronda", "casa"), {}).get("nome") or "Ronda", "onde": a.get("onde") or "",
                        "dias": a.get("dias"), "prazo": a.get("prazo")} for a in atras[:30]]}}
     if "sensor.correria_resumo_do_dia" in validos:
         r = store.ler_json(notices.RESUMOS_ARQ)
@@ -244,7 +244,7 @@ def laco_sensores():
             threading.Thread(target=lambda: mcp_server._tentar(arrivals.CHEGADAS.volta), daemon=True).start()
         mcp_server._tentar(home_alerts.BOTOES.retomar)  # Um botão de antes de o app reiniciar
         mcp_server._tentar(from_phone.ouvir_celular)
-        mcp_server._tentar(lambda: mcp_server.ACESSOS.guardar({voz.CON, *(x["id"] for x in mcp_server.AUT.conexoes())}))
+        mcp_server._tentar(lambda: mcp_server.ACESSOS.guardar({house_voice.CON, *(x["id"] for x in mcp_server.AUT.conexoes())}))
         if volta % 5 == 3:
             threading.Thread(target=lambda: mcp_server._tentar(home_alerts.falar_nas_caixas), daemon=True).start()
         if volta % 60 == 0:  # De hora em hora (e ao começar), as conversas velhas saem

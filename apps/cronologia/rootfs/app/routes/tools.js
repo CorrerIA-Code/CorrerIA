@@ -1,7 +1,7 @@
 // As ferramentas que o CorrerIA chama neste app.
-import { NAO_DEU } from "../shared/falha.js";
+import { NAO_DEU } from "../shared/failure-text.js";
 import { readRaw } from "../shared/voice.js";
-import { INSTRUCOES } from "../ai/ferramentas.js";
+import { INSTRUCOES } from "../ai/tools.js";
 import { VERSION } from "../helpers/version.js";
 import { log, sendJson } from "../shared/http.js";
 import { dizer } from "../services/context.js";

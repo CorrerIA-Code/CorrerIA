@@ -10,7 +10,7 @@ import { foldKeyOf } from "../frontend/src/shared/folds.js";
 import { confirmIc } from "../frontend/src/shared/shell.js";
 
 const SRC = new URL("../frontend/src/", import.meta.url);
-const files = readdirSync(SRC).filter((f) => f.endsWith(".js") && !f.includes("styles/") && !f.endsWith("selectsheet.js"));
+const files = readdirSync(SRC).filter((f) => f.endsWith(".js") && !f.includes("styles/") && !f.endsWith("select-sheet.js"));
 const src = Object.fromEntries(files.map((f) => [f, readFileSync(new URL(f, SRC), "utf8")]));
 
 describe("ícones em tudo", () => {

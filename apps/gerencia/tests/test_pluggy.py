@@ -11,8 +11,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from tests.base import ServidorFalso, importar_servidor
 S = importar_servidor()
-from shared import arquivos  # noqa: E402
-from tests.test_integracao import dados as dados_base  # noqa: E402
+from shared import safe_files  # noqa: E402
+from tests.test_integration import dados as dados_base  # noqa: E402
 from integrations import pluggy as P  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 
@@ -223,7 +223,7 @@ class Servidor(PluggyFalsa):
         S.bancos_mudar({"atualizar": True})
         self.assertEqual([len(x[2]) for x in self.fila()], [3, 1], "a nova entra no mesmo aviso, que sobe")
         d, pend = S.ler(), S.emails_pendentes(S.ler())
-        av = S.integracao.avisos(d, pend)
+        av = S.shared_data.avisos(d, pend)
         self.assertEqual([(a["tipo"], a["titulo"], a["texto"], a.get("valor")) for a in av[:2]],
                          [("banco", "Extrato Banco Lua", "Conta Lua final 3210 · 3 lançamentos", None), ("banco", "Extrato Banco Lua", "Cartão Lua final 1234 · 1 lançamento", 40)])
         eid = pend[0]["id"]
@@ -310,7 +310,7 @@ class Servidor(PluggyFalsa):
         self.assertEqual((r["bancos"]["bancos"][0]["situacao"], len(r["bancos"]["bancos"][0]["contas"])), ("entrar", 2), "as contas de antes ficam")
         d = S.ler()
         self.assertEqual([(x["de"], x["erro"], x["origem"]) for x in S.emails_pendentes(d)], [("Banco Lua", "Entre de novo no Meu Pluggy", "banco")])
-        a = S.integracao.avisos(d, S.emails_pendentes(d))[0]
+        a = S.shared_data.avisos(d, S.emails_pendentes(d))[0]
         self.assertEqual((a["tipo"], a["titulo"], a["texto"]), ("erro", "Banco Lua parou", "Entre de novo no Meu Pluggy"))
         del self.itens[LUA]
         S.bancos_mudar({"atualizar": True})
@@ -356,7 +356,7 @@ class Servidor(PluggyFalsa):
     def test_de_seis_em_seis_horas(self):
         with tempfile.TemporaryDirectory() as t:
             agora = [datetime(2026, 11, 10, 12)]
-            b = P.Bancos(os.path.join(t, "b.json"), lambda x: arquivos.gravar(b.arq, x), lambda *a: None, lambda: agora[0])
+            b = P.Bancos(os.path.join(t, "b.json"), lambda x: safe_files.gravar(b.arq, x), lambda *a: None, lambda: agora[0])
             self.assertFalse(b.na_hora())
             b._guardar({"id": ID, "segredo": SEGREDO, "itens": []})
             self.assertFalse(b.na_hora(), "sem banco, nada")
@@ -371,7 +371,7 @@ class Servidor(PluggyFalsa):
             b.buscar(lambda *a: [])
             self.assertEqual((b.estado()["erro"], b.estado()["atualizado_em"]), ("A Pluggy respondeu com erro 500.", "2026-11-10T12:00:00"))
             self.assertFalse(b.na_hora(), "deu erro: na próxima vez")
-            arquivos.gravar(b.arq, "[]")
+            safe_files.gravar(b.arq, "[]")
             self.assertEqual(b.ler(), {})
 
     def test_o_conferir_agora(self):

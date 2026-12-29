@@ -8,7 +8,7 @@ INVENTARIA = _os.environ.get("E2E_INVENTARIA", "")
 FIX = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures")
 import asyncio, json, os, subprocess, time, shutil, urllib.request, base64
 from playwright.async_api import async_playwright
-from banco_lib import guardado
+from database_lib import guardado
 SP = _os.environ["E2E_TMP"]
 n_ok, failed = 0, []
 def check(c, label):
@@ -88,7 +88,7 @@ async def run(app):
                 await ult_d.locator("summary").click(); await pg.wait_for_timeout(200)
             check(await ult_d.locator("li").count() == 3 and "Google AI Task" in await ult_d.locator("li").first.inner_text(), f"{name}: last calls listed")
             kinds = (await ult_d.inner_text()).replace("\n", " ")
-            # o nome de cada tipo é o do app (uso-nomes.js)
+            # o nome de cada tipo é o do app (usage-names.js)
             check("Ler mensagem colada" in kinds and "Ler fotos e PDF" in kinds and "Mensagens" not in kinds, f"{name}: kinds of call with the names of the app")
             # like the CorrerIA: the last thing in the card, after the notes; the arrow (turned, open) and the clock before the name
             ult = await panel.evaluate("(p) => { const d = p.querySelector('.uso-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.uso-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")

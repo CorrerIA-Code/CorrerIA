@@ -4,41 +4,41 @@
 Dados em /data/gerencia.json, versões em /data/versoes, backups em /share/gerencia.
 """
 import settings
-from shared import mudanca
+from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    mudanca.receber(settings.DATA_DIR, settings.SHARE_DIR, "gerencia", settings.log)
+    moved_app.receber(settings.DATA_DIR, settings.SHARE_DIR, "gerencia", settings.log)
 
 from shared.http_app import Pedido, Servidor
-from shared import acesso
-from shared import central_ia
+from shared import access_control
+from shared import central_ai
 import errno
 import json
 import os
-from shared import pessoas_cor
+from shared import people_colors
 import re
 import sys
 import threading
 import time
-from shared import voz
+from shared import voice_input
 import zipfile
 from datetime import date, datetime, timedelta
 from urllib.parse import urlparse, parse_qs
 
-from services import acerto
-from integrations import avisos_gerencia as avisos
-from services import bens
+from services import who_owes
+from integrations import notify_gerencia as avisos
+from services import house_goods
 from integrations import brasilapi
 from services import calc
-from integrations import cambio
-from services import cofrinho
-from integrations import cotacoes
+from integrations import exchange_rates
+from services import piggy_bank
+from integrations import stock_quotes
 from integrations import cvm
-from services import graficos_gerencia as graficos
-from services import horas
-from integrations import integracao
-from services import separada
-from services import vencimentos
+from services import charts_gerencia as graficos
+from services import hourly_salary
+from integrations import shared_data
+from services import split_purchase
+from services import due_notices
 from ai import conversation, reading, requests_gerencia as requests, speech, tools, usage, whatsapp
 from data import backup, exports, house, imports, store, tables
 from helpers import pdf_passwords
@@ -46,7 +46,7 @@ from integrations import apps, bill_emails, card_purchases, central_bank, energy
 from reports import charts, opportunities, wealth
 from services import benefits, card_limit, investment_offers, promotions, savings_tips, work_hours
 from shared import ws_ha
-from shared import arquivos
+from shared import safe_files
 from assistant import definitions_gerencia as definitions
 from assistant import registers
 
@@ -60,7 +60,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # o erro que o app não previu: o texto do programa, em inglês, fica no Registro, e a tela diz o que fazer
 NAO_DEU = "O GerencIA falhou ao fazer isso. Tente de novo; se repetir, veja o Registro do GerencIA."
 DISCO_CHEIO = "O disco do Home Assistant está cheio. Nada foi salvo."
-COM_FRASE = (home_assistant.ErroHA, voz.ErroVoz, bens.ErroBens, central_ia.Erro, cotacoes.Erro, cvm.Erro, cambio.Erro, brasilapi.Erro)
+COM_FRASE = (home_assistant.ErroHA, voice_input.ErroVoz, house_goods.ErroBens, central_ai.Erro, stock_quotes.Erro, cvm.Erro, exchange_rates.Erro, brasilapi.Erro)
 
 
 def frase_do_erro(e):
@@ -81,7 +81,7 @@ def mexe_nas_chaves(p, corpo):
 
 
 # Quem abre este app: quem decide é o app, não o menu do Home Assistant (panel_admin: false). Nasce só para quem administra
-ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), todos=False, dev=settings.DEV)
+ACESSO = access_control.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), todos=False, dev=settings.DEV)
 
 
 class Handler(Pedido):
@@ -138,7 +138,7 @@ class Handler(Pedido):
                 d["energia_auto"] = energy.energia_auto()
                 d["feriados"] = brasilapi.feriados_para_tela()  # Os da BrasilAPI; o ano que falta, a tela calcula
                 # As pessoas e os pets da CronologIA com a cor de cada um; a tela acha o dono de um investimento pelo nome
-                d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in pessoas_cor.ler(settings.CRONOLOGIA_ARQ)]
+                d["pessoas_cor"] = [{"nome": p["nome"], "cor": p["cor"]} for p in people_colors.ler(settings.CRONOLOGIA_ARQ)]
                 d.update(tables.for_screen())  # O cartão Tabelas e o imposto dos investimentos
                 return self.enviar(200, store.com_aviso(d))
             if p == "/api/rev":
@@ -153,12 +153,12 @@ class Handler(Pedido):
                 de = date.fromisoformat(q.get("de", [(hoje - timedelta(days=31)).isoformat()])[0])
                 ate = date.fromisoformat(q.get("ate", [(hoje + timedelta(days=62)).isoformat()])[0])
                 d = store.ler_certo()
-                return self.enviar(200, dict(integracao.listar(d, de, ate, hoje), versao=settings.VERSAO, cofrinhos=cofrinho.resumo(d), painel=avisos.endereco_app(),
-                                             avisos=integracao.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje))))
+                return self.enviar(200, dict(shared_data.listar(d, de, ate, hoje), versao=settings.VERSAO, cofrinhos=piggy_bank.resumo(d), painel=avisos.endereco_app(),
+                                             avisos=shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje))))
             if p == "/api/integracao/assinaturas":  # O OdisseIA e os streamings da casa; só os nomes
                 return self.enviar(200, {"versao": settings.VERSAO, "assinaturas": registers.nomes_assinaturas(store.ler_certo(), date.today())})
             if p == "/api/integracao/limites":  # O EconomIA e a lista que cabe no mês
-                return self.enviar(200, dict(integracao.limites(store.ler_certo(), date.today()), versao=settings.VERSAO))
+                return self.enviar(200, dict(shared_data.limites(store.ler_certo(), date.today()), versao=settings.VERSAO))
             if p == "/api/export/json":
                 return self.baixar(json.dumps(store.ler_certo(), ensure_ascii=False, indent=1).encode(),
                                    "application/json", exports.nome_arquivo("json"))
@@ -364,14 +364,14 @@ class Handler(Pedido):
                 return self.enviar(200, bill_emails.email_simular(self.corpo_json()))
             if p == "/api/pix":  # O Cobrar pelo Pix do Acerto
                 c = self.corpo_json()
-                return self.enviar(200, acerto.cobrar(c.get("chave"), c.get("nome"), c.get("valor")))
+                return self.enviar(200, who_owes.cobrar(c.get("chave"), c.get("nome"), c.get("valor")))
             if p == "/api/energia":
                 return self.enviar(200, energy.energia_mudar(self.corpo_json()))
             if p == "/api/senhas/apagar":
                 return self.enviar(200, {"senhas": pdf_passwords.senha_apagar(str(self.corpo_json().get("id") or ""))})
             if p == "/api/avisos/testar":
                 tipo = self.corpo_json().get("tipo")
-                tipo = tipo if tipo in ("email", "energia", "beneficios", "horas", *vencimentos.ASSUNTOS) else "dicas"
+                tipo = tipo if tipo in ("email", "energia", "beneficios", "horas", *due_notices.ASSUNTOS) else "dicas"
                 return self.enviar(200, savings_tips.testar_aviso(self.headers.get("X-Remote-User-Id"), tipo))
             if p == "/api/oportunidades/conferir":
                 if not investment_offers.oport_on():
@@ -430,19 +430,19 @@ class Handler(Pedido):
             d = store.ler_certo()
             feito = {}
             if acao == "nova" and "partes" in corpo:  # A nota do InventarIA, separada por categoria
-                feito = separada.nova(d, corpo)
+                feito = split_purchase.nova(d, corpo)
                 novo = feito["id"]
             elif acao == "desfazer" and str(corpo.get("id") or "").startswith("compra:"):
                 novo = corpo["id"]
-                separada.tirar(d, novo[7:])
+                split_purchase.tirar(d, novo[7:])
             elif acao == "nova":
-                novo = integracao.nova(d, corpo)
+                novo = shared_data.nova(d, corpo)
             elif acao == "cofrinho":  # A mesada dos pontos do CronologIA
-                novo = cofrinho.receber(d, corpo, date.today(), integracao.uid)["id"]
+                novo = piggy_bank.receber(d, corpo, date.today(), shared_data.uid)["id"]
             else:
                 v, pago = corpo.get("valor"), acao == "pagar"
-                dia = integracao.dia_do_pagamento(corpo.get("data")) if pago else None  # O Pagar em outro dia do CronologIA
-                integracao.pagar(d, corpo.get("id"), house.numero_de_fora(v) if v not in (None, "") else None, pago=pago, dia=dia)
+                dia = shared_data.dia_do_pagamento(corpo.get("data")) if pago else None  # O Pagar em outro dia do CronologIA
+                shared_data.pagar(d, corpo.get("id"), house.numero_de_fora(v) if v not in (None, "") else None, pago=pago, dia=dia)
                 novo = corpo.get("id")
             d["rev"] = d["rev"] + 1
             store.salvar(d)
@@ -476,7 +476,7 @@ class Handler(Pedido):
             d = house.normalizar(atual)
             d["rev"] = atual["rev"] + 1
             if corpo.get("zerar") is not True:
-                horas.aplicar(d, date.today(), integracao.uid)  # O salário pelas horas (a tela já faz o mesmo)
+                hourly_salary.aplicar(d, date.today(), shared_data.uid)  # O salário pelas horas (a tela já faz o mesmo)
             if corpo.get("zerar") is True:
                 # Começar do zero: a cópia de antes fica em Versões anteriores na hora
                 store.guardar_versao("antes-de-apagar", forcar=True)
@@ -596,7 +596,7 @@ def main():
     os.makedirs(settings.DATA_DIR, exist_ok=True)
     store.abrir_banco()
     if os.path.exists(pdf_passwords.SENHAS_ARQ):  # O de antes foi gravado sem a proteção
-        arquivos.so_o_app_le(pdf_passwords.SENHAS_ARQ)
+        safe_files.so_o_app_le(pdf_passwords.SENHAS_ARQ)
     apps.publicar_integracao()
     apps.publicar_correria()
     threading.Thread(target=rotina, daemon=True).start()

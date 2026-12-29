@@ -60,7 +60,7 @@ def users():
 
 def main(args):
     if not args:
-        for area in [*sorted(os.listdir(os.path.join(ROOT, "apps"))), "shared", "site", "android", "tools"]:
+        for area in [*sorted(os.listdir(os.path.join(ROOT, "apps"))), "extras", "shared", "site", "android", "tools"]:
             path = area if os.path.isdir(os.path.join(ROOT, area)) else f"apps/{area}"
             if os.path.isdir(os.path.join(ROOT, path)):
                 fs = files(path)

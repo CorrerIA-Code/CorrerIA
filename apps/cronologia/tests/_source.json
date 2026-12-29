@@ -36,8 +36,8 @@
   "frontend/src/shared/deep-links.js",
   "frontend/src/shared/memory-history.js"
  ],
- "frontend/src/screens/now/painel.js": [
-  "frontend/src/screens/now/painel.js",
+ "frontend/src/screens/now/wall-panel.js": [
+  "frontend/src/screens/now/wall-panel.js",
   "frontend/src/screens/now/panel-rules.js",
   "frontend/src/screens/now/panel-cards.js",
   "frontend/src/screens/now/panel-blocks.js",
@@ -66,8 +66,8 @@
   "frontend/src/screens/score/score-settings.js",
   "frontend/src/screens/score/terms.js"
  ],
- "frontend/src/screens/reports/graficos-relatorio.js": [
-  "frontend/src/screens/reports/graficos-relatorio.js",
+ "frontend/src/screens/reports/charts-report.js": [
+  "frontend/src/screens/reports/charts-report.js",
   "frontend/src/screens/reports/charts.js",
   "frontend/src/screens/reports/card-order.js",
   "frontend/src/styles/charts.js"
@@ -151,8 +151,8 @@
   "frontend/src/core/fonts.js",
   "frontend/src/shared/fonts.js"
  ],
- "frontend/src/screens/settings/datapanel.js": [
-  "frontend/src/screens/settings/datapanel.js",
+ "frontend/src/screens/settings/data-panel.js": [
+  "frontend/src/screens/settings/data-panel.js",
   "frontend/src/shared/data-panel.js"
  ],
  "rootfs/app/ai/ai.js": [

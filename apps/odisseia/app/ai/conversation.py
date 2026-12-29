@@ -4,11 +4,11 @@ import json
 import re
 from datetime import datetime
 
-from ai import ferramentas_odisseia as ferramentas
-from ai import ia_odisseia as IA
-from shared import memoria_ia
-from services import regras as R
-from shared import uma_vez
+from ai import tools_odisseia as ferramentas
+from ai import ai_odisseia as IA
+from shared import ai_memory
+from services import title_rules as R
+from shared import only_once
 from ai import requests_odisseia as requests
 from data import store
 from integrations import home_assistant
@@ -54,7 +54,7 @@ def _foto_da_conversa(an):
 
 # Com a resposta perdida no caminho (o celular bloqueou com a IA pensando, a rede trocou), a tela manda de novo com o mesmo número: a mensagem não
 # entra em dobro na conversa nem vai duas vezes à IA, e o Sim não diz que não há o que fazer
-CONVERSA_UMA_VEZ = uma_vez.UmaVez()
+CONVERSA_UMA_VEZ = only_once.UmaVez()
 
 
 def conversar_uma_vez(corpo, usuario):
@@ -182,7 +182,7 @@ def confirmar(sim, usuario):
             args = p.get("argumentos") if isinstance(p.get("argumentos"), dict) else {}
             if p.get("ferramenta") == "lembrar":
                 try:
-                    memoria_ia.lembrar(args.get("fato"), "OdisseIA", nome, requests.MEMORIA_ARQ)
+                    ai_memory.lembrar(args.get("fato"), "OdisseIA", nome, requests.MEMORIA_ARQ)
                     feitos.append(f"Guardei na Memória da IA: {str(args.get('fato') or '').strip()}")
                 except ValueError as e:
                     falhas.append(f"{p.get('resumo') or 'Lembrar'}: {e}")
@@ -204,7 +204,7 @@ def nova_conversa():
 
 def memoria_mudar(corpo, usuario):
     if corpo.get("acao") == "apagar":
-        memoria_ia.esquecer(corpo.get("id"), requests.MEMORIA_ARQ)
+        ai_memory.esquecer(corpo.get("id"), requests.MEMORIA_ARQ)
     else:
-        memoria_ia.lembrar(corpo.get("texto"), "OdisseIA", quem_conversa(usuario)[1], requests.MEMORIA_ARQ)
-    return {"lista": memoria_ia.ler(requests.MEMORIA_ARQ), "max": memoria_ia.MAX_FRASES}
+        ai_memory.lembrar(corpo.get("texto"), "OdisseIA", quem_conversa(usuario)[1], requests.MEMORIA_ARQ)
+    return {"lista": ai_memory.ler(requests.MEMORIA_ARQ), "max": ai_memory.MAX_FRASES}

@@ -1,5 +1,5 @@
 """O que a pessoa manda do celular para a casa."""
-from shared import acesso
+from shared import access_control
 import contextlib
 import json
 import os
@@ -9,9 +9,9 @@ import time
 from datetime import datetime
 
 from integrations import apps
-from services import aprovar
-from integrations import avisos_correria as avisos
-from integrations import celular
+from services import approvals
+from integrations import notify_correria as avisos
+from integrations import phone_share
 from shared import ws_ha
 from ai import mcp_server
 import context
@@ -21,11 +21,11 @@ from services import access, config, home_alerts, notices, state
 import settings
 from board import now
 
-# Mandar do celular para a casa (as regras são do celular.py). O Home Assistant avisa o que um celular compartilhou; o CorrerIA pergunta
+# Mandar do celular para a casa (as regras são do phone_share.py). O Home Assistant avisa o que um celular compartilhou; o CorrerIA pergunta
 # «Onde guardar?» no celular de quem mandou e guarda pela ferramenta do app escolhido, em nome dessa pessoa e só nos apps que ela abre.
 # Nenhuma IA lê o que chegou.
 CELULAR_ARQ = os.path.join(settings.DATA_DIR, "do_celular.json")  # fora do backup: vale por poucos dias
-MANDADOS = celular.Mandados(lambda: store.ler_json(CELULAR_ARQ).get("itens"), lambda L: store.gravar_arquivo(CELULAR_ARQ, json.dumps({"itens": L}, ensure_ascii=False)))
+MANDADOS = phone_share.Mandados(lambda: store.ler_json(CELULAR_ARQ).get("itens"), lambda L: store.gravar_arquivo(CELULAR_ARQ, json.dumps({"itens": L}, ensure_ascii=False)))
 GUARDAR_EM = {"compras": ("economia", "Lista de compras"), "memoria": ("memoria", "MemorIA"), "quero": ("odisseia", "Quero ver")}  # na ordem dos botões
 BLOCO_DO_CELULAR = "Do celular"
 _ouve_celular = {"linha": None}
@@ -34,7 +34,7 @@ _ouve_celular = {"linha": None}
 @contextlib.contextmanager
 def como_login(login):
     """Fora de um pedido da tela: só os apps que esse login abre."""
-    apps.sem_abrir(k for k, _, _ in apps.FAMILIA if not acesso.abre(settings.SHARE_DIR, k, login))
+    apps.sem_abrir(k for k, _, _ in apps.FAMILIA if not access_control.abre(settings.SHARE_DIR, k, login))
     apps.quem_pede(login)
     try:
         yield
@@ -63,7 +63,7 @@ def celular_tela(login):
     """Mais › Do celular."""
     with contextlib.suppress(OSError):
         ouvir_celular()
-    return {"itens": [{"id": x["id"], "nome": x["nome"], "url": x["url"], "site": celular.site(x["url"]), "texto": x["texto"], "em": datetime.fromtimestamp(x["em"]).isoformat(timespec="seconds")}
+    return {"itens": [{"id": x["id"], "nome": x["nome"], "url": x["url"], "site": phone_share.site(x["url"]), "texto": x["texto"], "em": datetime.fromtimestamp(x["em"]).isoformat(timespec="seconds")}
                       for x in MANDADOS.esperando(login)], "onde": onde_guardar(), "janelas": janelas_do_celular()}
 
 
@@ -76,28 +76,28 @@ def _aviso_do_celular(x, titulo, texto, botoes_=None, assunto="celular"):
     """Manda, ou troca, o aviso em cada celular de quem mandou. Algum foi?"""
     eu, url, foi = _gente_do_login(x["login"]), state.atalho(), False
     for cel in (eu or {}).get("celulares") or []:
-        corpo = avisos.corpo(titulo, texto, f"correria-celular-{x['id']}", url and access.ACESSO.pode(x["login"]) and f"{url}/celular/{x['id']}" or None, grupo="correria-celular", canal=celular.TITULO)
+        corpo = avisos.corpo(titulo, texto, f"correria-celular-{x['id']}", url and access.ACESSO.pode(x["login"]) and f"{url}/celular/{x['id']}" or None, grupo="correria-celular", canal=phone_share.TITULO)
         if botoes_:
             corpo["data"].update(importance="high", priority="high", ttl=0, actions=home_alerts.BOTOES.novos(assunto, x["id"], botoes_, {x["login"]: {"id": eu["id"], "nome": eu["nome"]}},
-                                                  time.time() + (celular.GUARDA_DIAS * 86400 if assunto == "celular" else celular.DESFAZ_ATE)))
-        foi = mcp_server.mandar_aprovar(cel, corpo, celular.TITULO) or foi
+                                                  time.time() + (phone_share.GUARDA_DIAS * 86400 if assunto == "celular" else phone_share.DESFAZ_ATE)))
+        foi = mcp_server.mandar_aprovar(cel, corpo, phone_share.TITULO) or foi
     return foi
 
 
 def chegou_do_celular(evento):
     """O evento do Home Assistant: guarda, acha o nome e pergunta onde guardar."""
-    veio = celular.ler(evento)
+    veio = phone_share.ler(evento)
     if not veio or not config.ler_config()["mandar_on"]:
         return None
     if not _gente_do_login(veio["login"]):
-        settings.log(f"{celular.TITULO}: o login que mandou não é de uma pessoa da casa no Home Assistant.")
+        settings.log(f"{phone_share.TITULO}: o login que mandou não é de uma pessoa da casa no Home Assistant.")
         return None
-    x = MANDADOS.por({**veio, "nome": celular.nome(veio)})
+    x = MANDADOS.por({**veio, "nome": phone_share.nome(veio)})
     if not x:
         return None
     if x["url"]:  # o título da página diz melhor o que é; se ela não abre, fica o nome que veio do celular
-        pag = celular.abrir(x["url"])
-        x = MANDADOS.mudar(x["id"], nome=celular.nome(veio, pag), receita=pag.get("receita", False)) or x
+        pag = phone_share.abrir(x["url"])
+        x = MANDADOS.mudar(x["id"], nome=phone_share.nome(veio, pag), receita=pag.get("receita", False)) or x
     with como_login(x["login"]):
         onde = onde_guardar()
     _aviso_do_celular(x, "📥 Onde guardar?", x["nome"], {o["id"]: o["nome"] for o in onde})
@@ -113,7 +113,7 @@ def guardar_do_celular(mid, login, onde, nome=""):
         app = next((a for a in context.APPS.lista() if a.get("ferramentas") and a["app"] == GUARDAR_EM.get(onde, ("",))[0]), None)
         if not app:
             raise ValueError("Esse módulo não está ligado ao CorrerIA.")
-        x = {**x, "nome": celular.limpa_nome(nome) or x["nome"]}
+        x = {**x, "nome": phone_share.limpa_nome(nome) or x["nome"]}
         eu = next((p for p in home_assistant.pessoas_ha() if p.get("usuario") == login), None)
 
         def usar(ferramenta, args):
@@ -145,7 +145,7 @@ def _numa_folha(x, app, usar):
             except apps.ErroFerramenta as e:  # o site não deixou ler: vai a folha com o link
                 if "Bloco não encontrado" in str(e):
                     raise
-        return usar("nova_folha", {"bloco": bloco, "texto": celular.folha(x)}), "Foi para o MemorIA"
+        return usar("nova_folha", {"bloco": bloco, "texto": phone_share.folha(x)}), "Foi para o MemorIA"
     for bloco in dict.fromkeys((config.ler_config()["mandar_bloco"] or BLOCO_DO_CELULAR, BLOCO_DO_CELULAR)):  # o escolhido pode ter saído do MemorIA
         try:
             txt, dito = cria(bloco)
@@ -161,7 +161,7 @@ def _numa_folha(x, app, usar):
 
 
 def _no_quero_ver(x, app, usar):
-    nome, ano = celular.titulo_e_ano(x["nome"])
+    nome, ano = phone_share.titulo_e_ano(x["nome"])
     txt = usar("adicionar", {"nome": nome, "situacao": "quero", **({"ano": ano} if ano else {})})
     m = re.search(r"- (t\w+) \| (.+?)(?: · |$)", txt)
     achado = {"nome": m[2][:120]} if m else {}  # o nome certo, com o ano, como está no OdisseIA
@@ -240,7 +240,7 @@ def fechar_do_celular(mid, login):
     """Resolvido na tela: a pergunta sai dos celulares, e os botões dela não valem mais."""
     home_alerts.BOTOES.tirar("celular", mid)
     for cel in (_gente_do_login(login) or {}).get("celulares") or []:
-        mcp_server.mandar_aprovar(cel, aprovar.tirar(f"correria-celular-{mid}"), celular.TITULO)
+        mcp_server.mandar_aprovar(cel, approvals.tirar(f"correria-celular-{mid}"), phone_share.TITULO)
 
 
 def blocos_do_memoria():
@@ -273,10 +273,10 @@ def _laco_celular(dormir=time.sleep):
         threading.Thread(target=lambda: mcp_server._tentar(lambda: chegou_do_celular(ev)), daemon=True).start()
     while segue():
         try:
-            ws_ha.ouvir(settings.HA_WS, settings.TOKEN, celular.EVENTO, lambda: None, chegou, segue)
+            ws_ha.ouvir(settings.HA_WS, settings.TOKEN, phone_share.EVENTO, lambda: None, chegou, segue)
             calado = False
         except Exception as e:  # noqa: BLE001 (o Home Assistant reiniciou)
             if not calado:
-                settings.log(f"{celular.TITULO}: a conexão com o Home Assistant caiu:", repr(e))
+                settings.log(f"{phone_share.TITULO}: a conexão com o Home Assistant caiu:", repr(e))
             calado = True
             dormir(5)

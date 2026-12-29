@@ -2,8 +2,8 @@
 
 import re
 import secrets
-from integrations import fotos
-from integrations.casa import dobrar
+from integrations import photo_album
+from integrations.house_assist import dobrar
 from board import catalog
 from board import house
 from board import pages
@@ -28,7 +28,7 @@ def limpar(q):
                 nome = " ".join(str(s.get("nome") or "").split())[:catalog.MAX_NOME]
                 sens.append({"id": s["id"], **({"nome": nome} if nome else {})})
         try:  # O quadro Fotos é o link do álbum; sem ele, não há quadro
-            album = fotos.limpar_link(l.get("album")) if pronta == "fotos" else ""
+            album = photo_album.limpar_link(l.get("album")) if pronta == "fotos" else ""
         except ValueError:
             continue
         nome = dict(catalog.PRONTAS)[pronta] if pronta in dict(catalog.PRONTAS) else catalog.MODELO[pronta][1] if pronta else " ".join(str(l.get("nome") or "").split())[:catalog.MAX_NOME]
@@ -84,7 +84,7 @@ def conferir(q):
         if l.get("pronta") and not isinstance(l["pronta"], str):  # pode vir um número ou uma lista
             raise ValueError("Esse quadro pronto não existe.")
         if l.get("pronta") == "fotos":
-            fotos.limpar_link(l.get("album"))
+            photo_album.limpar_link(l.get("album"))
         if l.get("pronta") in catalog.MODELO:  # Um quadro pronto não tem sensores
             continue
         if l.get("pronta"):
@@ -256,7 +256,7 @@ def mudar(q, args, estados):
             if "album" in args:  # O link nunca volta para a IA
                 if atual.get("pronta") != "fotos":
                     raise ValueError("album vale só no quadro Fotos.")
-                atual["album"] = fotos.limpar_link(args["album"])
+                atual["album"] = photo_album.limpar_link(args["album"])
                 feito.append(f"«{atual['nome']}» com o álbum do link")
             if "some_com_visita" in args:
                 atual["some_visita"] = args["some_com_visita"] is True

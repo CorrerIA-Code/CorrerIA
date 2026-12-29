@@ -4,9 +4,9 @@ import json
 import time
 import urllib.request
 
-from ai import ia_odisseia as IA
-from shared import pessoas_cor
-from services import regras as R
+from ai import ai_odisseia as IA
+from shared import people_colors
+from services import title_rules as R
 import settings
 
 # ---------------------------------------------------------------- as pessoas da casa
@@ -46,10 +46,10 @@ def eu(usuario):
 
 
 def pessoas_tela():
-    """As pessoas para a tela, [{id, nome, cor?}]. A `cor` é a da CronologIA, achada pelo nome (pessoas_cor.py, o mesmo nos outros apps); sem achar,
+    """As pessoas para a tela, [{id, nome, cor?}]. A `cor` é a da CronologIA, achada pelo nome (people_colors.py, o mesmo nos outros apps); sem achar,
     sem `cor` (a tela usa a da ordem da casa)."""
-    cores = pessoas_cor.ler(settings.CRONOLOGIA_ARQ)
-    return [dict({"id": p["id"], "nome": p["nome"]}, **({"cor": c} if (c := pessoas_cor.cor_de(p["nome"], cores)) else {}),
+    cores = people_colors.ler(settings.CRONOLOGIA_ARQ)
+    return [dict({"id": p["id"], "nome": p["nome"]}, **({"cor": c} if (c := people_colors.cor_de(p["nome"], cores)) else {}),
                  **({"em_casa": True} if p.get("em_casa") else {})) for p in pessoas()]  # Quem está em casa (O que ver hoje)
 
 

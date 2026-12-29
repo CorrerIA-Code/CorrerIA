@@ -8,7 +8,7 @@ import { $, COARSE, LS, ic, icTxt, int, plural } from "../helpers/format.js";
 import { attrs, desenhar, html, live, pedacos } from "../shared/lit.js";
 
 // ------------------------------------------------------------------ Imprimir etiqueta o nome grande, o código e o QR Code que abre a lista do
-// cômodo ou da zona no Home Assistant (o endereço do Atalho no celular), em folhas A4 (o etiqueta.py). Com as zonas ligadas, uma etiqueta de cada
+// cômodo ou da zona no Home Assistant (o endereço do Atalho no celular), em folhas A4 (o room_label.py). Com as zonas ligadas, uma etiqueta de cada
 // uma das marcadas
 const ETQ = [["pequena", "Pequena", "6 × 4 cm", 21], ["media", "Média", "10 × 7 cm", 8], ["grande", "Grande", "20 × 14 cm", 2]], ETQ_MAX = 200;
 const semProtocolo = (u) => u.replace(/^https?:\/\//, "");

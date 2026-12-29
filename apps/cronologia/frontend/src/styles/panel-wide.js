@@ -383,7 +383,7 @@ export const panelWideStyles = css`
       margin-top: auto;
       flex: none; /* Whole, also in the middle column (the Tarefas do dia give the room) */
     }
-    /* 1.221.0 (coluna-tempo.js): a coluna medida: o Acontecendo agora, o A seguir com vários na mesma hora e o Depois com a altura das linhas que
+    /* 1.221.0 (time-column.js): a coluna medida: o Acontecendo agora, o A seguir com vários na mesma hora e o Depois com a altura das linhas que
        cabem inteiras; o resto rola na lista de cada um (o título fica), e o placar fica sempre à vista. O respiro de baixo é o do cartão, e não o da
        lista: nele apareceria um pedaço da próxima */
     .painel .pn-col[data-medida] > .pn-now,

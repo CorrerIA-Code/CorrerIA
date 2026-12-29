@@ -1,11 +1,11 @@
 // O que o app sabe da casa além das listas: os cômodos e os equipamentos do InventarIA, os consertos do GerencIA, quem faz e quem
 // divide, e o que muda quando uma opção muda.
 import { taskKey } from "../data/store.js";
-import { limpaTempoItens } from "./por-tarefa.js";
-import { mesmoNome } from "./dividir.js";
+import { limpaTempoItens } from "./per-task.js";
+import { mesmoNome } from "./split-tasks.js";
 import { appTitle } from "../shared/phones.js";
 import { snapshot } from "../data/data.js";
-import { ingressUrl } from "./duealert.js";
+import { ingressUrl } from "./due-alert.js";
 import { VERSION } from "../helpers/version.js";
 import { log } from "../shared/http.js";
 import {

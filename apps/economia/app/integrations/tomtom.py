@@ -1,5 +1,5 @@
 """O lugar de um endereço e o caminho de carro com o trânsito, pelo TomTom (chave grátis, sem cartão), sem precisar do Google. O plano grátis dá 20.000
-consultas por mês de cada um (docs.tomtom.com/pricing), e passar disso pode suspender a conta: o app para nas 18.000. Os termos (11.4) não deixam guardar
+consultas por mês de cada um (docs.tomtom.com/pricing), e passar disso pode suspender a conta: o app para nas 18.000. Os termos não deixam guardar
 as respostas: cada lugar e cada caminho se pergunta de novo. Pedem também o crédito, © TomTom (cláusula 17). O endereço do pedido leva a chave: nunca vai
 para um erro nem para o registro."""
 import json
@@ -21,7 +21,7 @@ PLACE, ROUTE = "tomtom_lugar", "tomtom_rota"  # as duas contas no cotas_api.json
 MIN_CONFIDENCE = 0.6  # abaixo disto, o endereço achado é outro
 PAUSE = 3600
 CREDIT = "© TomTom"
-REFUSED = "O TomTom recusou a chave. Confira se ela foi copiada inteira e se ainda está ativa no site deles."
+REFUSED = "O TomTom recusou a chave. Confira se ela foi copiada inteira e se está ativa no site deles."
 FULL = "As consultas grátis do TomTom deste mês acabaram. Elas voltam no dia 1º."
 SLOW_DOWN = "O TomTom pediu um tempo. Tente de novo em alguns minutos."
 SILENT = "O TomTom não respondeu. Tente de novo."

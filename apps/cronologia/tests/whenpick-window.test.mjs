@@ -1,4 +1,4 @@
-// frontend/src/components/whenpick.js, the window: the hours and the minutes, or the month with its days, opened from a field. No
+// frontend/src/components/when-picker.js, the window: the hours and the minutes, or the month with its days, opened from a field. No
 // browser: a tiny DOM (tests/_dom.mjs) keeps what the window puts on the page, and the view Lit was asked to draw is
 // read and clicked like any other screen (tests/_lit.mjs). The fields and the values are in frontend-pickers.test.mjs.
 import { El, installDom } from "./_dom.mjs";
@@ -6,7 +6,7 @@ const dom = installDom({ css: { "--rv-bg": "#101418", "--rv-accent": "#b99bff", 
 const { render, text, click, controls } = await import("./_lit.mjs");
 const { describe, it, beforeEach } = await import("node:test");
 const assert = (await import("node:assert/strict")).default;
-const { pickTime, pickDate, timeField, dateField } = await import("../frontend/src/components/whenpick.js");
+const { pickTime, pickDate, timeField, dateField } = await import("../frontend/src/components/when-picker.js");
 const { ymd, addDays } = await import("../frontend/src/helpers/util.js");
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));

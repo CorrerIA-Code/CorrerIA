@@ -7,10 +7,10 @@ from datetime import datetime, timedelta
 
 from integrations import catalogs, omdb
 from integrations import tmdb as T
-from services import regras as R
+from services import title_rules as R
 from services import stores
 from data import store
-from shared import arquivos
+from shared import safe_files
 import settings
 
 CACHE = os.path.join(settings.DATA_DIR, "ratings.json")  # {titles: {"filme:101": {imdb, values, at}}, day, used, error, retry_at}; fora do Exportar: se busca de novo
@@ -70,7 +70,7 @@ def save_key(body):
         secrets.pop("omdb", None)
         if k:
             secrets["omdb"] = k
-        arquivos.gravar(settings.SEGREDOS_ARQ, json.dumps(secrets), 0o600)
+        safe_files.gravar(settings.SEGREDOS_ARQ, json.dumps(secrets), 0o600)
         stores._gravar_json(CACHE, {"titles": _load()["titles"], "day": settings.agora_iso()[:10], "used": 1} if k else {})
     return card()
 

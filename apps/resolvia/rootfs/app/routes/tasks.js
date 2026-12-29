@@ -2,8 +2,8 @@
 import { default as fs } from "node:fs";
 import { default as path } from "node:path";
 import { PHOTO_RE, photoList } from "../data/store.js";
-import { CAMPOS } from "../services/por-tarefa.js";
-import { abre } from "../shared/acesso.js";
+import { CAMPOS } from "../services/per-task.js";
+import { abre } from "../shared/access.js";
 import {
   SHARE_DIR, store, PHOTO_DIR, ANEXO_TIPO, notebook, pedidos, ha, avisarDados, historico, placar, roomsOn, itemsOn, folhas, consertosTela,
   ai, correriaOn,
@@ -17,7 +17,7 @@ import { isTodo } from "../services/lists.js";
 import { anexosInfo } from "./photos.js";
 import { publishPresence } from "../integrations/presence.js";
 
-// 2.193.0 (por-tarefa.js): quanto tempo cada tarefa leva e o que ficou para depois
+// Quanto tempo cada tarefa leva e o que ficou para depois
 const daTarefaTela = () => Object.fromEntries(Object.keys(CAMPOS).map((c) => [c, store.data[c] || {}]));
 // O Mandar ao Gemini Notebook aparece só com o CorrerIA ligado aqui e conectado ao Gemini Notebook lá
 const nbOn = () => correriaOn() && notebook.conectado();
@@ -89,7 +89,7 @@ export const taskRoutes = {
     return this.result(id, consertosTela());
   },
 
-  // ---- Quanto tempo cada tarefa leva e as paradas que ficaram para depois ({tempos, depois}: por-tarefa.js)
+  // ---- Quanto tempo cada tarefa leva e as paradas que ficaram para depois ({tempos, depois}: per-task.js)
   "resolvia/tarefa/get"(id) {
     return this.result(id, daTarefaTela());
   },

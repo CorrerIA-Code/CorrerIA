@@ -302,7 +302,7 @@ describe("util: Repete › Toda semana com os dias da semana (1.103.0)", () => {
   });
 });
 
-// 1.194.0 (o CI: «94.98% branch coverage does not meet threshold of 95%»): os caminhos que faltavam
+// Os caminhos que faltavam
 describe("util.js: os caminhos que faltavam", () => {
   it("dobrar sem texto, o dia da regra sem BYDAY nem data, a semana sem dias, o primeiro dia sem data, o código que não é dia, a lista sem nome", () => {
     assert.equal(U.foldKeepLength(undefined), "");

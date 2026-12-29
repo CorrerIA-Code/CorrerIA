@@ -4,9 +4,9 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { USO_NOMES } from "../helpers/uso-nomes.js";
+import { USO_NOMES } from "../helpers/usage-names.js";
 import { temHA } from "./basics.js";
-import { naoVeio } from "./busca.js";
+import { naoVeio } from "./search.js";
 import { aiLabel, usagePanel } from "./usage-panel.js";
 import { FALA_CENTRAL } from "./voice.js";
 
@@ -244,7 +244,7 @@ export const AiPanels = (Base) =>
       return this._pede("memoriaIa", acao, payload);
     }
 
-    /** Quem abre este app: o servidor (acesso.js). */
+    /** Quem abre este app: o servidor (access.js). */
     _acessoCall(corpo) {
       return this._pede("acesso", corpo);
     }

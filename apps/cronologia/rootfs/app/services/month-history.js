@@ -1,7 +1,7 @@
 // O histórico do mês, fechado de hora em hora, para os Gráficos e o Relatório.
-import { cronologiaReportData } from "../reports/relatorio.js";
-import { anoDaCasa } from "./ano.js";
-import { resumoDosDias, somaDias, ymdDe, indicadores, DIAS_MARCAS } from "../data/historico.js";
+import { cronologiaReportData } from "../reports/report.js";
+import { anoDaCasa } from "./year.js";
+import { resumoDosDias, somaDias, ymdDe, indicadores, DIAS_MARCAS } from "../data/history.js";
 import { log } from "../shared/http.js";
 import { store, calStates, historico } from "./context.js";
 import { home } from "./wiring.js";

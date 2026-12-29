@@ -6,9 +6,9 @@
 // again or Voltar ao automático). Ordem dos cartões (like the CronologIA): each person puts the cards in their order. Mixed into <resolvia-panel>.
 import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
-import { comeco } from "../shared/comeco.js"; // o «Vamos começar» da casa nova
+import { comeco } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
 import { F, has, plural, parseDue, dayDiff, dueInfo, porque } from "../helpers/util.js";
-import { intervalo } from "../../../rootfs/app/services/repete.js";
+import { intervalo } from "../../../rootfs/app/services/repeat-types.js";
 import { NowOrderBase } from "../shared/now-order.js";
 
 const icon = (name, cls = "") =>
@@ -57,7 +57,7 @@ const CARD_INFO = {
   late: ["triangle-alert", "Atrasados"],
   today: ["calendar", "Hoje"],
   start: ["flag", "Comece por aqui"],
-  tempo: ["hourglass", "Quanto tempo você tem?"], // 2.193.0 (no-agora.js), com o rever
+  tempo: ["hourglass", "Quanto tempo você tem?"], // 2.193.0 (now-extras.js), com o rever
   tomorrow: ["sunrise", "Amanhã"],
   week: ["calendar-days", "Próximos 7 dias"],
   later: ["hourglass", "Mais adiante"],
@@ -255,7 +255,7 @@ export const SuggestMixin = (Base) =>
 
     /**
      * O número em vermelho ao lado do Agora, na barra lateral e na de baixo: os atrasados e os de hoje. Sem nenhum deles, os pendentes do Comece por
-     * aqui. O cartão que a pessoa escondeu na Ordem dos cartões não conta. Mais o que foi recusado da fila (fila.js).
+     * aqui. O cartão que a pessoa escondeu na Ordem dos cartões não conta. Mais o que foi recusado da fila (offline-queue.js).
      */
     _agoraAtencao() {
       const fora = this._nowHidden();
@@ -303,7 +303,7 @@ export const SuggestMixin = (Base) =>
     }
     /**
      * A janela da Ordem dos cartões, a mesma no Agora, nos Gráficos e no Relatório: o título, a frase, uma linha por cartão com o ícone, o nome e a
-     * alça (o _cardDragStart) e a chave Mostrar (nos Gráficos; no Agora desde a 2.165.3); no pé da janela, preso como o Salvar (rolava com a lista),
+     * alça (o _cardDragStart) e a chave Mostrar (nos Gráficos; no Agora); no pé da janela, preso como o Salvar (rolava com a lista),
      * o Voltar à ordem de sempre, desativado na ordem de sempre. rows: [{ id, ic, name, sub, late, off }]; drop(id, to); reset: a função ou null
      * (desativado); show(id, on): só com a chave.
      */
@@ -392,7 +392,7 @@ export const SuggestMixin = (Base) =>
       if (!card) return;
       const head = card.querySelector(":scope > .mais-head");
       if (head && card.classList.contains("fechada")) this._toggleFold(head);
-      window.semPular?.solta(); // Aqui a tela vai até o cartão (o título não fica preso; o sempular.js vem com o painel)
+      window.semPular?.solta(); // Aqui a tela vai até o cartão (o título não fica preso; o steady-title.js vem com o painel)
       card.scrollIntoView({ block: "start", behavior: "smooth" });
     }
 

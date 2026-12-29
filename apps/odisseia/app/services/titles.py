@@ -8,8 +8,8 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-from services import regras as R
-from services import ritmo as RT
+from services import title_rules as R
+from services import pace as RT
 from data import progress
 from data import store
 from integrations import catalogs

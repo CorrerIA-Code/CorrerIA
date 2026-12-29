@@ -4,13 +4,13 @@ import datetime
 import json
 import re
 from integrations import air_quality
-from integrations import alertas_ha
+from integrations import ha_alerts
 from integrations import backup_ha
-from integrations.casa import TEMPO
-from integrations.casa import _br
-from integrations.casa import _num
-from integrations.casa import dobrar
-from integrations.casa import estado_txt
+from integrations.house_assist import TEMPO
+from integrations.house_assist import _br
+from integrations.house_assist import _num
+from integrations.house_assist import dobrar
+from integrations.house_assist import estado_txt
 from board import catalog
 from board import settings
 from board import lines
@@ -368,8 +368,8 @@ def _casa_em_dia(estados, agora=None, backup=None, urgente=None):
     n = len(ups) + bool(urgente)
     linhas = [{"nome": "Atualizações", "valor": str(n) if n else "em dia", "destaque": True}]
     if urgente:
-        nova = alertas_ha.versao(((ha or {}).get("attributes") or {}).get("latest_version"))
-        nova = alertas_ha.por_extenso(nova) if nova and nova >= alertas_ha.versao(urgente["corrigido"]) else urgente["corrigido"]
+        nova = ha_alerts.versao(((ha or {}).get("attributes") or {}).get("latest_version"))
+        nova = ha_alerts.por_extenso(nova) if nova and nova >= ha_alerts.versao(urgente["corrigido"]) else urgente["corrigido"]
         linhas.append({"nome": "Home Assistant", "valor": f"Atualize hoje · {nova}", "tom": "atrasado", "urgente": urgente})
     linhas += [{"nome": _corta((s.get("attributes") or {}).get("title") or settings._nome_de(s)), "valor": _corta((s.get("attributes") or {}).get("latest_version") or "", 20)}
                for s in ups[:3 if urgente else 4]]
@@ -413,7 +413,7 @@ def _saldo(resumo, previsao):
     linhas = []
     m = re.search(rf"Caixa: saldo de hoje ({DINHEIRO})\. Neste mês: entrou ({DINHEIRO}), saiu ({DINHEIRO}), a receber ({DINHEIRO}), "
                   rf"a pagar ({DINHEIRO})\. Atrasado: ({DINHEIRO})", str(resumo or ""))
-    c = lambda ic: {"cartao": {"ic": ic}}  # noqa: E731 (1.73.0: o ícone de cada linha no cartão)
+    c = lambda ic: {"cartao": {"ic": ic}}  # noqa: E731 (o ícone de cada linha no cartão)
     if m:
         linhas = [{"nome": "Saldo de hoje", "valor": m.group(1), "destaque": True}, {"nome": "Entrou no mês", "valor": m.group(2), **c("entrada")},
                   {"nome": "Saiu no mês", "valor": m.group(3), **c("saida")}, {"nome": "A receber", "valor": m.group(4), **c("entrada")},

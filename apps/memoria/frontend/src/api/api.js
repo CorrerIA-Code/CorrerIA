@@ -117,7 +117,7 @@ export class Api extends ApiBase {
     return this.meu("category/delete", { category_id: id });
   }
 
-  /** Gráficos: the history of the server (data/historico.js estado). */
+  /** Gráficos: the history of the server (data/history.js estado). */
   historico() {
     return this.meu("historico");
   }

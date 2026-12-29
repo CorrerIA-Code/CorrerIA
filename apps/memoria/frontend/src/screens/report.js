@@ -1,8 +1,8 @@
 // Mais › Relatório: o que entra, a folha feita pelo servidor e o Baixar PDF. Mixed into <memoria-app>.
 import { html, nothing } from "../../vendor/lit-all.min.js";
-import { cartoesDoRelatorio } from "../../../rootfs/app/services/graficos.js";
-import { baixarNoTopo, dadosDaParte, desenharEmojis } from "../shared/relatorio.js";
-import { deNovo, naoVeio } from "../shared/busca.js";
+import { cartoesDoRelatorio } from "../../../rootfs/app/services/chart-data.js";
+import { baixarNoTopo, dadosDaParte, desenharEmojis } from "../shared/report-screen.js";
+import { deNovo, naoVeio } from "../shared/search.js";
 import { colorById, colorVars, local, temFolha } from "../helpers/util.js";
 import { semFrase } from "../api/api.js";
 import { icon } from "../core/keys.js";
@@ -13,7 +13,7 @@ const REPORT_FOLD_KEY = "memoria.relatorio.filtros"; // o Filtros do Relatório,
 export const ReportScreen = (Base) => class extends Base {
   /**
    * Mais › Relatório: uma tela do app (/relatorio), com a barra lateral e o ‹ Mais; o relatório é a parte que o servidor faz (relatorio?parte=1), no
-   * <rel-corpo> (relatorio.js); a categoria e o bloco escolhidos ficam para a próxima vez (memoria.relatorio).
+   * <rel-corpo> (report-screen.js); a categoria e o bloco escolhidos ficam para a próxima vez (memoria.relatorio).
    */
   _openReport() {
     if (this._view().name !== "relatorio") this._go("/relatorio");

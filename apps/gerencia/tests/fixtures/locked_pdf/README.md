@@ -1,6 +1,6 @@
 # PDFs com senha (inventados)
 
-Faturas de mentira (Banco Azul, Mercado Bom, Farmácia Sol) para os testes do `pdfsenha.py`, cifradas com o `qpdf`:
+Faturas de mentira (Banco Azul, Mercado Bom, Farmácia Sol) para os testes do `locked_pdf.py`, cifradas com o `qpdf`:
 
 | Arquivo | Cifra | Senha de abrir | Senha do dono |
 |---|---|---|---|

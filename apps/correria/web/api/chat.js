@@ -76,7 +76,7 @@ function seguirPasso(liga) {
 export function trocou() { S.ch.troca = (S.ch.troca || 0) + 1; }
 
 /* A resposta que se perde no caminho (o celular bloqueou com a IA pensando, a rede trocou, o túnel cortou a espera): o servidor já fez o que foi
-   pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o uma_vez.py): a mensagem não entra em dobro, e a ronda não pula
+   pedido e guardou. A tela manda de novo, com o mesmo número, e ele faz uma vez só (o only_once.py): a mensagem não entra em dobro, e a ronda não pula
    etapa. Se nem assim vier, o texto volta para o campo, e o Enviar leva o mesmo número. Trocou de conversa no meio: não manda mais (iria para a
    conversa nova) */
 const CH_ESPERAS = [600, 1800, 4000];

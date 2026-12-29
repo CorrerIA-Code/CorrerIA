@@ -116,7 +116,7 @@ export function buildSchedule(data, { person = "" } = {}) {
 /**
  * What opens by itself in a day for the whole house (buildSchedule with no person), in the order of the day. At a minute when a sheet of the block
  * has its time, the sheet is what opens (the Agora puts the sheet before the block), so the block's own entry at that minute stays out. The same for
- * the lembretes_hoje tool and the lembretes_7_dias of the indicadores (services/graficos.js).
+ * the lembretes_hoje tool and the lembretes_7_dias of the indicadores (services/chart-data.js).
  */
 export function lembretesDoDia(data) {
   const entries = buildSchedule(data, { person: "" });

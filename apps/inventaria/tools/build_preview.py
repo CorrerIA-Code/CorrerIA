@@ -22,26 +22,26 @@ html = Path(f"{WEB}/index.html").read_text(encoding="utf-8")
 css = Path(f"{WEB}/style.css").read_text(encoding="utf-8")
 app = Path(f"{WEB}/app.js").read_text(encoding="utf-8")
 # as caixas de seleção no visual do app (o mesmo arquivo dos outros apps), antes do app: o Voltar dela vem primeiro
-caixas = Path(f"{WEB}/selectsheet.js").read_text(encoding="utf-8")
+caixas = Path(f"{WEB}/select-sheet.js").read_text(encoding="utf-8")
 # os campos de texto que a pessoa aumenta (o mesmo arquivo dos outros apps)
-campos = Path(f"{WEB}/textareas.js").read_text(encoding="utf-8")
+campos = Path(f"{WEB}/text-areas.js").read_text(encoding="utf-8")
 # o que a tela diz ao leitor de tela e as teclas (os mesmos arquivos dos outros apps), nesta ordem
-accessibility, keys = (Path(f"{WEB}/{name}").read_text(encoding="utf-8") for name in ("accessibility.js", "teclas.js"))
+accessibility, keys = (Path(f"{WEB}/{name}").read_text(encoding="utf-8") for name in ("accessibility.js", "keyboard-keys.js"))
 # o Abrir tudo e o Fechar tudo (o mesmo arquivo dos outros apps)
-dobrar = Path(f"{WEB}/dobrartudo.js").read_text(encoding="utf-8")
+dobrar = Path(f"{WEB}/fold-all.js").read_text(encoding="utf-8")
 # a tela numa aba nova pelo botão do meio (o mesmo arquivo dos outros apps)
-abanova = Path(f"{WEB}/abanova.js").read_text(encoding="utf-8")
+abanova = Path(f"{WEB}/new-tab.js").read_text(encoding="utf-8")
 # o que a casa tem, com ou sem o Home Assistant (o mesmo arquivo dos outros apps)
-appsdosite = Path(f"{WEB}/appsdosite.js").read_text(encoding="utf-8")
+appsdosite = Path(f"{WEB}/site-apps.js").read_text(encoding="utf-8")
 # o Abrir do «Como faço para…?» (o mesmo arquivo dos outros apps)
-abrecaminho = Path(f"{WEB}/abrecaminho.js").read_text(encoding="utf-8")
+abrecaminho = Path(f"{WEB}/open-path.js").read_text(encoding="utf-8")
 # o texto dos botões que nunca corta (o mesmo arquivo dos outros apps)
-semcorte = Path(f"{WEB}/semcorte.js").read_text(encoding="utf-8")
+semcorte = Path(f"{WEB}/no-clipping.js").read_text(encoding="utf-8")
 # o código de barras de um produto, com a validade e o lote (o mesmo arquivo do EconomIA)
 gs1 = Path(f"{WEB}/gs1.js").read_text(encoding="utf-8")
 tag_reader = Path(f"{WEB}/tag-reader.js").read_text(encoding="utf-8")
 # o fundo e os cartões do tema do Home Assistant (o mesmo arquivo dos outros apps)
-tema = Path(f"{WEB}/hatema.js").read_text(encoding="utf-8")
+tema = Path(f"{WEB}/ha-theme.js").read_text(encoding="utf-8")
 prev = Path(f"{ROOT}/preview/preview.js").read_text(encoding="utf-8")
 version = re.search(r'^version:\s*"?([^"\s]+)"?\s*$', Path(f"{ROOT}/config.yaml").read_text(encoding="utf-8"), re.M).group(1)  # a versão fica só no config.yaml
 
@@ -55,7 +55,7 @@ css += """
 .pv-note a { font-weight: 600; }
 """
 
-body = html[html.index("<svg width=\"0\""):html.index("<script src=\"selectsheet.js")]
+body = html[html.index("<svg width=\"0\""):html.index("<script src=\"select-sheet.js")]
 body = body.replace('<div class="app">', '<div class="pv-note" role="note">Prévia do InventarIA: dá para clicar em tudo, mas as alterações ficam só nesta tela.</div>\n<div class="app">', 1)
 theme = re.search(r"<script>try\{.*?</script>", html).group(0)
 opening = re.search(r"<style data-opening>.*?</div>", html, re.S).group(0)  # a logo da abertura, como na página do app
@@ -118,8 +118,8 @@ page = f"""<meta charset="utf-8">
 """
 page = page.replace("%%V%%", version)
 sys.path.insert(0, f"{ROOT}/app")
-from shared import novidades  # noqa: E402  (Sobre › Novidades da versão, do CHANGELOG.md, como o servidor)
-page = page.replace('"%%NOVIDADES%%"', json.dumps(novidades.ler(), ensure_ascii=False).replace("</", "<\\/"))
+from shared import release_notes  # noqa: E402  (Sobre › Novidades da versão, do CHANGELOG.md, como o servidor)
+page = page.replace('"%%NOVIDADES%%"', json.dumps(release_notes.ler(), ensure_ascii=False).replace("</", "<\\/"))
 os.makedirs(OUT, exist_ok=True)
 with open(f"{OUT}/index.html", "w", encoding="utf-8") as f:
     f.write(page)

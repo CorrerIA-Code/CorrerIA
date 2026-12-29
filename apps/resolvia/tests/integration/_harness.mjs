@@ -42,8 +42,8 @@ export async function waitFor(fn, { timeout = 10_000, every = 50, what = "condit
 }
 
 // No Windows, o kill encerra o app na hora: ele não grava o que ficou para depois nem a cobertura dele. Lá o app abre com um canal de mensagens
-// (_sinal-windows.mjs), e o stop() manda o SIGTERM por ele.
-const SINAL_WIN = process.platform === "win32" ? pathToFileURL(path.join(ROOT, "tests", "integration", "_sinal-windows.mjs")).href : "";
+// (_windows-signal.mjs), e o stop() manda o SIGTERM por ele.
+const SINAL_WIN = process.platform === "win32" ? pathToFileURL(path.join(ROOT, "tests", "integration", "_windows-signal.mjs")).href : "";
 
 class Proc {
   constructor(name, file, env, sinal = "") {

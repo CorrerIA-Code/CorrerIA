@@ -7,7 +7,7 @@ set -euo pipefail
 pasta=$1; imagem=$2; nome=app_em_teste
 dados=$(mktemp -d)
 mkdir -p "$dados"/{data,share,media,ssl}
-# o arquivo de recados dos outros apps (lib/recados.js): o app que lê algum deles tem de poder, pelo perfil
+# o arquivo de recados dos outros apps (lib/app-messages.js): o app que lê algum deles tem de poder, pelo perfil
 for outro in cronologia resolvia; do mkdir -p "$dados/share/$outro"; echo '{}' > "$dados/share/$outro/recados.json"; done
 echo '{}' > "$dados/data/options.json"
 opcoes=(--name "$nome" -e SUPERVISOR_TOKEN=teste -e TZ=America/Sao_Paulo -p 127.0.0.1:8099:8099

@@ -6,7 +6,7 @@ from datetime import datetime
 from data import files, store
 from helpers import dates
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 
@@ -31,7 +31,7 @@ class Historico:
                 f.write(texto)
             os.replace(tmp, os.path.join(settings.HISTORY_DIR, name))
         except OSError:  # o disco cheio: a cópia pela metade não fica
-            arquivos.apagar(tmp)
+            safe_files.apagar(tmp)
             raise
         self.last_snapshot = now
         self.snap_rev = self.data.get("rev")  # fora do save, o rev da memória é o do arquivo (o save sobe e grava junto)

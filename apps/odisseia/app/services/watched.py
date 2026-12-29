@@ -6,8 +6,8 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from services import assistidos as AS
-from services import regras as R
+from services import watch_history as AS
+from services import title_rules as R
 from integrations import tmdb as T
 from data import progress
 from data import store
@@ -17,7 +17,7 @@ from services import covers
 from services import search
 from services import titles
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------- Importar o que já vi (o histórico dos streamings)
@@ -153,7 +153,7 @@ def gravar_procura(p, xs):
             store.guardar_versao("antes de trazer o que ja vi")
             store.salvar_titulos(d, andou=False)
             progress.prog_somar(reg["dias"], 1)
-            arquivos.gravar(IMPORTOU_ARQ, json.dumps(dict(reg, id=p.id, em=settings.agora_iso(), fonte=p.fonte, quem=p.quem), ensure_ascii=False), 0o600)
+            safe_files.gravar(IMPORTOU_ARQ, json.dumps(dict(reg, id=p.id, em=settings.agora_iso(), fonte=p.fonte, quem=p.quem), ensure_ascii=False), 0o600)
         PROCURA["p"] = None
     except Exception as e:  # noqa: BLE001 (a tela diz o que houve, e nada foi gravado)
         if not isinstance(e, (ValueError, *covers.ERROS)):

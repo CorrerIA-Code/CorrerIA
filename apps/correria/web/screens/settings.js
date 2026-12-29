@@ -92,7 +92,7 @@ function cardCor(e) {
         <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + FURO}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${c.nome}</span></button>`)}</div></section>`;
 }
 
-// Os logins do Home Assistant que abrem o CorrerIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o acesso.py)
+// Os logins do Home Assistant que abrem o CorrerIA. Só quem administra vê e muda, e entra sempre. O servidor confere cada pedido (o access_control.py)
 function cardAcesso() {
   const A = S.acesso;
   if (!administra() || (A && !A.administra)) return '';

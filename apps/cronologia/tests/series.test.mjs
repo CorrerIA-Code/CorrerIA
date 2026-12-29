@@ -3,7 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { seriesDe, doApp, vezesDe, comparar, chaveSegue, diaDaVez, diaDe, noDia, emUTC } from "../rootfs/app/data/series.js";
-import { diasDaSerie } from "../rootfs/app/helpers/repeticao.js";
+import { diasDaSerie } from "../rootfs/app/helpers/recurrence.js";
 import { isoWithOffset } from "../rootfs/app/services/kinds.js";
 
 const as = (dia, h = 19, m = 0) => isoWithOffset(new Date(+dia.slice(0, 4), +dia.slice(5, 7) - 1, +dia.slice(8), h, m));

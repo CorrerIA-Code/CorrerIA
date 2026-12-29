@@ -1,12 +1,12 @@
 // Mais › Relatório: the notebooks (blocks) and their sheets, to see, print or download as PDF, like the reports of the other apps of the family
 // (ResolvIA, GerencIA): the header of the apps (a card with the stripe in the color of the app, the icon, MemorIA · anotações, the title, the count
 // and when), the choice of the category and of the block, Voltar and Baixar PDF, the numbers and the charts of Mais › Gráficos (the same ones,
-// services/graficos.js), a part per block with its sheets and, at the end, the mark of CorrerIA Code as in Mais › Sobre. The PDF is made here (the
+// services/chart-data.js), a part per block with its sheets and, at the end, the mark of CorrerIA Code as in Mais › Sobre. The PDF is made here (the
 // app Home Assistant on the phone doesn't print a page): the same parts, and the mark and the page at the foot of each page.
 import { parseFormat, FORMAT_INK, FORMAT_INK_DARK } from "../helpers/format.js";
 import { Pdf, wrap, textWidth, glyphChar } from "../shared/pdf.js";
 import { parseLinks, linksToText, domainOf, fotosDe, semFotos } from "../helpers/links.js";
-import { memoriaGraficosStats, cartoesMemoria, numerosMemoria, nivelDia, cartoesDoRelatorio, TUDO_ESCONDIDO } from "../services/graficos.js";
+import { memoriaGraficosStats, cartoesMemoria, numerosMemoria, nivelDia, cartoesDoRelatorio, TUDO_ESCONDIDO } from "../services/chart-data.js";
 
 // The colors of the app (frontend/src/helpers/util.js PALETTE)
 export const PALETTE = {
@@ -270,7 +270,7 @@ export function countText(rep) {
 
 const share = (n, of) => (n && of ? Math.max(1, Math.round((n / of) * 100)) : 0);
 
-/** The charts of the report: the same as Mais › Gráficos (services/graficos.js cartoesMemoria), without the buttons. */
+/** The charts of the report: the same as Mais › Gráficos (services/chart-data.js cartoesMemoria), without the buttons. */
 export const graficos = (rep) => rep.cartoes || [];
 
 /** The icons of the page (Lucide, the same as the app): each number, each chart, each block, Voltar and Baixar PDF. */
@@ -566,7 +566,7 @@ ${Object.keys(FORMAT_INK_DARK).map((c) => `:root[data-theme="dark"] .fc-${c}{col
 @media print{${Object.keys(FORMAT_INK).map((c) => `:root .fc-${c},:root[data-theme] .fc-${c},:root:not([data-theme="light"]) .fc-${c}{color:${FORMAT_INK[c]}}`).join("")}}
 ${CSS_B}
 @media print{:root,:root[data-theme],:root:not([data-theme="light"]){${claro};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} .folha,.marca{break-inside:avoid-page} .cab,section{border-color:#d6dbe2} .raio{box-shadow:none}}
-</style><script src="selectsheet.js"></script><script src="hatema.js"></script></head><body><main>
+</style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
 <div class="barra">
 ${catSel}${blockSel}
 <a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${BAIXAR}">${svg("download")}<span>Baixar PDF</span></a>
@@ -594,7 +594,7 @@ function tiltedSquare(cx, cy, s, r, deg) {
 /** A circle as points (for Pdf.path). */
 const circle = (cx, cy, r, k = 20) => Array.from({ length: k }, (_, i) => [cx + r * Math.cos((i * 2 * Math.PI) / k), cy + r * Math.sin((i * 2 * Math.PI) / k)]);
 
-/** The report as a PDF (A4, always light). cor: the color of the app; foto(id) -> {w, h, cores, data} (data/fotos.js) or null. */
+/** The report as a PDF (A4, always light). cor: the color of the app; foto(id) -> {w, h, cores, data} (data/photos.js) or null. */
 export function reportPdf(rep, { cor = DEFAULT_COLOR, emojis = null, foto = () => null } = {}) {
   const A = okColor(cor);
   const AT = tintaDe(A);

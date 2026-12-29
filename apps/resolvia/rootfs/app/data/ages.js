@@ -1,10 +1,10 @@
 // Sugestões: how long each pending item has been on its list. Home Assistant doesn't keep when an item was created, so the app notes the first time
-// it sees each pending item (the document idades of the banco, data/tabelas.js). Items already on the lists when this started count from that day. A
+// it sees each pending item (the document idades of the banco, data/tables.js). Items already on the lists when this started count from that day. A
 // completed item leaves the file; if it comes back (reopened, repeated), it counts again from then. Inicio, since when it notes (the Idade das
 // pendências says «desde» for the items it found already there); a file of before gets its oldest one.
 export class Ages {
   constructor({ banco, log }) {
-    this.banco = banco; // shared/banco.js
+    this.banco = banco; // shared/database.js
     this.log = log;
     this.map = {}; // entity_id -> {uid: first seen (ms)}
     this.inicio = 0; // since when (ms)

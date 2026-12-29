@@ -1,4 +1,4 @@
-"""O Claude e o Gemini do CorrerIA nas caixas de seleção das IAs (central_ia.py, o mesmo arquivo do GerencIA, e o caminho único do server.py, o
+"""O Claude e o Gemini do CorrerIA nas caixas de seleção das IAs (central_ai.py, o mesmo arquivo do GerencIA, e o caminho único do server.py, o
 ia_gerar), contra um CorrerIA de mentira em 127.0.0.1 (sem rede): as caixas com e sem o central.json e a opção CorrerIA, o corpo e os cabeçalhos,
 cada uso da IA (ler foto, identificar, Conversa com e sem arquivo, Falar, prints dos apps, triagem, ler o consumível), a escolhida que saiu (nunca
 outra no lugar), a de pesquisar (não busca na web), os erros e o Uso da IA com os tokens de verdade e o custo. A de pesquisar pelo CorrerIA que
@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import unittest.mock as mock
 
 from _boot import UnitBase, facade, helpers, server as S
-from shared import central_ia as C  # noqa: E402  (o _boot põe app no caminho)
+from shared import central_ai as C  # noqa: E402  (o _boot põe app no caminho)
 
 USO = {"entrada": 1200, "saida": 300, "custo_usd": 0.0042}
 LIDO = {"items": [{"name": "Luminária de mesa", "details": "Luminária articulada preta.", "cat": "moveis", "qty": "1", "value": 120,
@@ -503,12 +503,12 @@ class CaminhoUnico(unittest.TestCase):
         fonte = facade.source(app)
         self.assertEqual(fonte.count('"/services/ai_task/generate_data'), 1)
         self.assertEqual(fonte.count("media-source://media_source/local/"), 1)
-        self.assertEqual(fonte.count("central_ia.gerar("), 1)
+        self.assertEqual(fonte.count("central_ai.gerar("), 1)
         i = fonte.index("def ia_gerar(")
         self.assertTrue(i < fonte.index('"/services/ai_task/generate_data') < fonte.index("\ndef ", i + 10), "dentro do ia_gerar")
 
     def test_o_central_ia_e_o_dos_outros_apps(self):
-        """O mesmo arquivo do GerencIA (tools/iguais.py confere byte a byte): aqui, os nomes e os textos que a tela usa."""
+        """O mesmo arquivo do GerencIA: aqui, os nomes e os textos que a tela usa."""
         self.assertEqual(C.IAS, {"correria.claude": "Claude pelo CorrerIA", "correria.gemini": "Gemini pelo CorrerIA", "correria.chatgpt": "ChatGPT pelo CorrerIA",
                                  "correria.openrouter": "OpenRouter pelo CorrerIA"})
         self.assertEqual(C.arquivo("/share/inventario"), os.path.join("/share", "correria", "central.json"))

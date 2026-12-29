@@ -1,6 +1,6 @@
 // Cada endereço do app e quem responde por ele.
 import { fileURLToPath } from "node:url";
-import { ROTA as ROTA_ACESSO } from "../shared/acesso.js";
+import { ROTA as ROTA_ACESSO } from "../shared/access.js";
 import { arquivosDaTela, log, sendJson } from "../shared/http.js";
 import { acesso, usuarioDe, pedido } from "../services/context.js";
 import { handleChat, handleExtract, handleVoice } from "./ai.js";

@@ -1,6 +1,6 @@
 // Mais e Configurações: as listas, as repetições, as opções, a aparência e os avisos do que vence hoje. Mixed into <resolvia-panel>.
 import { html, nothing, repeat, live } from "../../vendor/lit-all.min.js";
-import { rotulo } from "../../../rootfs/app/services/repete.js";
+import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
 import { themePicker, colorPicker } from "../shared/look.js";
 import { PALETTE, colorById, colorVars, plural, timeSlots, soNumero, naoDeu } from "../helpers/util.js";
 import { temHA } from "../shared/basics.js";

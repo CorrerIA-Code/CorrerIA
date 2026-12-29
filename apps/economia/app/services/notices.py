@@ -1,8 +1,8 @@
 """Os avisos no celular."""
-from shared.depois import depois
-from shared import pessoas_cor
+from shared.late_call import depois
+from shared import people_colors
 
-from services import avisos
+from services import phone_notices
 from data import config, files as data_files
 from helpers import text_economia as text
 from integrations import home_assistant
@@ -11,7 +11,7 @@ import settings
 from stores import benefits, routine
 from shared import ws_ha
 
-AVISOS = avisos.Avisos(lambda metodo, caminho, corpo=None: home_assistant.ha_api(metodo, caminho, corpo, timeout=15),
+AVISOS = phone_notices.Avisos(lambda metodo, caminho, corpo=None: home_assistant.ha_api(metodo, caminho, corpo, timeout=15),
                        lambda comando: ws_ha.perguntar(settings.HA_WS, home_assistant.token_ha(), comando), depois(settings, "log"))
 
 
@@ -33,9 +33,9 @@ def pessoas_aviso(user_id=None):
     """Quem pode receber o aviso: [{"id", "nome", "celular": tem celular, "eu": é quem está usando o app}]."""
     if not home_assistant.token_ha():
         raise settings.ErroBusca("Fora do Home Assistant não dá para avisar no celular.")
-    cores = pessoas_cor.ler(settings.CRONOLOGIA_ARQ)  # A cor de cada pessoa, a da CronologIA achada pelo nome; sem achar, sem cor
+    cores = people_colors.ler(settings.CRONOLOGIA_ARQ)  # A cor de cada pessoa, a da CronologIA achada pelo nome; sem achar, sem cor
     return [dict({"id": p["id"], "nome": p["nome"], "celular": bool(p["celulares"]), "eu": bool(user_id) and p["user_id"] == user_id},
-                 **({"cor": c} if (c := pessoas_cor.cor_de(p["nome"], cores)) else {})) for p in AVISOS.pessoas(forcar=True)]
+                 **({"cor": c} if (c := people_colors.cor_de(p["nome"], cores)) else {})) for p in AVISOS.pessoas(forcar=True)]
 
 
 def testar_aviso(user_id, tipo="lojas"):
@@ -50,16 +50,16 @@ def testar_aviso(user_id, tipo="lojas"):
         raise settings.ErroBusca("Nenhum celular ligado a você.")
     caminho = "/mais/lojas"
     if tipo == "baixou":
-        texto = avisos.texto_baixou([price_drop.linha_baixou(x) for x in price_drop.abaixo_da_media(config.ler_config())[0][:3]]
+        texto = phone_notices.texto_baixou([price_drop.linha_baixou(x) for x in price_drop.abaixo_da_media(config.ler_config())[0][:3]]
                                     or [price_drop.linha_baixou({"produto": "Café 500 g", "preco": 18.9, "loja": "Mercado Exemplo", "pct": 12})])
         grupo, canal, caminho = price_drop.BAIXOU_AVISO
     elif tipo == "beneficios":
         clubes = [v for v in (data_files.ler_json(benefits.CLUBES_FILE, {}) or {}).values() if isinstance(v, dict) and v.get("clube") and v.get("loja")]
         ult = max(clubes, key=lambda v: v.get("em") or "", default=None)
-        texto = avisos.texto_beneficios([f"{ult['loja']}: {ult['clube']}" if ult else "Mercado Exemplo: Clube Exemplo"])
+        texto = phone_notices.texto_beneficios([f"{ult['loja']}: {ult['clube']}" if ult else "Mercado Exemplo: Clube Exemplo"])
         grupo, canal = "economia-beneficios", "Benefícios dos clubes"
     else:
-        texto = avisos.texto_lojas(sorted(routine.lojas_acompanhadas_nomes(config.ler_config()), key=text.norm)[:2] or ["Mercado Exemplo"])
+        texto = phone_notices.texto_lojas(sorted(routine.lojas_acompanhadas_nomes(config.ler_config()), key=text.norm)[:2] or ["Mercado Exemplo"])
         grupo, canal = "economia-lojas", "Lojas novas"
     texto["message"] = "Exemplo:\n" + texto["message"]
     if not AVISOS.enviar(eu["celulares"], texto, grupo + "-teste", grupo=grupo, canal=canal, caminho=caminho):

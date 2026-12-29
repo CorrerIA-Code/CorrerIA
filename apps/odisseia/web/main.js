@@ -14,4 +14,4 @@ import "./screens/chat.js";
 import "./components/photos.js";
 import "./core/events.js";
 import "./core/start.js";
-import "./shared/teclado.js";
+import "./shared/phone-keyboard.js";

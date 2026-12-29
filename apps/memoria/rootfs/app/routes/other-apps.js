@@ -1,13 +1,13 @@
 // O que os outros apps da casa pedem com a chave: a folha de agora, as anotações, as folhas e as ferramentas do CorrerIA.
 import { readRaw } from "../shared/voice.js";
 import { VERSION } from "../helpers/version.js";
-import { historicoPara } from "../services/privado.js";
-import { trechos, blocosDaCasa, anotacoesDoItem, folhasDaCasa, clockOf } from "../integrations/integracao.js";
-import { leAgora } from "../shared/de-novo.js";
-import { listTools, callTool, conheceInv, lerArquivo, porNaLista, receitaDoLink, ToolError, UnknownTool } from "../ai/ferramentas.js";
-import { vencendoIn } from "../integrations/vencendo.js";
+import { historicoPara } from "../services/private.js";
+import { trechos, blocosDaCasa, anotacoesDoItem, folhasDaCasa, clockOf } from "../integrations/shared-now.js";
+import { leAgora } from "../shared/retry.js";
+import { listTools, callTool, conheceInv, lerArquivo, porNaLista, receitaDoLink, ToolError, UnknownTool } from "../ai/tools.js";
+import { vencendoIn } from "../integrations/expiring.js";
 import { sameName } from "../services/schedule.js";
-import { falhaDoPrograma } from "../shared/falha.js";
+import { falhaDoPrograma } from "../shared/failure-text.js";
 import { log, sendJson } from "../shared/http.js";
 import { store, fora, historico, ai, aiOff, nbOn, compras, comprasOn, equipsOn } from "../services/context.js";
 import { correria, integracao, inventaria, broadcast } from "../services/wiring.js";
@@ -77,7 +77,7 @@ export async function handleTools(req, res) {
 
 /**
  * GET /api/integracao/agora?usuario=<user id of Home Assistant>&pessoa=<person.x or name>&hora=HH:MM&dia=YYYY-MM-DD: the
- * CronologIA, with the key of share/memoria/integracao.json -> {versao, pessoa, trechos} (integrations/integracao.js): the sheet of
+ * CronologIA, with the key of share/memoria/integracao.json -> {versao, pessoa, trechos} (integrations/shared-now.js): the sheet of
  * now and of the next two times for that person, like their Agora here (theirs and everyone's; nobody of the house: every
  * block), at the clock of their phone (hora and dia, 1.15.1; without them, the server's).
  */
@@ -101,7 +101,7 @@ export async function handleNow(req, res) {
 
 /**
  * GET /api/integracao/anotacoes?item=<id do item no InventarIA>, com a chave do share/memoria/integracao.json -> {versao, ligado, anotacoes}: os
- * blocos ligados ao equipamento (integrations/integracao.js). Com Usar equipamentos desligado, ligado: false e nenhuma.
+ * blocos ligados ao equipamento (integrations/shared-now.js). Com Usar equipamentos desligado, ligado: false e nenhuma.
  */
 export function handleNotes(req, res) {
   if (!integracao.authorized(req.headers)) return sendJson(res, 401, { erro: "Chave inválida." });

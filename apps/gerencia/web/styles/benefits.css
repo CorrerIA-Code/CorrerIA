@@ -206,7 +206,7 @@ select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «�
 .seg { min-height: var(--altura); align-items: stretch; }
 .mais-abas { min-height: var(--altura); }
 /* o Tema: os três do mesmo jeito dos outros botões de escolha, com o ícone ao lado. Nenhuma regra daqui esconde o ícone de um botão por falta de
-   lugar (só o semcorte.js, no fim, e as abas das Configurações, no celular); até 350 px, o nome encostava na borda: um embaixo do outro, como as
+   lugar (só o no-clipping.js, no fim, e as abas das Configurações, no celular); até 350 px, o nome encostava na borda: um embaixo do outro, como as
    outras três escolhas que não cabem numa linha */
 .seg.temas button { flex-direction: row; gap: 6px; min-height: 0; padding: 0 6px; }
 .seg.temas button .ic { width: 17px; height: 17px; flex: none; }
@@ -277,13 +277,13 @@ select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «�
 .mes-nome .ic-s { color: var(--accent-text); }
 .chips:not(.rola) > .chip .ic-s { flex: none; }
 /* Saíram as regras que punham o ícone em cima do texto, em 13.5px, nas fileiras de 4 escolhas ou mais (e de 3 ou 2 num celular estreito) e as que
-   tiravam o ícone do Horizonte até 360 e 430 px. O ícone fica ao lado, em 14px; sem lugar, o semcorte.js quebra o nome entre as palavras, diminui a
+   tiravam o ícone do Horizonte até 360 e 430 px. O ícone fica ao lado, em 14px; sem lugar, o no-clipping.js quebra o nome entre as palavras, diminui a
    letra da fileira até 80% e, só então, tira os ícones da fileira */
 /* três escolhas lado a lado (Toda semana, A cada 15 dias, Todo mês): o ícone ao lado e o texto em até duas linhas, para caber */
 #op-dicas .op-freq button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px; font-size: 14px; line-height: 1.2; white-space: normal; text-align: left; }
 #op-dicas .op-freq button > .ic-s { flex: none; width: 17px; height: 17px; }
 /* Os botões do pé da janela com o ícone também no celular estreito; o nome que não cabe vai em duas linhas justas, dentro dos 50 px
-   (onde nem assim cabe, o semcorte.js diminui a letra antes de tirar o ícone). O Adicionar e abrir outro e o Adicionar com o mesmo
+   (onde nem assim cabe, o no-clipping.js diminui a letra antes de tirar o ícone). O Adicionar e abrir outro e o Adicionar com o mesmo
    tamanho */
 .folha-pe .btn { line-height: 1.12; text-wrap: balance; }
 .folha-pe .btn.outro, .folha-pe .btn.outro ~ .btn.pri { flex: 1 1 0; min-width: 0; }

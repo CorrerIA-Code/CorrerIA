@@ -3,15 +3,15 @@
 // person picks which AI in Mais › Configurações › Integrações › Leitura por IA. Or the Claude, the Gemini or the ChatGPT of the CorrerIA (the keys
 // stay there; shared/correria.js), in the same selects.
 import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
-import { MIMES } from "../shared/anexos.js";
+import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
 import { ehCentral, centralSaiu } from "../shared/correria.js";
-import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medinfo.js";
-import { conhecida, paraLer } from "../services/vacinas-regras.js";
+import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medicine-info.js";
+import { conhecida, paraLer } from "../services/vaccine-rules.js";
 
 export { comLembrancas, SO_MATERIAL, soMaterial };
 
-// O task_name que vai ao Home Assistant e ao CorrerIA é «CronologIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/uso-nomes.js
+// O task_name que vai ao Home Assistant e ao CorrerIA é «CronologIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/usage-names.js
 // (o teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
 export const TAREFAS = {
   mensagem: "Ler mensagem colada",
@@ -180,12 +180,12 @@ export const TIPOS = {
       '- "every_n" e "every_unit": de quanto em quanto tempo ("dias", "semanas", "meses" ou "anos"), ex.: 6 e "meses"; 0 e "" se não estiver escrito.',
       '- "last": quando foi feita pela última vez, AAAA-MM-DD, ou "".',
       '- "warranty_until": até quando vale a garantia, AAAA-MM-DD, ou "" se não estiver escrito.',
-      // 1.193.0 (os Anexos): o modelo da peça, nunca o número de série nem o IMEI
+      // O modelo da peça, nunca o número de série nem o IMEI
       '- "notes": detalhes úteis (o modelo da peça, sem número de série nem IMEI; quem faz), curto, ou "".',
     ],
     modelo: '{"item":{"title":"","every_n":0,"every_unit":"","last":"","warranty_until":"","notes":""}}',
   },
-  // A caderneta (Mais › Família › Vacinas): o id de cada dose é o do services/vacinas-regras.js
+  // A caderneta (Mais › Família › Vacinas): o id de cada dose é o do services/vaccine-rules.js
   caderneta: {
     nome: "as doses já aplicadas numa caderneta de vacinação (de uma pessoa ou de um pet)",
     inicio: "Devolva todas as doses que têm a data da aplicação escrita ou carimbada:",
@@ -364,7 +364,7 @@ export class AI extends AiBase {
 
   /**
    * Informações médicas de um remédio, levando em conta quem toma (perfil), a dose e os horários do dia. O nome da pessoa nunca vai à IA
-   * (medinfo.js). Contado em Uso da IA como "sugestao".
+   * (medicine-info.js). Contado em Uso da IA como "sugestao".
    */
   async medInfo(raw) {
     const ctx = cleanMedCtx(raw);

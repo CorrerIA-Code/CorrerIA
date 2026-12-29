@@ -4,8 +4,8 @@ import json
 import unittest
 import unittest.mock as mock
 
-from tests import apoio
-from tests.apoio import S, pedir
+from tests import support
+from tests.support import S, pedir
 from tests.fakes import ServidorFalso, porta_fechada
 
 from integrations import gamerpower as G  # noqa: E402
@@ -32,8 +32,8 @@ class FakeGamerPower(ServidorFalso):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        apoio.limpar()
-        apoio.fixar_hoje(self)  # 2026-11-24, 10:00
+        support.limpar()
+        support.fixar_hoje(self)  # 2026-11-24, 10:00
         self.api = FakeGamerPower()
         self.addCleanup(self.api.fechar)
         self.put(S, "GAMERPOWER_API", self.api.url)
@@ -145,7 +145,7 @@ class TestService(Base):
 
 class TestScreenAndTool(Base):
     def test_the_options(self):
-        base = apoio.Servidor.subir()
+        base = support.Servidor.subir()
         with mock.patch.object(F, "refresh"):
             self.assertEqual(pedir(base, "POST", "/api/ajustes", {"free_games": True, "free_stores": ["steam", "gog"]})[0], 200)
             for bad in (["gog", "steam"], ["x"], "steam"):

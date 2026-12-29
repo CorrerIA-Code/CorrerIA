@@ -25,7 +25,7 @@ export function consertosHtml(it) {
 }
 /**
  * O preço do conserto ao lado do que o app sabe do item (quanto vale usado, quanto custa um novo, a idade, a garantia e o que já foi gasto) e o
- * palpite, com o motivo. As contas são do servidor (conserto.py), as mesmas do CorrerIA. O que o app não sabe não aparece; o preço de um novo é
+ * palpite, com o motivo. As contas são do servidor (repair_or_replace.py), as mesmas do CorrerIA. O que o app não sabe não aparece; o preço de um novo é
  * pesquisado só quando a pessoa pede.
  */
 export function openConserto(it) {

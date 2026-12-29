@@ -1,7 +1,7 @@
 # CronologIA 1.14.0 / ResolvIA 2.12.0: Mais › Aparência like the InventarIA.
 # CronologIA 1.42.0 / ResolvIA 2.35.0: Cor do dia (on by default; a new color past midnight; picking a color turns it off).
 import os as _os
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")

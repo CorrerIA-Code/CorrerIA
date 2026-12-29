@@ -1,13 +1,13 @@
 """Os números dos Gráficos."""
 import os
 
-from services import graficos_economia as graficos
+from services import charts_economia as graficos
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from services import fuel, price_history, restock, spending
 import settings
 from stores import names
-from shared import arquivos
+from shared import safe_files
 
 # O preço médio do combustível por mês, na cidade da casa, de cada leitura da ANP: {versao, cidade, uf, meses: {AAAA-MM: {produto: [média,
 # postos]}}}, 36 meses. De um mês lido duas vezes fica a leitura com mais postos; outra cidade começa de novo.
@@ -24,7 +24,7 @@ def comb_mes_registrar(cidade, uf, linhas):
                 por.setdefault(d[:7], {}).setdefault(p, []).append(v)
         if not por:
             return
-        with arquivos.trava(COMB_MES):
+        with safe_files.trava(COMB_MES):
             s = data_files.ler_json(COMB_MES, {}) or {}
             ms = s.get("meses") if isinstance(s, dict) and s.get("cidade") == cidade and s.get("uf") == uf and isinstance(s.get("meses"), dict) else {}
             for m, ps in por.items():

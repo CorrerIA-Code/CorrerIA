@@ -3,17 +3,17 @@ import json
 import threading
 from datetime import date
 
-from services import ano_gerencia as ano_da_casa
-from services import beneficios
+from services import year_gerencia as ano_da_casa
+from services import benefit_reading
 from services import calc
-from integrations import cambio
+from integrations import exchange_rates
 from ai import chat
-from integrations import cotacoes, cvm
+from integrations import stock_quotes, cvm
 from integrations import emails
-from ai import ferramentas_gerencia as ferramentas
-from services import graficos_gerencia as graficos
-from integrations import integracao
-from services import oportunidades
+from ai import tools_gerencia as ferramentas
+from services import charts_gerencia as graficos
+from integrations import shared_data
+from services import rate_opportunities
 from ai import conversation, usage, whatsapp
 from data import backup, store
 from helpers import pdf_passwords
@@ -37,7 +37,7 @@ def conferir_agora(o_que):
     if o_que == "cotacoes":
         if not quotes._brapi_ler().get("token"):
             raise ValueError("As cotações da bolsa não estão ligadas: ponha a chave em Mais › Configurações › Integrações › Cotações da B3.")
-        if not cotacoes.papeis(d):
+        if not stock_quotes.papeis(d):
             raise ValueError("Nenhum investimento tem código da bolsa.")
         threading.Thread(target=quotes.cotacoes_sem_erro, daemon=True).start()
         return "Buscando as cotações agora. Em instantes, veja em gerencia_investimentos."
@@ -85,7 +85,7 @@ def usar_ferramenta(corpo):
     ferramentas.conferir_argumentos(nome, corpo.get("argumentos"))
     if nome == "agora":  # O Agora do CorrerIA pede a cada minuto: não conta como uso
         d, hoje = store.ler(), date.today()
-        return {"texto": analysis.texto_agora(d, hoje, integracao.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje)),
+        return {"texto": analysis.texto_agora(d, hoje, shared_data.avisos(d, bill_emails.emails_pendentes(d), hoje, promotions.promos_recentes(d, hoje)),
                                                  conversation.sinais_graficos(d, hoje))}
     if nome == "indicadores":  # Os números dos gráficos para o CorrerIA; com graficos, para a Conversa analisar (conta como uso)
         d, hoje = store.ler(), date.today()
@@ -124,7 +124,7 @@ def usar_ferramenta(corpo):
             raise definitions.ErroFerramenta(promotions.OPORT_DESLIGADAS)
         a = corpo.get("argumentos") if isinstance(corpo.get("argumentos"), dict) else {}
         c = investment_offers.oport_ler()
-        av = oportunidades.avaliar(investment_offers.oport_todas(d, c), d)
+        av = rate_opportunities.avaliar(investment_offers.oport_todas(d, c), d)
         t = c.get("tesouro") or {}
         aviso = "" if av else ("O Tesouro Direto ainda não foi lido: abra Mais › Oportunidades no GerencIA." if not t.get("titulos") else "")
         apps.CORRERIA_USO["ultimo"] = {"app": cliente, "em": settings.agora_iso(), "nome": nome}
@@ -150,7 +150,7 @@ def usar_ferramenta(corpo):
         d = store.ler()
         if not usage.ia_ligada(d):
             raise ValueError("A IA está desligada no GerencIA. Para usar, ligue em Mais › Configurações › Integrações.")
-        cs = [(c, n) for c, n in beneficios.origens(d) if c.startswith("conta:")]
+        cs = [(c, n) for c, n in benefit_reading.origens(d) if c.startswith("conta:")]
         quer = values._norm(a.get("conta"))
         achadas = [x for x in cs if quer and values._norm(x[1]) == quer] or [x for x in cs if quer and quer in values._norm(x[1])]
         if len(achadas) != 1:
@@ -255,7 +255,7 @@ def usar_ferramenta(corpo):
             settings.log("CorrerIA:", cliente, nome, "→", texto.split("\n")[0][:160])
         return {"texto": texto}
     args = corpo.get("argumentos")
-    em_moeda = nome == "lancar" and isinstance(args, dict) and cambio.moeda(args.get("moeda")) in cambio.MOEDAS
+    em_moeda = nome == "lancar" and isinstance(args, dict) and exchange_rates.moeda(args.get("moeda")) in exchange_rates.MOEDAS
     # o que pode demorar (a PTAX com o Banco Central fora: 3 × 15 s; o InventarIA) vem antes da trava: a tela não espera
     moedas = quotes.cambio_estado()["moedas"] if em_moeda else None
     bens_, extras = None, ""
@@ -273,7 +273,7 @@ def usar_ferramenta(corpo):
     apps.CORRERIA_USO["ultimo"] = {"app": cliente, "em": settings.agora_iso(), "nome": nome}
     if mudou:  # O Salário por hora ligado pela conversa põe as Horas no Adicionar do CorrerIA; A taxa de um bem, no InventarIA
         apps.publicar_se_mudou(antes, d)
-    if mudou and nome in ("novo_investimento", "atualizar_investimento") and quotes._brapi_ler().get("token") and cotacoes.papeis(d):
+    if mudou and nome in ("novo_investimento", "atualizar_investimento") and quotes._brapi_ler().get("token") and stock_quotes.papeis(d):
         threading.Thread(target=quotes.cotacoes_sem_erro, daemon=True).start()  # O papel novo já fica com o valor do dia
     if mudou and nome in ("novo_investimento", "atualizar_investimento") and fund_quotas.is_due():
         threading.Thread(target=fund_quotas.quietly, daemon=True).start()

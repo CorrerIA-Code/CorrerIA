@@ -45,7 +45,7 @@ describe("photos: reading them", () => {
 });
 
 describe("photos: the field of the item sheet", () => {
-  // 2.161.0 (Anexos): the field is Anexos; each one in a row with Baixar and Apagar (confirmed)
+  // The field is Anexos; each one in a row with Baixar and Apagar (confirmed)
   it("Tirar foto and Escolher arquivo, the attachments with Abrir, Baixar and Apagar, and the count in the title", () => {
     const p = panel();
     p._form = { photos: [A, B] };

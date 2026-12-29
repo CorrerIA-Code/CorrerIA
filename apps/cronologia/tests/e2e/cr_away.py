@@ -2,7 +2,7 @@
 # maintenance (the medicines stay); the Calendário marks the days away without their routines; Encerrar.
 import contextlib
 import os as _os
-from banco_lib import guardado
+from database_lib import guardado
 CRONOLOGIA = _os.environ.get("E2E_CRONOLOGIA", "")
 RESOLVIA = _os.environ.get("E2E_RESOLVIA", "")
 GERENCIA = _os.environ.get("E2E_GERENCIA", "")

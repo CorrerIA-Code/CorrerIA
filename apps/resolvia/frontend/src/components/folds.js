@@ -7,7 +7,7 @@ import { fieldKeyOf } from "../core/labels.js";
  * In a window, each field of choices (Trazer de mensagem ou foto, Prazo, Horário, Cômodo, Equipamento, Quem faz, Pontos, Repete, Lista…) folds with
  * a tap on its title: closed, only what is chosen shows. The device keeps the closed ones (resolvia-campos), by the title (Cômodos is Cômodo).
  */
-// 2.177.0 (um nome para cada coisa, como no CronologIA): o que o aparelho guardou fechado com o nome de antes continua fechado
+// O que o aparelho guardou fechado com o nome de antes continua fechado
 const CAMPO_ERA = { Nota: "Observaçõe", Repetir: "Repete" };
 
 export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
@@ -23,7 +23,7 @@ export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
     return CAMPO_ERA[k] || k;
   }
 
-  /** O botão do dobrartudo.js (o mesmo em todos os apps), à direita; linha: numa linha só dele (sem: dentro da linha da contagem). */
+  /** O botão do fold-all.js (o mesmo em todos os apps), à direita; linha: numa linha só dele (sem: dentro da linha da contagem). */
   _dobrarTudo(cabecas, linha = true, min = 1, todas = false) {
     const b = html`<button type="button" class="dobrar-tudo" data-cabecas=${cabecas} data-escopo=".page" data-min=${min} ?data-todas=${todas} hidden></button>`;
     return linha ? html`<div class="dobrar-linha">${b}</div>` : b;

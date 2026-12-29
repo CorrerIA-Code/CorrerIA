@@ -1,6 +1,6 @@
 // Os pontos das tarefas, que vão para a pontuação do CronologIA.
-import { ChavesDadas } from "../integrations/placar.js";
-import { abre } from "../shared/acesso.js";
+import { ChavesDadas } from "../integrations/scoreboard.js";
+import { abre } from "../shared/access.js";
 import { log } from "../shared/http.js";
 import { SHARE_DIR, store, ha, historico, placar } from "./context.js";
 import { recados } from "./alerts.js";
@@ -14,7 +14,7 @@ const today = () => {
 // the keys the completions gave, for an hour: undoing after midnight takes back the points of yesterday's key
 const chavesDadas = new ChavesDadas();
 
-/** Points to the CronologIA scoreboard (it listens to this event; Closed, it takes them when it opens: shared/recados.js). */
+/** Points to the CronologIA scoreboard (it listens to this event; Closed, it takes them when it opens: shared/app-messages.js). */
 export async function sendPoints(data) {
   await ha.send({ type: "fire_event", event_type: "cronologia_pontos", event_data: recados.guardar("cronologia_pontos", { ...data, origem: "ResolvIA" }) });
 }

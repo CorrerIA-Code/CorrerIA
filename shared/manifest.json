@@ -205,7 +205,7 @@
     "cronologia",
     "memoria"
    ],
-   "acesso.js": [
+   "access.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -220,7 +220,7 @@
     "cronologia",
     "memoria"
    ],
-   "busca.js": [
+   "search.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -234,7 +234,7 @@
     "cronologia",
     "memoria"
    ],
-   "campovalor.js": [
+   "field-value.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -244,12 +244,12 @@
     "cronologia",
     "memoria"
    ],
-   "comeco.js": [
+   "first-steps.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "como-se-faz.js": [
+   "how-to.js": [
     "resolvia",
     "cronologia"
    ],
@@ -263,12 +263,12 @@
     "cronologia",
     "memoria"
    ],
-   "dados-aviso.js": [
+   "data-notice.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "data-no-nome.js": [
+   "date-in-name.js": [
     "resolvia",
     "cronologia"
    ],
@@ -295,7 +295,7 @@
     "cronologia",
     "memoria"
    ],
-   "guarda.js": [
+   "unsaved-changes.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -310,7 +310,7 @@
     "cronologia",
     "memoria"
    ],
-   "memoria-ia.js": [
+   "ai-memory.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -333,7 +333,7 @@
     "cronologia",
     "memoria"
    ],
-   "relatorio.js": [
+   "report-screen.js": [
     "resolvia",
     "memoria"
    ],
@@ -389,7 +389,7 @@
     "cronologia",
     "memoria"
    ],
-   "teclado.js": [
+   "phone-keyboard.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -406,12 +406,12 @@
    ]
   },
   "node": {
-   "acesso.js": [
+   "access.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "administra.js": [
+   "admin-only.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -421,7 +421,7 @@
     "cronologia",
     "memoria"
    ],
-   "anexos.js": [
+   "ai-attachments.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -431,12 +431,12 @@
     "cronologia",
     "memoria"
    ],
-   "banco.js": [
+   "database.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "cor-pessoas.js": [
+   "people-colors.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -446,29 +446,29 @@
     "cronologia",
     "memoria"
    ],
-   "dados-aviso.js": [
+   "data-notice.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "de-novo.js": [
+   "retry.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "falha.js": [
+   "failure-text.js": [
     "cronologia",
     "memoria"
    ],
-   "feriados-api.js": [
+   "holidays-api.js": [
     "resolvia",
     "cronologia"
    ],
-   "feriados.js": [
+   "holidays.js": [
     "resolvia",
     "cronologia"
    ],
-   "folhas.js": [
+   "how-to-pages.js": [
     "resolvia",
     "cronologia"
    ],
@@ -486,7 +486,7 @@
     "resolvia",
     "memoria"
    ],
-   "lembrar.js": [
+   "remind.js": [
     "resolvia",
     "cronologia"
    ],
@@ -498,17 +498,17 @@
     "cronologia",
     "memoria"
    ],
-   "memoria-ia.js": [
+   "ai-memory.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "mudanca.js": [
+   "moved-app.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "novidades.js": [
+   "release-notes.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -527,11 +527,11 @@
     "resolvia",
     "cronologia"
    ],
-   "recados.js": [
+   "app-messages.js": [
     "resolvia",
     "cronologia"
    ],
-   "seguranca.js": [
+   "security.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -575,54 +575,54 @@
     "economia",
     "inventaria"
    ],
-   "acesso.py": [
+   "access_control.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "administra.py": [
+   "admin_only.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "arquivos.py": [
+   "safe_files.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "aviso_celular.py": [
+   "phone_notice.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "banco.py": [
+   "database.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "central_ia.py": [
+   "central_ai.py": [
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "depois.py": [
+   "late_call.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia"
    ],
-   "fala.py": [
+   "speech_text.py": [
     "correria",
     "odisseia"
    ],
@@ -638,7 +638,7 @@
     "gerencia",
     "economia"
    ],
-   "ligacao.py": [
+   "app_link.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -656,14 +656,14 @@
     "economia",
     "odisseia"
    ],
-   "memoria_ia.py": [
+   "ai_memory.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "mudanca.py": [
+   "moved_app.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -678,7 +678,7 @@
     "economia",
     "inventaria"
    ],
-   "novidades.py": [
+   "release_notes.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -692,7 +692,7 @@
     "economia",
     "odisseia"
    ],
-   "pdf_partes.py": [
+   "pdf_parts.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -706,7 +706,7 @@
     "economia",
     "odisseia"
    ],
-   "pessoas_cor.py": [
+   "people_colors.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -717,38 +717,38 @@
     "gerencia",
     "inventaria"
    ],
-   "seguranca.py": [
+   "security.py": [
     "correria",
     "gerencia",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "sem_ids.py": [
+   "strip_ids.py": [
     "correria",
     "inventaria"
    ],
-   "uma_vez.py": [
+   "only_once.py": [
     "correria",
     "gerencia",
     "odisseia"
    ],
-   "uso.py": [
+   "usage_estimate.py": [
     "correria",
     "odisseia"
    ],
-   "uso_dias.py": [
+   "usage_days.py": [
     "gerencia",
     "inventaria",
     "economia"
    ],
-   "versao.py": [
+   "app_version.py": [
     "correria",
     "inventaria",
     "economia",
     "odisseia"
    ],
-   "voz.py": [
+   "voice_input.py": [
     "gerencia",
     "economia"
    ],
@@ -761,7 +761,7 @@
    ]
   },
   "testing/node": {
-   "_pagina.mjs": [
+   "_page.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -776,17 +776,17 @@
     "cronologia",
     "memoria"
    ],
-   "_tela.mjs": [
+   "_screen.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "abanova.test.mjs": [
+   "new-tab.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "abrecaminho.test.mjs": [
+   "open-path.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -796,36 +796,36 @@
     "cronologia",
     "memoria"
    ],
-   "acesso-tela.test.mjs": [
+   "access-screen.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "acesso.test.mjs": [
+   "access.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "administra.test.mjs": [
+   "admin-only.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "anexos.test.mjs": [
+   "attachments.test.mjs": [
     "resolvia",
     "memoria"
    ],
-   "appsdosite.test.mjs": [
-    "resolvia",
-    "cronologia",
-    "memoria"
-   ],
-   "arquivos-de-copia.test.mjs": [
+   "site-apps.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "banco.test.mjs": [
+   "copy-files.test.mjs": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "database.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -835,17 +835,17 @@
     "cronologia",
     "memoria"
    ],
-   "campovalor.test.mjs": [
+   "field-value.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "chat-colar.test.mjs": [
+   "chat-paste.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "comum-do-trio.test.mjs": [
+   "shared-by-three.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -855,31 +855,31 @@
     "cronologia",
     "memoria"
    ],
-   "dados-aviso.test.mjs": [
+   "data-notice.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "dados-servidor.test.mjs": [
+   "server-data.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "dados-tela.test.mjs": [
+   "screen-data.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "dobrartudo.test.mjs": [
+   "fold-all.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "dobras.test.mjs": [
+   "folds.test.mjs": [
     "resolvia",
     "memoria"
    ],
-   "falar.test.mjs": [
+   "speak.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -889,7 +889,7 @@
     "cronologia",
     "memoria"
    ],
-   "guarda.test.mjs": [
+   "unsaved-changes.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -898,12 +898,12 @@
     "resolvia",
     "memoria"
    ],
-   "ia-cartoes.test.mjs": [
+   "ai-cards.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "ligacao.test.mjs": [
+   "connection.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -913,31 +913,31 @@
     "cronologia",
     "memoria"
    ],
-   "memoria-ia-mixin.test.mjs": [
+   "ai-memory-mixin.test.mjs": [
     "resolvia",
     "cronologia"
    ],
-   "moldura.test.mjs": [
+   "frame.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "mudanca.test.mjs": [
+   "moved-app.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "navegacao.test.mjs": [
+   "navigation.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "novidades.test.mjs": [
+   "news.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "pdf-icones.test.mjs": [
+   "pdf-icons.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -947,54 +947,54 @@
     "cronologia",
     "memoria"
    ],
-   "seguranca.test.mjs": [
+   "security.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "sem-ha.test.mjs": [
+   "without-ha.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "semcorte-borda.test.mjs": [
+   "no-clipping-edge.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "semcorte.test.mjs": [
+   "no-clipping.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "sempular.test.mjs": [
+   "steady-title.test.mjs": [
     "resolvia",
     "memoria"
    ],
    "tag-reader.test.mjs": [
     "cronologia"
    ],
-   "teclado.test.mjs": [
+   "keyboard.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "teclas-escolhas.test.mjs": [
+   "choice-keys.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "teclas.test.mjs": [
+   "keyboard-keys.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "uma-vez.test.mjs": [
+   "only-once.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "usage-precos.test.mjs": [
+   "usage-prices.test.mjs": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -1005,14 +1005,14 @@
    ]
   },
   "testing/python": {
-   "abanova.test.mjs": [
+   "new-tab.test.mjs": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
     "inventaria"
    ],
-   "cobertura_tela.py": [
+   "screen_coverage.py": [
     "correria",
     "gerencia",
     "inventaria",
@@ -1062,7 +1062,7 @@
     "odisseia",
     "economia"
    ],
-   "pe.py": [
+   "window_footer.py": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1072,7 +1072,7 @@
     "economia",
     "odisseia"
    ],
-   "regua.py": [
+   "screen_ruler.py": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1082,14 +1082,14 @@
     "economia",
     "odisseia"
    ],
-   "test_appsdosite.py": [
+   "test_site_apps.py": [
     "correria",
     "gerencia",
     "odisseia",
     "economia",
     "inventaria"
    ],
-   "test_conversa_nomes.py": [
+   "test_conversation_names.py": [
     "gerencia",
     "inventaria",
     "economia",
@@ -1113,7 +1113,7 @@
     "economia",
     "inventaria"
    ],
-   "test_versao_novidades.py": [
+   "test_release_notes.py": [
     "correria",
     "gerencia",
     "odisseia",
@@ -1139,7 +1139,7 @@
    ]
   },
   "web": {
-   "abanova.js": [
+   "new-tab.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1149,7 +1149,7 @@
     "economia",
     "odisseia"
    ],
-   "abrecaminho.js": [
+   "open-path.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1169,7 +1169,7 @@
     "economia",
     "odisseia"
    ],
-   "appsdosite.js": [
+   "site-apps.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1179,7 +1179,7 @@
     "economia",
     "odisseia"
    ],
-   "dobrartudo.js": [
+   "fold-all.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1193,7 +1193,7 @@
     "inventaria",
     "economia"
    ],
-   "hatema.js": [
+   "ha-theme.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1203,7 +1203,7 @@
     "economia",
     "odisseia"
    ],
-   "selectsheet.js": [
+   "select-sheet.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1213,7 +1213,7 @@
     "economia",
     "odisseia"
    ],
-   "semcorte.js": [
+   "no-clipping.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1223,7 +1223,7 @@
     "economia",
     "odisseia"
    ],
-   "sempular.js": [
+   "steady-title.js": [
     "resolvia",
     "memoria",
     "economia"
@@ -1232,7 +1232,7 @@
     "cronologia",
     "inventaria"
    ],
-   "teclas.js": [
+   "keyboard-keys.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1242,7 +1242,7 @@
     "economia",
     "odisseia"
    ],
-   "textareas.js": [
+   "text-areas.js": [
     "correria",
     "resolvia",
     "cronologia",
@@ -1400,7 +1400,7 @@
     "gerencia",
     "inventaria"
    ],
-   "teclado.js": [
+   "phone-keyboard.js": [
     "correria",
     "gerencia",
     "odisseia",

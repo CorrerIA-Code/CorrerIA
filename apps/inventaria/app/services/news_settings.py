@@ -35,7 +35,7 @@ def folga_dias(cada: int) -> float:
 
 
 def news_notify_target() -> str:
-    """O jeito antigo (até a 1.42) de escolher quem recebe o aviso: "todos", "person.<pessoa>" ou "" (não avisar)."""
+    """O jeito antigo de escolher quem recebe o aviso: "todos", "person.<pessoa>" ou "" (não avisar)."""
     t = str(store.STORE.settings.get("news_notify") or "")
     return t if WHO_RE.fullmatch(t) else ""
 

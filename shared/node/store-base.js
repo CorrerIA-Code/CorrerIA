@@ -2,7 +2,7 @@
 // anteriores. O que são os dados, e como se arrumam, é de cada app (data/store.js).
 import fs from "node:fs";
 import path from "node:path";
-import { DadosAviso, quandoFoi, TENTAR_DE_NOVO, tirar } from "./dados-aviso.js";
+import { DadosAviso, quandoFoi, TENTAR_DE_NOVO, tirar } from "./data-notice.js";
 
 export const MAX_VERSIONS = 3; // de cada tipo, em /data/versoes
 const VERSION_EVERY = 10 * 60 * 1000;

@@ -8,12 +8,12 @@ import time
 import urllib.request
 from datetime import datetime
 
-from integrations import avisos_correria as avisos
-from integrations import casa
-from services import dados as copias
-from ai import ia_correria as ia
-from ai import provedores
-from services import rondas
+from integrations import notify_correria as avisos
+from integrations import house_assist
+from services import data_panel as copias
+from ai import ai_correria as ia
+from ai import provider_apis
+from services import rounds
 from integrations import whatsapp
 from ai import answer, mcp_server, screen_chat
 import context
@@ -53,7 +53,7 @@ def _titulo_do_aviso(atras):
 def rondas_atrasadas(comodos, agora=None):
     """Os cômodos sem ronda há mais de ronda_dias (com o aviso ligado). Um cômodo que nunca teve ronda só conta depois da
     primeira ronda da casa: numa instalação nova não há do que avisar."""
-    return round_steps.atrasadas_todas([{"id": "casa", "nome": rondas.RONDAS["casa"]["nome"], "onde": list(comodos)}], agora)
+    return round_steps.atrasadas_todas([{"id": "casa", "nome": rounds.RONDAS["casa"]["nome"], "onde": list(comodos)}], agora)
 
 
 def conferir_rondas():
@@ -115,7 +115,7 @@ PEDIDOS_RESUMO = {
                "contas dos próximos 7 dias, as tarefas atrasadas e as paradas há mais de 30 dias, os compromissos dos próximos 7 dias, o placar das "
                "rotinas, os consumíveis que acabam nos próximos 7 dias e a energia de ontem contra o dia anterior. " + _SO_LER
                + " Até 10 linhas. Sem nada em nenhum assunto, responda só «Semana tranquila: nada pendente.»")}
-RESUMO_APPS = {"cronologia", "resolvia", "gerencia", "inventario", "casa"}  # Os apps dos assuntos do resumo (escopo.py)
+RESUMO_APPS = {"cronologia", "resolvia", "gerencia", "inventario", "casa"}  # Os apps dos assuntos do resumo (tool_scope.py)
 TITULO_MODELO = "✨ Modelo novo de IA"
 
 
@@ -155,7 +155,7 @@ def gerar_resumo(tipo):
         r = context.AGENTE.responder([{"papel": "eu", "texto": PEDIDOS_RESUMO[tipo]}], {"id": "", "nome": "a casa"}, "correria", "CorrerIA",
                              foco=RESUMO_APPS, info=info, **({"motor": motor} if motor else {}))
         answer.anotar_pedido(info)
-    except (ia.ErroIA, provedores.ErroProvedor) as e:
+    except (ia.ErroIA, provider_apis.ErroProvedor) as e:
         settings.log(f"Resumo ({tipo}): a IA não respondeu:", e.tecnico)
         return None
     texto = whatsapp.para_whatsapp(str(r.get("resposta") or "")).strip()
@@ -253,19 +253,19 @@ def mandar_recado(para, mensagem, pessoa=None):
     try:
         gente = pessoas_com_celular()
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
-        raise casa.ErroCasa("Não consegui ver as pessoas da casa no Home Assistant.") from e
+        raise house_assist.ErroCasa("Não consegui ver as pessoas da casa no Home Assistant.") from e
     de = str((pessoa or {}).get("nome") or "").strip()
-    alvo = casa.dobrar(para).strip()
+    alvo = house_assist.dobrar(para).strip()
     if TODOS_RE.match(alvo):
         quem = [p for p in gente if p["celulares"] and p["id"] != (pessoa or {}).get("id")]
         if not quem:
-            raise casa.ErroCasa("Nenhuma outra pessoa da casa tem celular para receber avisos.")
+            raise house_assist.ErroCasa("Nenhuma outra pessoa da casa tem celular para receber avisos.")
     else:
-        quem = [p for p in gente if casa.dobrar(p["nome"]).strip() == alvo] or [p for p in gente if casa.dobrar(p["nome"]).split()[:1] == [alvo]]
+        quem = [p for p in gente if house_assist.dobrar(p["nome"]).strip() == alvo] or [p for p in gente if house_assist.dobrar(p["nome"]).split()[:1] == [alvo]]
         if not quem:
-            raise casa.ErroCasa(f"{para} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in gente) or 'nenhuma'}.")
+            raise house_assist.ErroCasa(f"{para} não é uma pessoa da casa. As pessoas: {', '.join(p['nome'] for p in gente) or 'nenhuma'}.")
         if not quem[0]["celulares"]:
-            raise casa.ErroCasa(f"{quem[0]['nome']} não tem celular para receber avisos.")
+            raise house_assist.ErroCasa(f"{quem[0]['nome']} não tem celular para receber avisos.")
         quem = quem[:1]
     foram = []
     for p in quem:
@@ -280,7 +280,7 @@ def mandar_recado(para, mensagem, pessoa=None):
         if n:
             foram.append(p["nome"])
     if not foram:
-        raise casa.ErroCasa("O Home Assistant não aceitou o recado.")
+        raise house_assist.ErroCasa("O Home Assistant não aceitou o recado.")
     settings.log(f"Recado{' de ' + de if de else ''} para {', '.join(foram)}")
     return f"Recado enviado para {' e '.join(foram)}: «{mensagem}»."
 

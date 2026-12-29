@@ -7,12 +7,12 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 
-/** Manda ao site o que mudou: na hora, e de 15 em 15 minutos. Sem rede, o Android espera ela voltar. */
+/** Manda ao site o que mudou: na hora, e de 15 em 15 minutos. Sem rede, o Android espera ela voltar. O trabalho agendado guarda o nome da classe: não muda. */
 class Envio : JobService() {
     override fun onStartJob(p: JobParameters): Boolean {
-        fila.execute {
-            val deu = Celular.mandar(this)
-            jobFinished(p, !deu && p.jobId == AGORA)
+        sendExecutor.execute {
+            val ok = DeviceData.send(this)
+            jobFinished(p, !ok && p.jobId == NOW)
         }
         return true
     }
@@ -20,22 +20,22 @@ class Envio : JobService() {
     override fun onStopJob(p: JobParameters) = true
 
     companion object {
-        private const val SEMPRE = 1
-        private const val AGORA = 2
+        private const val PERIODIC = 1
+        private const val NOW = 2
 
-        private fun trabalho(ctx: Context, qual: Int) = JobInfo.Builder(qual, ComponentName(ctx, Envio::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+        private fun job(ctx: Context, id: Int) = JobInfo.Builder(id, ComponentName(ctx, Envio::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
 
         /** O envio de sempre só existe com alguma coisa ligada. */
-        fun ligar(ctx: Context) {
+        fun schedule(ctx: Context) {
             val js = ctx.getSystemService(JobScheduler::class.java)
-            if (Guarda(ctx).conta.isEmpty()) return js.cancel(SEMPRE)
-            if (js.getPendingJob(SEMPRE) == null) js.schedule(trabalho(ctx, SEMPRE).setPeriodic(15 * 60_000L).setPersisted(true).build())
+            if (Store(ctx).reported.isEmpty()) return js.cancel(PERIODIC)
+            if (js.getPendingJob(PERIODIC) == null) js.schedule(job(ctx, PERIODIC).setPeriodic(15 * 60_000L).setPersisted(true).build())
         }
 
-        fun agora(ctx: Context) {
-            ligar(ctx)
+        fun sendNow(ctx: Context) {
+            schedule(ctx)
             val js = ctx.getSystemService(JobScheduler::class.java)
-            if (js.schedule(trabalho(ctx, AGORA).setExpedited(true).build()) != JobScheduler.RESULT_SUCCESS) js.schedule(trabalho(ctx, AGORA).build())
+            if (js.schedule(job(ctx, NOW).setExpedited(true).build()) != JobScheduler.RESULT_SUCCESS) js.schedule(job(ctx, NOW).build())
         }
     }
 }

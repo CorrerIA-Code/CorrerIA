@@ -8,8 +8,8 @@ import stat
 import time
 import unittest.mock
 
-from apoio import Cenario, categoria, estraga, read_screen
-from test_api_fluxos import Servidor
+from support import Cenario, categoria, estraga, read_screen
+from test_api_flows import Servidor
 
 HOJE = "2026-11-02"
 
@@ -1221,7 +1221,7 @@ class Ferramentas(Cenario):
             return json.load(f)
 
     def test_1_79_novos_e_tela(self):
-        """1.79.0 (o Adicionar do CorrerIA): o correria.json diz o que dá para criar aqui (`novos`) e o endereço da tela
+        """O correria.json diz o que dá para criar aqui (`novos`) e o endereço da tela
         (`tela`, o X-Ingress-Path), e é gravado de novo quando um dos dois muda."""
         S = self.S
         ITEM, REP = {"tipo": "item", "nome": "Item", "ic": "shopping-cart"}, {"tipo": "reposicao", "nome": "Reposição", "ic": "repeat"}

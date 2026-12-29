@@ -56,7 +56,7 @@ export const importStyles = css`
     border-bottom: 1px solid var(--rv-line);
     padding: 4px 0;
   }
-  /* Escolher é o círculo do Selecionar (a .sel-mark do busca.js), com 44 px de toque */
+  /* Escolher é o círculo do Selecionar (a .sel-mark do search.js), com 44 px de toque */
   .imp-row .check {
     width: 26px;
     height: 26px;

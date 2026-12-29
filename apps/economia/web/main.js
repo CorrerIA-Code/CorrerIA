@@ -15,7 +15,7 @@ import "./shared/swipe.js";
 import "./shared/hold-place.js";
 import "./shared/home-assistant.js";
 import "./shared/palette.js";
-import "./shared/teclado.js";
+import "./shared/phone-keyboard.js";
 import "./core/boot.js";
 import "./helpers/format.js";
 import "./core/state.js";

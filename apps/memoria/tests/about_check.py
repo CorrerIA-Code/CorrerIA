@@ -1,4 +1,4 @@
-# MemorIA 1.2.0 (1.4.0: Mais is a menu): Mais › Sobre, the last row of Mais, the same page as the other apps of the family
+# MemorIA 1.2.0 (Mais is a menu): Mais › Sobre, the last row of Mais, the same page as the other apps of the family
 # (frontend/src/shared/about.js is the same file as in the ResolvIA and the CronologIA): CorrerIA Code and why
 # the name, the eight apps with a line and their GitHub (this one marked with its version) and Meu GitHub.
 # 320 px to the computer, light and dark; Back of the phone, "‹ Mais" and Mais in the bar return to Mais.
@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
-# the preview over http (tests/visual.sh): Chromium does not always keep what a file:// page saves across a reload
+# the preview over http (tests/looks.sh): Chromium does not always keep what a file:// page saves across a reload
 PREVIEW = os.environ.get("MEMORIA_PREVIEW_URL") or (REPO / "preview" / "memoria-preview.html").as_uri()
 # Com 1000 px ou mais, a barra lateral no lugar da barra de baixo: o que estiver à vista
 TAB = "nav .tab:visible, .side-link:visible"

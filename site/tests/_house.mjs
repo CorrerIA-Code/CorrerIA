@@ -1,5 +1,5 @@
 // A casa de mentira para o teste de tela (test_screen.py): o Home Assistant de mentira, 8 apps de mentira (com a lista de apps de verdade, o
-// appsdosite.js e o abanova.js do CorrerIA) e o site na frente. Escreve PRONTO e o endereço do primeiro convite.
+// site-apps.js e o new-tab.js do CorrerIA) e o site na frente. Escreve PRONTO e o endereço do primeiro convite.
 //   node tests/_house.mjs <pasta dos dados> <porta>
 import fs from "node:fs";
 import http from "node:http";
@@ -18,12 +18,12 @@ body { margin: 0; font: 16px/1.4 system-ui; --accent: #ffb547; --line: #ddd; } #
 @media (min-width: 1000px) { .eyebrow { display: none; } #lado { position: fixed; inset: 0 auto 0 0; width: 243px; background: #fafafa; overflow-y: auto; display: flex; flex-direction: column; } main { margin-left: 243px; } }
 @media (prefers-color-scheme: dark) { body, #lado { background: #16171a; color: #eee; } }</style>
 <aside id="lado"><button class="side-brand ir-inicio">${nome}</button><nav><button data-caminho="/mais">Mais</button></nav><apps-do-site></apps-do-site></aside>
-<main><p class="eyebrow"><button class="brand">${nome}</button></p><h1>${nome}</h1><p id="eu"></p></main><script src="abanova.js"></script><script src="appsdosite.js"></script>
+<main><p class="eyebrow"><button class="brand">${nome}</button></p><h1>${nome}</h1><p id="eu"></p></main><script src="new-tab.js"></script><script src="site-apps.js"></script>
 <script>abaNova.ligar(document); appsDoSite.ligar(document); fetch("api/eu").then((r) => (r.ok ? r.text() : "")).then((t) => (document.querySelector("#eu").textContent = t));</script>`;
 
 const ligar = (app) => new Promise((ok) => {
   const s = http.createServer((req, res) => {
-    const js = /^\/((?:abanova|appsdosite)\.js)$/.exec(req.url);
+    const js = /^\/((?:new-tab|site-apps)\.js)$/.exec(req.url);
     if (js) return res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" }).end(fs.readFileSync(path.join(TELA, js[1])));
     if (req.url === "/api/eu") return res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end(req.headers["x-remote-user-id"]);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(pagina(app.nome));
@@ -42,7 +42,7 @@ for (const a of APPS) {
   const para = path.join(demo, "apps", a.id);
   fs.mkdirSync(path.join(para, "api"), { recursive: true });
   fs.writeFileSync(path.join(para, "index.html"), pagina(a.nome));
-  for (const js of ["abanova.js", "appsdosite.js"]) fs.copyFileSync(path.join(TELA, js), path.join(para, js));
+  for (const js of ["new-tab.js", "site-apps.js"]) fs.copyFileSync(path.join(TELA, js), path.join(para, js));
   fs.writeFileSync(path.join(para, "api", "eu.json"), "{}");
 }
 const s = abrir({ SITE_DADOS: path.join(pasta, "dados"), SITE_SHARE: path.join(pasta, "share"), SITE_MIDIA: path.join(pasta, "media"), SITE_ENDERECO: `http://127.0.0.1:${porta}`, SITE_SEM_HTTPS: "1",

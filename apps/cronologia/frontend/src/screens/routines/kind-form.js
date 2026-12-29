@@ -4,24 +4,24 @@ import {
   buildDescription, parseMoney, everyLabel, addEvery, mesmoDiaDepois, foldText, namesOf, PERIODS, CADA_MAX, MAX_REVEZA, cadaDaRegra,
   rruleDe, vezSeguinte,
 } from "../../../../rootfs/app/services/kinds.js";
-import { noDiaCerto, noFimDoMes } from "../../../../rootfs/app/helpers/repeticao.js";
-import { fimDaJanela, dataDaJanela, regraDaJanela, noMesDaConta, noMesLinha } from "./fimdomes.js";
-import { diaSemFrase } from "../calendar/titulo-data.js";
-import { idDaVez } from "../../../../rootfs/app/services/reveza.js";
-import { timeField } from "../../components/whenpick.js";
-import { datePickField } from "../../components/datepick.js";
-import { outroBotao, outroLinha, quanto, vale } from "../now/outro.js";
+import { noDiaCerto, noFimDoMes } from "../../../../rootfs/app/helpers/recurrence.js";
+import { fimDaJanela, dataDaJanela, regraDaJanela, noMesDaConta, noMesLinha } from "./month-end.js";
+import { diaSemFrase } from "../calendar/title-date.js";
+import { idDaVez } from "../../../../rootfs/app/services/take-turns.js";
+import { timeField } from "../../components/when-picker.js";
+import { datePickField } from "../../components/date-picker.js";
+import { outroBotao, outroLinha, quanto, vale } from "../now/other-number.js";
 import {
   colorVars, nearestColor, colorById, plural, soNumero, cap, ymd, hm, fromYmd, startOfDay, addDays, dayDiff, isoLocal, dayLabel, dateShort,
   abriuNaVez, diaDaSerie, noMesCurto, naoDeu, WEEKDAYS, WEEKDAYS_SHORT,
 } from "../../helpers/util.js";
-import { emCal, calOpcoes, corCal, corPessoa } from "../family/donos.js";
+import { emCal, calOpcoes, corCal, corPessoa } from "../family/calendar-owners.js";
 import {
   icon, KIND_UI, initial, cadaCerto, freqDaUnidade, diasDaRegra, daRepeticao, CADA_CONTA, EVERY_MAX, WARN_PRONTAS, WARN_MAX, rruleToForm,
 } from "./labels.js";
 
 const WD_LETTER = ["D", "S", "T", "Q", "Q", "S", "S"];
-// 1.201.0 (PADROES.md, «Todo botão com texto tem o ícone»): o ícone de cada frequência e de cada duração
+// O ícone de cada frequência e de cada duração
 export const FREQ_IC = { diario: "repeat", alternado: "repeat", semana: "calendar-days", intervalo: "repeat", mensal: "calendar", depois: "circle-check", uma: "x" };
 export const DUR_IC = { sempre: "repeat", dias: "hourglass", ate: "calendar" };
 const DOSE_PRESETS = [
@@ -76,7 +76,7 @@ export const KindForm = (Base) =>
         allDay: kind !== "remedio",
         ...rruleToForm(kind === "conta" ? "" : "FREQ=DAILY", d),
         dose: "",
-        tem: null, // O Tenho em casa e o Sai a cada dose; null, a pessoa não mexeu (estoque-ui.js)
+        tem: null, // O Tenho em casa e o Sai a cada dose; null, a pessoa não mexeu (stock-ui.js)
         sai: null,
         who: "",
         reveza: null, // Quem se reveza, na ordem do toque; null, uma pessoa só ou ninguém
@@ -87,8 +87,8 @@ export const KindForm = (Base) =>
         medErr: "",
         alert: true,
         alto: false, // Tocar no silencioso
-        etiqueta: "", // A lida no Adicionar (etiqueta-ui.js)
-        aparelho: null, // O escolhido no Adicionar (aparelho-ui.js)
+        etiqueta: "", // A lida no Adicionar (touch-tag-ui.js)
+        aparelho: null, // O escolhido no Adicionar (device-ui.js)
         value: "",
         repeat: "mensal",
         cada: { n: 2, unit: "meses" },
@@ -126,7 +126,7 @@ export const KindForm = (Base) =>
           origCal: ev.cal,
           uid: ev.uid,
           rid: copy ? null : ev.rid,
-          raw: ev.raw, // Como estava ao abrir, para o Salvar saber se outra pessoa mudou (mudou.js)
+          raw: ev.raw, // Como estava ao abrir, para o Salvar saber se outra pessoa mudou (edit-conflict.js)
           title: ev.summary,
           date: ymd(ev.start),
           times: ev.allDay ? ["09:00"] : [hm(ev.start)],
@@ -352,7 +352,7 @@ export const KindForm = (Base) =>
       }
       let evs;
       try {
-        // O Adicionar de novo (mudou.js) põe de volta o da janela, com o dia e os dias feitos dela
+        // O Adicionar de novo (edit-conflict.js) põe de volta o da janela, com o dia e os dias feitos dela
         evs = this._kindEvents(f.deNovo ? { ...f, mode: "edit" } : f);
       } catch (err) {
         this._showToast(err.message);
@@ -446,7 +446,7 @@ export const KindForm = (Base) =>
       </div></div>`;
     }
 
-    /** The date of a form: the shortcuts and Outra data, with the month right under them (datepick.js). kind: "futuro"
+    /** The date of a form: the shortcuts and Outra data, with the month right under them (date-picker.js). kind: "futuro"
      * (Hoje, Amanhã, Sábado, Próx. semana) or "passado" (Hoje and Ontem, nothing after today). */
     _dateField(label, value, onPick, id, { kind = "futuro" } = {}) {
       return datePickField(label, value, (v) => v && onPick(v), { kind, max: kind === "passado" ? ymd(new Date()) : "", weekStart: this._app("week_start", 1), bid: id });
@@ -611,7 +611,7 @@ export const KindForm = (Base) =>
               : html`<div class="med-dose-row">${doseInput}${timesBox}</div>`}
           </div>
           ${this._whoField("Quem toma", { pets: true })}
-          ${/* 1.221.0 (um nome para cada coisa): Repete e Começa, como no evento e na rotina, também ao editar */ ""}
+          ${/* Repete e Começa, como no evento e na rotina, também ao editar */ ""}
           ${this._freqField()}
           ${this._dateField("Começa", f.date, (v) => this._setForm({ date: v }), "kf-date")}
           ${this._durField("Por quanto tempo")}

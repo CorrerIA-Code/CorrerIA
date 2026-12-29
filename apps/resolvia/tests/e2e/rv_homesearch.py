@@ -83,7 +83,7 @@ async def main():
         await pg.keyboard.type("/")
         await pg.wait_for_timeout(200)
         check(await a.locator("input[data-q='buscar']").input_value() == "/", "typing / in the box is just a character")
-        # 2.179.0 (a tecla / nos 8 apps): com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
+        # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await a.locator("input[data-q='buscar']").fill("")
         await a.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(500)
         ONDE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);

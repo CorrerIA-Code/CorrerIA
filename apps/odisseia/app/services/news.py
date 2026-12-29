@@ -5,10 +5,10 @@ import threading
 import time
 from datetime import datetime
 
-from integrations import avisos_odisseia as avisos
-from ai import ia_odisseia as IA
-from services import novidades_jogos as NV
-from services import regras as R
+from integrations import notify_odisseia as avisos
+from ai import ai_odisseia as IA
+from services import game_news as NV
+from services import title_rules as R
 from shared import ws_ha
 from ai import requests_odisseia as requests
 from data import store
@@ -16,10 +16,10 @@ from integrations import home_assistant
 from services import covers
 from services import releases
 import settings
-from shared import arquivos
+from shared import safe_files
 
-# As Novidades dos jogos (as regras no novidades_jogos.py): o arquivo (/data/novidades.json, 600), a IA de pesquisar na internet, a
-# conferência de todos (numa thread, com o limite por vez), a sozinha (Conferir a cada) e o aviso no celular (avisos.py).
+# As Novidades dos jogos (as regras no game_news.py): o arquivo (/data/novidades.json, 600), a IA de pesquisar na internet, a
+# conferência de todos (numa thread, com o limite por vez), a sozinha (Conferir a cada) e o aviso no celular (phone_notices.py).
 
 NOV_ARQ = os.path.join(settings.DATA_DIR, "novidades.json")
 NOV_TRAVA = threading.Lock()
@@ -50,7 +50,7 @@ def nov_ler():
 
 def nov_gravar(d):
     d["versao"] = 2  # A 1 é a de antes do lida só quando aparece (NV.reler)
-    arquivos.gravar(NOV_ARQ, json.dumps(d, ensure_ascii=False), 0o600)
+    safe_files.gravar(NOV_ARQ, json.dumps(d, ensure_ascii=False), 0o600)
 
 
 def nov_precisa(d):

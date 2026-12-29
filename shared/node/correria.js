@@ -3,7 +3,7 @@
 // chave, versao, ferramentas, gravado_em}: the same contract for every app of the family, see the AGENTS.md of the CorrerIA) and answers
 // /api/integracao/ferramentas with "Authorization: Bearer <chave>". The key is its own, kept in /data/correria.key (600). Off: the file goes away
 // and no key works (401). The last use (who, when and which tool) goes to /data/correria-uso.json, for the screen. The same file in the ResolvIA,
-// the CronologIA and the MemorIA (tools/iguais.py): what changes is in the options. The helpers (writePrivate, keyIn, addressOf, bearerIs, localIso)
+// the CronologIA and the MemorIA: what changes is in the options. The helpers (writePrivate, keyIn, addressOf, bearerIs, localIso)
 // also serve the share/<app>/integracao.json. extra: what this app adds to the file (the contract «Adicionar pelo CorrerIA»: tela, novos);
 // lembrarTela and telaGuardada keep the address of the screen in the browser (/data/tela.txt), from the header of the ingress. The central of the
 // CorrerIA (CorrerIA 1.131.0, «Central do CorrerIA (v1)» in its CONTRATO.md): the Claude and the Gemini of the CorrerIA in the AI selects of this
@@ -12,7 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { writeAttachments } from "./anexos.js";
+import { writeAttachments } from "./ai-attachments.js";
 import { resultOf } from "./usage.js";
 
 export const ROTA = "/api/integracao/ferramentas";

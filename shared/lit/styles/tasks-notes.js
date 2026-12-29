@@ -112,7 +112,7 @@ export const tasksNotesStyles = css`
   .sheet .field.dobravel.shut > :not(.flabel) {
     display: none !important;
   }
-  /* Closed, what is chosen or written comes after the title, in one line (campovalor.js: data-val) */
+  /* Closed, what is chosen or written comes after the title, in one line (field-value.js: data-val) */
   .sheet .field.dobravel > .flabel::after {
     order: 2;
   }
@@ -254,7 +254,7 @@ export const tasksNotesStyles = css`
     gap: 8px;
   }
   /* Quantas colunas cabem na largura do campo, e a linha que sobra dividida entre as escolhas dela (o emColunas, util.js). Sem as @container, valem
-     as regras de cima. A fileira que o semcorte.js põe numa linha só tem as colunas dele */
+     as regras de cima. A fileira que o no-clipping.js põe numa linha só tem as colunas dele */
   .field:has(> .chip-row.grid) {
     container: escolhas / inline-size;
   }

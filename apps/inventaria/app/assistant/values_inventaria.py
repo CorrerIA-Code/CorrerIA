@@ -13,8 +13,8 @@ from services import enabled
 from services import news as news_mod
 from services import warranty
 import settings
-from services import cartao as cartao_m
-from services import juntar as juntar_m
+from services import card_warranty as cartao_m
+from services import merge_rules as juntar_m
 from assistant import definitions_inventaria as definitions
 from assistant import items as assistant_items
 

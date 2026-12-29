@@ -3,7 +3,7 @@ import json
 import time
 from datetime import datetime, timedelta
 
-from ai import busca
+from ai import web_search
 from data import files, store
 from integrations import notify
 from services import enabled, manual_recall, news_settings
@@ -16,7 +16,7 @@ def recall_avisados(de: str, agora: datetime | None = None) -> set[str]:
     agora = agora or datetime.now()
     out = set()
     for iid, v in (manual_recall.busca_estado().get("avisos_itens") or {}).items():
-        q = busca._quando((v or {}).get("em")) if isinstance(v, dict) else None
+        q = web_search._quando((v or {}).get("em")) if isinstance(v, dict) else None
         if q and v.get("de") == de and agora - q <= timedelta(days=manual_recall.RECALL_AVISO_DIAS):
             out.add(iid)
     return out
@@ -68,8 +68,8 @@ def recall_conferir(agora: datetime | None = None) -> int:
         _rooms, pat = enabled.visible_data(consumiveis=False)
         pat = json.loads(json.dumps([i for i in pat if i.get("brand") and i.get("model")]))
     certos, erro, novos = 0, False, []
-    for it in busca.a_conferir(pat, est, agora, manual_recall.recall_max() - feitos, news_settings.folga_dias(manual_recall.recall_every())):
-        k = busca.chave_de(it.get("brand"), it.get("model"))
+    for it in web_search.a_conferir(pat, est, agora, manual_recall.recall_max() - feitos, news_settings.folga_dias(manual_recall.recall_every())):
+        k = web_search.chave_de(it.get("brand"), it.get("model"))
         with manual_recall.BUSCA_LOCK:
             est = manual_recall.busca_estado()
             antes = (est.get("cache") or {}).get(k)
@@ -87,7 +87,7 @@ def recall_conferir(agora: datetime | None = None) -> int:
         certos += 1
         with manual_recall.BUSCA_LOCK:
             est = manual_recall.busca_estado()
-            if busca.recall_novo(est, k, antes, out.get("r") or {}):
+            if web_search.recall_novo(est, k, antes, out.get("r") or {}):
                 novos.append((k, (out.get("r") or {}).get("recall") or {}))
             files.write_json_atomic(manual_recall.BUSCA_ARQ, est)
     if not erro:
@@ -106,7 +106,7 @@ def recall_avisar(novos, itens, agora: datetime | None = None) -> int:
     ja = recall_avisados("novidades", agora)
     n = 0
     for k, rec in novos:
-        alvo = [i for i in itens if busca.chave_de(i.get("brand"), i.get("model")) == k]
+        alvo = [i for i in itens if web_search.chave_de(i.get("brand"), i.get("model")) == k]
         if not alvo or all(i["id"] in ja for i in alvo):
             continue
         nomes = [i["name"] for i in alvo]
@@ -127,11 +127,11 @@ def recall_na_hora(agora: datetime) -> bool:
     if not manual_recall.recall_ligado() or store.STORE.ruim:
         return False
     est = manual_recall.busca_estado()
-    tent = busca._quando(est.get("recall_tentativa"))
+    tent = web_search._quando(est.get("recall_tentativa"))
     if tent and agora - tent < timedelta(hours=6):
         return False
     h, m = (int(x) for x in manual_recall.recall_hora().split(":"))
-    last = busca._quando(est.get("recall_ultima"))
+    last = web_search._quando(est.get("recall_ultima"))
     dia = (last.date() + timedelta(days=manual_recall.recall_every())) if last else agora.date()
     return agora >= datetime(dia.year, dia.month, dia.day, h, m)
 

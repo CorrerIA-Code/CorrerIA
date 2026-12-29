@@ -111,7 +111,7 @@ export const editStyles = css`
   .block-row.selr.on .hint {
     color: var(--rv-text-2);
   }
-  /* a marca do Selecionar (busca.js) na cor do app: dentro da linha, a --rv-accent é a do bloco */
+  /* a marca do Selecionar (search.js) na cor do app: dentro da linha, a --rv-accent é a do bloco */
   .block-row.selr .sel-mark.on {
     background: var(--mm-cor-app, var(--rv-accent));
     border-color: var(--mm-cor-app, var(--rv-accent));
@@ -271,7 +271,7 @@ export const editStyles = css`
     white-space: nowrap;
   }
   /* os botões embaixo de uma tela vazia: do mesmo tamanho e na largura do cartão, também em 320 px (passavam 8 px da borda; o
-     nome que não cabe numa linha vai para duas, o semcorte.js) */
+     nome que não cabe numa linha vai para duas, o no-clipping.js) */
   .page > .sheet-actions .btn {
     flex: 1 1 0;
     min-width: 0;

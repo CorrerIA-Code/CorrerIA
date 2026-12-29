@@ -1,7 +1,7 @@
 // Opções › Prazos › Avisar o que vence hoje: what is due today, the text, the settings, the daily tick.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { dueParts, dueToday, dueText, alertSettings, ingressUrl, DueAlert, ymd } from "../rootfs/app/services/duealert.js";
+import { dueParts, dueToday, dueText, alertSettings, ingressUrl, DueAlert, ymd } from "../rootfs/app/services/due-alert.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import fs from "node:fs";
 import { tmpDir } from "./_helpers.mjs";

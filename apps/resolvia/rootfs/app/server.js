@@ -7,9 +7,9 @@
 import "./receive.js";
 import http from "node:http";
 import { comLembrancas } from "./ai/ai.js";
-import * as memoriaIa from "./shared/memoria-ia.js";
+import * as memoriaIa from "./shared/ai-memory.js";
 import { ROTA as ROTA_CORRERIA } from "./shared/correria.js";
-import { MANUAL } from "./ai/ferramentas.js";
+import { MANUAL } from "./ai/tools.js";
 import { VERSION } from "./helpers/version.js"; // from config.yaml, by the build
 import { allowed, encerraCom, log, parseUrl, SEC_HEADERS, semEndereco } from "./shared/http.js";
 import { ouveTelas } from "./shared/session.js";
@@ -38,7 +38,7 @@ sweepPhotos();
 limparImportar();
 store.trimVersions(); // Versões anteriores: the 3 newest of each kind (older installs kept up to 60)
 feriadosApi.carregar();
-// 2.188.0 (os passos): a tarefa que se repete volta com eles por fazer
+// A tarefa que se repete volta com eles por fazer
 recurring.on("voltou", (id, summary) => {
   if (store.limpaPassos(id, summary)) avisarDados({ passos: true });
   if (store.daTarefa("quem", id, summary)) { // A divisão vale até a tarefa ser feita
@@ -142,7 +142,7 @@ setInterval(acessoConferir, 60 * 1000);
 setTimeout(buscarFeriados, (DEV && Number(process.env.RESOLVIA_FERIADOS_MS)) || 20 * 1000);
 setInterval(buscarFeriados, 6 * 3600 * 1000);
 setInterval(() => taskSensors.publish().catch(() => {}), 15 * 60 * 1000); // the day turns: today's tasks become late
-// 2.164.0 (SE-VA2): o Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um sumido manda todos de novo,
+// O Home Assistant que reiniciou esquece os sensores; a cada 5 minutos, um sumido manda todos de novo,
 // também o do Uso da IA
 setInterval(() => taskSensors.check().then((voltou) => voltou && usage.enabled() && usage.publish()).catch(() => {}), (DEV && Number(process.env.RESOLVIA_SENSORES_MS)) || 5 * 60 * 1000);
 // CorrerIA: the file is written again at the start and every 15 minutes while on (the address may change); off, a file

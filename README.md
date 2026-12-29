@@ -30,6 +30,8 @@
 
 Instale só o que quiser. Os módulos se acham sozinhos, e o que um usa do outro se escolhe em **Mais › Configurações › Integrações**.
 
+Um extra, à parte: o **[MCP Brasil](extras/mcp-brasil/DOCS.md)**, para a Conversa responder com dados públicos, como CEP, dólar, feriados, UPA, dengue e marés.
+
 ## Instalar
 
 ### No Home Assistant
@@ -61,6 +63,7 @@ O aplicativo abre o CorrerIA em tela cheia, com os avisos. Ele precisa do Correr
 | Pasta | O que tem |
 |---|---|
 | `apps/` | os módulos, cada um com o servidor, a interface, os testes e o manual |
+| `extras/` | os programas à parte que o CorrerIA usa quando estão instalados |
 | `shared/` | o código comum aos módulos |
 | `site/` | a versão sem o Home Assistant e a demonstração |
 | `android/` | os aplicativos para celular e relógio |
@@ -75,6 +78,7 @@ Para desenvolver, comece pelo [AGENTS.md](AGENTS.md).
 - [Lucide](https://lucide.dev), os ícones (ISC).
 - [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) e [Caveat](https://fonts.google.com/specimen/Caveat), as letras (SIL Open Font License).
 - [neko](https://github.com/m1k1o/neko), o Chrome virtual do CorrerIA (Apache-2.0).
+- [mcp-brasil](https://github.com/Mcp-Brasil/mcp-brasil), o programa por dentro do extra MCP Brasil (MIT).
 - Os dados de cada módulo (TMDB, IGDB, Banco Central, ANP, Open Food Facts e outros) estão no manual dele.
 
 Licença: PolyForm Strict 1.0.0 (ver o código e usar sem fins comerciais; não vender, não distribuir, não modificar). Veja o [LICENSE](LICENSE). O que é de terceiros segue a licença de cada um: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Achou uma falha de segurança? Veja o [SECURITY.md](SECURITY.md). Quer contar um problema ou uma ideia? Veja [como contribuir](CONTRIBUTING.md). O que funciona para quem usa teclado ou leitor de tela: [acessibilidade](ACCESSIBILITY.md).

@@ -1,4 +1,4 @@
-"""As formas de um gráfico (as do graficos_gerencia.py) em SVG, na página, e no PDF; o leitor de tela lê o nome dele e os números."""
+"""As formas de um gráfico (as do charts_gerencia.py) em SVG, na página, e no PDF; o leitor de tela lê o nome dele e os números."""
 import html
 import math
 

@@ -4,11 +4,11 @@ import re
 from datetime import date
 from datetime import timedelta
 from services import calc
-from services import contasano
-from services import horas
-from services import avista
-from integrations import integracao
-from services import vencimentos
+from services import yearly_bills
+from services import hourly_salary
+from services import cash_or_installments
+from integrations import shared_data
+from services import due_notices
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import investments
@@ -37,7 +37,7 @@ def _comparar_meses(d, a, hoje):
         return s
     agora = hoje.isoformat()[:7]
     mes = ym_de(a["mes"], "mes") if a.get("mes") else agora
-    com = ym_de(a["com"], "com") if a.get("com") else integracao.add_ym(mes, -1)
+    com = ym_de(a["com"], "com") if a.get("com") else shared_data.add_ym(mes, -1)
     if mes == com:
         raise definitions.ErroFerramenta("Os dois meses são o mesmo.")
     if max(mes, com) > agora:
@@ -97,7 +97,7 @@ def _fora_do_padrao(d, hoje):
     repetido (descrição, valor e dia iguais) e a compra grande que não é de costume."""
     ym = hoje.isoformat()[:7]
     agora = _despesas_do_mes(d, ym, hoje.day)
-    antes = [_despesas_do_mes(d, integracao.add_ym(ym, -i), 31) for i in (1, 2, 3)]
+    antes = [_despesas_do_mes(d, shared_data.add_ym(ym, -i), 31) for i in (1, 2, 3)]
     por_mes = []
     for m in antes:
         t = {}
@@ -184,7 +184,7 @@ def texto_agora(d, hoje, avisos=(), sinais=()):
     """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. As contas atrasadas, as de
     hoje e as dos próximos dias (as do integracao.listar, as mesmas do CronologIA) e os avisos do Início."""
     itens = []
-    for c in integracao.listar(d, hoje, hoje + timedelta(days=AGORA_DIAS), hoje)["contas"]:
+    for c in shared_data.listar(d, hoje, hoje + timedelta(days=AGORA_DIAS), hoje)["contas"]:
         if c["pago"]:
             continue
         v, valor = date.fromisoformat(c["vencimento"]), values._brl(c["valor"])
@@ -201,16 +201,16 @@ def texto_agora(d, hoje, avisos=(), sinais=()):
                                                         "tipo": AVISO_TIPO.get(a.get("tipo"), "aviso")}))
     for s in sinais or ():  # Os sinais vermelhos dos Gráficos (graficos.sinais), depois das contas de hoje
         itens.append((2, "~g", {"texto": s["titulo"], "detalhe": s["texto"], "tom": "atrasado", "tipo": SINAL_TIPO.get(s["id"], "aviso")}))
-    e = horas.estado(d, hoje)
+    e = hourly_salary.estado(d, hoje)
     if e["pronto"]:
         # O novo abre o Lançar horas do GerencIA pelo Adicionar do CorrerIA
-        faltam = horas.dias_sem_horas(d, hoje)
+        faltam = hourly_salary.dias_sem_horas(d, hoje)
         if faltam:  # A linha dos Avisos do Agora, com os dias
             itens.append((0, "~h", {"texto": _dias_sem_horas(len(faltam)), "detalhe": _lista_dias(faltam), "tom": "atrasado", "tipo": "horas"}))
-        det = (f"{horas.fmt_h(e['horas'])} h lançadas · previsão de {horas.fmt_h(e['previsao'])} h · {values._brl(e['projetado'])}"
-               if e["horas"] else f"nenhuma hora lançada · estimativa de {horas.fmt_h(e['previsao'])} h")
-        sem = calc.dia_util(hoje) and horas.falta_hoje(d, hoje.isoformat())
-        itens.append((1 if sem else 2, "~h", {"texto": f"Horas de {horas.nome_mes(e['mes'])}", "detalhe": ("hoje sem horas · " if sem else "") + det,
+        det = (f"{hourly_salary.fmt_h(e['horas'])} h lançadas · previsão de {hourly_salary.fmt_h(e['previsao'])} h · {values._brl(e['projetado'])}"
+               if e["horas"] else f"nenhuma hora lançada · estimativa de {hourly_salary.fmt_h(e['previsao'])} h")
+        sem = calc.dia_util(hoje) and hourly_salary.falta_hoje(d, hoje.isoformat())
+        itens.append((1 if sem else 2, "~h", {"texto": f"Horas de {hourly_salary.nome_mes(e['mes'])}", "detalhe": ("hoje sem horas · " if sem else "") + det,
                                               **({"tom": "hoje"} if sem else {}), "tipo": "horas", "novo": "horas"}))
     for x in calc.limites_do_mes(d, hoje):  # A que chegou a 90% do Limite por mês; só informa (sem tom)
         if x["perto"]:
@@ -232,7 +232,7 @@ def _contas_a_pagar(d, a, hoje):
     de = values._data(a.get("de"), hoje, "de") if a.get("de") else hoje
     ate = values._data(a.get("ate"), hoje, "ate") if a.get("ate") else hoje + timedelta(days=45)
     try:
-        r = integracao.listar(d, de, ate, hoje)
+        r = shared_data.listar(d, de, ate, hoje)
     except ValueError as e:
         raise definitions.ErroFerramenta(str(e)) from None
     out = []
@@ -288,13 +288,13 @@ def _guardar_ano(d, a, hoje):
             raise definitions.ErroFerramenta(f"{inv.get('nome')} é de outra pessoa: escolha um investimento da casa.")
         aj["ano_inv"] = inv["id"] if inv else ""
     if a.get("entradas") is not None:
-        podem = {x["fixo"]: x for x in contasano.entradas(d, hoje)}
+        podem = {x["fixo"]: x for x in yearly_bills.entradas(d, hoje)}
         ids = [fixed._fixo(d, v)["id"] for v in a["entradas"]]
         ruim = next((i for i in ids if i not in podem), None)
         if ruim:
             raise definitions.ErroFerramenta(f"{fixed._fixo(d, ruim).get('descricao')} não é um recebimento de uma vez por ano.")
         aj["ano_conta"] = list(dict.fromkeys(ids))
-    r = contasano.resumo(d, hoje)
+    r = yearly_bills.resumo(d, hoje)
     if not r:
         return "Guardado. Falta cadastrar as contas do ano, como o IPVA e o IPTU: fixos com o Repetir em Todo ano."
     return f"Guardado. Para as contas do ano, {values._brl(r['mes'])} por mês." + (f" Em {r['inv'].get('nome')} já há {values._brl(r['guardado'])}." if r["inv"] else "")
@@ -303,13 +303,13 @@ def _guardar_ano(d, a, hoje):
 def _avista(d, a, hoje):
     """A conta do À vista ou parcelado? (o abrirAVista da tela)."""
     n = a.get("parcelas")
-    if not isinstance(n, int) or isinstance(n, bool) or not avista.VEZES[0] <= n <= avista.VEZES[1]:
-        raise definitions.ErroFerramenta(f"parcelas: de {avista.VEZES[0]} a {avista.VEZES[1]}.")
+    if not isinstance(n, int) or isinstance(n, bool) or not cash_or_installments.VEZES[0] <= n <= cash_or_installments.VEZES[1]:
+        raise definitions.ErroFerramenta(f"parcelas: de {cash_or_installments.VEZES[0]} a {cash_or_installments.VEZES[1]}.")
     preco, total = calc.num(a.get("preco_a_vista")), calc.num(a.get("total_parcelado"))
     parcela = calc.num(a.get("valor_da_parcela")) or total / n
     if preco <= 0 or parcela <= 0:
         raise definitions.ErroFerramenta("Diga o preço à vista e o valor da parcela, os dois maiores que zero.")
-    r = avista.comparar(d, preco, n, parcela, hoje)
+    r = cash_or_installments.comparar(d, preco, n, parcela, hoje)
     return {"melhor": {"avista": "à vista", "parcelado": "parcelado", "tanto_faz": "dá quase na mesma"}[r["melhor"]], "diferenca": r["dif"],
             "valor_da_parcela": round(parcela, 2), "total_parcelado": r["total"], "a_vista_falta_no_mes": r["falta"], "mes": r["mes"],
             "como_conta": "A diferença já desconta o que o dinheiro renderia até pagar as parcelas, com o imposto. Parcelar só compensa se o dinheiro ficar investido."}
@@ -318,7 +318,7 @@ def _avista(d, a, hoje):
 def _avisos_vence(d, a, hoje=None):
     """A chave, o Horário e o Quantos dias antes dos avisos do que vence (as mesmas da tela)."""
     aj, so = d.setdefault("ajustes", {}), a.get("assunto")
-    if so not in (None, "", *vencimentos.ASSUNTOS):
+    if so not in (None, "", *due_notices.ASSUNTOS):
         raise definitions.ErroFerramenta("assunto: contas ou investimentos.")
     nome = {"contas": "Contas que vencem", "investimentos": "Investimentos que vencem"}
     if _muda_avisos(a):
@@ -326,18 +326,18 @@ def _avisos_vence(d, a, hoje=None):
             raise definitions.ErroFerramenta("Diga o assunto: contas ou investimentos.")
         if so != "contas" and (a.get("horario") is not None or a.get("dias_antes") is not None):
             raise definitions.ErroFerramenta("O horário e os dias antes valem só para as contas. O investimento avisa 7 dias antes e no dia, às 9h.")
-        if a.get("horario") is not None and not vencimentos.HORA_RE.fullmatch(str(a["horario"]).strip()):
+        if a.get("horario") is not None and not due_notices.HORA_RE.fullmatch(str(a["horario"]).strip()):
             raise definitions.ErroFerramenta("horario: HH:MM (09:00).")
         n = a.get("dias_antes")
-        if n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= vencimentos.DIAS_ATE):
-            raise definitions.ErroFerramenta(f"dias_antes: de 0 a {vencimentos.DIAS_ATE}.")
+        if n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= due_notices.DIAS_ATE):
+            raise definitions.ErroFerramenta(f"dias_antes: de 0 a {due_notices.DIAS_ATE}.")
         if a.get("horario") is not None:
             aj["conta_aviso_hora"] = str(a["horario"]).strip()
         if n is not None:
             aj["conta_aviso_dias"] = n
         if isinstance(a.get("ligado"), bool):
-            aj[vencimentos.ASSUNTOS[so]["on"]] = a["ligado"]
-    return "\n".join(f"{nome[k]}: {vencimentos.como_esta(aj, k)}." for k in ([so] if so else nome))
+            aj[due_notices.ASSUNTOS[so]["on"]] = a["ligado"]
+    return "\n".join(f"{nome[k]}: {due_notices.como_esta(aj, k)}." for k in ([so] if so else nome))
 
 
 def _muda_avisos(a):

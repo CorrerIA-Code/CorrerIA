@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "../_source.mjs";
 import path from "node:path";
 import { parseICS } from "../../frontend/src/screens/calendar/ics.js";
-import { CORES } from "../../rootfs/app/helpers/cores.js";
+import { CORES } from "../../rootfs/app/helpers/colors.js";
 
 let stack;
 let c;
@@ -129,8 +129,8 @@ describe("bootstrap and basics", () => {
     assert.equal(b.devices.dev_ms365.name, "Davi (Outlook)");
     assert.equal(b.ai.ready, true);
     assert.equal(b.ai.using.id, "ai_task.google_ai_task");
-    // 1.130.2 (PADROES.md, «De início, o básico»): a new install starts with the alert of the doses off
-    // 1.230.0: e olha se os calendários já tinham rotinas do app (ver; tinha, quando acha)
+    // A new install starts with the alert of the doses off
+    // E olha se os calendários já tinham rotinas do app (ver; tinha, quando acha)
     const { de_antes, ...resto } = b.prefs.app;
     assert.ok(["ver", "tinha"].includes(de_antes), de_antes);
     assert.deepEqual(resto, { resolvia_on: true, gerencia_on: true, alerts: { meds: false, late: 30, caregivers: [] } });

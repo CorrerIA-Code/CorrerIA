@@ -6,17 +6,17 @@ import shutil
 import time
 from datetime import datetime
 
-from shared import banco
-from services import regras as R
+from shared import database
+from services import title_rules as R
 from data import progress
 from integrations import sensors
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------- os dados
 
-# Um banco só, o /data/odisseia.db (banco.py). As chaves, as contas das lojas e o que vem da internet e se refaz sozinho continuam em arquivos
+# Um banco só, o /data/odisseia.db (database.py). As chaves, as contas das lojas e o que vem da internet e se refaz sozinho continuam em arquivos
 DOCS = {
     "dados": {"arquivo": "odisseia.json", "listas": {"titulos": "titulos"}, "mapas": {"categorias": "categorias"}, "principal": True,
               "nova": lambda d: not d.get("titulos")},  # as categorias já vêm prontas
@@ -28,7 +28,7 @@ DOCS = {
 _CATEGORIA = ("(SELECT json_extract(c.value, '$.nome') FROM categorias k, json_each(k.dados) c "
               "WHERE json_extract(c.value, '$.id') = json_extract(titulos.dados, '$.categoria') LIMIT 1)")
 VISOES = {
-    "v_titulos": banco.colunas("titulos", [
+    "v_titulos": database.colunas("titulos", [
         ("id", "id"), ("tipo", "$.tipo"), ("nome", "$.nome"), ("nome_original", "$.original"), ("ano", "$.ano"), ("situacao", "$.situacao"),
         ("concluido_em", "$.visto_em"), ("quem", "$.quem"), ("categoria", _CATEGORIA), ("plataforma", "$.plataforma"), ("generos", "$.generos"),
         ("idade", "$.idade"), ("temporada", "$.temp"), ("episodio", "$.ep"), ("pagina", "$.pagina"), ("paginas", "$.paginas"), ("autores", "$.autores"),
@@ -41,17 +41,17 @@ VISOES = {
                    "FROM andamento a, json_each(a.dados) g, json_each(g.value) x ORDER BY a.id",
     "v_biblioteca": "SELECT l.id AS loja, json_extract(j.value, '$.nome') AS nome, json_extract(j.value, '$.min') AS minutos_jogados, "
                     "json_extract(j.value, '$.ult') AS jogado_em FROM lojas_de_jogos l, json_each(l.dados, '$.jogos') j ORDER BY l.ordem, j.key",
-    "v_uso_ia": banco.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"),
+    "v_uso_ia": database.colunas("uso_ia_dias", [("dia", "id"), ("pedidos", "$.chamadas"), ("tokens", "$.tokens"), ("segundos", "$.segundos"),
                                               ("erros", "$.erros"), ("sem_limite", "$.cota"), ("custo_dolar", "$.custo_usd")]),
 }
 
 
 def _ficou_de_fora(texto):
     """O banco e um odisseia.json de uma versão antiga, os dois com dados: o que não vale mais vai para as Versões anteriores."""
-    arquivos.gravar(os.path.join(settings.VERSOES, f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), texto, 0o600)
+    safe_files.gravar(os.path.join(settings.VERSOES, f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-ficou-de-fora.json"), texto, 0o600)
 
 
-BANCO = banco.Banco(settings.DATA_DIR, "odisseia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
+BANCO = database.Banco(settings.DATA_DIR, "odisseia", DOCS, VISOES, settings.VERSAO, settings.log, _ficou_de_fora)
 
 
 class ErroDados(ValueError):
@@ -113,7 +113,7 @@ def _voltar(e):
             try:
                 d = _abrir(os.path.join(settings.VERSOES, nome)) if nome else R.limpar_dados(BANCO.da_copia("dados"))
                 BANCO.repor("dados", d)
-                arquivos.gravar(VOLTOU_ARQ, json.dumps({"em": em}))
+                safe_files.gravar(VOLTOU_ARQ, json.dumps({"em": em}))
             except (OSError, ValueError):
                 continue
             settings.log("Dados: de volta à", nome or "cópia do dia,", em)
@@ -227,7 +227,7 @@ def guardar_versao(motivo):
     except (OSError, ValueError):
         return
     nome = f"odisseia-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{re.sub(r'[^a-z]+', '-', motivo)}.json"
-    arquivos.gravar(os.path.join(settings.VERSOES, nome), dado, 0o600)
+    safe_files.gravar(os.path.join(settings.VERSOES, nome), dado, 0o600)
     automatica = MOTIVOS.get(motivo) == "automática"
     for v in [v for v in versoes() if (v["motivo"] == "automática") == automatica][MAX_VERSOES:]:
         with contextlib.suppress(OSError):

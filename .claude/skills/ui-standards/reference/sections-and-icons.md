@@ -83,7 +83,7 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
   certo é laranja quando cria (Nova, Adicionar) e verde quando conecta ou salva, um só por cartão. Os botões têm a mesma
   altura: um por linha no celular, na largura toda, e lado a lado no computador, quando cabem. O cartão não dobra e some
   quando entra o primeiro item; quem já usa o app não o vê num dia vazio. Os Gráficos e as listas vazias dizem o que falta
-  numa frase, com o botão que resolve, como no InventarIA. No ResolvIA, no CronologIA e no MemorIA, é o `comeco.js`.
+  numa frase, com o botão que resolve, como no InventarIA. No ResolvIA, no CronologIA e no MemorIA, é o `first-steps.js`.
 - **Opção desligada some de tudo**: o que depende de uma opção desligada (Controlar prazos, Usar cômodos, Usar bens…) some também dos filtros,
   do Agrupar por, dos grupos, das etiquetas, dos campos das janelas, do Alterar e dos relatórios; ligada de novo, volta.
 - **Abas** (as das Configurações e as de outras telas): uma barra só, como no CorrerIA: o fundo cinza, a borda fina e os cantos arredondados; as abas sem borda e

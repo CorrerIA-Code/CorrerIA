@@ -44,7 +44,7 @@ export function folhaZips(f) {
 /* Dados › Importar o que já vi. A janela tem os passos de cada serviço, a procura (no servidor, com a janela aberta ou não) e a conferência: Certos
    (marcados), Dúvidas (a pessoa escolhe) e Não achei. Nada entra antes de ela tocar em Importar */
 const EXPORTADOR = 'https://github.com/caret-collective/watch-history-exporter-for-amazon-prime-video';
-// Estes não têm arquivo para baixar. O nosso programa (o ja-vi.js) é colado no Console do site deles, com a conta já aberta, e baixa a planilha
+// Estes não têm arquivo para baixar. O nosso programa (o already-seen.js) é colado no Console do site deles, com a conta já aberta, e baixa a planilha
 const SITE_ASS = { disney: 'https://www.disneyplus.com/', hbo: 'https://play.hbomax.com/', globoplay: 'https://globoplay.globo.com/', apple: 'https://tv.apple.com/' };
 const FONTES_ASS = { netflix: ['Netflix', 'Importar da Netflix'], prime: ['Prime Video', 'Importar do Prime Video'],
   disney: ['Disney+', 'Importar do Disney+'], hbo: ['HBO Max', 'Importar da HBO Max'], globoplay: ['Globoplay', 'Importar do Globoplay'], apple: ['Apple TV', 'Importar da Apple TV'], outro: ['Outro', 'Importar uma lista'] };

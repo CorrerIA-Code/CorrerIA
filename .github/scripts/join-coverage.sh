@@ -9,4 +9,4 @@ for p in "$parts"/measures-"$app"-*; do
   cp -n "$p"/tela/fontes/* screen/fontes/ 2>/dev/null || true
   for f in "$p"/tela/*.json; do if [ -f "$f" ]; then cp "$f" "screen/${p##*-"$app"-}-${f##*/}"; fi; done
 done
-if ls screen/*.json >/dev/null 2>&1; then python tools/cobertura_tela.py --juntar screen --resumo "$GITHUB_STEP_SUMMARY"; fi
+if ls screen/*.json >/dev/null 2>&1; then python tools/screen_coverage.py --juntar screen --resumo "$GITHUB_STEP_SUMMARY"; fi

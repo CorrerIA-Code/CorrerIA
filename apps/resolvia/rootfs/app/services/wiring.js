@@ -7,7 +7,7 @@ import { taskKey } from "../data/store.js";
 import { TaskSensors } from "../integrations/sensors.js";
 import { Restore } from "../data/restore.js";
 import { Inventaria } from "../integrations/inventaria.js";
-import { Ferramentas } from "../ai/ferramentas.js";
+import { Ferramentas } from "../ai/tools.js";
 import { log } from "../shared/http.js";
 import { sweepPhotos, makeBackup } from "./copies.js";
 import { nomesNaLista, appSend, haApp, recurring, dueLists, dueAlert, toolLists, createList } from "./lists.js";

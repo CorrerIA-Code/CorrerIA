@@ -1,17 +1,17 @@
 """Escolher juntos: cada um responde no seu celular."""
 import threading
 
-from ai import ia_odisseia as IA
-from services import juntos
+from ai import ai_odisseia as IA
+from services import choose_together
 from data import store
 from integrations import home_assistant
 from services import covers
 from services import news
 import settings
 
-# ---------------------------------------------------------------- Escolher juntos (juntos.py)
+# ---------------------------------------------------------------- Escolher juntos (choose_together.py)
 
-JUNTOS = juntos.Juntos()
+JUNTOS = choose_together.Juntos()
 
 
 def _juntos_valem(d):

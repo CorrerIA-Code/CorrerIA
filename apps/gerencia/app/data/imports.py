@@ -12,7 +12,7 @@ from datetime import datetime
 from data import house, store
 from integrations import apps
 import settings
-from shared import seguranca
+from shared import security
 import contextlib
 
 # ---------------------------------------------------------------- importar
@@ -35,7 +35,7 @@ def _ler_zip(corpo):
             # o tamanho de tudo aberto, antes de ler: o zipfile nunca lê além do que o arquivo diz, e o que diz menos falha no CRC
             if sum(z.getinfo(n).file_size for n in [alvo, *fotos]) > settings.MAX_ABERTO:
                 raise ValueError(f"O arquivo passa de {settings.MAX_ABERTO // 1048576} MB depois de aberto, o máximo para importar.")
-            novo = seguranca.json_de_fora(z.read(alvo).decode("utf-8-sig"))
+            novo = security.json_de_fora(z.read(alvo).decode("utf-8-sig"))
             os.makedirs(settings.FOTOS, exist_ok=True)
             for n in fotos:
                 with open(os.path.join(settings.FOTOS, os.path.basename(n)), "wb") as f:
@@ -55,7 +55,7 @@ def importar(corpo, nome):
         novo = _ler_zip(corpo)
     else:
         try:
-            novo = seguranca.json_de_fora(corpo.decode("utf-8-sig"))
+            novo = security.json_de_fora(corpo.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise ValueError(settings.NAO_E_BACKUP) from e
     if not isinstance(novo, dict) or not isinstance(novo.get("investimentos"), list):

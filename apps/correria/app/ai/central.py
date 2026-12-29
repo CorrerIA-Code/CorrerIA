@@ -25,9 +25,9 @@ import time
 from datetime import date, datetime, timedelta
 
 from integrations import apps as A
-from shared import fala as F
+from shared import speech_text as F
 from ai import openrouter
-from ai import provedores as P
+from ai import provider_apis as P
 
 ROTAS = {"/api/central/embeddings": "embeddings", "/api/central/buscar": "buscar", "/api/central/gerar": "gerar",
          "/api/central/transcrever": "transcrever"}

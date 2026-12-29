@@ -1,0 +1,152 @@
+// O bloco com a chave Só eu vejo leva em `so` o id do login (do Home Assistant) de quem ligou. Para os outros ele não existe: nem na tela, nem no
+// Relatório, nem no Exportar, nem em Dados › Apagados. O CorrerIA, os sensores, a CronologIA, o InventarIA e o Gemini Notebook não veem nenhum
+// (`deFora`). Os arquivos do app e os backups levam tudo.
+
+const oculto = (b, uid) => !!(b && b.so && b.so !== uid);
+
+/** Os ids dos blocos que o login `uid` não vê ("": quem não é ninguém não vê nenhum deles). */
+export const ocultos = (data, uid = "") => new Set(data.blocks.filter((b) => oculto(b, uid)).map((b) => b.id));
+
+/** Do mapa por folha (as marcas do Agora, o Wi-Fi da visita), só o destas folhas. */
+const das = (mapa, folhas) => Object.fromEntries(folhas.filter((p) => (mapa || {})[p.id]).map((p) => [p.id, mapa[p.id]]));
+
+/** Os dados como o login `uid` os vê; sem nada a esconder, os próprios dados. */
+export function vistos(data, uid = "") {
+  const fora = ocultos(data, uid);
+  if (!fora.size) return data;
+  const pages = data.pages.filter((p) => !fora.has(p.block));
+  return { ...data, blocks: data.blocks.filter((b) => !fora.has(b.id)), pages, marks: das(data.marks, pages), wifi: das(data.wifi, pages) };
+}
+
+/** A folha, o bloco ou o apagado com este id é de um bloco que o login não vê? */
+export function escondido(store, id, uid = "") {
+  if (!id) return false;
+  const { data, guardados } = store;
+  const itens = guardados.itens;
+  const p = data.pages.find((x) => x.id === id);
+  const g = p ? null : itens.find((x) => x.bloco.id === id || x.folhas.some((f) => f.id === id));
+  const bid = p ? p.block : g ? g.bloco.id : id;
+  // o bloco de agora; apagado, como estava ao ser apagado (a folha apagada antes de a chave ser ligada também some)
+  const b = data.blocks.find((x) => x.id === bid) || (itens.find((x) => x.tipo === "bloco" && x.bloco.id === bid) || g || {}).bloco;
+  return oculto(b, uid);
+}
+
+/**
+ * O aviso como o login o recebe (null: não recebe). `antes`: como era antes da mudança, {so} do bloco ou {bloco} da folha: quem via e
+ * deixou de ver recebe que saiu; quem não via e passou a ver recebe o bloco com as folhas.
+ */
+export function avisoPara(e, data, uid = "", antes = {}) {
+  if (e.kind === "block" && antes.so && antes.so !== uid && !oculto(e.block, uid)) {
+    const pages = data.pages.filter((p) => p.block === e.block.id);
+    return { kind: "block_restored", block: e.block, pages, marks: das(data.marks, pages), wifi: das(data.wifi, pages) };
+  }
+  if (e.kind === "gravacoes") return { ...e, gravacoes: e.gravacoes.filter((g) => g.uid === uid) }; // A conversa, só para quem gravou
+  const fora = ocultos(data, uid);
+  if (!fora.size) return e;
+  switch (e.kind) {
+    case "block":
+      return !fora.has(e.block.id) ? e : antes.so ? null : { kind: "block_deleted", id: e.block.id, pages: [] };
+    case "block_restored":
+      return fora.has(e.block.id) ? null : e;
+    case "page":
+      return !fora.has(e.page.block) ? e : antes.bloco && !fora.has(antes.bloco) ? { kind: "page_deleted", id: e.page.id } : null;
+    case "marks":
+    case "wifi":
+      return data.pages.some((p) => p.id === e.id && fora.has(p.block)) ? null : e;
+    case "category_deleted":
+      return { ...e, blocks: e.blocks.filter((b) => !fora.has(b.id)) };
+    case "reset":
+      return { ...e, data: vistos(e.data, uid) };
+    default:
+      return e;
+  }
+}
+
+/** O histórico dos Gráficos sem o que foi escrito nos blocos que o login não vê. */
+export function historicoPara(hist, data, uid = "") {
+  const fora = ocultos(data, uid);
+  if (!fora.size) return hist;
+  const folhas = new Set(data.pages.filter((p) => fora.has(p.block)).map((p) => p.id));
+  return {
+    ...hist,
+    edicoes: hist.edicoes.filter(([, b]) => !fora.has(b)),
+    marcas: hist.marcas.filter(([, b]) => !fora.has(b)),
+    checks: Object.fromEntries(Object.entries(hist.checks).filter(([k]) => !folhas.has(k.slice(0, k.lastIndexOf(":"))))),
+  };
+}
+
+/**
+ * Dados › Exportar › Baixar banco: filtro(doc, dados) do shared/database.js, com cada documento como o login o vê e sem a senha do Wi-Fi da visita. Os
+ * textos de antes só vão os das folhas que ele vê, na casa ou nos apagados.
+ */
+export function bancoPara(store, uid = "") {
+  const { data, guardados } = store;
+  const fora = ocultos(data, uid);
+  for (const { bloco } of guardados.itens) if (escondido(store, bloco.id, uid)) fora.add(bloco.id);
+  const pages = [...data.pages, ...guardados.itens.flatMap((x) => x.folhas)].filter((p) => !fora.has(p.block));
+  const ve = new Set(pages.map((p) => p.id));
+  const so = (mapa, vale) => Object.fromEntries(Object.entries(mapa || {}).filter(vale));
+  const dias = (mapa, sem) => Object.fromEntries(Object.entries(mapa || {}).map(([dia, x]) => [dia, sem(x)]));
+  const como = {
+    dados: ({ wifi, ...d }) => vistos(d, uid),
+    apagados: (d) => ({ ...d, itens: d.itens.filter((x) => !fora.has(x.bloco.id)) }),
+    folhas_antes: (d) => ({ ...d, folhas: so(d.folhas, ([id]) => ve.has(id)) }),
+    historico_edicoes: ({ vistos: _, ...d }) => ({
+      ...d,
+      dias: dias(d.dias, (m) => so(m, ([k]) => !fora.has(k.split("|")[0]))),
+      marcas: dias(d.marcas, (l) => l.filter((b) => !fora.has(b))),
+    }),
+    historico_checks: (d) => ({ ...d, itens: so(d.itens, ([k]) => ve.has(k.slice(0, k.lastIndexOf(":")))) }),
+  };
+  return (doc, d) => (como[doc] ? como[doc](d) : d);
+}
+
+// o que cada gravação mexe: [folha, bloco]
+const MEXE = {
+  savePage: (p) => [p && p.id, p && p.block],
+  saveBlock: (b) => [b && b.id],
+  saveMarks: (id) => [id],
+  saveWifi: (id) => [id],
+  saveFoto: (id) => [id],
+  saveCardapio: (id) => [id],
+  deletePage: (id) => [id],
+  deleteBlock: (id) => [id],
+};
+
+/**
+ * O armazém para quem é de fora da tela (o CorrerIA, os sensores): os blocos Só eu vejo não existem, para ler nem para gravar. E o Wi-Fi da visita
+ * também não, de bloco nenhum: a senha só vai para a tela, o PDF dela e os backups.
+ */
+export function deFora(store) {
+  const some = (id) => escondido(store, id);
+  return new Proxy(store, {
+    get(alvo, k) {
+      if (k === "data") return { ...vistos(alvo.data), wifi: {} };
+      if (k === "block" || k === "page") return (id) => (some(id) ? undefined : alvo[k](id));
+      const v = alvo[k];
+      if (typeof v !== "function") return v;
+      return (...a) => {
+        if (MEXE[k] && MEXE[k](a[0]).some(some)) throw Object.assign(new Error("bloco não existe"), { code: "invalid_format" });
+        return v.apply(alvo, a);
+      };
+    },
+  });
+}
+
+/** Trocar tudo (Importar, Restaurar) não apaga os Só eu vejo das outras pessoas: os que o arquivo não tem continuam na casa. */
+export function comOsDosOutros(novo, atual, uid = "") {
+  const tem = new Set(novo.blocks.map((b) => b.id));
+  const ficam = atual.blocks.filter((b) => oculto(b, uid) && !tem.has(b.id));
+  if (!ficam.length) return novo;
+  const ids = new Set(ficam.map((b) => b.id));
+  const cats = new Set(novo.categories.map((c) => c.id));
+  const jaTem = new Set(novo.pages.map((p) => p.id));
+  const pages = atual.pages.filter((p) => ids.has(p.block) && !jaTem.has(p.id));
+  return {
+    ...novo,
+    blocks: [...novo.blocks, ...ficam.map(({ category, ...b }) => (cats.has(category) ? { ...b, category } : b))],
+    pages: [...novo.pages, ...pages],
+    marks: { ...(novo.marks || {}), ...das(atual.marks, pages) },
+    wifi: { ...(novo.wifi || {}), ...das(atual.wifi, pages) },
+  };
+}

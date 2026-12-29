@@ -2,9 +2,9 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { formatMoney, cadaLabel, foldText, namesOf } from "../../../../rootfs/app/services/kinds.js";
 import { placeTags } from "../../components/place-tags.js";
-import { kmFalta } from "../family/carro-ui.js";
+import { kmFalta } from "../family/car-ui.js";
 import { plural, hm, fromYmd, dayDiff, MONTHS_SHORT } from "../../helpers/util.js";
-import { corPessoa } from "../family/donos.js";
+import { corPessoa } from "../family/calendar-owners.js";
 import {
   icon, KIND_UI, SAI_UI, initial, lateLabel, dueLabel, pagarTxt, doseVerb, doseName, maintLabel, partLeft, donePoints, routineSub, routineLate,
   byPeriod,

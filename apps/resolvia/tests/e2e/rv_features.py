@@ -9,7 +9,7 @@ import asyncio, subprocess, os, json, time, shutil
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from banco_lib import guardado
+from database_lib import guardado
 SP = _os.environ["E2E_TMP"]
 REPO = RESOLVIA
 HA_PORT = _os.environ.get("E2E_HA_PORT", "8123")

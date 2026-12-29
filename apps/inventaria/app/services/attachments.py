@@ -1,5 +1,5 @@
 """Os anexos de um item: guardar, ler com IA e a faxina dos que sobraram."""
-from shared import arquivos, central_ia
+from shared import safe_files, central_ai
 import os
 import re
 import secrets
@@ -62,7 +62,7 @@ def anexos_varrer(agora=None) -> int:
     return n
 
 
-# a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (seguro.py). Quem faz é a tela (o segMenor da tela),
+# a cópia menor de uma nota anexada em imagem, a que entra no Relatório para o seguro (insurance.py). Quem faz é a tela (o segMenor da tela),
 # antes de baixar o PDF: o servidor não mexe em imagem. Fica no tmp, fora do backup, porque dá para refazer
 NOTA_MENOR = re.compile(r"nota-([a-f0-9]{24})\.jpg")
 NOTA_MENOR_MAX, NOTA_MENOR_LADO = 1536 * 1024, 4000
@@ -79,7 +79,7 @@ def notas_menores_varrer() -> None:
         for n in os.listdir(settings.TMP_DIR):
             m = NOTA_MENOR.fullmatch(n)
             if m and m[1] not in vivos:
-                arquivos.apagar(os.path.join(settings.TMP_DIR, n))
+                safe_files.apagar(os.path.join(settings.TMP_DIR, n))
 
 
 FOTOS_SOLTAS = os.path.join(settings.DATA_DIR, "fotos-soltas.json")
@@ -114,7 +114,7 @@ def fotos_varrer(agora=None) -> int:
         desde[n] = min(int(visto), int(agora)) if isinstance(visto, (int, float)) and visto > 0 else int(agora)
         if agora - desde[n] > settings.ANEXO_SOLTO_DIAS * 86400:
             for d in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
-                arquivos.apagar(os.path.join(d, n))
+                safe_files.apagar(os.path.join(d, n))
             del desde[n]
             sairam += 1
     if desde != soltas:
@@ -177,7 +177,7 @@ def anexo_guardar(iid: str, dado: bytes, nome: str) -> dict:
             out.write(dado)
         os.replace(p + ".tmp", p)
     except OSError as e:
-        arquivos.apagar(p + ".tmp")
+        safe_files.apagar(p + ".tmp")
         raise settings.nao_gravou(e) from e
     meta = {"file": f, "nome": clean.anexo_nome(nome, tipo), "tipo": tipo, "tam": len(dado), "em": dates.now_iso()}
     try:
@@ -207,7 +207,7 @@ def anexo_apagar(iid: str, file: str) -> dict:
     if not usado:  # o Apagar do anexo pede a confirmação antes: o arquivo sai na hora
         with contextlib.suppress(OSError):
             os.unlink(os.path.join(settings.ANEXOS_DIR, file))
-        arquivos.apagar(nota_menor(file))
+        safe_files.apagar(nota_menor(file))
     return it
 
 
@@ -277,7 +277,7 @@ def ai_ler_anexo(iid: str, file: str) -> dict:
             time.sleep(0.4)
             call.answer(MOCK_ANEXO)
         return {"sugestoes": anexo_sugestoes(MOCK_ANEXO), "entity": "ai_task.simulado", "example": True}
-    if not settings.SUPERVISOR_TOKEN and not central_ia.eh_central(entity):
+    if not settings.SUPERVISOR_TOKEN and not central_ai.eh_central(entity):
         raise settings.ApiError(503, restore.NO_API)
     with open(os.path.join(settings.ANEXOS_DIR, file), "rb") as fh:
         dado = fh.read()

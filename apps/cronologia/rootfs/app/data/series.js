@@ -2,7 +2,7 @@
 // no .json e no .ics, e é por elas que o Restaurar e o Importar sabem o que já está no calendário (antes, a rotina de todo dia virava um evento por
 // dia no .ics, e importar de novo dobrava tudo). Puro (nada do Node): a tela também importa.
 import { parseKind, foldText, lugares, ymdOf, isoWithOffset } from "../services/kinds.js";
-import { diasDaSerie, soDia } from "../helpers/repeticao.js";
+import { diasDaSerie, soDia } from "../helpers/recurrence.js";
 
 const DIAS_A_FRENTE = 800; // até onde duas séries são comparadas
 /** O instante de um começo ou fim (o do dia todo: a meia-noite daqui). */
@@ -222,14 +222,14 @@ export function dadosSeguem(data, trocas, segue = (k) => chaveSegue(k, trocas)) 
     if (c.parts) c.parts = { ...partes(c.parts), id: segue(c.parts.id) };
   }
   data.parts = Object.fromEntries(Object.entries(data.parts || {}).map(([k, v]) => [segue(k), partes(v)]));
-  data.vez = chaves(data.vez); // De quem é a vez (services/reveza.js)
-  data.avisar = chaves(data.avisar); // O Avisar antes (services/agenda-avisa.js)
-  data.sair = chaves(data.sair); // A Hora de sair (services/hora-de-sair.js)
-  if (data.preparos) data.preparos.feitos = chaves(data.preparos.feitos); // Os preparativos (services/preparos.js)
-  if (data.contagens) data.contagens = chaves(data.contagens); // Os dias que faltam (services/contagem.js)
-  if (data.folhas) data.folhas = chaves(data.folhas); // O Como se faz (integrations/como.js)
-  if (data.malas) data.malas = chaves(data.malas); // Os remédios da viagem (services/mala.js)
-  if (data.carros_dia) data.carros_dia = chaves(data.carros_dia); // O dia de cada manutenção do carro (services/carros.js)
+  data.vez = chaves(data.vez); // De quem é a vez (services/take-turns.js)
+  data.avisar = chaves(data.avisar); // O Avisar antes (services/calendar-notices.js)
+  data.sair = chaves(data.sair); // A Hora de sair (services/leave-notice.js)
+  if (data.preparos) data.preparos.feitos = chaves(data.preparos.feitos); // Os preparativos (services/preparations.js)
+  if (data.contagens) data.contagens = chaves(data.contagens); // Os dias que faltam (services/countdown.js)
+  if (data.folhas) data.folhas = chaves(data.folhas); // O Como se faz (integrations/how-to.js)
+  if (data.malas) data.malas = chaves(data.malas); // Os remédios da viagem (services/travel-medicine.js)
+  if (data.carros_dia) data.carros_dia = chaves(data.carros_dia); // O dia de cada manutenção do carro (services/cars.js)
   data.sent = Object.fromEntries(Object.entries(data.sent || {}).map(([k, v]) => (segue(k) === k ? [k, v] : [segue(k), avisada(v, k, segue(k))])));
   for (const x of [...data.score.entries, ...data.score.log]) if (x.key) x.key = segue(x.key);
   return data;

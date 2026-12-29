@@ -1,5 +1,5 @@
 """Base dos testes visuais do EconomIA: lojas falsas, dados preparados pela busca de verdade, o servidor do add-on num processo e o Chromium do
-Playwright. Cada teste é um script: python3 tests/e2e/ec_lista.py
+Playwright. Cada teste é um script: python3 tests/e2e/ec_list.py
 
 - check(cond, texto) imprime PASS ou FAIL (o run.sh falha com qualquer FAIL ou Traceback)
 - as capturas vão para $E2E_TMP/shots (sem E2E_TMP, uma pasta temporária)
@@ -19,18 +19,18 @@ import time
 import zlib
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(AQUI))  # tests/, para o apoio.py
+sys.path.insert(0, os.path.dirname(AQUI))  # tests/, para o support.py
 
-from apoio import APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402
+from support import APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # noqa: E402
 
 _ = APP, CEP, LojasFalsas, categoria, ean13, porta_livre, prod, servidor  # os testes pegam daqui
-from ha_falso import Erro, HAFalso, estado  # noqa: E402,F401
+from fake_ha import Erro, HAFalso, estado  # noqa: E402,F401
 
-# a cobertura da tela (tools/cobertura_tela.py): com COBERTURA_TELA=<pasta>, o tests/cobertura_tela.py (igual nos apps em
+# a cobertura da tela (tools/screen_coverage.py): com COBERTURA_TELA=<pasta>, o tests/screen_coverage.py (igual nos apps em
 # Python da família) liga a medida do V8 em cada página que o teste abre (a API assíncrona do Playwright também).
 # Sem a variável, nada muda.
 if os.environ.get("COBERTURA_TELA"):
-    importlib.import_module("cobertura_tela")  # o ligar() dele lê a variável
+    importlib.import_module("screen_coverage")  # o ligar() dele lê a variável
 
 TMP = os.environ.get("E2E_TMP") or tempfile.mkdtemp(prefix="economia-e2e-")
 SHOTS = os.path.join(TMP, "shots")
@@ -271,14 +271,14 @@ async def pagina(p, largura=390, altura=844, escuro=True, args=None, permissoes=
     página com o eval, que o script-src da 1.94.13 recusa. Os outros visuais abrem com a CSP. abertos: as Ações e as Outras opções de cada item da
     lista já abertas, como a pessoa que tocou nelas (o app lembra até sair), para os testes de outras partes do cartão. alto: o Agrupar por, o Ver
     como e o Filtros das Lojas já abertos, como a pessoa que tocou neles (na primeira vez nascem fechados no celular); alto=False é a primeira vez
-    (o primeira_vez do ec_agrupar)."""
+    (o primeira_vez do ec_group_by)."""
     b = await p.chromium.launch(args=args or [])
     ctx = await b.new_context(viewport={"width": largura, "height": altura}, device_scale_factor=2,
                               color_scheme="dark" if escuro else "light", has_touch=toque, permissions=permissoes or [],
                               accept_downloads=True, bypass_csp=sem_csp)
     ctx.set_default_timeout(8000)  # um clique ou uma leitura que não acha o que procura desiste em 8 s, não nos 30 s do Playwright
     # A Minha lista começa agrupada (Onde comprar ou Loja); os testes de outras partes olham a lista de sempre (Agrupar por Nenhum), a menos que
-    # escolham outra coisa (o ec_agrupar passa agrupar=None)
+    # escolham outra coisa (o ec_group_by passa agrupar=None)
     if agrupar is not None:
         await ctx.add_init_script("try{var k='ofertas-bairro:ui',u=JSON.parse(localStorage.getItem(k))||{};if(!('agrupar' in u)){u.agrupar=%s;localStorage.setItem(k,JSON.stringify(u));}}catch(e){}" % json.dumps(agrupar))
     if alto:

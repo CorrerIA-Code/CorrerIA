@@ -1,4 +1,4 @@
-/* As páginas do site e a casca: as medidas da família (PADROES.md) */
+/* As páginas do site e a casca: as medidas da família */
 @font-face { font-family: "Barlow"; src: url("fonts/barlow-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Barlow"; src: url("fonts/barlow-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Barlow"; src: url("fonts/barlow-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -6,7 +6,7 @@
 :root {
   color-scheme: light; --accent: #FFB547; --accent-text: #8a4c00; --accent-soft: #FFB54733; --acao: #1a7f37; --nova: #c83c0a; --danger: #c63d2f;
   --bg: #fafafa; --card: #ffffff; --line: #e9eaec; --line-2: #c9ccd1; --text: #121820; --text-2: #3d4754; --muted: #5f6977;
-  /* os apps leem daqui o fundo e o cartão, como no Home Assistant (hatema.js) */
+  /* os apps leem daqui o fundo e o cartão, como no Home Assistant (ha-theme.js) */
   --primary-background-color: #fafafa; --card-background-color: #ffffff;
 }
 @media (prefers-color-scheme: dark) {

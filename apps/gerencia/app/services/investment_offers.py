@@ -6,16 +6,16 @@ import time
 import urllib.request
 from datetime import date, datetime
 
-from services import assinaturas
-from integrations import avisos_gerencia as avisos
+from services import subscription_tips
+from integrations import notify_gerencia as avisos
 from shared import internet
-from services import oportunidades
+from services import rate_opportunities
 from ai import prompts, requests_gerencia as requests, usage
 from data import store
 from integrations import home_assistant
 from services import benefits, due_dates, promotions, savings_tips, work_hours
 import settings
-from shared import arquivos
+from shared import safe_files
 
 internet.REDE_LOCAL_TESTE = settings.DEV  # nos testes, as páginas de mentira ficam em 127.0.0.1
 
@@ -24,8 +24,8 @@ internet.REDE_LOCAL_TESTE = settings.DEV  # nos testes, as páginas de mentira f
 # vai para o celular de quem foi escolhido.
 
 OPORT_ARQ = os.path.join(settings.DATA_DIR, "oportunidades.json")
-TESOURO_URL = os.environ.get("GERENCIA_TESOURO", oportunidades.TESOURO_URL)            # só para testes
-TESOURO_DADOS_URL = os.environ.get("GERENCIA_TESOURO_DADOS", oportunidades.TRANSPARENTE_URL)  # só para testes
+TESOURO_URL = os.environ.get("GERENCIA_TESOURO", rate_opportunities.TESOURO_URL)            # só para testes
+TESOURO_DADOS_URL = os.environ.get("GERENCIA_TESOURO_DADOS", rate_opportunities.TRANSPARENTE_URL)  # só para testes
 TESOURO_VALE_S = 3600          # as taxas do Tesouro mudam durante o dia: valem uma hora
 TESOURO_DADOS_ESPERA_S = 12 * 3600  # os dados abertos (o arquivo grande) no máximo duas vezes por dia
 _oport_conferindo = threading.Event()
@@ -45,7 +45,7 @@ def oport_ler():
 
 def oport_gravar(c):
     os.makedirs(settings.DATA_DIR, exist_ok=True)
-    arquivos.gravar(OPORT_ARQ, json.dumps(c, ensure_ascii=False, indent=1))
+    safe_files.gravar(OPORT_ARQ, json.dumps(c, ensure_ascii=False, indent=1))
 
 
 def _abrir_url(url, accept="text/html,application/xhtml+xml,text/csv,*/*", timeout=25):
@@ -76,8 +76,8 @@ def atualizar_tesouro(c):
     t = dict(c.get("tesouro") or {})
     try:
         with _abrir_tesouro() as r:
-            titulos = oportunidades.ler_investir(r.read(2 * 1024 * 1024))
-        if not oportunidades.do_tesouro(titulos):
+            titulos = rate_opportunities.ler_investir(r.read(2 * 1024 * 1024))
+        if not rate_opportunities.do_tesouro(titulos):
             raise ValueError("a tabela veio sem títulos")
         t.update(titulos=titulos, dia=date.today().isoformat(), em=settings.agora_iso(), erro=None, fonte="investir")
     except Exception as e:  # noqa: BLE001
@@ -87,8 +87,8 @@ def atualizar_tesouro(c):
             t["dados_tentado"] = settings.agora_iso()
             try:
                 with _abrir_url(TESOURO_DADOS_URL, "text/csv,*/*", timeout=60) as r:
-                    titulos, dia = oportunidades.ler_transparente(r)
-                if oportunidades.do_tesouro(titulos):
+                    titulos, dia = rate_opportunities.ler_transparente(r)
+                if rate_opportunities.do_tesouro(titulos):
                     t.update(titulos=titulos, dia=dia, em=settings.agora_iso(), erro=None, fonte="dados")
                     erro = None
             except Exception as e2:  # noqa: BLE001
@@ -109,8 +109,8 @@ def ler_pagina_ofertas(url, d):
     except Exception as e:  # noqa: BLE001
         settings.log("Ofertas: não abriu", url, e)
         return {**base, "status": "sem_acesso"}
-    texto = assinaturas.html_texto(pagina)
-    trechos = oportunidades.trechos_taxa(texto)
+    texto = subscription_tips.html_texto(pagina)
+    trechos = rate_opportunities.trechos_taxa(texto)
     if not trechos:
         return {**base, "status": "sem_ofertas"}
     if not usage.ia_ligada(d):
@@ -119,16 +119,16 @@ def ler_pagina_ofertas(url, d):
         return {**base, "status": "sem_ia"}
     try:
         if settings.IA_MOCK:
-            dados = oportunidades.simuladas(texto)
+            dados = rate_opportunities.simuladas(texto)
             usage.registrar_uso("ofertas", "ai_task.simulada", len(trechos), 400, 0, 0.5, "ok")
         else:
-            payload = {"task_name": "GerencIA: Ler ofertas de investimento de um site", "instructions": oportunidades.prompt_ofertas(url, trechos)}
+            payload = {"task_name": "GerencIA: Ler ofertas de investimento de um site", "instructions": rate_opportunities.prompt_ofertas(url, trechos)}
             if requests.ia_ent(d):
                 payload["entity_id"] = requests.ia_ent(d)
             dados = ((requests.ia_chamar("ofertas", payload, 0) or {}).get("service_response") or {}).get("data")
             if dados is None:
                 raise ValueError("A IA não devolveu resposta.")
-        ofertas, recusadas = oportunidades.limpar_ofertas(prompts.extrair_json(dados), texto, url)
+        ofertas, recusadas = rate_opportunities.limpar_ofertas(prompts.extrair_json(dados), texto, url)
     except (home_assistant.ErroHA, ValueError) as e:
         settings.log("Ofertas: IA em", url, e)
         return {**base, "status": "erro_ia"}
@@ -157,7 +157,7 @@ def buscar_ofertas(d, bancos, velho=None):
                 dados = '{"erro": "sem_busca"}'
             usage.registrar_uso("ofertas", "ai_task.simulada", 600, 400, 0, 0.5, "ok")
         else:
-            payload = {"task_name": "GerencIA: Pesquisar ofertas de investimento na internet", "instructions": oportunidades.prompt_busca(bancos)}
+            payload = {"task_name": "GerencIA: Pesquisar ofertas de investimento na internet", "instructions": rate_opportunities.prompt_busca(bancos)}
             pesq = requests.ia_pesquisar(d, payload)  # Pelo CorrerIA, com o pesquisar
             dados = ((requests.ia_chamar("ofertas", payload, 0, pesquisar=pesq) or {}).get("service_response") or {}).get("data")
         parsed = prompts.extrair_json(dados) if dados is not None else None
@@ -165,7 +165,7 @@ def buscar_ofertas(d, bancos, velho=None):
             raise ValueError("A IA não devolveu resposta.")
         if parsed.get("erro"):
             return {**base, "status": "sem_busca", "ofertas": []}
-        ofertas, recusadas = oportunidades.limpar_busca(parsed, bancos, so_https=not settings.IA_MOCK)
+        ofertas, recusadas = rate_opportunities.limpar_busca(parsed, bancos, so_https=not settings.IA_MOCK)
     except (home_assistant.ErroHA, ValueError) as e:
         settings.log("Ofertas na internet:", e)
         return base
@@ -176,10 +176,10 @@ def buscar_ofertas(d, bancos, velho=None):
             try:
                 with _abrir_url(url, timeout=15) as r:
                     bruto = r.read(4 * 1024 * 1024)
-                    paginas[url] = assinaturas.html_texto(bruto.decode(r.headers.get_content_charset() or "utf-8", "replace"))
+                    paginas[url] = subscription_tips.html_texto(bruto.decode(r.headers.get_content_charset() or "utf-8", "replace"))
             except Exception:  # noqa: BLE001
                 paginas[url] = None
-        if paginas[url] and not oportunidades.confere_na_pagina(o, paginas[url]):
+        if paginas[url] and not rate_opportunities.confere_na_pagina(o, paginas[url]):
             ofertas.remove(o)
             fora += 1
     if not ofertas:
@@ -200,8 +200,8 @@ def _busca_velha(b, bancos, forcar):
 def oport_todas(d, c):
     """As oportunidades de agora (as das páginas e as da busca só com a IA ligada)."""
     if not usage.ia_ligada(d):
-        return oportunidades.todas(c, [])
-    return oportunidades.todas(c, urls_oport(d), oportunidades.bancos_para_busca(d, c.get("paginas")))
+        return rate_opportunities.todas(c, [])
+    return rate_opportunities.todas(c, urls_oport(d), rate_opportunities.bancos_para_busca(d, c.get("paginas")))
 
 
 def _pagina_velha(p, forcar):
@@ -218,7 +218,7 @@ def _conferir_oport(forcar=False, manual=False, avisar=False):
         d = store.ler()
         c = oport_ler()
         tes = forcar or _idade_s((c.get("tesouro") or {}).get("em")) >= TESOURO_VALE_S and _idade_s((c.get("tesouro") or {}).get("em_erro")) >= 600
-        paginas, dos_bancos = dict(c.get("paginas") or {}), oportunidades.paginas_dos_bancos(d)[0]
+        paginas, dos_bancos = dict(c.get("paginas") or {}), rate_opportunities.paginas_dos_bancos(d)[0]
         urls = [p["url"] for p in dos_bancos]
         velhas = [p for p in dos_bancos if usage.ia_ligada(d) and _pagina_velha(paginas.get(p["url"]), forcar)]
         # Os passos (o Tesouro, cada página, a busca) contam no progresso; a busca entra se pode ser preciso
@@ -230,10 +230,10 @@ def _conferir_oport(forcar=False, manual=False, avisar=False):
             url = p["url"]
             _oport_prog.update(atual=p["banco"], feitos=(1 if tes else 0) + i, total=total)
             paginas[url] = ler_pagina_ofertas(url, d)
-            settings.log("Ofertas:", oportunidades.dominio(url), paginas[url]["status"], len(paginas[url]["ofertas"]))
+            settings.log("Ofertas:", rate_opportunities.dominio(url), paginas[url]["status"], len(paginas[url]["ofertas"]))
         c["paginas"] = {u: p for u, p in paginas.items() if u in urls}
         # Os bancos sem uma página que funcione vão para a busca na internet
-        bancos = oportunidades.bancos_para_busca(d, c["paginas"]) if usage.ia_ligada(d) else []
+        bancos = rate_opportunities.bancos_para_busca(d, c["paginas"]) if usage.ia_ligada(d) else []
         if not bancos:
             c.pop("busca", None)
         elif _busca_velha(c.get("busca"), bancos, forcar):
@@ -296,7 +296,7 @@ def dia_do_aviso_oport(d, ultimo, hoje=None):
 
 def urls_oport(d):
     """As páginas de ofertas de agora: as dos bancos cadastrados."""
-    return [p["url"] for p in oportunidades.paginas_dos_bancos(d)[0]]
+    return [p["url"] for p in rate_opportunities.paginas_dos_bancos(d)[0]]
 
 
 def oport_estado(d, disparar=True):
@@ -308,23 +308,23 @@ def oport_estado(d, disparar=True):
     t = c.get("tesouro") or {}
     paginas = c.get("paginas") or {}
     ia = usage.ia_ligada(d)
-    dos_bancos, sem_pagina = oportunidades.paginas_dos_bancos(d)
+    dos_bancos, sem_pagina = rate_opportunities.paginas_dos_bancos(d)
     urls = [p["url"] for p in dos_bancos]
-    bancos = oportunidades.bancos_para_busca(d, paginas) if ia else []
+    bancos = rate_opportunities.bancos_para_busca(d, paginas) if ia else []
     busca = c.get("busca") or {}
     velho = (_idade_s(t.get("em")) >= TESOURO_VALE_S and _idade_s(t.get("em_erro")) >= 600
              or ia and any(_pagina_velha(paginas.get(u), False) for u in urls)
              or bool(bancos) and _busca_velha(busca, bancos, False))
     # disparou: a resposta diz "conferindo" mesmo que a busca já tenha terminado (a tela pergunta de novo e vê as taxas)
     disparou = bool(disparar and velho and not _oport_conferindo.is_set() and iniciar_oport())
-    return {"titulos": oportunidades.do_tesouro(t.get("titulos")),
+    return {"titulos": rate_opportunities.do_tesouro(t.get("titulos")),
             "ofertas": [o for u in urls if ia for o in (paginas.get(u) or {}).get("ofertas") or []]
                        + [o for o in busca.get("ofertas") or [] if isinstance(o, dict) and o.get("banco") in bancos],
             # A busca na internet dos bancos sem uma página que funcione (status e quantas ofertas de cada)
             "busca": {"status": busca.get("status") if sorted(busca.get("bancos") or []) == sorted(bancos) else "pendente",
                       "em": busca.get("em"), "bancos": [{"banco": b, "ofertas": sum(1 for o in busca.get("ofertas") or [] if isinstance(o, dict) and o.get("banco") == b)}
                                                         for b in bancos]} if bancos else None,
-            "paginas": [{"banco": p["banco"], "url": p["url"], "dominio": oportunidades.dominio(p["url"]),
+            "paginas": [{"banco": p["banco"], "url": p["url"], "dominio": rate_opportunities.dominio(p["url"]),
                          "status": (paginas.get(p["url"]) or {}).get("status") or "pendente",
                          "ofertas": len((paginas.get(p["url"]) or {}).get("ofertas") or []), "em": (paginas.get(p["url"]) or {}).get("em")}
                         for p in dos_bancos] if ia else [],
@@ -338,7 +338,7 @@ def oport_passam(d, c=None):
     """As oportunidades de agora que passam do que a pessoa quer (as das páginas só com a IA ligada)."""
     c = c if c is not None else oport_ler()
     ops = oport_todas(d, c)
-    return [x for x in oportunidades.avaliar(ops, d) if x["passa"]]
+    return [x for x in rate_opportunities.avaliar(ops, d) if x["passa"]]
 
 
 def _celulares_de(para):
@@ -358,7 +358,7 @@ def avisar_oport(d, silencioso=False):
     with _trava_oport_arq:
         c = oport_ler()
         antes = c.get("avisadas") or {}
-        novas, avisadas = oportunidades.para_avisar(oportunidades.avaliar(
+        novas, avisadas = rate_opportunities.para_avisar(rate_opportunities.avaliar(
             oport_todas(d, c), d), antes)
         enviados = 0
         if novas and not silencioso:
@@ -367,7 +367,7 @@ def avisar_oport(d, silencioso=False):
             except Exception as e:  # noqa: BLE001
                 settings.log("Aviso de oportunidades: não consegui ver as pessoas da casa:", e)
                 return 0  # tenta de novo no próximo horário (o dia não fica marcado como avisado)
-            enviados = savings_tips.AVISOS.enviar(alvos, avisos.texto_oportunidades([oportunidades.linha_aviso(x) for x in novas]),
+            enviados = savings_tips.AVISOS.enviar(alvos, avisos.texto_oportunidades([rate_opportunities.linha_aviso(x) for x in novas]),
                                      "gerencia-oportunidades", grupo="gerencia-oportunidades", canal="Oportunidades de investimento",
                                      caminho="/oportunidades") if alvos else 0
         if avisadas != antes:
@@ -386,7 +386,7 @@ def testar_oport(user_id):
     if not eu["celulares"]:
         raise ValueError("Nenhum celular ligado a você.")
     passam = oport_passam(store.ler())
-    texto = (avisos.texto_oportunidades([oportunidades.linha_aviso(x) for x in passam]) if passam else
+    texto = (avisos.texto_oportunidades([rate_opportunities.linha_aviso(x) for x in passam]) if passam else
              {"title": "📈 Oportunidades de investimento", "message": "Nada passou do que você quer agora. Quando passar, o aviso vem assim."})
     if not savings_tips.AVISOS.enviar(eu["celulares"], texto, "gerencia-oportunidades-teste", grupo="gerencia-oportunidades",
                          canal="Oportunidades de investimento", caminho="/oportunidades"):

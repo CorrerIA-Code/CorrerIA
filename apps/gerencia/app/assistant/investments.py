@@ -3,13 +3,13 @@
 import math
 from datetime import datetime
 from services import calc
-from integrations import cotacoes, cvm, fund_quotas
-from services import bens as bens_mod
-from services import cofrinho
-from services import financia
+from integrations import stock_quotes, cvm, fund_quotas
+from services import house_goods as bens_mod
+from services import piggy_bank
+from services import financing
 from services import investment_tax
-from integrations import integracao
-from services import reserva
+from integrations import shared_data
+from services import emergency_fund
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 
@@ -29,8 +29,8 @@ def _investimentos(d, hoje, bens=None):
             it["vencimento"] = i["vencimento"]
         if i.get("obs"):
             it["obs"] = i["obs"]
-        if cotacoes.limpar_ticker(i.get("ticker")):  # Um papel da bolsa
-            it.update(codigo=i["ticker"], quantidade=cotacoes.quantidade(i.get("qtd")))
+        if stock_quotes.limpar_ticker(i.get("ticker")):  # Um papel da bolsa
+            it.update(codigo=i["ticker"], quantidade=stock_quotes.quantidade(i.get("qtd")))
             if isinstance(i.get("cotacao"), dict) and i["cotacao"].get("preco"):
                 it["cotacao"] = i["cotacao"]["preco"]
         elif i.get("tipo") == "fundo" and cvm.clean_cnpj(i.get("cnpj")):
@@ -58,7 +58,7 @@ def _mudar_cofrinho(d, a, hoje):
     if acao not in ("por", "gastar", "quer"):
         raise definitions.ErroFerramenta("acao: pôr, gastar ou quer.")
     valor = values._valor(a.get("valor"), zero=acao == "quer")
-    c = cofrinho.achar(d, a.get("pessoa"))
+    c = piggy_bank.achar(d, a.get("pessoa"))
     if not c and acao != "por":
         raise definitions.ErroFerramenta(f"{values._texto(a.get('pessoa'), 60) or 'Essa pessoa'} não tem cofrinho.")
     if acao == "quer":
@@ -72,11 +72,11 @@ def _mudar_cofrinho(d, a, hoje):
         if dia > hoje:
             raise definitions.ErroFerramenta("A data não pode ser depois de hoje.")
         try:
-            c = c or cofrinho.abrir(d, a.get("pessoa"), integracao.uid)
+            c = c or piggy_bank.abrir(d, a.get("pessoa"), shared_data.uid)
         except ValueError as e:
             raise definitions.ErroFerramenta(str(e)) from None
-        cofrinho.mexer(c, valor if acao == "por" else -valor, nome, dia.isoformat(), integracao.uid)
-    x = cofrinho.resumo({"cofrinhos": [c]})[0]
+        piggy_bank.mexer(c, valor if acao == "por" else -valor, nome, dia.isoformat(), shared_data.uid)
+    x = piggy_bank.resumo({"cofrinhos": [c]})[0]
     return f"{x['nome']} tem {values._brl(x['saldo'])}." + (f" Faltam {values._brl(x['falta'])} para {x['quer']}." if x.get("falta") else f" Já dá para {x['quer']}." if x.get("quer") else "")
 
 
@@ -93,7 +93,7 @@ def _achar_fin(d, v):
 
 def _financiamentos(d, a, hoje):
     """O que falta de cada um e, com antecipar, a conta da janela."""
-    if not financia.ligado(d):
+    if not financing.ligado(d):
         raise definitions.ErroFerramenta("Os Financiamentos estão desligados em Mais › Configurações › Opções › Investimentos.")
     fs = [_achar_fin(d, a["financiamento"])] if values._texto(a.get("financiamento")) else d.get("financiamentos") or []
     quanto = values._valor(a["antecipar"], "antecipar") if a.get("antecipar") is not None else 0
@@ -101,13 +101,13 @@ def _financiamentos(d, a, hoje):
         fs = [_achar_fin(d, "")]
     out = []
     for f in fs:
-        r = financia.resumo(f, hoje)
+        r = financing.resumo(f, hoje)
         x = {"id": f["id"], "nome": f["nome"], "tipo": f["tipo"], "falta_para_quitar_hoje": r["falta"], "parcelas_que_faltam": r["faltam"], "parcelas_pagas": r["pagas"],
              "proxima": r["proxima"], "acaba_em": r["fim"], "juros_ate_o_fim": r["juros"], "parcelas": "vão diminuindo" if f["sac"] else "iguais",
              "contrato": {"valor": f["valor"], "juros": f["juros"], "juros_em": f["juros_em"], "parcelas": f["vezes"], "primeira_parcela": f["primeira"]},
              "antecipacoes": f["extras"], **({"pelo_banco": f["banco"]} if f.get("banco") else {})}
         if quanto:
-            s = financia.simular(d, f, quanto, "valor" if a.get("corta") == "valor" else "parcelas", hoje)
+            s = financing.simular(d, f, quanto, "valor" if a.get("corta") == "valor" else "parcelas", hoje)
             x["antecipar"] = {"valor": s["valor"], "parcelas_a_menos": s["menos"], "economiza": s["economia"], "investido_renderia": s["renderia"], "quita": s["quita"],
                               "vale_mais": s["melhor"], "parcela_de": s["de"], "parcela_para": s["para"]} if s else "Já está tudo pago."
         out.append(x)
@@ -116,13 +116,13 @@ def _financiamentos(d, a, hoje):
 
 def _mudar_fin(d, a, hoje):
     """O Novo e o Editar financiamento, o Já antecipei, o Acertar pelo banco e as lixeiras."""
-    if not financia.ligado(d):
+    if not financing.ligado(d):
         raise definitions.ErroFerramenta("Os Financiamentos estão desligados em Mais › Configurações › Opções › Investimentos.")
     acao = a.get("acao")
     if acao not in ("novo", "editar", "antecipei", "banco", "tirar_antecipacao", "apagar"):
         raise definitions.ErroFerramenta("acao: novo, editar, antecipei, banco, tirar_antecipacao ou apagar.")
     fs = d.setdefault("financiamentos", [])
-    f = {"id": "fi-" + integracao.uid(), "tipo": "outro", "juros_em": "ano", "sac": False, "extras": []} if acao == "novo" else _achar_fin(d, a.get("financiamento"))
+    f = {"id": "fi-" + shared_data.uid(), "tipo": "outro", "juros_em": "ano", "sac": False, "extras": []} if acao == "novo" else _achar_fin(d, a.get("financiamento"))
     if acao == "apagar":
         d["financiamentos"] = [x for x in fs if x is not f]
         return f"Financiamento apagado: {f['nome']}."
@@ -137,13 +137,13 @@ def _mudar_fin(d, a, hoje):
             raise definitions.ErroFerramenta("A data não pode ser depois de hoje.")
         if acao == "banco":
             faltam = int(calc.num(a.get("parcelas")))
-            if not 1 <= faltam <= financia.VEZES_MAX:
+            if not 1 <= faltam <= financing.VEZES_MAX:
                 raise definitions.ErroFerramenta("Diga quantas parcelas faltam (parcelas).")
             f["banco"] = {"valor": valor, "faltam": faltam, "data": dia.isoformat()}
         else:
-            if valor > financia.resumo(f, dia)["falta"]:
-                raise definitions.ErroFerramenta(f"É mais do que falta: {values._brl(financia.resumo(f, dia)['falta'])}.")
-            f["extras"].append({"id": "fx-" + integracao.uid(), "data": dia.isoformat(), "valor": valor, "corta": "valor" if a.get("corta") == "valor" else "parcelas"})
+            if valor > financing.resumo(f, dia)["falta"]:
+                raise definitions.ErroFerramenta(f"É mais do que falta: {values._brl(financing.resumo(f, dia)['falta'])}.")
+            f["extras"].append({"id": "fx-" + shared_data.uid(), "data": dia.isoformat(), "valor": valor, "corta": "valor" if a.get("corta") == "valor" else "parcelas"})
     else:
         novo = dict(f)
         for de, para in (("nome", "nome"), ("tipo", "tipo"), ("valor", "valor"), ("juros", "juros"), ("juros_em", "juros_em"), ("parcelas", "vezes"), ("primeira_parcela", "primeira"), ("diminuem", "sac")):
@@ -153,7 +153,7 @@ def _mudar_fin(d, a, hoje):
             raise definitions.ErroFerramenta("Diga o que muda: nome, tipo, valor, juros, juros_em, parcelas, primeira_parcela ou diminuem.")
         if a.get("primeira_parcela") is not None:
             novo["primeira"] = values._data(a["primeira_parcela"], hoje, "primeira parcela", False).isoformat()
-        certo = financia.limpar([novo])
+        certo = financing.limpar([novo])
         if not certo:
             raise definitions.ErroFerramenta("Falta algum dado do contrato, ou está fora da faixa: nome, valor, juros (de 0 a 100%), parcelas (de 1 a 600) e primeira_parcela.")
         if acao == "novo":
@@ -162,7 +162,7 @@ def _mudar_fin(d, a, hoje):
         else:
             f.clear()
             f.update(certo[0])
-    r = financia.resumo(f, hoje)
+    r = financing.resumo(f, hoje)
     return f"{f['nome']}: " + (f"faltam {values._brl(r['falta'])}, em {r['faltam']} {'parcela' if r['faltam'] == 1 else 'parcelas'}." if r["faltam"] else "tudo pago.")
 
 
@@ -172,7 +172,7 @@ def _set_details(inv, a, hoje):
         if a["tipo"] not in definitions.TIPOS_INV or "dinheiro" in (a["tipo"], inv.get("tipo")) or inv.get("tipo") == "bens":
             raise definitions.ErroFerramenta("Esse tipo não dá para trocar por aqui: abra o investimento no GerencIA.")
         inv["tipo"] = a["tipo"]
-        if a["tipo"] not in cotacoes.KINDS:
+        if a["tipo"] not in stock_quotes.KINDS:
             for k in ("ticker", "qtd", "cotacao"):
                 inv.pop(k, None)
     if a.get("aplicado_em"):
@@ -209,8 +209,8 @@ def _set_value(d, inv, a, hoje):
     antes = round(calc.valor_hoje(inv, ind, corrigir, hoje), 2)
     if dados[0] == "quantidade":  # Um papel da bolsa: a quantidade de agora; o valor é ela vezes a última cotação
         fundo = inv.get("tipo") == "fundo" and cvm.clean_cnpj(inv.get("cnpj"))
-        q = fund_quotas.quantity(a["quantidade"]) if fundo else cotacoes.quantidade(a["quantidade"])
-        if not fundo and not cotacoes.limpar_ticker(inv.get("ticker")):
+        q = fund_quotas.quantity(a["quantidade"]) if fundo else stock_quotes.quantidade(a["quantidade"])
+        if not fundo and not stock_quotes.limpar_ticker(inv.get("ticker")):
             raise definitions.ErroFerramenta("Esse investimento não tem código da bolsa nem CNPJ de fundo: mande saldo, aporte ou resgate.")
         if not q:
             raise definitions.ErroFerramenta("quantidade: quantas ações ou cotas, um número maior que zero.")
@@ -289,7 +289,7 @@ def _ajustar_saldo(d, a, hoje):
     dif = round(float(v) - antes, 2)
     if abs(dif) < 0.01:
         return f"O saldo já está certo: {values._brl(antes)}."
-    d["lancamentos"].append({"id": integracao.uid(), "tipo": "receita" if dif > 0 else "despesa", "descricao": "Ajuste de saldo", "valor": abs(dif),
+    d["lancamentos"].append({"id": shared_data.uid(), "tipo": "receita" if dif > 0 else "despesa", "descricao": "Ajuste de saldo", "valor": abs(dif),
                              "categoria": "", "conta": "", "cartao": False, "data": hoje.isoformat(), "pago": True, "ajuste": True, "obs": ""})
     return f"Saldo ajustado: {values._brl(antes)} → {values._brl(round(float(v), 2))} (ajuste de {'+' if dif > 0 else '-'}{values._brl(abs(dif))})."
 
@@ -327,8 +327,8 @@ def _novo_inv(d, a, hoje):
     liq = a.get("liquidez") if a.get("liquidez") in ("diaria", "vencimento") else liq_p
     venc = values._data(a.get("vencimento"), hoje, "vencimento").isoformat() if a.get("vencimento") else None
     # Um papel da bolsa: o código e a quantidade (o valor vem da cotação; sem ela ainda, o que a pessoa disse ou zero)
-    ticker = cotacoes.limpar_ticker(a.get("codigo")) if a.get("codigo") else ""
-    qtd = cotacoes.quantidade(a.get("quantidade")) if a.get("quantidade") is not None else 0
+    ticker = stock_quotes.limpar_ticker(a.get("codigo")) if a.get("codigo") else ""
+    qtd = stock_quotes.quantidade(a.get("quantidade")) if a.get("quantidade") is not None else 0
     fundo = _fundo(a, tipo)
     if a.get("codigo") and not ticker:
         raise definitions.ErroFerramenta("codigo: o código na bolsa, como PETR4 ou MXRF11.")
@@ -345,14 +345,14 @@ def _novo_inv(d, a, hoje):
             next((x for x in d["bancos"] if values._norm(x.get("nome")) and (values._norm(x.get("nome")) in n or n in values._norm(x.get("nome")))), None)
         if not b:
             usadas = {x.get("cor") for x in d["bancos"]}
-            b = {"id": "b-" + integracao.uid(), "nome": banco_nome, "cor": next((c for c in definitions.CORES_BANCO if c not in usadas), definitions.CORES_BANCO[0]),
+            b = {"id": "b-" + shared_data.uid(), "nome": banco_nome, "cor": next((c for c in definitions.CORES_BANCO if c not in usadas), definitions.CORES_BANCO[0]),
                  "obs": "", "contas": []}
             d["bancos"].append(b)
     dono = values._texto(a.get("de_quem"), 60)
     if values._norm(dono) in ("meu", "minha", "eu", "proprio", "propria"):
         dono = ""
     agora = datetime.now().isoformat(timespec="seconds")
-    inv = {"id": integracao.uid(), "nome": nome, "banco": b["id"] if b else "", "tipo": tipo, "valor": valor, "data_valor": hoje.isoformat(),
+    inv = {"id": shared_data.uid(), "nome": nome, "banco": b["id"] if b else "", "tipo": tipo, "valor": valor, "data_valor": hoje.isoformat(),
            "indexador": idx, "taxa": taxa, "liquidez": liq, "vencimento": venc, "titular": "terceiros" if dono else "meu", "terceiro": dono,
            "obs": "", "fotos": [], "criado_em": agora, "atualizado_em": agora}
     if ticker:
@@ -369,11 +369,11 @@ def _novo_inv(d, a, hoje):
 def _meta_reserva(d, a, hoje):
     """A meta da Reserva (o abrirReserva da tela)."""
     n = a.get("meses")
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= reserva.META_ATE:
-        raise definitions.ErroFerramenta(f"meses: de 1 a {reserva.META_ATE}.")
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= emergency_fund.META_ATE:
+        raise definitions.ErroFerramenta(f"meses: de 1 a {emergency_fund.META_ATE}.")
     d.setdefault("ajustes", {})["reserva_meta"] = n
-    r = reserva.resumo(d, hoje)
-    return f"Meta da reserva: {reserva.cobre(n)}." + (f" Hoje ela cobre {reserva.cobre(r['meses'])}" + (f"; faltam {values._brl(r['falta'])}." if r["falta"] else ".") if r else "")
+    r = emergency_fund.resumo(d, hoje)
+    return f"Meta da reserva: {emergency_fund.cobre(n)}." + (f" Hoje ela cobre {emergency_fund.cobre(r['meses'])}" + (f"; faltam {values._brl(r['falta'])}." if r["falta"] else ".") if r else "")
 
 
 def _depreciacao(d, a, hoje, bens=None):
@@ -419,8 +419,8 @@ def _depreciacao(d, a, hoje, bens=None):
 def texto_oportunidades(avaliadas, promos, so_passam=False, ia=True, avisos=""):
     """A ferramenta oportunidades (o server.py junta o que foi lido): os investimentos que passam do que a casa quer
     primeiro, as três melhores de cada família que não passam (sem so_passam) e as assinaturas em promoção."""
-    from services import oportunidades as op
-    from services import promocoes
+    from services import rate_opportunities as op
+    from services import promotion_search
     passam = [x for x in avaliadas if x.get("passa")]
     outras, vistos = [], {}
     if not so_passam:
@@ -446,7 +446,7 @@ def texto_oportunidades(avaliadas, promos, so_passam=False, ia=True, avisos=""):
         L.append("As ofertas dos bancos e as assinaturas em promoção pedem o Usar IA ligado no GerencIA.")
     elif promos:
         L.append("Assinaturas em promoção:")
-        L += [f"- {promocoes.linha(x['nome'], x)}" + (f", até {values._dm(x['ate'])}" if x.get("ate") else "") for x in promos]
+        L += [f"- {promotion_search.linha(x['nome'], x)}" + (f", até {values._dm(x['ate'])}" if x.get("ate") else "") for x in promos]
     else:
         L.append("Nenhuma assinatura em promoção.")
     if avisos:

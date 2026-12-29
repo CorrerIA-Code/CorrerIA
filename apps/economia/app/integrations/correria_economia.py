@@ -12,7 +12,7 @@ from helpers import dates
 from integrations import serpapi, shopee
 from services import fair_price, fuel, options, restock
 import settings
-from shared import ligacao
+from shared import app_link
 
 # O CorrerIA usa a lista e as ofertas pelas ferramentas daqui, que só leem e gravam, com as regras da tela e sem a IA. Com Mais ›
 # Configurações › Integrações › CorrerIA ligado, o share/economia/correria.json diz onde elas estão e a chave (o contrato, igual em todos os
@@ -32,7 +32,7 @@ def correria_ligada(cfg=None):
 
 
 def correria_chave():
-    return ligacao.chave_de(settings.CORRERIA_CHAVE)
+    return app_link.chave_de(settings.CORRERIA_CHAVE)
 
 
 def atalho(host=None):
@@ -150,7 +150,7 @@ def publicar_correria(cfg=None):
                 if os.path.exists(settings.CORRERIA_ARQ):
                     os.remove(settings.CORRERIA_ARQ)
                 return
-            url, ip_url = ligacao.endereco("OFERTAS_URL_INTERNA", settings.PORT)
+            url, ip_url = app_link.endereco("OFERTAS_URL_INTERNA", settings.PORT)
             corpo = {"app": "economia", "nome": "EconomIA", "assunto": CORRERIA_ASSUNTO, "versao": settings.VERSAO,
                      "url": url, "ip_url": ip_url, "chave": correria_chave(), "ferramentas": "/api/integracao/ferramentas", "gravado_em": dates.agora(),
                      "novos": correria_novos(cfg), "recursos": recursos(cfg)}

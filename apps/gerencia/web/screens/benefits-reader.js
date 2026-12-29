@@ -19,7 +19,7 @@ import { noCartoes, origemBeneficio, progressoMeta, qtdBen, renovaTxt } from "./
 import { FMETA } from "./goals.js";
 
 /* --------- Ler benefícios com IA: um print, uma foto, um PDF, o texto ou o endereço da página oficial do plano ou do
-   cartão (beneficios.py no servidor). A IA lista; da página e do texto, só fica o que está escrito lá. A pessoa confere
+   cartão (benefit_reading.py no servidor). A IA lista; da página e do texto, só fica o que está escrito lá. A pessoa confere
    e cadastra os escolhidos (depois dá para mudar cada um no formulário). */
 export let BLER = null;
 // origem: já com De onde vêm escolhido (o Identificar benefícios de uma conta, em Editar banco, abre por cima dele) foco 'metas': aberto das

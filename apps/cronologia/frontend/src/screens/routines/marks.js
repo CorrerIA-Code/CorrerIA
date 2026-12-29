@@ -1,9 +1,9 @@
 // Feito, pular, deixar para amanhã, desfazer e pagar; e de quem é cada item do índice da casa. Mixed into <cronologia-app>.
 import { addEvery, foldText, afterStuck, outraVez, ondeDe, parseKind } from "../../../../rootfs/app/services/kinds.js";
-import { dizQuem, idDaVez, vezNoDia } from "../../../../rootfs/app/services/reveza.js";
+import { dizQuem, idDaVez, vezNoDia } from "../../../../rootfs/app/services/take-turns.js";
 import { toEvent } from "../../core/events.js";
 import { plural, clip, ymd, fromYmd, startOfDay, addDays, dayLabel, naoDeu } from "../../helpers/util.js";
-import { calLabel } from "../family/donos.js";
+import { calLabel } from "../family/calendar-owners.js";
 import { KIND_UI, pagarTxt, anel, agoraAtencao, isShowOnly } from "./labels.js";
 
 export const MarksMixin = (Base) =>
@@ -315,7 +315,7 @@ export const MarksMixin = (Base) =>
         this._haptic("success");
         const ui = KIND_UI[kind];
         this._showToast(`${clip(it.summary, 26)}: ${ui.done}`, { label: "Desfazer", run: () => this.api.setCheck(key, false, kind).catch((err) => this._showToast(err.message)) });
-        // 1.193.0 (os Anexos): depois do Paguei, anexar o comprovante? (dá para pular)
+        // Depois do Paguei, anexar o comprovante? (dá para pular)
         if (kind === "conta" && this._pedirComprovante) this._pedirComprovante(it);
       } catch (err) {
         this._showToast(naoDeu("Não consegui marcar", err));

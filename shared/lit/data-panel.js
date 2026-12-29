@@ -4,7 +4,7 @@ import { html, nothing } from "../../vendor/lit-all.min.js";
 import { APP } from "../core/app.js";
 import { icon } from "../core/keys.js";
 import { ServerCalls } from "../core/server-calls.js";
-import { deNovo, naoVeio } from "./busca.js";
+import { deNovo, naoVeio } from "./search.js";
 
 export const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const semPasta = () => window.appsDoSite.casa().semPasta(APP.nome);

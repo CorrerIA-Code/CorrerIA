@@ -2,7 +2,7 @@
 # room and by equipment (only with Usar cômodos and Usar equipamentos on; a task with two equipments counts for both, and for both rooms), by
 # deadline (only with Controlar prazos on) and Quem faz (Nós mesmos × Serviço externo). A tap on a list opens it; on a room, an equipment or Serviço
 # externo, Buscar with it; on a deadline, Prazos. Hidden lists and completed items out. Light and dark, 320 px to the computer, nothing past the
-# edge. A real InventarIA runs beside (rooms and items). First the trend, from an invented history (historico_lib.py): the late ones over time (a
+# edge. A real InventarIA runs beside (rooms and items). First the trend, from an invented history (history_lib.py): the late ones over time (a
 # line, green when going down), created × done per week, the age of the pending ones; after Por prazo, who did them and the repeated ones on time ×
 # late. Por lista with the late ones and the change in 7 days. The Resumo: the done of the last 7 days, no ring.
 import os as _os
@@ -15,7 +15,7 @@ import asyncio, json, os, subprocess, time, tempfile
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-from historico_lib import semear
+from history_lib import semear
 SP = _os.environ["E2E_TMP"]; REPO = RESOLVIA; INV = INVENTARIA
 TZ = "America/Sao_Paulo"
 T = tempfile.mkdtemp(prefix="rvg-", dir=SP)
@@ -199,7 +199,7 @@ async def main():
         fe = await faixa("g-equips")
         check(fe == ("Diminuindo em 7 dias: Chuveiro −2", "bom"), f"Por equipamento: going down, in green ({fe})")
         check((await a.locator("#g-equips .g-foot").inner_text()).strip() == "Sem equipamento: 19", "Sem equipamento: the others")
-        # ---- Por prazo: every pending item (2.175.0, RE-T06: the sum is the one of the Resumo, as in the Relatório; the items of
+        # ---- Por prazo: every pending item (RE-T06: the sum is the one of the Resumo, as in the Relatório; the items of
         # the lists without deadlines, as the Problem List, whose dates are information, are in Sem prazo; before, out)
         dr = await rows("g-prazos")
         check([r[:3] for r in dr] == [["Atrasados", 1, "5%"], ["Hoje", 1, "5%"], ["Próximos 7 dias", 2, "9%"], ["Mais adiante", 1, "4%"], ["Sem prazo", 17, "77%"]], f"Por prazo: late, today, 7 days, later, none, with the share, and the shares make 100 (2.177.0, RE-T37) ({dr})")

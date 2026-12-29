@@ -49,7 +49,7 @@
 .jn-acoes:has(> #repOutro:not([hidden])) > #repSalvar{grid-column:auto}
 /* O pé de toda janela (.jn-acoes) fica fora da regra das fileiras de botões (o min-width: fit-content e o nowrap deixavam o Adicionar e abrir outro
    mais largo, por baixo do Adicionar): os dois do mesmo tamanho, lado a lado, com 10 px entre eles (o .sheet-actions do ResolvIA); o nome quebra
-   entre as palavras, em duas linhas justas nos 50 px, e o semcorte.js diminui a letra antes de tirar o ícone */
+   entre as palavras, em duas linhas justas nos 50 px, e o no-clipping.js diminui a letra antes de tirar o ícone */
 .jn-acoes > :is(.btn, .ghost.big){min-width:0;white-space:normal;line-height:1.12;padding:3px 14px;text-wrap:balance}
 @media (max-width:380px){.jn-acoes > :is(.btn, .ghost.big){padding-left:10px;padding-right:10px;gap:5px}}
 #repApagar{padding:0}
@@ -269,7 +269,7 @@ html:not(.sem-ia) .so-semia{display:none!important}
 .ler-tiles > .ler-tile{min-width:0;padding:6px 8px}
 .ler-tile[aria-expanded="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
 .ler-tile > .n{flex:none;font-size:13px;color:var(--muted)}
-/* uma fileira que o semcorte.js pôs numa linha só: o último não ocupa mais a linha toda */
+/* uma fileira que o no-clipping.js pôs numa linha só: o último não ocupa mais a linha toda */
 .sc-linha > *{grid-column:auto!important}
 /* Mais › Configurações em abas, presas no alto ao rolar */
 .mais-abas{position:sticky;top:0;z-index:12;display:flex;gap:2px;padding:4px;min-height:50px;align-items:center;border-radius:14px;background:color-mix(in srgb,var(--surface) 95%,var(--ink));border:1px solid color-mix(in srgb,var(--surface) 91%,var(--ink));box-shadow:0 0 0 8px var(--bg);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}

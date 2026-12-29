@@ -29,7 +29,7 @@ h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O títu
 
 /* campos */
 .field{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--field-line);border-radius:var(--r-ctl);padding:12px 14px;min-width:0} /* Borda 1.5 px na cor forte, cantos 12, 12px 14px, 16px/1.4 */
-/* a caixa de seleção fechada igual aos outros campos, com a seta do app (abre pelo selectsheet.js, nunca a janela do celular) */
+/* a caixa de seleção fechada igual aos outros campos, com a seta do app (abre pelo select-sheet.js, nunca a janela do celular) */
 select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 /* sugestões no visual do app, logo abaixo do campo (no lugar do <datalist>) */
 .sug-box{display:flex;flex-direction:column;margin-top:-4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -54,13 +54,13 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-ove
 .btn,.ghost.big{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--altura);padding:12px 18px;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;box-sizing:border-box;cursor:pointer}
 .btn svg,.ghost.big svg{width:18px;height:18px;flex:none;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{border-color:transparent;background:var(--acao,#1a7f37);color:#fff;font-weight:600}
-/* o Abrir tudo e o Fechar tudo (o dobrartudo.js), na cor do app, sem caixa, à direita */
+/* o Abrir tudo e o Fechar tudo (o fold-all.js), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
 .dobrar-linha{display:flex;align-items:center;gap:12px;margin:0 0 10px}.dobrar-linha::before{content:"";flex:1;height:1px;background:var(--line)}.dobrar-linha:has(> .dobrar-tudo[hidden]){display:none}
 .dobrar-tudo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dobrar-tudo[hidden]{display:none}
 .dobrar-linha[hidden]{display:none}
-/* Nas janelas, no alto (o dobrartudo.js põe) */
+/* Nas janelas, no alto (o fold-all.js põe) */
 .jn-corpo > .dobrar-linha.dt-janela{margin:0 0 8px}
 /* Logo embaixo do título, a borda dele já separa */
 .jn-corpo > .dobrar-linha.dt-janela:first-child::before{background:transparent}
@@ -92,7 +92,7 @@ button.btn.nova{background:var(--nova,#c83c0a)}
 /* Criar backup e Ver backups lado a lado, do mesmo tamanho; sem o ícone onde não cabe */
 #mp-dados .row-form.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #mp-dados .row-form.dois > *{width:auto;min-width:0;white-space:nowrap;padding:12px 10px}
-/* O Criar backup e o Ver backups ficam com o ícone; o semcorte.js quebra o nome antes */
+/* O Criar backup e o Ver backups ficam com o ícone; o no-clipping.js quebra o nome antes */
 @media (min-width:1000px){#mp-dados .row-form.dois{grid-template-columns:280px 280px;justify-content:end}#mp-dados .row-form.dois > *{width:280px}}
 .hint{font-size:13px;color:var(--muted)}
 #lojaMsg:empty{display:none}
@@ -108,7 +108,7 @@ button.btn.nova{background:var(--nova,#c83c0a)}
 .track input:focus-visible,.foto-itens input[type=checkbox]:focus-visible,.set-line > input[type=checkbox]:not(.switch):focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
 .group{display:flex;flex-direction:column;gap:7px}  /* O título do campo a 7 px (era 8 na Casa) */
 /* Duas por linha a partir de 258 px (no cartão de meia largura a 1000 px eram uma embaixo da outra) e três só a partir de 466. Com o data-sc-grade
-   (a função picks), o semcorte.js não põe todas numa linha só: ali ele deixava o nome colado na borda («Vegetariano», «Nunca») */
+   (a função picks), o no-clipping.js não põe todas numa linha só: ali ele deixava o nome colado na borda («Vegetariano», «Nunca») */
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(125px,min(40%,150px))),1fr));gap:8px}
 /* Quatro escolhas são duas por linha ou, quando cabem (624 px), as quatro; seis, no máximo três por linha. No monitor, sobravam uma ou duas na
    última fileira */

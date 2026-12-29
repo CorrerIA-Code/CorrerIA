@@ -11,7 +11,7 @@ TMDB); os jogos, do IGDB (com o Client ID e o Client Secret de um app grátis da
 ## Como é feito
 
 - **O servidor** é Python, só com a biblioteca padrão: `app/server.py` recebe os pedidos, e cada assunto tem o seu arquivo nas pastas do `app/`.
-- **As regras dos títulos moram no `app/services/regras.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
+- **As regras dos títulos moram no `app/services/title_rules.py`**: a tela, a Conversa e o CorrerIA usam a mesma. Uma regra nova entra ali.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/www/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. As ações por `data-a` em `ACOES`; as janelas por `abrirFolha` e `fecharFolha`.
@@ -21,13 +21,13 @@ TMDB); os jogos, do IGDB (com o Client ID e o Client Secret de um app grátis da
 ## Rodar no computador
 
 ```
-python3 dev/rodar.py          # http://127.0.0.1:8099, com o TMDB de mentira e Ana e Beto
-python3 dev/rodar.py --vazio  # sem títulos
+python3 dev/run.py          # http://127.0.0.1:8099, com o TMDB de mentira e Ana e Beto
+python3 dev/run.py --vazio  # sem títulos
 ```
 
 À mão: `ODISSEIA_DEV=1 ODISSEIA_DATA=/tmp/o/data ODISSEIA_SHARE=/tmp/o/share python3 app/server.py` (o TMDB de verdade, com a sua chave em
 Configurações). `ODISSEIA_TMDB` e `ODISSEIA_TMDB_IMG` trocam o TMDB, `ODISSEIA_PORTA` a porta, `ODISSEIA_URL_INTERNA` o endereço que o CorrerIA usa e
-`ODISSEIA_HA_API` o Home Assistant. As capturas do README: `tools/prints_readme.py`. O ícone e a marca: `tools/fazer_logo.py`.
+`ODISSEIA_HA_API` o Home Assistant. As capturas do README: `tools/readme_shots.py`. O ícone e a marca: `tools/make_logo.py`.
 
 ## O que mais escapa aqui
 
@@ -35,7 +35,7 @@ Configurações). `ODISSEIA_TMDB` e `ODISSEIA_TMDB_IMG` trocam o TMDB, `ODISSEIA
 - **Tipo desligado em Mais › Opções some** da tela, da busca, das listas e das ferramentas, e volta inteiro ao ligar.
 - **Os botões de uma janela** vão no `pe` da folha, nunca no fim do `corpo`.
 - **O Kindle é de cada pessoa** (`eu(usuario)`), nunca da casa: ninguém vê nem mexe no de outra.
-- **O arquivo do Importar o que já vi nunca vai para o disco**, e o `ja-vi.js` nunca pede nem lê senha, cookie ou chave.
+- **O arquivo do Importar o que já vi nunca vai para o disco**, e o `already-seen.js` nunca pede nem lê senha, cookie ou chave.
 - **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`SO_ADMIN`).
 - **Uma fonte que falha fica de fora** se outra deu certo. Na Open Library, um pedido por vez, com 1 s entre eles.
 - Gêneros e plataformas sempre em português e sem repetir.

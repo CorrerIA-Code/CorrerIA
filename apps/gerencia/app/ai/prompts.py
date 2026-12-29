@@ -5,7 +5,7 @@ from datetime import date
 
 from integrations import brasilapi
 from services import calc
-from helpers import pdfsenha
+from helpers import locked_pdf
 
 IA_REGRAS = """Para cada investimento, devolva:
 - "nome": nome curto e claro (ex.: "CDB Banco Sol 2028", "Tesouro IPCA+ 2035", "LCI Banco Lua").
@@ -380,5 +380,5 @@ IA_SIMULADA_CAIXA = {"itens": [
 
 def pdf_texto(raw):
     """Texto de um PDF simples (fluxos FlateDecode com Tj/TJ). Serve de reserva quando a IA não aceita PDF."""
-    txt = re.sub(r"[ \t]+", " ", pdfsenha.texto(raw))
+    txt = re.sub(r"[ \t]+", " ", locked_pdf.texto(raw))
     return txt.strip()[:12000] if len(re.findall(r"[A-Za-z0-9]", txt)) > 60 else ""

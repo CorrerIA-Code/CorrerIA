@@ -5,12 +5,12 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from services import biblioteca as BIB
-from integrations import kindle_casa
-from integrations import lojas as LJ
-from services import novidades_jogos as NV
-from integrations import precos as PR
-from services import regras as R
+from services import game_library as BIB
+from integrations import kindle_accounts
+from integrations import game_stores as LJ
+from services import game_news as NV
+from integrations import game_prices as PR
+from services import title_rules as R
 from data import store
 from integrations import catalogs
 from integrations import home_assistant
@@ -20,7 +20,7 @@ from services import prices
 from services import search
 from services import titles
 import settings
-from shared import arquivos
+from shared import safe_files
 
 # As bibliotecas das lojas, o menor preço e o Grátis na Epic. Cada loja tem a sua chave em Integrações, desligada de início: desligada, nada
 # dela sai daqui. A senha nunca fica: só a sessão (ou a chave), em /data/lojas.json (600), e a tela só vê o fim (••••1234). Os jogos ficam
@@ -46,7 +46,7 @@ def _ler_json(arq):
 
 
 def _gravar_json(arq, d):
-    arquivos.gravar(arq, json.dumps(d, ensure_ascii=False, separators=(",", ":")), 0o600)
+    safe_files.gravar(arq, json.dumps(d, ensure_ascii=False, separators=(",", ":")), 0o600)
 
 
 def lojas_sessoes():
@@ -332,7 +332,7 @@ def kindle_mover(tid, pagina, _pid):
     titles.mudar_titulo({"acao": "mudar", "id": tid, "campos": {"pagina": pagina}})
 
 
-KINDLE = kindle_casa.KindleCasa(os.path.join(settings.DATA_DIR, "kindle.json"), kindle_livros, kindle_mover, settings.log)
+KINDLE = kindle_accounts.KindleCasa(os.path.join(settings.DATA_DIR, "kindle.json"), kindle_livros, kindle_mover, settings.log)
 
 
 def laco_lojas():

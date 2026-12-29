@@ -37,7 +37,7 @@ export const SEG_IC = { investido: 'wallet', gasto: 'card', plano: 'repeat', mes
   contagem: 'list-checks', saldo: 'wallet', vantagem: 'gift', BRL: 'wallet', USD: 'wallet', 6: 'calendar', 12: 'calendar', 24: 'calendar' };
 export const TIPO_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', fii: 'home', ouro: 'zap',
   dinheiro: 'wallet', bens: 'sofa', previdencia: 'clock', outro: 'dots' };
-// Os tipos com código na bolsa e cotação (o KINDS do cotacoes.py)
+// Os tipos com código na bolsa e cotação (o KINDS do stock_quotes.py)
 export const PAPER_KINDS = ['acoes', 'fii'];
 export const TIPOS = [
   { id: 'cdb', nome: 'CDB', p: { indexador: 'cdi_pct', taxa: 100, liquidez: 'vencimento' } },

@@ -2,7 +2,7 @@
 // (the screen and the lists) and what its cards do (add or complete items, after a tap).
 // Mixed into <resolvia-panel>.
 import { F, has, fold, parseDue, dueInfo, clip } from "../helpers/util.js";
-import { rotulo } from "../../../rootfs/app/services/repete.js";
+import { rotulo } from "../../../rootfs/app/services/repeat-types.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const isDone = (item) => item.status === "completed";

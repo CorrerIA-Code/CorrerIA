@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timedelta
 from functools import lru_cache
 
-from services import limpeza
+from services import cleaning_products
 from assistant import common, list_tools, restock_tools
 from data import config, files as data_files, journal, versions
 from helpers import dates, text_economia as text
@@ -17,7 +17,7 @@ from services import list_sync, receipt, restock, shopping_list
 import settings
 import state
 from assistant import schema
-from shared import ligacao
+from shared import app_link
 
 # As compras do EconomIA para os outros apps: o InventarIA (os consumíveis), o CronologIA (o remédio que está acabando) e o MemorIA (os
 # ingredientes de uma folha). O share/economia/integracao.json leva o endereço, uma chave própria e o `compras_de`, com quem pode pedir; a
@@ -40,7 +40,7 @@ def compras_quem(headers):
 
 
 def integracao_chave():
-    return ligacao.chave_de(settings.INTEGRACAO_CHAVE)
+    return app_link.chave_de(settings.INTEGRACAO_CHAVE)
 
 
 def integracao_conferir(cfg):
@@ -61,7 +61,7 @@ def publicar_integracao(cfg=None):
                 os.remove(settings.INTEGRACAO_ARQ)
             INTEGRACAO_VISTO.update(de=de, sair=sair)
             return
-        url, ip_url = ligacao.endereco("OFERTAS_URL_INTERNA", settings.PORT)
+        url, ip_url = app_link.endereco("OFERTAS_URL_INTERNA", settings.PORT)
         corpo = {"app": "economia", "nome": "EconomIA", "versao": settings.VERSAO, "gravado_em": dates.agora(),
                  "url": url, "ip_url": ip_url, "chave": integracao_chave(), "compras": "/api/integracao/compras", "compras_de": de,
                  **({"nota": True} if "InventarIA" in de else {}),  # O InventarIA pode mandar a nota fiscal (nota_ver)
@@ -85,13 +85,13 @@ def integracao_autorizada(headers):
 
 def limpeza_falta(cfg):
     """Os nomes dos produtos de limpeza que faltam: os do InventarIA que acabam em até 7 dias, os da Reposição na hora
-    de repor e os da lista de compras (limpeza.py)."""
+    de repor e os da lista de compras (cleaning_products.py)."""
     hoje = dates.hoje_br()
     ate = (datetime.strptime(hoje, "%Y-%m-%d") + timedelta(days=7)).strftime("%Y-%m-%d")
     daqui = inventory.consumiveis_inventaria()["itens"] if restock.repor_ligado(cfg, "inventario") else []
     vencidos = [r["nome"] for r in restock.itens_reposicao(cfg) if restock.repor_proxima(r) <= hoje]
     falta = restock.nomes_para_comprar(cfg)
-    return limpeza.faltam(daqui, vencidos, [n for n in map(config.nome_item, cfg.get("lista") or []) if text.norm(n) in falta], ate, nome_parecido)
+    return cleaning_products.faltam(daqui, vencidos, [n for n in map(config.nome_item, cfg.get("lista") or []) if text.norm(n) in falta], ate, nome_parecido)
 
 
 @lru_cache(maxsize=4096)  # O na_lista compara cada consumível com a lista inteira

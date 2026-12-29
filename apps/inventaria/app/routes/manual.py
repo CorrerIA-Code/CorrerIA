@@ -1,7 +1,7 @@
 """Rotas: o manual, o recall e as peças."""
 from datetime import datetime
 
-from ai import busca
+from ai import web_search
 from ai import web_photos
 from data import clean, store
 from helpers import dates
@@ -27,9 +27,9 @@ def r_pecas_tirar(h, iid, pid, query):
 def r_manual_get(h, query):
     """A resposta guardada do item (sem buscar): {em, r, fonte, cache} ou {r: None}."""
     it = manual_recall.busca_item((query.get("item") or [""])[0])
-    k = busca.chave_de(it.get("brand"), it.get("model"))
+    k = web_search.chave_de(it.get("brand"), it.get("model"))
     with manual_recall.BUSCA_LOCK:
-        e = busca.do_cache(manual_recall.busca_estado(), k, datetime.now()) if k and manual_recall.busca_modo() != "desligado" else None
+        e = web_search.do_cache(manual_recall.busca_estado(), k, datetime.now()) if k and manual_recall.busca_modo() != "desligado" else None
     # Com uma parte apagada pelo Limpar, a ficha busca de novo (a busca traz as duas)
     h.send_json({**e, "cache": True} if e and not e.get("limpo") else {"r": None})
 
@@ -46,10 +46,10 @@ def r_manual_guardar(h, query):
     url = str(body.get("url") or "").strip()
     manual = None
     if url:
-        k = busca.chave_de(it.get("brand"), it.get("model"))
+        k = web_search.chave_de(it.get("brand"), it.get("model"))
         with manual_recall.BUSCA_LOCK:
             e = (manual_recall.busca_estado().get("cache") or {}).get(k) if k else None
-        if not isinstance(e, dict) or url not in busca.links(e.get("r") or {}):
+        if not isinstance(e, dict) or url not in web_search.links(e.get("r") or {}):
             raise settings.ApiError(400, "Este link não veio da busca deste item. Busque de novo.")
         manual = clean.clean_manual({"url": url, "titulo": body.get("titulo"), "em": dates.now_iso()})
     with store.STORE.lock:
@@ -85,7 +85,7 @@ def r_manual_status(h, jid, query):
 def r_manual_del(h, query):
     # ?so=manual ou ?so=recall, o Limpar de cada aba (sem, os dois)
     so = (query.get("so") or [""])[0]
-    h.send_json(manual_recall.manual_limpar(so if so in busca.PARTES else "") if (query.get("todos") or [""])[0] == "1"
+    h.send_json(manual_recall.manual_limpar(so if so in web_search.PARTES else "") if (query.get("todos") or [""])[0] == "1"
                 else manual_recall.manual_apagar((query.get("item") or [""])[0]))
 
 

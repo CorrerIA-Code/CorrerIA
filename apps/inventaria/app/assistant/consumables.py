@@ -9,8 +9,8 @@ from helpers import text_inventaria as text
 from services import devices
 from services import enabled
 import settings
-from integrations import aparelhos as aparelhos_m
-from services import luz as luz_m
+from integrations import ha_devices as aparelhos_m
+from services import item_energy as luz_m
 from assistant import values_inventaria as values
 from assistant import files
 

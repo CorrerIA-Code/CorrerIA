@@ -9,7 +9,7 @@ from unittest import mock
 
 from _boot import UnitBase, server as S
 
-from ai import ferramentas_inventaria as F
+from ai import tools_inventaria as F
 from integrations import fipe as P
 from assistant import definitions_inventaria as definitions  # noqa: E402
 from assistant import values_inventaria as values  # noqa: E402

@@ -1,6 +1,6 @@
 // Mais › Configurações › Integrações › Uso da IA, like the EconomIA: today, 7 days and this month, a bar per day (tap to see that day), the cost
 // and, folded at the end of the card, where to see the use of each provider and the last calls, like the CorrerIA (the arrow that turns and the icon
-// before the name). Shared by the CronologIA, the ResolvIA and the MemorIA (same file in the 3; tools/iguais.py). Organized like the CorrerIA: the
+// before the name). Shared by the CronologIA, the ResolvIA and the MemorIA. Organized like the CorrerIA: the
 // tiles, the bars and the day; the cost, when there is one; the notes, folded; the Últimos pedidos at the end. Each part has its own small title and
 // its own gap. With the Agrupar por of the CorrerIA, the «Em 7 dias» with the kinds left.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";

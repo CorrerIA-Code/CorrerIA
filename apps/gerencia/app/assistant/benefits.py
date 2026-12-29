@@ -2,10 +2,10 @@
 
 import re
 from datetime import date
-from services import beneficios
+from services import benefit_reading
 from services import calc
 from ai import chat
-from integrations import integracao
+from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import registers
@@ -68,7 +68,7 @@ def _usar_beneficio(d, a, hoje):
         qtd = values._valor(a.get("quantidade"), "quantidade")
     if milhas:
         qtd = float(round(qtd))
-    b["usos"] = (b.get("usos") or []) + [{"id": "u-" + integracao.uid(), "data": data.isoformat(), "qtd": qtd}]
+    b["usos"] = (b.get("usos") or []) + [{"id": "u-" + shared_data.uid(), "data": data.isoformat(), "qtd": qtd}]
     b["usos"] = b["usos"][-200:]
     if milhas:
         m = calc.milhas_de(b, hoje)
@@ -160,7 +160,7 @@ def _campos_beneficio(b, a, hoje, d=None):
         site = str(a.get("site") or "").strip()
         if not site:
             b.pop("url", None)
-        elif beneficios.SITE_RE.fullmatch(site) and len(site) <= 300:
+        elif benefit_reading.SITE_RE.fullmatch(site) and len(site) <= 300:
             b["url"] = site
         else:
             raise definitions.ErroFerramenta("site: o endereço do site, começando com https://")
@@ -195,7 +195,7 @@ def _novo_beneficio(d, a, hoje):
         raise definitions.ErroFerramenta(f"Já há {MAX_BENEFICIOS} benefícios cadastrados.")
     if any(isinstance(x, dict) and x.get("tipo") != "milhas" and values._norm(x.get("nome")) == values._norm(nome) for x in bs):
         raise definitions.ErroFerramenta(f"Já há um benefício «{nome}». Para mudar, use gerencia_editar_beneficio.")
-    b = {"id": "bn-" + integracao.uid(), "nome": nome, "origem": _origem_beneficio(d, a.get("origem")), "tipo": a["tipo"],
+    b = {"id": "bn-" + shared_data.uid(), "nome": nome, "origem": _origem_beneficio(d, a.get("origem")), "tipo": a["tipo"],
          "renova": "nunca", "desde": hoje.isoformat(), "usos": []}
     _campos_beneficio(b, a, hoje, d)
     bs.append(b)
@@ -268,7 +268,7 @@ def _novo_programa_milhas(d, a, hoje):
         raise definitions.ErroFerramenta(f"Já há {MAX_BENEFICIOS} benefícios cadastrados.")
     if any(isinstance(x, dict) and x.get("tipo") == "milhas" and values._norm(x.get("nome")) == values._norm(nome) and values._norm(x.get("pessoa")) == values._norm(pessoa) for x in bs):
         raise definitions.ErroFerramenta(f"Já há o programa «{nome}»{' de ' + pessoa if pessoa else ''}. Para o saldo, use gerencia_atualizar_milhas.")
-    b = {"id": "bn-" + integracao.uid(), "tipo": "milhas", "nome": nome, "origem": "", "saldo": int(round(saldo)), "saldo_em": hoje.isoformat(), "usos": []}
+    b = {"id": "bn-" + shared_data.uid(), "tipo": "milhas", "nome": nome, "origem": "", "saldo": int(round(saldo)), "saldo_em": hoje.isoformat(), "usos": []}
     if pessoa:
         b["pessoa"] = pessoa
     if values._texto(a.get("nivel"), 40):

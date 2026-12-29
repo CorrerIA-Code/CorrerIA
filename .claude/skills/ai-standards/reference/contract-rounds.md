@@ -1,6 +1,6 @@
 # As Rondas
 
-Mudar um formato exige mudar os dois lados na mesma versão. O código é de `apps/correria/`: `app/services/rondas.py` (as rondas e as contas),
+Mudar um formato exige mudar os dois lados na mesma versão. O código é de `apps/correria/`: `app/services/rounds.py` (as rondas e as contas),
 `app/services/round_steps.py` (os passos), `app/services/notices.py` (os avisos) e `web/screens/rounds*.js` (a tela).
 
 ## O que é

@@ -2,13 +2,13 @@
 
 from services import calc
 from ai import chat
-from services import contasano
-from services import financia
+from services import yearly_bills
+from services import financing
 from services import investment_tax
-from services import avista
-from services import reembolso
-from services import reserva
-from services import vencimentos
+from services import cash_or_installments
+from services import refund
+from services import emergency_fund
+from services import due_notices
 
 
 MAX_PERIODO = 400   # dias de uma busca de lançamentos
@@ -219,7 +219,7 @@ FERRAMENTAS = [
     {"nome": "avista_ou_parcelado", "titulo": "À vista ou parcelado", "grava": False,
      "descricao": "Diz se uma compra sai melhor à vista ou parcelada, com o que o dinheiro da casa renderia até pagar as parcelas, e se à vista o mês "
                   "fecha no vermelho. Não lança nada. Use para \"1.850 à vista ou 10 de 200?\".",
-     "entrada": _obj({"preco_a_vista": {"type": "number"}, "parcelas": {"type": "integer", "minimum": avista.VEZES[0], "maximum": avista.VEZES[1]},
+     "entrada": _obj({"preco_a_vista": {"type": "number"}, "parcelas": {"type": "integer", "minimum": cash_or_installments.VEZES[0], "maximum": cash_or_installments.VEZES[1]},
                       "valor_da_parcela": {"type": "number"}, "total_parcelado": {"type": "number", "description": "Quando a pessoa disser o total, no lugar do valor da parcela."}},
                      ["preco_a_vista", "parcelas"])},
     {"nome": "acerto", "titulo": "Quem deve a quem", "grava": False,
@@ -552,16 +552,16 @@ FERRAMENTAS = [
                   "fim) ou os investimentos (7 dias antes e no dia). Quem recebe é escolhido na tela. Só com o assunto, ou sem nada, diz como está.",
      "entrada": _obj({"assunto": {"type": "string", "enum": ["contas", "investimentos"]}, "ligado": {"type": "boolean"},
                       "horario": {"type": "string", "description": "Só nas contas: HH:MM (09:00)."},
-                      "dias_antes": {"type": "integer", "minimum": 0, "maximum": vencimentos.DIAS_ATE, "description": "Só nas contas: quantos dias antes de vencer (0: no dia)."}})},
+                      "dias_antes": {"type": "integer", "minimum": 0, "maximum": due_notices.DIAS_ATE, "description": "Só nas contas: quantos dias antes de vencer (0: no dia)."}})},
     {"nome": "guardar_contas_do_ano", "titulo": "Ajustar as contas do ano", "grava": True,
      "descricao": "Diz em qual investimento fica o dinheiro guardado para as contas do ano e quais entradas de uma vez por ano, como o 13º, "
                   "ajudam a pagar. Os ids estão em gerencia_contas_do_ano e gerencia_investimentos.",
      "entrada": _obj({"investimento": {"type": "string", "description": "Id do investimento, ou nenhum."},
-                      "entradas": {"type": "array", "items": {"type": "string"}, "maxItems": contasano.ENTRADAS_MAX,
+                      "entradas": {"type": "array", "items": {"type": "string"}, "maxItems": yearly_bills.ENTRADAS_MAX,
                                    "description": "A lista completa dos fixos de recebimento que contam (id ou nome); vazia, nenhum."}})},
     {"nome": "meta_da_reserva", "titulo": "Mudar a meta da reserva", "grava": True,
      "descricao": "Diz quantos meses de gasto a casa quer ter guardados na reserva.",
-     "entrada": _obj({"meses": {"type": "integer", "minimum": 1, "maximum": reserva.META_ATE}}, ["meses"])},
+     "entrada": _obj({"meses": {"type": "integer", "minimum": 1, "maximum": emergency_fund.META_ATE}}, ["meses"])},
     {"nome": "acertar", "titulo": "Marcar como acertado", "grava": True,
      "descricao": "Marca como acertado tudo o que está aberto entre duas pessoas no Acerto: use quando o dinheiro já foi passado. Veja antes em gerencia_acerto.",
      "entrada": _obj({"quem_deve": {"type": "string"}, "quem_recebe": {"type": "string"}}, ["quem_deve", "quem_recebe"])},
@@ -577,11 +577,11 @@ FERRAMENTAS = [
                   "(antecipacao: o id que gerencia_financiamentos mostra); apagar tira o financiamento. Não paga nada nem mexe no Caixa.",
      "entrada": _obj({"acao": {"type": "string", "enum": ["novo", "editar", "antecipei", "banco", "tirar_antecipacao", "apagar"]},
                       "financiamento": {"type": "string", "description": "O nome ou o id (menos no novo)."}, "nome": {"type": "string"},
-                      "tipo": {"type": "string", "enum": list(financia.TIPOS)},
+                      "tipo": {"type": "string", "enum": list(financing.TIPOS)},
                       "valor": {"type": "number", "exclusiveMinimum": 0, "description": "O valor financiado; no antecipei, o valor pago; no banco, quanto falta."},
-                      "juros": {"type": "number", "minimum": 0, "maximum": financia.JUROS_MAX, "description": "A taxa efetiva do contrato, em %."},
+                      "juros": {"type": "number", "minimum": 0, "maximum": financing.JUROS_MAX, "description": "A taxa efetiva do contrato, em %."},
                       "juros_em": {"type": "string", "enum": ["mes", "ano"], "description": "A taxa é por mês ou por ano (padrão)."},
-                      "parcelas": {"type": "integer", "minimum": 1, "maximum": financia.VEZES_MAX},
+                      "parcelas": {"type": "integer", "minimum": 1, "maximum": financing.VEZES_MAX},
                       "primeira_parcela": {"type": "string", "description": "AAAA-MM-DD."},
                       "diminuem": {"type": "boolean", "description": "true: as parcelas vão diminuindo (SAC, comum na casa). false: todas iguais (Price, comum no carro)."},
                       "corta": {"type": "string", "enum": ["parcelas", "valor"], "description": "No antecipei: cortou parcelas (padrão) ou baixou o valor da parcela."},
@@ -593,10 +593,10 @@ FERRAMENTAS = [
                   "confirme com a pessoa qual entrada é.",
      "entrada": _obj({"acao": {"type": "string", "enum": list(_ACOES_REEMB)},
                       "id": {"type": "string", "description": "O id do gasto (gerencia_reembolsos ou gerencia_lancamentos)."},
-                      "a_quem": {"type": "string", "enum": list(reembolso.A_QUEM), "description": "No marcar: quem devolve."},
+                      "a_quem": {"type": "string", "enum": list(refund.A_QUEM), "description": "No marcar: quem devolve."},
                       "nome": {"type": "string", "description": "No marcar, com pessoa ou outro: o nome de quem devolve."},
                       "espera": {"type": "number", "exclusiveMinimum": 0, "description": "No marcar: quanto deve voltar; sem ele, tudo."},
-                      "prazo_dias": {"type": "integer", "minimum": 0, "maximum": reembolso.PRAZO_MAX,
+                      "prazo_dias": {"type": "integer", "minimum": 0, "maximum": refund.PRAZO_MAX,
                                      "description": "No marcar: em quantos dias depois do pedido o GerencIA avisa (padrão 30; 0: não avisa). O do plano de saúde é sempre 30."},
                       "data": {"type": "string", "description": "No pedi, o dia do pedido; no caiu sem entrada, o dia em que entrou. AAAA-MM-DD; vazio: hoje."},
                       "entrada": {"type": "string", "description": "No caiu: o id do recebimento."},

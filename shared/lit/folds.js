@@ -1,7 +1,7 @@
 // Os cartões e os campos que fecham pelo título, no ResolvIA e no MemorIA (o CronologIA, com o mosaico, tem o dele). O que ficou
 // fechado vale para o aparelho.
 import { APP } from "../core/app.js";
-import { paintFieldVals } from "./campovalor.js";
+import { paintFieldVals } from "./field-value.js";
 
 const FOLD_KEY = `${APP.chave}-fechadas`;
 const FIELD_KEY = `${APP.chave}-campos`;
@@ -61,7 +61,7 @@ export const FoldsBase = (Base) =>
         /* private window: only for now */
       }
       this._haptic("light");
-      // O título tocado fica no mesmo lugar da tela, também no fim da página (o sempular.js)
+      // O título tocado fica no mesmo lugar da tela, também no fim da página (o steady-title.js)
       window.semPular.segurar(head);
       this._applyFolds();
       window.semPular.acertar();

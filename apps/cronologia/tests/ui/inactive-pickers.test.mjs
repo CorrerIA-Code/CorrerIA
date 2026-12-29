@@ -2,22 +2,22 @@
 // - Inativos no fim, recolhidos: what is hidden or paused on purpose leaves the middle of its list and goes to a
 //   section at the end of it, closed until tapped, with its name and how many ("Pausadas (2)", "Ocultas (1)").
 // - Caixas de seleção e horários no visual do app: no <input type="time"> (AM/PM and the clock of the phone) nor
-//   <input type="date"> (the calendar of the phone) in the forms: a field that opens the app's window (whenpick.js).
+//   <input type="date"> (the calendar of the phone) in the forms: a field that opens the app's window (when-picker.js).
 import { at } from "../helpers.mjs";
 import "../_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { html } from "../../frontend/vendor/lit-all.min.js";
 import { text, render, click, labels, fakeApi, hostOf } from "../_lit.mjs";
-import { CarroMixin } from "../../frontend/src/screens/family/carro-ui.js";
-import { ComoMixin } from "../../frontend/src/screens/routines/como-ui.js";
+import { CarroMixin } from "../../frontend/src/screens/family/car-ui.js";
+import { ComoMixin } from "../../frontend/src/screens/routines/how-to-ui.js";
 import { ModelsMixin } from "../../frontend/src/screens/routines/models.js";
-import { TituloDataMixin } from "../../frontend/src/screens/calendar/titulo-data.js";
-import { LembrarMixin } from "../../frontend/src/screens/routines/lembrar.js";
-import { EtiquetaMixin } from "../../frontend/src/screens/routines/etiqueta-ui.js";
-import { AparelhoMixin } from "../../frontend/src/screens/routines/aparelho-ui.js";
-import { FolhaMixin } from "../../frontend/src/screens/routines/folha-ui.js";
-import { EstoqueMixin } from "../../frontend/src/screens/routines/estoque-ui.js";
+import { TituloDataMixin } from "../../frontend/src/screens/calendar/title-date.js";
+import { LembrarMixin } from "../../frontend/src/screens/routines/remind.js";
+import { EtiquetaMixin } from "../../frontend/src/screens/routines/touch-tag-ui.js";
+import { AparelhoMixin } from "../../frontend/src/screens/routines/device-ui.js";
+import { FolhaMixin } from "../../frontend/src/screens/routines/doctor-sheet-ui.js";
+import { EstoqueMixin } from "../../frontend/src/screens/routines/stock-ui.js";
 import { RewardsMixin } from "../../frontend/src/screens/score/rewards.js";
 import { TasksMixin } from "../../frontend/src/screens/routines/tasks.js";
 import { PALETTE, ymd } from "../../frontend/src/helpers/util.js";
@@ -156,7 +156,7 @@ describe("the forms: times and dates in the look of the app", () => {
       assert.doesNotMatch(h, /type="(time|date|datetime-local)"/);
       assert.doesNotMatch(h, /<datalist|showPicker/);
       for (const t of form.times) assert.match(h, new RegExp(`class="pickf t[^"]*" data-value="${t}"`));
-      // Até in the field of the family (datepick.js): Outra data, with the month under it, not before the start
+      // Até in the field of the family (date-picker.js): Outra data, with the month under it, not before the start
       assert.match(h, /<date-pick class="dp-until" value="2026-1[12]-\d\d" kind="nenhum" min="2026-11-06"/);
       assert.doesNotMatch(text(new App({ form })._renderKindForm()), /AM|PM/);
     });

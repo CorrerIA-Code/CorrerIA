@@ -4,4 +4,4 @@ Comece pelo [AGENTS.md](../AGENTS.md) e pelas [regras de cada assunto](rules/). 
 
 ## Desenvolvimento
 
-Rodar no computador, os testes e as capturas do README (`python3 tools/prints_readme.py`, com uma casa inventada): veja o [AGENTS.md](../AGENTS.md) e o [tests/README.md](../tests/README.md).
+Rodar no computador, os testes e as capturas do README (`python3 tools/readme_shots.py`, com uma casa inventada): veja o [AGENTS.md](../AGENTS.md) e o [tests/README.md](../tests/README.md).

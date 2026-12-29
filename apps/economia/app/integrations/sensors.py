@@ -5,7 +5,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from services import graficos_economia as graficos
+from services import charts_economia as graficos
 from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text

@@ -95,7 +95,7 @@ test("the page: the header of the apps, the choices, Voltar and Baixar PDF, the 
   assert.match(h, /href="relatorio\.pdf\?categoria=catcasa0001&amp;cor=%2362B5FF" download="anotacoes-casa-2026-11-08\.pdf"/);
   assert.match(h, /<span>Voltar<\/span><\/a>/);
   assert.match(h, /localStorage\.setItem\('memoria\.relatorio'/);
-  assert.match(h, /<script src="selectsheet\.js"><\/script>/);
+  assert.match(h, /<script src="select-sheet\.js"><\/script>/);
   assert.match(h, /Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small>/);
   assert.equal((h.match(/class="folha"/g) || []).length, 3);
   assert.doesNotMatch(h, /Inglês/);

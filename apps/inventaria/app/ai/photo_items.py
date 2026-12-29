@@ -1,5 +1,5 @@
 """Os itens que a IA vê numa foto, num texto ou numa etiqueta."""
-from shared import central_ia
+from shared import central_ai
 import os
 import re
 import time
@@ -246,7 +246,7 @@ def ai_identify(body: dict) -> dict:
             call.answer(res)
         items = clean_ai_items(res, room, consumivel=consumivel)
         return {"items": items, "room": common_room(items), "entity": "ai_task.simulado"}
-    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ia.eh_central(entity):
+    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
         raise settings.ApiError(500, restore.SEM_MIDIA)
     if not arq:
         with open(os.path.join(settings.PHOTOS_DIR, file), "rb") as fh:
@@ -481,7 +481,7 @@ def ai_identificar_item(body: dict) -> dict:
                 res.update({"cat": "c-manutencao", "value": 0, "dur": 180})
             call.answer(res)
         return {"item": identificar_clean(res, eh_cons, eh_bem), "entity": "ai_task.simulado", "example": True}
-    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ia.eh_central(entity):
+    if not os.path.isdir(settings.MEDIA_ROOT) and not central_ai.eh_central(entity):
         raise settings.ApiError(500, restore.SEM_MIDIA)
     arquivos = []
     for f in fotos:

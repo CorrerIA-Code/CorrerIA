@@ -1,6 +1,6 @@
 """As pastas, os endereços, as chaves de ambiente, os limites e as frases dos erros."""
-from shared import versao
-from shared import novidades
+from shared import app_version
+from shared import release_notes
 import os
 import re
 from datetime import datetime
@@ -9,8 +9,8 @@ DATA = os.environ.get("OFERTAS_DATA", "/data")
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "www")
 
 
-VERSAO = versao.do_app(os.path.dirname(os.path.abspath(__file__)))
-NOVIDADES = novidades.ler()  # As notas das últimas versões, lidas uma vez, ao abrir
+VERSAO = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+NOVIDADES = release_notes.ler()  # As notas das últimas versões, lidas uma vez, ao abrir
 PORT = int(os.environ.get("OFERTAS_PORT", "8099"))
 CONFIG = os.path.join(DATA, "config.json")
 OFERTAS = os.path.join(DATA, "ofertas.json")

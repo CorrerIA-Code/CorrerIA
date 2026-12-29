@@ -28,7 +28,7 @@ export function apiDemo() {
     async state() { d = d || gerarExemplo(); return Object.assign(clone(d), { usuario: 'Ana', energia_auto: this._en && this._en.ligado ? this._en.fixo : '' }); },
     async previsao() { return null; },
     async refreshTables() { return { changed: [], failed: 0, tables: TABLES_BUNDLED }; },
-    // a conta de luz pelo consumo: na prévia, um medidor e um consumo de exemplo (a conta é a do energia.py)
+    // a conta de luz pelo consumo: na prévia, um medidor e um consumo de exemplo (a conta é a do energy_meter.py)
     async energia() {
       const e = this._en = this._en || { ligado: false, fixo: '', sensor: '', preco: 0, extra: 0, onde: '', tarifa: null, ultimo: null, erro: '', hora: { ligado: false, de: '', ini: 0 } };
       e.bandeira = e.ligado ? { mes: ymHoje(), nome: 'amarela', valor: 0.01885 } : null;
@@ -105,7 +105,7 @@ export function apiDemo() {
       const t = totais(d.investimentos, d).total;
       return [0.3, 2, 26].map((h, i) => ({ nome: 'v' + i, quando: new Date(Date.now() - h * 3600000).toISOString(), motivo: 'auto', lancamentos: lancsContados(d), investimentos: d.investimentos.length, total: t * (1 - i * 0.004) }));
     },
-    async novidades() { return { versoes: window.GERENCIA_NOVIDADES || [] }; },  // as do CHANGELOG.md, que o montar_previa.py põe na página
+    async novidades() { return { versoes: window.GERENCIA_NOVIDADES || [] }; },  // as do CHANGELOG.md, que o build_preview.py põe na página
     async restaurar() { throw new Error('Na prévia não dá para restaurar versões.'); },
     async foto() { await espera(200); return { arquivo: `demo-${uid()}.jpg` }; },
     async iaStatus() { return { pronta: true, entidades: [{ id: 'ai_task.google_ai_task', nome: 'Google AI Task', imagens: true }], selecionada: '' }; },

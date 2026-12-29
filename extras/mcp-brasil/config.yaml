@@ -1,0 +1,17 @@
+name: MCP Brasil
+version: "0.1.0"
+image: ghcr.io/correria-code/mcp-brasil
+slug: mcp_brasil
+description: "Extra do CorrerIA: a Conversa consulta CEP, dólar, Selic, feriados, UPA, dengue, marés e o Diário Oficial, em dados públicos."
+url: "https://github.com/CorrerIA-Code/CorrerIA/tree/main/extras/mcp-brasil"
+stage: stable
+arch:
+  - amd64
+  - aarch64
+homeassistant: "2025.8.0"
+startup: application
+boot: auto
+map:
+  - type: share
+    read_only: false
+watchdog: "tcp://[HOST]:[PORT:8099]"

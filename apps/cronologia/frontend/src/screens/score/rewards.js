@@ -3,10 +3,10 @@
 import { html, nothing, repeat } from "../../../vendor/lit-all.min.js";
 import { everyLabel, parseMoney } from "../../../../rootfs/app/services/kinds.js";
 import { periodLabel } from "../../../../rootfs/app/services/score.js";
-import { dizQuem } from "../../../../rootfs/app/services/reveza.js";
+import { dizQuem } from "../../../../rootfs/app/services/take-turns.js";
 import { colorVars, plural, cap, ymd, fromYmd, dayDiff, dayLabel, naoDeu } from "../../helpers/util.js";
 import { routineSub, routineLate, routineLateRank, byPeriod, partLeft } from "../routines/labels.js";
-import { dobra, temTudo } from "../../shared/busca.js";
+import { dobra, temTudo } from "../../shared/search.js";
 import { icon, oneLine, initial, THIS } from "./terms.js";
 import { WhoDid } from "./who-did.js";
 import { DemeritsMixin } from "./demerits.js";
@@ -125,7 +125,7 @@ export const RewardsMixin = (Base) =>
       </div>`;
     }
 
-    // ------------------------------------------------------------ Mesada pelos pontos (services/mesada.js)
+    // ------------------------------------------------------------ Mesada pelos pontos (services/allowance.js)
 
     /** Quanto falta para o que a pessoa quer comprar (o cofrinho do GerencIA), com a barra. */
     _mesadaFalta(m) {

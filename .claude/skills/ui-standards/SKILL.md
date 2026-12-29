@@ -60,7 +60,7 @@ sai da escala.
 1. **Título de grupo em MAIÚSCULAS espaçadas, pequeno e cinza** (`text-transform: uppercase` + `letter-spacing`). O título de grupo é o da tabela. Maiúsculas só no «· OLÁ, NOME» do alto e
    nas marcas do relatório e do Sobre.
 2. **Ícone em cima do texto** num botão de escolha, com a letra menor, ao lado de botões com o ícone ao lado. Sem lugar, quem
-   resolve é o `semcorte.js`: o texto quebra entre as palavras, a letra da fileira desce até 80% (nunca a menos de 12 px), e só
+   resolve é o `no-clipping.js`: o texto quebra entre as palavras, a letra da fileira desce até 80% (nunca a menos de 12 px), e só
    então a fileira toda perde os ícones (e a letra volta ao maior tamanho que cabe).
 3. **Tamanho de letra avulso**: meio pixel, `em`, `rem`, `clamp` num texto comum, um tamanho fora
    da escala ou o mesmo papel com dois tamanhos na mesma tela.
@@ -96,7 +96,7 @@ sai da escala.
    `reference/measures.md`) e o nome de cada linha sai inteiro, na linha de baixo quando não cabe (nunca «…»). Com 1000 px, o
    notebook com a barra lateral à vista: a grade numa linha só quando cabe, nenhuma fileira
    espremida e os Filtros abertos sem empurrar a lista para fora da tela.
-6. Janela nova: entra na lista do teste do pé de cada app (o `pe.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
+6. Janela nova: entra na lista do teste do pé de cada app (o `window_footer.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
    à vista e se nada fica por baixo dele.
 7. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
 8. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.

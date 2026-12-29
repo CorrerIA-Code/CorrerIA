@@ -474,7 +474,7 @@ describe("round trip: store -> backup ZIP -> import -> store", () => {
   });
 });
 
-// 1.194.0 (o CI: «94.98% branch coverage does not meet threshold of 95%»): os caminhos que faltavam
+// Os caminhos que faltavam
 describe("data.js: os caminhos que faltavam", () => {
   it("o .zip quebrado não tem entradas; a versão sem nome; o evento sem data nem calendário; o calendário só de espaços", () => {
     assert.deepEqual(zipEntries(Buffer.from("PK\u0003\u0004 isto não é um zip de verdade")), []);

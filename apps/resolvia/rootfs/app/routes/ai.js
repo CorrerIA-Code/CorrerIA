@@ -1,6 +1,6 @@
 // A IA pela tela: a leitura de mensagens e fotos, a Conversa, o Falar e os pedidos do WebSocket.
-import { paraTela, NAO_DEU } from "../integrations/frase.js";
-import * as memoriaIa from "../shared/memoria-ia.js";
+import { paraTela, NAO_DEU } from "../integrations/error-phrase.js";
+import * as memoriaIa from "../shared/ai-memory.js";
 import { readRaw, MAX_VOICE_BYTES } from "../shared/voice.js";
 import { log, sendJson } from "../shared/http.js";
 import { store, roomsOn, itemsOn, voice, usage, ai, correriaOn, MEMORIA_ARQ, correria, ages } from "../services/context.js";
@@ -56,7 +56,7 @@ export const aiRoutes = {
     return this.result(id, null);
   },
 
-  // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/memoria-ia.js)
+  // Mais › Configurações › Integrações › Memória da IA: uma memória só, da casa, de todos os apps (shared/ai-memory.js)
   ...Object.fromEntries(
     ["resolvia/memoria_ia/get", "resolvia/memoria_ia/add", "resolvia/memoria_ia/del"].map((tipo) => [
       tipo,

@@ -96,8 +96,8 @@
   "frontend/src/core/fonts.js",
   "frontend/src/shared/fonts.js"
  ],
- "frontend/src/screens/datapanel.js": [
-  "frontend/src/screens/datapanel.js",
+ "frontend/src/screens/data-panel.js": [
+  "frontend/src/screens/data-panel.js",
   "frontend/src/shared/data-panel.js"
  ],
  "rootfs/app/ai/ai.js": [
@@ -120,8 +120,8 @@
   "frontend/src/screens/suggest.js",
   "frontend/src/shared/now-order.js"
  ],
- "frontend/src/core/deeplink.js": [
-  "frontend/src/core/deeplink.js",
+ "frontend/src/core/deep-link.js": [
+  "frontend/src/core/deep-link.js",
   "frontend/src/shared/deep-links.js"
  ]
 }

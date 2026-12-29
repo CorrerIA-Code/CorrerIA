@@ -1,12 +1,12 @@
 """OdisseIA: os filmes, as séries, os livros e os jogos da casa, no Home Assistant ou no site do CorrerIA, só com a biblioteca padrão do Python.
 
-Os dados ficam no /data/odisseia.db (banco.py; com rev: cada gravação soma 1, e a tela vê pelo /api/rev), as capas em /data/capas, as
+Os dados ficam no /data/odisseia.db (database.py; com rev: cada gravação soma 1, e a tela vê pelo /api/rev), as capas em /data/capas, as
 versões automáticas em /data/versoes, e a chave do TMDB e a conta do IGDB em /data/segredos.json (600; para a tela só volta o fim)."""
 import settings
-from shared import mudanca
+from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
-    mudanca.receber(settings.DATA_DIR, settings.SHARE_DIR, "odisseia", settings.log)
+    moved_app.receber(settings.DATA_DIR, settings.SHARE_DIR, "odisseia", settings.log)
 
 import base64
 import os
@@ -16,17 +16,17 @@ import traceback
 from urllib.parse import parse_qs, urlparse
 
 from shared.http_app import MIME, Pedido, Servidor
-from shared import acesso
-from shared import administra
-from services import assistidos as AS
-from shared import fala as FALA_M
-from ai import ferramentas_odisseia as ferramentas
-from ai import ia_odisseia as IA
-from shared import memoria_ia
-from helpers import planilha
-from services import regras as R
-from reports import relatorio_odisseia as relatorio
-from shared import seguranca
+from shared import access_control
+from shared import admin_only
+from services import watch_history as AS
+from shared import speech_text as FALA_M
+from ai import tools_odisseia as ferramentas
+from ai import ai_odisseia as IA
+from shared import ai_memory
+from helpers import spreadsheet
+from services import title_rules as R
+from reports import report_odisseia as relatorio
+from shared import security
 from shared import ws_ha
 from ai import conversation
 from ai import requests_odisseia as requests
@@ -61,11 +61,11 @@ def recusa_dados(caminho, user_id):
     """Importar, restaurar e apagar tudo, só quem administra o Home
     Assistant; E mexer nas chaves da casa. None quando a rota é de todos ou a pessoa pode; senão, (status, frase)."""
     acao = SO_ADMIN.get(caminho)
-    return administra.recusa(lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), user_id, acao, settings.DEV) if acao else None
+    return admin_only.recusa(lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), user_id, acao, settings.DEV) if acao else None
 
 
 # Quem abre este app. Nasce para a casa toda
-ACESSO = acesso.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), dev=settings.DEV)
+ACESSO = access_control.Acesso(settings.DATA_DIR, os.path.dirname(settings.SHARE_DIR), os.path.basename(settings.SHARE_DIR), lambda comando: ws_ha.perguntar(settings.HA_WS, settings.TOKEN, comando), dev=settings.DEV)
 
 
 class Handler(Pedido):
@@ -77,7 +77,7 @@ class Handler(Pedido):
     server_version = "OdisseIA/" + settings.VERSAO
 
     def csp(self, corpo):
-        return seguranca.csp(corpo, img="https:")
+        return security.csp(corpo, img="https:")
 
     def usuario(self):
         return super().usuario() or ("u-ana" if settings.DEV and not settings.TOKEN else "")
@@ -156,7 +156,7 @@ class Handler(Pedido):
                     return self.enviar(404, {"erro": "Essa importação não está mais aberta. Escolha o arquivo de novo."})
                 return self.enviar(200, p.pagina(q["grupo"][0], int(de)))
             if c == "/api/dados/planilha":
-                return self.enviar(200, backup.exportar_planilha(), planilha.TIPO, {"Content-Disposition": f'attachment; filename="odisseia-lista-{settings.agora_iso()[:10]}.xlsx"'})
+                return self.enviar(200, backup.exportar_planilha(), spreadsheet.TIPO, {"Content-Disposition": f'attachment; filename="odisseia-lista-{settings.agora_iso()[:10]}.xlsx"'})
             if c == "/api/dados/banco":
                 nao = recusa_dados(c, str(self.headers.get("X-Remote-User-Id") or ""))
                 if nao:
@@ -175,7 +175,7 @@ class Handler(Pedido):
             if c == "/api/uso":
                 return self.enviar(200, requests.USO.resumo())
             if c == "/api/memoria-ia":
-                return self.enviar(200, {"lista": memoria_ia.ler(requests.MEMORIA_ARQ), "max": memoria_ia.MAX_FRASES})
+                return self.enviar(200, {"lista": ai_memory.ler(requests.MEMORIA_ARQ), "max": ai_memory.MAX_FRASES})
             if c == "/api/novidades/versao":  # O Novidades da versão, no Sobre
                 return self.enviar(200, {"versoes": settings.DA_VERSAO})
             if c == "/api/novidades":  # As Novidades dos jogos (Pesquisas da IA e a ficha do jogo)

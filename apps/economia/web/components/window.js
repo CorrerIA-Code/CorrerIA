@@ -42,7 +42,7 @@ export function abreJanela(tit, icDe, content, aoClicar, larga){
   // No computador, o foco vai para a janela (o Tab seguinte é o primeiro campo dela), não fica na tela de trás
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){ var jn = document.querySelector('#janela .janela'); if (jn){ jn.tabIndex = -1; jn.focus({preventScroll:true}); } }
 }
-// O Tab preso na janela de cima e as setas nas escolhas (o teclas.js, o mesmo em todos os apps): o dobrartudo.js. Nas janelas também, numa
+// O Tab preso na janela de cima e as setas nas escolhas (o keyboard-keys.js, o mesmo em todos os apps): o fold-all.js. Nas janelas também, numa
 // linha no alto
 if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.jn-corpo', topo: '.jn-cab', cabecas: '.jn-campo.dobravel > [aria-expanded]' }] });
 // Por um instante, as quatro abas das Configurações à vista, e o Abrir tudo e o Fechar tudo tocam em todos os cartões
@@ -50,7 +50,7 @@ document.addEventListener('dobrartudo-todas', function(e){
   if (e.detail.liga) CONFIG_ABAS.forEach(function(x){ $('mp-' + x).hidden = false; });
   else aplicaBuscaCfg();
 });
-// O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o abanova.js, o mesmo em todos os apps), pelo
+// O botão do meio do mouse (ou Ctrl + clique) numa linha da barra lateral abre a tela numa aba nova (o new-tab.js, o mesmo em todos os apps), pelo
 // painel do Home Assistant (/app/<slug>/<caminho>), que passa o resto do endereço por mensagem (home-assistant/properties); a tela abre depois de os
 // dados chegarem
 if (window.abaNova) window.abaNova.ligar(document);
@@ -67,7 +67,7 @@ if (window.abaNova) window.abaNova.ligar(document);
   $('syncEnt').setAttribute('aria-label', 'Lista de tarefas');
 })();
 window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
-// Sem o ícone, a linha de baixo, a letra menor (o semcorte.js, o mesmo em todos os apps)
+// Sem o ícone, a linha de baixo, a letra menor (o no-clipping.js, o mesmo em todos os apps)
 if (window.semCorte) window.semCorte.observar(document, { botoes: '.seg > button, .btn, .ghost.big, .i-actions > .ic-btn, .pick, .chip' });
 if (window.parent !== window && !NOVO) {
   var abrirCaminho = function(p){

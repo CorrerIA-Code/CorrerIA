@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer
 
 from tests.base import AppFalso, apagar_pasta, diz_quem_administra, importar_servidor, pelo_painel, remover
 from tests.fake_spotify import ALBUM, ANA, BETO, CLIENT, CONTENT, EPISODE, PLAYLIST, TRACK, TV, FakeSpotify
-from tests.test_servidor import IAFalsa, pedir_url
+from tests.test_server import IAFalsa, pedir_url
 S = importar_servidor()
 import context  # noqa: E402
 from integrations import spotify_account as A, spotify_player as P  # noqa: E402

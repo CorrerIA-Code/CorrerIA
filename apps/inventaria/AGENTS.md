@@ -14,7 +14,7 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 - **A tela** é em Lit, no DOM comum (`` html`…` `` e `desenhar`; o jeito e as armadilhas: `docs/technical/screens-lit.md`, na raiz), em partes por assunto na `web/`
   (`core`, `api`, `helpers`, `components`, `screens`, `styles`). O `tools/build.py` junta tudo em `app/web/`, a partir do `web/main.js` e, no CSS, do `web/order.json`: não
   edite os gerados. A prévia usa a mesma tela: se a mudança depende do servidor, imite em `preview/preview.js`.
-- **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/banco.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `DO_BANCO`.
+- **Os dados** ficam no banco `/data/inventaria.db` (`shared/python/database.py`) e as fotos em JPG. Um arquivo novo de dados da casa entra no `DOCS` e no `DO_BANCO`.
 - **Quem abre**: nasce só para quem administra, porque o inventário tem os valores da casa. É conferido a cada pedido (`liberado()`, chamado no
   `dispatch`). O caminho para outro app passa pelo `de_quem_abre`.
 
@@ -23,7 +23,7 @@ por IA, fotos da internet, novidades dos produtos, Conversar e Falar.
 - O inventário de verdade (itens, valores, fotos, cômodos) nunca entra no repositório: nem em teste, exemplo, captura ou commit. Use a casa inventada
   (`tests/fixtures/home`, `tools/demo.py`), e a pasta `seed/` fica vazia.
 - **Nunca guarde IMEI, número de série ou telefone.** Quem tira é o `tirar_ids` (`helpers/text_inventaria.py`), no `build_item` e no `update_item`; uma entrada nova de
-  texto (rota, ferramenta, resposta da IA) passa por ele, com um teste no `test_u_nota_1216`.
+  texto (rota, ferramenta, resposta da IA) passa por ele, com um teste no `test_u_no_serial_numbers`.
 - **O valor que a pessoa informou é dela**: nada (script, migração, IA) muda um valor gravado sem ela pedir.
 - Antes de cada push, o diff conferido: nomes, valores e números que não sejam da casa de teste.
 
@@ -47,7 +47,7 @@ python3 server.py`. `INV_PORT` muda a porta; `INV_URL_INTERNA` é o endereço qu
 | `INV_HOJE` (AAAA-MM-DD) | o «hoje» das novidades (os testes usam 2026-11-04, para os exemplos não envelhecerem) |
 | `INV_NEWS_TICK` (segundos; 1800 de início) | de quanto em quanto tempo o servidor olha se está na hora de conferir as novidades |
 
-A prévia: `tools/build_preview.py`. As capturas do README: `tools/shots_readme.py`. O ícone e a marca: `tools/make_logo.py`.
+A prévia: `tools/build_preview.py`. As capturas do README: `tools/readme_shots.py`. O ícone e a marca: `tools/make_logo.py`.
 
 ## O que mais escapa aqui
 
@@ -59,7 +59,7 @@ A prévia: `tools/build_preview.py`. As capturas do README: `tools/shots_readme.
 - **As chaves da casa**: gravar, trocar ou apagar é só de quem administra (`mexe_em_chave`).
 - **O que depende de outro app diz por quê** quando ele não compartilha; nunca some calado.
 - Mudou as rotas `/api/integracao/*`? O GerencIA, o ResolvIA, o CronologIA e o EconomIA leem daqui: rode os testes deles (a skill `testing`).
-- Tela ou janela nova entra em `tests/e2e/e2e_telas.py`; janela nova, também no `JANELAS` do `e2e_pe.py`.
+- Tela ou janela nova entra em `tests/e2e/e2e_screens.py`; janela nova, também no `JANELAS` do `e2e_window_footer.py`.
 
 ## Vai mexer em quê → leia isto
 

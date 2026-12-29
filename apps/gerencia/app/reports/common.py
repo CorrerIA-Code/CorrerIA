@@ -1,5 +1,5 @@
 """O que os três relatórios têm igual: os ícones, os cartões do alto e o pé do PDF."""
-from shared import pdf_partes
+from shared import pdf_parts
 import html
 import math
 from shared import pdf
@@ -18,7 +18,7 @@ ICONE_SVG = ('<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><rect width
 # no fim do relatório, a marca CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA): o raio no
 # quadrado inclinado na cor do app, Correr IA Code e DESENVOLVIMENTO DE SOFTWARES
 MARCA = ('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M'
-         + "L".join(f"{x} {y}" for x, y in pdf_partes.RAIO) + 'Z"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b>'
+         + "L".join(f"{x} {y}" for x, y in pdf_parts.RAIO) + 'Z"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b>'
          '<small>desenvolvimento de softwares</small></span></footer>')
 # Baixar PDF: a página fica num quadro da página do Home Assistant, e o app dele no Android só baixa o que a página de cima pede. O link vai
 # para lá e é clicado (mesma origem, pelo ingress); sem isso, o link baixa daqui mesmo. Igual no ResolvIA e no InventarIA.
@@ -84,7 +84,7 @@ PDF_TXT, PDF_MUT, PDF_LIN, PDF_LIN2 = (0.08, 0.10, 0.13), (0.36, 0.40, 0.45), (0
 
 
 def _pdf_cartao(doc, M, W, COR, LETRA, titulo, linha):
-    return pdf_partes.alto(doc, M, W, COR, LETRA, "Gerenc", "finanças", titulo, [linha], _icone_pdf) + 14
+    return pdf_parts.alto(doc, M, W, COR, LETRA, "Gerenc", "finanças", titulo, [linha], _icone_pdf) + 14
 
 
 ICONES_REL.update({

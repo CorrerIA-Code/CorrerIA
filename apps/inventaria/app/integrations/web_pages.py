@@ -1,5 +1,5 @@
 """Abrir uma página da internet e achar as fotos dela."""
-from shared import central_ia
+from shared import central_ai
 import contextlib
 import html
 import http.client
@@ -50,7 +50,7 @@ SEARCH_HOWTO = ("Na Anthropic, ligue \"Enable web search\" nas opções da taref
 def como_buscar(entity: str) -> str:
     """O que fazer quando a IA respondeu sem a busca na web: pelo Home Assistant, ligar a busca na IA de lá; Pelo CorrerIA, a busca já vai ligada no
     pedido (o pesquisar), e só resta tentar de novo."""
-    return "Tente de novo." if central_ia.eh_central(entity) else SEARCH_HOWTO
+    return "Tente de novo." if central_ai.eh_central(entity) else SEARCH_HOWTO
 
 
 class WebError(Exception):

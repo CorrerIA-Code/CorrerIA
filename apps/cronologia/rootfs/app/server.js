@@ -10,14 +10,14 @@
 import "./receive.js";
 import http from "node:http";
 import { comLembrancas } from "./ai/ai.js";
-import * as memoriaIa from "./shared/memoria-ia.js";
-import { Rotas } from "./services/hora-de-sair.js";
-import { Limpeza } from "./services/diarista.js";
+import * as memoriaIa from "./shared/ai-memory.js";
+import { Rotas } from "./services/leave-notice.js";
+import { Limpeza } from "./services/cleaner.js";
 import { ROTA as FERRAMENTAS_ROTA } from "./shared/correria.js";
-import { MANUAL } from "./ai/ferramentas.js";
+import { MANUAL } from "./ai/tools.js";
 // the version is written only in config.yaml (copied into the image next to this file)
 import { VERSION } from "./helpers/version.js";
-import { naoAbre } from "./services/por-pessoa.js";
+import { naoAbre } from "./services/per-person.js";
 import { allowed, encerraCom, log, parseUrl, SEC_HEADERS, semEndereco } from "./shared/http.js";
 import { ouveTelas } from "./shared/session.js";
 import {
@@ -62,7 +62,7 @@ const grava = (m) => /^calendar\/event\/(create|update|delete)$/.test(m.type) ||
 const mandar = ha.send.bind(ha);
 ha.send = async (msg, limite) => {
   const out = await (!ha.ready && (semHA.getStore() || {}).aberto && grava(msg) ? ha.sendNow(msg, limite) : mandar(msg, limite));
-  home.longe.mandou(msg); // a manutenção que foi para daqui a 3 anos segue na lista (data/longe.js)
+  home.longe.mandou(msg); // a manutenção que foi para daqui a 3 anos segue na lista (data/far-events.js)
   return out;
 };
 /** De minuto em minuto: quem abre outro app mudou lá, e a tela aberta aqui acompanha. */
@@ -166,7 +166,7 @@ ai.ligado = () => ferramentas._opcoes();
 ha.subscribe({ type: "subscribe_events", event_type: "mobile_app_notification_action" }, (ev) => lembrar.chegou(ev && ev.data).catch((err) => log.warn(`Lembrete: ${err.message}`)));
 setInterval(() => lembrar.tick().catch((err) => log.warn(`Lembretes: ${err.message}`)), 60 * 1000);
 setInterval(() => nextSensor.publish().catch(() => {}), 5 * 60000);
-// 1.198.0 (sensores.md, SE-VA2, como o CorrerIA 1.138.0): o Home Assistant que reiniciou esquece os sensores; a cada 5
+// O Home Assistant que reiniciou esquece os sensores; a cada 5
 // minutos, o de remédios sumido manda todos de novo, também o próximo compromisso e o do Uso da IA
 setInterval(() => {
   home

@@ -12,7 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 COPY app /app
 # a versão fica só no config.yaml: o servidor lê daqui
 COPY config.yaml /app/config.yaml
-# as novidades da versão, no Mais › Sobre (novidades.py)
+# as novidades da versão, no Mais › Sobre (release_notes.py)
 COPY CHANGELOG.md /app/CHANGELOG.md
 # o manual, para a Conversa responder «Como faço para…?» (manual.py)
 COPY DOCS.md /app/DOCS.md

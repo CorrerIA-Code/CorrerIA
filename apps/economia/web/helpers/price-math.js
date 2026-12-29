@@ -94,7 +94,7 @@ export function itemDe(produto){
   return Object.assign(out, {base:Object.assign({}, cru.base, {quantidade:q}), precos:novosP, tamanhos:novosT, links:links});
 }
 // onde comprar: o link que a busca trouxe ou, sem ele, a busca do produto na própria loja
-// 1.36.12: o link que a IA dá para um marketplace (Americanas, Amazon, Magalu…) muitas vezes não abre o produto (um
+// O link que a IA dá para um marketplace (Americanas, Amazon, Magalu…) muitas vezes não abre o produto (um
 // anúncio inventado ou fora do ar: "nenhum resultado encontrado"). Nele, só o de um anúncio do Mercado Livre (MLB…) ou
 // da Shopee vale; o resto vira Procurar, na busca do próprio marketplace
 export function linkDoMkt(id, u){

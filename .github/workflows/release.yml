@@ -51,13 +51,14 @@ jobs:
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
     env:
-      APP: ${{ matrix.app }}
+      FOLDER: ${{ matrix.folder }}
       VERSION: ${{ matrix.version }}
       IMAGE: ${{ matrix.image }}
       ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        if: startsWith(matrix.folder, 'apps/') # um extra não tem tela nem cópias de shared/ para montar
         with:
           app: ${{ matrix.app }}
       - name: Build
@@ -65,18 +66,18 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           # o Dockerfile do processador, quando o app tem um só para ele (o CorrerIA, com o Chrome virtual)
-          file="apps/$APP/Dockerfile"; if [ -f "$file.$ARCH" ]; then file="$file.$ARCH"; fi
+          file="$FOLDER/Dockerfile"; if [ -f "$file.$ARCH" ]; then file="$file.$ARCH"; fi
           # o que não mudou desde a última imagem (:ultima-…) sai dela: a casa baixa só o pedaço novo
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker build --pull --provenance=false --cache-from "$IMAGE:ultima-$ARCH" --cache-to type=inline \
             -f "$file" -t "$IMAGE:$VERSION-$ARCH" -t "$IMAGE:ultima-$ARCH" \
             --label io.hass.version="$VERSION" --label io.hass.type=app --label io.hass.arch="$ARCH" \
-            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "apps/$APP"
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "$FOLDER"
           docker image ls "$IMAGE"
       - name: Start it and check that it answers
-        run: sudo bash .github/scripts/start-image.sh "apps/$APP" "$IMAGE:$VERSION-$ARCH"
+        run: sudo bash .github/scripts/start-image.sh "$FOLDER" "$IMAGE:$VERSION-$ARCH"
       - name: Checks only this module has
-        run: if [ -f "apps/$APP/tests/image.sh" ]; then bash "apps/$APP/tests/image.sh" "$IMAGE:$VERSION-$ARCH" "$ARCH"; fi
+        run: if [ -f "$FOLDER/tests/image.sh" ]; then bash "$FOLDER/tests/image.sh" "$IMAGE:$VERSION-$ARCH" "$ARCH"; fi
       - name: Push to the registry
         run: |
           for tag in "$VERSION" ultima; do
@@ -107,7 +108,7 @@ jobs:
           echo "$APPS" | jq -r '.[] | "\(.image) \(.version)"' | while read -r image version; do
             docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-aarch64"
           done
-          python3 tools/ci_plan.py --images | tee missing.txt
+          python3 tools/ci_plan.py --missing | tee missing.txt
           if ! grep -q '^apps=\[\]$' missing.txt; then
             echo "::error title=A versão não saiu::Uma imagem não baixa sem senha. O pacote é público? (a página dele no GitHub: Package settings, Change visibility)"; exit 1
           fi

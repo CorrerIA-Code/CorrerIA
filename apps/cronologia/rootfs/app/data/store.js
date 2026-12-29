@@ -1,4 +1,4 @@
-// CronologIA keeps in the banco (/data/cronologia.db; shared/banco.js, 1.262.0) how the calendars look (name,
+// CronologIA keeps in the banco (/data/cronologia.db; shared/database.js, 1.262.0) how the calendars look (name,
 // color, hidden), the app settings (people and phone alerts too), which
 // doses/chores/bills were marked done, and what was already sent to phones.
 // Events stay in Home Assistant.
@@ -6,31 +6,31 @@ import { cleanTown, ufDe } from "../integrations/inmet.js";
 import fs from "node:fs";
 import path from "node:path";
 import { actor } from "../helpers/actor.js";
-import { tirar } from "../shared/dados-aviso.js";
-import { bancoDoApp } from "./tabelas.js";
+import { tirar } from "../shared/data-notice.js";
+import { bancoDoApp } from "./tables.js";
 import { cleanAway, mirrorLists, NOW_CARDS, nowOrder, deOutra, foldText, ymdOf } from "../services/kinds.js";
 import { VERSION_RE } from "./data.js";
 import { dadosSeguem, msDaVez } from "./series.js";
-import { PERFIS, KEY_RE, MAX_MED_INFO, cleanSaved } from "../ai/medinfo.js";
-import { cleanEstoque, tira, soma } from "../services/estoque.js";
-import { limpaVez } from "../services/reveza.js";
-import { limpaAvisar } from "../services/agenda-avisa.js";
-import { cleanChegar } from "../services/sair.js";
+import { PERFIS, KEY_RE, MAX_MED_INFO, cleanSaved } from "../ai/medicine-info.js";
+import { cleanEstoque, tira, soma } from "../services/medicine-stock.js";
+import { limpaVez } from "../services/take-turns.js";
+import { limpaAvisar } from "../services/calendar-notices.js";
+import { cleanChegar } from "../services/leave-time.js";
 import { cleanShowOnly } from "../integrations/football.js";
-import { limpaDiarista, limpaFaxina } from "../services/diarista-regras.js";
-import { limpaVacinas } from "../services/vacinas-regras.js";
-import { limpaDocs } from "../services/documentos-regras.js";
-import { limpaAlergias } from "../services/alergias.js";
-import { limpaMarcas, limpaMedidas, limpaOpcoes } from "../services/medidas-regras.js";
-import { limpaCarros, limpaPostos, limpaSaidos } from "../services/carro-regras.js";
-import { limpaEtiquetas } from "../integrations/etiquetas.js";
-import { limpaAparelhos } from "../integrations/aparelhos.js";
-import { limpaPreparos } from "../services/preparos-regras.js";
-import { limpaContagens } from "../services/contagem.js";
-import { limpaFolhas } from "../integrations/como.js";
-import { limpaMalas } from "../services/mala.js";
+import { limpaDiarista, limpaFaxina } from "../services/cleaner-rules.js";
+import { limpaVacinas } from "../services/vaccine-rules.js";
+import { limpaDocs } from "../services/document-rules.js";
+import { limpaAlergias } from "../services/allergies.js";
+import { limpaMarcas, limpaMedidas, limpaOpcoes } from "../services/measure-rules.js";
+import { limpaCarros, limpaPostos, limpaSaidos } from "../services/car-rules.js";
+import { limpaEtiquetas } from "../integrations/touch-tags.js";
+import { limpaAparelhos } from "../integrations/devices.js";
+import { limpaPreparos } from "../services/preparation-rules.js";
+import { limpaContagens } from "../services/countdown.js";
+import { limpaFolhas } from "../integrations/how-to.js";
+import { limpaMalas } from "../services/travel-medicine.js";
 import { scoreEvery } from "../services/score.js";
-import { mesadaLimpa, filaLimpa } from "../services/mesada.js";
+import { mesadaLimpa, filaLimpa } from "../services/allowance.js";
 import { MAX_VERSIONS, StoreBase, stamp } from "../shared/store-base.js";
 
 export const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
@@ -45,7 +45,7 @@ export const LATE_MAX = 720; // Avisar de novo se não tomar, em minutos: 0 (nã
 const MEMO_BACK_MAX = 120; // Voltar para a folha de agora, em minutos
 export const KEEP_CHECKS_DAYS = 120; // as marcações de Feito e de Pular; o Relatório conta por elas e, antes disso, pelo histórico
 const KEEP_POINTS_DAYS = 400;
-const MAX_VEZ = 300; // de quantas rotinas que revezam o app guarda a vez (services/reveza.js)
+const MAX_VEZ = 300; // de quantas rotinas que revezam o app guarda a vez (services/take-turns.js)
 const MAX_GENTE = 100; // e quem já foi da casa, para saber quem saiu
 const MAX_LOG = 3000; // Extrato: every change to the points, newest last
 const LOG_TYPES = ["ganhou", "perdeu", "tirou", "desmarcou", "trocou", "voltou", "ajuste", "fechou"];
@@ -93,7 +93,7 @@ function cleanApp(raw) {
   if ("gerencia_on" in raw) out.gerencia_on = raw.gerencia_on ? true : null;
   Object.assign(out, cleanShowOnly(raw)); // o que aparece na agenda só para ver: o que sai no OdisseIA e os jogos do time
   // Google Health: a noite de cada pessoa no Agora (desligado de início) e o aparelho de cada uma: o id dele, ou false para não mostrar; sem
-  // escolha, o que tem o nome da pessoa (integrations/sono.js)
+  // escolha, o que tem o nome da pessoa (integrations/sleep.js)
   if ("sono_on" in raw) out.sono_on = raw.sono_on ? true : null;
   if ("sono_de" in raw) {
     const de = {};
@@ -103,7 +103,7 @@ function cleanApp(raw) {
     }
     out.sono_de = Object.keys(de).length ? de : null;
   }
-  // CorrerIA: the WhatsApp, the Claude and the Gemini read and change the agenda (ai/ferramentas.js); off by default,
+  // CorrerIA: the WhatsApp, the Claude and the Gemini read and change the agenda (ai/tools.js); off by default,
   // and apart from Usar IA (the AI that thinks is the CorrerIA's)
   if ("correria_on" in raw) out.correria_on = raw.correria_on ? true : null;
   // MemorIA: the trechos of now (and the next two) in Agora, of whoever is looking (off by default)
@@ -116,8 +116,8 @@ function cleanApp(raw) {
     out.todo_hidden = ids.length ? ids : null;
   }
   if ("todo_off_calendar" in raw) out.todo_off_calendar = raw.todo_off_calendar ? true : null;
-  // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/reports/graficos-relatorio.js)
-  // 1.230.0: e os do Relatório (e do PDF), os ids de reports/relatorio-textos.js
+  // A ordem dos cartões dos Gráficos e os escondidos (Gráficos › Ordem dos cartões) (os ids de frontend/src/screens/reports/charts-report.js)
+  // E os do Relatório (e do PDF), os ids de reports/report-texts.js
   for (const k of ["charts_order", "charts_hidden", "relatorio_ordem", "relatorio_ocultos"])
     if (k in raw) {
       const ids = Array.isArray(raw[k]) ? [...new Set(raw[k].filter((x) => typeof x === "string" && /^[a-z][a-z0-9-]{0,29}$/.test(x)))].slice(0, 30) : [];
@@ -166,7 +166,7 @@ function cleanApp(raw) {
   }
   // Mais › Configurações › Opções › Feriados: on unless turned off (false); null = back to on
   if ("feriados" in raw) out.feriados = raw.feriados === false ? false : null;
-  // 1.193.0 (os Anexos): Opções › Anexos › Permitir mandar receitas ao Gemini Notebook (dado de saúde: desligado de início): a pessoa do calendário
+  // Opções › Anexos › Permitir mandar receitas ao Gemini Notebook (dado de saúde: desligado de início): a pessoa do calendário
   // fica sabendo quando outra muda um compromisso dela
   if ("agenda_mudou" in raw) out.agenda_mudou = raw.agenda_mudou === true ? true : null;
   if ("tempo_on" in raw) out.tempo_on = raw.tempo_on === true ? true : null;
@@ -241,9 +241,9 @@ function cleanApp(raw) {
       // The calendar of the person (a new appointment of theirs goes there); false: none (not the one by name)
       if (v && typeof v.cal === "string" && /^calendar\.[a-z0-9_]{1,120}$/.test(v.cal)) people[n].cal = v.cal;
       else if (v && v.cal === false) people[n].cal = false;
-      // A cor da pessoa ou do pet (Mais › Família), um id da paleta; sem ela, a do calendário (helpers/cores.js)
+      // A cor da pessoa ou do pet (Mais › Família), um id da paleta; sem ela, a do calendário (helpers/colors.js)
       if (v && COLORS.includes(v.cor)) people[n].cor = v.cor;
-      // O nascimento e as vacinas (services/vacinas-regras.js)
+      // O nascimento e as vacinas (services/vaccine-rules.js)
       if (v && (v.nasc || v.vac || v.vacx)) Object.assign(people[n], limpaVacinas(v));
       const docs = limpaDocs(v && v.docs);
       if (docs.length) people[n].docs = docs;
@@ -375,11 +375,11 @@ function normalize(raw, strict = false) {
   out.away_cal = { splits: Array.isArray(ac.splits) ? ac.splits.filter((x) => x && CAL_RE.test(x.cal || "") && Array.isArray(x.starts)) : [], moved: Array.isArray(ac.moved) ? ac.moved.filter((x) => x && CAL_RE.test(x.cal || "") && x.from && x.to) : [] };
   for (const [k, v] of Object.entries(out.checks)) if (!v || typeof v !== "object" || !Number.isFinite(Date.parse(v.at))) delete out.checks[k];
   out.kind_cals = Array.isArray(raw.kind_cals) ? raw.kind_cals.filter((id) => CAL_RE.test(id)) : [];
-  // Os dias das manutenções e das rotinas que voltam depois de feitas (data/longe.js); sem ele, o app procura de novo
+  // Os dias das manutenções e das rotinas que voltam depois de feitas (data/far-events.js); sem ele, o app procura de novo
   for (const [id, v] of Object.entries(obj(raw.longe))) {
     if (CAL_RE.test(id) && v && Array.isArray(v.dias)) out.longe[id] = { dias: v.dias.filter((d) => YMD_RE.test(d)), varrido: YMD_RE.test(v.varrido || "") ? v.varrido : "" };
   }
-  // As trocas de evento que ainda não acabaram, e de qual uid veio qual (data/trocar.js)
+  // As trocas de evento que ainda não acabaram, e de qual uid veio qual (data/swap-event.js)
   const lista = (v, vale) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object" && vale(x));
   out.trocas = lista(raw.trocas, (t) => CAL_RE.test(t.cal || "") && CAL_RE.test(t.para || "") && t.uid && obj(t.antes).start && obj(t.depois).start);
   out.caminho = lista(raw.caminho, (c) => typeof c.de === "string" && typeof c.para === "string");
@@ -393,21 +393,21 @@ function normalize(raw, strict = false) {
     const e = KEY_RE.test(k) ? cleanEstoque(v) : null;
     if (e) out.estoque[k] = e;
   }
-  out.avisar = limpaAvisar(raw.avisar); // O Avisar antes de cada compromisso (services/agenda-avisa.js)
-  out.faxina = limpaFaxina(raw.faxina); // O que o dia da diarista já fez (services/diarista.js)
-  out.medidas = limpaMedidas(raw.medidas); // Peso, pressão e temperatura (services/medidas.js)
+  out.avisar = limpaAvisar(raw.avisar); // O Avisar antes de cada compromisso (services/calendar-notices.js)
+  out.faxina = limpaFaxina(raw.faxina); // O que o dia da diarista já fez (services/cleaner.js)
+  out.medidas = limpaMedidas(raw.medidas); // Peso, pressão e temperatura (services/measures.js)
   out.medidas_cel = limpaMarcas(raw.medidas_cel); // e a última que cada celular mandou
-  out.carros = limpaCarros(raw.carros); // Os carros e as leituras do painel (services/carros.js)
+  out.carros = limpaCarros(raw.carros); // Os carros e as leituras do painel (services/cars.js)
   out.carros_dia = limpaPostos(raw.carros_dia); // e o dia em que o app pôs cada manutenção deles
   out.carros_saidos = limpaSaidos(raw.carros_saidos); // Os que saíram da lista e ainda voltam
-  out.sair = limpaAvisar(raw.sair, cleanChegar); // Quanto antes chegar (services/hora-de-sair.js)
-  out.aparelhos = limpaAparelhos(raw.aparelhos); // O aparelho que marca a rotina (integrations/aparelhos.js)
-  out.preparos = limpaPreparos(raw.preparos); // Os modelos e os preparativos de cada compromisso (services/preparos.js)
-  out.contagens = limpaContagens(raw.contagens); // Os dias que faltam (services/contagem.js)
-  out.folhas = limpaFolhas(raw.folhas); // A folha do MemorIA que explica cada rotina (integrations/como.js)
-  out.malas = limpaMalas(raw.malas); // Os remédios que já foram para a mala (services/mala.js)
-  out.etiquetas = limpaEtiquetas(raw.etiquetas); // A Etiqueta de encostar (integrations/etiquetas.js)
-  // De quem é a vez em cada rotina que reveza (services/reveza.js)
+  out.sair = limpaAvisar(raw.sair, cleanChegar); // Quanto antes chegar (services/leave-notice.js)
+  out.aparelhos = limpaAparelhos(raw.aparelhos); // O aparelho que marca a rotina (integrations/devices.js)
+  out.preparos = limpaPreparos(raw.preparos); // Os modelos e os preparativos de cada compromisso (services/preparations.js)
+  out.contagens = limpaContagens(raw.contagens); // Os dias que faltam (services/countdown.js)
+  out.folhas = limpaFolhas(raw.folhas); // A folha do MemorIA que explica cada rotina (integrations/how-to.js)
+  out.malas = limpaMalas(raw.malas); // Os remédios que já foram para a mala (services/travel-medicine.js)
+  out.etiquetas = limpaEtiquetas(raw.etiquetas); // A Etiqueta de encostar (integrations/touch-tags.js)
+  // De quem é a vez em cada rotina que reveza (services/take-turns.js)
   for (const [id, v] of Object.entries(obj(raw.vez)).slice(-MAX_VEZ)) {
     const x = limpaVez(v);
     if (x) out.vez[id.slice(0, 600)] = x;
@@ -456,9 +456,9 @@ export class Store extends StoreBase {
   constructor(dir, log) {
     super();
     this.data = empty();
-    this.anexos = null; // o data/arquivos.js: a cópia de antes leva os anexos
+    this.anexos = null; // o data/attached-files.js: a cópia de antes leva os anexos
     const { raw, nova, porque, ocupado } = this._abre(dir, log, "cronologia", bancoDoApp);
-    // 1.130.2 (PADROES.md, «De início, o básico»): sem os dados, é uma instalação nova (o server.js desliga o aviso dos remédios
+    // Sem os dados, é uma instalação nova (o server.js desliga o aviso dos remédios
     // nela; uma casa que já usava fica como estava)
     if (nova) this.nova = true;
     // Os dados que não abrem ficam guardados ao lado, e o app abre com o que há de mais novo que abre; sem nada, vazio e sem
@@ -736,7 +736,7 @@ export class Store extends StoreBase {
   setParts(id, value) {
     if (typeof id !== "string" || !id || id.length > 600) fail("item inválido");
     const p = cleanParts(value);
-    if (p && deOutra(this.data.parts[id], p)) id = p.de; // 1.222.0 (o Desfazer): o lugar do nome já é de outra rotina
+    if (p && deOutra(this.data.parts[id], p)) id = p.de; // O lugar do nome já é de outra rotina
     if (p) this.data.parts[id] = p;
     else delete this.data.parts[id];
     // a part nobody finished in 30 days is forgotten
@@ -745,7 +745,7 @@ export class Store extends StoreBase {
     this.save();
   }
 
-  /** De quem é a vez numa rotina que reveza ({nome, i, rotina}; services/reveza.js). As mexidas há mais tempo saem. */
+  /** De quem é a vez numa rotina que reveza ({nome, i, rotina}; services/take-turns.js). As mexidas há mais tempo saem. */
   setVez(id, value) {
     if (typeof id !== "string" || !id || id.length > 600) fail("item inválido");
     const { vez } = this.data;
@@ -756,7 +756,7 @@ export class Store extends StoreBase {
     this.save();
   }
 
-  /** Guarda quem é da casa hoje e diz quem já foi e não é mais (sai da ordem de quem se reveza; services/reveza.js). */
+  /** Guarda quem é da casa hoje e diz quem já foi e não é mais (sai da ordem de quem se reveza; services/take-turns.js). */
   conhece(nomes) {
     const [hoje, antes] = [nomes, this.data.gente].map((l) => new Set(l.map(foldText)));
     const novos = nomes.filter((n) => !antes.has(foldText(n)));
@@ -1004,7 +1004,7 @@ export class Store extends StoreBase {
     this.save();
   }
 
-  /** A mesada (services/mesada.js): o período pago até o dia ate, e o que vai para o cofrinho no GerencIA. */
+  /** A mesada (services/allowance.js): o período pago até o dia ate, e o que vai para o cofrinho no GerencIA. */
   guardarMesadas(novas, ate) {
     const sc = this.data.score;
     sc.mesadas = filaLimpa([...sc.mesadas.filter((m) => !novas.some((n) => n.ref === m.ref)), ...novas]);

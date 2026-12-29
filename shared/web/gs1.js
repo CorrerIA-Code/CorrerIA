@@ -1,4 +1,4 @@
-/* gs1.js: igual no InventarIA e no EconomIA (tools/iguais.py). O código novo das embalagens: um QR Code ou um quadradinho (DataMatrix)
+/* gs1.js: igual no InventarIA e no EconomIA. O código novo das embalagens: um QR Code ou um quadradinho (DataMatrix)
    que leva o EAN, a validade e o lote. window.gs1:
 
      gs1.ler(texto)      {ean, validade, lote, serie}, ou null quando o texto não é um código de produto. Entende o endereço

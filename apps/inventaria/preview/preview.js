@@ -6,7 +6,7 @@
   const DEF_CATS = [["eletronicos", "Eletrônicos"], ["moveis", "Móveis"], ["decoracao", "Decoração e arte"], ["colecao", "Colecionáveis"], ["cozinha", "Cozinha e bar"],
     ["texteis", "Tapetes e têxteis"], ["plantas", "Plantas"], ["livros", "Livros e jogos"], ["pets", "Pets"], ["saude", "Saúde"], ["vestuario", "Roupas e calçados"],
     ["utilidades", "Utilidades"], ["imoveis", "Imóveis"], ["veiculos", "Veículos"], ["outros", "Outros"]].map(([id, name]) => ({ id, name }));
-  // 1.100.0: cada categoria com uma cor da paleta (o com_cores do server.py)
+  // Cada categoria com uma cor da paleta (o com_cores do server.py)
   const CORES = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
   const comCores = (cats, cinza = (c) => c.id === "outros" || c.id === "c-outros") => {
     const livres = CORES.slice(0, -1).filter((k) => !cats.some((c) => c.cor === k));
@@ -14,39 +14,39 @@
     for (const c of cats) if (!CORES.includes(c.cor)) c.cor = cinza(c) ? "grafite" : livres.shift() || CORES[volta++ % 11];
     return cats;
   };
-  // 1.209.0: os cômodos também (o comodos_com_cor do server.py): as áreas no Grafite
+  // Os cômodos também (o comodos_com_cor do server.py): as áreas no Grafite
   const comodosComCor = (rooms) => comCores(rooms, (r) => !!r.kind);
   const corDe = (body) => { if (body.cor == null || body.cor === "") return null; if (!CORES.includes(body.cor)) fail("Escolha uma cor da paleta."); return body.cor; };
   const catsOf = (d) => { if (!Array.isArray(d.cats) || !d.cats.length) d.cats = clone(DEF_CATS); return comCores(d.cats); };
   const CATS = { has: (k) => ST.data && catsOf(ST.data).some((c) => c.id === k) };
-  // 1.82.0: as categorias dos consumíveis (à parte) e a duração estimada, como no server.py
+  // As categorias dos consumíveis (à parte) e a duração estimada, como no server.py
   const DEF_CCATS = [["c-limpeza", "Limpeza"], ["c-higiene", "Higiene e cuidados"], ["c-despensa", "Cozinha e despensa"], ["c-farmacia", "Farmácia"], ["c-pets", "Pets"],
     ["c-papelaria", "Escritório e papelaria"], ["c-manutencao", "Manutenção e reparos"], ["c-eletronicos", "Pilhas e eletrônicos"], ["c-carro", "Carro"], ["c-jardim", "Jardim"],
     ["c-outros", "Outros"]].map(([id, name]) => ({ id, name }));
   const ccatsOf = (d) => { if (!Array.isArray(d.consCats) || !d.consCats.length) d.consCats = clone(DEF_CCATS); return comCores(d.consCats); };
   const isCons = (d, rid) => (d.rooms.find((r) => r.id === rid) || {}).kind === "consumiveis";
-  // 1.115.0: à venda: true, false ou { price, note } → { at, price?, note? } (ou null), como o clean_sale do servidor
+  // À venda: true, false ou { price, note } → { at, price?, note? } (ou null), como o clean_sale do servidor
   const vendaDe = (v, antes) => {
     if (!v) return null;
     const o = typeof v === "object" ? v : {}, p = money(o.price), n = String(o.note || "").trim().slice(0, 200);
     if (typeof v !== "object" && antes) return antes;
     return { at: (antes && antes.at) || (typeof o.at === "string" && o.at) || new Date().toISOString(), ...(p > 0 ? { price: p } : {}), ...(n ? { note: n } : {}) };
   };
-  // 1.224.0: emprestado: { lentTo, lentAt } (ou nada), como o _empresta do servidor
+  // Emprestado: { lentTo, lentAt } (ou nada), como o _empresta do servidor
   const empDe = (b, antes = {}) => { const q = String(("lentTo" in b ? b.lentTo : antes.lentTo) || "").trim(); return q ? { lentTo: q, lentAt: b.lentAt || antes.lentAt || now().slice(0, 10) } : {}; };
-  // 1.114.0: «001234-5 2020» → { fipe, fipeYear } (ou null), como o clean_fipe do servidor
+  // «001234-5 2020» → { fipe, fipeYear } (ou null), como o clean_fipe do servidor
   const fipeDe = (t) => { const m = /(\d{6})\s*-?\s*(\d)(?!\d)(.*)$/.exec(String(t || "")), a = m && /(19[5-9]\d|20\d\d)/.exec(m[3]); return m && a ? { fipe: `${m[1]}-${m[2]}`, fipeYear: +a[1] } : null; };
-  // 1.91.0: os cômodos onde um consumível é usado: um id (o jeito de antes) ou uma lista; só os cômodos da casa
+  // Os cômodos onde um consumível é usado: um id (o jeito de antes) ou uma lista; só os cômodos da casa
   const usados = (d, v) => [...new Set([].concat(v || []))].filter((id) => d.rooms.some((x) => x.id === id && !x.kind)).slice(0, 40);
   const consCat = (d, k) => (ccatsOf(d).some((c) => c.id === k) ? k : "c-outros");
   const dur = (v) => { const n = Math.trunc(+v); return n > 0 && n <= 3650 ? n : 0; };
-  // 1.227.0: os aparelhos do Home Assistant (de exemplo) e, num item, a pilha e os aparelhos associados
+  // Os aparelhos do Home Assistant (de exemplo) e, num item, a pilha e os aparelhos associados
   const APARELHOS = [["d1", "Sensor da porta", "Marca X", "PX-1", "Sala", { tipo: "CR2032", n: 1 }], ["d2", "TV da sala", "Marca Y", "TV-55", "Sala", null], ["d3", "Lâmpada do teto", "Marca X", "LZ-9", "Quarto", null],
     ["d4", "Controle da garagem", "Marca Z", "", "Garagem", { tipo: "AA", n: 2 }], ["d5", "Aspirador", "Marca Z", "R-2", "", null]];
   const doAparelho = (it, b) => {
     if ("pilha" in b) { delete it.pilha; if (b.pilha && b.pilha.tipo) it.pilha = { tipo: String(b.pilha.tipo).trim(), n: +b.pilha.n || 1 }; }
     if ("ha" in b) { delete it.ha; if ((b.ha || []).length) it.ha = [...b.ha]; }
-    if ("pecas" in b) { delete it.pecas; if ((b.pecas || []).length) it.pecas = clone(b.pecas); } // 1.239.0: O que ele usa
+    if ("pecas" in b) { delete it.pecas; if ((b.pecas || []).length) it.pecas = clone(b.pecas); } // O que ele usa
     return it;
   };
   // 1.226.0, IN-R46: a validade (DD/MM/AAAA ou AAAA-MM-DD) e o lote da embalagem de um consumível, como o servidor
@@ -111,14 +111,14 @@
         : { cat: CATS.has(b.cat) ? b.cat : "outros", qty: String(b.qty || "1").trim() || "1", value: money(b.value) }),
       photos: Array.isArray(b.photos) ? [...b.photos] : [], ...(b.photoSrc && Object.keys(b.photoSrc).length ? { photoSrc: { ...b.photoSrc } } : {}),
       checked: !!b.checked, flag: (b.flag || "").trim() || null,
-      ...(r.kind !== "consumiveis" && /^\d{4}-\d{2}-\d{2}$/.test(b.warranty || "") ? { warranty: b.warranty } : {}), // 1.113.0: a Garantia até
-      ...(r.kind !== "consumiveis" && b.cat === "veiculos" && fipeDe(b.fipe) ? fipeDe(b.fipe) : {}), // 1.114.0: a Tabela FIPE de um veículo
+      ...(r.kind !== "consumiveis" && /^\d{4}-\d{2}-\d{2}$/.test(b.warranty || "") ? { warranty: b.warranty } : {}), // A Garantia até
+      ...(r.kind !== "consumiveis" && b.cat === "veiculos" && fipeDe(b.fipe) ? fipeDe(b.fipe) : {}), // A Tabela FIPE de um veículo
       ...(r.kind !== "consumiveis" ? { ...empDe(b), ...doAparelho({}, b), ...(b.brand ? { brand: b.brand } : {}), ...(b.model ? { model: b.model } : {}) } : {}),
       approx: true, source: b.source || "manual", createdAt: restore && b.createdAt ? b.createdAt : t, updatedAt: t,
     };
   }
   const bump = () => { ST.rev += 1; return ST.rev; };
-  // 1.224.0: Dados › Apagados (o apagados.py): o que saiu, para o Trazer de volta
+  // Dados › Apagados (o deleted_items.py): o que saiu, para o Trazer de volta
   ST.apagados = [];
   const apagou = (d, tipo, dado) => {
     const r = tipo === "item" ? room(d, dado.room) : null;
@@ -129,7 +129,7 @@
   // fotos enviadas na prévia ficam só na memória do navegador
   window.INV_PHOTO_STORE = (name, full, thumb) => { ST.blobs.set(name, { photos: URL.createObjectURL(full), thumbs: URL.createObjectURL(thumb) }); };
   window.INV_PHOTO_URL = (f, kind) => { const b = ST.blobs.get(f); return b ? b[kind] || b.photos : null; };
-  window.INV_ANEXO_URL = (f) => window.INV_PHOTO_URL(f, "photos"); // 1.225.0: a nota em imagem, no Relatório para o seguro
+  window.INV_ANEXO_URL = (f) => window.INV_PHOTO_URL(f, "photos"); // A nota em imagem, no Relatório para o seguro
   window.INV_EXPORT = () => OFF + "este botão baixa o arquivo para o seu computador.";
   window.INV_PRINT = OFF + "este botão baixa o PDF.";
 
@@ -183,14 +183,14 @@
         settings: { ai_entity: st.ai_entity, ai_search: st.ai_search, ai_chat: st.ai_chat || "", voice_stt: st.voice_stt, ai: st.ai !== false, zones: st.zones === true, ha_sensors: st.ha_sensors === true, news: st.news !== false, news_every: st.news_every || 0, news_notify: st.news_notify || "", bens: st.bens !== false, itens: st.itens !== false, consumiveis: st.consumiveis === true, cons_comodo: st.cons_comodo === true, correria: st.correria === true, accent: st.accent ?? null, accent_daily: st.accent_daily ?? null, news_hora: st.news_hora || "10:00", news_aviso: st.news_aviso === true, news_para: st.news_para || [], news_apps: st.news_apps === true, anexos: st.anexos === true, pecas: st.pecas === true, graficos_ordem: st.graficos_ordem || [], graficos_ocultos: st.graficos_ocultos || [],
           ...Object.fromEntries(["agora_ordem", "agora_ocultos", "relatorio_ordem", "relatorio_ocultos"].map((k) => [k, st[k] || []])), backup_auto: st.backup_auto !== false,
           garantia_aviso: st.garantia_aviso === true, garantia_hora: st.garantia_hora || "10:00", garantia_para: st.garantia_para || [] }, correria_uso: null,
-        notebook: { conectado: false, envios: {} }, // 1.180.0: sem o CorrerIA na prévia, o Mandar ao Gemini Notebook não aparece
-        // 1.179.5: sem o GerencIA e o EconomIA na prévia, o porquê no lugar do que depende deles (como no servidor)
+        notebook: { conectado: false, envios: {} }, // Sem o CorrerIA na prévia, o Mandar ao Gemini Notebook não aparece
+        // Sem o GerencIA e o EconomIA na prévia, o porquê no lugar do que depende deles (como no servidor)
         motivos: { valor_hoje: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.", receber: "O GerencIA não está compartilhando: ligue em GerencIA › Integrações com outros módulos.",
           ...(st.consumiveis === true ? { compras: "O EconomIA não está compartilhando: ligue em EconomIA › Opções › Reposição › Consumíveis do InventarIA." } : {}),
           memoria: "O MemorIA não está compartilhando: ligue em MemorIA › Integrações › InventarIA › Equipamentos do InventarIA." } };
     }
     if (method === "GET" && path === "api/rev") return { rev: ST.rev, correria_uso: null };
-    if (method === "GET" && path === "api/novidades") return { versoes: "%%NOVIDADES%%" }; // 1.223.0: a lista, posta pelo build_preview.py
+    if (method === "GET" && path === "api/novidades") return { versoes: "%%NOVIDADES%%" }; // A lista, posta pelo build_preview.py
     if (method === "POST" && path === "api/items") {
       const restore = !!body._restore;
       const it = build(d, body, restore);
@@ -204,7 +204,7 @@
       if (rp && room(d, rp.room) && !room(d, rp.room).photos.some((p) => p.file === rp.file)) room(d, rp.room).photos.push({ file: rp.file, label: rp.label || "" });
       return { items: clone(created), rooms: clone(d.rooms), rev: bump() };
     }
-    // 1.115.0: Vendas (pôr à venda fica no PUT do item; aqui o Vendido, o Desfazer e o Apagar dos vendidos)
+    // Vendas (pôr à venda fica no PUT do item; aqui o Vendido, o Desfazer e o Apagar dos vendidos)
     if ((m = path.match(/^api\/items\/([^/]+)\/sell$/)) && method === "POST") {
       const it = d.items.find((i) => i.id === decodeURIComponent(m[1]));
       if (!it) fail("Este item não existe mais.", 404);
@@ -217,7 +217,7 @@
       d.sold = (d.sold || []).filter((x) => x.id !== v.id).concat([v]);
       return { sold: clone(v), recebido: false, erro_gerencia: "", rev: bump() };
     }
-    // 1.178.0: o Amei e o Odiei de um consumível, e as marcas e os produtos odiados, como o servidor
+    // O Amei e o Odiei de um consumível, e as marcas e os produtos odiados, como o servidor
     if ((m = path.match(/^api\/items\/([^/]+)\/gosto$/)) && method === "POST") {
       const it = d.items.find((i) => i.id === decodeURIComponent(m[1]));
       if (!it) fail("Este item não existe mais.", 404);
@@ -232,7 +232,7 @@
       it.updatedAt = now();
       return { item: clone(it), rev: bump() };
     }
-    // 1.179.3: e os amados de fora do inventário (marcados no EconomIA), o mesmo jeito
+    // E os amados de fora do inventário (marcados no EconomIA), o mesmo jeito
     if ((m = path.match(/^api\/(odiados|amados)$/)) && method === "POST") {
       const k = m[1], um = k === "amados" ? "amado" : "odiado";
       if (body.tipo !== "marca" && body.tipo !== "produto") fail('tipo vale "marca" ou "produto".');
@@ -244,7 +244,7 @@
       if ("porque" in body) { if (String(body.porque || "").trim()) o.por = String(body.porque).trim(); else delete o.por; }
       return { [um]: clone(o), rev: bump() };
     }
-    // 1.215.0: o lápis dos Gostos: o mesmo registro, com o nome, o tipo e o porquê novos, na mesma lista ou na outra
+    // O lápis dos Gostos: o mesmo registro, com o nome, o tipo e o porquê novos, na mesma lista ou na outra
     if ((m = path.match(/^api\/(odiados|amados)\/([^/]+)$/)) && method === "PUT") {
       const k = m[1], para = body.lista || k, o = (d[k] || []).find((x) => x.id === decodeURIComponent(m[2]));
       if (!o) fail(`Esta marca ou produto não está mais nos ${k}.`, 404);
@@ -265,7 +265,7 @@
       d[k] = d[k].filter((x) => x !== o);
       return { [um]: clone(o), rev: bump() };
     }
-    // 1.157.0: Arquivar e Substituir (os consumíveis), como o servidor
+    // Arquivar e Substituir (os consumíveis), como o servidor
     if ((m = path.match(/^api\/items\/([^/]+)\/(archive|substitute)$/)) && method === "POST") {
       const consDe = (id) => { const x = d.items.find((i) => i.id === id); if (!x) fail("Este item não existe mais.", 404); if (!isCons(d, x.room)) fail("Só os consumíveis vão para os arquivados."); return x; };
       const it = consDe(decodeURIComponent(m[1])), ts = now();
@@ -283,10 +283,10 @@
         reativado = !!nv.archived; delete nv.archived; delete nv.replacedBy;
         if (dur) nv.dur = dur;
         if (nv.dur) nv.durAt = ts;
-        if (String(nv.valAt || "").slice(0, 10) !== ts.slice(0, 10)) embalagem(nv, { validade: "", lote: "" }); // 1.226.0: comprado agora
+        if (String(nv.valAt || "").slice(0, 10) !== ts.slice(0, 10)) embalagem(nv, { validade: "", lote: "" }); // Comprado agora
         nv.updatedAt = ts;
       } else {
-        const cat = ccatsOf(d).some((c) => c.id === body.cat) ? body.cat : it.cat; // 1.161.0: o que a IA leu
+        const cat = ccatsOf(d).some((c) => c.id === body.cat) ? body.cat : it.cat; // O que a IA leu
         nv = build(d, { room: it.room, name: body.name, details: body.details || "", cat, dur: dur || it.dur, usedIn: it.usedIn || [], photos: body.photos || [], source: body.source || "manual" }, false);
         d.items.push(nv); criado = true;
       }
@@ -335,13 +335,13 @@
         else if (!isCons(d, it.room)) embalagem(it, { validade: "", lote: "" });
         if ("usedIn" in ch) { if (usados(d, ch.usedIn).length) it.usedIn = usados(d, ch.usedIn); else delete it.usedIn; }
         if ("sale" in ch && !isCons(d, it.room)) { const s = vendaDe(ch.sale, it.sale); if (s) it.sale = s; else delete it.sale; }
-        // 1.174.0: o Arquivar do Selecionar dos Consumíveis (false volta a usar)
+        // O Arquivar do Selecionar dos Consumíveis (false volta a usar)
         if ("archived" in ch && isCons(d, it.room)) { if (ch.archived) it.archived = it.archived || t; else { delete it.archived; delete it.replacedBy; } }
         it.updatedAt = t;
       }
       return { items: clone(plan.map(([it]) => it)), rev: bump() };
     }
-    // 1.224.0: o Juntar do Selecionar (as contas do juntar.py, encurtadas)
+    // O Juntar do Selecionar (as contas do merge_rules.py, encurtadas)
     const junta = (fica, ids, soma = true) => {
       const its = [...new Set(ids || [])].map((id) => d.items.find((i) => i.id === id));
       if (its.length < 2 || its.length > 6) fail("Escolha de 2 a 6 itens para juntar.");
@@ -362,7 +362,7 @@
       const f = traz("photos", 12, (x) => x), a = cons ? 0 : traz("anexos", 6, (x) => x.file);
       const dono = [it, ...outros].find((i) => +i.value);
       if (!cons && dono && dono !== it) novo.valueAt = dono.valueAt || dono.createdAt;
-      if (!cons && !soma && dono) novo.value = dono.value; // 1.225.0: É o mesmo item
+      if (!cons && !soma && dono) novo.value = dono.value; // É o mesmo item
       else if (!cons && soma) {
         const q = its.map((i) => String(i.qty || "1").replace(/^~\s*/, ""));
         novo.qty = q.every((x) => /^\d+$/.test(x)) ? String(q.reduce((t, x) => t + +x, 0)) : [it, ...outros].map((i) => i.qty || "1").join(" + ").slice(0, 30);
@@ -400,20 +400,20 @@
         for (const k of ["zone", "details", "flag", "source"]) if (k in body) it[k] = typeof body[k] === "string" ? body[k].trim() : body[k];
         if (isCons(d, it.room)) delete it.warranty;
         else if ("warranty" in body) { if (/^\d{4}-\d{2}-\d{2}$/.test(body.warranty || "")) it.warranty = body.warranty; else delete it.warranty; }
-        if (isCons(d, it.room) || "lentTo" in body) { // 1.224.0: Emprestado para
+        if (isCons(d, it.room) || "lentTo" in body) { // Emprestado para
           const e = isCons(d, it.room) ? {} : empDe(body, it);
           delete it.lentTo; delete it.lentAt; Object.assign(it, e);
           if (e.lentTo) d.lentNames = [e.lentTo, ...(d.lentNames || []).filter((n) => foldName(n) !== foldName(e.lentTo))].slice(0, 8);
         }
         if (isCons(d, it.room)) { delete it.pilha; delete it.ha; delete it.pecas; } else doAparelho(it, body); // 1.227.0
-        if (isCons(d, it.room)) delete it.sale; // 1.115.0: à venda
+        if (isCons(d, it.room)) delete it.sale; // À venda
         else if ("sale" in body) { const s = vendaDe(body.sale, it.sale); if (s) it.sale = s; else delete it.sale; }
         if (isCons(d, it.room) || it.cat !== "veiculos") { delete it.fipe; delete it.fipeYear; }
         else if ("fipe" in body) { delete it.fipe; delete it.fipeYear; Object.assign(it, fipeDe(body.fipe) || {}); }
         if ("name" in body) { const n = String(body.name || "").trim(); if (!n) fail("Preencha o campo nome."); it.name = n; }
         if (isCons(d, it.room)) { it.cat = consCat(d, "cat" in body ? body.cat : it.cat); if ("dur" in body) { if (dur(body.dur) !== dur(it.dur)) it.durAt = now(); it.dur = dur(body.dur); }
           if (body._comprado === true && dur(it.dur)) it.durAt = now(); // o Comprei hoje
-          // 1.226.0: e a validade e o lote da embalagem antiga saem; os gravados hoje ficam
+          // E a validade e o lote da embalagem antiga saem; os gravados hoje ficam
           embalagem(it, { ...(body._comprado === true && String(it.valAt || "").slice(0, 10) !== now().slice(0, 10) ? { validade: "", lote: "" } : {}), ...("validade" in body ? { validade: body.validade } : {}), ...("lote" in body ? { lote: body.lote } : {}) });
           if ("usedIn" in body) { if (usados(d, body.usedIn).length) it.usedIn = usados(d, body.usedIn); else delete it.usedIn; } }
         else {
@@ -513,7 +513,7 @@
       }
       return { room: clone(r), rooms: clone(d.rooms), cats: clone(catsOf(d)), rev: bump() };
     }
-    if (method === "POST" && path === "api/rooms" && body.kind === "consumiveis") { // 1.78.0: a área Consumíveis (o que se gasta): criada uma vez
+    if (method === "POST" && path === "api/rooms" && body.kind === "consumiveis") { // A área Consumíveis (o que se gasta): criada uma vez
       if (ST.settings.consumiveis !== true) fail("Os consumíveis estão desligados. Para usar, ligue em Mais › Configurações › Opções.", 409);
       let r = d.rooms.find((x) => x.kind === "consumiveis");
       if (!r) {
@@ -670,13 +670,13 @@
     };
     const sameGroup = (it) => d.items.filter((x) => groupKey(x) === groupKey(it));
     const newsJobOf = () => [...ST.jobs.entries()].find(([, j]) => j.lote && !j.done);
-    // Apps do celular (1.56.0): os apps de exemplo de dois celulares (no Home Assistant, vêm do sensor Último app usado)
+    // Apps do celular: os apps de exemplo de dois celulares (no Home Assistant, vêm do sensor Último app usado)
     const APPS = [["com.exemplo.casaconectada", "Casa Conectada", ["Ana"]], ["com.exemplo.musicaja", "Música Já", ["Ana", "Beto"]],
       ["com.exemplo.mercadinho", "Mercadinho", ["Beto"]], ["com.android.launcher3", "Tela inicial", ["Ana", "Beto"]]];
     const appsOn = () => ST.settings.news_apps === true && ST.settings.news !== false;
     const exampleAppNews = (name) => ({ produto: name, novidades: [
       { tipo: "atualizacao", titulo: "Novo modo de economia de bateria", resumo: "Exemplo da prévia: no Home Assistant, a IA busca as novidades deste app.", data: `${new Date().getFullYear()}-10`, fonte: "https://exemplo.com/blog", site: "exemplo.com", boato: false }] });
-    // 1.62.0: a que não estava na conferência anterior ganha nova: true (como news_mark do servidor); 1.171.0: a que ainda não
+    // A que não estava na conferência anterior ganha nova: true (como news_mark do servidor); 1.171.0: a que ainda não
     // foi aberta continua nova, e novas_agora conta só as novas desta vez (o resumo do Conferir)
     const markNews = (before, found, fora = []) => {
       const tira = new Set(fora), todas = found.novidades;
@@ -691,12 +691,12 @@
       });
       return { ...found, novidades, novas_agora: agora };
     };
-    // 1.66.0: Renomear (apps_nomes); 1.68.0: Apagar (apps_fora)
+    // Renomear (apps_nomes); 1.68.0: Apagar (apps_fora)
     const appsList = () => ({ sensores: 2, celulares: ["Ana", "Beto"], lista: APPS.filter(([pacote]) => !(ST.news.apps_fora || []).includes(pacote)).map(([pacote, nome, pessoas]) => {
       const t = ST.news.apps_triagem[pacote], novo = (ST.news.apps_nomes || {})[pacote];
       return { pacote, nome: novo || nome, ...(novo ? { renomeado: true } : {}), pessoas, ultimo: new Date().toISOString(), conferir: t ? t.conferir : null, manual: !!(t && t.manual), res: ST.news.apps[pacote] || null };
     }) });
-    // 1.215.0: o que ninguém leu, uma linha por equipamento ou app (como novas_por_ler do servidor)
+    // O que ninguém leu, uma linha por equipamento ou app (como novas_por_ler do servidor)
     const novasPorLer = () => {
       const out = [], vistos = new Set();
       const linha = (v, k) => {
@@ -714,7 +714,7 @@
     const newsTick = (j) => { // a conferência anda com o relógio: um item a cada 0,7 s
       const n = Math.min(j.todo.length, Math.floor((Date.now() - j.at) / 700));
       for (const it of j.todo.slice(j.saved, n)) {
-        if (it.rec) { // 1.68.0: Só eletrônicos (e Todas): os recursos dos que ainda não têm
+        if (it.rec) { // Só eletrônicos (e Todas): os recursos dos que ainda não têm
           for (const x of sameGroup(it)) if (it.de_novo || !(ST.rec || {})[x.id]) ST.rec = { ...(ST.rec || {}), [x.id]: { recursos: [{ nome: "Wi-Fi", detalhe: "Exemplo da prévia: no Home Assistant, a IA diz os recursos deste modelo." }, { nome: "Timer", detalhe: "Programa a hora de ligar e desligar." }], fonte: "", at: new Date().toISOString() } };
           j.recs = (j.recs || 0) + 1;
           continue;
@@ -749,7 +749,7 @@
         itens: { ...ST.news.itens }, ultima: ST.news.ultima, job: lj ? { id: lj[0], stage: "busy", msg: "Conferindo…", progress: null, summary: null } : null,
         apps: appsOn() ? appsList() : null, novas: novasPorLer() };
     }
-    if (method === "DELETE" && path.startsWith("api/news?item=")) { // 1.63.0: Apagar as de um equipamento (e dos outros cômodos com o mesmo)
+    if (method === "DELETE" && path.startsWith("api/news?item=")) { // Apagar as de um equipamento (e dos outros cômodos com o mesmo)
       const it = d.items.find((i) => i.id === decodeURIComponent(path.slice("api/news?item=".length)));
       if (!it) fail("Item não encontrado.", 404);
       ST.news.apagadas = ST.news.apagadas || {};
@@ -761,7 +761,7 @@
       }
       return ST.news.itens[it.id] || {};
     }
-    if (method === "DELETE" && path.startsWith("api/news?pacote=")) { // 1.70.0: Apagar as de um app
+    if (method === "DELETE" && path.startsWith("api/news?pacote=")) { // Apagar as de um app
       const pkg = decodeURIComponent(path.slice("api/news?pacote=".length));
       const v = ST.news.apps[pkg];
       if (!v || !v.news) fail("Este app não tem novidades.", 404);
@@ -790,7 +790,7 @@
       delete ST.news.apps[p]; delete ST.news.apps_triagem[p];
       return handle("GET", "api/news", {});
     }
-    if (method === "POST" && path === "api/news/visto") { // 1.68.0: abriu: deixam de ser novas
+    if (method === "POST" && path === "api/news/visto") { // Abriu: deixam de ser novas
       aiOff();
       const alvos = body.item ? sameGroup(d.items.find((i) => i.id === body.item) || { name: "" }).map((x) => ST.news.itens[x.id]) : [ST.news.apps[body.pacote]];
       let n = 0;
@@ -804,7 +804,7 @@
       if (body.acompanhar !== true) delete ST.news.apps[a[0]];
       return handle("GET", "api/news", {});
     }
-    // Encontrar apps com IA (1.59.0): na prévia, a "IA" acha sempre os mesmos apps
+    // Encontrar apps com IA: na prévia, a "IA" acha sempre os mesmos apps
     if (method === "POST" && path === "api/news/apps/ler") {
       aiOff();
       if (!(body.fotos || []).length && !String(body.texto || "").trim()) fail("Escolha os prints ou cole os nomes dos apps.");
@@ -836,7 +836,7 @@
       const so = (body && body.so) || ""; // as Novidades (Todos ou Os que faltam), Só equipamentos (itens), Só apps (apps) ou Só eletrônicos (recursos)
       const cats = so === "apps" || so === "recursos" ? [] : newsCats();
       for (const i of d.items) if (cats.includes(i.cat) && !(i.id in ST.news.triagem)) ST.news.triagem[i.id] = PICK.test(plain(i.name));
-      const week = body && body.todos === true ? Date.now() + 1 : Date.now() - 7 * 864e5; // 1.191.0: o Todos confere de novo até os da semana
+      const week = body && body.todos === true ? Date.now() + 1 : Date.now() - 7 * 864e5; // O Todos confere de novo até os da semana
       const seen = new Set();
       const todo = d.items.filter((i) => cats.includes(i.cat) && (ST.news.triagem[i.id] || ST.news.itens[i.id]) && !(ST.news.itens[i.id] && Date.parse(ST.news.itens[i.id].at) > week))
         .filter((i) => !seen.has(groupKey(i)) && seen.add(groupKey(i))); // uma busca por equipamento
@@ -850,7 +850,7 @@
         for (const i of d.items.filter((x) => x.cat === "eletronicos")) {
           if (vistos.has(groupKey(i))) continue;
           vistos.add(groupKey(i));
-          const escolhido = so === "recursos" && Array.isArray(body.itens) ? sameGroup(i).some((x) => body.itens.includes(x.id)) : null; // o Todos dos Recursos (1.191.0)
+          const escolhido = so === "recursos" && Array.isArray(body.itens) ? sameGroup(i).some((x) => body.itens.includes(x.id)) : null; // o Todos dos Recursos
           if (escolhido === null ? !sameGroup(i).some((x) => (ST.rec || {})[x.id]) : escolhido) todo.push({ rec: true, id: i.id, name: i.name, de_novo: escolhido === true });
         }
       }
@@ -872,13 +872,13 @@
       if ((body.anexos || []).length) return { reply: `Exemplo da prévia: no Home Assistant, a IA olha ${body.anexos.length > 1 ? `os ${body.anexos.length} arquivos` : "o arquivo"} e responde de verdade.`, entity: "ai_task.exemplo" };
       return { reply: `Exemplo da prévia: no Home Assistant, a IA responde de verdade, com os dados desta tela.\n- Você perguntou: “${String(last ? last.text : "").slice(0, 120)}”`, entity: "ai_task.exemplo" };
     }
-    // Tabela FIPE (1.114.0): aqui, um valor de exemplo (nada é consultado)
+    // Tabela FIPE: aqui, um valor de exemplo (nada é consultado)
     if (method === "GET" && path.startsWith("api/fipe?item=")) {
       const it = d.items.find((i) => i.id === decodeURIComponent(path.slice("api/fipe?item=".length)));
       if (!it || !it.fipe) throw Object.assign(new Error("Esse item não tem o código da Tabela FIPE."), { status: 400 });
       return { codigo: it.fipe, ano: it.fipeYear, valor: 60000, marca: "Marca Exemplo", modelo: "Modelo Exemplo 1.0", combustivel: "Gasolina", mes: "novembro de 2026", anos: [it.fipeYear] };
     }
-    // Avaliar com IA (1.103.0): o parecer de um consumível (aqui, um exemplo)
+    // Avaliar com IA: o parecer de um consumível (aqui, um exemplo)
     if (method === "GET" && path.startsWith("api/parecer?item=")) {
       aiOff();
       return (ST.par || {})[decodeURIComponent(path.slice("api/parecer?item=".length))] || {};
@@ -891,7 +891,7 @@
       ST.jobs.set(id, { at: Date.now(), item: it.id });
       return { id };
     }
-    // Pesquisas da IA › Pareceres (1.107.0): os consumíveis com a nota, Avaliar vários e Apagar
+    // Pesquisas da IA › Pareceres: os consumíveis com a nota, Avaliar vários e Apagar
     const parEx = (it) => ({ nota: 4, resumo: `Exemplo da prévia: no Home Assistant, a IA pesquisa as avaliações de ${it.name} e diz se vale a pena.`,
       fortes: ["Rende bastante"], fracos: ["A embalagem vaza se ficar deitada"], dicas: ["Guarde em pé."], alternativas: [], preco: "R$ 20 a R$ 30", fontes: [], at: new Date().toISOString() });
     const consDe = () => d.items.filter((i) => { const r = d.rooms.find((x) => x.id === i.room); return r && r.kind === "consumiveis"; });
@@ -910,7 +910,7 @@
       ST.jobs.set(id, { at: Date.now(), lote: ids, feitos: 0 });
       return { id };
     }
-    // 1.109.0: o Limpar dos Recursos e dos Pareceres (todos)
+    // O Limpar dos Recursos e dos Pareceres (todos)
     if (method === "DELETE" && path === "api/parecer?todos=1") { ST.par = {}; return {}; }
     if (method === "DELETE" && path === "api/recursos?todos=1") { ST.rec = {}; return {}; }
     if (method === "DELETE" && path.startsWith("api/parecer?item=")) {
@@ -945,12 +945,12 @@
       ST.par = { ...(ST.par || {}), [j.item]: parecer };
       return { stage: "done", msg: "", parecer };
     }
-    // Recursos (1.54.0): o que o equipamento tem, ditos pela IA (aqui, um exemplo)
+    // Recursos: o que o equipamento tem, ditos pela IA (aqui, um exemplo)
     if (method === "GET" && path.startsWith("api/recursos?item=")) {
       aiOff();
       return (ST.rec || {})[decodeURIComponent(path.slice("api/recursos?item=".length))] || {};
     }
-    // Novidades › Eletrônicos (1.65.0): os recursos de todos os eletrônicos; a busca de todos completa os que faltam
+    // Novidades › Eletrônicos: os recursos de todos os eletrônicos; a busca de todos completa os que faltam
     const recDe = (id) => { const r = (ST.rec || {})[id]; return r ? { n: r.recursos.length, at: r.at } : null; };
     if (method === "GET" && path === "api/recursos/todos") {
       aiOff();
@@ -974,14 +974,14 @@
       ST.rec = { ...(ST.rec || {}), [j.item]: rec };
       return { stage: "done", msg: "", rec };
     }
-    // 1.165.0: Preços de mercado (venda de usados no Brasil)
+    // Preços de mercado (venda de usados no Brasil)
     const MERC_CATS = ["eletronicos", "utilidades", "veiculos"];
     const mercEx = (it) => {
       const base = Math.max(50, Math.round((+it.value || 450) * 0.65));
       return { produto: it.name, preco_medio: base, preco_min: Math.round(base * 0.8), preco_max: Math.round(base * 1.25),
         preco_novo: Math.round(base * 1.6), resumo: `Exemplo da prévia: no Home Assistant, a IA pesquisa anúncios de ${it.name} usado no Brasil.`, fontes: [], at: new Date().toISOString() };
     };
-    // 1.234.0: Consertar ou trocar? (só o preço contra o de um novo ou o valor; as outras contas são do conserto.py)
+    // Consertar ou trocar? (só o preço contra o de um novo ou o valor; as outras contas são do repair_or_replace.py)
     if (method === "GET" && path.startsWith("api/conserto?")) {
       const q = new URLSearchParams(path.slice(path.indexOf("?") + 1)), it = d.items.find((i) => i.id === q.get("item")), v = +q.get("preco") || 0;
       if (!it) fail("Item não encontrado.", 404);
@@ -1072,7 +1072,7 @@
       for (const x of it ? sameGroup(it) : [{ id: j.item }]) ST.news.itens[x.id] = { at: new Date().toISOString(), news };
       return { stage: "done", msg: "", example: true, news };
     }
-    // 1.166.0: Identificar com IA dentro da ficha do item (a IA de exemplo)
+    // Identificar com IA dentro da ficha do item (a IA de exemplo)
     if (method === "POST" && path === "api/ai/item") {
       aiOff();
       const it = d.items.find((i) => i.id === body.item);
@@ -1113,7 +1113,7 @@
     }
     if (method === "GET" && path === "api/news/people") return { people: [{ id: "person.ana", name: "Ana", phone: true, eu: true }, { id: "person.beto", name: "Beto", phone: true, eu: false }] };
     if (method === "POST" && /^api\/(news|garantias)\/notify-test$/.test(path)) return { ok: true, sent: body.who === "todos" ? 2 : 1, example: true };
-    // 1.239.0: O que ele usa, escrito à mão (a pesquisa precisa do CorrerIA)
+    // O que ele usa, escrito à mão (a pesquisa precisa do CorrerIA)
     if ((m = /^api\/items\/([^/]+)\/pecas(?:\/([a-z0-9]+))?$/.exec(path)) && m[2] !== "procurar") {
       const it = d.items.find((x) => x.id === decodeURIComponent(m[1]));
       if (!it) fail("Este item não existe mais. Atualize a página.", 404);
@@ -1129,7 +1129,7 @@
       it.updatedAt = now();
       return { item: clone(it), rev: bump(), ...(peca ? { peca } : {}) };
     }
-    // 1.180.0: os anexos, na memória (o arquivo não sai da prévia); o tipo pelos primeiros bytes, como no servidor
+    // Os anexos, na memória (o arquivo não sai da prévia); o tipo pelos primeiros bytes, como no servidor
     if (method === "POST" && (m = /^api\/items\/([^/?]+)\/anexos(?:\?nome=(.*))?$/.exec(path))) {
       const id = decodeURIComponent(m[1]), it = d.items.find((x) => x.id === id) || (d.sold || []).find((x) => x.id === id);
       if (!it) fail("Este item não existe mais. Atualize a página.", 404);

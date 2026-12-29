@@ -5,9 +5,9 @@ import os
 import threading
 import time
 
-from services import ano_inventaria as ano
-from ai import busca
-from services import graficos_inventaria as graficos
+from services import year_inventaria as ano
+from ai import web_search
+from services import charts_inventaria as graficos
 from data import files, store
 from helpers import dates
 from integrations import gerencia
@@ -50,7 +50,7 @@ def graficos_ctx(hoje=None) -> dict:
         "deprec": graficos.depreciacao([i for i in pat if bens_room and i.get("room") == bens_room["id"]], hoje=hoje, valor_hoje=enabled.valor_hoje,
                                        taxa_de=lambda it: taxas.get(it.get("cat") or "outros", 10)) if taxas and bens_room else None,
         "consumo": graficos.consumo([i for i in todos if not i.get("archived")], hoje) if cons_on else None,
-        "recalls": busca.recalls([i for i in pat if i.get("model")], manual_recall.busca_estado()) if manual_recall.recall_ligado() else None,  # A conferência sozinha
+        "recalls": web_search.recalls([i for i in pat if i.get("model")], manual_recall.busca_estado()) if manual_recall.recall_ligado() else None,  # A conferência sozinha
     }
 
 

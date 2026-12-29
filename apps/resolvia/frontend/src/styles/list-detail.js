@@ -63,7 +63,7 @@ export const listDetailStyles = css`
     margin-top: 1px;
     color: var(--rv-accent-ink);
   }
-  /* O que espera a conexão (fila.js): a linha do item, com o que é no lugar do círculo e o X no fim */
+  /* O que espera a conexão (offline-queue.js): a linha do item, com o que é no lugar do círculo e o X no fim */
   .fila > .item {
     flex-wrap: nowrap;
   }
@@ -94,7 +94,7 @@ export const listDetailStyles = css`
   .panel.tempinho.dobra.fechada {
     padding-bottom: 2px;
   }
-  /* Quanto tempo você tem? e Ainda vale? (no-agora.js) */
+  /* Quanto tempo você tem? e Ainda vale? (now-extras.js) */
   .tempinho .tempinho-op,
   .tempinho .field {
     margin: 0 0 12px;
@@ -119,7 +119,7 @@ export const listDetailStyles = css`
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  /* Dividir as tarefas (dividir.js): a parte de cada pessoa, com o traço na cor dela */
+  /* Dividir as tarefas (split-tasks.js): a parte de cada pessoa, com o traço na cor dela */
   .div-parte {
     margin: 18px 0 0;
   }

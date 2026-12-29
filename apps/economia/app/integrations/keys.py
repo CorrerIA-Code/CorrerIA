@@ -5,7 +5,7 @@ import re
 
 from data import files as data_files
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def segredos():
@@ -38,7 +38,7 @@ def anota_recusa(serv, teste):
     recusou = not teste.get("ok") and CHAVE_RECUSADA.search(msg)
     if not recusou and not teste.get("ok") and not msg.startswith(("A chave vale", "A chave funciona")):
         return
-    with arquivos.trava(RECUSADAS):
+    with safe_files.trava(RECUSADAS):
         d = data_files.ler_json(RECUSADAS, {}) or {}
         novo = {k: v for k, v in d.items() if k != serv}
         if recusou:

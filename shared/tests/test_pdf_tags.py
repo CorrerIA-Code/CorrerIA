@@ -4,7 +4,7 @@ import re
 import unittest
 
 from pdf_reader import flat, read
-from shared import pdf, pdf_partes
+from shared import pdf, pdf_parts
 
 
 def report():
@@ -84,10 +84,10 @@ class Marks(unittest.TestCase):
 class SharedParts(unittest.TestCase):
     def test_o_cartao_do_alto_tem_o_titulo_e_o_pe_e_enfeite(self):
         doc = pdf.Documento("Relatório")
-        pdf_partes.alto(doc, 40, 500, (0, 0, 0), (0, 0, 0), "Gerenc", "finanças", "Relatório", ["12 itens"], lambda d, x, y, t, c: d.icone(x, y, t, '<path d="M2 2L20 20"/>', c))
+        pdf_parts.alto(doc, 40, 500, (0, 0, 0), (0, 0, 0), "Gerenc", "finanças", "Relatório", ["12 itens"], lambda d, x, y, t, c: d.icone(x, y, t, '<path d="M2 2L20 20"/>', c))
         doc.nova_pagina()
         doc.texto(40, 60, "Fim")
-        pdf_partes.pe(doc, 40, 540, (0, 0, 0), (0, 0, 0))
+        pdf_parts.pe(doc, 40, 540, (0, 0, 0), (0, 0, 0))
         self.assertEqual(flat(read(doc.bytes()).tree), [("P", "Gerenc IA · finanças"), ("H1", "Relatório"), ("P", "12 itens"), ("P", "Fim")])
 
 

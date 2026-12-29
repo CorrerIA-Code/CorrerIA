@@ -107,7 +107,7 @@ export const apOn = () => S.settings.aparelhos === true && itensOn();
 // O que ele usa (Mais › Configurações › Opções; vem desligada): as peças que um item da casa troca de tempos em tempos
 export const pecasOn = () => S.settings.pecas === true && itensOn();
 export const pecasDe = (it) => (pecasOn() && it && !isBens(it.room) && !isCons(it.room) ? it.pecas || [] : []);
-// o nome que vai para a lista de compras, com o código (o nome_de do pecas.py)
+// o nome que vai para a lista de compras, com o código (o nome_de do spare_parts.py)
 const pecaNome = (p) => (!p.codigo || p.nome.toLowerCase().includes(p.codigo.toLowerCase()) ? p.nome : `${p.nome} ${p.codigo}`);
 export const compraPeca = (it, p) => ({ id: `peca:${it.id}:${p.id}`, name: pecaNome(p) });
 export const comprasPeca = () => (pecasOn() ? D.pat.flatMap((it) => pecasDe(it).map((p) => compraPeca(it, p))) : []);
@@ -115,7 +115,7 @@ export const PILHAS = ["AA", "AAA", "CR2032", "CR2450", "9V", "Recarregável"]; 
 // quanto cada item com medidor gasta de luz por mês (dentro dos aparelhos do Home Assistant; vem desligado)
 export const luzOn = () => S.settings.luz === true && apOn();
 export const luzDe = (it) => (luzOn() && S.luz ? S.luz.gastos.find((g) => g.id === it.id) : null);
-// o reais, o kwh_txt e o txt do luz.py: sem os centavos a partir de R$ 10
+// o reais, o kwh_txt e o txt do item_energy.py: sem os centavos a partir de R$ 10
 export const luzReais = (v) => (v >= 10 ? moneyR(v) : money(v));
 export const luzKwh = (n) => `${n >= 10 ? int(Math.round(n)) : n.toFixed(1).replace(".", ",")}\u00a0kWh`;
 export const luzTxt = (g) => (g.kwh == null ? `Medindo há ${plural(g.dias, "dia", "dias")}` : g.reais != null ? `${luzReais(g.reais)} por mês · ${luzKwh(g.kwh)}` : `${luzKwh(g.kwh)} por mês`);

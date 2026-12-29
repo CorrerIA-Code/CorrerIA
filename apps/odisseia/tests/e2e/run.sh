@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Os visuais do OdisseIA (0.59.0): cada script abre a tela num Chromium (Playwright) com o servidor de verdade numa porta
-# livre e o TMDB e o IGDB de mentira (tests/apoio.py), clica, confere ("ok ..." ou "FALHOU ...") e grava capturas.
+# Os visuais do OdisseIA: cada script abre a tela num Chromium (Playwright) com o servidor de verdade numa porta
+# livre e o TMDB e o IGDB de mentira (tests/support.py), clica, confere ("ok ..." ou "FALHOU ...") e grava capturas.
 #
 #   tests/e2e/run.sh               todos (os tests/e2e/*_e2e.py)
 #   tests/e2e/run.sh central_e2e   só esse

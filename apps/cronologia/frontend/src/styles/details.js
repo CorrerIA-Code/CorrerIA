@@ -143,7 +143,7 @@ export const detailsStyles = css`
     padding-bottom: 0 !important;
     min-height: 0;
   }
-  /* the date field (datepick.js): the shortcuts in columns of the same width (as in the ResolvIA), the month under them */
+  /* the date field (date-picker.js): the shortcuts in columns of the same width (as in the ResolvIA), the month under them */
   date-pick {
     display: block;
   }
@@ -503,7 +503,7 @@ export const detailsStyles = css`
     padding-top: 8px !important;
     padding-bottom: 8px !important;
   }
-  /* 40 px para o dedo (o tests/regua.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
+  /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
     :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn, .ad-chip, .btn-pts, .ext-day) { position: relative; }
     :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn, .ad-chip, .btn-pts, .ext-day)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }

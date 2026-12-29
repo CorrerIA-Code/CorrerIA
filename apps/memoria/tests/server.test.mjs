@@ -164,11 +164,11 @@ test("Mais › Relatório: the page and the PDF", async () => {
   assert.match(res.headers.get("content-disposition"), /attachment; filename="anotacoes-mercado-\d{4}-\d{2}-\d{2}\.pdf"/);
   const pdf = Buffer.from(await res.arrayBuffer());
   assert.equal(pdf.subarray(0, 8).toString("latin1"), "%PDF-1.4");
-  res = await fetch(`${base}/selectsheet.js`);
+  res = await fetch(`${base}/select-sheet.js`);
   assert.equal(res.status, 200);
   assert.match(await res.text(), /Caixas de seleção no visual do app/);
   // The background and the cards of the Home Assistant theme, on the report page too
-  res = await fetch(`${base}/hatema.js`);
+  res = await fetch(`${base}/ha-theme.js`);
   assert.equal(res.status, 200);
   assert.match(await res.text(), /__haTema/);
   res = await fetch(`${base}/relatorio`, { method: "POST" });
@@ -398,7 +398,7 @@ test("CorrerIA: the key turns the file and the tools on and off; every screen he
   if (process.platform !== "win32") assert.equal(fs.statSync(shareFile).mode & 0o777, 0o600);
   const info = JSON.parse(fs.readFileSync(shareFile, "utf8"));
   const version = fs.readFileSync(path.join(ROOT, "config.yaml"), "utf8").match(/version: "([\d.]+)"/)[1];
-  // E os novos («Adicionar pelo CorrerIA»; a tela só depois de um pedido da tela pelo ingress: tests/adicionar.test.mjs) 1.105.0: e o recursos (o
+  // E os novos («Adicionar pelo CorrerIA»; a tela só depois de um pedido da tela pelo ingress: tests/add.test.mjs) 1.105.0: e o recursos (o
   // que está ligado aqui, com os ids da família)
   assert.deepEqual(Object.keys(info).sort(), ["app", "assunto", "chave", "ferramentas", "gravado_em", "ip_url", "nome", "novos", "recursos", "url", "versao"]);
   assert.deepEqual(info.recursos, { categorias: true, comodos: false, equipamentos: false, bens: false, ia: true, notebook: false, compras: false, cardapio: false, receita: false });

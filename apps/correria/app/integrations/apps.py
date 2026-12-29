@@ -19,7 +19,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-from shared import uso
+from shared import usage_estimate
 
 ARQUIVO = "correria.json"
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
@@ -33,7 +33,7 @@ MAX_TEXTO = 60000      # o resultado de uma ferramenta
 ESPERA_LISTA = 4  # quanto esperar o app dizer as ferramentas dele: um travado seguraria a tela toda
 
 # As palavras de cada app, para escolher quando há mais de um (o "assunto" do arquivo também conta) e para achar as ferramentas que vão para
-# a IA (escopo.py). A que termina em * vale como começo (gast*: gasto, gastei, gastando), e as FRASES valem FRASE_VALE
+# a IA (tool_scope.py). A que termina em * vale como começo (gast*: gasto, gastei, gastando), e as FRASES valem FRASE_VALE
 PALAVRAS = {
     "gerencia": "gast* paguei pag* conta contas fatura* cartao cartoes sald* dinheiro real reais investi* rend* patrimonio salario receb* "
                 "mercado banco bancos despesa* caixa compra compras boleto* pix lanca lancar lancei lancou lancamento* orcament* parcel* "
@@ -60,6 +60,9 @@ PALAVRAS = {
     # As de mudar o próprio CorrerIA (o quadro, as rondas, as opções, a Memória da IA, o backup, o notebook)
     "correria": "quadro* ronda* opcao opcoes configur* esquec* backup* notebook* etapa* resumo_do_dia aviso avisos recolher planilha* documento* "
                 "google drive governo",
+    # O extra MCP Brasil (extras/mcp-brasil), quando quem administra o ligou: o id é o do cadastro (mcp_fora.montar)
+    "mcpbrasil": "cep ddd cnpj isbn feriado* selic cdi ipca inflacao dolar euro cotac* dengue zika chikungunya hospita* upa upas ubs mare mares queimada* "
+                 "noticia* populacao habitantes",
 }
 # O jeito de perguntar que diz o app sem uma palavra dele («onde está a furadeira?», «tenho leite em casa?»)
 FRASES = {
@@ -116,7 +119,7 @@ def erro_cru(texto) -> bool:
 
 def frase_da_ia(erro) -> str:
     """A frase para a pessoa, pelo texto do erro da IA."""
-    return LIMITE if uso.resultado(erro) == "cota" else FORA_DO_AR
+    return LIMITE if usage_estimate.resultado(erro) == "cota" else FORA_DO_AR
 
 
 PAINEL_APP_RE = re.compile(r"^/app/[a-z0-9_]{3,80}$")

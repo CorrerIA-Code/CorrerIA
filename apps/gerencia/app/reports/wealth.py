@@ -1,13 +1,13 @@
 """O Relatório de patrimônio, em HTML e em PDF."""
-from shared import pdf_partes
+from shared import pdf_parts
 import html
 import json
 from shared import pdf
 from datetime import date, datetime
 
-from services import bens
+from services import house_goods
 from services import calc
-from services import financia
+from services import financing
 from integrations import apps
 from reports import common
 import settings
@@ -24,7 +24,7 @@ def bens_relatorio(d):
     except Exception as e:  # noqa: BLE001
         settings.log("Bens no relatório:", e)
         return {"itens": [], "categorias": {}, "aviso": "Não consegui ler o InventarIA: os bens da casa ficaram de fora."}
-    return {"itens": bens.itens_hoje(dados, d["ajustes"]), "categorias": dados.get("categorias") or {}, "aviso": bens.frase_aviso(dados)}
+    return {"itens": house_goods.itens_hoje(dados, d["ajustes"]), "categorias": dados.get("categorias") or {}, "aviso": house_goods.frase_aviso(dados)}
 
 
 COLUNAS_INVEST = ["Investimento", "Banco", "Rendimento", "Vencimento"]
@@ -57,7 +57,7 @@ def dados_relatorio(d, agora=None, inventaria=None, detalhar=False, usuario=""):
                    "ano1": calc.valor_em(i, ind, 1, corrigir), "ano5": calc.valor_em(i, ind, 5, corrigir)} for i in invs}
     e_bem = lambda i: i.get("tipo") == "bens"  # noqa: E731
     meu = lambda i: i.get("titular") != "terceiros"  # noqa: E731
-    nomes_cat = dict(bens.NOMES_PADRAO, **((inventaria or {}).get("categorias") or {}))
+    nomes_cat = dict(house_goods.NOMES_PADRAO, **((inventaria or {}).get("categorias") or {}))
 
     def linha_inv(inv, data_bem=True):
         venc = calc.parse_data(inv.get("vencimento"))
@@ -140,7 +140,7 @@ def dados_relatorio(d, agora=None, inventaria=None, detalhar=False, usuario=""):
               if corrigir else "Valores de hoje: o último valor informado de cada investimento.") + " Antes do imposto de renda."
     com_bens = ([("Investido", investido)] if investido else []) + [("Bens", v_bens)] if v_bens else []
     # quem não guarda dinheiro de outras pessoas não vê um «De terceiros R$ 0,00»
-    deve = financia.falta_total(d)  # O que falta dos financiamentos sai do patrimônio
+    deve = financing.falta_total(d)  # O que falta dos financiamentos sai do patrimônio
     if deve:
         com_bens = (com_bens or [("Investido", investido)]) + [("Falta pagar", deve)]
     resumo = [("Patrimônio", investido + v_bens - deve)] + com_bens + ([("De terceiros", terc)] if terc else [])
@@ -333,7 +333,7 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
     return f"""<!doctype html><html lang="pt-BR"{attr_tema}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Relatório · GerencIA</title>{script_tema}<script src="hatema.js"></script>
+<title>Relatório · GerencIA</title>{script_tema}<script src="ha-theme.js"></script>
 <style>
 :root{{--a:{r['cor']};{claro};color-scheme:light}}
 :root[data-theme="dark"]{{{escuro};color-scheme:dark}}
@@ -539,5 +539,5 @@ def gerar_relatorio_pdf(d, inventaria=None, detalhar=False, usuario=""):
         doc.texto(M, y[0], t, 8, False, MUT)
         y[0] += 11
     doc.end()
-    pdf_partes.pe(doc, M, DIR, COR, LETRA, 30)
+    pdf_parts.pe(doc, M, DIR, COR, LETRA, 30)
     return doc.bytes()

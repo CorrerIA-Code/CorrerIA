@@ -7,7 +7,7 @@ import time
 import unicodedata
 from datetime import date, timedelta
 
-from services import juntar
+from services import merge_rules
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
 from integrations import cronologia, home_assistant
@@ -271,7 +271,7 @@ def resolvia_tarefas(item_id: str) -> list:
     (cal e ev: uma tarefa que o CronologIA leva ao ResolvIA). Lá, as tarefas de mesmo nome numa lista são uma só (a taskKey): aparecem
     uma vez, com quantas há (iguais) e o prazo mais perto."""
     links = _links()
-    ids = {item_id, *(j["id"] for j in juntar.clean_joined((store.STORE.item(item_id) or {}).get("joined")))}  # E os de quem o Juntar pôs nele
+    ids = {item_id, *(j["id"] for j in merge_rules.clean_joined((store.STORE.item(item_id) or {}).get("joined")))}  # E os de quem o Juntar pôs nele
     nomes, out, espelho = None, [], None
     vai = {(x["ev"]["entity_id"], x["chave"]): _falta(x).get("prazo") or "" for x in _ligar_fila()}
     for eid, mapa in links.items():

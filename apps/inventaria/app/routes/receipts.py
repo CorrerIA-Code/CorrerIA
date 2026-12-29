@@ -4,7 +4,7 @@ import os
 import time
 
 from shared import nfce
-from services import separada
+from services import split_receipt
 from ai import requests_inventaria as requests, usage
 from data import clean, store
 from helpers import text_inventaria as text
@@ -12,7 +12,7 @@ from integrations import apps as integrations_apps, correria_browser, economia, 
 from routes import items
 from services import enabled, news, receipts as services_receipts, warranty
 import settings
-from integrations import codigo_barras
+from integrations import barcodes
 
 
 def r_nfce_estado(h, query):
@@ -111,7 +111,7 @@ def r_nfce_ler(h, query):
         except ValueError as e:
             raise settings.ApiError(400, str(e)) from None
     tirei = text.frase_tirei([x for it in nota["itens"] for x in it.pop("tirei", [])], ["do nome"])
-    nota["ean_achados"] = codigo_barras.aplicar_cache_ean(nota["itens"], settings.EAN_CACHE_FILE)
+    nota["ean_achados"] = barcodes.aplicar_cache_ean(nota["itens"], settings.EAN_CACHE_FILE)
     marcas = services_receipts._nfce_cache_gravar(nota)
     nfce.marcar_ignorados(nota["itens"], nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))  # Depois de guardar
     nota.update(marcas)
@@ -126,7 +126,7 @@ def r_nfce_identificar(h, query):
         raise settings.ApiError(400, "Nenhum item para identificar.")
     itens = [dict(x) for x in itens_in[:100] if isinstance(x, dict)]
     faltaram = []
-    ean_achados = codigo_barras.enriquecer_por_ean(itens, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None, faltaram=faltaram)
+    ean_achados = barcodes.enriquecer_por_ean(itens, settings.EAN_CACHE_FILE, si5_fn=image_search.si5_consultar if image_search.si5_chave() else None, faltaram=faltaram)
     pendentes = [(i, it) for i, it in enumerate(itens) if not it.get("ean_achado") and str(it.get("nome_original") or it.get("nome") or "").strip()]
     ia_achados = 0
     if pendentes and requests.ai_enabled():
@@ -182,7 +182,7 @@ def r_nfce_foto(h, query):
     """A foto do produto achado pelo código de barras,
     baixada pelo servidor (o endereço vem da base local, nunca da tela) e guardada no tmp por um dia."""
     ean = nfce.ean_valido((query.get("ean") or [""])[0])
-    url = codigo_barras.foto_do_ean(ean, settings.EAN_CACHE_FILE)
+    url = barcodes.foto_do_ean(ean, settings.EAN_CACHE_FILE)
     if not url:
         raise settings.ApiError(404, "Este produto não tem foto.")
     arq = os.path.join(settings.TMP_DIR, f"ean-{ean}.img")
@@ -212,7 +212,7 @@ def r_nfce_separar(h, query):
     itens, cats = body.get("itens"), body.get("categorias")
     if not isinstance(itens, list) or not isinstance(cats, list) or len(itens) > 500 or not all(isinstance(x, dict) for x in itens):
         raise settings.ApiError(400, "Pedido inválido.")
-    h.send_json({"cats": separada.sugerir(itens, cats[:200], str(body.get("base") or "")[:80], services_receipts.nota_categorias())})
+    h.send_json({"cats": split_receipt.sugerir(itens, cats[:200], str(body.get("base") or "")[:80], services_receipts.nota_categorias())})
 
 
 def r_nfce_gasto_desfazer(h, query):

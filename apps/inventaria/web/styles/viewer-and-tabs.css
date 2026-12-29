@@ -7,7 +7,7 @@
   .found .frow2 { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
 }
 
-/* visualizador de fotos. As cores do tema (hatema.js), como no resto do app: o fundo da página atrás da foto, o painel como um cartão com a linha de
+/* visualizador de fotos. As cores do tema (ha-theme.js), como no resto do app: o fundo da página atrás da foto, o painel como um cartão com a linha de
    sempre, os botões, a lista e o texto apagado de sempre; as setas com o fundo do cartão por cima da foto */
 dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--paper); color: var(--ink); margin: 0; }
 /* coluna com largura fixa na tela: texto comprido ou foto grande não alargam a janela */

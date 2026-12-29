@@ -31,4 +31,4 @@ import "./core/events-click.js";
 import "./core/events-input.js";
 import "./core/sync.js";
 import "./core/start.js";
-import "./shared/teclado.js";
+import "./shared/phone-keyboard.js";

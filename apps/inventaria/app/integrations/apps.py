@@ -9,12 +9,12 @@ from data import files, store
 from integrations import economia
 from services import attachments as services_attachments, devices, enabled, news_settings, warranty
 import settings
-from shared.depois import depois
-from shared import ligacao
+from shared.late_call import depois
+from shared import app_link
 from helpers import dates
 
 
-class Conexao(ligacao.Conexao):
+class Conexao(app_link.Conexao):
     """integracao: os outros apps leem os cômodos e as peças; correria: o CorrerIA, com as ferramentas."""
 
     def __init__(self, nome="integracao", campos=None):

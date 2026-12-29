@@ -5,7 +5,7 @@ import secrets
 from datetime import datetime
 
 import settings
-from shared import arquivos
+from shared import safe_files
 
 
 def save_photo(body: dict) -> dict:
@@ -26,7 +26,7 @@ def save_photo(body: dict) -> dict:
             os.replace(os.path.join(d, name + ".tmp"), os.path.join(d, name))
     except OSError as e:  # sem espaço: a foto pela metade não fica
         for d in (settings.PHOTOS_DIR, settings.THUMBS_DIR):
-            arquivos.apagar(os.path.join(d, name + ".tmp")), arquivos.apagar(os.path.join(d, name))
+            safe_files.apagar(os.path.join(d, name + ".tmp")), safe_files.apagar(os.path.join(d, name))
         raise settings.nao_gravou(e) from e
     return {"file": name}
 

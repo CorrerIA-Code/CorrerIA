@@ -76,7 +76,7 @@ export const settingsStyles = css`
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  /* Horário e data (whenpick.js): a field like the others, the value and a small icon; it opens the app's window */
+  /* Horário e data (when-picker.js): a field like the others, the value and a small icon; it opens the app's window */
   .pickf {
     display: inline-flex;
     align-items: center;
@@ -307,7 +307,7 @@ export const settingsStyles = css`
     }
   }
   /* Dentro do CorrerIA, com a Conversa aberta ao lado (fixada ou não), a janela no meio do lugar livre à esquerda dela e da folha das Anotações
-     embaixo dela, nunca embaixo (o _chatLado do painel.js põe o chat-lado e o --chat-livre); a janela larga com a largura desse lugar. Sem a
+     embaixo dela, nunca embaixo (o _chatLado do wall-panel.js põe o chat-lado e o --chat-livre); a janela larga com a largura desse lugar. Sem a
      Conversa, como sempre. */
   :host([chat-lado]) .sheet {
     left: 0;

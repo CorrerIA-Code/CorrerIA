@@ -53,7 +53,7 @@ export function pintarLado() {
   // com um banco ou uma pessoa aberta, só ele fica marcado (como a lista aberta no ResolvIA)
   const naCarteira = tab === 'investimentos';
   const itemAberto = naCarteira && ((u.banco && u.filtro === 'todos') || (u.filtro === 'terc' && u.pessoa && !u.banco));
-  // O data-caminho do abanova.js
+  // O data-caminho do new-tab.js
   const noRel = tab === 'mais' && (maisTela() === 'relatorio' || maisTela() === 'graficos');
   const link = (k, n, i) => html`<button class="side-link" data-a="tab" data-v="${k}" data-caminho="/${k === 'inicio' ? 'agora' : k}" aria-current=${tab === k && !(k === 'investimentos' && itemAberto) && !(k === 'mais' && noRel) ? 'page' : nothing} ${attrs(k === 'inicio' ? falaAgora() : null)} title=${CURTO ? n : nothing}>${ic(i)}<span>${n}</span>${k === 'inicio' ? seloAgora() : ''}</button>`;
   let h = juntar(html`<div class="side-alto"><button type="button" class="side-brand marca" data-a="tab" data-v="inicio" tabindex="-1" aria-label="GerencIA: ir para o Agora" title="Agora">${iconeApp()}${CURTO ? '' : html`Gerenc<span>IA</span>`}</button>${dobraLado()}</div><nav class="side-nav" aria-label="Seções">

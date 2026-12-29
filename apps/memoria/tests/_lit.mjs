@@ -8,7 +8,7 @@ globalThis.window ??= globalThis;
 globalThis.HTMLElement ??= class {};
 globalThis.customElements ??= { define() {}, get() {} };
 globalThis.document ??= { createTreeWalker: () => ({}), createComment: () => ({}), createElement: () => ({ content: {} }), importNode: () => ({}) };
-await import("../frontend/src/shared/appsdosite.js"); // o appsDoSite.casa: a página do app sempre o tem
+await import("../frontend/src/shared/site-apps.js"); // o appsDoSite.casa: a página do app sempre o tem
 
 /** A tela dentro do site: s, o que ele diz de si ({ base: "site", aparelhos }). Devolve o que desfaz. */
 export function noSite(s) {

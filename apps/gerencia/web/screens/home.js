@@ -113,7 +113,7 @@ export function telaInicio() {
   const resumo = html`<section class="card flush hl-card" id="ini-resumo"><div class="rot">${rotIc('table')}<span class="rot-t">Resumo</span></div><div class="hl">${rows}</div></section>`;
   page = juntar(page, top(resumo));
 
-  // o dinheiro de terceiros fica no Invest (filtro Terceiros), fora do Início (desde a 1.47.0)
+  // o dinheiro de terceiros fica no Invest (filtro Terceiros), fora do Início
 
   // as Horas, o Fim do mês, o Caixa do mês e as Dicas, os Avisos por último (a ordem de sempre)
   return juntar(page, cartoesAgora({ horas: cardHoras() || null, fim: temCaixa() ? cardFimDoMes() : null, caixa: temCaixa() ? cardCaixaInicio() : null,
@@ -129,7 +129,7 @@ function avisosAgora(h = hoje()) {
   return [...avisosEmail(), ...avisosGratis(h), ...avisosReembolso(), ...avisosCaixa(h), ...avisosHoras(), ...avisosInv(h), ...avisosBeneficios(h), ...avisosLimite()];
 }
 /* O teste grátis que acaba. Ele é um fixo que ainda não cobrou nada: a primeira vez é o dia em que acaba, e o fixo guarda o gratis {link}. De 3 dias
-   antes até uma semana depois, o Agora pergunta. O gratis.py */
+   antes até uma semana depois, o Agora pergunta. O free_trials.py */
 export const acabaGratis = r => dataFixo(r, r.inicio);
 const gratisAbertos = (h = hoje()) => S.d.recorrencias.filter(r => r.gratis && r.tipo !== 'receita' && !r.fim && pData(acabaGratis(r)))
   .map(r => ({ r, dia: acabaGratis(r), dias: diasEntre(h, pData(acabaGratis(r))) })).filter(x => x.dias <= 3 && x.dias >= -7)

@@ -31,7 +31,7 @@
 .chips.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .chips.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .campos-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-/* Numa linha, como o .seg; o que não cabe, o semcorte.js resolve (quebra entre as palavras na mesma altura, a letra até 80%, depois sem os ícones);
+/* Numa linha, como o .seg; o que não cabe, o no-clipping.js resolve (quebra entre as palavras na mesma altura, a letra até 80%, depois sem os ícones);
    antes, a quebra em qualquer letra deixava o Horizonte com 98 px num celular */
 .chips:not(.rola) > .chip { justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 12px; text-align: center; white-space: nowrap; overflow: hidden; line-height: 1.2; }
 .chips.c3 > .chip, .chips.c4 > .chip, .chips.c5 > .chip { padding-left: 6px; padding-right: 6px; }

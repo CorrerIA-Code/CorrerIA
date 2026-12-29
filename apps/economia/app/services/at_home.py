@@ -5,7 +5,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from services import emcasa
+from services import at_home_rules
 from data import config
 from helpers import dates
 from integrations import inventory, web
@@ -57,10 +57,10 @@ def em_casa(nomes=(), cfg=None):
     if not out["tem"]:
         return dict(out, aviso="O InventarIA não está neste Home Assistant.")
     d = _casa_de_la()
-    ate = (datetime.strptime(dates.hoje_br(), "%Y-%m-%d") + timedelta(days=emcasa.FOLGA + 1)).date().isoformat()
+    ate = (datetime.strptime(dates.hoje_br(), "%Y-%m-%d") + timedelta(days=at_home_rules.FOLGA + 1)).date().isoformat()
     cons = restock._consumiveis_guardados()
     for n in nomes:
-        x = emcasa.acha(n, d["itens"], cons, ate)
+        x = at_home_rules.acha(n, d["itens"], cons, ate)
         if x:
             out["itens"][n] = x
     return dict(out, aviso=d["aviso"], total=len(d["itens"]))

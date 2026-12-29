@@ -5,13 +5,13 @@ import re
 import secrets
 import threading
 import time
-from shared import voz
+from shared import voice_input
 
-from integrations import avisos_gerencia as avisos
-from integrations import caixa_email
+from integrations import notify_gerencia as avisos
+from integrations import mailbox
 from services import calc
 from integrations import emails
-from helpers import pdfsenha
+from helpers import locked_pdf
 from ai import reading, usage
 from data import backup, store
 from helpers import pdf_passwords
@@ -19,7 +19,7 @@ from integrations import card_purchases, home_assistant, open_finance
 from services import savings_tips
 import settings
 from shared import ws_ha
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------- rotina
@@ -405,7 +405,7 @@ def email_ler(eid, avisar=True, se=None):
         return _email_mudar(eid, se="lendo", estado="senha", erro=str(e))
     except Exception as e:  # noqa: BLE001  (lendo em segundo plano: qualquer erro vira o aviso do e-mail)
         settings.log("E-mail:", e)
-        msg = str(e) if isinstance(e, (ValueError, home_assistant.ErroHA, voz.ErroVoz)) else ""
+        msg = str(e) if isinstance(e, (ValueError, home_assistant.ErroHA, voice_input.ErroVoz)) else ""
         return _email_mudar(eid, se="lendo", estado="erro", erro=msg or "Não consegui ler.")
     if avisar and it["estado"] == "conferir":
         avisar_fatura(it)
@@ -433,8 +433,8 @@ def reler_emails_com_senha():
             continue
         try:
             with open(_email_pdf(it["id"]), "rb") as f:
-                pdfsenha.abrir(f.read(), cadastradas)
-        except (OSError, pdfsenha.SenhaErrada, pdfsenha.PdfInvalido):
+                locked_pdf.abrir(f.read(), cadastradas)
+        except (OSError, locked_pdf.SenhaErrada, locked_pdf.PdfInvalido):
             continue
         email_ler_depois(it["id"], se="senha")
 
@@ -509,8 +509,8 @@ def _email_ligado():
 
 
 ESCUTA = emails.Escuta(settings.HA_WS, settings.TOKEN, email_chegou, _email_ligado, settings.log) if settings.TOKEN else None
-# Sem o Home Assistant, a caixa de entrada aberta daqui, com a senha de app digitada na tela (caixa_email.py)
-CAIXAS = caixa_email.Caixas(os.path.join(settings.DATA_DIR, "caixa_email.json"), lambda t: arquivos.gravar(CAIXAS.arq, t, 0o600), settings.log)
+# Sem o Home Assistant, a caixa de entrada aberta daqui, com a senha de app digitada na tela (mailbox.py)
+CAIXAS = mailbox.Caixas(os.path.join(settings.DATA_DIR, "mailbox.json"), lambda t: safe_files.gravar(CAIXAS.arq, t, 0o600), settings.log)
 
 
 def caixa_mudar(c):

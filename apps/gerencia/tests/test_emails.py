@@ -16,7 +16,7 @@ from tests.base import importar_servidor, Servidor
 from tests.fakes import WSFalso
 S = importar_servidor()
 from integrations import emails as E  # noqa: E402  (o importar_servidor põe app no caminho)
-from shared import voz, ws_ha  # noqa: E402
+from shared import voice_input, ws_ha  # noqa: E402
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "locked_pdf")
 
@@ -242,7 +242,7 @@ class TestConexaoWS(unittest.TestCase):
     def test_token_errado(self):
         ws = WSFalso(lambda c: [], token="outro")
         self.addCleanup(ws.fechar)
-        with self.assertRaisesRegex(voz.ErroVoz, "recusou o acesso"):
+        with self.assertRaisesRegex(voice_input.ErroVoz, "recusou o acesso"):
             ws_ha.ConexaoWS(ws.url, "token-teste", timeout=3)
 
 
@@ -436,7 +436,7 @@ class TestEmailChegou(ComServidor):
             for estado, eid in ids.items():
                 S._email_mudar(eid, estado=estado, erro="")
             return b"%PDF-1.4"
-        with mock.patch.object(S.pdfsenha, "abrir", abrir), mock.patch.object(S, "ia_ler") as ia:
+        with mock.patch.object(S.locked_pdf, "abrir", abrir), mock.patch.object(S, "ia_ler") as ia:
             S.reler_emails_com_senha()
             for estado, eid in ids.items():
                 self.assertEqual(S.email_ler(eid, se="lendo")["estado"], estado, "nem a leitura que já ia começar")
@@ -703,7 +703,7 @@ class TestAvisoEContas(ComServidor):
             S.contas_imap(forcar=True)
             self.assertEqual(ws.call_count, 2)
         with mock.patch.object(S, "_email_simulado", return_value=False), mock.patch.object(S, "TOKEN", "t"), \
-                mock.patch.object(S.ws_ha, "perguntar", side_effect=voz.ErroVoz("x")):
+                mock.patch.object(S.ws_ha, "perguntar", side_effect=voice_input.ErroVoz("x")):
             self.assertIsNone(S.contas_imap(forcar=True))
         with mock.patch.object(S, "_email_simulado", return_value=False), mock.patch.object(S, "TOKEN", None):
             self.assertIsNone(S.contas_imap(forcar=True), "fora do Home Assistant")
@@ -1063,7 +1063,7 @@ class TestOportunidadesPeloCorrerIA(ComServidor):
                 usar("conferir_agora", o_que="cotacoes")
             self.assertIn("Nenhum investimento tem código", str(cm.exception))
             feito = threading.Event()
-            with mock.patch.object(S.cotacoes, "papeis", return_value=["ABCD3"]), mock.patch.object(S, "cotacoes_sem_erro", side_effect=feito.set):
+            with mock.patch.object(S.stock_quotes, "papeis", return_value=["ABCD3"]), mock.patch.object(S, "cotacoes_sem_erro", side_effect=feito.set):
                 self.assertIn("Buscando as cotações agora", usar("conferir_agora", o_que="cotacoes"))
                 self.assertTrue(feito.wait(5))
         with mock.patch.object(S, "email_procurar", return_value={}) as ep:
@@ -1074,7 +1074,7 @@ class TestOportunidadesPeloCorrerIA(ComServidor):
         S.oport_gravar({})
         t = S.usar_ferramenta({"nome": "oportunidades", "argumentos": {}, "cliente": "CorrerIA"})["texto"]
         self.assertIn("O Tesouro Direto ainda não foi lido", t)
-        S.oport_gravar({"tesouro": {"titulos": [S.oportunidades.titulo("Tesouro Prefixado 2031", "pre", 14.2, "2031-01-01", 30)], "em": S.agora_iso()}})
+        S.oport_gravar({"tesouro": {"titulos": [S.rate_opportunities.titulo("Tesouro Prefixado 2031", "pre", 14.2, "2031-01-01", 30)], "em": S.agora_iso()}})
         t = S.usar_ferramenta({"nome": "oportunidades", "argumentos": {"so_as_que_passam": False}, "cliente": "CorrerIA"})["texto"]
         self.assertIn("Tesouro Prefixado 2031: 14,20% ao ano", t)
         self.assertNotIn("ainda não foi lido", t)

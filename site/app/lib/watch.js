@@ -1,6 +1,6 @@
 // O aplicativo do relógio (a pasta apk/relogio). Ele entra por um código que o celular da pessoa pediu com a sessão dela, e fica com uma chave só
 // dele: ela abre estas rotas e mais nada do site, e o cookie da pessoa não abre nenhuma delas. Quem sabe o que é o dia e a lista é o CorrerIA
-// (apps/correria/app/relogio.py), que recebe quem é a pessoa como em qualquer pedido da tela.
+// (apps/correria/app/watch_app.py), que recebe quem é a pessoa como em qualquer pedido da tela.
 import { Recusa } from "./people.js";
 import { corpoForaDoLugar } from "./gate.js";
 

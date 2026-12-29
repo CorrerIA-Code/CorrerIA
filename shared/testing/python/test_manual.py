@@ -1,4 +1,4 @@
-"""«Como faço para…?»: o manual.py, igual nos apps em Python (tools/iguais.py), com um manual de mentira e com o de verdade deste app: a pergunta de
+"""«Como faço para…?»: o manual.py, igual nos apps em Python, com um manual de mentira e com o de verdade deste app: a pergunta de
 como usar, a busca pelas palavras, os caminhos da tela e o que vai no pedido à IA. Arquivo igual nos cinco."""
 import re
 import shutil

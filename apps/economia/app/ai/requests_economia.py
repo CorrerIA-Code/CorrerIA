@@ -1,5 +1,5 @@
 """Os pedidos à IA: quem responde, a central do CorrerIA e a leitura da resposta."""
-from shared import central_ia
+from shared import central_ai
 import json
 import os
 import re
@@ -42,7 +42,7 @@ def opcao_ia_migrar():
                 conv = str(ia.get("conversa") or "").strip()
                 if velha.startswith("ai_task.") and not conv:
                     c["ia"] = dict(ia, conversa=velha)
-                elif not str(ia.get("busca") or "").strip() and (not conv or (central_ia.eh_central(conv) and not central_pesquisa(conv, c))):
+                elif not str(ia.get("busca") or "").strip() and (not conv or (central_ai.eh_central(conv) and not central_pesquisa(conv, c))):
                     c["ia"] = dict(ia, busca=velha)
                 else:
                     velha = ""
@@ -69,7 +69,7 @@ REGRA_SEM_BUSCA = ('Se nenhuma busca na web funcionar (a ferramenta não existe)
 def como_busca(ent=None):
     """A dica para ligar a busca na web, só a do fornecedor da IA escolhida (pelo nome da entidade); sem saber, as duas."""
     ent = ent if ent is not None else ia_escolhida("busca")
-    if central_ia.eh_central(ent):  # Pelo CorrerIA não há o que ligar
+    if central_ai.eh_central(ent):  # Pelo CorrerIA não há o que ligar
         return "Tente de novo."
     n = text.norm(ent)
     if "claude" in n or "anthropic" in n:
@@ -87,7 +87,7 @@ def ia_conversa():
     """A IA Para conversar (só uma tarefa de IA: gera texto e não mexe na casa): a escolhida; sem ela, a tarefa de IA
     preferida do Home Assistant (vazio). Ou o Claude e o Gemini do CorrerIA (correria.claude, correria.gemini)."""
     ent = str((config.ler_config().get("ia") or {}).get("conversa") or "").strip()
-    return ent if ent.startswith("ai_task.") or central_ia.eh_central(ent) else ""
+    return ent if ent.startswith("ai_task.") or central_ai.eh_central(ent) else ""
 
 
 def ia_escolhida(uso):
@@ -97,7 +97,7 @@ def ia_escolhida(uso):
     if uso in ("conversa", "avaliar", "conversa-fotos"):
         return ia_da_conversa(web=uso == "avaliar", fotos=uso == "conversa-fotos")
     ent, conv = str(((config.ler_config().get("ia") or {}).get(uso)) or "").strip(), ia_conversa()
-    if uso == "busca" and central_ia.eh_central(conv) and not central_pesquisa(conv):
+    if uso == "busca" and central_ai.eh_central(conv) and not central_pesquisa(conv):
         conv = ""
     return ent or conv
 
@@ -108,10 +108,10 @@ def ia_da_conversa(web=False, fotos=False):
     web, a do CorrerIA só vale quando ele pesquisa; senão, a padrão do Home Assistant."""
     if web or fotos:
         ent = str(((config.ler_config().get("ia") or {}).get("busca" if web else "fotos")) or "").strip()
-        if ent.startswith("ai_task.") or (fotos and central_ia.eh_central(ent)) or (web and central_ia.eh_central(ent)):
+        if ent.startswith("ai_task.") or (fotos and central_ai.eh_central(ent)) or (web and central_ai.eh_central(ent)):
             return ent
     conv = ia_conversa()
-    return "" if web and central_ia.eh_central(conv) and not central_pesquisa(conv) else conv
+    return "" if web and central_ai.eh_central(conv) and not central_pesquisa(conv) else conv
 
 
 def _json_ou_none(t):
@@ -170,7 +170,7 @@ def chamar_conversa(agente, instrucoes):
 
 
 # O Claude e o Gemini do CorrerIA (o share/correria/central.json, CENTRAL_ARQ, gravado por ele; as chaves ficam só lá) nas caixas Para conversar e
-# Para ler fotos e PDFs. O transporte fica no central_ia.py (igual nos apps em Python); aqui, quando entram e o caminho único.
+# Para ler fotos e PDFs. O transporte fica no central_ai.py (igual nos apps em Python); aqui, quando entram e o caminho único.
 def correria_pronta(cfg=None):
     """A opção CorrerIA ligada aqui, com o share/economia/correria.json gravado (é com a chave dele que a central confere)."""
     return correria.correria_ligada(cfg) and os.path.exists(settings.CORRERIA_ARQ)
@@ -179,7 +179,7 @@ def correria_pronta(cfg=None):
 def ia_centrais(cfg=None):
     """O Claude e o Gemini do CorrerIA para as caixas de seleção das IAs: só com a opção CorrerIA pronta e o que o
     central.json lista; desligada, nada (nem o arquivo é lido)."""
-    return central_ia.opcoes(meaning.CENTRAL_ARQ) if correria_pronta(cfg) else []
+    return central_ai.opcoes(meaning.CENTRAL_ARQ) if correria_pronta(cfg) else []
 
 
 # Os usos que pesquisam na internet; pela central, vão com o pesquisar (a busca na web do Claude, a Busca do Google do Gemini), sem anexos
@@ -188,7 +188,7 @@ USOS_WEB = ("busca", "avaliar")
 
 def central_pesquisa(ent, cfg=None):
     """O Claude ou o Gemini do CorrerIA, e o CorrerIA pesquisa na internet (o central.json com gerar.pesquisar)."""
-    return central_ia.eh_central(ent) and any(x.get("id") == ent and x.get("pesquisar") for x in ia_centrais(cfg))
+    return central_ai.eh_central(ent) and any(x.get("id") == ent and x.get("pesquisar") for x in ia_centrais(cfg))
 
 
 EXT_ANEXO = {"application/pdf": "pdf", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
@@ -220,7 +220,7 @@ def chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", arquivos=(), pref
     if not options.ia_ligada():
         raise settings.ErroBusca(options.IA_DESLIGADA)
     entidade = ia_escolhida(uso)
-    central, feitos = central_ia.eh_central(entidade), []
+    central, feitos = central_ai.eh_central(entidade), []
     try:
         if arquivos and not central:
             anexos = list(anexos or []) + _anexos_media(arquivos, prefixo, feitos)
@@ -253,9 +253,9 @@ def _pela_central(nome, guardado, entidade, arquivos, gasto, pesquisar=False):
     """O pedido do ai_task.generate_data pela central do CorrerIA (a opção CorrerIA desligada: «não está mais disponível»). pesquisar: a IA de
     pesquisar na internet, sem os arquivos."""
     try:
-        r = central_ia.gerar(meaning.CENTRAL_ARQ if correria_pronta() else None, entidade, correria.correria_chave(), "economia",
+        r = central_ai.gerar(meaning.CENTRAL_ARQ if correria_pronta() else None, entidade, correria.correria_chave(), "economia",
                              {"task_name": nome, "instructions": guardado}, arquivos, log=settings.log, pesquisar=pesquisar)
-    except central_ia.Erro as e:
+    except central_ai.Erro as e:
         if e.codigo == "cota":
             raise settings.ErroCotaCentral(str(e)) from None
         raise settings.ErroCentral(str(e), e.codigo) from None
@@ -265,7 +265,7 @@ def _pela_central(nome, guardado, entidade, arquivos, gasto, pesquisar=False):
 
 def _chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", entidade=None, arquivos=(), gasto=None):
     entidade = ia_escolhida(uso) if entidade is None else entidade
-    central = central_ia.eh_central(entidade)
+    central = central_ai.eh_central(entidade)
     token = home_assistant.token_ha()
     if not token and not central:
         raise settings.ErroBusca(settings.SEM_ACESSO_HA)
@@ -346,9 +346,9 @@ def ias_disponiveis():
 
 def testar_ia(uso):
     ent = ia_escolhida(uso)
-    if uso == "fotos" and central_ia.eh_central(ent):  # As do CorrerIA leem fotos; alguns modelos do OpenRouter, não
+    if uso == "fotos" and central_ai.eh_central(ent):  # As do CorrerIA leem fotos; alguns modelos do OpenRouter, não
         chosen = next((x for x in ia_centrais() if x["id"] == ent), None)
-        return {"ok": bool(chosen and chosen["imagens"]), "msg": central_ia.saiu(ent) if not chosen else "Pronta para ler fotos." if chosen["imagens"] else "Essa IA não lê imagens."}
+        return {"ok": bool(chosen and chosen["imagens"]), "msg": central_ai.saiu(ent) if not chosen else "Pronta para ler fotos." if chosen["imagens"] else "Essa IA não lê imagens."}
     if uso == "fotos":
         if ent.startswith("conversation."):
             return {"ok": False, "msg": "Assistente de conversa não lê imagens. Escolha uma tarefa de IA."}

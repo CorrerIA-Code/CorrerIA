@@ -29,6 +29,7 @@ jobs:
       visual: ${{ steps.plan.outputs.visual }}
       browsers: ${{ steps.plan.outputs.browsers }}
       coverage: ${{ steps.plan.outputs.coverage }}
+      extras: ${{ steps.plan.outputs.extras }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -113,6 +114,27 @@ jobs:
           name: measures-${{ matrix.app }}-unit-${{ matrix.part }}
           path: apps/${{ matrix.app }}/measures
           retention-days: 3
+
+  extras: # os programas à parte (extras/): com os pacotes deles, na versão do Python da imagem
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.extras != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.extras) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: "pip install -q --no-deps --require-hashes --only-binary :all: -r requirements.txt"
+      - run: python -m unittest discover -s tests
 
   visual:
     name: ${{ matrix.name }}, screens

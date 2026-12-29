@@ -1,7 +1,7 @@
 // As opções do app: gravar e fazer o que cada uma muda, e o backup, sozinho ou pelo botão.
-import { intocada } from "../data/tabelas.js";
+import { intocada } from "../data/tables.js";
 import { VERSION } from "../helpers/version.js";
-import { vistos } from "./privado.js";
+import { vistos } from "./private.js";
 import { log } from "../shared/http.js";
 import { store, historico, voice, sensorsOn, sensor, usage, backups, fotos, correriaOn, roomsOn, equipsOn, bensOn } from "./context.js";
 import { olhar, correria, integracao, inventaria, broadcast } from "./wiring.js";

@@ -8,15 +8,15 @@ import unittest.mock as mock
 from datetime import date, datetime
 
 from tests.base import ServidorFalso, importar_servidor
-from tests import test_direto as TD
+from tests import test_direct as TD
 from tests.test_central import CLAUDE, GEMINI, Base
 
 S = importar_servidor()
-from ai import direto as D  # noqa: E402
-from ai import modelos as MD  # noqa: E402
+from ai import direct as D  # noqa: E402
+from ai import model_list as MD  # noqa: E402
 from ai import openrouter as O  # noqa: E402
 from ai import openrouter_chat as OC  # noqa: E402
-from ai import provedores as P  # noqa: E402
+from ai import provider_apis as P  # noqa: E402
 
 KEY = "sk-or-v1-" + "0a" * 32
 GLM, NEMOTRON, PAID = "z-ai/glm-5.3:free", "nvidia/nemotron-3.5-super-vl:free", "openai/gpt-6.2-sol"
@@ -240,7 +240,7 @@ class TestModels(unittest.TestCase):
 
 class Server(WithOpenRouter, Base):
     def post(self, route, body):
-        from tests.test_servidor import pedir_url
+        from tests.test_server import pedir_url
         st, r = pedir_url(self.url + "/api/" + route, "POST", body)
         return st, json.loads(r or b"{}")
 

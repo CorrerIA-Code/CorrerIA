@@ -28,7 +28,7 @@ before(async () => {
 after(() => stack && stack.stop());
 
 const events = () => stack.firedEvents("cronologia_pontos");
-// Each one takes the id of its recado (recados.test.mjs)
+// Each one takes the id of its recado (app-messages.test.mjs)
 const lastEvent = async (n) => {
   const { recado, ...data } = (await waitFor(async () => ((await events()).length >= n ? events() : null), { what: `${n} events` })).at(-1).data;
   assert.match(recado, /^[a-z0-9]{8}-[a-f0-9]{8}$/);

@@ -1,5 +1,5 @@
 """As pastas, os endereços e os limites do app, e o registro."""
-from shared import versao
+from shared import app_version
 import os
 import re
 import sys
@@ -8,18 +8,18 @@ from datetime import datetime
 
 from integrations import gamerpower
 from integrations import igdb as G
-from integrations import livros as L
+from integrations import book_search as L
 from integrations import omdb
-from shared import novidades
-from services import saidas as SD
+from shared import release_notes
+from services import leaving_soon as SD
 from integrations import tmdb as T
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
 
-VERSAO = versao.do_app(os.path.dirname(os.path.abspath(__file__)))
-DA_VERSAO = novidades.ler()  # O Novidades da versão do Sobre, esta e as cinco de antes (o CHANGELOG.md)
+VERSAO = app_version.do_app(os.path.dirname(os.path.abspath(__file__)))
+DA_VERSAO = release_notes.ler()  # O Novidades da versão do Sobre, esta e as cinco de antes (o CHANGELOG.md)
 DEV = os.environ.get("ODISSEIA_DEV") == "1"
 DATA_DIR = os.environ.get("ODISSEIA_DATA", "/data")
 SHARE_DIR = os.environ.get("ODISSEIA_SHARE", "/share/odisseia")

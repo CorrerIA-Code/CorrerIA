@@ -4,9 +4,9 @@ import copy
 import unittest
 import unittest.mock as mock
 
-from apoio import Cenario
+from support import Cenario
 from fake_tables import FakeTables, bundled
-from test_api_rotas import Rotas
+from test_api_routes import Rotas
 
 
 def rates(states, day="2026-01-01", rate="17"):

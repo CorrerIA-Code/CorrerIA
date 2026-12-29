@@ -1,5 +1,5 @@
 """As fotos de um produto pela internet."""
-from shared import central_ia
+from shared import central_ai
 import hashlib
 import os
 import secrets
@@ -103,8 +103,8 @@ def search_entity() -> str:
     pesquisar (nunca outra no lugar)."""
     escolhida = store.STORE.settings.get("ai_search") or ""
     e = escolhida or requests.chat_entity()
-    if central_ia.eh_central(e) and not escolhida and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_centrais()):
-        raise settings.ApiError(409, requests.SEM_BUSCA_CENTRAL.format(nome=central_ia.IAS[e]))
+    if central_ai.eh_central(e) and not escolhida and not any(c["id"] == e and c.get("pesquisar") for c in requests.ai_centrais()):
+        raise settings.ApiError(409, requests.SEM_BUSCA_CENTRAL.format(nome=central_ai.IAS[e]))
     return e
 
 

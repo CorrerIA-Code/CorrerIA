@@ -3,9 +3,9 @@
 import time
 from datetime import datetime
 from datetime import timedelta
-from integrations import casa
+from integrations import house_assist
 from shared import ws_ha
-from services import saiu
+from services import last_one_out
 from ai import app_tools
 from integrations import home_assistant
 import settings
@@ -70,7 +70,7 @@ def assist_expostos():
     r = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "homeassistant/expose_entity/list"}) or {}
     lista = r.get("exposed_entities") if isinstance(r, dict) else None
     if not isinstance(lista, dict):
-        raise casa.ErroCasa("O Home Assistant não disse o que está exposto ao Assist.")
+        raise house_assist.ErroCasa("O Home Assistant não disse o que está exposto ao Assist.")
     v = frozenset(e for e, a in lista.items() if isinstance(a, dict) and a.get("conversation") is True)
     with settings.TRAVA:
         _expostos_cache.update(t=agora, v=v)
@@ -124,5 +124,5 @@ def previsao_da_chuva(est):
             if horas:
                 return horas, []
         except Exception as e:  # noqa: BLE001 (sem ela, vale a do dia)
-            settings.log(f"{saiu.CANAL}: a previsão por hora não veio ({e!r})")
+            settings.log(f"{last_one_out.CANAL}: a previsão por hora não veio ({e!r})")
     return [], tempo_previsao(est)

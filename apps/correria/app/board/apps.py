@@ -2,10 +2,10 @@
 
 import datetime
 import re
-from services import indicadores
-from integrations.casa import _br
-from integrations.casa import _num
-from integrations.casa import dobrar
+from services import indicators
+from integrations.house_assist import _br
+from integrations.house_assist import _num
+from integrations.house_assist import dobrar
 from board import catalog
 from board import settings
 from board import house
@@ -387,10 +387,10 @@ def _piorou(t):
     aps = lines._casa_apps(t)
     if aps is None:
         return []
-    g = indicadores.piorou(aps)
+    g = indicators.piorou(aps)
     out = [{"nome": f"{x['titulo']} · {x['nome']}", "valor": f"{x['antes']} → {x['agora']}", "tom": "atrasado", "cartao": {"ic": "aviso"}}
            for x in (g or {}).get("linhas") or []]
-    return lines._com_mais(lines._sem_estes(indicadores.mudos(t, "o_que_piorou")) + out) or [lines._nada("Nada piorou no último mês")]
+    return lines._com_mais(lines._sem_estes(indicators.mudos(t, "o_que_piorou")) + out) or [lines._nada("Nada piorou no último mês")]
 
 
 def _acaba(t):
@@ -398,10 +398,10 @@ def _acaba(t):
     aps = lines._casa_apps(t)
     if aps is None:
         return []
-    g = indicadores.acaba(aps)
+    g = indicators.acaba(aps)
     out = [{"nome": f"{x['titulo']} · {x['nome']}", "valor": " · ".join(v for v in (x.get("valor"), x.get("detalhe")) if v)[:60],
             **({"tom": "atrasado"} if x.get("sinal") == "ruim" else {}), "cartao": {"ic": "repor"}} for x in (g or {}).get("linhas") or []]
-    return lines._com_mais(lines._sem_estes(indicadores.mudos(t, "acaba_14_dias")) + out) or [lines._nada("Nada acaba nos próximos 14 dias")]
+    return lines._com_mais(lines._sem_estes(indicators.mudos(t, "acaba_14_dias")) + out) or [lines._nada("Nada acaba nos próximos 14 dias")]
 
 
 def _orcamento(t):
@@ -409,9 +409,9 @@ def _orcamento(t):
     aps = lines._casa_apps(t)
     if aps is None:
         return []
-    g = indicadores.orcamento(aps)
+    g = indicators.orcamento(aps)
     if not g:
-        return lines._sem_estes(indicadores.mudos(t, "orcamento_realizado")) or [lines._nada("Sem os gastos dos meses no GerencIA")]
+        return lines._sem_estes(indicators.mudos(t, "orcamento_realizado")) or [lines._nada("Sem os gastos dos meses no GerencIA")]
     return lines._com_mais([{"nome": x["titulo"], "valor": f"{x['texto_realizado']} de {x['texto_orcamento']}", "n": x["realizado"],
              **({"tom": "atrasado"} if x.get("acima") else {})} for x in g["linhas"]])
 
@@ -425,7 +425,7 @@ def _itens(t, app, ids, nada):
     if not a:
         return []
     por = {x["id"]: x for x in a.get("itens") or [] if isinstance(x, dict) and x.get("id")}
-    out = [{"nome": por[i]["titulo"], "valor": indicadores._fmt(por[i].get("valor"), por[i].get("unidade") or ""),
+    out = [{"nome": por[i]["titulo"], "valor": indicators._fmt(por[i].get("valor"), por[i].get("unidade") or ""),
             **({"tom": "atrasado"} if por[i].get("sinal") == "ruim" else {})} for i in ids if i in por]
     return out if any(l.get("tom") for l in out) else [*out, lines._nada(nada)] if out else []
 

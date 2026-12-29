@@ -16,7 +16,7 @@ import { aviso } from "./home.js";
 import { quemRecebe, subOpcoes } from "./settings.js";
 
 /* ------------------------------------------------------------------ Salário por hora */
-// As mesmas contas do horas.py (estado, aplicar), que o servidor também faz ao gravar. As horas de um mês viram o salário do mês seguinte (as de
+// As mesmas contas do hourly_salary.py (estado, aplicar), que o servidor também faz ao gravar. As horas de um mês viram o salário do mês seguinte (as de
 // dezembro, o que entra em 10/1); no mês de agora, a previsão é a média por dia útil já passado vezes os dias úteis do mês (sábado, domingo e
 // feriados fora); sem horas, a estimativa. O salário fica com o valor das horas enquanto não é recebido (horaTravada, como a conta de luz).
 const HORAS_EST = 160, HORAS_MAX = 744, HORAS_OBS_RE = /(?:^| · )?Horas: .*$/;
@@ -32,9 +32,9 @@ function horasDe(v) {
   n = round2(n);
   return n > 0 && n <= HORAS_MAX ? n : null;
 }
-// «7,5», «172» (uma casa, sem o «,0»): o mesmo do fmt_h do horas.py
+// «7,5», «172» (uma casa, sem o «,0»): o mesmo do fmt_h do hourly_salary.py
 export const fmtH = h => { const t = (Math.floor(round2(h) * 10 + 0.5) / 10).toFixed(1).replace('.', ','); return t.endsWith(',0') ? t.slice(0, -2) : t; };
-// As horas de uma linha como foram lançadas («9,25»: 7:30 às 17:30 com 45 min de pausa); o mesmo do fmt_lance do horas.py
+// As horas de uma linha como foram lançadas («9,25»: 7:30 às 17:30 com 45 min de pausa); o mesmo do fmt_lance do hourly_salary.py
 export const horasTxt = h => String(round2(h)).replace('.', ',');
 export const nomeMesH = ym => MESES_LONGOS[+ym.slice(5, 7) - 1];
 const diasUteisTxt = n => `${n} ${n === 1 ? 'dia útil' : 'dias úteis'}`;
@@ -106,7 +106,7 @@ export function ajudaHora(f) {
 // o salário deste mês do fixo, com as horas do mês passado (o cardFixos mostra ele no lugar do valor padrão)
 export const horasDoFixo = rid => horasCfg().ligado && rid === horasCfg().fixo ? S.d.lancamentos.find(l => l.recorrencia === rid && l.competencia === ymHoje() && !l.pulado && /(?:^| · )Horas: /.test(l.obs || '')) : null;
 
-// Os dias úteis sem nenhuma hora lançada, a mesma conta do dias_sem_horas do horas.py, com o de hoje depois do Horário do aviso das horas
+// Os dias úteis sem nenhuma hora lançada, a mesma conta do dias_sem_horas do hourly_salary.py, com o de hoje depois do Horário do aviso das horas
 function horaDeAvisar(a, agora) {
   if (a.hora_aviso !== true || !(a.hora_aviso_dias || [1, 2, 3, 4, 5]).includes(agora.getDay())) return false;
   const [h, m] = String(a.hora_aviso_hora || '18:00').split(':').map(Number);

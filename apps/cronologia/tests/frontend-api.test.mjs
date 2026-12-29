@@ -1,6 +1,6 @@
 // frontend/src/api/api.js: the app's connection (/ws) with reconnection, queued messages and subscriptions,
 // every call the screens make, and the fetch calls (Importar, Falar, IA).
-import "./_lit.mjs"; // O api.js traz o acesso.js, que é tela
+import "./_lit.mjs"; // O api.js traz o access.js, que é tela
 import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
@@ -518,7 +518,8 @@ describe("api: the Selecionar, the Memória da IA and an unsubscribe the server 
 describe("api: a tela e o servidor falam dos mesmos pedidos (1.254.0)", () => {
   it("cada pedido da tela tem quem responda no servidor", async () => {
     const { api } = up();
-    const servidor = fs.readFileSync(new URL("../rootfs/app/server.js", import.meta.url), "utf8");
+    const routes = new URL("../rootfs/app/routes/", import.meta.url);
+    const servidor = [new URL("../rootfs/app/server.js", import.meta.url), ...fs.readdirSync(routes).map((name) => new URL(name, routes))].map((file) => fs.readFileSync(file, "utf8")).join("\n");
     const feitos = new Set();
     api.call = async (tipo) => {
       feitos.add(tipo);

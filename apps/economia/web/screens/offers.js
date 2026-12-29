@@ -116,7 +116,7 @@ function comOferta(){  // as lojas que têm oferta para mostrar (as escondidas n
 }
 function pintaFiltros(){
   var tem = comOferta(), redes = arr(CAT.redes).filter(function(r){ return acompanha(r.id) && tem[r.id]; });
-  // A loja em botões, todas à vista, no Filtros (era uma caixa de seleção desde a 1.36.0). Com uma loja só, o Filtros fica com o Só o que está na
+  // A loja em botões, todas à vista, no Filtros (era uma caixa de seleção). Com uma loja só, o Filtros fica com o Só o que está na
   // lista
   $('ofAlto').hidden = $('ofFiltros').hidden = !redes.length;
   if (filtro !== 'todas' && !redes.some(function(r){ return r.id === filtro; })) setFiltro('todas');

@@ -10,8 +10,8 @@ import zipfile
 import zlib
 from datetime import datetime, timedelta
 
-from helpers import planilha
-from services import regras as R
+from helpers import spreadsheet
+from services import title_rules as R
 from services import sagas as SG
 from integrations import tmdb as T
 from ai import conversation
@@ -25,7 +25,7 @@ from services import streaming
 from services import titles
 from services import watched
 import settings
-from shared import arquivos
+from shared import safe_files
 import contextlib
 
 # ---------------------------------------------------------------- Dados: exportar, backup, importar, versões, começar do zero
@@ -57,7 +57,7 @@ def exportar_planilha():
                ("Categoria", 20, lambda t: R.nome_categoria(d, t)),
                *([("Concluído em", 14, lambda t: R.dia_de(t.get("visto_em")))] if R.guarda_concluidos(d) else [])]
     ts = sorted(R.visiveis(d), key=lambda t: (ordem.index(t["tipo"]), R.sem_acento(t["nome"])))
-    return planilha.xlsx("Lista", [c[0] for c in colunas], [[c[2](t) for c in colunas] for t in ts], [c[1] for c in colunas])
+    return spreadsheet.xlsx("Lista", [c[0] for c in colunas], [[c[2](t) for c in colunas] for t in ts], [c[1] for c in colunas])
 
 
 def baixar_banco():
@@ -91,7 +91,7 @@ def fazer_backup():
         dado = montar_zip()
         nome = nome_zip()
         try:
-            arquivos.gravar(os.path.join(settings.BACKUPS, nome), dado, 0o600)
+            safe_files.gravar(os.path.join(settings.BACKUPS, nome), dado, 0o600)
         except OSError as e:  # A pasta share cheia ou fora
             settings.log("Backup: não gravou na pasta share", e)
             raise ValueError(settings.SEM_SHARE) from e
@@ -108,7 +108,7 @@ BACKUP_LIVRE = 2_000_000_000  # o sozinho nunca enche o disco: com menos que ist
 
 
 def espaco_livre():
-    """Os bytes livres onde ficam os backups (os testes trocam: tests/apoio.py)."""
+    """Os bytes livres onde ficam os backups (os testes trocam: tests/support.py)."""
     return shutil.disk_usage(settings.BACKUPS).free
 
 
@@ -221,7 +221,7 @@ def trocar_tudo(novos, capas, motivo):
         usados = set()
         for t in novos["titulos"]:
             if t.get("capa") in capas:
-                arquivos.gravar(covers.caminho_capa(t["capa"]), capas[t["capa"]])
+                safe_files.gravar(covers.caminho_capa(t["capa"]), capas[t["capa"]])
             elif titles.sem_capa_no_disco(t):  # Uma versão não traz as capas: a do lixo de um dia, ou o laço baixa de novo
                 titles.capa_do_lixo(t["capa"])
             if t.get("capa"):

@@ -6,8 +6,8 @@ import { fold, clip, firstLine, newId } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
 import { appendText } from "../../../rootfs/app/helpers/writing.js";
 import { periodAt, periodTimes, PERIODS } from "../../../rootfs/app/services/schedule.js";
-import { comTelefones } from "../components/telefone.js";
-import { temTelefone } from "../../../rootfs/app/helpers/telefones.js";
+import { comTelefones } from "../components/phone-number.js";
+import { temTelefone } from "../../../rootfs/app/helpers/phone-numbers.js";
 import { ConversationBase } from "../shared/conversation.js";
 
 const pad = (n) => String(n).padStart(2, "0");

@@ -2,16 +2,16 @@
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import {
   contaDe, cartoesDoResumo, letrasDaSemana, semanasDasDoses, datasDoTopo, estadoDoDia, textoDoDia, diasEsquecidos, umMuitos,
-} from "../../../../rootfs/app/reports/relatorio-textos.js";
+} from "../../../../rootfs/app/reports/report-texts.js";
 import { milhar } from "../../../../rootfs/app/services/kinds.js";
 import { plural, colorById, ymd, addDays } from "../../helpers/util.js";
-import { altoFechado, deNovo } from "../../shared/busca.js";
-import { calLabel, calOpcoes, corCal } from "../family/donos.js";
+import { altoFechado, deNovo } from "../../shared/search.js";
+import { calLabel, calOpcoes, corCal } from "../family/calendar-owners.js";
 import { anel } from "../routines/labels.js";
-import { semCartoes } from "../../components/ordem-cartoes.js";
-import { outroBotao, datasLinha, datasTexto } from "../now/outro.js";
+import { semCartoes } from "../../components/card-order-window.js";
+import { outroBotao, datasLinha, datasTexto } from "../now/other-number.js";
 import { ordemGraficos } from "./card-order.js";
-import { aparelho } from "./graficos-relatorio.js";
+import { aparelho } from "./charts-report.js";
 
 /**
  * Um cartão do Resumo (os Gráficos e o Relatório): o ícone num quadrado e o nome em cima, o número grande embaixo e, num que conta quantos de
@@ -22,7 +22,7 @@ export const kpiCartao = (icon, ic, valor, rotulo, sub = "", de = null) => {
   const conta = de && de[1] > 0;
   return html`<div class="g-kpi${conta ? " com-anel" : ""}"><span class="g-kpi-ic">${icon(ic)}</span><b>${valor}</b><span class="g-kpi-t">${rotulo}</span>${conta ? html`<span class="g-kpi-anel">${anel(de[0] / de[1], de[0] >= de[1] ? "ok" : "acc")}</span>` : nothing}${[sub].flat().filter(Boolean).map((s) => html`<small>${s}</small>`)}</div>`;
 };
-// Os mesmos quatro cartões nos Gráficos, no Relatório e no PDF (reports/relatorio-textos.js)
+// Os mesmos quatro cartões nos Gráficos, no Relatório e no PDF (reports/report-texts.js)
 const gNada = (st) => (st.resumo.total ? nothing : html`<p class="g-empty">Nada registrado nesse período.</p>`);
 export const gResumo = (icon, st) => html`<div class="g-kpis">${cartoesDoResumo(st.resumo, st.periodo).map((c) => kpiCartao(icon, c.ic, c.valor, c.nome, c.linhas, c.anel))}</div>
   ${gNada(st)}`;
@@ -48,7 +48,7 @@ export const PERIODOS = [
   ["90d", "Últimos 3 meses"],
   ["ano", "Último ano"],
 ];
-const UM_ANO = 365; // o servidor leva até um ano por vez (o rangeFromKey do reports/relatorio.js)
+const UM_ANO = 365; // o servidor leva até um ano por vez (o rangeFromKey do reports/report.js)
 
 /** O nome do período escolhido; no Outro, as datas («1 a 15 de dez»). */
 export const nomePeriodo = (f, agora) => (f.periodo === "outro" ? datasTexto(f.inicio, f.fim, agora) : (PERIODOS.find(([k]) => k === f.periodo) || PERIODOS[4])[1]);
@@ -95,7 +95,7 @@ export function grafFiltrosFechar(fechado, host, store = aparelho()) {
 }
 
 const SINAL_IC = { bom: "circle-check", ruim: "triangle-alert", neutro: "info" };
-// A cor da pessoa em Mais › Família, que o servidor põe em cada uma (coresDosNomes do helpers/cores.js)
+// A cor da pessoa em Mais › Família, que o servidor põe em cada uma (coresDosNomes do helpers/colors.js)
 const corPessoa = (p) => (colorById(p.cor) || { fill: "var(--rv-accent)" }).fill;
 
 // Com muitas colunas, num cartão estreito só cabe o nome de uma sim, uma não (o CSS de .muitas); as datas, antes
@@ -226,7 +226,7 @@ export function gPontosCartao(host, icon, st, pre) {
 
 /**
  * Rotinas atrasadas por cômodo, no lugar do Por cômodo (que só contava), igual nos Gráficos e no Relatório (id: cg- ou cr-): as atrasadas de agora
- * (reports/relatorio.js, atrasadasPorComodo), a frase que diz por onde começar e as barras em vermelho. Sem cômodo nas rotinas, nada. Sem o Ver no
+ * (reports/report.js, atrasadasPorComodo), a frase que diz por onde começar e as barras em vermelho. Sem cômodo nas rotinas, nada. Sem o Ver no
  * Agora.
  */
 export function gAtrasadas(host, icon, st, pre) {
@@ -320,7 +320,7 @@ export function renderCronologiaGraficos(host, icon) {
         <div class="panel g-panel"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:88%"></div><div class="skel-bar" style="width:66%"></div></div>
       </div>`;
   } else if (!st.resumo.total && host._casaNova && host._casaNova(new Date(host._now || Date.now()))) {
-    // 1.224.0 (o começo igual nos 8 apps): na casa nova, a frase e o botão que resolve, no lugar dos cartões zerados
+    // Na casa nova, a frase e o botão que resolve, no lugar dos cartões zerados
     body = html`<div class="panel g-panel g-full" id="cg-vazio">
       <div class="empty"><div class="em-icon">${icon("chart-column")}</div><h3>Nada para mostrar ainda</h3><p>Os gráficos aparecem com a primeira rotina ou o primeiro evento.</p></div>
       <div class="comeco-acts"><button type="button" class="btn nova" @click=${() => host._openKindForm({ kind: "rotina" })}>${icon("plus")}Nova rotina</button></div>

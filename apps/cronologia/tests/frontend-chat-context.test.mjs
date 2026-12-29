@@ -388,7 +388,7 @@ describe("chat: the button, the window and what is kept", () => {
     p._colar({ clipboardData: { files: [] }, preventDefault() {} });
     p._sheet = null;
     p._colar(ev());
-    assert.deepEqual([f3(), fechou], [0, 1], "closed: the F3 is the teclas.js's (it opens the Conversa)");
+    assert.deepEqual([f3(), fechou], [0, 1], "closed: the F3 is the keyboard-keys.js's (it opens the Conversa)");
     assert.equal(added.length, 1, "busy, listening, only a text or the Conversa closed: nothing");
   });
 

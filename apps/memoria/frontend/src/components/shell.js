@@ -1,7 +1,7 @@
 // A moldura do app: a barra de baixo, a lateral, o alto da tela, a marca, as janelas e os avisos. Mixed into <memoria-app>.
 import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
-import { renderGraficosOrdem, renderRelatorioOrdem } from "../screens/graficos.js";
-import { BUSCA_NADA } from "../shared/busca.js";
+import { renderGraficosOrdem, renderRelatorioOrdem } from "../screens/charts.js";
+import { BUSCA_NADA } from "../shared/search.js";
 import { achou, tempoDoAviso, daquiA } from "../helpers/util.js";
 import { ditoDasFotos, linksToText } from "../../../rootfs/app/helpers/links.js";
 import { IN_MORE, icon, LADO_CURTO } from "../core/keys.js";
@@ -40,7 +40,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     const sideShown = sq ? blocks.filter((b) => achou(b.name, sq) || this._pagesOf(b.id).some((p) => achou(`${linksToText(p.text)}\n${ditoDasFotos(p)}`, sq))) : blocks;
     const listed = view.name === "block" && blocks.some((b) => b.id === view.id);
     const cur = view.name === "block" ? (listed ? "" : "shelf") : view.name === "graficos" ? "graficos" : view.name === "relatorio" ? "relatorio" : IN_MORE.includes(view.name) ? "more" : view.name;
-    // O data-caminho do abanova.js
+    // O data-caminho do new-tab.js
     const item = (name, path, label, ic, badge = 0) => html`<button class="side-link" data-caminho=${path || "/"} aria-current=${cur === name ? "page" : "false"} aria-label=${badge ? this._nowLabel(badge) : nothing} @click=${() => this._goTab(path)} title=${this._ladoCurto ? label : nothing}>${icon(ic)}<span>${label}</span>${badge ? html`<span class="side-badge">${badge > 99 ? "99+" : badge}</span>` : nothing}</button>`;
     // A tela do Mais que tem uma linha aqui (Gráficos e Relatório) sai do Mais com a lateral à vista (NA_LATERAL, _moreRows)
     return html`<aside class="side" aria-label="Navegação">

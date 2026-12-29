@@ -3,7 +3,7 @@ import { html, nothing, repeat } from "../../vendor/lit-all.min.js";
 import { SENHA_SAI } from "./wifi.js";
 import { colorPicker } from "../shared/look.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
-import { ondeDe, ondeVai } from "../core/onde.js";
+import { ondeDe, ondeVai } from "../core/where.js";
 import { PALETTE, colorById, colorVars, local, plural, clip, enterKey, naoDeu } from "../helpers/util.js";
 import { freeColor } from "../../../rootfs/app/helpers/writing.js";
 import { PERIODS, PAPERS, periodTimes, normTime, sameName, ownerName } from "../../../rootfs/app/services/schedule.js";
@@ -308,7 +308,7 @@ export const EditBlock = (Base) => class extends Base {
 
   /**
    * A time in a box of choice in the look of the app: never the clock of the phone (nor AM/PM). Every half hour, plus the time it has when that is
-   * another one; opens the sheet of selectsheet.js.
+   * another one; opens the sheet of select-sheet.js.
    */
   _timeSelect(value, label, onPick) {
     const cur = normTime(value) || "";
@@ -320,7 +320,7 @@ export const EditBlock = (Base) => class extends Base {
   }
 
   /**
-   * + Horário (a block, a sheet): the hour and then the minutes, each in the sheet of selectsheet.js, never the clock of the phone. The two boxes
+   * + Horário (a block, a sheet): the hour and then the minutes, each in the sheet of select-sheet.js, never the clock of the phone. The two boxes
    * stay hidden; they start on nothing, so any choice counts.
    */
   _timePicker(onPick, label = "Horário") {
@@ -469,7 +469,7 @@ export const EditBlock = (Base) => class extends Base {
   /**
    * No Ajustes do bloco, o Cômodo (Nenhum, Todos e um botão por cômodo, como no ResolvIA) e o Equipamento (a escolha com busca do ResolvIA e da
    * CronologIA, o equip-picker.js; até 10), cada um só com a opção ligada e o InventarIA lido. Com a área Bens do InventarIA, antes deles o **Onde**
-   * (Nenhum, Casa ou Bens; o onde.js): Casa mostra os cômodos e os equipamentos da casa; Bens, só os bens (o bloco fica com o cômodo da área Bens);
+   * (Nenhum, Casa ou Bens; o where.js): Casa mostra os cômodos e os equipamentos da casa; Bens, só os bens (o bloco fica com o cômodo da área Bens);
    * Nenhum, nada.
    */
   _renderInvFields(f) {

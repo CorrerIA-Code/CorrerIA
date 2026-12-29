@@ -30,11 +30,11 @@ export function quandoPrecos(p){
 }
 // online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
 export var DET_ABERTO = {};
-// O menor preço de cada dia (o servidor guarda a cada busca, desde a 1.58.0), num gráfico pequeno dentro do item, que fecha e abre como os outros
+// O menor preço de cada dia (o servidor guarda a cada busca,), num gráfico pequeno dentro do item, que fecha e abre como os outros
 // blocos dele; fechado, o título diz o de hoje contra a média.
 export var PRECOS_DIA = {};
 export function setPRECOS_DIA(v) { return (PRECOS_DIA = v); }
-/* A conta das baixas vem pronta do servidor (baixas.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
+/* A conta das baixas vem pronta do servidor (price_rhythm.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
    mudam na tela): o que há em casa dura até a próxima baixa. */
 export var BAIXAS = {};
 export function setBAIXAS(v) { return (BAIXAS = v); }

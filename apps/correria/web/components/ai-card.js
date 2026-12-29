@@ -123,7 +123,7 @@ export const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet
 const soNome = nome => nome.replace(/^(Claude|Gemini) /, '');
 const modelPrice = m => (m && m.preco ? `Entrada ${usdCurto(m.preco[0])} e saída ${usdCurto(m.preco[1])}, por milhão de tokens.` : '');
 const soModelo = m => [soNome(m.nome), m.compara].filter(Boolean).join(' · ');
-/* A lista de modelos é a folha de opções da família (o selectsheet.js, igual nos 8 apps, que só conhece o nome de cada opção). Assim que ela abre,
+/* A lista de modelos é a folha de opções da família (o select-sheet.js, igual nos 8 apps, que só conhece o nome de cada opção). Assim que ela abre,
    entram a frase do O mais novo, o preço de cada um e a etiqueta Melhor custo-benefício, e o que saiu já foi visto: a linha do alto some */
 export const NOVO = 'novo', TROCA_SOZINHO = 'Troca sozinho quando sai um novo do mesmo tipo.';
 function arrumarLista(folha) {

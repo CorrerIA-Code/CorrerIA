@@ -5,29 +5,29 @@ import time
 import unittest
 import unittest.mock as mock
 
-from tests import apoio
-from tests.apoio import S
+from tests import support
+from tests.support import S
 
 G = S.G
 
 
-def cliente(cid=apoio.IGDB_ID, seg=apoio.IGDB_SEGREDO, **kw):
+def cliente(cid=support.IGDB_ID, seg=support.IGDB_SEGREDO, **kw):
     return G.IGDB(cid, seg, S.IGDB_API, S.IGDB_TOKEN, S.IGDB_IMG, **kw)
 
 
 class TestIGDB(unittest.TestCase):
     def setUp(self):
-        apoio.limpar()
+        support.limpar()
 
     def test_acesso_pela_twitch(self):
         c = cliente()
         self.assertTrue(c.testar())
-        n = apoio.TMDB.n_token
+        n = support.TMDB.n_token
         c.buscar("torre")
-        self.assertEqual(apoio.TMDB.n_token, n, "o acesso fica guardado (um para o app todo)")
-        apoio.TMDB.tokens.clear()  # o acesso venceu: um novo, uma vez
+        self.assertEqual(support.TMDB.n_token, n, "o acesso fica guardado (um para o app todo)")
+        support.TMDB.tokens.clear()  # o acesso venceu: um novo, uma vez
         self.assertTrue(c.buscar("ilha"))
-        self.assertEqual(apoio.TMDB.n_token, n + 1)
+        self.assertEqual(support.TMDB.n_token, n + 1)
         with self.assertRaisesRegex(G.ErroIGDB, "não aceitou o Client ID"):
             cliente(seg="errado0000000").testar()
         with self.assertRaisesRegex(G.ErroIGDB, "Falta a conta do IGDB"):
@@ -63,10 +63,10 @@ class TestIGDB(unittest.TestCase):
         c = cliente()
         c.testar()
         for st, erro in ((429, "pediu um tempo"), (500, r"erro \(500\)")):
-            apoio.TMDB.falha_igdb = st
+            support.TMDB.falha_igdb = st
             with self.assertRaisesRegex(G.ErroIGDB, erro):
                 c.buscar("torre")
-        apoio.TMDB.falha_igdb = 0
+        support.TMDB.falha_igdb = 0
         with mock.patch("urllib.request.urlopen", side_effect=OSError("sem rede")):
             with self.assertRaisesRegex(G.ErroIGDB, "falar com o IGDB"):
                 c._pedir("games", "fields name;")
@@ -96,9 +96,9 @@ class TestIGDB(unittest.TestCase):
         self.assertEqual([r["igdb"] for r in c.buscar("https://www.igdb.com/games/torre-do-relogio-para-sempre")], [712], "pelo link da página")
         self.assertEqual(c.buscar("igdb.com/games/nao-existe"), [])
         self.assertNotIn(712, [r.get("igdb") for r in c.buscar("torre")], "na busca solta, o mod fica de fora")
-        pedidos = len(apoio.TMDB.pedidos)
+        pedidos = len(support.TMDB.pedidos)
         self.assertEqual(c.buscar("Torre do Relógio")[0]["nome"], "Torre do Relógio", "o nome igual já veio: sem a segunda busca")
-        self.assertFalse(any("alternative_names" in p[1] for p in apoio.TMDB.pedidos[pedidos:]))
+        self.assertFalse(any("alternative_names" in p[1] for p in support.TMDB.pedidos[pedidos:]))
 
     def test_listas(self):
         c = cliente()

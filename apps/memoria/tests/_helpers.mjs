@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
-import { bancoDoApp } from "../rootfs/app/data/tabelas.js";
+import { bancoDoApp } from "../rootfs/app/data/tables.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const LIB = path.join(ROOT, "rootfs", "app", "lib");

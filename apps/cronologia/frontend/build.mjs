@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ler } from "../rootfs/app/shared/novidades.js";
+import { ler } from "../rootfs/app/shared/release-notes.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");

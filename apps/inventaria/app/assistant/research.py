@@ -14,7 +14,7 @@ from services import news_batch
 from services import opinion
 from services import phone_apps
 import settings
-from services import conserto as conserto_m
+from services import repair_or_replace as conserto_m
 from assistant import values_inventaria as values
 
 

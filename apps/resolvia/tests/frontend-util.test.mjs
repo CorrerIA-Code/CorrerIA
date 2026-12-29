@@ -335,10 +335,10 @@ describe("parseListText: a pasted message into items (no AI)", () => {
   );
 });
 
-// ------------------------------------------------------------------ deeplink.js (the alert of Prazos opens Prazos)
+// ------------------------------------------------------------------ deep-link.js (the alert of Prazos opens Prazos)
 
 describe("2.86.0: ?aba=buscar&comodo= opens the Buscar on a room, once", async () => {
-  const { openTab, openRoom } = await import("../frontend/src/core/deeplink.js");
+  const { openTab, openRoom } = await import("../frontend/src/core/deep-link.js");
   const win = (href) => {
     const w = { location: { href }, history: { state: null, replaceState(_s, _t, h) { w.location.href = h; } } };
     return w;
@@ -357,7 +357,7 @@ describe("2.86.0: ?aba=buscar&comodo= opens the Buscar on a room, once", async (
 });
 
 describe("2.86.1: the rest of the address the Home Assistant panel passes by message", async () => {
-  const { watchHaPath, haLink } = await import("../frontend/src/core/deeplink.js");
+  const { watchHaPath, haLink } = await import("../frontend/src/core/deep-link.js");
   const fakeWin = () => {
     const parent = { posted: [], postMessage(m) { parent.posted.push(m); } };
     const w = { parent, on: null, addEventListener(_t, f) { w.on = f; }, removeEventListener() { w.on = null; } };
@@ -406,7 +406,7 @@ describe("2.86.1: the rest of the address the Home Assistant panel passes by mes
 });
 
 describe("deeplink: ?aba= opens a tab once", async () => {
-  const { openTab, TABS_OPEN } = await import("../frontend/src/core/deeplink.js");
+  const { openTab, TABS_OPEN } = await import("../frontend/src/core/deep-link.js");
   const win = (href, parent) => {
     const w = { location: { href }, history: { state: { a: 1 }, replaceState(s, t, u) { w.location.href = u; w.replaced = s; } } };
     w.parent = parent || w;

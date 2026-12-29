@@ -27,7 +27,7 @@ export function resultOf(err) {
 export class AiUsage {
   /**
    * {dir, sensor: "sensor.x_ia_hoje", label: "CronologIA", rest, token, log, enabled: () => bool (Sensores no Home Assistant),
-   * banco: the shared/banco.js, in an app that keeps its data in it (the document uso_ia, in place of the file)}
+   * banco: the shared/database.js, in an app that keeps its data in it (the document uso_ia, in place of the file)}
    */
   constructor({ dir, sensor, label, rest, token, log, enabled = () => true, banco = null }) {
     this.enabled = enabled;
@@ -44,7 +44,7 @@ export class AiUsage {
   /**
    * The file ({} without it). One that doesn't open (cut, no permission): {} too and, with `keep` (before writing), it is
    * kept next to it (uso_ia.json.ilegivel-<date>) first: nothing is written over it. Can't keep it: throws. In the banco, one that
-   * can't be read isn't written over either: it throws, and the banco is made again by the app (shared/dados-aviso.js).
+   * can't be read isn't written over either: it throws, and the banco is made again by the app (shared/data-notice.js).
    */
   read(keep = false) {
     if (this.banco) {

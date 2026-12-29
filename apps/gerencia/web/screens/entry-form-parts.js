@@ -109,7 +109,7 @@ export function abrirLancamento(id, preset) {
   abrirFolha(montarFormLanc, null, !!PF);  // a compra vista ao pagar a fatura: por cima, e o Voltar volta para ela
 }
 
-/* a conta do aporte é uma só, aqui e no integracao.py (o aplicado e o somar_aporte). O lançamento guarda em qual investimento entrou
+/* a conta do aporte é uma só, aqui e no shared_data.py (o aplicado e o somar_aporte). O lançamento guarda em qual investimento entrou
    (investimento) e quanto somou (aplicado): pagar de novo não soma outra vez, e voltar para a aplicar tira só isso. O que a tela pagou
    antes não tem o aplicado: vale o valor dele */
 export const aplicadoDe = l => (l.aplicado != null ? Math.max(0, +l.aplicado || 0) : l.pago && l.investimento ? +l.valor || 0 : 0);
@@ -217,7 +217,7 @@ export function campoFds(f, r) {
     ${ex || mudou ? html`<div class="ajuda">${ex}${ex && mudou ? ' ' : ''}${mudou ? `Vale no ${nomesFixo(passo)[2]}.` : ''}</div>` : ''}</div>`;
 }
 /* O Abate no imposto, na despesa de Saúde ou de Educação. O lançamento (ou o fixo, para todos os meses dele) guarda ir {quem, doc: o CPF ou CNPJ de
-   quem recebeu, volta: o que o plano devolveu}; num mês do fixo, ir null é não abater. As mesmas contas do imposto.py, que faz o cartão do
+   quem recebeu, volta: o que o plano devolveu}; num mês do fixo, ir null é não abater. As mesmas contas do income_tax.py, que faz o cartão do
    Relatório. O número nunca vai para a IA */
 export function tipoIR(categoria, novas = []) {
   const c = catDe(categoria) || novas.find(x => x.id === categoria);

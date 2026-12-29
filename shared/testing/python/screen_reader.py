@@ -1,4 +1,4 @@
-"""O que o leitor de tela e o teclado encontram (igual nos 8 apps): a régua (regua.py) chama em cada tela, e o pé (pe.py), em cada janela.
+"""O que o leitor de tela e o teclado encontram (igual nos 8 apps): a régua (screen_ruler.py) chama em cada tela, e o pé (window_footer.py), em cada janela.
 
 nome um botão, um campo, uma janela ou uma imagem sem nome para o leitor de tela
   papel o papel errado, ou um aria-* que não vale ou aponta para nada (o axe-core confere estes dois, com as regras da WCAG)

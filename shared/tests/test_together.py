@@ -49,6 +49,13 @@ class WhatIsMissing(unittest.TestCase):
         self.assertEqual(missing("shared/web/parts/about.js", "shared/tests/test_x.py", bumped=("odisseia",)), [])
         self.assertEqual(missing("shared/web/parts/about.js", bumped=("odisseia",)), ["shared/: o código mudou sem nenhum teste junto"])
 
+    def test_an_extra(self):
+        code = "extras/mcp-brasil/server.py"
+        self.assertEqual(missing(code), ["mcp-brasil: o código mudou e a versão do config.yaml não subiu", "mcp-brasil: o código mudou sem nenhum teste junto"])
+        self.assertEqual(missing(code, "extras/mcp-brasil/tests/test_server.py", bumped=("mcp-brasil",)), [])
+        self.assertEqual(len(missing("extras/mcp-brasil/requirements.txt")), 1, "um pacote novo muda a imagem")
+        self.assertEqual(missing("extras/mcp-brasil/DOCS.md", "extras/mcp-brasil/icon.png", "extras/mcp-brasil/tools/make_logo.py", "extras/mcp-brasil/tests/test_card.py"), [])
+
     def test_docs_and_tests_alone_ask_nothing(self):
         self.assertEqual(missing(TEST, TOPIC, IMAGE, "README.md", bumped=()), [])
 

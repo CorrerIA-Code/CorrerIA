@@ -20,7 +20,7 @@ export const SelectionMixin = (Base) => class extends Base {
     this._selEntry();
   }
 
-  /** 2.107.5 (PADROES.md, «Selecionar»: a seleção ocupa uma entrada no histórico): o Voltar do celular sai dela. */
+  /** 2.107.5 (a seleção ocupa uma entrada no histórico): o Voltar do celular sai dela. */
   _selEntry() {
     try {
       if (!(history.state && history.state.rvSel)) history.pushState({ ...(history.state || {}), rvSel: true }, "");

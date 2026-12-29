@@ -1,10 +1,10 @@
 """Comparar pelo sentido."""
-from shared import central_ia
+from shared import central_ai
 import os
 import secrets
 import time
 
-from ai import sentido
+from ai import embeddings
 from ai import usage
 from data import config, files as data_files, journal
 from helpers import text_economia as text
@@ -14,7 +14,7 @@ from services import options
 import settings
 import state
 
-# Comparar pelo sentido (os vetores do Gemini, pelo CorrerIA). O transporte fica no sentido.py; aqui, a escolha, o cache, o Uso da IA e a
+# Comparar pelo sentido (os vetores do Gemini, pelo CorrerIA). O transporte fica no embeddings.py; aqui, a escolha, o cache, o Uso da IA e a
 # regra. Sem nada ligado (ou com erro), a comparação é a das letras.
 CENTRAL_ARQ = os.path.join(settings.SHARE_CASA, "correria", "central.json")  # «Embeddings pelo CorrerIA v1»: sem segredo
 SENTIDO_ARQ = os.path.join(settings.DATA, "sentido.json")  # os vetores já pedidos (600)
@@ -22,7 +22,7 @@ SENTIDO_ACEITA = 0.86  # o sentido diz «é o item»: daqui para cima, com a fol
 SENTIDO_MARGEM = 0.04  # a folga sobre o segundo melhor (o outro item da lista que disputa a oferta)
 SENTIDO_RECUSA = 0.70  # abaixo, outro produto mesmo com as letras batendo; entre os dois, a comparação pelas letras decide
 _SENTIDO = {"espera_ate": 0.0, "erro": None}
-_SENTIDO_CACHE = sentido.Cache(SENTIDO_ARQ)
+_SENTIDO_CACHE = embeddings.Cache(SENTIDO_ARQ)
 
 
 # a central desligada no CorrerIA (sem os embeddings ou sem o buscar no central.json): o que fazer, com o caminho da tela de
@@ -43,7 +43,7 @@ def erro_gemini_tela(e):
     """O erro do Gemini pelo CorrerIA (sentido.ErroSentido) na tela: o que houve e o que fazer (os textos da família); o
     detalhe vai para o registro."""
     if e.codigo == 429:
-        quando = central_ia.espera_texto(e.espera) if e.espera else ""
+        quando = central_ai.espera_texto(e.espera) if e.espera else ""
         return f"O limite do dia no CorrerIA acabou. Tente de novo {'em ' + quando if quando else 'mais tarde'}."
     if e.codigo == 401:
         return "O CorrerIA não reconheceu o EconomIA. Desligue e ligue de novo o Usar com o CorrerIA, aqui em Integrações."
@@ -95,7 +95,7 @@ def _sentido_pedido(ia, lote, f):
     t0 = time.time()
     try:
         r = f()
-    except sentido.ErroSentido as e:
+    except embeddings.ErroSentido as e:
         usage.registra_uso(usage.tarefa_ia("sentido"), ia, sum(len(x) for x in lote), 0, 0, time.time() - t0, "cota" if e.codigo == 429 else "erro")
         raise
     usage.registra_uso(usage.tarefa_ia("sentido"), ia, sum(len(x) for x in lote), 0, 0, time.time() - t0, "ok")
@@ -109,11 +109,11 @@ def sentido_vetores(cfg, textos, modo=None):
     if not modo or time.time() < _SENTIDO["espera_ate"]:
         return None
     c = central_sentido() or {}
-    modelo = str((c.get("embeddings") or {}).get("modelo") or sentido.MODELO)
-    pedir = lambda lote: _sentido_pedido("Gemini pelo CorrerIA", lote, lambda: sentido.pelo_correria(lote, c, correria.correria_chave(), "economia"))  # noqa: E731
+    modelo = str((c.get("embeddings") or {}).get("modelo") or embeddings.MODELO)
+    pedir = lambda lote: _sentido_pedido("Gemini pelo CorrerIA", lote, lambda: embeddings.pelo_correria(lote, c, correria.correria_chave(), "economia"))  # noqa: E731
     try:
-        out = sentido.vetores(textos, pedir, _SENTIDO_CACHE, modelo)
-    except sentido.ErroSentido as e:
+        out = embeddings.vetores(textos, pedir, _SENTIDO_CACHE, modelo)
+    except embeddings.ErroSentido as e:
         _SENTIDO["erro"] = erro_gemini_tela(e)
         if e.espera:
             _SENTIDO["espera_ate"] = time.time() + e.espera
@@ -139,15 +139,15 @@ def _pelo_sentido(item, termos, bate, vetores_de, outros):
     vs = vetores_de([item] + rivais + [termos[i] for i in cand]) if cand else None
     if not vs:
         return bate
-    vi = vs.get(sentido.texto_limpo(item))
-    vr = [vs[k] for k in (sentido.texto_limpo(x) for x in rivais) if k in vs]
+    vi = vs.get(embeddings.texto_limpo(item))
+    vr = [vs[k] for k in (embeddings.texto_limpo(x) for x in rivais) if k in vs]
     out = list(bate)  # O que o sentido não decide fica como as letras disseram (o «parecido» da busca também)
     for i in cand:
-        vo = vs.get(sentido.texto_limpo(termos[i]))
+        vo = vs.get(embeddings.texto_limpo(termos[i]))
         if not vi or not vo:
             continue
-        s = sentido.cosseno(vi, vo)
-        rival = max((sentido.cosseno(v, vo) for v in vr), default=-1.0)
+        s = embeddings.cosseno(vi, vo)
+        rival = max((embeddings.cosseno(v, vo) for v in vr), default=-1.0)
         if s >= SENTIDO_ACEITA and s - rival >= SENTIDO_MARGEM:
             out[i] = True
         elif s < SENTIDO_RECUSA:
@@ -158,10 +158,10 @@ def _pelo_sentido(item, termos, bate, vetores_de, outros):
 def _melhor_pelo_sentido(cfg, nome, cands):
     """O índice do candidato que o sentido escolhe com certeza (SENTIDO_ACEITA e SENTIDO_MARGEM sobre o segundo), ou None."""
     vs = sentido_vetores(cfg, [nome] + [n for _, n in cands]) if sentido_modo(cfg) else None
-    vn = (vs or {}).get(sentido.texto_limpo(nome))
+    vn = (vs or {}).get(embeddings.texto_limpo(nome))
     if not vn:
         return None
-    nota = sorted(((sentido.cosseno(vn, vs[sentido.texto_limpo(n)]), i) for i, n in cands if sentido.texto_limpo(n) in vs), reverse=True)
+    nota = sorted(((embeddings.cosseno(vn, vs[embeddings.texto_limpo(n)]), i) for i, n in cands if embeddings.texto_limpo(n) in vs), reverse=True)
     if nota and nota[0][0] >= SENTIDO_ACEITA and (len(nota) == 1 or nota[0][0] - nota[1][0] >= SENTIDO_MARGEM):
         return nota[0][1]
     return None

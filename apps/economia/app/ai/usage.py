@@ -6,8 +6,8 @@ from helpers import dates
 from integrations import home_assistant, sensors
 from services import options
 import settings
-from shared.depois import depois
-from shared import uso_dias
+from shared.late_call import depois
+from shared import usage_days
 
 # ---------- uso da IA: o HA não devolve tokens nem custo, então o add-on conta as chamadas ----------
 _uso_local = threading.local()  # quantas chamadas a busca desta thread fez
@@ -47,7 +47,7 @@ def tipo_uso(nome):
     return next((k for k, v in TAREFAS_IA.items() if v == n), "busca")
 
 
-USO = uso_dias.UsoPorDia("EconomIA", SENSOR_USO, lambda: data_files.ler_json(settings.USO_FILE, {}), lambda u: data_files.gravar_json(settings.USO_FILE, u),
+USO = usage_days.UsoPorDia("EconomIA", SENSOR_USO, lambda: data_files.ler_json(settings.USO_FILE, {}), lambda u: data_files.gravar_json(settings.USO_FILE, u),
                          depois(dates, "agora"), hoje=depois(dates, "hoje_br"), por_ia=False)
 
 

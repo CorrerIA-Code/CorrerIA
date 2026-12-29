@@ -11,7 +11,7 @@ globalThis.window ??= { litDisableBundleWarning: true };
 const { ageText } = await import("../frontend/src/screens/suggest.js");
 const { kTokens } = await import("../frontend/src/shared/usage-panel.js");
 const { stripMark, markOf, POINT_PICKS } = await import("../frontend/src/screens/points.js");
-const { appIcon } = await import("../frontend/src/components/appicon.js");
+const { appIcon } = await import("../frontend/src/components/app-icon.js");
 const { swipeStart, swipeEnd, slideIn } = await import("../frontend/src/shared/swipe.js");
 const { prepareImage } = await import("../frontend/src/helpers/util.js");
 

@@ -3,7 +3,8 @@
 
   python3 tools/ci_plan.py                    os apps que mudaram desde o main
   python3 tools/ci_plan.py --tests [app …]    as máquinas dos testes, em JSON, para as ações (GITHUB_OUTPUT)
-  python3 tools/ci_plan.py --images           os apps com uma versão que o registro ainda não tem
+  python3 tools/ci_plan.py --images           os apps e os extras com uma versão que o registro ainda não tem
+  python3 tools/ci_plan.py --missing          o mesmo, só para conferir no fim: cada versão baixa sem senha
 """
 import json
 import os
@@ -32,12 +33,14 @@ UNIT = {
 MINIMUM = {"economia": 97}  # os outros, 95: a cobertura do servidor, somando as partes
 VISUAL = {"resolvia": 4, "cronologia": 4, "memoria": 3, "gerencia": 3, "inventaria": 3, "economia": 3}  # quantas máquinas
 # o que roda também no Firefox e no WebKit (o motor do Safari): a régua, que abre toda tela com o leitor de tela e o Tab, e o pé, que abre as janelas
-BROWSERS = {"resolvia": ("visual", "rv_regua"), "cronologia": ("visual", "cr_regua cr_pe"), "memoria": ("visual", "regua_check pe_check"),
-            "gerencia": ("unit", "test_tela_regua.py"), "odisseia": ("unit", "test_regua.py"), "correria": ("unit", "test_regua.py"),
-            "inventaria": ("visual", "e2e_regua"), "economia": ("visual", "ec_regua")}
+BROWSERS = {"resolvia": ("visual", "rv_screen_ruler"), "cronologia": ("visual", "cr_screen_ruler cr_window_footer"), "memoria": ("visual", "screen_ruler_check window_footer_check"),
+            "gerencia": ("unit", "test_screen_screen_ruler.py"), "odisseia": ("unit", "test_screen_ruler.py"), "correria": ("unit", "test_screen_ruler.py"),
+            "inventaria": ("visual", "e2e_screen_ruler"), "economia": ("visual", "ec_screen_ruler")}
 BROWSER_NAMES = {"firefox": "Firefox", "webkit": "WebKit"}
 NAMES = {"resolvia": "ResolvIA", "cronologia": "CronologIA", "memoria": "MemorIA", "gerencia": "GerencIA", "inventaria": "InventarIA",
          "economia": "EconomIA", "odisseia": "OdisseIA", "correria": "CorrerIA"}
+# os programas à parte (extras/<nome>): têm imagem e testes próprios, mas não são módulos, e nenhuma conta de módulos passa por aqui
+EXTRAS = {"mcp-brasil": "MCP Brasil"}
 # mudou um destes, mudou o jeito de testar: todos os apps
 EVERYONE = ("tools/sync_shared.py", "tools/coverage.py", "tools/build.py", "tools/join_web.py", "tools/build_web.mjs", "tools/ci_plan.py", "package.json", "package-lock.json", ".github/actions/", ".github/workflows/tests.yml")
 SILENT = re.compile(r"^apps/([^/]+/(AGENTS|CLAUDE)\.md|\.gitignore)$|^apps/[^/]+/\.claude/")  # não muda o app nem os testes
@@ -62,17 +65,25 @@ def changed_apps(files):
     return [a for a in NAMES if a in apps]
 
 
-def tests(apps):
+def changed_extras(files):
+    return [x for x in EXTRAS if any(f.startswith((f"extras/{x}/", ".github/workflows/tests.yml", "tools/ci_plan.py")) for f in files)]
+
+
+def folder(name):
+    return f"extras/{name}" if name in EXTRAS else f"apps/{name}"
+
+
+def tests(apps, extras=()):
     unit = [{"app": a, "name": NAMES[a] + (f", part {p}" if UNIT[a].get("parts", 1) > 1 else ""), "part": p, "parts": UNIT[a].get("parts", 1),
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, UNIT[a].get("parts", 1) + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": VISUAL[a]} for a in apps for p in range(1, VISUAL.get(a, 0) + 1)]
     browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "files": BROWSERS[a][1]} for a in apps for b in BROWSER_NAMES]
-    return {"unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
+    return {"extras": [{"name": EXTRAS[x], "folder": folder(x)} for x in extras], "unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
 
 
 def version(app):
-    with open(os.path.join(ROOT, "apps", app, "config.yaml"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, folder(app), "config.yaml"), encoding="utf-8") as f:
         text = f.read()
     return re.search(r'^version:\s*"?([\d.]+)', text, re.M).group(1), re.search(r"^image:\s*(\S+)", text, re.M).group(1)
 
@@ -92,12 +103,13 @@ def in_registry(image, tag):
         raise
 
 
-def images():
+def images(latest=False):
+    """latest: conta também o extra sem o :latest, que o site baixa. O pacote novo nasce fechado, e a primeira montagem para antes de pôr essa marca."""
     out = []
-    for app in NAMES:
+    for app, name in {**NAMES, **EXTRAS}.items():
         v, image = version(app)
-        if not in_registry(image, v):
-            out.append({"app": app, "name": NAMES[app], "version": v, "image": image})
+        if not in_registry(image, v) or latest and app in EXTRAS and not in_registry(image, "latest"):
+            out.append({"app": app, "name": name, "version": v, "image": image, "folder": folder(app)})
     return out
 
 
@@ -110,12 +122,16 @@ def emit(values):
 
 
 def main(args):
-    if args[:1] == ["--images"]:
-        apps = images()
+    if args[:1] == ["--missing"]:
+        emit({"apps": images()})
+    elif args[:1] == ["--images"]:
+        apps = images(latest=True)
         emit({"apps": apps, "builds": [{**a, "arch": arch, "machine": m} for a in apps for arch, m in (("amd64", "ubuntu-latest"), ("aarch64", "ubuntu-24.04-arm"))]})
     elif args[:1] == ["--tests"]:
         wanted = [a for a in args[1:] if a]
-        emit(tests(list(NAMES) if wanted == ["all"] else wanted or changed_apps(changed_files())))
+        files = [] if wanted else changed_files()
+        apps = list(NAMES) if wanted == ["all"] else [a for a in wanted if a not in EXTRAS] if wanted else changed_apps(files)
+        emit(tests(apps, list(EXTRAS) if wanted == ["all"] else [x for x in wanted if x in EXTRAS] or changed_extras(files)))
     else:
         print("\n".join(changed_apps(changed_files())))
     return 0

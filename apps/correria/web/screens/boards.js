@@ -149,7 +149,7 @@ function mapaQuadros(e) {
   return html`<section class="card" id="qd-mapa" data-bq-grupo="quadros">${cab('maximize', 'Mapa da Tela cheia', '', 'qd-mapa')}
         <div class="qd-mapa" role="group" aria-label="Mapa da Tela cheia">${lugaresQuadro(e).sort((x, y) => x.de - y.de || x.col - y.col).map(lugar)}</div></section>`;
 }
-// As setas no mapa vão ao vizinho na direção delas: os lugares têm alturas diferentes, e a conta do teclas.js, pelo meio de cada botão,
+// As setas no mapa vão ao vizinho na direção delas: os lugares têm alturas diferentes, e a conta do keyboard-keys.js, pelo meio de cada botão,
 // pularia de coluna. Precisa vir antes do tecladoComputador, no mesmo window. Sem vizinho ali, a página rola.
 window.addEventListener('keydown', ev => {
   const a = ev.target, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];

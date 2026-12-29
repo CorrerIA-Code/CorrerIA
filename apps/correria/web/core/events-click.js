@@ -12,7 +12,7 @@ import { buscarSensores, listaDoEditor, mudarQuadro, someVisita } from "../scree
 import { blocoDe, irAoBloco, juntarE, modeloDe, tempoTxt } from "../screens/boards.js";
 import { ORDEM } from "../screens/charts.js";
 import { caminhoDe, mapaTelas } from "../screens/chat.js";
-import { abrirMcp, mcpMudar, salvarMcp } from "../screens/external-mcps.js";
+import { abrirMcp, connectExtra, mcpMudar, salvarMcp } from "../screens/external-mcps.js";
 import { quadrosOn } from "../screens/find-things.js";
 import { cheia } from "../screens/full-screen.js";
 import { relHist, trocarHist } from "../screens/report.js";
@@ -230,6 +230,8 @@ document.addEventListener('click', async ev => {
     abrirMcp(a === 'mc-novo' ? null : S.mcps.find(x => x.id === el.dataset.v));
   } else if (a === 'mc-ler') {
     if (await mcpMudar('ler', { id: el.dataset.v })) render();
+  } else if (a === 'mc-extra') {
+    await connectExtra(el.dataset.v);
   } else if (a === 'mc-todos') {
     S.mc.todos = !S.mc.todos; render();
   } else if (a === 'mc-usa' || a === 'mc-direto') {

@@ -4,7 +4,7 @@ import json
 import unittest.mock as mock
 
 from integrations import tavily as V
-from tests import test_servidor as TS
+from tests import test_server as TS
 from tests.base import ServidorFalso
 
 S = TS.S

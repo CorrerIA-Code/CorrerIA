@@ -1,7 +1,7 @@
 // Dados: exports (JSON, CSV, ZIP), backups in the share folder, imports and the list of automatic versions, the same set the other apps offer. The
 // events themselves live in the calendars; the ZIP carries a copy of them (.ics per calendar and a CSV) next to the app data (cronologia.json).
 // Cronologia.json has the events of the app too (the medicines, chores, bills and maintenance, one entry per series: data/series.js), and restoring
-// it creates in the calendars the ones that are missing (data/voltar.js).
+// it creates in the calendars the ones that are missing (data/bring-back.js).
 import fs from "node:fs";
 import path from "node:path";
 import { makeZip, readZip } from "../shared/zip.js";
@@ -17,7 +17,7 @@ export const VERSION_RE = versionRe(APP.chave);
 const csv = (rows) => Buffer.from("﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n", "utf8");
 
 /**
- * What the app keeps (without the alerts already sent and the changes under way: data/trocar.js), and its events of each calendar:
+ * What the app keeps (without the alerts already sent and the changes under way: data/swap-event.js), and its events of each calendar:
  * [{entity_id, name, events: séries}].
  * fora: the calendars that did not answer (their events are not in the file).
  */
@@ -105,7 +105,7 @@ const objeto = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const cheio = (v) => (Array.isArray(v) ? v.length > 0 : objeto(v) && Object.keys(v).length > 0);
 
 /**
- * Importar troca tudo o que o app guarda, então o arquivo precisa ser mesmo dele: com o app_name (todo Exportar e todo backup desde a 1.4.0) ou, sem
+ * Importar troca tudo o que o app guarda, então o arquivo precisa ser mesmo dele: com o app_name (todo Exportar e todo backup) ou, sem
  * ele, com as partes dos dados do app; e com alguma coisa dentro. Antes, bastava uma palavra em comum: o integracao.json, que fica na mesma pasta
  * dos backups, apagava as pessoas, os pontos e as marcações.
  */

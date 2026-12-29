@@ -2,8 +2,8 @@
 import json
 import os
 
-from ai import ia_odisseia as IA
-from services import regras as R
+from ai import ai_odisseia as IA
+from services import title_rules as R
 from data import store
 from integrations import sensors
 from services import covers

@@ -1,12 +1,12 @@
 """Os cadastros que a IA lê e muda: bancos, cartões, categorias, metas e assinaturas."""
 
 import re
-from services import assinaturas
+from services import subscription_tips
 from integrations import brasilapi
 from services import calc
-from services import gratis
-from integrations import integracao
-from services import promocoes
+from services import free_trials
+from integrations import shared_data
+from services import promotion_search
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import benefits
@@ -52,8 +52,8 @@ def _cadastros(d):
             it["fim_de_semana"] = {"seg": "seguinte", "sex": "anterior"}[calc.fds_de(r)]
         if r.get("fim"):
             it["ate"] = r["fim"]
-        if r.get("gratis") and gratis.acaba(r):
-            it["teste_gratis_ate"] = gratis.acaba(r).isoformat()
+        if r.get("gratis") and free_trials.acaba(r):
+            it["teste_gratis_ate"] = free_trials.acaba(r).isoformat()
         if r.get("categoria"):
             it["categoria"] = values._nome_cat(d, r["categoria"])
         fixos.append(it)
@@ -125,10 +125,10 @@ def _e_assinatura(d, r):
     cat = next((c for c in d.get("categorias", []) if isinstance(c, dict) and c.get("id") == r.get("categoria")), None)
     if r.get("categoria") == "c-assinaturas" or (cat and values._norm(cat.get("nome")) == "assinaturas"):
         return True
-    if assinaturas.identificar(r.get("descricao")):
+    if subscription_tips.identificar(r.get("descricao")):
         return True
-    n = assinaturas.normal(r.get("descricao"))
-    return bool(n) and any(re.search(c["padrao"], n) for c in promocoes.CATALOGO)
+    n = subscription_tips.normal(r.get("descricao"))
+    return bool(n) and any(re.search(c["padrao"], n) for c in promotion_search.CATALOGO)
 
 
 def assinaturas_de_agora(d, hoje):
@@ -238,7 +238,7 @@ def _nova_meta(d, a, hoje):
     ms = d.setdefault("metas", [])
     if len(ms) >= MAX_METAS:
         raise definitions.ErroFerramenta(f"Já há {MAX_METAS} oportunidades cadastradas.")
-    m = {"id": "mt-" + integracao.uid(), "tipo": tipo, "origem": origem, "valor": valor, "ganha": ganha}
+    m = {"id": "mt-" + shared_data.uid(), "tipo": tipo, "origem": origem, "valor": valor, "ganha": ganha}
     if tipo == "gasto" or cartoes:
         m["cartoes"] = cartoes
     if tipo != "investido":
@@ -295,7 +295,7 @@ def _nova_categoria(d, a, hoje):
         raise definitions.ErroFerramenta(f"Já existe a categoria {igual.get('nome')} ({igual.get('id')}).")
     usadas = [str(c.get("cor") or "").upper() for c in cats]
     cor = min(CORES_CATEGORIA, key=lambda x: (usadas.count(x.upper()), CORES_CATEGORIA.index(x)))
-    c = {"id": "c-" + integracao.uid(), "nome": nome, "tipo": tipo, "cor": cor}
+    c = {"id": "c-" + shared_data.uid(), "nome": nome, "tipo": tipo, "cor": cor}
     if a.get("limite") is not None:
         _por_limite(c, a["limite"])
     cats.append(c)
@@ -391,7 +391,7 @@ def _cartoes_da_conta(c, a):
                 raise definitions.ErroFerramenta("adicionais: cada um com a pessoa.")
             if any(values._norm(n["pessoa"]) == values._norm(pessoa) for n in novos):
                 raise definitions.ErroFerramenta(f"adicionais: {pessoa} aparece duas vezes.")
-            n = {"id": antes.get(values._norm(pessoa)) or "a-" + integracao.uid(), "pessoa": pessoa}
+            n = {"id": antes.get(values._norm(pessoa)) or "a-" + shared_data.uid(), "pessoa": pessoa}
             if x.get("mesmo_limite") is True:
                 n["mesmo_limite"] = True
             elif x.get("limite") is not None:
@@ -517,7 +517,7 @@ def _novo_banco(d, a, hoje):
     dia = lambda v, p: min(31, max(1, int(calc.num(v, p) or p)))  # noqa: E731
     if cartao and (a.get("fecha_dia") is None or a.get("vence_dia") is None):
         raise definitions.ErroFerramenta("Com cartão de crédito, diga fecha_dia e vence_dia (os dias da fatura).")
-    conta = {"id": "k-" + integracao.uid(), "pessoa": pessoa, "cartao": cartao, "fechamento": dia(a.get("fecha_dia"), 1), "vencimento": dia(a.get("vence_dia"), 10)}
+    conta = {"id": "k-" + shared_data.uid(), "pessoa": pessoa, "cartao": cartao, "fechamento": dia(a.get("fecha_dia"), 1), "vencimento": dia(a.get("vence_dia"), 10)}
     if a.get("cartao_de_debito") is False:
         conta["debito"] = False
     if cartao and a.get("limite") is not None:
@@ -532,7 +532,7 @@ def _novo_banco(d, a, hoje):
     else:
         usadas = [str(x.get("cor") or "").upper() for x in bancos]
         cor = min(definitions.CORES_BANCO, key=lambda x: (usadas.count(x.upper()), definitions.CORES_BANCO.index(x)))
-        novo = {"id": "b-" + integracao.uid(), "nome": nome, "cor": cor, "obs": "", "contas": [conta]}
+        novo = {"id": "b-" + shared_data.uid(), "nome": nome, "cor": cor, "obs": "", "contas": [conta]}
         oficial = _codigo_banco(a.get("codigo")) if a.get("codigo") else brasilapi.por_nome(nome)
         if oficial:  # O código oficial, para reconhecer o banco num extrato ou num PIX
             novo.update(codigo=oficial["codigo"], ispb=oficial.get("ispb") or "")

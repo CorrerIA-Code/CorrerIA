@@ -1,14 +1,14 @@
 // Reads items out of a pasted message or photos (handwritten/printed lists, screenshots). Like the other apps (InventarIA, GerencIA, EconomIA), it
 // only uses the AI configured in Home Assistant (ai_task.generate_data) and keeps no API key: the person picks which AI in Mais > Configurações >
 // Integrações > Leitura por IA. Or the Claude or the Gemini of the CorrerIA (the keys stay there; shared/correria.js), in the same selects.
-import { leTempos, tempoInstrucoes, TEMPO_STRUCTURE } from "../services/por-tarefa.js";
+import { leTempos, tempoInstrucoes, TEMPO_STRUCTURE } from "../services/per-task.js";
 import { CHAT_STRUCTURE, cleanChat, chatInstructions, parseChatActions, replyOf } from "./chat.js";
-import { MIMES } from "../shared/anexos.js";
+import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, comLembrancas, SO_MATERIAL, soMaterial } from "../shared/ai-base.js";
 
 export { comLembrancas, SO_MATERIAL, soMaterial };
 
-// O task_name que vai ao Home Assistant e ao CorrerIA é «ResolvIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/uso-nomes.js (o
+// O task_name que vai ao Home Assistant e ao CorrerIA é «ResolvIA: » e o nome do tipo no Uso da IA, o mesmo do frontend/src/helpers/usage-names.js (o
 // teste confere). O CorrerIA agrupa o custo por ele e corta depois de 40 letras.
 export const TAREFAS = {
   mensagem: "Ler mensagem colada",

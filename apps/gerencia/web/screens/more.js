@@ -65,7 +65,7 @@ export function telaMais() {
     const aba = maisAba();
     if (aba === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (FALTA.has('ia') ? ['erro', FALTA.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['erro', S.ia.motivo || 'IA não está pronta'];
     const fns = { integracoes: maisIntegracoes, dados: maisDados, aparencia: maisAparencia, opcoes: maisOpcoes };
-    // O botão do dobrartudo.js (o mesmo em todos os apps), à direita, na linha da busca
+    // O botão do fold-all.js (o mesmo em todos os apps), à direita, na linha da busca
     const busca = campoBusca('config', 'Procurar',
       html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head, .card > .rot" data-escopo=".mais-painel" data-todas hidden></button>`);
     // a busca no mesmo lugar nas duas: o campo é o mesmo ao escrever

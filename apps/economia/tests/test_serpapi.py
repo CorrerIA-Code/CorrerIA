@@ -7,9 +7,9 @@ import re
 import threading
 import unittest
 
-from apoio import APP, Cenario, categoria
+from support import APP, Cenario, categoria
 import facade
-from test_api_fluxos import Servidor
+from test_api_flows import Servidor
 
 
 class SerpApiTestes(Cenario):
@@ -552,8 +552,8 @@ class LimiteAcabaNoMeio(Cenario):
                 self.assertEqual(S._le(r, limite), veio)
 
     def test_toda_leitura_da_rede_passa_pelo_le(self):
-        # menos o sentido.py: uma resposta dele cortada no meio não abre como JSON, e o que se fala com o CorrerIA já trata isso como a conexão que caiu
-        with open(os.path.join(APP, "ai", "sentido.py"), encoding="utf-8") as f:
+        # menos o embeddings.py: uma resposta dele cortada no meio não abre como JSON, e o que se fala com o CorrerIA já trata isso como a conexão que caiu
+        with open(os.path.join(APP, "ai", "embeddings.py"), encoding="utf-8") as f:
             fonte = facade.source(APP).replace(f.read(), "")
         corpo = re.search(r"^def _le\(.*?(?=^def )", fonte, re.M | re.S).group(0)
         diretas = [x for x in re.findall(r"(?<![\w.])(?:r|e|resp|res)\.read\([^\n]*", fonte.replace(corpo, ""))]
