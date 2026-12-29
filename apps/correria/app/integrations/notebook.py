@@ -9,7 +9,7 @@ no /data (600); para a tela só volta o fim (••••1234).
 O que vai: o Resumo do mês (dia 1, às 6 h), o `notebook_guardar` da Conversa e os arquivos que os apps deixam em
 `share/<app>/notebook/entrada/<slug>.md|.pdf|.jpg|.png`, com o `<slug>.json` opcional {titulo, app, pedido_em}. O estado vai para
 `share/correria/notebook/estado.json` (o contrato no contract-google.md, na skill ai-standards). O mesmo conteúdo com o mesmo título
-nunca vai duas vezes (sha256); as criações respeitam 20 por minuto e o 429. Quem diz que o notebook está cheio é o Google: o cartão
+nunca vai duas vezes (sha256); as criações respeitam o tanto por minuto da tabela e o 429. Quem diz que o notebook está cheio é o Google: o cartão
 guarda com quantas fontes foi (cheio_em), e o próximo envio que der certo tira."""
 import glob
 import hashlib
@@ -26,6 +26,8 @@ import urllib.request
 from datetime import datetime
 import contextlib
 
+from data import tables
+
 API = "https://notebook.googleapis.com/v1"
 UPLOAD = "https://notebook.googleapis.com/upload/v1"
 DESCOBERTA = "https://notebook.googleapis.com/$discovery/rest?version=v1"
@@ -38,15 +40,14 @@ RETORNO = "http://127.0.0.1:8765"  # o retorno no próprio aparelho (cliente «A
 # sendo o espere e tente de novo. Cheio, a pasta tenta de novo a cada meia hora.
 CHEIO_STATUS = ("FAILED_PRECONDITION", "INVALID_ARGUMENT")
 CHEIO_RE = re.compile(r"\bsources?\b", re.I)
+# e o tamanho de uma fonte: vem antes, porque a frase também fala de fonte e de limite
+TAMANHO_RE = re.compile(r"\b(size|bytes|payload|words|too (?:large|long|big))\b", re.I)
 LIMITE_RE = re.compile(r"\b(limit|maximum|max|too many|exceed\w*|full)\b", re.I)
 CHEIO_DE_NOVO = 1800
 # os métodos que a API tem hoje; um novo (ler, perguntar, apagar…) aparece no cartão
 CONHECIDOS = frozenset({"notebooks.create", "notebooks.get", "notebooks.list", "notebooks.patch",
                         "notebooks.sources.create", "notebooks.sources.get", "notebooks.sources.list", "notebooks.sources.upload"})
 TIPOS = {".md": "text/markdown", ".pdf": "application/pdf", ".jpg": "image/jpeg", ".png": "image/png"}
-MAX_TEXTO = 1_000_000            # a fonte de texto: até 1 MB
-MAX_ARQUIVO = 200 * 1024 * 1024  # o envio de arquivo: até 200 MiB (os apps mandam até 15 MB)
-POR_MINUTO = 20                  # CreateSource: 20 por minuto por pessoa
 SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
 MAX_ULTIMOS = 30
@@ -280,7 +281,7 @@ class Notebook:
             finally:
                 e.close()
             if err == "invalid_grant":
-                raise ErroNotebook("O login do Google venceu ou foi tirado. Entre com o Google de novo (com o app «Em produção», ele não vence em 7 dias).") from e
+                raise ErroNotebook("O login do Google venceu ou foi tirado. Entre com o Google de novo (com o app «Em produção», ele não vence em poucos dias).") from e
             if err == "invalid_client":
                 raise ErroNotebook("O Google não reconheceu o cliente: confira o ID e a chave secreta.") from e
             raise ErroNotebook(f"O Google recusou o login ({e.code}).") from e
@@ -337,6 +338,8 @@ class Notebook:
                 if e.code >= 500:
                     raise ErroDeNovo(f"O Google não respondeu direito agora ({e.code}).") from e
                 msg = str(err.get("message") or "")
+                if e.code == 413 or e.code == 400 and TAMANHO_RE.search(msg):
+                    raise ErroNotebook(f"O Google recusou pelo tamanho: {msg[:200] or 'mande um menor'}") from e
                 if e.code == 400 and err.get("status") in CHEIO_STATUS and CHEIO_RE.search(msg) and LIMITE_RE.search(msg):
                     raise ErroCheio() from e
                 raise ErroNotebook(f"O Google recusou ({e.code}): {(err.get('message') or '')[:200]}".rstrip(": ")) from e
@@ -402,11 +405,11 @@ class Notebook:
 
     # ---- mandar
     def _vez(self):
-        """Os 20 por minuto: espera a vez de criar."""
+        """Quantas fontes o Google aceita por minuto: espera a vez de criar."""
         while True:
             t = self.agora()
             self._criados = [x for x in self._criados if t - x < 60]
-            if len(self._criados) < POR_MINUTO:
+            if len(self._criados) < tables.service_limit("notebook", "por_minuto"):
                 self._criados.append(t)
                 return
             self.dormir(max(1.0, 60 - (t - self._criados[0])))
@@ -433,14 +436,14 @@ class Notebook:
             if not conteudo:
                 raise ErroNotebook("Nada para mandar.")
             bruto = conteudo.encode("utf-8")
-            if len(bruto) > MAX_TEXTO:
-                raise ErroNotebook("O texto passa de 1 MB, o limite de uma fonte.")
+            if len(bruto) > (most := tables.service_limit("notebook", "texto_bytes")):
+                raise ErroNotebook(f"O texto passa de {f'{most / 1e6:g}'.replace('.', ',')} MB, o limite de uma fonte.")
         else:
             bruto = bytes(conteudo or b"")
             if not bruto:
                 raise ErroNotebook("O arquivo está vazio.")
-            if len(bruto) > MAX_ARQUIVO:
-                raise ErroNotebook("O arquivo passa de 200 MB, o limite de uma fonte.")
+            if len(bruto) > (most := tables.service_limit("notebook", "arquivo_mb")) * 1024 * 1024:
+                raise ErroNotebook(f"O arquivo passa de {most} MB, o limite de uma fonte.")
         with self.trava:
             d = self.ler()
             if not self.pronto(d):
@@ -517,7 +520,7 @@ class Notebook:
                 titulo = meta.get("titulo") or base
                 try:
                     with open(arq, "rb") as f:
-                        bruto = f.read(MAX_ARQUIVO + 1)
+                        bruto = f.read(tables.service_limit("notebook", "arquivo_mb") * 1024 * 1024 + 1)
                     conteudo = bruto.decode("utf-8", "replace") if ext.lower() == ".md" else bruto
                     r = self.mandar(titulo, conteudo, TIPOS[ext.lower()], origem=chave)
                     self._ultimo(chave, r["estado"], r["fonte_id"], r["motivo"])

@@ -16,13 +16,14 @@ import { toast } from "../shared/toast.js";
 import { ADICIONADO, botaoOutro, depoisDoOutro } from "./benefit-form.js";
 
 export function cotaBrapiHtml(cota) {
-  if (!cota || !cota.limite) return '';
-  const u = Math.max(0, Number(cota.usadas) || 0);
-  const lim = Math.max(1, Number(cota.limite) || 15000);
+  if (!cota) return '';
+  const u = Math.max(0, Number(cota.usadas) || 0), lim = Number(cota.limite) || 0;
+  // Até a brapi dizer o limite do plano, só quantas foram feitas
+  if (lim <= 0) return u ? html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} ${u === 1 ? 'consulta' : 'consultas'}</b></div></div>` : '';
   const rest = Math.max(0, Number(cota.restam != null ? cota.restam : lim - u) || 0);
   const pct = Math.min(100, Math.round((u * 100) / lim));
   const tom = pct >= 90 || rest === 0 ? ' erro' : pct >= 70 ? ' aviso' : '';
-  return html`<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} consultas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+  return html`<div class="api-cota${tom}"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} consultas</b><span class="api-cota-r">restam ${rest.toLocaleString('pt-BR')}${cota.renova ? ` até ${fData(pData(String(cota.renova).slice(0, 10)))}` : ''}</span></div><div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
 }
 export function cardCotacoes() {
   if (S.cotacoes === undefined && !FALTA.has('cotacoes')) carregarCotacoes();

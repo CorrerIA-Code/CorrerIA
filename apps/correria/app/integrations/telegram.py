@@ -14,13 +14,12 @@ import urllib.parse
 import urllib.request
 from email.utils import parsedate_to_datetime
 
+from data import tables
 from helpers import messengers, telegram_text
 from integrations import whatsapp
 
 TOKEN_RE = re.compile(r"\d{5,16}:[A-Za-z0-9_-]{30,64}")
-MAX_TEXT = 4096  # as letras de uma mensagem; se o Telegram baixar, o «too long» dele parte de novo
 MAX_ANSWER = 5 * 1024 * 1024
-MAX_FILE = 20 * 1024 * 1024  # o que cabe na memória daqui, como no WhatsApp
 LISTEN_SECONDS = 50  # o Telegram segura a resposta até chegar algo ou passar isto
 MAX_WAIT = 30  # o quanto uma resposta espera quando o Telegram pede calma
 UPDATES = ["message", "callback_query"]
@@ -58,8 +57,14 @@ class Bot:
     """O bot da casa. send_text, send_buttons e download são os mesmos nomes do WhatsApp, para o incoming.py servir aos dois."""
 
     def __init__(self, token, base, timeout=20):
-        self.token, self.base, self.timeout, self.max_text = str(token or ""), base.rstrip("/"), timeout, MAX_TEXT
+        self.token, self.base, self.timeout, self.smaller = str(token or ""), base.rstrip("/"), timeout, 0
         self.clock = time.time()  # a hora do Telegram na última resposta: a da casa pode estar errada depois de faltar luz
+
+    @property
+    def max_text(self):
+        """As letras de uma mensagem: as da tabela, ou menos, se o Telegram já recusou esse tamanho."""
+        limit = tables.service_limit("telegram", "letras")
+        return min(limit, self.smaller) if self.smaller else limit
 
     def _clean(self, text):
         return str(text).replace(self.token, "•••").replace(urllib.parse.quote(self.token), "•••") if self.token else str(text)
@@ -140,7 +145,7 @@ class Bot:
             except TelegramError as e:
                 if not e.says("too long") or self.max_text < 200:
                     raise
-                self.max_text //= 2
+                self.smaller = self.max_text // 2
                 pending = [piece for whole in ((part, spans), *pending) for piece in telegram_text.cut(*whole, self.max_text)]
 
     def _send_one(self, body):
@@ -183,12 +188,13 @@ class Bot:
             raise TelegramError(BIG_FILE if e.says("too big") else NO_FILE, e.code, e.technical) from None
         if not path or ".." in path or path.startswith("/"):
             raise TelegramError(NO_FILE, technical="getFile: a resposta não tem o caminho do arquivo")
+        most = tables.service_limit("telegram", "arquivo_mb") * 1024 * 1024
         try:
-            status, data = self._read(urllib.request.Request(f"{self.base}/file/bot{self.token}/{urllib.parse.quote(path)}"), 60, MAX_FILE)
+            status, data = self._read(urllib.request.Request(f"{self.base}/file/bot{self.token}/{urllib.parse.quote(path)}"), 60, most)
         except _NETWORK as e:
             raise TelegramError(NO_FILE, technical=f"o arquivo não desceu ({self._clean(getattr(e, 'reason', None) or type(e).__name__)})") from None
         if status != 200:
             raise TelegramError(NO_FILE, status, f"o arquivo não desceu: o Telegram respondeu {status}")
-        if len(data) > MAX_FILE:
+        if len(data) > most:
             raise TelegramError(BIG_FILE)
         return data, ""

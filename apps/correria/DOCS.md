@@ -699,7 +699,7 @@ Precisa de uma conta pessoal do Google; as de empresa ou escola não usam essa A
 
 **O que vai**, cada um com a sua chave:
 
-- **Resumo do mês**: no dia 1, às 6 h, uma fonte com o mês que passou. Num notebook de 50 fontes, dá para 4 anos.
+- **Resumo do mês**: no dia 1, às 6 h, uma fonte com o mês que passou. Quantas fontes cabem depende do seu plano no Google.
 - **Guardar pela Conversa**: «guarda isso no notebook».
 - **O que os módulos mandam**: um bloco do MemorIA ou um anexo, em até um minuto.
 

@@ -383,7 +383,7 @@ class TestGmail(Base):
         self.assertEqual(e.link, ("Ativar a API", "https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com"))
         for resposta, frase in ((erro(403, "forbidden"), "O Google não deixou ler o Gmail. Toque em Conferir agora para tentar de novo."),
                                 (erro(400, "failedPrecondition", "Mail service not enabled"), "Essa conta do Google não tem o Gmail. Entre com a conta que recebe os e-mails."),
-                                (erro(400, "invalidArgument", "Invalid query"), "O Google recusou (400). Toque em Conferir agora para tentar de novo.")):
+                                (erro(400, "invalidArgument", "Invalid query"), "O Google recusou: Invalid query (erro 400). Toque em Conferir agora para tentar de novo.")):
             self.g.erros = [resposta]
             e = self.recusa(frase, self.pedir, caminho=do_gmail)
             self.assertEqual((e.login, e.depois), (False, False))

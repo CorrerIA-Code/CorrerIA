@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.210.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 2.209.1
 
 - **Gráficos**: a linha e as barras do que vai bem têm o mesmo verde da frase de cima delas.

@@ -1,5 +1,5 @@
 """Os pedidos à IA: quem responde, a central do CorrerIA e a Memória da IA."""
-from shared import central_ai
+from shared import ai_errors, central_ai
 import json
 from shared import ai_memory
 import os
@@ -10,7 +10,6 @@ from ai import usage
 from data import restore, store
 from integrations import apps as integrations_apps, home_assistant
 import settings
-from shared import usage_days
 import contextlib
 
 # ---------------------------------------------------------------------------
@@ -52,7 +51,7 @@ def ia_do_ha(path: str, payload: dict, timeout: float):
         if e.status not in (502, 504):  # sem acesso ao Home Assistant: já é a frase certa
             raise
         tecnico = e.tecnico or e.msg
-        msg = usage.QUOTA_MSG if usage_days.e_cota(tecnico) else settings.HA_MUDO if e.status == 504 and not e.demorou else settings.IA_MUDA
+        msg = settings.HA_MUDO if e.status == 504 and not e.demorou else ai_errors.phrase(tecnico)
         raise settings.erro_tecnico(e.status, msg, tecnico, demorou=e.demorou) from None
 
 
@@ -239,7 +238,7 @@ def ai_call_text(task_name: str, instructions: str, entity: str, timeout=300, pe
         resp = ((res or {}).get("service_response") or {}).get("response") or {}
         speech = (((resp.get("speech") or {}).get("plain") or {}).get("speech")) or ""
         if resp.get("response_type") == "error":  # O que ele disse (muitas vezes o erro do provedor) fica no Registro
-            err = settings.erro_tecnico(502, usage.QUOTA_MSG if usage_days.e_cota(speech) else settings.IA_MUDA, speech or "erro sem texto")
+            err = settings.erro_tecnico(502, ai_errors.phrase(speech), speech or "erro sem texto")
             settings.log.info("assistente de conversa (%s): %s", entity, err.tecnico)
             raise err
         return speech

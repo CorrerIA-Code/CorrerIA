@@ -9,7 +9,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import browser_agent, google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
+from shared import ai_errors, browser_agent, google_limits, live_tables, model_lifecycle, robot_walls, suggested_names
 from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -68,11 +68,11 @@ def check_popular_pharmacy(data):
 
 TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-pharmacy": check_popular_pharmacy, "allergens": allergy_rules.check_table, google_limits.TABLE: google_limits.check_table,
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
-                                 STORES: store_list.check_table, browser_agent.TABLE: browser_agent.check_table},
+                                 STORES: store_list.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
-USE = {"allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, STORES: store_list.use_table, browser_agent.TABLE: browser_agent.use_table}
+USE = {"allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, STORES: store_list.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table}
 for _name, _use in USE.items():
     _use(TABLES.data(_name))
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa

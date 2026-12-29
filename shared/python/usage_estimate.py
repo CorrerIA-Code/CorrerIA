@@ -8,6 +8,8 @@ import re
 import threading
 from datetime import date, datetime, timedelta
 
+from shared import ai_errors
+
 DIAS = 120
 ULTIMAS = 40
 CONTAS = ("chamadas", "erros", "cota", "tokens", "segundos")
@@ -18,7 +20,7 @@ def resultado(erro):
     if not erro:
         return "ok"
     m = str(erro)
-    if re.search(r"quota|cota|429|resource[_ ]?exhausted|rate.?limit|too many requests", m, re.I):
+    if ai_errors.is_quota(m):
         return "cota"
     if re.search(r"json|formato|unexpected token|parse", m, re.I):
         return "formato"

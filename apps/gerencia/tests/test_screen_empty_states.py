@@ -104,7 +104,8 @@ class TestValoresVazios(Tela):
         cota = "(h => [(/api-cota (erro|aviso)/.exec(h) || [])[1] || '', (/api-cota-v\">([^<]*)/.exec(h) || [])[1] || '', (/restam [^<]*/.exec(h) || [])[0] || ''])(T.cotaBrapiHtml(a))"
         for c, espera in ((None, ["", "", ""]), ({"limite": 100}, ["", "0 de 100 consultas", "restam 100"]), ({"limite": 100, "usadas": 75}, ["aviso", "75 de 100 consultas", "restam 25"]),
                           ({"limite": 100, "usadas": 95}, ["erro", "95 de 100 consultas", "restam 5"]), ({"limite": 100, "usadas": 10, "restam": 0}, ["erro", "10 de 100 consultas", "restam 0"]),
-                          ({"limite": "?", "usadas": "?", "restam": "?"}, ["erro", "0 de 15.000 consultas", "restam 0"])):
+                          ({"limite": "?", "usadas": "?", "restam": "?"}, ["", "", ""]), ({"limite": None, "usadas": 7}, ["", "7 consultas", ""]), ({"limite": None, "usadas": 1}, ["", "1 consulta", ""]),
+                          ({"limite": 1000, "usadas": 940, "restam": 60, "renova": "2027-01-21T10:00:00"}, ["erro", "940 de 1.000 consultas", "restam 60 até 21/01/2027"])):
             with self.subTest(cota=c):
                 self.assertEqual(self.js(cota, c), espera)
         self.confere(

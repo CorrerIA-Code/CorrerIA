@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
+from services import service_errors
 from integrations.google_account import SEM_RESPOSTA, ErroGoogle, _miolo, mascarar
 import contextlib
 
@@ -32,21 +33,7 @@ PAGINA = "https://www.microsoft.com/link"
 VENCEU = "O login do Outlook venceu. Entre com o Outlook de novo."
 FALTOU = "Faltou permitir a agenda. Entre com o Outlook de novo e toque em Aceitar."
 FORA_DO_AR = "A Microsoft não respondeu agora. Tente de novo."
-PUBLICO = "No registro do aplicativo, em Autenticação, ligue Permitir fluxos de clientes públicos e tente de novo."
-NAO_ACHOU = "A Microsoft não achou este aplicativo. Confira o ID e se o registro aceita as contas pessoais."
 NAO_E_ID = "Esse não é o ID do aplicativo: ele tem 36 letras e números, com traços."
-
-
-def _frase(d):
-    """O que dizer de uma recusa. Os números podem mudar (a documentação avisa): o que não se conhece vira a frase geral."""
-    texto = str(d.get("error_description") or "")
-    if "AADSTS7000218" in texto:
-        return PUBLICO
-    if "AADSTS700016" in texto or d.get("error") == "unauthorized_client":
-        return NAO_ACHOU
-    if "AADSTS50194" in texto or "AADSTS650059" in texto:
-        return "O registro só aceita as contas da organização dele. Nos tipos de conta, escolha a opção com as contas pessoais."
-    return "A Microsoft recusou o login. Confira o registro do aplicativo e tente de novo."
 
 
 class Conta:
@@ -136,7 +123,7 @@ class Conta:
                 break
             recusa = recusa or r
         else:
-            raise ErroGoogle(_frase(recusa))
+            raise ErroGoogle(service_errors.of_microsoft(recusa))
         u = urllib.parse.urlparse(str(r.get("verification_uri") or ""))
         pagina = u.geturl() if u.scheme == "https" and re.search(r"(^|\.)microsoft(online)?\.com$", u.hostname or "") else PAGINA
         p = {"onde": onde, "cliente": cid, "segredo": str(r["device_code"]), "codigo": str(r["user_code"]), "pagina": pagina, "ate": self.agora() + int(r.get("expires_in") or 900),
@@ -175,7 +162,7 @@ class Conta:
                 p["cada"] += 5
             if erro not in ("authorization_pending", "slow_down"):
                 self._acaba(p, {"authorization_declined": "A permissão não foi dada. Entre com o Outlook de novo e toque em Aceitar.", "access_denied": FALTOU,
-                                "expired_token": "O código venceu. Toque em Entrar com o Outlook de novo."}.get(erro) or _frase(r))
+                                "expired_token": "O código venceu. Toque em Entrar com o Outlook de novo."}.get(erro) or service_errors.of_microsoft(r))
             return False
         deu = [x.rsplit("/", 1)[-1] for x in str(r.get("scope") or "").split()]
         if AGENDA not in deu or not r.get("refresh_token"):
@@ -225,7 +212,7 @@ class Conta:
                 return d["access_token"]
             certo, r = self._falar(d.get("onde") or "common", "token", {"grant_type": "refresh_token", "client_id": d["client_id"], "refresh_token": d["refresh_token"], "scope": ESCOPO})
             if not certo:
-                raise self._venceu(VENCEU if r.get("error") in ("invalid_grant", "interaction_required") else _frase(r))
+                raise self._venceu(VENCEU if r.get("error") in ("invalid_grant", "interaction_required") else service_errors.of_microsoft(r))
             d.update(access_token=r.get("access_token") or "", expira=self.agora() + int(r.get("expires_in") or 3600) - 60, refresh_token=r.get("refresh_token") or d["refresh_token"])
             self.gravar(d)
             return d["access_token"]

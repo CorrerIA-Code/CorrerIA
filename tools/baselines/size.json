@@ -1,6 +1,6 @@
 {
  "apps/correria/app/ai/ai_correria.py": 942,
- "apps/correria/app/ai/provider_apis.py": 1038,
+ "apps/correria/app/ai/provider_apis.py": 1036,
  "apps/correria/app/integrations/coding_helper.py": 914,
  "apps/correria/app/services/rounds.py": 1183,
  "apps/cronologia/frontend/preview/mock-api.js": 1154,

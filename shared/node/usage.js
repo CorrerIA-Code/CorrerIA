@@ -6,6 +6,7 @@
 // the tokens and the cost in dollars (uso): those are kept as they come.
 import fs from "node:fs";
 import path from "node:path";
+import { isQuota } from "./ai-errors.js";
 
 const DAYS = 120;
 const LAST = 40;
@@ -19,7 +20,7 @@ const usd = (v) => Math.round(v * 1e6) / 1e6;
 export function resultOf(err) {
   if (!err) return "ok";
   const m = `${err.code || ""} ${err.message || ""}`;
-  if (/quota|cota|429|resource[_ ]?exhausted|rate.?limit|too many requests/i.test(m)) return "cota";
+  if (isQuota(m)) return "cota";
   if (/json|formato|unexpected token|parse/i.test(m)) return "formato";
   return "erro";
 }

@@ -48,8 +48,10 @@ def is_last_quarter(updated, today):
 
 # As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
-BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "suggested-names", "streamings"), YEARLY),
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "suggested-names", "streamings"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
+           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa."),
+           "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso

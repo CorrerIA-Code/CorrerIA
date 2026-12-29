@@ -150,13 +150,13 @@ class TestIAReal(unittest.TestCase):
         self.responder = lambda p: (500, {"message": cru})
         with self.assertRaises(ValueError) as cm:
             S.ia_ler({"modo": "auto", "texto": "x"})
-        self.assertIn(S.IA_FORA_DO_AR, str(cm.exception))
+        self.assertIn("A IA está fora do ar ou sobrecarregada agora.", str(cm.exception))
         self.assertNotIn("UNAVAILABLE", str(cm.exception))
         self.assertIn("UNAVAILABLE", json.dumps(S.resumo_uso(), ensure_ascii=False), "o texto técnico fica no Uso da IA")
-        self.assertTrue(S.ia_fora_do_ar("503 Service Unavailable"))
-        self.assertFalse(S.ia_fora_do_ar('{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED"}}'), "sem cota é outro aviso")
-        self.assertFalse(S.ia_fora_do_ar("Você gastou R$ 503,00."))
-        self.assertFalse(S.ia_fora_do_ar(None))
+        for said, phrase in (("Your credit balance is too low", "Acabou o crédito da IA"), ("Unsupported file type", "A IA recusou: Unsupported file type")):
+            self.responder = lambda p, said=said: (500, {"message": said})
+            with self.assertRaisesRegex(ValueError, phrase):
+                S.ia_ler({"modo": "auto", "texto": "x"})
         self.responder = lambda p: (200, {"service_response": {}})
         with self.assertRaisesRegex(ValueError, "não devolveu resposta"):
             S.ia_ler({"modo": "auto", "texto": "x"})

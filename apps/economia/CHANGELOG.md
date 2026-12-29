@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.189.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 1.188.0
 
 - **Instagram**: quando a chave para de valer, o cartão e a busca dizem na hora e mostram onde pôr outra.

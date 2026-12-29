@@ -581,6 +581,11 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ],
+   "ai-errors.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   },
   "python": {
@@ -830,6 +835,13 @@
    "suggested_names.py": [
     "gerencia",
     "economia"
+   ],
+   "ai_errors.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
    ]
   },
   "testing/node": {
@@ -1693,6 +1705,22 @@
     "correria"
    ],
    "known-networks.json": [
+    "correria"
+   ],
+   "service-limits.json": [
+    "correria"
+   ],
+   "ai-errors.json": [
+    "resolvia",
+    "cronologia",
+    "memoria",
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "service-errors.json": [
     "correria"
    ]
   }

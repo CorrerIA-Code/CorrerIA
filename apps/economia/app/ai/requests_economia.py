@@ -1,5 +1,5 @@
 """Os pedidos à IA: quem responde, a central do CorrerIA e a leitura da resposta."""
-from shared import central_ai
+from shared import ai_errors, central_ai
 import json
 import os
 import re
@@ -165,7 +165,7 @@ def chamar_conversa(agente, instrucoes):
     if resp.get("response_type") == "error" or (settings.e_cota(fala) and "{" not in fala[:1]):
         if settings.e_cota(fala):
             raise settings.ErroCota(fala)
-        raise settings.ErroBusca(settings.com_motivo(settings.IA_FORA_DO_AR if settings.ia_fora_do_ar(fala) else settings.IA_MUDA, fala))
+        raise settings.ErroBusca(settings.com_motivo(ai_errors.phrase(fala), fala))
     return extrai_json(fala)
 
 
@@ -308,7 +308,7 @@ def _chamar_ai_task(nome, instrucoes, anexos=None, uso="busca", entidade=None, a
         if anexos and "attachment" in corpo_erro.lower():
             raise settings.ErroBusca("A IA escolhida no Home Assistant não lê imagens. Use uma que leia, como a Anthropic, "
                             "ou cole o texto da mensagem.") from e
-        raise settings.ErroBusca(settings.com_motivo(settings.IA_FORA_DO_AR if settings.ia_fora_do_ar(corpo_erro) else settings.IA_MUDA, f"{e.code}: {corpo_erro}")) from e
+        raise settings.ErroBusca(settings.com_motivo(ai_errors.phrase(corpo_erro), f"{e.code}: {corpo_erro}")) from e
     except OSError as e:
         raise settings.ErroBusca(settings.com_motivo(settings.HA_MUDO, e)) from e
     return _resposta_ia((resp.get("service_response") or {}).get("data") if isinstance(resp, dict) else None, uso)

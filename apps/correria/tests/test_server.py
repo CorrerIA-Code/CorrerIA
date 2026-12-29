@@ -1568,7 +1568,7 @@ class TestComFerramentas(Base):
         # A IA fora do ar ou sobrecarregada: diz logo, sem o JSON do provedor e sem passar pelo app (que usa a mesma IA)
         cru = 'Error generating content: {"error": {"code": 503, "message": "The model is overloaded. Please try again later.", "status": "UNAVAILABLE"}}'
         n = len(self.app.pedidos)
-        for tecnico, frase in ((cru, "A IA não respondeu. Tente de novo."),
+        for tecnico, frase in ((cru, "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco."),
                                ("Error generating content due to: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429}}", "A IA chegou ao limite de uso por agora. Tente de novo mais tarde.")):
             self.assertEqual(S.apps.frase_da_ia(tecnico), frase)
             self.ia(S.ia.ErroIA(frase, tecnico))
@@ -1577,7 +1577,8 @@ class TestComFerramentas(Base):
         # e se o app devolver o erro cru da IA dele como resposta, ele não vai para a conversa
         self.ia(S.ia.ErroIA("Nenhuma entidade de IA."))
         self.app.rotas["/api/integracao/conversa"] = (200, {"resposta": '{\n"error": {\n"code": 503,\n"status": "UNAVAILABLE"\n}\n}'})
-        self.assertEqual(self.mandar("oi")[0][1], S.apps.FORA_DO_AR)
+        self.assertEqual(self.mandar("oi")[0][1], "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco.")
+        self.assertFalse(S.apps.erro_cru("500 reais no mercado e 429 na farmácia."))
         self.assertFalse(S.apps.erro_cru("Você gastou R$ 503,00 no mercado."))
         self.assertFalse(S.apps.erro_cru(""))
 
@@ -2574,7 +2575,7 @@ class TestCasosRaros(Base):
             ult = S.USO.resumo()["ultimas"][0]
             self.assertEqual((ult["ia"], ult["resultado"]), ("IA Azul", "cota"), "o Uso da IA diz qual IA ficou sem cota")
             ha.rotas["/api/services/ai_task/generate_data"] = (500, {"message": "Pane na IA."})
-            with self.assertRaisesRegex(S.ia.ErroIA, r"^A IA não respondeu\. Tente de novo\.$"):
+            with self.assertRaisesRegex(S.ia.ErroIA, r"^A IA recusou: Pane na IA\.$"):
                 S.chamar_ia("x")
             self.assertEqual(S.USO.resumo()["ultimas"][0]["erro"], "Pane na IA.", "1.158.0: o que o provedor disse fica no Uso da IA")
             S.salvar_config({"ia_entidade": ""})

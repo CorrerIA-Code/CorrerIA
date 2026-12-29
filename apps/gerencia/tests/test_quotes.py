@@ -25,7 +25,7 @@ def papel(iid, ticker, qtd, valor=0):
 class Base(unittest.TestCase):
     def setUp(self):
         self.precos = {"BOLA3": 10.5, "CASA11": 100}
-        self.status = {}
+        self.status, self.used = {}, 0
 
         def rota(t):
             def f(h, corpo):
@@ -33,6 +33,9 @@ class Base(unittest.TestCase):
                     return 401, {"error": True}
                 if t in self.status:
                     return self.status[t], {"error": True}
+                self.used += 1
+                end, quota = h.end_headers, {"RateLimit-Limit": "1000", "RateLimit-Remaining": str(1000 - self.used), "RateLimit-Reset": str(20 * 86400)}
+                h.end_headers = lambda: ([h.send_header(k, v) for k, v in quota.items()], end())
                 return 200, {"results": [{"symbol": t, "longName": f"Empresa {t}", "regularMarketPrice": self.precos[t], "regularMarketTime": "2026-11-13T20:07:00.000Z"}]}
             return f
         self.brapi = ServidorFalso({f"/quote/{t}": rota(t) for t in ("BOLA3", "CASA11", "BBAS3", "RUIM3")})
@@ -201,8 +204,48 @@ class TestFerramentas(Base):
         self.assertIn("B3", api_b3["nome"])
         self.assertEqual(api_b3["periodo"], "mes")
         self.assertGreaterEqual(api_b3["usadas"], 1)
-        self.assertEqual(api_b3["limite"], S.BRAPI_LIMITE_MES)
-        self.assertEqual(api_b3["restam"], S.BRAPI_LIMITE_MES - api_b3["usadas"])
+        self.assertEqual((api_b3["limite"], api_b3["restam"], api_b3["real"]), (1000, 1000 - api_b3["usadas"], True))
+        with mock.patch.object(C, "read_quota", lambda headers, now=None: {}):
+            S.cotacoes_mudar({"token": CHAVE})
+        self.assertEqual(json.loads(S.usar_ferramenta({"nome": "cotas", "argumentos": {}, "cliente": "CorrerIA"})["texto"])["apis"], [], "sem o limite dito pela brapi, nenhum número inventado")
+
+
+class TestQuota(unittest.TestCase):
+    """A cota do plano, pelo cabeçalho de cada resposta."""
+    NOW = datetime(2027, 1, 5, 10)
+
+    def read(self, limit, left, reset=None):
+        return C.read_quota({k: v for k, v in (("RateLimit-Limit", limit), ("RateLimit-Remaining", left), ("RateLimit-Reset", reset)) if v is not None}, self.NOW)
+
+    def test_what_the_header_says(self):
+        self.assertEqual(self.read("1000", "940", str(10 * 86400)), {"limite": 1000, "restam": 940, "renova": "2027-01-15T10:00:00"})
+        self.assertEqual(self.read("1000;w=2592000", " 0 ", str(int(datetime(2027, 1, 20).timestamp()))), {"limite": 1000, "restam": 0, "renova": "2027-01-20T00:00:00"}, "o próprio dia, em vez dos segundos")
+        self.assertEqual(self.read("1000", "3", "60")["restam"], 3, "a cota que volta em um minuto ainda é a do plano")
+        self.assertEqual(self.read("1000", "3"), {"limite": 1000, "restam": 3, "renova": ""})
+        self.assertEqual(self.read("1000", "3", "99999999999999"), {"limite": 1000, "restam": 3, "renova": ""})
+        for limit, left, reset in (("20", "19", "60"), (None, None, None), ("0", "0", None), ("x", "1", None), ("1000", None, None), ("10", "11", None), ("1" * 13, "1", None)):
+            self.assertEqual(self.read(limit, left, reset), {}, f"{limit} {left} {reset}: a trava por minuto, ou nada que valha")
+
+    def test_when_it_ends(self):
+        self.assertEqual(C._over({"limite": 1000, "restam": 0, "renova": "2027-01-21T10:00:00"}), "O limite de consultas da brapi acabou. Volta em 21/01.")
+        self.assertEqual(C._over({}), "O limite de consultas da brapi acabou.")
+        self.assertIn("pediu um tempo", C._over({"limite": 1000, "restam": 500, "renova": ""}))
+
+    def quota(self, **plan):
+        return S._brapi_cota({"plano": {"limite": 1000, "restam": 400, "renova": "2027-01-15T10:00:00", **plan}, "cota": {"mes": S.agora_iso()[:7], "usadas": 9}}, self.NOW)
+
+    def test_the_quota_on_the_screen(self):
+        self.assertEqual(self.quota(), {"usadas": 600, "limite": 1000, "restam": 400, "renova": "2027-01-15T10:00:00", "real": True})
+        self.assertEqual(self.quota(renova="2027-01-05T09:00:00"), {"usadas": 0, "limite": 1000, "restam": 1000, "renova": "", "real": True}, "já voltou")
+        for bad in ({"limite": None}, {"limite": 0, "restam": 0}, {"restam": 1001}, {"restam": True}, {"limite": "1000"}):
+            self.assertEqual(self.quota(**bad), {"usadas": 9, "limite": None, "restam": None, "renova": "", "real": False}, bad)
+
+    def test_a_short_quota_slows_down(self):
+        pause = lambda codes, **plan: S._pause({"plano": {"limite": 1000, "restam": 1000, "renova": "2027-02-04T10:00:00", **plan}}, codes, self.NOW).total_seconds() / 3600  # noqa: E731
+        self.assertEqual((pause(5), pause(0)), (6, 6))
+        self.assertEqual(pause(20), 15, "30 dias para 49 voltas")
+        self.assertEqual(pause(20, restam=30), 720, "não dá nem uma volta: espera a cota")
+        self.assertEqual((pause(20, renova=""), S._pause({}, 40, self.NOW).total_seconds() / 3600), (6, 6))
 
 
 if __name__ == "__main__":

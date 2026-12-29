@@ -20,8 +20,8 @@ import contextlib
 # fim da chave). Os investimentos com código e quantidade (ticker, qtd) ficam com o valor do dia: quantidade × preço, de 6 em 6 horas nos dias de
 # semana.
 BRAPI_ARQ = os.path.join(settings.DATA_DIR, "brapi.json")
-BRAPI_LIMITE_MES = 15000
 COTACOES_HORAS = 6
+SPARE = 20  # consultas que ficam para o Atualizar agora e para um papel novo
 _cotacoes_trava = threading.Lock()
 
 
@@ -80,11 +80,27 @@ def _brapi_gravar(d):
     safe_files.gravar(BRAPI_ARQ, json.dumps(d, ensure_ascii=False), 0o600)
 
 
-def _brapi_cota(b):
+def _brapi_cota(b, now=None):
+    """{usadas, limite, restam, renova, real}. O limite é o que a brapi disse na última resposta (real); até ela dizer, só as consultas contadas aqui, com o limite None."""
+    now, plan = now or datetime.now(), b.get("plano") if isinstance(b.get("plano"), dict) else {}
+    limit, left = plan.get("limite"), plan.get("restam")
+    if type(limit) is int and type(left) is int and 0 <= left <= limit > 0:
+        renews = str(plan.get("renova") or "")
+        if renews and renews <= now.isoformat(timespec="seconds"):  # a cota já voltou, e nenhuma consulta foi feita depois
+            left, renews = limit, ""
+        return {"usadas": limit - left, "limite": limit, "restam": left, "renova": renews, "real": True}
     mes = settings.agora_iso()[:7]
     c = b.get("cota") if isinstance(b.get("cota"), dict) and b["cota"].get("mes") == mes else {}
-    usadas = int(c.get("usadas") or 0)
-    return {"usadas": usadas, "limite": BRAPI_LIMITE_MES, "restam": max(0, BRAPI_LIMITE_MES - usadas)}
+    return {"usadas": int(c.get("usadas") or 0), "limite": None, "restam": None, "renova": "", "real": False}
+
+
+def _pause(b, codes, now):
+    """De quanto em quanto tempo buscar: de 6 em 6 horas ou mais devagar, para as consultas que restam chegarem até a cota voltar."""
+    usual, quota = timedelta(hours=COTACOES_HORAS), _brapi_cota(b, now)
+    if not quota["real"] or not quota["renova"]:
+        return usual
+    until, rounds = datetime.fromisoformat(quota["renova"]) - now, max(0, quota["restam"] - SPARE) // max(1, codes)
+    return max(usual, until / rounds) if rounds else max(usual, until)
 
 
 def _brapi_somar(b, n):
@@ -112,10 +128,10 @@ def atualizar_cotacoes():
             raise ValueError("Ponha a chave da brapi primeiro.")
         with store.TRAVA:
             d = store.ler()
-        precos, erros, feitas = {}, [], 0
+        precos, erros, feitas, plan = {}, [], 0, {}
         for t in dict.fromkeys(t for _, t, _ in stock_quotes.papeis(d)):
             try:
-                precos[t] = stock_quotes.cotacao(t, tok)
+                precos[t] = stock_quotes.cotacao(t, tok, quota=plan)
                 feitas += 1
             except stock_quotes.Erro as e:
                 erros.append(str(e))
@@ -130,6 +146,8 @@ def atualizar_cotacoes():
                     store.salvar(d, versao=False)
         if feitas:
             _brapi_somar(b, feitas)
+        if plan:
+            b["plano"] = plan
         b.update(em=settings.agora_iso(), erro=erros[0] if erros else "")
         _brapi_gravar(b)
         return cotacoes_estado(d)
@@ -149,12 +167,13 @@ def cotacoes_mudar(c):
         d = store.ler()
     # as ações de teste da brapi (PETR4, VALE3…) respondem sem chave: a conferência usa um papel da casa ou outro qualquer
     teste = next((t for _, t, _ in stock_quotes.papeis(d)), "BBAS3")
+    plan = {}
     try:
-        stock_quotes.cotacao(teste, tok)
+        stock_quotes.cotacao(teste, tok, quota=plan)
     except stock_quotes.Erro as e:
         if e.fatal:
             raise ValueError(str(e) + " A chave não foi guardada.") from None
-    b_novo = {"token": tok}
+    b_novo = {"token": tok, **({"plano": plan} if plan else {})}
     _brapi_somar(b_novo, 1)
     _brapi_gravar(b_novo)
     return atualizar_cotacoes() if stock_quotes.papeis(d) else cotacoes_estado(d)
@@ -168,13 +187,14 @@ def cotacoes_sem_erro():
 
 
 def cotacoes_na_hora(agora=None):
-    """Está na hora de atualizar sozinho? Com chave e papéis, de 6 em 6 horas; no fim de semana, só se nunca atualizou."""
+    """Está na hora de atualizar sozinho? Com chave e papéis, de 6 em 6 horas (ou mais devagar, com a cota curta); no fim de semana, só se nunca atualizou."""
     agora = agora or datetime.now()
     b = _brapi_ler()
-    if not b.get("token") or not stock_quotes.papeis(store.ler()):
+    codes = {t for _, t, _ in stock_quotes.papeis(store.ler())}
+    if not b.get("token") or not codes:
         return False
     try:
         ult = datetime.fromisoformat(str(b.get("em") or "")).replace(tzinfo=None)
     except ValueError:
         return True
-    return agora.weekday() < 5 and agora - ult > timedelta(hours=COTACOES_HORAS)
+    return agora.weekday() < 5 and agora - ult > _pause(b, len(codes), agora)

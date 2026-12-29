@@ -1,0 +1,33 @@
+{
+ "name": "ai-errors",
+ "updated": "2026-12-29",
+ "source": "https://ai.google.dev/gemini-api/docs/troubleshooting",
+ "about": "As palavras com que se reconhece por que uma IA recusou o pedido, para o que não vem com um código. Cada módulo olha primeiro o código (o status, o error.code, o error.type); as palavras só valem sem ele. palavras: em minúsculas, a palavra inteira. exemplos: a tabela só entra se acertar todos; tipo vazio é o que não pode ser confundido.",
+ "data": {
+  "palavras": {
+   "credito": ["credit balance", "insufficient credit", "insufficient credits", "insufficient funds", "out of credits", "acabou o crédito"],
+   "gasto": ["spend limit", "spending limit", "spending cap", "usage limits", "limite de gasto"],
+   "resposta": ["output token limit", "max_tokens", "maximum tokens", "maximum number of tokens", "token limit", "limite de tokens"],
+   "tamanho": ["context length", "context window", "prompt is too long", "request too large", "request entity too large"],
+   "limite": ["quota", "cota", "429", "rate limit", "rate limited", "rate-limited", "too many requests", "limite de uso", "limite do dia"],
+   "fora": ["overloaded", "service unavailable", "temporarily unavailable", "high demand", "bad gateway", "gateway timeout"]
+  },
+  "exemplos": [
+   {"erro": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details.', 'status': 'RESOURCE_EXHAUSTED'}}", "tipo": "limite"},
+   {"erro": "Error code: 429 - {'error': {'message': 'You exceeded your current quota', 'type': 'insufficient_quota', 'code': 'insufficient_quota'}}", "tipo": "credito"},
+   {"erro": "Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API.'}}", "tipo": "credito"},
+   {"erro": "{\"type\": \"error\", \"error\": {\"type\": \"rate_limit_error\", \"message\": \"This request would exceed your organization's rate limit\"}}", "tipo": "limite"},
+   {"erro": "{\"error\": {\"code\": 503, \"message\": \"The model is overloaded. Please try again later.\", \"status\": \"UNAVAILABLE\"}}", "tipo": "fora"},
+   {"erro": "Error code: 529 - {'type': 'error', 'error': {'type': 'overloaded_error', 'message': 'Overloaded'}}", "tipo": "fora"},
+   {"erro": "Rate limited or insufficient funds", "tipo": "credito"},
+   {"erro": "Your workspace has reached its spend limit", "tipo": "gasto"},
+   {"erro": "Claude reached the output token limit", "tipo": "resposta"},
+   {"erro": "prompt is too long: 250000 tokens", "tipo": "tamanho"},
+   {"erro": "The model is experiencing high demand", "tipo": "fora"},
+   {"erro": "O limite do dia no CorrerIA acabou. Tente de novo em 3 h 20 min.", "tipo": "limite"},
+   {"erro": "A cotação do dólar não veio", "tipo": ""},
+   {"erro": "Error code: 400 - {'error': {'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}}", "tipo": ""},
+   {"erro": "O gasto de 1429 reais", "tipo": ""}
+  ]
+ }
+}

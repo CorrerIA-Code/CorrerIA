@@ -6,7 +6,7 @@ import os
 import settings
 from integrations import store_codes, streaming_services
 from services import age_rating
-from shared import amazon_app
+from shared import ai_errors, amazon_app
 from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
@@ -16,11 +16,10 @@ TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas
 DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com"}
 
 LIMITS = OnlyTable(os.path.join(settings.AQUI, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros",
-                   others={ADDRESSES: lambda data: check_addresses(data, DOMAINS), AMAZON: amazon_app.check_table, STORES: store_codes.check_table, age_rating.TABLE: age_rating.check_table,
-                           streaming_services.TABLE: streaming_services.check_table}, titles=TITLES)
+                   others={ADDRESSES: lambda data: check_addresses(data, DOMAINS), AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
+                           streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
+                   uses={streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
 TABLES = LIMITS.tables
-TABLES.changed = lambda name: name == streaming_services.TABLE and streaming_services.use_table(TABLES.data(name))
-streaming_services.use_table(TABLES.data(streaming_services.TABLE))
 
 
 def address(name):

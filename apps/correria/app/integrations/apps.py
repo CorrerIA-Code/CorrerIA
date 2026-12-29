@@ -19,7 +19,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-from shared import usage_estimate
+from shared import ai_errors
 
 ARQUIVO = "correria.json"
 APP_RE = re.compile(r"^[a-z0-9]{1,20}$")
@@ -106,21 +106,20 @@ FAMILIA = (
 )
 
 
-# o que a pessoa lê quando a IA falha; o texto do provedor, muitas vezes em inglês, fica no registro e no Uso da IA
-LIMITE = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
-FORA_DO_AR = "A IA não respondeu. Tente de novo."
-_ERRO_CRU = re.compile(r'"status"\s*:\s*"[A-Z_]{4,}"|"code"\s*:\s*(?:429|5\d\d)\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
+# o que a pessoa lê quando a IA falha (shared/ai_errors.py); o texto inteiro do provedor fica no registro e no Uso da IA
+LIMITE = ai_errors.PHRASES[ai_errors.LIMIT]
+FORA_DO_AR = ai_errors.NO_ANSWER
 
 
 def erro_cru(texto) -> bool:
     """O texto é o erro do provedor da IA como ele veio (JSON com status e code, ou UNAVAILABLE), e não uma resposta."""
     t = str(texto or "")
-    return bool(_ERRO_CRU.search(t)) and ("{" in t or len(t) < 400)
+    return (ai_errors.has_code(t) or ai_errors.kind(t) == ai_errors.DOWN) and ("{" in t or len(t) < 400)
 
 
 def frase_da_ia(erro) -> str:
     """A frase para a pessoa, pelo texto do erro da IA."""
-    return LIMITE if usage_estimate.resultado(erro) == "cota" else FORA_DO_AR
+    return ai_errors.phrase(erro)
 
 
 PAINEL_APP_RE = re.compile(r"^/app/[a-z0-9_]{3,80}$")

@@ -60,7 +60,7 @@ def ha_post(caminho, corpo, timeout=180):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read() or b"null")
     except urllib.error.HTTPError as e:
-        raise ErroDoHA(f"O Home Assistant respondeu {e.code}: {e.read().decode('utf-8', 'replace')[:400]}") from None
+        raise ErroDoHA(f"O Home Assistant respondeu {e.code}: {e.read().decode('utf-8', 'replace')[:400]}", da_ia=True) from None
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         raise ErroDoHA(f"Não consegui falar com o Home Assistant ({e}).") from None
 
@@ -70,6 +70,6 @@ HA_MUDO = "O Home Assistant não respondeu. Espere um pouco e tente de novo."
 
 class ErroDoHA(IA.ErroIA):
     """A pessoa lê o que fazer; a resposta do Home Assistant (em inglês) fica no detalhe, para o Registro."""
-    def __init__(self, detalhe):
+    def __init__(self, detalhe, da_ia=False):
         super().__init__(HA_MUDO)
-        self.detalhe = detalhe
+        self.detalhe, self.da_ia = detalhe, da_ia  # da_ia: ele respondeu; num pedido à IA, quem recusou foi ela

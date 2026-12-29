@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.119.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 0.118.0
 
 - **Em alta** e **Mais jogados**, nos jogos: se o IGDB mudar o jeito de contar, a lista continua a mesma. Se ele tirar uma delas, aparece um aviso no lugar.

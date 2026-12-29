@@ -25,8 +25,8 @@ def dia_de(ts=None):
 
 
 def e_cota(msg):
-    t = str(msg or "").lower()
-    return any(x in t for x in ("429", "quota", "resource_exhausted", "rate limit", "chegou ao limite de uso"))
+    """A IA recusou pelo limite, pelo crédito ou pelo gasto da conta."""
+    return ai_errors.is_quota(msg)
 
 
 def ia_do_pedido(entidade):

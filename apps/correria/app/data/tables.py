@@ -1,5 +1,5 @@
 """As tabelas que mudam por fora (shared/live_tables.py): os preços oficiais das IAs (só com uma chave que gasta); a cidade de cada aeroporto, os limites do ar e da terra,
-os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp, a entrada na Amazon, a consulta da nota em cada estado, para onde vai o áudio do Falar, o modelo com que uma chave nova começa, as redes do Claude e da Cloudflare, os limites do OpenRouter e os sinais de que um
+os endereços dos serviços, o limite de buscas do YouTube, as listas do «É golpe?», o preço do WhatsApp, a entrada na Amazon, a consulta da nota em cada estado, para onde vai o áudio do Falar, o modelo com que uma chave nova começa, as redes do Claude e da Cloudflare, o tamanho que cada serviço aceita, os limites do OpenRouter e os sinais de que um
 site barrou. O cartão Tabelas de Configurações › Dados mostra o dia e a fonte das que têm nome para a pessoa."""
 import json
 import math
@@ -9,8 +9,8 @@ import re
 import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
-from services import known_networks, scam_lists, scam_signs
-from shared import amazon_app, browser_agent, google_limits, model_lifecycle, receipt_portals, robot_walls as walls, speech_privacy
+from services import known_networks, scam_lists, scam_signs, service_errors, service_limits
+from shared import ai_errors, amazon_app, browser_agent, google_limits, model_lifecycle, receipt_portals, robot_walls as walls, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
@@ -60,14 +60,15 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, starting_models.TABLE: starting_models.use_table,
+_USES = {browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
          receipt_portals.TABLE: receipt_portals.use_table, openrouter_limits.TABLE: openrouter.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
 OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
                      SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table,
                      speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,
-                     openrouter_limits.TABLE: openrouter_limits.check_table, known_networks.TABLE: known_networks.check_table, browser_agent.TABLE: browser_agent.check_table}, _BUNDLED, _SAVED, settings.log,
+                     openrouter_limits.TABLE: openrouter_limits.check_table, known_networks.TABLE: known_networks.check_table, browser_agent.TABLE: browser_agent.check_table,
+                     ai_errors.TABLE: ai_errors.check_table, service_limits.TABLE: service_limits.check_table, service_errors.TABLE: service_errors.check_table}, _BUNDLED, _SAVED, settings.log,
                     changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
 official_prices.use_table(TABLES.data(AI_PRICES))
 for _name, _use in _USES.items():
@@ -102,6 +103,11 @@ def address(name):
 def networks(company):
     """As redes do Claude ou da Cloudflare, como a tabela traz (services/known_networks.py)."""
     return OTHERS.data(known_networks.TABLE)[company]
+
+
+def service_limit(service, field):
+    """O tamanho que um serviço de fora aceita (services/service_limits.py)."""
+    return OTHERS.data(service_limits.TABLE)[service][field]
 
 
 def robot_walls():

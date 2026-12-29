@@ -460,7 +460,7 @@ export function telaGraficos() {
         C.evolucao = sec('evolucao', 'trend', 'Evolução do patrimônio', pedacos([v.html, grafEvolucao(g)]), v.tom);  // Sem a Divisão (fica no Investimentos)
       }
     }
-    if (S.cotacoes && S.cotacoes.tem && S.cotacoes.cota) {
+    if (S.cotacoes && S.cotacoes.tem && S.cotacoes.cota && S.cotacoes.cota.limite) {
       const b3Html = html`<div class="g-cota-item"><div class="g-cota-nome"><b>Cotações da B3 (brapi.dev)</b><small>${S.cotacoes.papeis ? plural(S.cotacoes.papeis, 'investimento com código', 'investimentos com código') : 'Chave ativa'}</small></div>${cotaBrapiHtml(S.cotacoes.cota)}</div>`;
       C.cotas = html`<section class="card inv-sec g-sec" id="g-cotas"><div class="rot">${rotIc('gauge')}<span class="rot-t">Cotas das integrações</span></div>${b3Html}</section>`;
     }

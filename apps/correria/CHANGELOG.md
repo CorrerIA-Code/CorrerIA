@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.227.0
+
+- **WhatsApp**, **Telegram**, **Alexa** e **Gemini Notebook**: o tamanho que cada um aceita vem de uma tabela. Se um deles diminuir, a resposta vai em mais pedaços, e o que não couber diz por quê.
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+- **WhatsApp**, **Outlook** e **Google**: um erro que o CorrerIA não conhece aparece com a mensagem do serviço e o número dele.
+
 ## 1.226.0
 
 - **OpenRouter**: o cartão mostra quantos pedidos grátis a sua conta tem por dia e por minuto, com o número que o OpenRouter diz. Antes da chave, mostra o que ele dá hoje.

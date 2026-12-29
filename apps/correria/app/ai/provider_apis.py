@@ -25,7 +25,7 @@ import urllib.request
 import uuid
 from datetime import date
 
-from ai import gemini_options, official_prices, optional_parts
+from ai import account_errors, gemini_options, official_prices, optional_parts
 from shared import model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
@@ -166,7 +166,7 @@ def erro_google(code, corpo):
     if code in (401, 403) or "API_KEY_INVALID" in json.dumps(err) or status in ("PERMISSION_DENIED", "UNAUTHENTICATED"):
         return ErroProvedor(503, "O Google recusou a chave do Gemini: confira a chave em Configurações › Integrações › Gemini.", codigo=code)
     if 400 <= code < 500:
-        return ErroProvedor(502, "O Google não aceitou o pedido.", tecnico=f"O Google recusou o pedido ({code}): {msg}".rstrip(": "), codigo=code)
+        return ErroProvedor(502, account_errors.refused("O Google", msg), tecnico=f"O Google recusou o pedido ({code}): {msg}".rstrip(": "), codigo=code)
     return ErroProvedor(503, "O Google não respondeu agora.", tecnico=f"O Google não respondeu direito ({code}): {msg}".rstrip(": "), codigo=code)
 
 
@@ -545,6 +545,8 @@ def claude_pedir(chave, metodo, caminho, corpo=None, beta=None, timeout=120, ten
                 dormir(espera)
                 continue
             msg = str(err.get("message") or "")[:200]
+            if conta := account_errors.account("claude", e.code, msg, err.get("type")):
+                raise ErroProvedor(503, conta, tecnico=f"A Anthropic recusou o pedido ({e.code}): {msg}", codigo=e.code) from None
             if e.code == 429:
                 raise ErroProvedor(429, "A Anthropic pediu para esperar (o limite da chave do Claude).", espera, codigo=e.code) from None
             if e.code in (401, 403):
@@ -552,7 +554,7 @@ def claude_pedir(chave, metodo, caminho, corpo=None, beta=None, timeout=120, ten
             if 400 <= e.code < 500:
                 if e.code == 404 and caminho == "/v1/messages":  # O modelo saiu do ar
                     ao_sumir("claude")
-                raise ErroProvedor(502, "A Anthropic não aceitou o pedido.", tecnico=f"A Anthropic recusou o pedido ({e.code}): {msg}".rstrip(": "), codigo=e.code) from None
+                raise ErroProvedor(502, account_errors.refused("A Anthropic", msg), tecnico=f"A Anthropic recusou o pedido ({e.code}): {msg}".rstrip(": "), codigo=e.code) from None
             raise ErroProvedor(503, "O Claude está fora do ar ou sobrecarregado agora.", tecnico=f"O Claude não respondeu direito ({e.code}): {msg}".rstrip(": "), codigo=e.code) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             raise ErroProvedor(503, "A Anthropic não respondeu agora.") from None
@@ -767,8 +769,6 @@ def pesquisar_gemini(chave, modelo, instrucoes, estrutura=None, timeout=90):
     return restaurar(r["dados"], livres), r["uso"]
 
 
-SEM_CREDITO_RE = re.compile(r"credit|insufficient_quota|billing", re.I)
-SEM_LIMITE_RE = re.compile(r"(?:spend|usage)_limit", re.I)  # o limite de gasto da conta, do projeto ou da chave: esperar não resolve
 BUSCA_WEB_CHATGPT = {"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}
 MAX_BUSCAS = 3
 FORA_DO_FORMATO_CHATGPT = "O ChatGPT respondeu fora do formato pedido."
@@ -778,10 +778,8 @@ def erro_openai(code, corpo, espera, caminho):
     err = _ler_erro(corpo)
     codigo, msg = f"{err.get('code') or ''} {err.get('type') or ''}".strip(), str(err.get("message") or "")[:200]
     tecnico = f"A OpenAI recusou o pedido ({code}{', ' + codigo if codigo else ''}): {msg}".rstrip(": ")
-    if code == 429 and SEM_LIMITE_RE.search(codigo):
-        return ErroProvedor(503, "O limite de gasto da chave do ChatGPT acabou: mude em platform.openai.com, em Limits.", tecnico=tecnico, codigo=code)
-    if code == 429 and SEM_CREDITO_RE.search(codigo):
-        return ErroProvedor(503, "Acabou o crédito da chave do ChatGPT: ponha mais em platform.openai.com, em Billing.", tecnico=tecnico, codigo=code)
+    if conta := account_errors.account("chatgpt", code, msg, err.get("code"), err.get("type")):
+        return ErroProvedor(503, conta, tecnico=tecnico, codigo=code)
     if code == 429:
         return ErroProvedor(429, "A OpenAI pediu para esperar (o limite da chave do ChatGPT).", espera, codigo=code)
     if code in (401, 403):
@@ -789,7 +787,7 @@ def erro_openai(code, corpo, espera, caminho):
     if 400 <= code < 500:
         if code == 404 and caminho == "/v1/responses":  # o modelo saiu do ar
             ao_sumir("chatgpt")
-        return ErroProvedor(502, "A OpenAI não aceitou o pedido.", tecnico=tecnico, codigo=code)
+        return ErroProvedor(502, account_errors.refused("A OpenAI", msg), tecnico=tecnico, codigo=code)
     return ErroProvedor(503, "O ChatGPT está fora do ar ou sobrecarregado agora.", tecnico=tecnico.replace("recusou o pedido", "não respondeu direito"), codigo=code)
 
 

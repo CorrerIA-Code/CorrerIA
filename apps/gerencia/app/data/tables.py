@@ -5,7 +5,7 @@ import os
 import settings
 from integrations import brasilapi
 from services import card_iof, holidays, income_tax, investment_tax, known_banks, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
-from shared import browser_agent, suggested_names
+from shared import ai_errors, browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 
 TAX, INCOME_TAX, NOTICES, HOLIDAYS, PEAK_HOURS, HEALTH_PLAN, BANKS, SUBSCRIPTIONS = "investment-tax", "income-tax", "bank-notices", "holidays", "peak-hours", "health-plan", "banks", "subscriptions"
@@ -16,11 +16,11 @@ TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no
           savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida"}  # O nome de cada uma para a pessoa
 CHECK = {TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
          HEALTH_PLAN: refund.check_table, card_iof.TABLE: card_iof.check_table, savings_rule.TABLE: savings_rule.check_table, suggested_names.TABLE: suggested_names.check_table,
-         BANKS: known_banks.check_table, SUBSCRIPTIONS: subscription_list.check_table, starting_rates.TABLE: starting_rates.check_table, browser_agent.TABLE: browser_agent.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS)}
+         BANKS: known_banks.check_table, SUBSCRIPTIONS: subscription_list.check_table, starting_rates.TABLE: starting_rates.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS)}
 USE = {TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
        HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table,
        BANKS: brasilapi.use_table, SUBSCRIPTIONS: subscription_list.use_table,
-       starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table}
+       starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table}
 
 TABLES = LiveTables(CHECK, os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, changed=lambda name: name in USE and USE[name](TABLES.data(name)))
 for _name, _use in USE.items():

@@ -74,13 +74,13 @@ class TestTexto(unittest.TestCase):
         self.assertEqual(W.para_whatsapp(None), "")
 
     def test_partes(self):
-        self.assertEqual(W.partes("curto"), ["curto"])
+        self.assertEqual(W.partes("curto", 1000), ["curto"])
         longo = "\n\n".join(["parágrafo " * 30] * 20)
         p = W.partes(longo, 1000)
         self.assertTrue(all(len(x) <= 1000 for x in p))
         self.assertEqual(" ".join(p).split(), longo.split(), "nada se perde")
         self.assertEqual(W.partes("x" * 2500, 1000), ["x" * 1000, "x" * 1000, "x" * 500], "sem espaço: corta no limite")
-        self.assertEqual(W.partes(""), [])
+        self.assertEqual(W.partes("", 1000), [])
 
 
 class TestNumeros(unittest.TestCase):
@@ -110,7 +110,7 @@ class TestCliente(unittest.TestCase):
     def test_texto_longo_vai_em_partes(self):
         self.wa.texto(ANA_WA, "\n\n".join(["palavra " * 100] * 12))
         self.assertGreater(len(self.meta.textos()), 1)
-        self.assertTrue(all(len(t) <= W.LIMITE for _, t in self.meta.textos()))
+        self.assertTrue(all(len(t) <= 4000 for _, t in self.meta.textos()))
 
     def test_botoes(self):
         """O Sim e o Não em botões de resposta; um texto maior que o corpo dos botões (1024) vai antes, em texto."""
@@ -126,13 +126,48 @@ class TestCliente(unittest.TestCase):
         tipos = [c["type"] for m, p, h, c in self.meta.pedidos]
         self.assertEqual(tipos[-1], "interactive")
         self.assertIn("text", tipos)
-        self.assertTrue(all(len(t) <= W.LIMITE_BOTOES for _, t in self.meta.textos()[-1:]))
+        self.assertTrue(all(len(t) <= 1024 for _, t in self.meta.textos()[-1:]))
         # o toque num botão chega como uma resposta: vale o título
         self.assertEqual(W.texto_da_mensagem({"type": "interactive", "interactive": {"type": "button_reply", "button_reply": {"id": "sim", "title": "Sim"}}}), "Sim")
         # O Sim e o Não levam o código da mudança; os outros botões e os textos, não
         for bid, cod in (("sim:1a2b3c4d", "1a2b3c4d"), ("nao:1a2b3c4d", "1a2b3c4d"), ("proxima", "")):
             self.assertEqual(W.mudanca_do_botao({"type": "interactive", "interactive": {"type": "button_reply", "button_reply": {"id": bid}}}), cod)
         self.assertEqual(W.mudanca_do_botao({"type": "text", "text": {"body": "sim:1"}}), "")
+
+    def refuse(self, most, said):
+        """A Meta passa a recusar o que tem mais de most letras."""
+        def answer(h, c):
+            text = c["text"]["body"] if c["type"] == "text" else c["interactive"]["body"]["text"]
+            return (400, {"error": {"code": 100, "message": said}}) if len(text) > most else (200, {"messages": [{"id": f"wamid.{len(text)}"}]})
+        self.meta.rotas[f"/{MetaFalsa.NUMERO_ID}/messages"] = answer
+
+    def test_the_size_that_meta_lowered(self):
+        """A mensagem parte de novo, no tamanho que a Meta disser, e chega inteira."""
+        text = "\n\n".join(["palavra " * 100] * 10)
+        for said, most in (("(#100) Param text['body'] must be at most 1500 characters long.", 1500), ("Message body is too long", 1000)):
+            self.meta.pedidos.clear()
+            self.refuse(most, said)
+            ids = W.WhatsApp(MetaFalsa.NUMERO_ID, "token-teste-123", self.meta.url).texto(ANA_WA, text)
+            accepted = [t for _, t in self.meta.textos() if len(t) <= most]
+            self.assertEqual((" ".join(accepted).split(), len(ids)), (text.split(), len(accepted)), said)
+
+    def test_the_buttons_that_meta_lowered(self):
+        self.refuse(500, "Param interactive['body']['text'] exceeds the maximum length")
+        text = "\n\n".join(["palavra " * 40] * 5)
+        self.wa.botoes(ANA_WA, text, (("sim", "Sim"),))
+        accepted = [t for _, t in self.meta.textos() if len(t) <= 500]
+        self.assertEqual(" ".join(accepted).split(), text.split())
+        self.assertEqual(self.meta.pedidos[-1][3]["type"], "interactive", "os botões vão no último pedaço")
+
+    def test_another_error_does_not_cut(self):
+        self.refuse(-1, "Invalid parameter")
+        with self.assertRaises(W.ErroWhatsApp):
+            self.wa.texto(ANA_WA, "palavra " * 300)
+        self.assertEqual(len(self.meta.pedidos), 1)
+        self.refuse(-1, "Message body is too long")
+        with self.assertRaisesRegex(W.ErroWhatsApp, W.TAMANHO):
+            self.wa.texto(ANA_WA, "palavra " * 300)
+        self.assertLess(len(self.meta.pedidos), 10, "nem um pedaço curto passa: desiste e diz")
 
     def test_lida_e_digitando(self):
         self.wa.lida("wamid.1")

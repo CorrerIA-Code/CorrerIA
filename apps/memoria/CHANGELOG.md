@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.154.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 1.153.1
 
 - **Bloco com nome comprido**: num celular pequeno, a tela do bloco não rola mais.

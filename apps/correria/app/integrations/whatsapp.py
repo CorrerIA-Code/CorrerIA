@@ -13,12 +13,16 @@ import urllib.error
 import urllib.request
 
 from helpers import messengers
+from services import service_errors
 
 GRAPH = "https://graph.facebook.com/v26.0"
-LIMITE = 4000  # o WhatsApp aceita até 4096 caracteres por mensagem
+SPARE, SHORTEST = 96, 200  # letras: a folga de cada mensagem (um emoji conta como mais de uma) e o menor pedaço
+# Como a Meta diz que o texto passou do tamanho; o número, quando ela o escreve, é o que vale
+TOO_LONG = re.compile(r"at most (?P<n>\d{2,6}) char|too long|longer than|exceed\w*.{0,60}\b(?:length|characters)|\bmax(?:imum)?\b.{0,60}\b(?:length|characters)", re.I)
 MAX_MIDIA = 20 * 1024 * 1024  # foto, PDF ou áudio que a pessoa manda (o WhatsApp deixa documento até 100 MB)
 
 
+TAMANHO = "O WhatsApp não aceitou o tamanho da mensagem."
 NAO_RESPONDEU = "A Meta não respondeu. Espere um pouco e tente de novo."
 
 
@@ -29,19 +33,7 @@ class ErroWhatsApp(messengers.MessengerError):
         self.codigo, self.tecnico = self.code, self.technical
 
 
-# códigos de erro da Meta que pedem uma explicação em português (o resto vai como a Meta mandou)
-ERROS = {
-    190: "O token do WhatsApp venceu ou está errado. Gere um token que não vence (Usuário do sistema) e cole de novo.",
-    100: "A Meta não reconheceu o pedido. Confira o ID do número de telefone.",
-    131030: "Este número ainda não está na lista de destinatários do número de teste da Meta.",
-    131047: "Passaram mais de 24 horas da última mensagem da pessoa: o WhatsApp só deixa responder dentro desse prazo.",
-    131026: "A mensagem não chegou: o número não tem WhatsApp ou não aceitou.",
-    131056: "Muitas mensagens para o mesmo número em pouco tempo. Espere um pouco.",
-    # A conta travada pela Meta
-    131031: "A Meta travou a conta do WhatsApp Business. No WhatsApp Manager, faça o que o aviso da conta pede: verificar a empresa ou pedir uma análise.",
-    368: "A Meta bloqueou o envio temporariamente por violar as regras. Confira o painel da Meta.",
-    80007: "Limite de envios da Meta atingido. Espere um pouco.",
-}
+ERROS = service_errors.WHATSAPP  # {código: a frase}, da tabela
 
 # A chave secreta que não é a do app do token. Com ela, a Meta manda as mensagens, mas a assinatura não confere e o CorrerIA não responde; o Conferir
 # com a Meta manda o appsecret_proof, que a Meta recusa com esta chave
@@ -88,7 +80,7 @@ def falhas(corpo):
             for st in ((mudanca or {}).get("value") or {}).get("statuses") or []:
                 if isinstance(st, dict) and st.get("status") == "failed":
                     erro = (st.get("errors") or [{}])[0] or {}
-                    yield str(st.get("recipient_id") or ""), ERROS.get(erro.get("code")) or erro.get("title") or erro.get("message") or "Não chegou."
+                    yield str(st.get("recipient_id") or ""), service_errors.of_whatsapp(erro) or "Não chegou."
 
 
 def texto_da_mensagem(m):
@@ -121,10 +113,7 @@ def para_whatsapp(texto):
     return t.strip()
 
 
-LIMITE_BOTOES = 1024  # o corpo de uma mensagem com botões
-
-
-def partes(texto, limite=LIMITE):
+def partes(texto, limite):
     """Texto longo em pedaços que cabem numa mensagem, quebrando de preferência entre parágrafos."""
     t = str(texto or "").strip()
     out = []
@@ -164,6 +153,20 @@ class WhatsApp:
 
     def __init__(self, numero_id, token, base=GRAPH, timeout=20):
         self.numero_id, self.token, self.base, self.timeout = str(numero_id or ""), str(token or ""), base.rstrip("/"), timeout
+        self.smaller = {}  # {o tipo da mensagem: o tamanho que a Meta aceitou, menor que o da tabela}
+
+    def _size(self, kind):
+        from data import tables  # aqui dentro: o settings lê o endereço da Meta deste arquivo
+        return min(tables.service_limit("whatsapp", kind) - (SPARE if kind == "letras" else 0), self.smaller.get(kind, 10**6))
+
+    def _shrink(self, kind, error, length):
+        """A Meta recusou pelo tamanho? Guarda um menor e devolve se dá para mandar de novo."""
+        said = TOO_LONG.search(error.tecnico)
+        if not said or length <= SHORTEST:
+            return False
+        number = int(said["n"] or 0)
+        self.smaller[kind] = max(SHORTEST, number if SHORTEST <= number < length else length // 2)
+        return True
 
     def _pedir(self, metodo, caminho, corpo=None):
         if not self.numero_id or not self.token:
@@ -182,29 +185,42 @@ class WhatsApp:
             codigo = erro.get("code")
             if "appsecret_proof" in str(erro.get("message") or ""):
                 raise ErroWhatsApp(SEGREDO_ERRADO, codigo) from None
-            raise ErroWhatsApp(ERROS.get(codigo) or erro.get("message") or NAO_RESPONDEU, codigo,
+            grande = TOO_LONG.search(str(erro.get("message") or ""))
+            raise ErroWhatsApp(TAMANHO if grande else service_errors.of_whatsapp(erro) or NAO_RESPONDEU, codigo,
                                f"A Meta respondeu {e.code}: {erro.get('message') or 'sem dizer o motivo'}") from None
         except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
             raise ErroWhatsApp(NAO_RESPONDEU, tecnico=f"Não consegui falar com a Meta ({getattr(e, 'reason', e)}).") from None
 
     def texto(self, para, texto):
         """Manda o texto (em pedaços, se for longo); devolve os ids das mensagens."""
-        ids = []
-        for p in partes(para_whatsapp(texto)):
-            r = self._pedir("POST", f"{self.numero_id}/messages", {"messaging_product": "whatsapp", "recipient_type": "individual",
-                                                                     "to": so_digitos(para), "type": "text", "text": {"preview_url": False, "body": p}})
+        ids, faltam = [], partes(para_whatsapp(texto), self._size("letras"))
+        while faltam:
+            p = faltam.pop(0)
+            try:
+                r = self._pedir("POST", f"{self.numero_id}/messages", {"messaging_product": "whatsapp", "recipient_type": "individual",
+                                                                         "to": so_digitos(para), "type": "text", "text": {"preview_url": False, "body": p}})
+            except ErroWhatsApp as e:
+                if not self._shrink("letras", e, len(p)):
+                    raise
+                faltam = [x for inteiro in (p, *faltam) for x in partes(inteiro, self._size("letras"))]
+                continue
             ids += [m.get("id") for m in r.get("messages") or [] if isinstance(m, dict)]
         return ids
 
     def botoes(self, para, texto, botoes):
-        """O texto com botões de resposta embaixo (até 3, como Sim e Não: [(id, título)]). O corpo de uma mensagem
-        com botões vai até 1024 letras: o que passar vai antes, em texto. Devolve os ids das mensagens."""
-        pedacos = partes(para_whatsapp(texto), LIMITE_BOTOES)
+        """O texto com botões de resposta embaixo (até 3, como Sim e Não: [(id, título)]). O corpo de uma mensagem com botões é
+        curto: o que passar vai antes, em texto. Devolve os ids das mensagens."""
+        pedacos = partes(para_whatsapp(texto), self._size("letras_com_botoes")) or ["?"]
         ids = self.texto(para, "\n\n".join(pedacos[:-1])) if len(pedacos) > 1 else []
-        r = self._pedir("POST", f"{self.numero_id}/messages", {
-            "messaging_product": "whatsapp", "recipient_type": "individual", "to": so_digitos(para), "type": "interactive",
-            "interactive": {"type": "button", "body": {"text": pedacos[-1] if pedacos else "?"},
-                            "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t[:20]}} for i, t in botoes[:3]]}}})
+        try:
+            r = self._pedir("POST", f"{self.numero_id}/messages", {
+                "messaging_product": "whatsapp", "recipient_type": "individual", "to": so_digitos(para), "type": "interactive",
+                "interactive": {"type": "button", "body": {"text": pedacos[-1]},
+                                "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t[:20]}} for i, t in botoes[:3]]}}})
+        except ErroWhatsApp as e:
+            if not self._shrink("letras_com_botoes", e, len(pedacos[-1])):
+                raise
+            return ids + self.botoes(para, pedacos[-1], botoes)
         return ids + [m.get("id") for m in r.get("messages") or [] if isinstance(m, dict)]
 
     def lida(self, msg_id, digitando=True):

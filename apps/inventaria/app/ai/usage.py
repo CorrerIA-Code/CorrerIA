@@ -10,7 +10,7 @@ from integrations import home_assistant, sensors
 from services import enabled
 import settings
 from shared.late_call import depois
-from shared import usage_days
+from shared import ai_errors, usage_days
 
 # -- uso da IA: o Home Assistant não devolve tokens nem custo, então o app conta as chamadas (como no EconomIA)
 USAGE_SENSOR = "sensor.inventaria_ia_hoje"
@@ -18,7 +18,7 @@ _usage_sensor = {"day": None, "checked": 0.0}
 
 
 # Sem o parêntese da regra de outro serviço
-QUOTA_MSG = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
+QUOTA_MSG = ai_errors.PHRASES[ai_errors.LIMIT]
 
 
 def ia_parou(e: settings.ApiError) -> bool:

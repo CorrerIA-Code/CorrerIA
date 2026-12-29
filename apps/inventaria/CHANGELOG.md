@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.260.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 1.259.0
 
 - **Nota fiscal**: onde cada estado mostra a nota pela chave vem de uma tabela, da lista das secretarias da Fazenda, e se põe em dia sem versão nova. O Amapá entra na lista, e Goiás, Rio Grande do Norte, Roraima e Tocantins, que mudaram de endereço, já estão com o de hoje. O dia e a fonte ficam em **Mais › Configurações › Dados › Tabelas**.

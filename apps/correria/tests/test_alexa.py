@@ -507,7 +507,7 @@ class Falar(Base):
         self.a.falar(frase * 12, [SALA])
         textos = [n["operationPayload"]["textToSpeak"] for n in self.falado()]
         self.assertGreater(len(textos), 1)
-        self.assertTrue(all(len(t) <= A.MAX_NO and t.endswith(".") for t in textos))
+        self.assertTrue(all(len(t) <= 250 and t.endswith(".") for t in textos))
         self.assertEqual(" ".join(textos), (frase * 12).strip())
         self.assertEqual("".join(A._partes("x" * 600)), "x" * 600)
         for texto, erro in (("", A.SEM_TEXTO), (" <> ", A.SEM_TEXTO), ("x" * 1501, A.FALA_LONGA)):

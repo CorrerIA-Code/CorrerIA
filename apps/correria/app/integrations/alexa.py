@@ -49,9 +49,6 @@ PEDIDO_VALE = 3600               # para entrar no site e colar o endereço (o c�
 COOKIES_VALEM = 4 * 24 * 3600
 FOLGA = 60                       # troca o código de acesso um pouco antes de ele vencer
 CAIXAS_VALEM = 60                # a lista de aparelhos serve para falas seguidas
-MAX_NO = 250                     # letras de uma fala; um texto maior vai em várias, uma depois da outra
-MAX_FALA = 1500
-MAX_ITEM = 256
 MAX_PAGINAS = 30                 # 100 itens em cada
 DIAS = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 TIPOS = {"WHA": "grupo", "ECHO": "caixa", "KNIGHT": "tela", "ROOK": "tela", "FIRE_TV": "tv", "TABLET": "tablet"}
@@ -76,14 +73,14 @@ ESCOLHA = "Escolha uma Alexa."
 SUMIU = "Essa Alexa não está mais na conta. Escolha outra."
 NENHUMA = "Nenhuma Alexa está com internet. Confira a tomada e o Wi-Fi."
 SEM_TEXTO = "Escreva o que a Alexa vai falar."
-FALA_LONGA = f"O texto passou de {MAX_FALA} letras. Escreva um mais curto."
+FALA_LONGA = "O texto é grande demais para a Alexa falar. Escreva um mais curto."
 AUDIO_FORA = "A Alexa só toca um áudio com endereço da internet, que começa com https://."
 AUDIO_LONGO = "O endereço do áudio é comprido demais para a Alexa. Use um mais curto."
 SEM_LISTA = "Essa lista não está mais na Alexa. Escolha outra."
 SEM_ITEM = "Esse item não está mais na lista da Alexa."
 MUDOU = "Esse item acabou de mudar na Alexa. Abra a lista de novo e repita."
 ITEM_VAZIO = "Escreva o item."
-ITEM_LONGO = f"O item passou de {MAX_ITEM} letras. Escreva um mais curto."
+ITEM_LONGO = "O item é grande demais para a lista da Alexa. Escreva um mais curto."
 SEM_AVISO = "Esse alarme, lembrete ou timer não está mais na Alexa."
 HORA_RUIM = "Escolha o dia e a hora do alarme."
 JA_PASSOU = "Esse horário já passou. Escolha outro."
@@ -164,12 +161,12 @@ def _limpo(texto):
 
 
 def _partes(texto):
-    """O texto em falas de até MAX_NO letras, cortado no fim de uma frase ou entre palavras."""
-    partes = []
-    while len(texto) > MAX_NO:
-        fim = max(texto.rfind(p, 0, MAX_NO) for p in (". ", "! ", "? ", "; ")) + 1
-        fim = fim if fim > MAX_NO // 3 else texto.rfind(" ", 0, MAX_NO + 1)
-        fim = fim if fim > 0 else MAX_NO
+    """O texto em falas do tamanho que ela aceita, uma depois da outra, cortado no fim de uma frase ou entre palavras."""
+    partes, most = [], tables.service_limit("alexa", "letras_por_fala")
+    while len(texto) > most:
+        fim = max(texto.rfind(p, 0, most) for p in (". ", "! ", "? ", "; ")) + 1
+        fim = fim if fim > most // 3 else texto.rfind(" ", 0, most + 1)
+        fim = fim if fim > 0 else most
         partes.append(texto[:fim].strip())
         texto = texto[fim:].strip()
     return [*partes, texto] if texto else partes
@@ -656,7 +653,7 @@ class Alexa:
         t = _limpo(texto)
         if not t:
             raise ErroAlexa(SEM_TEXTO)
-        if len(t) > MAX_FALA:
+        if len(t) > tables.service_limit("alexa", "letras"):
             raise ErroAlexa(FALA_LONGA)
         return t
 
@@ -678,7 +675,7 @@ class Alexa:
     def tocar(self, url_mp3, ids=None):
         """Toca um MP3 da internet nas caixas. O formato que a Alexa aceita está no README; ela não conta ao app quando não consegue tocar."""
         fala = f"<audio src='{html.escape(_do_audio(url_mp3))}' />"
-        if len(fala) > MAX_NO:
+        if len(fala) > tables.service_limit("alexa", "letras_por_fala"):
             raise ErroAlexa(AUDIO_LONGO)
         return self._falas([fala], ids)
 
@@ -737,7 +734,7 @@ class Alexa:
     @staticmethod
     def _texto_do_item(texto):
         t = re.sub(r"[\s\x00-\x1f\x7f]+", " ", str(texto or "")).strip()
-        if not t or len(t) > MAX_ITEM:
+        if not t or len(t) > tables.service_limit("alexa", "letras_do_item"):
             raise ErroAlexa(ITEM_LONGO if t else ITEM_VAZIO)
         return t
 

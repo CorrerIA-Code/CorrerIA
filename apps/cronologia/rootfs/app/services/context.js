@@ -13,6 +13,7 @@ import { FeriadosApi } from "../shared/holidays-api.js";
 import { checkHolidays, useHolidays } from "../shared/holidays.js";
 import { alergiasDaCasa, checkAllergens, useAllergens } from "./allergies.js";
 import { LiveTables } from "../shared/live-tables.js";
+import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors, isQuota, phrase } from "../shared/ai-errors.js";
 import { checkGuide, useGuide } from "./cleaner-rules.js";
 import { checkCalendar, useCalendar } from "./vaccine-rules.js";
 import { Memoria } from "../integrations/memoria.js";
@@ -37,7 +38,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
 // dos feriados, os alimentos das alergias e a regra da guia do eSocial
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, [AI_ERRORS]: checkAiErrors },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -48,6 +49,7 @@ function useTables() {
   useHolidays(tables.data("holidays"));
   useAllergens(tables.data("allergens").alergias);
   useGuide(tables.data("domestic-worker"));
+  useAiErrors(tables.data(AI_ERRORS));
 }
 useTables();
 const cleanerOn = () => !!(store.data.app.diarista && store.data.app.diarista.on);
@@ -87,7 +89,6 @@ export const SEM_CONEXAO = "Sem conexão com o Home Assistant. Tente de novo.";
 /** O que a pessoa lê do que falhou: sem a conexão, a frase da família (a demora tem a dela: HA_FORA). */
 /** O que o Home Assistant diz em inglês; o que não está aqui vai para o Registro, com uma frase geral. */
 const DO_HA = [
-  [/quota|429|resource[_ ]?exhausted|rate.?limit|too many requests/i, "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."],
   [/event not found|no existing (event|item)|event.*does not exist/i, "Esse evento já não está no calendário. Feche e tente de novo."],
   [/(calendar|entity).*not found/i, "O calendário não foi encontrado no Home Assistant. Recarregue e tente de novo."],
   [/minimum event duration|end.*(before|after).*start|must be after/i, "O fim precisa ser depois do começo. Acerte e tente de novo."],
@@ -101,6 +102,7 @@ export function dizer(err) {
     return frase || texto;
   }
   log.warn(`Home Assistant: ${texto}`);
+  if (isQuota(texto)) return phrase(texto);
   return (DO_HA.find(([re]) => re.test(texto)) || [0, "O Home Assistant recusou. Veja o motivo no Registro do CronologIA e tente de novo."])[1];
 }
 // Falar: the speech-to-text of Home Assistant (Assist)

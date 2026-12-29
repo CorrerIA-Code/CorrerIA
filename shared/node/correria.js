@@ -13,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { writeAttachments } from "./ai-attachments.js";
+import { phrase } from "./ai-errors.js";
 import { speechNotice } from "./speech-privacy.js";
 import { resultOf } from "./usage.js";
 
@@ -431,13 +432,8 @@ const usoDe = (u) => {
   return out;
 };
 
-/** What the person reads when the AI of Home Assistant fails. */
-export const IA_LIMITE = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde.";
-export const IA_FORA = "A IA não respondeu. Tente de novo.";
-export const IA_FORA_DO_AR = "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco.";
-const FORA_DO_AR = /\b(500|503|529)\b|UNAVAILABLE|overloaded|internal (server )?error/i;
 /**
- * The error of the AI of Home Assistant in plain words. What it said («Error generating content due to: 429
+ * The error of the AI of Home Assistant in plain words (ai-errors.js): why it refused or, with no known reason, what the AI itself said. The whole text («Error generating content due to: 429
  * RESOURCE_EXHAUSTED…») goes to the log; the code tells Uso da IA what happened. Home Assistant away has its own words.
  */
 export function erroDaIa(err, log = null) {
@@ -445,7 +441,7 @@ export function erroDaIa(err, log = null) {
   const como = resultOf(err || new Error("erro"));
   const crua = String((err && err.message) || err).replace(/\s+/g, " ").trim().slice(0, 400);
   if (log) log.warn(`IA do Home Assistant: ${crua}`);
-  return coded(como === "erro" ? "ha_error" : como, como === "cota" ? IA_LIMITE : FORA_DO_AR.test(crua) ? IA_FORA_DO_AR : IA_FORA);
+  return coded(como === "erro" ? "ha_error" : como, phrase(crua));
 }
 
 /**

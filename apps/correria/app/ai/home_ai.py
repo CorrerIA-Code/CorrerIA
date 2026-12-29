@@ -7,7 +7,7 @@ import re
 import secrets
 import time
 import urllib.request
-from shared import usage_estimate
+from shared import ai_errors
 from datetime import datetime
 
 from integrations import apps
@@ -57,8 +57,6 @@ ESTRUTURA = {
                    "resumo": {"selector": {"text": {}}}}}}},
 }
 SEM_ESTRUTURA = set()  # as IAs (entity_id; "" é a padrão) que recusaram a estrutura
-# O erro passageiro do provedor (fora do ar, sobrecarregado): tenta sem a estrutura, mas não a culpa por ele
-PASSAGEIRO_RE = re.compile(r'UNAVAILABLE|overloaded|Service Unavailable|DEADLINE_EXCEEDED|"code"\s*:\s*5\d\d', re.I)
 
 
 def _chamar_ia(instrucoes):
@@ -88,11 +86,11 @@ def _chamar_ia(instrucoes):
                 msg = ""
             except (http.client.HTTPException, OSError):
                 msg = "UNAVAILABLE"  # A recusa que chegou cortada não diz o motivo: tenta sem, mas não culpa a estrutura
-            if usage_estimate.resultado(msg) == "cota":  # sem cota: não é da estrutura, e sem ela também não iria
-                raise falhou(apps.LIMITE, msg) from None
+            if ai_errors.is_quota(msg):  # sem cota: não é da estrutura, e sem ela também não iria
+                raise falhou(apps.frase_da_ia(msg), msg) from None
             # Qualquer outro erro tenta sem a estrutura: o provedor pode recusar o esquema com o erro cru dele (o INVALID_ARGUMENT). Só o
             # passageiro não deixa essa IA sem a estrutura
-            recusou = "" if PASSAGEIRO_RE.search(msg) else f"não aceitou a resposta estruturada ({msg[:160] or e.code})"
+            recusou = "" if ai_errors.kind(msg) == ai_errors.DOWN else f"não aceitou a resposta estruturada ({msg[:160] or e.code})"
         except ValueError:
             recusou = "não devolveu a resposta estruturada"
         except (urllib.error.URLError, http.client.HTTPException, OSError) as e:

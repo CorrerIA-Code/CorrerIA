@@ -3,7 +3,7 @@
 import os
 
 import settings
-from shared import receipt_portals
+from shared import ai_errors, receipt_portals
 from shared.google_limits import OnlyTable
 
 LAW = "consumer-law"
@@ -17,8 +17,8 @@ def check_law(data):
 
 
 LIMITS = OnlyTable(os.path.join(os.path.dirname(os.path.abspath(settings.__file__)), "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log.info, "fotos",
-                   others={LAW: check_law, receipt_portals.TABLE: receipt_portals.check_table}, titles={LAW: "Prazos do Código do Consumidor", receipt_portals.TABLE: receipt_portals.TITLE},
-                   uses={receipt_portals.TABLE: receipt_portals.use_table})
+                   others={LAW: check_law, receipt_portals.TABLE: receipt_portals.check_table, ai_errors.TABLE: ai_errors.check_table}, titles={LAW: "Prazos do Código do Consumidor", receipt_portals.TABLE: receipt_portals.TITLE},
+                   uses={receipt_portals.TABLE: receipt_portals.use_table, ai_errors.TABLE: ai_errors.use_table})
 
 
 def law():

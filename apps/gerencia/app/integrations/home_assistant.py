@@ -4,6 +4,7 @@ import json
 import urllib.request
 
 import settings
+from shared import ai_errors
 import contextlib
 
 # ---------------------------------------------------------------- leitura por IA (ação ai_task.generate_data do HA)
@@ -19,8 +20,7 @@ class ErroHA(Exception):
 
 # as frases da família (as mesmas nos 8 apps)
 HA_MUDO = "O Home Assistant não respondeu. Espere um pouco e tente de novo."
-IA_MUDA = "A IA não respondeu. Tente de novo."
-IA_COTA = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
+IA_MUDA = ai_errors.NO_ANSWER
 
 
 def ha_request(method, path, body=None, timeout=20):

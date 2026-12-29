@@ -26,6 +26,7 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
+from services import service_errors
 import contextlib
 
 DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -39,10 +40,6 @@ AGENDA = ("https://www.googleapis.com/auth/calendar.calendarlist.readonly", "htt
 TAREFAS = ("https://www.googleapis.com/auth/tasks",)
 PERMITIR_AGENDA = "Falta permitir o Google Agenda. Entre com o Google de novo e marque as duas caixas da agenda."
 PERMITIR_TAREFAS = "Falta permitir o Google Tasks. Entre com o Google de novo e marque a caixa das tarefas."
-LIMITE_RAZOES = {"rateLimitExceeded", "userRateLimitExceeded", "RATE_LIMIT_EXCEEDED", "RESOURCE_EXHAUSTED", "dailyLimitExceeded"}
-DESLIGADA_RAZOES = {"accessNotConfigured", "SERVICE_DISABLED"}
-ESCOPO_RAZOES = {"insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"}
-CHEIO_RAZOES = {"storageQuotaExceeded", "teamDriveFileLimitExceeded"}
 MAX_TIMEOUT = 120
 # o http.client.HTTPException é a resposta cortada no meio (IncompleteRead), que não é OSError
 SEM_RESPOSTA = (urllib.error.URLError, OSError, http.client.HTTPException, ValueError)
@@ -345,7 +342,7 @@ class Conta:
                 if e.code == 401 and not novo:
                     novo = True
                     continue
-                if (e.code == 429 or razoes & LIMITE_RAZOES) and n < tentativas - 1:
+                if (e.code == 429 or razoes & service_errors.GOOGLE["limite"]) and n < tentativas - 1:
                     self.dormir(min(60, 5 * 2 ** n))
                     n += 1
                     continue
@@ -364,17 +361,17 @@ class Conta:
         self.log(f"Conta do Google: {codigo} {' '.join(sorted(r for r in razoes if r))} {msg[:200]}".rstrip())
         if codigo == 401:
             return self._venceu()
-        if codigo == 429 or razoes & LIMITE_RAZOES:
+        if codigo == 429 or razoes & service_errors.GOOGLE["limite"]:
             return ErroGoogle("O Google pediu para esperar um pouco.", depois=True, codigo=codigo)
-        if codigo == 403 and (razoes & DESLIGADA_RAZOES or "has not been used in project" in msg):
+        if codigo == 403 and (razoes & service_errors.GOOGLE["desligada"] or "has not been used in project" in msg):
             return ErroGoogle(f"Falta ativar a API do {APIS[api]}. Depois de ativar, espere alguns minutos e toque em {'Conferir' if gmail else 'Atualizar'} agora.",
                               link=("Ativar a API", ATIVAR + api), codigo=codigo)
-        if codigo == 403 and razoes & ESCOPO_RAZOES:
+        if codigo == 403 and razoes & service_errors.GOOGLE["permissao"]:
             if not so_dela:
                 return self._venceu(FALTOU)
             self._sem(*so_dela[0])
             return ErroGoogle(so_dela[1], login=True, codigo=codigo)
-        if codigo == 403 and razoes & CHEIO_RAZOES:
+        if codigo == 403 and razoes & service_errors.GOOGLE["cheio"]:
             return ErroGoogle("O seu Google Drive está cheio. Libere espaço e toque em Atualizar agora.", codigo=codigo)
         if codigo == 413:
             return ErroGoogle("Ficou grande demais para o Google: desmarque esta lista ou este bloco.", codigo=codigo)
@@ -385,4 +382,5 @@ class Conta:
         if codigo == 403:
             return ErroGoogle(f"O Google não deixou ler o {APIS[api]}. Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo." if so_dela else
                               "O Google não deixou mudar este arquivo. Confira no Google Drive se você pode editar e toque em Atualizar agora.", codigo=codigo)
-        return ErroGoogle(f"O Google recusou ({codigo}). Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo.", codigo=codigo)
+        dito = service_errors.said(msg, codigo)
+        return ErroGoogle(f"O Google recusou{': ' + dito if dito else f' ({codigo})'}. Toque em {'Conferir' if gmail else 'Atualizar'} agora para tentar de novo.", codigo=codigo)

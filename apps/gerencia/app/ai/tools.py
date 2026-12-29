@@ -102,7 +102,8 @@ def usar_ferramenta(corpo):
         est = quotes.cotacoes_estado()
         if est.get("tem"):
             c = est.get("cota") or quotes._brapi_cota(quotes._brapi_ler())
-            apis.append({"nome": "Cotações da B3 (brapi.dev)", "periodo": "mes", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
+            if c["limite"]:  # até a brapi dizer o limite, não há cota para mostrar
+                apis.append({"nome": "Cotações da B3 (brapi.dev)", "periodo": "mes", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": c["real"]})
         return {"texto": json.dumps({"app": "GerencIA", "apis": apis}, ensure_ascii=False, separators=(",", ":"))}
     if nome == "procurar_fundo":
         a = corpo.get("argumentos") if isinstance(corpo.get("argumentos"), dict) else {}

@@ -15,6 +15,7 @@ from helpers import pdf_passwords
 from integrations import home_assistant, page_browser
 from services import investment_offers, savings_tips
 import settings
+from shared import ai_errors
 
 EXT_ANEXO = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
@@ -32,8 +33,6 @@ def mime_anexo(b):
     return None
 
 
-# a resposta da IA passou do limite de tamanho (no Claude do Home Assistant: "reached the output token limit")
-_LIMITE_RE = re.compile(r"output token limit|max_tokens|maximum (number of )?tokens|token limit|limite de tokens", re.I)
 PEDIDO_CURTO = ("Responda de forma bem curta: o JSON numa linha só, sem espaços, só os campos com valor, a descrição com até "
                 "30 caracteres e sem explicar nada.")
 MSG_LIMITE = ("A resposta da IA passou do limite de tamanho dela no Home Assistant. No Claude: Configurações › Dispositivos e "
@@ -42,7 +41,7 @@ MSG_LIMITE = ("A resposta da IA passou do limite de tamanho dela no Home Assista
 
 
 def e_limite_saida(e):
-    return bool(_LIMITE_RE.search(getattr(e, "tecnico", "") or str(e)))
+    return ai_errors.kind(getattr(e, "tecnico", "") or e) == ai_errors.ANSWER
 
 
 def extrato_ler(corpo):
@@ -150,7 +149,7 @@ def ia_ler(corpo):
     except home_assistant.ErroHA as e:
         # O Claude e o Gemini do CorrerIA leem PDF: o erro é outro, dito como veio (o limite de uso e o Home Assistant parado também: pedir de novo
         # só com o texto não ajuda)
-        if isinstance(e, requests.ErroCentral) or str(e) in (home_assistant.IA_COTA, home_assistant.HA_MUDO):
+        if isinstance(e, requests.ErroCentral) or e.mudo or ai_errors.is_quota(e.tecnico):
             raise ValueError(str(e)) from None
         # IA que não aceita PDF: tenta de novo só com o texto tirado do arquivo
         extra = prompts.pdf_texto(bruto) if mime == "application/pdf" else ""

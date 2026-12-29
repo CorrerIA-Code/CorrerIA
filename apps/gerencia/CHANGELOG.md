@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.247.0
+
+- **Cotações da B3**: o cartão mostra o limite que a brapi diz para a sua chave, quantas consultas restam e até quando. O plano grátis dela ficou bem menor: com muitos códigos, o GerencIA busca mais devagar para elas durarem.
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 1.246.0
 
 - **Bancos pelo Open Finance**: cada banco mostra até quando está autorizado, com a data que a Pluggy informa, e o **Agora** avisa 15 dias antes de acabar.

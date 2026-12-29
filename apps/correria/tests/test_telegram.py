@@ -189,7 +189,7 @@ class BotTest(WithTelegram):
     def test_the_file(self):
         self.fake.file("F1", b"\xff\xd8foto")
         self.assertEqual(self.bot.download("F1"), (b"\xff\xd8foto", ""))
-        with mock.patch.object(telegram, "MAX_FILE", 3):
+        with mock.patch.object(telegram.tables, "service_limit", lambda service, field: 0):
             self.assertEqual(str(self.failure(self.bot.download, "F1")), telegram.BIG_FILE)
         self.assertEqual(str(self.failure(self.bot.download, "F2")), telegram.NO_FILE, "o arquivo não está mais lá")
         self.fake.fail["getFile"] = (400, {"ok": False, "description": "Bad Request: file is too big"})

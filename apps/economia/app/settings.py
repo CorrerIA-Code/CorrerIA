@@ -1,8 +1,8 @@
 """As pastas, os endereços, as chaves de ambiente, os limites e as frases dos erros."""
+from shared import ai_errors
 from shared import app_version
 from shared import release_notes
 import os
-import re
 from datetime import datetime
 
 DATA = os.environ.get("OFERTAS_DATA", "/data")
@@ -73,26 +73,18 @@ class ErroBusca(Exception):
 # As mesmas frases nos 8 apps; o código e o texto do programa vão para o Registro
 HA_MUDO = "O Home Assistant não respondeu. Espere um pouco e tente de novo."
 HA_RECUSOU = "O Home Assistant recusou o pedido. Tente de novo."
-IA_MUDA = "A IA não respondeu. Tente de novo."
-IA_COTA = "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."
-IA_FORA_DO_AR = "A IA está fora do ar ou sobrecarregada agora. Tente de novo daqui a pouco."
-_IA_FORA = re.compile(r'"status"\s*:\s*"(?!RESOURCE_EXHAUSTED)[A-Z_]{4,}"|"code"\s*:\s*5\d\d\b|\b(?:UNAVAILABLE|overloaded|Service Unavailable)\b', re.I)
-
-
-def ia_fora_do_ar(txt):
-    """O erro como a empresa da IA o mandou (500, 503 ou 529): o problema é do lado dela, e não do pedido."""
-    return bool(_IA_FORA.search(str(txt or "")))
+IA_MUDA = ai_errors.NO_ANSWER
+IA_COTA = ai_errors.PHRASES[ai_errors.LIMIT]
 
 
 class ErroCota(ErroBusca):
-    """A IA recusou por limite de uso (erro 429 / cota). motivo: o que ela respondeu, só para o Registro."""
+    """A IA recusou pelo limite, pelo crédito ou pelo gasto da conta. motivo: o que ela respondeu, para a frase certa e para o Registro."""
     def __init__(self, motivo=""):
-        super().__init__(com_motivo(IA_COTA, motivo) if motivo else IA_COTA)
+        super().__init__(com_motivo(ai_errors.phrase(motivo) if e_cota(motivo) else IA_COTA, motivo) if motivo else IA_COTA)
 
 
 def e_cota(txt):
-    t = str(txt or "").lower()
-    return "429" in t or "quota" in t or "resource_exhausted" in t or "rate limit" in t
+    return ai_errors.is_quota(txt)
 
 
 class ErroCentral(ErroBusca):

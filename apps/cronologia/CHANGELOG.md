@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.277.0
+
+- **IA**: quando ela recusa um pedido, a mensagem diz o motivo: o limite, o crédito que acabou, um pedido grande demais ou ela fora do ar. Sem um motivo conhecido, aparece o que a própria IA disse.
+
 ## 1.276.1
 
 - **Agora**, no tema escuro: a letra da pessoa ao lado de uma rotina atrasada ficou mais fácil de ler.
