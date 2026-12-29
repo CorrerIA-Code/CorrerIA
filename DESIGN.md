@@ -68,7 +68,7 @@ components:
 # O jeito das telas do CorrerIA
 
 Para uma IA ou uma ferramenta de desenho fazer uma tela com a nossa cara. No código, quem manda é a skill `ui-standards`
-(`@.claude/skills/ui-standards/SKILL.md`): lá estão cada medida, as classes e o que é proibido.
+(`@.agents/skills/ui-standards/SKILL.md`): lá estão cada medida, as classes e o que é proibido.
 
 ## Overview
 
@@ -120,7 +120,7 @@ Curto e só para mostrar de onde a coisa veio: a janela sobe, a aba entra pelo l
 ## Voice & Content Strategy
 
 Português simples, frases curtas, como se fala em casa. O botão começa com o verbo: **Salvar e testar**. O erro diz o que houve e o próximo passo. As regras: a
-skill `ui-writing` (`@.claude/skills/ui-writing/SKILL.md`).
+skill `ui-writing` (`@.agents/skills/ui-writing/SKILL.md`).
 
 ## Components
 

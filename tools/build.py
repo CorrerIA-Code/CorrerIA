@@ -4,13 +4,14 @@
   python3 tools/build.py                 os 8 apps
   python3 tools/build.py resolvia …      só esses
 
-O que sai daqui não vai para o git (o .gitignore da raiz e o apps/.gitignore): a tela dos apps, a página do EconomIA e as
+Cria também os atalhos da .claude/ para a .agents/ (link_agents.py). O que sai daqui não vai para o git (o .gitignore da raiz e o apps/.gitignore): a tela dos apps, a página do EconomIA e as
 prévias. Os apps em Lit pedem o esbuild (npm ci na raiz)."""
 import os
 import subprocess
 import sys
 
 import join_web
+import link_agents
 import sync_shared
 
 ROOT = sync_shared.ROOT
@@ -32,7 +33,7 @@ def main(apps):
     unknown = [a for a in apps if a not in STEPS]
     if unknown:
         sys.exit(f"tools/build.py: não conheço {', '.join(unknown)}. Os apps: {', '.join(STEPS)}.")
-    if sync_shared.sync():
+    if sync_shared.sync() or link_agents.main():
         return 1
     apps = apps or list(STEPS)
     if any(a in LIT or any(s[0] == "node" for s in STEPS[a]) for a in apps) and not os.path.isdir(os.path.join(ROOT, "node_modules", "esbuild")):

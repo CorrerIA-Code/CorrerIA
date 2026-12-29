@@ -106,7 +106,7 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
 ## Qual arquivo ler
 
 Um comentário no código que diz «PADROES.md, **Abas**» fala de uma regra com esse nome aqui. Ache pelo nome e leia só o item:
-`grep -rn -F "**Abas" .claude/skills`. Para fazer igual a outro app, abra o código dele e siga o mesmo jeito.
+`grep -rn -F "**Abas" .agents/skills`. Para fazer igual a outro app, abra o código dele e siga o mesmo jeito.
 
 | Vai mexer em | Leia em `reference/` |
 |---|---|
@@ -123,4 +123,4 @@ Um comentário no código que diz «PADROES.md, **Abas**» fala de uma regra com
 | O que o navegador do celular aceita (`@supports`, `<dialog>`, Enter com o teclado compondo) | `browsers.md` |
 
 O texto da tela: a skill `ui-writing`. A IA, a Conversa e o CorrerIA: `ai-standards`. O que é só de um app:
-`apps/<app>/docs/rules/ui.md`. As regras curtas carregam sozinhas (`.claude/rules/ui.md`). Ao terminar: `testing` e `release`.
+`apps/<app>/docs/rules/ui.md`. As regras curtas carregam sozinhas (`.agents/rules/ui.md`). Ao terminar: `testing` e `release`.

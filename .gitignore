@@ -53,5 +53,9 @@ output.txt
 /apps/economia/app/www/index.html
 CLAUDE.local.md
 .claude/settings.local.json
+# os atalhos para a .agents/ (tools/link_agents.py)
+/.claude/skills
+/.claude/rules
+/.claude/agents
 coverage.xml
 coverage.info

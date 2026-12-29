@@ -104,7 +104,7 @@ class DesignMd(unittest.TestCase):
                     self.assertEqual(found, {self.value(color)})
 
     def test_the_type_scale_is_the_one_of_the_skill(self):
-        skill = read(".claude/skills/ui-standards/SKILL.md")
+        skill = read(".agents/skills/ui-standards/SKILL.md")
         scale = {int(n) for n in re.findall(r"(?:^|· |\n)(\d\d) (?=[^\n·]*)", skill[skill.index("**A escala das letras**"):skill.index("## Proibido")])}
         used = {int(n) for n in re.findall(r"fontSize: (\d+)px", self.tokens)}
         self.assertTrue(used)

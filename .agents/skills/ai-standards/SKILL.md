@@ -14,7 +14,7 @@ Duas regras valem para tudo daqui:
 
 ## Qual arquivo ler
 
-Todos em `reference/`. Ache o item pelo nome (`grep -n -F "**Conversa**" .claude/skills/ai-standards/reference/*.md`) e leia só ele.
+Todos em `reference/`. Ache o item pelo nome (`grep -n -F "**Conversa**" .agents/skills/ai-standards/reference/*.md`) e leia só ele.
 
 | Vai mexer em | Leia |
 |---|---|
@@ -37,5 +37,5 @@ Todos em `reference/`. Ache o item pelo nome (`grep -n -F "**Conversa**" .claude
 5. A `agora` e as outras que o CorrerIA lê sozinho a cada minuto não contam como uso.
 6. Um teste com a ferramenta e um com a opção desligada. Mudou o que um app lê do outro: os testes dos dois (a skill `testing`).
 
-As regras curtas carregam sozinhas (`.claude/rules/ai.md`). Chaves, senhas e rotas: a skill `security`. O que se guarda: `data`.
+As regras curtas carregam sozinhas (`.agents/rules/ai.md`). Chaves, senhas e rotas: a skill `security`. O que se guarda: `data`.
 Tela: `ui-standards`. Ao terminar: `testing` e `release`.

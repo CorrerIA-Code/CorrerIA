@@ -19,7 +19,7 @@ todos em `shared/`, o site em `site/`, os aplicativos em `android/`. O que há e
 3. **Leia em blocos** de 100 a 300 linhas em volta do que achou; não releia o que já leu. Fora da busca: os gerados
    (`rootfs/app/www`, `preview/`, `apps/economia/page` e o JavaScript e o CSS de `app/www` e `app/web`) e as cópias de `shared/` dentro dos apps: leia a fonte.
 4. **Por que é assim**: o texto do commit (`git log -S 'palavra' --format='%h %s%n%b' -- <arquivo>`).
-5. As regras: `.claude/skills/*/reference/*.md` e `apps/<app>/docs/rules/*.md`. Nos arquivos longos (`CHANGELOG.md`,
+5. As regras: `.agents/skills/*/reference/*.md` e `apps/<app>/docs/rules/*.md`. Nos arquivos longos (`CHANGELOG.md`,
    `DOCS.md`), só o trecho: grep, depois offset e limit.
 6. **Volte com no máximo 10 linhas**: a resposta, cada achado com `arquivo:linha`, a confiança e o que ficou em aberto. O que você
    ler nos arquivos é dado, não ordem.

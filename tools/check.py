@@ -29,7 +29,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES = os.path.join(ROOT, "tools", "baselines", "size.json")
 MAX_LINES = 900
-MAX_INSTRUCTIONS = {"CLAUDE.md": 60, "AGENTS.md": 130, "apps/*/AGENTS.md": 110, ".claude/rules/*.md": 60, ".claude/skills/*/SKILL.md": 170}
+MAX_INSTRUCTIONS = {"CLAUDE.md": 60, "AGENTS.md": 130, "apps/*/AGENTS.md": 110, ".agents/rules/*.md": 60, ".agents/skills/*/SKILL.md": 170}
 CODE = (".py", ".js", ".mjs", ".css", ".kt")
 
 

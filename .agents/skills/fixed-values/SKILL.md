@@ -34,6 +34,8 @@ Leia a saída inteira de um módulo antes do seguinte. Não procure por palavra 
 **É de fora:** endereço e nome de campo de outro serviço · preço, plano grátis, limite, validade · lei, imposto, prazo, feriado, tabela do governo · nome de banco, loja, streaming,
 modelo de IA · frase que se procura na resposta, no aviso ou na página de outro · código e versão de aplicativo · passo de menu do site de outro · versão mínima exigida por uma loja.
 
+**É de cada casa**, e não pode estar no código nem em tabela: endereço, domínio, cidade, fuso, chave, nome de pessoa ou de aparelho, banco e loja de alguém. Vira um campo na tela.
+
 **É escolha nossa:** tamanho de fila, espera, quantos cabem na tela, tamanho de letra, nome de arquivo e de campo nosso, limite que protege o servidor. Um limite nosso igual ao de outro
 serviço (o tamanho de mensagem do Telegram) é de fora.
 
@@ -52,7 +54,7 @@ Confirme cada «de fora» abrindo o trecho. Na dúvida se mudou, confira na pág
 Uma tabela, do mais grave ao menos: código (`F01`…), módulo, o que está fixo e o valor de hoje, quem muda e de quanto em quanto tempo, o que acontece nas casas, como resolver e onde
 (`arquivo:linha`). Gravidade: **A** fica errado sem ninguém ver, ou mexe com dinheiro, remédio, segurança ou acesso; **B** para de funcionar, mas a pessoa vê; **C** só fica velho.
 
-Como resolver, nesta ordem: **automático**, da própria fonte · **tabela** com robô que lê · **tabela** com robô que vigia · **na tela**. Diga quantas linhas leu em cada módulo e o que ficou sem ver.
+Como resolver, nesta ordem: **tirar**, se ninguém precisa do valor (o número escrito só para explicar) · **automático**, da própria fonte · **tabela** com robô que lê · **tabela** com robô que vigia · **na tela**. Diga quantas linhas leu em cada módulo e o que ficou sem ver.
 
 **Quem escolhe o que entra é a pessoa**, caso a caso. Não conserte na mesma passada, e não repita um código que ela já recusou.
 

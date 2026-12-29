@@ -8,7 +8,7 @@ description: Use antes de escrever ou mudar qualquer código (Python, JavaScript
 A tela hoje é só em português, mas deve poder ganhar outros idiomas depois. Por isso o código segue o padrão internacional, e o texto que a pessoa lê nunca
 decide nada: compare por um código em inglês (`status === "late"`), não pela frase da tela.
 
-As pastas, o tamanho e onde cada coisa mora: `.claude/rules/code.md`.
+As pastas, o tamanho e onde cada coisa mora: `.agents/rules/code.md`.
 
 ## Tudo o que é nome de código é em inglês
 
@@ -40,7 +40,7 @@ Variável, constante, função, parâmetro, classe, método, arquivo, pasta, cla
 
 ## O que alguém de fora decide não mora no código
 
-A pergunta: **se isto mudar amanhã, 2 mil casas precisariam de uma versão nova?** Lei, imposto, prazo, preço, plano grátis, endereço de site, lista de governo, nome de banco ou de
+A pergunta: **se isto mudar amanhã, 2 mil casas precisariam de uma versão nova?** O que é de cada casa (endereço, domínio, cidade, chave, pessoa) é um campo na tela, nunca código nem tabela. Lei, imposto, prazo, preço, plano grátis, endereço de site, lista de governo, nome de banco ou de
 loja, frase de aviso, código de aplicativo: nada disso se escreve no módulo. Na ordem:
 
 1. **Da própria fonte**, na hora: o limite que vem na resposta, a lista que a API dá.

@@ -7,7 +7,10 @@ description: Use para tirar do código um valor que muda por decisão de fora (p
 
 Cada casa baixa as tabelas uma vez por dia do repositório `CorrerIA-Code/.github` e fica com a mais nova. O módulo traz uma cópia: vale no primeiro dia e sem internet.
 
-**Antes de criar uma, veja se precisa.** Se a própria resposta do serviço diz o número, use o dela e guarde o último. Se a pessoa pode querer outro, é um campo na tela, por cima da
+**Uma tabela é pública e igual para todos.** O que é de uma casa (o endereço dela, o domínio, a chave, a cidade, o que ela respondeu) é um campo na tela e fica na casa. Um serviço que diz o
+endereço de cada casa: o endereço **do serviço** vai na tabela; a resposta, nunca.
+
+**Antes de criar uma, veja se precisa.** Alguém usa mesmo este número? Um prazo ou um limite escrito só para explicar sai do texto, e o módulo avisa na hora em que acontecer. Se a própria resposta do serviço diz o número, use o dela e guarde o último. Se a pessoa pode querer outro, é um campo na tela, por cima da
 tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `service-addresses`; limite grátis, na de limites.
 
 ## Os seis passos

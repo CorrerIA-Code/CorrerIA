@@ -3,6 +3,26 @@
 O CorrerIA é feito de módulos, em português, que funcionam **com e sem o Home Assistant**, cada um sozinho ou ligados uns nos outros. No código e
 no Home Assistant, cada módulo é um app. Este arquivo diz o que vale para tudo e onde ler o resto. Leia só o que a tarefa pede.
 
+## O objetivo
+
+O CorrerIA é um **ecossistema para organizar a vida em casa**, que **muita gente baixa e usa, cada um na sua**, sem pedir nada a ninguém e sem esperar uma versão nova porque algo mudou
+lá fora. São oito módulos, que valem sozinhos e valem mais juntos: a compra do EconomIA vira despesa no GerencIA e item no InventarIA, a garantia vence na agenda do CronologIA, a tarefa
+nasce no ResolvIA, e a pessoa pergunta de tudo num lugar só, o CorrerIA.
+
+- **Na casa de cada um** ficam os módulos, os dados e as chaves. Nada passa por um servidor nosso: não existe um. Instala pelo Home Assistant ou por um site próprio, com ou sem aparelhos, com ou sem IA.
+- **Para usar**, a tela no celular e no computador, a Tela cheia, os aplicativos do Android, o WhatsApp, o Telegram e qualquer IA com MCP.
+- **De público**, só o código, as imagens para instalar, o manual e as tabelas que um robô mantém em dia. É de lá que cada casa busca o que mudou no mundo.
+
+De cada valor que aparece no código, pergunte de quem ele é:
+
+| De quem | Exemplo | Onde mora |
+|---|---|---|
+| **De cada casa** | endereço, domínio, cidade, chave, pessoa, banco, loja preferida, tarifa do contrato | num campo na tela, guardado na casa. Nunca no código, numa tabela, num exemplo ou no GitHub |
+| **Do mundo, igual para todos** | lei, preço, limite, endereço de um serviço público, lista do governo | na própria fonte ou numa tabela viva (a skill `live-tables`) |
+| **Nosso** | o tamanho de uma fila, quantos cabem na tela | no código |
+
+Nada supõe a casa de quem escreveu: a cidade, o fuso, os aparelhos, o número de pessoas, ter Home Assistant ou internet. O que falta configurar diz na tela o que é e onde pôr.
+
 ## Os módulos
 
 | Módulo | Pasta | O que é | Feito com |
@@ -31,7 +51,7 @@ DESIGN.md            a cara das telas em cores, letras e medidas, no formato que
 docs/                o manual por assunto (topics), como criar um app novo (new-module.md)
   technical/structure.md  o que é cada pasta de um app
   technical/screens-lit.md  a tela em Lit nos apps em Python
-.claude/             as skills, as regras e o agente (o Antigravity acha as skills pelo .agents/skills.json)
+.agents/             as skills, as regras e o ajudante, para qualquer IA (a .claude/ é só atalho para cá)
 ```
 
 **O código é em inglês, na convenção de cada linguagem**: pastas, arquivos, funções, classes e variáveis (`find_item` em Python, `findItem` em JavaScript e Kotlin,
@@ -49,7 +69,8 @@ dados, do banco, das rotas e dos arquivos de `share/`.
 
 ## Vai mexer em quê → leia isto
 
-As skills moram em `.claude/skills/<nome>/SKILL.md`. O Claude abre sozinho; numa IA que não abre, leia o arquivo **antes** de mexer.
+As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; se a sua não abriu, leia o arquivo **antes** de mexer. No Claude Code, rode uma vez o
+`python3 tools/build.py`: ele cria os atalhos da `.claude/`.
 
 | Em | Leia |
 |---|---|
@@ -69,7 +90,7 @@ As skills moram em `.claude/skills/<nome>/SKILL.md`. O Claude abre sozinho; numa
 | Terminar e publicar | `release` |
 | Um app novo | `docs/new-module.md` |
 
-As regras curtas (`.claude/rules/*.md`) carregam sozinhas no Claude, conforme o arquivo aberto. Nas outras IAs, leia a da parte em que vai
+As regras curtas (`.agents/rules/*.md`) carregam sozinhas no Claude, conforme o arquivo aberto. Nas outras IAs, leia a da parte em que vai
 mexer: `ui.md`, `ai.md`, `server.md`, `code.md`, `testing.md` ou `release.md`.
 
 ## O que vale para tudo
