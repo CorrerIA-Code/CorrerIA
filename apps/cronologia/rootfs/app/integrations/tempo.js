@@ -3,7 +3,7 @@
 // mostra vai no índice da casa (home.index.tempo).
 import { parseKind, occurrenceKey, awayOn } from "../services/kinds.js";
 import { ADVICE_URL, readAlerts } from "./civil-defense.js";
-import { REGIOES, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "./inmet.js";
+import { REGIOES, checkFeed, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "./inmet.js";
 import { pelaInternet, tempoDoEvento } from "../helpers/tempo-evento.js";
 import { diaDe } from "../data/series.js";
 
@@ -11,12 +11,14 @@ const MIN = 60000;
 const HORA = 60 * MIN;
 const CADA = 30 * MIN; // de quanto em quanto pergunta; falhou, em 5 minutos
 const VALE = 3 * HORA; // a leitura de antes serve até aí
+const SILENCE = 6 * HORA; // sem uma leitura boa por tanto tempo, o Agora também diz
 const VESPERA = [18, 21]; // o aviso da véspera sai às 18h; o app desligado nessa hora ainda manda até as 21h
 const ACORDADO = [7, 22]; // o aviso do INMET que ainda demora espera a manhã
 const [DIARIA, POR_HORA] = [1, 2]; // supported_features do weather
 export const INMET = process.env.INMET_URL || "https://apiprevmet3.inmet.gov.br/avisos/rss";
 const CIVIL_DEFENSE = process.env.CIVIL_DEFENSE_URL || "https://idapfile.mdr.gov.br/idap/api/rss/cap";
 const IBGE = process.env.IBGE_URL || "https://servicodados.ibge.gov.br/api";
+const FONTES = { inmet: "do INMET", defesa: "da Defesa Civil" };
 const NOMES = { previsao: "Previsão do tempo", inmet: "Avisos do INMET", defesa: "Alertas da Defesa Civil" };
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -36,6 +38,7 @@ export class Tempo {
   constructor({ store, log, home, url = INMET, alertsUrl = CIVIL_DEFENSE, ibgeUrl = IBGE, buscar = (...a) => fetch(...a) }) {
     Object.assign(this, { store, log, home, url, alertsUrl, ibgeUrl, buscar });
     this.casa = null; // {id, faz}
+    this.since = Date.now(); // desde quando o app está ligado, para a que nunca respondeu
     this.prev = { horas: [], dias: [] };
     this.avisos = [];
     this.alertas = { ibge: "", lista: [] }; // os da Defesa Civil, e a cidade deles
@@ -69,6 +72,7 @@ export class Tempo {
   indice(agora = Date.now()) {
     const { mostrar, vespera, regiao, cidade } = this.opcoes();
     const calada = (qual) => !!this.dito[qual] && agora - this.em[qual] > VALE;
+    const silent = [regiao && "inmet", cidade && "defesa"].filter((qual) => qual && this.dito[qual] && agora - (this.em[qual] || this.since) > SILENCE).map((qual) => FONTES[qual]);
     const avisos = [...this.daRegiao(regiao, agora), ...this.daCidade(cidade, agora)].filter((a) => a.grau > 1).sort((a, b) => b.grau - a.grau || a.inicio - b.inicio);
     return {
       tem: !!this.casa,
@@ -76,6 +80,7 @@ export class Tempo {
       ...(regiao || cidade ? { avisos: avisos.map(({ regioes, ...a }) => a) } : {}),
       ...(regiao ? { mudo: calada("inmet") } : {}),
       ...(cidade ? { defesaMuda: calada("defesa") } : {}),
+      ...(silent.length ? { silent } : {}),
     };
   }
 
@@ -145,7 +150,9 @@ export class Tempo {
   async leInmet() {
     const r = await this.buscar(this.url, { headers: { "user-agent": "CronologIA/1.0 (Home Assistant)" }, signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error(`o INMET respondeu ${r.status}`);
-    this.avisos = lerAvisos(await r.text());
+    const xml = await r.text();
+    checkFeed(xml);
+    this.avisos = lerAvisos(xml);
   }
 
   async leDefesa({ ibge }) {

@@ -538,7 +538,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 - O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali.
 - **Avisar das vacinas no celular** manda um aviso uma semana antes, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 
-As idades e os intervalos são os do [calendário nacional de vacinação de 2026](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. O calendário pode mudar a cada ano. A lista não vale para gestante, povos indígenas nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
+As idades e os intervalos são os do [calendário nacional de vacinação](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. Quando ele muda, a tabela nova chega sozinha, uma vez por semana, sem atualizar o CronologIA. Em **Mais › Configurações › Dados › Tabelas**, você vê de quando ela é e busca na hora com **Atualizar agora**. A dose de daqui a mais de 12 anos não aparece. A lista não vale para gestante, povos indígenas, profissional de saúde nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/thermometer.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peso, pressão e febre
 
@@ -682,6 +682,8 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil), a cada 30 minutos.
 
 > A lista da Defesa Civil é grande: uns 15 MB a cada leitura. Numa internet com limite de dados, deixe desligada.
+
+Se o INMET ou a Defesa Civil ficar mais de 6 horas sem responder, ou mudar o jeito da lista, o **Agora** avisa que os avisos não estão chegando.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/trophy.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Recompensas
 

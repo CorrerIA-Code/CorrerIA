@@ -179,7 +179,7 @@ async def body(r, p):
         await pg.wait_for_selector("dialog[open] #nfce-url")
         await pg.wait_for_timeout(300)
         r.eq([(await pg.locator("dialog[open] h2").inner_text()).strip(), (await pg.locator('dialog[open] label[for="nfce-url"]').inner_text()).strip()],
-             ["Nota fiscal", "Link do QR Code ou os 44 números da nota"], f"[{size}] o título e o campo")
+             ["Nota fiscal", "Link do QR Code ou a chave de 44 caracteres da nota"], f"[{size}] o título e o campo")
         r.eq(re.findall(r"NFC?-e|SEFAZ|dígitos", await pg.locator("dialog[open]").inner_html()), [], f"[{size}] nenhuma sigla no começo da janela")
         await r.shot(pg, f"inicio-{size}")
         await ctx.close()

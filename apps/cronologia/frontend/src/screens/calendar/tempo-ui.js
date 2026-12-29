@@ -44,8 +44,14 @@ export const TempoMixin = (Base) =>
 
     /** No alto do Agora, até acabar: o Perigo e o Grande Perigo do INMET, e os alertas altos e extremos da Defesa Civil. */
     _renderTempoAvisos() {
-      const lista = (this._ix().tempo || {}).avisos || [];
-      return lista
+      const { avisos: lista = [], silent = [] } = this._ix().tempo || {};
+      const missing = silent.length
+        ? [html`<details class="aviso-det tempo-aviso">
+            <summary>${icon("cloud-lightning")}<span class="av-t">Os avisos de tempo não estão chegando<small>${`Os ${silent.join(" e os ")}`}</small></span>${icon("chevron-down", "av-ch")}</summary>
+            <div class="av-corpo"><p>Faz mais de 6 horas que o CronologIA não consegue ler a lista. Ele tenta de novo sozinho. Até lá, acompanhe pela TV, pelo rádio ou pelo site.</p><a class="site" href="https://avisos.inmet.gov.br" target="_blank" rel="noopener noreferrer">Ver no INMET</a></div>
+          </details>`]
+        : [];
+      const strips = lista
         .filter((a) => a.fim > this._now)
         .map(
           (a) => {
@@ -56,6 +62,7 @@ export const TempoMixin = (Base) =>
           </details>`;
           },
         );
+      return [...strips, ...missing];
     }
 
     /** As cidades da região, uma vez por região; o erro fica até o Tentar de novo. */

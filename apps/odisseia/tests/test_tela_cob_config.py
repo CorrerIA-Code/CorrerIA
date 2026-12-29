@@ -125,7 +125,7 @@ class Opcoes(Telas):
         pg.click("[data-a=copy-shortcut]")
         self.avisou("Não consegui copiar. Copie o caminho à mão.")
         self.config("opcoes", lambda j: j.update(atalho=None))
-        self.ve("#quem-abre", "Quem abre este app")
+        self.ve("#quem-abre", "Quem abre este módulo")
         self.assertEqual(self.pg.locator("#atalho").count(), 0, "fora do Home Assistant")
 
     def test_quem_abre_e_quem_recebe(self):

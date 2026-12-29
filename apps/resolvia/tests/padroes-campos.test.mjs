@@ -43,13 +43,13 @@ test("2.123.0: nenhum campo de busca com outro texto dentro", () => {
 
 test("2.123.0: toda busca com o fundo cinza, a borda fina e os cantos do Procurar das Configurações", () => {
   const ref = regra(buscaStyles, ".busca-rapida input");
-  assert.match(ref, /border: 1px solid var\(--rv-line-strong\)/);
+  assert.match(ref, /border: 1px solid var\(--rv-field-line\)/);
   assert.match(ref, /background: var\(--rv-surface-2\)/);
   assert.match(ref, /border-radius: 12px/);
   for (const sel of [".search-box", ".side-busca"]) {
     const r = regra(css, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
-    assert.match(r, /border: 1px solid var\(--rv-line-strong\)/, sel);
+    assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);
     assert.match(r, /border-radius: 12px/, sel);
   }
   assert.match(regra(css, ".search-box"), /min-height: 50px/);
@@ -66,7 +66,7 @@ test("2.123.0: o Item é obrigatório: a borda na cor do app; recusado, a vermel
   assert.match(ler("frontend/src/core/salvar.js"), /if \(!summary\) return this\._recusar\("summary"\);/); // O salvar num arquivo só dele
   assert.match(p, /@input=\$\{\(e\) => \(\(this\._falta = ""\), this\._setForm\(this\._dataDoNome\(e\.target\.value\)\)\)\}/, "escrever tira o vermelho");
   assert.match(p, /this\._form = form;\s+this\._falta = "";/, "uma janela nova começa sem o vermelho");
-  assert.match(regra(css, '.field input[aria-required="true"]'), /border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-line-strong\)\)/);
+  assert.match(regra(css, '.field input[aria-required="true"]'), /border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-field-line\)\)/);
   assert.match(css, /\.field input\[aria-invalid="true"\]:focus \{\s*border-color: var\(--rv-late\);/);
   // o vermelho vale também com o foco: a mesma força do [aria-required]:focus, e depois dele
   assert.ok(css.indexOf('.field textarea[aria-invalid="true"]:focus') > css.indexOf('.field input[aria-required="true"]:focus'));

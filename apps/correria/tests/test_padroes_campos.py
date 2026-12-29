@@ -45,7 +45,7 @@ class Obrigatorio(unittest.TestCase):
         self.assertIn("if (a !== 'qd-apagar' && !qd.pronta && !String(qd.nome || '').trim()) { qd.falta = true; toast('Dê um nome ao quadro.'); render(); recusar($('#qd-nome')); return; }", APP)
         self.assertIn("{ S.qd.nome = el.value; S.qd.falta = false; }", APP, "escrever tira o vermelho")
         self.assertIn("{ S.ed.nome = el.value; S.ed.falta = false; }", APP)
-        self.assertIn('.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }', CSS)
+        self.assertIn('.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }', CSS)
         self.assertIn('.inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }', CSS)
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")

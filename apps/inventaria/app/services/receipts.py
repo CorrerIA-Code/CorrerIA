@@ -14,11 +14,12 @@ from integrations import correria_browser, economia, gerencia
 from services import enabled, news
 import settings
 from integrations import codigo_barras
+from shared import nfce
 
 
 def _nfce_cache_ler(chave):
-    ch = re.sub(r"\D", "", str(chave or ""))
-    if len(ch) != 44:
+    ch = nfce.access_key(chave)
+    if not ch:
         return None
     with settings.NFCE_CACHE_LOCK:
         try:
@@ -57,8 +58,8 @@ def _nfce_cache_gravar(nota) -> dict:
     """Guarda a nota lida e devolve as marcas de quando ela já tinha passado por aqui."""
     if not isinstance(nota, dict):
         return {}
-    ch = re.sub(r"\D", "", str(nota.get("chave") or ""))
-    if len(ch) != 44 or not nota.get("itens"):
+    ch = nfce.access_key(nota.get("chave"))
+    if not ch or not nota.get("itens"):
         return {}
     copia = json.loads(json.dumps({**nota, "ean_achados": 0}, ensure_ascii=False))
     copia.pop("lancado_gerencia", None), copia.pop("lancado_inventario", None)
@@ -97,8 +98,8 @@ def _nfce_cache_gravar(nota) -> dict:
 
 
 def _nfce_cache_atualizar(chave, campos):
-    ch = re.sub(r"\D", "", str(chave or ""))
-    if len(ch) != 44:
+    ch = nfce.access_key(chave)
+    if not ch:
         return
     with settings.NFCE_CACHE_LOCK:
         try:
@@ -121,8 +122,8 @@ def _nfce_cache_atualizar(chave, campos):
 
 def _nfce_cache_mesclar_itens(chave, indices, itens_novos):
     """Persiste no backup da nota os nomes, destinos, categorias e flags EAN/IA já identificados."""
-    ch = re.sub(r"\D", "", str(chave or ""))
-    if len(ch) != 44 or not isinstance(itens_novos, list) or not itens_novos:
+    ch = nfce.access_key(chave)
+    if not ch or not isinstance(itens_novos, list) or not itens_novos:
         return
     with settings.NFCE_CACHE_LOCK:
         try:

@@ -40,6 +40,11 @@ export class Api extends ApiBase {
     return this.meu("sair/lugar", { local });
   }
 
+  /** Dados › Tabelas: busca agora. {changed: [nome], failed, tables}. */
+  refreshTables() {
+    return this.meu("tables/refresh");
+  }
+
   /** As cidades de uma região do INMET, para os alertas da Defesa Civil: [{ibge, nome}]. */
   cidadesDaRegiao(regiao) {
     return this.meu("tempo/cidades", { regiao });

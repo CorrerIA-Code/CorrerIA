@@ -79,6 +79,11 @@
    "resolvia": "frontend/src/shared",
    "cronologia": "frontend/src/shared",
    "memoria": "frontend/src/shared"
+  },
+  "tables": {
+   "cronologia": "rootfs/app/tables",
+   "gerencia": "app/tables",
+   "economia": "app/tables"
   }
  },
  "files": {
@@ -485,6 +490,9 @@
     "resolvia",
     "cronologia"
    ],
+   "live-tables.js": [
+    "cronologia"
+   ],
    "manual.js": [
     "resolvia",
     "cronologia",
@@ -505,12 +513,12 @@
     "cronologia",
     "memoria"
    ],
-   "pdf.js": [
+   "pdf-tags.js": [
     "resolvia",
     "cronologia",
     "memoria"
    ],
-   "pdf-tags.js": [
+   "pdf.js": [
     "resolvia",
     "cronologia",
     "memoria"
@@ -636,6 +644,10 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "live_tables.py": [
+    "gerencia",
+    "economia"
    ],
    "manual.py": [
     "correria",
@@ -1433,6 +1445,20 @@
     "resolvia",
     "cronologia",
     "memoria"
+   ]
+  },
+  "tables": {
+   "vaccines.json": [
+    "cronologia"
+   ],
+   "medicine-icms.json": [
+    "economia"
+   ],
+   "popular-pharmacy.json": [
+    "economia"
+   ],
+   "investment-tax.json": [
+    "gerencia"
    ]
   }
  }

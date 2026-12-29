@@ -146,7 +146,7 @@ export const panelWideStyles = css`
     height: 46px;
     margin: 0;
     padding: 0 4px 0 14px;
-    border: 1px solid var(--rv-line-strong);
+    border: 1px solid var(--rv-field-line);
     border-radius: 12px;
     background: var(--rv-surface-2);
   }

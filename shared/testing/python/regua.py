@@ -99,7 +99,7 @@ MEDE = r"""(cfg) => {
 
   const so = cfg.so;
   // a tela mais larga que o celular
-  if (!so && document.documentElement.scrollWidth > W + 1) { const e = usa.filter((x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 1 && est(x).position !== 'fixed'; }).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px'); }
+  if (!so && document.documentElement.scrollWidth > W + 1) { const e = usa.filter((x) => { const b = x.getBoundingClientRect(); return b.right > W + 1 && b.width > 1 && est(x).position !== 'fixed'; }).pop(); diz('largura', e || document.body, 'passa ' + (document.documentElement.scrollWidth - W) + ' px' + (e ? ' · «' + limpo(e.innerText).slice(0, 30) + '»' : '')); }
 
   const BOTAO = 'button, a[href], [role=button], [role=tab], [role=switch], summary, select, input[type=checkbox], input[type=radio]';
   for (const e of usa) {

@@ -98,7 +98,7 @@
         w.setAttribute("aria-modal", "true");
       }
       const named = holder.getAttribute("aria-labelledby");
-      if (holder.getAttribute("aria-label") || (named && all(`#${CSS.escape(named)}`, holder).length)) continue;
+      if (holder.getAttribute("aria-label") || (named && all("[id]", holder).some((x) => x.id === named))) continue;
       const title = all("h1, h2, h3, [role=heading]", holder).find((h) => h.textContent.trim());
       if (!title) continue;
       if (!title.id) title.id = `window-title-${++titles}`;

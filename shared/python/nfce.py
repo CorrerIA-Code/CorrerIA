@@ -164,24 +164,44 @@ def _url_segura(url):
     return url
 
 
+# a chave de acesso: UF, ano e mês, CNPJ, modelo, série, número, tipo, código e o dígito. Desde julho de 2026 há CNPJ com letras nas 12 primeiras posições
+_KEY = re.compile(r"\d{6}[0-9A-Z]{12}\d{26}")
+
+
+def key_digit_ok(key):
+    """O último dígito da chave: o módulo 11, com cada letra valendo o código dela menos 48 (Nota Técnica 2026.004)."""
+    rest = sum((ord(c) - 48) * (2 + i % 8) for i, c in enumerate(reversed(key[:43]))) % 11
+    return int(key[43]) == (0 if rest < 2 else 11 - rest)
+
+
+def access_key(text):
+    """A chave de acesso que está no texto, sem espaços nem pontos, ou "". A que tem letras só vale com o dígito certo: sem ele, seria um texto qualquer."""
+    t = str(text or "")
+    digits = re.sub(r"\D", "", t)
+    if len(digits) == 44:
+        return digits
+    m = _KEY.search(re.sub(r"[\s./-]", "", t).upper())
+    return m[0] if m and (m[0].isdigit() or key_digit_ok(m[0])) else ""
+
+
 def normalizar_destino(texto):
-    """Recebe o link do QR Code ou a chave de acesso de 44 dígitos (NF-e 55 ou NFC-e 65) e devolve {url, chave, modelo}."""
+    """Recebe o link do QR Code ou a chave de acesso, de 44 letras e números (NF-e 55 ou NFC-e 65), e devolve {url, chave, modelo}."""
     t = " ".join(str(texto or "").split())
     if not t:
-        raise ValueError("Cole o link do QR Code ou os 44 números da nota.")
+        raise ValueError("Cole o link do QR Code ou a chave de 44 caracteres da nota.")
     if re.match(r"^https?://", t, re.I):
         url = _url_segura(t)
-        m = re.search(r"(\d{44})", url)
-        chave = m.group(1) if m else ""
+        m = _KEY.search(url.upper())
+        chave = access_key(m[0]) if m else ""
         modelo = chave[20:22] if len(chave) == 44 else ("55" if "nfe.fazenda.gov.br" in url.lower() else "")
         return {"url": url, "chave": chave, "modelo": modelo}
-    dig = re.sub(r"\D", "", t)
-    if len(dig) == 44:
-        uf, modelo = dig[:2], dig[20:22]
+    chave = access_key(t)
+    if chave:
+        uf, modelo = chave[:2], chave[20:22]
         if modelo == "55":
-            return {"url": PORTAL_NFE_NACIONAL, "chave": dig, "modelo": "55"}
-        return {"url": PORTAIS_UF.get(uf, PORTAL_NFE_NACIONAL), "chave": dig, "modelo": modelo}
-    raise ValueError("Cole o link inteiro do QR Code (https://…) ou os 44 números da nota.")
+            return {"url": PORTAL_NFE_NACIONAL, "chave": chave, "modelo": "55"}
+        return {"url": PORTAIS_UF.get(uf, PORTAL_NFE_NACIONAL), "chave": chave, "modelo": modelo}
+    raise ValueError("Cole o link inteiro do QR Code (https://…) ou a chave de 44 caracteres da nota.")
 
 
 def _num_br(txt):
@@ -276,11 +296,6 @@ def _normalizar_pagamento(meio_txt="", band_txt=""):
     return {"meio": meio, "rotulo": rot}
 
 
-def _formatar_chave(ch):
-    dig = re.sub(r"\D", "", str(ch or ""))
-    return dig if len(dig) == 44 else ""
-
-
 def _agrupar_itens(itens):
     agrupados, por_chave = [], {}
     for it in itens:
@@ -360,7 +375,7 @@ def parse_xml(conteudo):
     if inf is None:
         raise ValueError("Este XML não é de uma nota fiscal.")
 
-    chave = _formatar_chave(str(inf.attrib.get("Id") or "").removeprefix("NFe"))
+    chave = access_key(str(inf.attrib.get("Id") or "").removeprefix("NFe"))
     emit = achar(inf, "emit")
     ide = achar(inf, "ide")
     tot = achar(inf, "total/ICMSTot")
@@ -489,7 +504,7 @@ class _ParserDanfeHtml(HTMLParser):
             if self._span_alvo == "emitente" and val:
                 self.emitente = val
             elif self._span_alvo == "chave" and val:
-                self.chave = _formatar_chave(val) or self.chave
+                self.chave = access_key(val) or self.chave
             elif self._span_alvo == "total" and val:
                 self.total = _num_br(val)
             elif self._tr_atual is not None and self._span_alvo in self._tr_atual and val:
@@ -678,7 +693,7 @@ def parse_html(html, url=""):
                 ):
                     total_html = _num_br(val)
                 elif not chave and "chave de acesso" in lbl:
-                    chave = _formatar_chave(val)
+                    chave = access_key(val)
                 elif not pag_meio_txt and "meio de pagamento" in lbl:
                     pag_meio_txt = val
                 elif not pag_band_txt and "bandeira" in lbl:
@@ -709,14 +724,13 @@ def parse_html(html, url=""):
         raise ValueError("Não achei os itens na página aberta. Abra a nota no Chrome virtual e espere a lista aparecer.")
 
     itens = _agrupar_itens(itens)
-    m_cnpj = re.search(r"CNPJ\s*:\s*([\d./-]+)", texto, re.I)
+    m_cnpj = re.search(r"CNPJ\s*:\s*([0-9A-Z]{2}[0-9A-Z./-]*\d)", texto, re.I)
     m_data = re.search(r"Emiss[ãa]o\s*:\s*(\d{2}/\d{2}/\d{4})", texto, re.I)
     m_num = re.search(r"N[úu]mero\s*:\s*(\d+)", texto, re.I)
     m_ser = re.search(r"S[ée]rie\s*:\s*(\d+)", texto, re.I)
     if not chave:
-        m_ch = re.search(r"(\d{4}(?:\s*\d{4}){10})", texto) or re.search(r"(\d{44})", str(url or ""))
-        if m_ch:
-            chave = _formatar_chave(m_ch.group(1))
+        blocos = re.finditer(r"(?<![0-9A-Z])[0-9A-Z]{4}(?:\s*[0-9A-Z]{4}){10}(?![0-9A-Z])", texto)
+        chave = next(filter(None, (access_key(m[0]) for m in blocos)), "") or access_key((_KEY.search(str(url or "").upper()) or [""])[0])
     if not modelo and len(chave) == 44:
         modelo = chave[20:22]
     if not pag_meio_txt:

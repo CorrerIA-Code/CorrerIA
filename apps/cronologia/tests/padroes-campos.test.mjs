@@ -49,7 +49,7 @@ test("1.146.0: toda busca com o fundo cinza, a borda fina e os cantos do Procura
   for (const [fonte, sel] of [[ler("frontend/src/styles/styles.js"), ".search-box"], [ler("frontend/src/screens/now/painel.js"), ".pn-busca"]]) {
     const r = regra(fonte, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
-    assert.match(r, /border: 1px solid var\(--rv-line-strong\)/, sel);
+    assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);
     assert.match(r, /border-radius: 12px/, sel);
     assert.match(ref, /background: var\(--rv-surface-2\)/);
   }
@@ -73,7 +73,7 @@ test("1.146.0: os campos obrigatórios: a borda na cor do app; recusado, a verme
   assert.match(app, /this\._showToast\(err\.message\);\s+this\._recusar\(err\.campo\);/);
   assert.match(app, /throw Object\.assign\(new Error\("Dê um nome ao evento"\), \{ campo: "title" \}\)/);
   const css = ler("frontend/src/styles/styles.js");
-  assert.match(css, /\.money:has\(> input\[aria-required="true"\]\) \{\s*border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-line-strong\)\);/);
+  assert.match(css, /\.money:has\(> input\[aria-required="true"\]\) \{\s*border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-field-line\)\);/);
   assert.match(css, /\.money:has\(> input\[aria-invalid="true"\]:focus\) \{\s*border-color: var\(--rv-late\);/);
   assert.ok(css.indexOf('.field input[aria-invalid="true"]:focus') > css.indexOf('.field input[aria-required="true"]:focus'), "o vermelho vale também com o foco");
 });

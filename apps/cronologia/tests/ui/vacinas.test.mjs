@@ -77,7 +77,7 @@ describe("a janela", () => {
     assert.doesNotMatch(text(tela(app)), /Ler a caderneta|Confira|Próximas/);
     await app._vacGrava("Davi", { nasc: somaMeses(app.hoje, -1) });
     const t = text(tela(app));
-    assert.match(t, /Ler a caderneta com IA.*Confira na caderneta BCG Dose única ao nascer · tuberculose.*Próximas.*aos 2 meses.*Pôr na agenda.*Penta 1ª dose.*Pelo calendário do SUS de 2026/);
+    assert.match(t, /Ler a caderneta com IA.*Confira na caderneta BCG Dose única ao nascer · tuberculose.*Próximas.*aos 2 meses.*Pôr na agenda.*Penta 1ª dose.*Pelo calendário do SUS de outubro de 2026/);
     app._ai = { ready: false };
     assert.doesNotMatch(text(tela(app)), /Ler a caderneta/);
   });
@@ -250,5 +250,24 @@ describe("o cartão do Agora", () => {
     assert.equal(app2._agoraAtencao(new Date()) - antes, 1, "só a que passou");
     click(app2._renderVacinasAgora(), /Rex/);
     assert.equal(app2._form.quem, "Rex");
+  });
+});
+
+describe("Dados › Tabelas", () => {
+  const TABLES = [{ nome: "Calendário de vacinas do SUS", conferida: "2026-12-29", fonte: "https://www.gov.br/saude" }];
+  it("diz de quando é a tabela, e o Atualizar agora busca", async () => {
+    const app = await novoApp({});
+    assert.equal(text(app._tablesCard()), "", "sem nada que use uma tabela, o cartão não aparece");
+    app._home = { ...app._home, tables: TABLES };
+    assert.match(text(app._tablesCard()), /^Tabelas .* Calendário de vacinas do SUS Conferida em 29\/12\/2026\. Ver a fonte Atualizar agora$/);
+    const answers = [{ changed: ["Calendário de vacinas do SUS"], failed: 0 }, { changed: [], failed: 0 }, { changed: [], failed: 1 }];
+    let busy;
+    app.api.refreshTables = async () => ((busy = text(app._tablesCard())), { tables: [{ ...TABLES[0], conferida: "2027-03-01" }], ...answers.shift() });
+    for (let i = 0; i < 3; i++) await app._refreshTables();
+    assert.match(busy, /Buscando…$/);
+    assert.match(text(app._tablesCard()), /01\/03\/2027/);
+    app.api.refreshTables = async () => Promise.reject(new Error("O CronologIA não respondeu."));
+    await app._refreshTables();
+    assert.deepEqual(app.avisos.map(([m]) => m), ["Tabela nova: Calendário de vacinas do SUS", "As tabelas já estão em dia", "Não consegui buscar agora. Continua valendo a tabela que está aqui.", "O CronologIA não respondeu."]);
   });
 });

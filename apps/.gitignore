@@ -170,6 +170,7 @@
 /cronologia/rootfs/app/shared/ha.js
 /cronologia/rootfs/app/shared/http.js
 /cronologia/rootfs/app/shared/lembrar.js
+/cronologia/rootfs/app/shared/live-tables.js
 /cronologia/rootfs/app/shared/manual.js
 /cronologia/rootfs/app/shared/memoria-ia.js
 /cronologia/rootfs/app/shared/mudanca.js
@@ -185,6 +186,7 @@
 /cronologia/rootfs/app/shared/voice.js
 /cronologia/rootfs/app/shared/ws.js
 /cronologia/rootfs/app/shared/zip.js
+/cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_pagina.mjs
 /cronologia/tests/_pdf.mjs
 /cronologia/tests/_source.mjs
@@ -245,6 +247,7 @@
 /economia/app/shared/http_app.py
 /economia/app/shared/internet.py
 /economia/app/shared/ligacao.py
+/economia/app/shared/live_tables.py
 /economia/app/shared/manual.py
 /economia/app/shared/memoria_ia.py
 /economia/app/shared/mudanca.py
@@ -258,6 +261,8 @@
 /economia/app/shared/versao.py
 /economia/app/shared/voz.py
 /economia/app/shared/ws_ha.py
+/economia/app/tables/medicine-icms.json
+/economia/app/tables/popular-pharmacy.json
 /economia/app/www/fonts/OFL.txt
 /economia/app/www/fonts/barlow-400.woff
 /economia/app/www/fonts/barlow-500.woff
@@ -324,6 +329,7 @@
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py
 /gerencia/app/shared/ligacao.py
+/gerencia/app/shared/live_tables.py
 /gerencia/app/shared/manual.py
 /gerencia/app/shared/memoria_ia.py
 /gerencia/app/shared/mudanca.py
@@ -338,6 +344,7 @@
 /gerencia/app/shared/uso_dias.py
 /gerencia/app/shared/voz.py
 /gerencia/app/shared/ws_ha.py
+/gerencia/app/tables/investment-tax.json
 /gerencia/app/www/abanova.js
 /gerencia/app/www/abrecaminho.js
 /gerencia/app/www/accessibility.js

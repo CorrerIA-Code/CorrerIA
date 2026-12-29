@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.268.0
+
+- **Vacinas**: a lista agora segue o calendário do SUS de outubro de 2026. Entram o **2º reforço da poliomielite**, aos 4 anos, e a pneumocócica 20. Confira quem já tem mais de 4 anos.
+- **Tabelas**, em **Mais › Configurações › Dados**: quando o calendário de vacinas mudar, ele chega sozinho, sem atualizar o módulo. O **Atualizar agora** busca na hora.
+- **Avisos de tempo**: se o INMET ou a Defesa Civil ficar mais de 6 horas sem responder, o **Agora** avisa.
+- **Tela cheia**: o leitor de código de barras também lê a nota de empresa com letras no CNPJ.
+
 ## 1.267.0
 
 - **Alertas da Defesa Civil**: escolha a cidade em **Mais › Configurações › Integrações › Tempo**, depois da região. Os alertas altos e extremos chegam no celular e ficam no alto do **Agora** até acabar, com o que fazer.

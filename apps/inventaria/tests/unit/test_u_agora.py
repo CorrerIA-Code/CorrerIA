@@ -308,6 +308,14 @@ class NotasPorLancar(Base):
             with mock.patch.object(S.time, "time", lambda i=i: 1_700_000_000 + i):
                 S._nfce_cache_gravar(n)
 
+    def test_a_de_empresa_com_letras_no_cnpj_tambem_e_lembrada(self):
+        k = "42261212ABC34501DE3565002000012345100012345"
+        k += next(str(d) for d in range(10) if S.nfce.key_digit_ok(k + str(d)))
+        self.ler({**nota(1), "chave": k})
+        self.assertEqual([x["chave"] for x in S.notas_por_lancar()], [k])
+        S._nfce_cache_atualizar(k, {"lancado_gasto": {"quando": 1}})
+        self.assertEqual((S._nfce_cache_ler(k) or {}).get("chave"), k, "lida de novo, o módulo sabe que já passou por aqui")
+
     def test_da_lida_por_ultimo_a_mais_antiga(self):
         self.assertEqual(S.notas_por_lancar(), [], "nenhuma lida")
         self.ler(nota(1), nota(2, total=152.3, itens=8), nota(3, itens=1))

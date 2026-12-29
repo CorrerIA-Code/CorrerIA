@@ -50,7 +50,7 @@ console.log(JSON.stringify([a, b, procurarPor()]));
     def test_o_visual_do_procurar(self):
         busca = re.search(r"^\.busca \{([^}]*)\}", CSS, re.M).group(1)
         inp = re.search(r"^\.inp \{([^}]*)\}", CSS, re.M).group(1)
-        for d in ("background: var(--bg)", "border: 1.5px solid var(--line-2)", "border-radius: var(--r-ctl)"):
+        for d in ("background: var(--bg)", "border: 1.5px solid var(--field-line)", "border-radius: var(--r-ctl)"):
             self.assertIn(d, busca)
             self.assertIn(d, inp, "o mesmo do .inp, o campo do Procurar das Configurações")
         self.assertIn(".busca:focus-within { border-color: var(--accent); }", CSS)
@@ -61,7 +61,7 @@ class Obrigatorio(unittest.TestCase):
         m = re.search(r'<textarea[^>]*id="cat-nome"[^>]*>', APP)
         self.assertIn('aria-required="true"', m.group(0))
         self.assertIn("toast('Escreva o nome da categoria.'); recusar($('#cat-nome')); return; }", APP)
-        self.assertIn('.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }', CSS)
+        self.assertIn('.inp[aria-required="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--field-line)); }', CSS)
         self.assertIn('.inp[aria-invalid="true"], .inp[aria-invalid="true"]:focus { border-color: var(--danger); }', CSS)
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")

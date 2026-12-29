@@ -20,6 +20,7 @@ import { ModelsMixin } from "../screens/routines/models.js";
 import { ChatMixin } from "../screens/chat-panel.js";
 import { RewardsMixin } from "../screens/score/rewards.js";
 import { definir as definirFeriados } from "../../../rootfs/app/shared/feriados.js";
+import { useCalendar } from "../../../rootfs/app/services/vacinas-regras.js";
 import { TasksMixin } from "../screens/routines/tasks.js";
 import { MemoriaMixin, recolherMs } from "../screens/now/memoria-card.js";
 import { AgoraResumoMixin } from "../screens/now/agora-resumo.js";
@@ -491,6 +492,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
           }
           this._testSeen = t && t.at;
           definirFeriados(ix && ix.feriados); // Os da BrasilAPI (o ano que falta, a conta)
+          if (ix && ix.vaccineCalendar) useCalendar(ix.vaccineCalendar); // O que o servidor usa: ele pode ter baixado um mais novo
           this._home = ix;
         })
         .catch(() => {});

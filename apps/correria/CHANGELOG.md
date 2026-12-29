@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.211.1
+
+- **Nota fiscal**: o leitor de código de barras entende também a nota de empresa nova, com letras no CNPJ.
+
 ## 1.211.0
 
 - **Módulos**: as telas, os avisos, a IA e o manual dizem «módulos» no lugar de «apps», e o nome do módulo no lugar de «o app».

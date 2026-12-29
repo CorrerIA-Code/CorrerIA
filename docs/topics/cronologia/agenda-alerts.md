@@ -44,3 +44,5 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil), a cada 30 minutos.
 
 > A lista da Defesa Civil é grande: uns 15 MB a cada leitura. Numa internet com limite de dados, deixe desligada.
+
+Se o INMET ou a Defesa Civil ficar mais de 6 horas sem responder, ou mudar o jeito da lista, o **Agora** avisa que os avisos não estão chegando.

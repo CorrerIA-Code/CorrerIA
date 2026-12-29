@@ -78,7 +78,7 @@ class Obrigatorio(unittest.TestCase):
         self.assertEqual(len(re.findall(r'data-fben="nome" aria-required="true"', APP)), 2, "o nome do benefício e o das milhas")
 
     def test_a_borda_na_cor_do_app_e_a_vermelha(self):
-        self.assertRegex(CSS, r'\.inp\[aria-required="true"\], \.pref:has\(> input\[aria-required="true"\]\) \{ border-color: color-mix\(in srgb, var\(--accent\) 55%, var\(--line-2\)\); \}')
+        self.assertRegex(CSS, r'\.inp\[aria-required="true"\], \.pref:has\(> input\[aria-required="true"\]\) \{ border-color: color-mix\(in srgb, var\(--accent\) 55%, var\(--field-line\)\); \}')
         self.assertRegex(CSS, r'\.pref:has\(> input\[aria-invalid="true"\]\):focus-within \{ border-color: var\(--danger\); \}')
         self.assertRegex(CSS, r'\.inp\.erro, \.inp\.erro:focus, \.inp\[aria-invalid="true"\]')
         # a vermelha vem depois da do app (a mesma força: a de baixo vale)

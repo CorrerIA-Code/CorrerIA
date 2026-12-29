@@ -1,0 +1,17 @@
+{
+"name": "investment-tax",
+"updated": "2026-12-29",
+"source": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15588.htm",
+"about": "O imposto de renda sobre o rendimento, por tipo de investimento e pela data da aplicação (desde). faixas: [até quantos dias, a alíquota em %]; null: daí em diante.",
+"data": {
+"regressiva": [
+{"desde": "2005-01-01", "faixas": [[180, 22.5], [360, 20], [720, 17.5], [null, 15]]}],
+"fixa": {
+"lci": [{"desde": "2005-01-01", "aliquota": 0}, {"desde": "2027-01-01", "aliquota": 5}],
+"acoes": [{"desde": "2005-01-01", "aliquota": 15}],
+"fii": [{"desde": "2005-01-01", "aliquota": 20}],
+"ouro": [{"desde": "2005-01-01", "aliquota": 15}],
+"poupanca": [{"desde": "2005-01-01", "aliquota": 0}]
+}
+}
+}

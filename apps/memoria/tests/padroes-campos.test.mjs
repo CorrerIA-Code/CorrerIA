@@ -41,7 +41,7 @@ test("1.72.0: a busca do Buscar e a da barra lateral com o fundo cinza do Procur
   for (const sel of [".search-box", ".side-busca"]) {
     const r = regra(css, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
-    assert.match(r, /border: 1px solid var\(--rv-line-strong\)/, sel);
+    assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);
     assert.match(r, /border-radius: var\(--rv-r-ctl\)/, sel);
   }
   assert.match(regra(css, ".search-box"), /min-height: 50px/);
@@ -53,7 +53,7 @@ test("1.72.0: o nome de uma categoria é obrigatório: a borda na cor do app; re
   assert.match(app, /<button class="btn primary" \?disabled=\$\{f\.busy\} @click=\$\{\(\) => this\._saveCategorySheet\(\)\}>/, "o Salvar não fica inativo: a recusa mostra o campo");
   assert.match(app, /if \(this\._falta && this\._falta in changes\) this\._falta = "";/, "escrever tira o vermelho");
   assert.match(app, /this\._form = form;\s+this\._falta = "";/, "uma janela nova começa sem o vermelho");
-  assert.match(regra(css, '.field input[aria-required="true"]'), /border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-line-strong\)\)/);
+  assert.match(regra(css, '.field input[aria-required="true"]'), /border-color: color-mix\(in srgb, var\(--rv-accent\) 55%, var\(--rv-field-line\)\)/);
   assert.match(css, /\.field input\[aria-invalid="true"\]:focus \{\s*border-color: var\(--rv-late\);/);
   // o vermelho vale também com o foco: a mesma força do [aria-required]:focus, e depois dele
   assert.ok(css.indexOf('.field textarea[aria-invalid="true"]:focus') > css.indexOf('.field input[aria-required="true"]:focus'));

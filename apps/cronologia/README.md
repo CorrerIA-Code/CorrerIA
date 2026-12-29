@@ -25,7 +25,7 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-days.svg" width="22" align="left" alt=""> <b>Agenda</b><br>Por mês, semana, 3 dias, dia ou lista.</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/calendar-days.svg" width="22" align="left" alt=""> <b>Agenda</b><br>Por mês, semana, 3 dias, dia ou lista, com a chuva e os alertas da Defesa Civil.</td>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/icons/pill.svg" width="22" align="left" alt=""> <b>Remédios</b><br>Aviso no celular, quanto resta e o que levar na viagem.</td>
 </tr>
 <tr>

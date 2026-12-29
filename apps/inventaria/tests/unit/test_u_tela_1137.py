@@ -49,7 +49,7 @@ class Tela1137(unittest.TestCase):
 
     def test_o_fundo_cinza_das_buscas(self):
         self.assertIn('.input[type="search"] { background: var(--surface-2); border-radius: var(--r); }', self.css)
-        self.assertRegex(self.css, r"\.side-busca \{[^}]*border: 1px solid var\(--line-2\); border-radius: var\(--r\);[^}]*background: var\(--surface-2\);")
+        self.assertRegex(self.css, r"\.side-busca \{[^}]*border: 1px solid var\(--field-line\); border-radius: var\(--r\);[^}]*background: var\(--surface-2\);")
         self.assertNotIn(".homesearch", self.css, "1.216.0: a busca do Agora com o desenho das outras")
 
     def test_os_campos_obrigatorios(self):
@@ -61,7 +61,7 @@ class Tela1137(unittest.TestCase):
         for recusa in ('recusar(form.name); return; }', 'recusar(form.tarefa); return; }', 'recusar(name ? form.value : form.name); return; }',
                        'recusar($("#re-name", dlg)); return; }', 'if (campo) recusar(campo); };'):
             self.assertIn(recusa, self.js)
-        self.assertIn('.input[aria-required="true"] { border-color: color-mix(in srgb, var(--tag-edge) 55%, var(--line-2)); }', self.css)
+        self.assertIn('.input[aria-required="true"] { border-color: color-mix(in srgb, var(--tag-edge) 55%, var(--field-line)); }', self.css)
         self.assertIn('.input[aria-required="true"][aria-invalid="true"] { border-color: var(--danger); }', self.css)
         self.assertIn('.input[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }', self.css)
 

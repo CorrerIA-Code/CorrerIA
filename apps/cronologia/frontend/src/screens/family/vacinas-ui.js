@@ -2,7 +2,7 @@
 // opções. A tabela e as contas ficam em services/vacinas-regras.js; o que se marca, em people[nome].
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
-import { ANO, dataBR, diasAte, dosesDe, idadeTexto, marca, nomeDe, nomesDe, pendentes, quandoTexto, repete, resumoDe, somaMeses } from "../../../../rootfs/app/services/vacinas-regras.js";
+import { calendarVersion, dataBR, diasAte, dosesDe, idadeTexto, marca, nomeDe, nomesDe, pendentes, quandoTexto, repete, resumoDe, somaMeses } from "../../../../rootfs/app/services/vacinas-regras.js";
 import { corPessoa } from "./donos.js";
 import { datePickField } from "../../components/datepick.js";
 import { outroBotao, outroLinha, vale } from "../now/outro.js";
@@ -135,7 +135,7 @@ export const VacinasMixin = (Base) =>
             )
           : nothing}
         ${feitas.length ? sec("Tomadas", html`<div class="vac-lista">${feitas.map((d) => this._renderVacDose(d, p, hoje))}</div>`) : nothing}
-        ${doses.length ? html`<span class="field-hint">${icon("info")}<span>${p.pet ? "O veterinário decide a dose e a data." : `Pelo calendário do SUS de ${ANO}. O posto ou o médico decide a dose e a data.`}</span></span>` : nothing}
+        ${doses.length ? html`<span class="field-hint">${icon("info")}<span>${p.pet ? "O veterinário decide a dose e a data." : `Pelo calendário do SUS de ${calendarVersion()}. O posto ou o médico decide a dose e a data.`}</span></span>` : nothing}
         <div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._openSubSheet("vacina", { quem: f.quem, nome: "", data: hoje, rep: "", outro: null })}>${icon("plus")}Outra vacina</button></div>`;
     }
 

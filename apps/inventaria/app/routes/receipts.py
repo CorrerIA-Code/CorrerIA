@@ -64,8 +64,8 @@ def r_nfce_tela(h, query):
 def r_nfce_dispensar(h, query):
     """Tira a nota das Pendentes de lançamento; Com dispensada false, põe de volta (o Desfazer)."""
     body = h.read_body() or {}
-    ch = re.sub(r"\D", "", str(body.get("chave") or ""))
-    if len(ch) != 44:
+    ch = nfce.access_key(body.get("chave"))
+    if not ch:
         raise settings.ApiError(400, "Chave inválida.")
     services_receipts._nfce_cache_atualizar(ch, {"dispensada": body.get("dispensada") is not False})
     h.send_json({"ok": True, "pendentes": services_receipts._nfce_pendentes()})
@@ -171,8 +171,8 @@ def r_nfce_identificar(h, query):
             cat = str(row.get("cat") or "").strip()
             if (itens[idx].get("destino") == "item" and cat in valid_i) or (itens[idx].get("destino") != "item" and cat in valid_c):
                 itens[idx]["cat"] = cat
-    chave_n = re.sub(r"\D", "", str(body.get("chave") or ""))
-    if len(chave_n) == 44:
+    chave_n = nfce.access_key(body.get("chave"))
+    if chave_n:
         services_receipts._nfce_cache_mesclar_itens(chave_n, body.get("indices"), itens)
     nfce.marcar_ignorados(itens, nfce.regras_ignorar(store.STORE.settings.get("nfce_ignorar")))  # Com o nome completo e o NCM
     h.send_json({"itens": itens, "ean_achados": ean_achados, "ia_achados": ia_achados})
@@ -246,7 +246,7 @@ def r_nfce_gasto(h, query):
             raise settings.ApiError(400, "Informe o gasto da nota.")
         services_receipts._nfce_cache_atualizar(body.get("chave"), {"gasto_duvida": True})  # Até a resposta; o app pode parar no meio
         r = services_receipts._nfce_lancar_gasto(ger, str(nota.get("emitente") or ""), str(nota.get("data") or ""), str(nota.get("modelo") or ""),
-                               re.sub(r"\D", "", str(body.get("chave"))), nota.get("gasto_duvida") is True)
+                               nfce.access_key(body.get("chave")), nota.get("gasto_duvida") is True)
     h.send_json({"ok": True, "pendentes": services_receipts._nfce_pendentes(), **r})
 
 
@@ -377,7 +377,7 @@ def r_nfce_salvar(h, query):
     if not bodies and not renovar:
         raise settings.ApiError(400, "Nenhum item válido para adicionar.")
     tirei, criados, renovados = text.tirar_ids(bodies), [], {}
-    chave_n = re.sub(r"\D", "", str(body.get("chave") or ""))
+    chave_n = nfce.access_key(body.get("chave"))
     linhas = [str(r.get("nome_original"))[:160] for r in itens_in[:120] if isinstance(r, dict) and r.get("nome_original")]
     # A nota já está nas Pendentes enquanto o gasto vai: o Lançar de outro celular espera por este
     with services_receipts.GASTO_TRAVA if gasto else contextlib.nullcontext():

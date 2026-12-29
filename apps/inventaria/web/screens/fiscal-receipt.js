@@ -144,7 +144,7 @@ export function openCupomFiscal(opts = {}) {
     const txt = String(raw != null ? raw : st.url || "").trim(), prod = guardada ? null : window.gs1.ler(txt);
     st.url = txt; st.erro = ""; st.info = "";
     if (prod) { doProduto(prod); return; }
-    if (!txt) { st.erro = "Cole o link do QR Code ou os 44 números da nota."; pintar(); return; }
+    if (!txt) { st.erro = "Cole o link do QR Code ou a chave de 44 caracteres da nota."; pintar(); return; }
     pararQr();
     st.ocupado = guardada ? "Abrindo a nota…" : "Abrindo no Chrome virtual…"; pintar();
     try {
@@ -521,7 +521,7 @@ export function openCupomFiscal(opts = {}) {
       desenhar(html`${errH}${infoH}
           ${st.qrAtivo ? html`<div class="nfce-qr-box"><video id="nfce-qr-vid" playsinline muted autoplay></video>
             <button type="button" class="btn" data-nfce="qr-parar">${ic("close", "sm")}Fechar câmera</button></div>` : ""}
-          <div class="field"><label for="nfce-url">Link do QR Code ou os 44 números da nota</label>
+          <div class="field"><label for="nfce-url">Link do QR Code ou a chave de 44 caracteres da nota</label>
             <input id="nfce-url" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="Cole aqui" .value=${valorVivo(st.url)}></div>
           <div class="nfce-bts" data-sc-grade>
             ${podeChrome ? html`<button type="button" class="btn primary nfce-bt-pri" data-nfce="ir-chrome" ?disabled=${st.ocupado}>${ic("external", "sm")}Abrir a nota</button>` : ""}

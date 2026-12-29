@@ -1,0 +1,73 @@
+{
+"name": "vaccines",
+"updated": "2026-12-29",
+"source": "https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf",
+"about": "Calendário Nacional de Vacinação, 4ª versão da Instrução Normativa (outubro de 2026). de, ate: a idade, em meses; int, min: os dias desde a dose anterior (ou desde a de depois) e o mínimo quando o prazo aperta.",
+"data": {
+"ano": 2026,
+"versao": "outubro de 2026",
+"series": [
+{"nome": "BCG", "contra": "tuberculose", "doses": [
+  {"id": "bcg:1", "dose": "Dose única", "de": 0, "ate": 60}]},
+{"nome": "Hepatite B", "contra": "", "doses": [
+  {"id": "hbn:1", "dose": "Ao nascer", "de": 0, "ate": 1}]},
+{"nome": "Penta", "contra": "difteria, tétano, coqueluche, hepatite B e Hib", "doses": [
+  {"id": "penta:1", "dose": "1ª dose", "de": 2, "ate": 84},
+  {"id": "penta:2", "dose": "2ª dose", "de": 4, "ate": 84, "int": 60, "min": 30},
+  {"id": "penta:3", "dose": "3ª dose", "de": 6, "ate": 84, "int": 60, "min": 30}]},
+{"nome": "Poliomielite (VIP)", "contra": "paralisia infantil", "doses": [
+  {"id": "vip:1", "dose": "1ª dose", "de": 2, "ate": 60},
+  {"id": "vip:2", "dose": "2ª dose", "de": 4, "ate": 60, "int": 60, "min": 30},
+  {"id": "vip:3", "dose": "3ª dose", "de": 6, "ate": 60, "int": 60, "min": 30},
+  {"id": "vip:4", "dose": "1º reforço", "de": 15, "ate": 60, "int": 183, "min": 183},
+  {"id": "vip:5", "dose": "2º reforço", "de": 48, "ate": 60, "int": 183, "min": 183}]},
+{"nome": "Rotavírus", "contra": "diarreia grave", "emOrdem": true, "doses": [
+  {"id": "rota:1", "dose": "1ª dose", "de": 2, "ate": 12},
+  {"id": "rota:2", "dose": "2ª dose", "de": 4, "ate": 24, "int": 60, "min": 30}]},
+{"nome": "Pneumocócica", "contra": "pneumonia, meningite e otite", "doses": [
+  {"id": "pneumo:1", "dose": "1ª dose", "de": 2, "ate": 12},
+  {"id": "pneumo:2", "dose": "2ª dose", "de": 4, "ate": 12, "int": 60, "min": 30},
+  {"id": "pneumo:3", "dose": "Reforço", "de": 12, "ate": 60, "int": 60, "min": 60}]},
+{"nome": "Meningocócica C", "contra": "meningite", "doses": [
+  {"id": "menc:1", "dose": "1ª dose", "de": 3, "ate": 12},
+  {"id": "menc:2", "dose": "2ª dose", "de": 5, "ate": 12, "int": 60, "min": 30}]},
+{"nome": "Covid-19", "contra": "", "doses": [
+  {"id": "covid:1", "dose": "1ª dose", "de": 6, "ate": 60},
+  {"id": "covid:2", "dose": "2ª dose", "de": 7, "ate": 60, "int": 28, "min": 28},
+  {"id": "covid:3", "dose": "3ª dose", "de": 9, "ate": 60, "int": 56, "min": 56}]},
+{"nome": "Febre amarela", "contra": "", "doses": [
+  {"id": "fa:1", "dose": "1ª dose", "de": 9, "ate": 720},
+  {"id": "fa:2", "dose": "Reforço", "de": 48, "ate": 720, "int": 30, "min": 30}]},
+{"nome": "Meningocócica ACWY", "contra": "meningite", "doses": [
+  {"id": "acwy:1", "dose": "Reforço", "de": 12, "ate": 60, "int": 60, "min": 60, "depois": "menc:2"}]},
+{"nome": "Tríplice viral", "contra": "sarampo, caxumba e rubéola", "doses": [
+  {"id": "scr:1", "dose": "1ª dose", "de": 12, "ate": 720},
+  {"id": "scr:2", "dose": "2ª dose", "de": 15, "ate": 360, "int": 30, "min": 30}]},
+{"nome": "Hepatite A", "contra": "", "doses": [
+  {"id": "hepa:1", "dose": "Dose única", "de": 15, "ate": 60}]},
+{"nome": "Tríplice bacteriana (DTP)", "contra": "difteria, tétano e coqueluche", "doses": [
+  {"id": "dtp:1", "dose": "1º reforço", "de": 15, "ate": 84, "int": 183, "min": 183, "depois": "penta:3"},
+  {"id": "dtp:2", "dose": "2º reforço", "de": 48, "ate": 84, "int": 183, "min": 183}]},
+{"nome": "Varicela", "contra": "catapora", "doses": [
+  {"id": "vz:1", "dose": "1ª dose", "de": 15, "ate": 84},
+  {"id": "vz:2", "dose": "2ª dose", "de": 48, "ate": 84, "int": 91, "min": 91}]},
+{"nome": "HPV", "contra": "câncer do colo do útero e outros", "doses": [
+  {"id": "hpv:1", "dose": "Dose única", "de": 108, "ate": 180}]},
+{"nome": "Dengue", "contra": "", "doses": [
+  {"id": "dengue:1", "dose": "1ª dose", "de": 120, "ate": 180},
+  {"id": "dengue:2", "dose": "2ª dose", "de": 123, "ate": 180, "int": 91, "min": 91}]},
+{"nome": "Meningocócica ACWY", "contra": "meningite", "doses": [
+  {"id": "acwy:2", "dose": "Dos 11 anos", "de": 132, "ate": 180}]},
+{"nome": "Hepatite B", "contra": "", "doses": [
+  {"id": "hb:1", "dose": "1ª dose", "de": 84, "ate": 1800},
+  {"id": "hb:2", "dose": "2ª dose", "de": 84, "ate": 1800, "int": 30, "min": 30},
+  {"id": "hb:3", "dose": "3ª dose", "de": 84, "ate": 1800, "int": 150, "min": 150}]},
+{"nome": "Pneumocócica 20", "contra": "pneumonia", "doses": [
+  {"id": "pneumo20:1", "dose": "Dose única", "de": 1020, "ate": 1800}]}],
+"periodicas": [
+{"id": "dt", "nome": "Difteria e tétano (dT)", "contra": "", "dose": "A cada 10 anos", "cada": 120, "faixas": [[168, 1800]]},
+{"id": "gripe", "nome": "Gripe", "contra": "", "dose": "Todo ano", "cada": 12, "faixas": [[6, 72], [720, 1800]]},
+{"id": "covid60", "nome": "Covid-19", "contra": "", "dose": "A cada 6 meses", "cada": 6, "faixas": [[720, 1800]]}],
+"pets": {"id": "raiva", "nome": "Raiva", "contra": "", "dose": "Todo ano", "cada": 12, "faixas": [[3, 1800]], "pet": true}
+}
+}

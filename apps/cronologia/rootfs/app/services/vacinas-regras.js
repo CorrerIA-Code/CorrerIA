@@ -1,13 +1,11 @@
-// Vacinas em dia. A tabela é a do Calendário Nacional de Vacinação de 2026, do Ministério da Saúde (o da criança, atualizado em 30/01/2026, e a
-// Instrução Normativa do CNV 2026): a idade de cada dose, até quando ela pode ser dada e o intervalo desde a anterior. O calendário muda quase todo
-// ano: conferir a tabela em janeiro. Ficam de fora a gestante, quem tem doença crônica, o profissional de saúde e os povos indígenas, que têm regras
-// próprias: quem decide a dose é o posto ou o médico. Os pets: a da raiva, a partir dos 3 meses, todo ano; as outras, a pessoa põe em Outra vacina.
-// Usado pela tela (vacinas-ui.js), pelo servidor (vacinas.js, store.js) e pela IA que lê a caderneta (ai.js).
+// Vacinas em dia, pelo Calendário Nacional de Vacinação do Ministério da Saúde. Ficam de fora a gestante, quem tem doença crônica, o profissional de
+// saúde e os povos indígenas, que têm regras próprias: quem decide a dose é o posto ou o médico. Os pets: a da raiva; as outras, a pessoa põe em Outra
+// vacina. Usado pela tela (vacinas-ui.js), pelo servidor (vacinas.js, store.js) e pela IA que lê a caderneta (ai.js).
+import padrao from "../tables/vaccines.json" with { type: "json" };
 import { foldText } from "./kinds.js";
 
-export const ANO = 2026;
-const LIVRE = 1800; // sem limite de idade
 const YMD = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const LONGE = 144; // meses: a dose de daqui a mais de 12 anos não aparece (a dos 85 anos, para quem tem 40)
 const pad = (n) => String(n).padStart(2, "0");
 
 /** O dia mais n meses, no fim do mês quando o dia não existe (31/01 + 1 = 28/02). */
@@ -22,47 +20,52 @@ export const somaDias = (dia, n) => new Date(Date.parse(`${dia}T12:00:00Z`) + n 
 export const diasAte = (dia, hoje) => Math.round((Date.parse(`${dia}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 86400000);
 const maior = (a, b) => (a > b ? a : b);
 
-// Cada dose: [id, nome da dose, idade em meses, até antes de (meses), dias desde a anterior, o mínimo de dias quando o prazo aperta]
-const D = (id, dose, de, ate, int = 0, min = int) => ({ id, dose, de, ate, int, min });
-const SERIES = [
-  { nome: "BCG", contra: "tuberculose", doses: [D("bcg:1", "Dose única", 0, 60)] },
-  { nome: "Hepatite B", contra: "", doses: [D("hbn:1", "Ao nascer", 0, 1)] },
-  { nome: "Penta", contra: "difteria, tétano, coqueluche, hepatite B e Hib", doses: [D("penta:1", "1ª dose", 2, 84), D("penta:2", "2ª dose", 4, 84, 60, 30), D("penta:3", "3ª dose", 6, 84, 60, 30)] },
-  { nome: "Poliomielite (VIP)", contra: "paralisia infantil", doses: [D("vip:1", "1ª dose", 2, 60), D("vip:2", "2ª dose", 4, 60, 60, 30), D("vip:3", "3ª dose", 6, 60, 60, 30), D("vip:4", "Reforço", 15, 60, 274, 183)] },
-  // sem a 1ª até os 11 meses e 29 dias, a criança perde as duas
-  { nome: "Rotavírus", contra: "diarreia grave", emOrdem: true, doses: [D("rota:1", "1ª dose", 2, 12), D("rota:2", "2ª dose", 4, 24, 60, 30)] },
-  // as duas primeiras valem até 1 ano; depois, uma dose só
-  { nome: "Pneumocócica 10", contra: "pneumonia, meningite e otite", doses: [D("pneumo:1", "1ª dose", 2, 12), D("pneumo:2", "2ª dose", 4, 12, 60, 30), D("pneumo:3", "Reforço", 12, 60, 60)] },
-  { nome: "Meningocócica C", contra: "meningite", doses: [D("menc:1", "1ª dose", 3, 12), D("menc:2", "2ª dose", 5, 12, 60, 30)] },
-  { nome: "Covid-19", contra: "", doses: [D("covid:1", "1ª dose", 6, 60), D("covid:2", "2ª dose", 7, 60, 28), D("covid:3", "3ª dose", 9, 60, 56)] },
-  { nome: "Febre amarela", contra: "", doses: [D("fa:1", "1ª dose", 9, 720), D("fa:2", "Reforço", 48, 720, 30)] },
-  { nome: "Meningocócica ACWY", contra: "meningite", doses: [{ ...D("acwy:1", "Reforço", 12, 60, 60), depois: "menc:2" }] },
-  { nome: "Tríplice viral", contra: "sarampo, caxumba e rubéola", doses: [D("scr:1", "1ª dose", 12, 720), D("scr:2", "2ª dose", 15, 360, 30)] },
-  { nome: "Hepatite A", contra: "", doses: [D("hepa:1", "Dose única", 15, 60)] },
-  { nome: "Tríplice bacteriana (DTP)", contra: "difteria, tétano e coqueluche", doses: [{ ...D("dtp:1", "1º reforço", 15, 84, 183), depois: "penta:3" }, D("dtp:2", "2º reforço", 48, 84, 1004, 183)] },
-  { nome: "Varicela", contra: "catapora", doses: [D("vz:1", "1ª dose", 15, 84), D("vz:2", "2ª dose", 48, 84, 91)] },
-  { nome: "HPV", contra: "câncer do colo do útero e outros", doses: [D("hpv:1", "Dose única", 108, 180)] },
-  { nome: "Dengue", contra: "", doses: [D("dengue:1", "1ª dose", 120, 180), D("dengue:2", "2ª dose", 123, 180, 91)] },
-  { nome: "Meningocócica ACWY", contra: "meningite", doses: [D("acwy:2", "Dos 11 anos", 132, 180)] },
-  // dos 7 anos em diante, para quem não tomou as 3 da Penta
-  { nome: "Hepatite B", contra: "", doses: [D("hb:1", "1ª dose", 84, LIVRE), D("hb:2", "2ª dose", 84, LIVRE, 30), D("hb:3", "3ª dose", 84, LIVRE, 150)] },
-];
-// As que se repetem: de quantos em quantos meses, e em que idades (em meses) entram na rotina
-const PERIODICAS = [
-  { id: "dt", nome: "Difteria e tétano (dT)", contra: "", dose: "A cada 10 anos", cada: 120, faixas: [[168, LIVRE]] },
-  { id: "gripe", nome: "Gripe", contra: "", dose: "Todo ano", cada: 12, faixas: [[6, 72], [720, LIVRE]] },
-  { id: "covid60", nome: "Covid-19", contra: "", dose: "A cada 6 meses", cada: 6, faixas: [[720, LIVRE]] },
-];
-const RAIVA = { id: "raiva", nome: "Raiva", contra: "", dose: "Todo ano", cada: 12, faixas: [[3, LIVRE]], pet: true };
-const REPETE = new Set([...PERIODICAS.map((v) => v.id), RAIVA.id]);
-const UMA = new Map(SERIES.flatMap((s) => s.doses.map((d) => [d.id, { ...d, nome: s.nome }])));
+// O calendário que vale agora: o que veio com o módulo ou o mais novo que o servidor baixou (shared/tables/vaccines.json). Cada dose diz a idade em meses
+// (de, até antes de ate), os dias desde a anterior (int) e o mínimo de dias quando o prazo aperta (min).
+let calendario = padrao.data;
+let REPETE = new Set();
+let UMA = new Map();
+
+/** O calendário baixado confere? Lança um erro no que não dá para usar: uma dose errada aqui vira uma criança sem vacina. */
+export function checkCalendar(data) {
+  const text = (v) => typeof v === "string" && v.length <= 80;
+  const months = (v) => Number.isInteger(v) && v >= 0 && v <= 1800;
+  const days = (v) => v === undefined || (Number.isInteger(v) && v >= 0 && v <= 3700);
+  const need = (ok, what) => {
+    if (!ok) throw new Error(`vacinas: ${what}`);
+  };
+  need(data && Number.isInteger(data.ano) && data.ano >= 2026 && text(data.versao), "o ano");
+  need(Array.isArray(data.series) && data.series.length >= 12 && data.series.length <= 60, "as séries");
+  const ids = new Set();
+  const fresh = (id) => /^[a-z][a-z0-9]{1,14}(:\d)?$/.test(id) && !ids.has(id) && !!ids.add(id);
+  for (const s of data.series) {
+    need(text(s.nome) && s.nome && text(s.contra) && Array.isArray(s.doses) && s.doses.length, "uma série");
+    for (const d of s.doses) need(fresh(d.id) && text(d.dose) && d.dose && months(d.de) && months(d.ate) && d.de < d.ate && days(d.int) && days(d.min) && (d.min || 0) <= (d.int || 0), `a dose ${d.id}`);
+  }
+  for (const s of data.series) for (const d of s.doses) need(d.depois === undefined || ids.has(d.depois), `a dose ${d.id}`);
+  const again = [...(Array.isArray(data.periodicas) ? data.periodicas : []), data.pets];
+  need(again.length >= 2, "as que se repetem");
+  for (const v of again) need(v && fresh(v.id) && text(v.nome) && v.nome && text(v.dose) && Number.isInteger(v.cada) && v.cada > 0 && v.cada <= 240 && Array.isArray(v.faixas) && v.faixas.length && v.faixas.every(([a, b]) => months(a) && months(b) && a < b), "uma que se repete");
+  for (const id of ["penta:3", "fa:1", "fa:2", "scr:1", "dtp:2", "dt", "gripe"]) need(ids.has(id), `falta ${id}`); // as contas daqui falam delas
+}
+
+/** Passa a usar este calendário. */
+export function useCalendar(data) {
+  calendario = data;
+  REPETE = new Set([...data.periodicas.map((v) => v.id), data.pets.id]);
+  UMA = new Map(data.series.flatMap((s) => s.doses.map((d) => [d.id, { ...d, nome: s.nome }])));
+}
+useCalendar(padrao.data);
+
+/** «outubro de 2026»: a versão do calendário que está valendo. */
+export const calendarVersion = () => calendario.versao;
 
 /** Para a IA que lê a caderneta: [id, «Penta, 1ª dose»]. */
 export const paraLer = () => [...UMA.keys(), ...REPETE].map((id) => [id, nomeDe(id)]);
 export const conhecida = (id) => UMA.has(id) || REPETE.has(id);
 export const repete = (id) => REPETE.has(id) || /^x\d+$/.test(id);
 /** «Penta, 1ª dose»; das que se repetem, só o nome. */
-export const nomeDe = (id) => (UMA.has(id) ? `${UMA.get(id).nome}, ${UMA.get(id).dose}` : ([...PERIODICAS, RAIVA].find((v) => v.id === id) || { nome: "" }).nome);
+export const nomeDe = (id) => (UMA.has(id) ? `${UMA.get(id).nome}, ${UMA.get(id).dose}` : ([...calendario.periodicas, calendario.pets].find((v) => v.id === id) || { nome: "" }).nome);
 
 // ---- o que se guarda: people[nome].nasc, .vac {id: "AAAA-MM-DD" | "sim" (sem o dia) | "nao" (não precisa) | [as que se repetem]} e .vacx
 const marca1 = (v) => (v === "sim" || v === "nao" || (typeof v === "string" && YMD.test(v)) ? v : "");
@@ -135,7 +138,7 @@ function cabe(id, i, vac, nasc, hoje) {
 
 function dasSeries(p, hoje, out) {
   const vac = p.vac || {};
-  for (const s of SERIES) {
+  for (const s of calendario.series) {
     let antes = "";
     let primeira = true;
     let perdeu = false;
@@ -153,9 +156,10 @@ function dasSeries(p, hoje, out) {
       const desde = d.depois ? vac[d.depois] : antes;
       let quando = idade;
       if (YMD.test(desde || "")) {
-        quando = maior(idade, somaDias(desde, d.int));
-        if (quando >= ate) quando = maior(idade, somaDias(desde, d.min));
+        quando = maior(idade, somaDias(desde, d.int || 0));
+        if (quando >= ate) quando = maior(idade, somaDias(desde, d.min || 0));
       }
+      if (quando > somaMeses(hoje, LONGE)) return;
       if (hoje >= ate || quando >= ate) {
         perdeu = perdeu || !!s.emOrdem;
         return;
@@ -201,10 +205,10 @@ function daPeriodica(v, p, hoje, out) {
 export function dosesDe(p, hoje) {
   const out = [];
   if (p.pet) {
-    if (p.perfil !== "outro") daPeriodica(RAIVA, p, hoje, out);
+    if (p.perfil !== "outro") daPeriodica(calendario.pets, p, hoje, out);
   } else if (p.nasc) {
     dasSeries(p, hoje, out);
-    for (const v of PERIODICAS) daPeriodica(v, p, hoje, out);
+    for (const v of calendario.periodicas) daPeriodica(v, p, hoje, out);
   }
   for (const x of p.vacx || []) {
     const linha = { id: x.id, nome: x.nome, contra: "", dose: x.cada ? cadaTexto(x.cada) : "", repete: true, minha: true };

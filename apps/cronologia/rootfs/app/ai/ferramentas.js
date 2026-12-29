@@ -15,7 +15,7 @@ import { NAO_SAIR } from "../services/hora-de-sair.js";
 import { foneBonito, foneLimpo, limpaDiarista, linkDoZap, PALAVRA } from "../services/diarista-regras.js";
 import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/carro-regras.js";
 import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/medidas-regras.js";
-import { acha, ANO, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vacinas-regras.js";
+import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vacinas-regras.js";
 import { DIAS_MAX, MAX_TAREFAS as MAX_PREPAROS, diasAntes, modelosDe } from "../services/preparos-regras.js";
 import { FIGURAS, chaveDe as chaveDaContagem, faltaTexto, figura as figuraDe } from "../services/contagem.js";
 import { casaTexto, faltamTexto, levaTexto, montaMala, RESERVA, RESERVA_MAX } from "../services/mala.js";
@@ -700,7 +700,7 @@ export const FERRAMENTAS = [
     titulo: "Vacinas da família",
     grava: false,
     descricao:
-      `As vacinas de cada pessoa e pet no CronologIA: as que passaram da idade e não estão marcadas (falta_marcar), as próximas, com a data, e as tomadas. A conta segue o calendário do SUS de ${ANO}, pela data de nascimento; não vale para gestante nem para quem tem doença crônica. Quem decide a dose é o posto ou o médico: diga isso ao responder.`,
+      `As vacinas de cada pessoa e pet no CronologIA: as que passaram da idade e não estão marcadas (falta_marcar), as próximas, com a data, e as tomadas. A conta segue o calendário do SUS, pela data de nascimento; não vale para gestante nem para quem tem doença crônica. Quem decide a dose é o posto ou o médico: diga isso ao responder.`,
     entrada: obj({ pessoa: { type: "string", description: "O nome da pessoa ou do pet. Sem ele, todos." } }),
   },
   {
@@ -1683,7 +1683,7 @@ export class Ferramentas {
     const nomes = linha(a.pessoa, 40) ? [this._deCasa(a.pessoa)] : this._pessoas(true);
     const texto = (d) => ({ id: d.id, vacina: d.nome, ...(d.dose ? { dose: d.dose } : {}) });
     return json({
-      calendario: `SUS ${ANO}`,
+      calendario: `SUS, ${calendarVersion()}`,
       pessoas: nomes.map((nome) => {
         const p = people[nome] || {};
         const l = dosesDe(p, hoje);

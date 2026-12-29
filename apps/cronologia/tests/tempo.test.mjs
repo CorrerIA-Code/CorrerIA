@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { REGIOES, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "../rootfs/app/integrations/inmet.js";
+import { REGIOES, checkFeed, lerAvisos, linkDoAviso, nomeDoAviso, quandoAviso, ufDe } from "../rootfs/app/integrations/inmet.js";
 import { pelaInternet, tempoDoEvento, tempoTexto } from "../rootfs/app/helpers/tempo-evento.js";
 import { Tempo, acharTempo } from "../rootfs/app/integrations/tempo.js";
 import { AgendaAvisa } from "../rootfs/app/services/agenda-avisa.js";
@@ -32,6 +32,14 @@ describe("os avisos do INMET", () => {
     assert.deepEqual(lerAvisos(""), []);
     assert.deepEqual(lerAvisos(null), []);
     assert.deepEqual(lerAvisos("<item><description></description></item>"), []);
+  });
+  it("a lista que mudou de jeito não vira «nenhum aviso»; o dia sem avisos vale", () => {
+    checkFeed(rss());
+    checkFeed(rss({ id: 1 }, { status: "Cancel" }));
+    assert.throws(() => checkFeed("<html>Fora do ar</html>"), /não veio/);
+    assert.throws(() => checkFeed(null), /não veio/);
+    assert.throws(() => checkFeed(rss({ id: 1 }).replaceAll("Severidade", "Gravidade")), /mudou de formato/);
+    assert.throws(() => checkFeed(rss({ id: 1, area: "Região Imediata de Porangatu" })), /nomes das regiões/);
   });
   it("as regiões são as 137 do IBGE, sem nome repetido, cada uma no seu estado", () => {
     const todas = Object.values(REGIOES).flatMap((l) => l.slice(1));
@@ -338,6 +346,19 @@ describe("os alertas da Defesa Civil no app", () => {
     down = "metadados";
     await tick(at(11, 2));
     assert.deepEqual(tempo.indice(at(11, 2)).avisos.map((a) => a.id), ["2"]);
+  });
+  it("sem uma leitura boa há mais de 6 horas, o Agora diz de quem são os avisos que não chegam", async () => {
+    await tick(at(10));
+    down = "alertas";
+    await tick(at(10, 31));
+    assert.equal(tempo.indice(at(15)).silent, undefined);
+    assert.deepEqual(tempo.indice(at(17)).silent, ["da Defesa Civil"]);
+    down = "http";
+    await tick(at(17));
+    assert.deepEqual(tempo.indice(at(17)).silent, ["do INMET", "da Defesa Civil"]);
+    down = "";
+    await tick(at(17, 6));
+    assert.equal(tempo.indice(at(17, 6)).silent, undefined, "voltou");
   });
   it("fora do ar: o registro diz uma vez, a lista de antes vale e a tela avisa depois de 3 horas; trocar de cidade zera", async () => {
     alerts = [alert("1", at(9), at(20))];

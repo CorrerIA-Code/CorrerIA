@@ -43,7 +43,7 @@ async def body(r, p):
         F('POST', 'nfce/abrir$', { em_cache: true, nota: NOTA({ ean_achados: 1 }) }); await nf('ir-chrome'); res.push(oks()); await nf('voltar'); res.push(!!topo().querySelector('#nfce-url'));
         // o código de um produto da casa abre o consumível dele; sem os consumíveis, diz o que é
         T.S.settings.consumiveis = false; await poe('#nfce-url', EAN); await nf('ir-chrome'); res.push(erro()); T.S.settings.consumiveis = true; await nf('ir-chrome'); await dorme(250); res.push(/Café Exemplo/.test(document.body.textContent), !!(topo() && topo().querySelector('#nfce-url'))); await fecha(); await fecha(); return res"""),
-         ["Cole o link do QR Code ou os 44 números da nota.", "Esta nota não existe.", ["Esta nota já estava guardada."], True, "Este código é de um produto, e não de uma nota fiscal.", True, False], "o começo: sem o link, o código de um produto e a nota guardada")
+         ["Cole o link do QR Code ou a chave de 44 caracteres da nota.", "Esta nota não existe.", ["Esta nota já estava guardada."], True, "Este código é de um produto, e não de uma nota fiscal.", True, False], "o começo: sem o link, o código de um produto e a nota guardada")
 
     # -- o Chrome virtual: liga, abre, lê
     r.eq(await js("""const res = []; zera(); let ligou = 0; ESTADO.chrome.pronto = false; const abriu = []; F('POST', 'nfce/ligar$', () => { ligou++; return { pronto: false }; }); F('POST', 'nfce/abrir$', (b) => { abriu.push(b.url); return abriu.length === 1 ? { aguardando: true, chave: K, modelo: '65', url: K, tela: '/tela-inventada' } : {}; });

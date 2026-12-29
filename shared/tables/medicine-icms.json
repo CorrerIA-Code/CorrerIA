@@ -1,0 +1,39 @@
+{
+"name": "medicine-icms",
+"updated": "2026-12-29",
+"source": "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos",
+"about": "O ICMS dos remédios em cada estado, como as colunas da planilha da CMED: qual coluna do preço máximo vale. desde: a partir de que dia. generico: só o dos genéricos.",
+"data": {
+"geral": [
+{"uf": "AC", "desde": "2026-01-01", "icms": "19"},
+{"uf": "AL", "desde": "2026-01-01", "icms": "20.5"},
+{"uf": "AM", "desde": "2026-01-01", "icms": "20"},
+{"uf": "AP", "desde": "2026-01-01", "icms": "18"},
+{"uf": "BA", "desde": "2026-01-01", "icms": "20.5"},
+{"uf": "CE", "desde": "2026-01-01", "icms": "20"},
+{"uf": "DF", "desde": "2026-01-01", "icms": "17"},
+{"uf": "ES", "desde": "2026-01-01", "icms": "17"},
+{"uf": "GO", "desde": "2026-01-01", "icms": "19"},
+{"uf": "MA", "desde": "2026-01-01", "icms": "23"},
+{"uf": "MG", "desde": "2026-01-01", "icms": "18"},
+{"uf": "MS", "desde": "2026-01-01", "icms": "17"},
+{"uf": "MT", "desde": "2026-01-01", "icms": "17"},
+{"uf": "PA", "desde": "2026-01-01", "icms": "19"},
+{"uf": "PB", "desde": "2026-01-01", "icms": "20"},
+{"uf": "PE", "desde": "2026-01-01", "icms": "20.5"},
+{"uf": "PI", "desde": "2026-01-01", "icms": "22.5"},
+{"uf": "PR", "desde": "2026-01-01", "icms": "19.5"},
+{"uf": "RJ", "desde": "2026-01-01", "icms": "22"},
+{"uf": "RN", "desde": "2026-01-01", "icms": "20"},
+{"uf": "RO", "desde": "2026-01-01", "icms": "19.5"},
+{"uf": "RR", "desde": "2026-01-01", "icms": "20"},
+{"uf": "RS", "desde": "2026-01-01", "icms": "17"},
+{"uf": "SC", "desde": "2026-01-01", "icms": "17"},
+{"uf": "SE", "desde": "2026-01-01", "icms": "19"},
+{"uf": "SP", "desde": "2026-01-01", "icms": "18"},
+{"uf": "TO", "desde": "2026-01-01", "icms": "20"}],
+"generico": [
+{"uf": "MG", "desde": "2026-01-01", "icms": "12"},
+{"uf": "SP", "desde": "2026-01-01", "icms": "12"}]
+}
+}

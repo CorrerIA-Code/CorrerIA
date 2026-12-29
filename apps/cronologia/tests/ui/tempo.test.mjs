@@ -95,6 +95,12 @@ describe("os avisos do INMET", () => {
     assert.ok(grave.includes(linkDoAviso({ id: "7" })));
     assert.equal((await novoApp({ avisos: undefined }))._renderTempoAvisos().length, 0);
   });
+  it("os avisos que não chegam há horas também aparecem no Agora", async () => {
+    const app = await novoApp({ silent: ["do INMET", "da Defesa Civil"] });
+    const [faixa, ...resto] = app._renderTempoAvisos();
+    assert.deepEqual(resto, []);
+    assert.match(nada(faixa), /^Os avisos de tempo não estão chegando Os do INMET e os da Defesa Civil .*mais de 6 horas.* Ver no INMET$/);
+  });
   it("o da Defesa Civil diz o que fazer, quem mandou e leva à página do governo", async () => {
     const app = await novoApp();
     app._home.tempo.avisos = [aviso(app, { fonte: "defesa", evento: "Vendaval", texto: "Ventos de 90 km/h.", fazer: "Ligue 199.", quem: "Defesa Civil de Goiás" })];

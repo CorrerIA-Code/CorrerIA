@@ -66,6 +66,23 @@ class TestEnderecoEChave(unittest.TestCase):
         self.assertEqual(nfce._url_segura("https://8.8.8.8/nfce"), "https://8.8.8.8/nfce")
         self.assertEqual(nfce._url_segura("https://nfce.exemplo.invalid/q?p=1"), "https://nfce.exemplo.invalid/q?p=1")
 
+    def test_a_chave_de_uma_empresa_com_letras_no_cnpj(self):
+        def key(modelo="65", cnpj="12ABC34501DE35"):
+            base = "42" + "2612" + cnpj + modelo + "002000012345" + "100012345"
+            return next(base + str(d) for d in range(10) if nfce.key_digit_ok(base + str(d)))
+        k = key()
+        self.assertEqual((len(k), nfce.access_key(k), nfce.access_key(k.lower())), (44, k, k))
+        self.assertTrue(nfce.key_digit_ok("35080599999090910270550010000000015180051273"), "a do manual da NF-e, só com números")
+        espacos = " ".join(k[i:i + 4] for i in range(0, 44, 4))
+        self.assertEqual(nfce.access_key(espacos), k)
+        self.assertEqual(nfce.normalizar_destino(espacos), {"url": nfce.PORTAIS_UF["42"], "chave": k, "modelo": "65"})
+        self.assertEqual(nfce.normalizar_destino(key("55"))["url"], nfce.PORTAL_NFE_NACIONAL)
+        self.assertEqual(nfce.normalizar_destino(f"https://sat.sef.sc.gov.br/nfce/consulta?p={k}|2|1|1|{'AB12' * 10}")["chave"], k)
+        errada = k[:43] + str((int(k[43]) + 1) % 10)
+        self.assertEqual(nfce.access_key(errada), "", "com letras, só vale com o dígito certo")
+        self.assertRaises(ValueError, nfce.normalizar_destino, errada)
+        self.assertEqual(nfce.access_key("PROMOCAO DE NATAL COM 50% EM TODA A LOJA ATE O DIA 31/12/2026 OK"), "")
+
     def test_normalizar_destino_link_e_chave(self):
         with self.assertRaises(ValueError):
             nfce.normalizar_destino("   ")
@@ -84,7 +101,7 @@ class TestEnderecoEChave(unittest.TestCase):
         self.assertEqual(d["url"], nfce.PORTAL_NFE_NACIONAL)
         d = nfce.normalizar_destino(chave("35", "55"))
         self.assertEqual((d["url"], d["modelo"]), (nfce.PORTAL_NFE_NACIONAL, "55"))
-        self.assertEqual(nfce._formatar_chave("123"), "")
+        self.assertEqual(nfce.access_key("123"), "")
 
 
 class TestNumerosNomesEPagamento(unittest.TestCase):

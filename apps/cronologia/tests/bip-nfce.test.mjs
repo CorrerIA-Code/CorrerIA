@@ -7,11 +7,11 @@ globalThis.location = new URL("http://casa.exemplo/?painel=1&conversa=1");
 await import("./_lit.mjs");
 const { BarcodeMixin } = await import("../frontend/src/core/barcode.js");
 
-/** Uma chave de 44 números com o último certo. */
-function chave(mod = "65", mes = "11") {
-  const base = `3526${mes}00000000000000${mod}001000000001100000001`.padEnd(43, "7").slice(0, 43);
+/** Uma chave de acesso com o último número certo. */
+function chave(mod = "65", mes = "11", cnpj = "00000000000000") {
+  const base = `3526${mes}${cnpj}${mod}001000000001100000001`.padEnd(43, "7").slice(0, 43);
   let soma = 0;
-  [...base].reverse().forEach((n, i) => (soma += Number(n) * (2 + (i % 8))));
+  [...base].reverse().forEach((n, i) => (soma += (n.charCodeAt(0) - 48) * (2 + (i % 8))));
   return base + (soma % 11 < 2 ? 0 : 11 - (soma % 11));
 }
 const CUPOM = chave();
@@ -51,6 +51,16 @@ describe("o cupom lido", () => {
     const qr = "https://www.sefaz.exemplo/nfce?p=1|2|3";
     bipa(t, [...qr, "Tab"]);
     assert.deepEqual(t.foi[1], ["nfce", { texto: qr }]);
+  });
+
+  it("a chave de uma empresa com letras no CNPJ também, na nota e no endereço", () => {
+    const letras = chave("65", "11", "12ABC34501DE35");
+    const t = tela();
+    bipa(t, [...letras, "Enter"]);
+    assert.deepEqual(t.foi, [["nfce", { texto: letras }]]);
+    assert.equal(t._ehCupomNfce(letras.replace(/(.{4})/g, "$1 ")), true);
+    assert.equal(t._ehCupomNfce(`https://sat.exemplo/${letras}`), true);
+    assert.equal(t._ehCupomNfce(letras.slice(0, 43) + ((Number(letras[43]) + 1) % 10)), false);
   });
 
   it("o que não é um cupom não sai da tela", () => {

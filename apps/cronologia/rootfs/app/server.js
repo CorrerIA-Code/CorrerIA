@@ -22,10 +22,10 @@ import { allowed, encerraCom, log, parseUrl, SEC_HEADERS, semEndereco } from "./
 import { ouveTelas } from "./shared/session.js";
 import {
   DEV, PORT, TOKEN, SHARE_DIR, store, resolviaOn, MEMORIA_ARQ, ha, acesso, usuarioDe, semHA, pedido, voice, usage, ai, calStates,
-  homeWatchers, mandaHome, arquivos, feriadosApi, feriadosOn,
+  homeWatchers, mandaHome, arquivos, feriadosApi, feriadosOn, tables, TABLE_TITLES, vaccinesOn,
 } from "./services/context.js";
 import {
-  gerencia, odisseia, noites, compras, todos, home, mirror, buscarFeriados, correria, awayCal, apagados, ferramentas, voos,
+  gerencia, odisseia, noites, compras, todos, home, mirror, buscarFeriados, refreshTables, correria, awayCal, apagados, ferramentas, voos,
 } from "./services/wiring.js";
 import { telaPath, publishPresence } from "./integrations/presence.js";
 import {
@@ -80,6 +80,8 @@ home.diarista.limpeza = new Limpeza({ shareDir: SHARE_DIR, log });
 home.preparos.ligado = () => resolviaOn() && store.data.app.preparar_on === true;
 feriadosApi.carregar();
 home.feriados = () => (feriadosOn() ? feriadosApi.paraTela() : {});
+home.vaccineCalendar = () => (vaccinesOn() ? tables.data("vaccines") : null);
+home.tables = () => (vaccinesOn() ? tables.list(TABLE_TITLES) : []);
 // The Claude and the Gemini of the CorrerIA in the AI selects, with this option on (shared/correria.js)
 ai.correria = correria;
 // The Gemini and the ChatGPT of the CorrerIA in the Falar too, for who chooses it (shared/voice.js)
@@ -214,6 +216,8 @@ setTimeout(() => voos.atualizarTodos({ soAtivos: true }).catch(() => {}), 120 * 
 setInterval(() => voos.atualizarTodos({ soAtivos: true }).catch(() => {}), 15 * 60 * 1000);
 setTimeout(buscarFeriados, Number(process.env.CRONOLOGIA_FERIADOS_MS) || 20 * 1000); // o env: só nos testes
 setInterval(buscarFeriados, 6 * 3600 * 1000);
+setTimeout(refreshTables, 60 * 1000);
+setInterval(refreshTables, 3600 * 1000);
 setTimeout(fecharHistorico, Number(process.env.CRONOLOGIA_HISTORICO_MS) || 30 * 1000); // o env: só nos testes
 setInterval(fecharHistorico, 3600 * 1000);
 // Criar backup sozinho, um minuto depois de abrir e de hora em hora (o env: só nos testes, a primeira vez e as outras)

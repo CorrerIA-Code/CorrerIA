@@ -2,6 +2,7 @@
 import { recusa } from "../shared/administra.js";
 import { falhaDoPrograma } from "../shared/falha.js";
 import { default as path } from "node:path";
+import { fileURLToPath } from "node:url";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { HAClient, HA_FORA, pedidoDaTela } from "../shared/ha.js";
 import { Store } from "../data/store.js";
@@ -9,6 +10,8 @@ import { AI } from "../ai/ai.js";
 import { AiUsage } from "../shared/usage.js";
 import { Historico } from "../data/historico.js";
 import { FeriadosApi } from "../shared/feriados-api.js";
+import { LiveTables } from "../shared/live-tables.js";
+import { checkCalendar, useCalendar } from "./vacinas-regras.js";
 import { Memoria } from "../integrations/memoria.js";
 import { Folhas } from "../shared/folhas.js";
 import { Backups } from "../data/data.js";
@@ -28,7 +31,21 @@ const MEDIA_DIR = process.env.MEDIA_DIR || "/media";
 export const SHARE_DIR = process.env.SHARE_DIR || "/share";
 export const MAX_UPLOAD = 30 * 1024 * 1024;
 
+// As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas
+export const tables = new LiveTables({
+  valid: { vaccines: checkCalendar },
+  bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
+  saved: path.join(DATA_DIR, "tabelas"),
+  log,
+  changed: () => useCalendar(tables.data("vaccines")),
+});
+useCalendar(tables.data("vaccines"));
+/** Dados › Tabelas: o nome de cada uma para a pessoa. */
+export const TABLE_TITLES = { vaccines: "Calendário de vacinas do SUS" };
+
 export const store = new Store(DATA_DIR, log);
+/** Opções › Família › Vacinas: desligada, nenhum pedido sai. */
+export const vaccinesOn = () => !!(store.data.app.vacinas && store.data.app.vacinas.on);
 // Mais › Configurações › Integrações: the ResolvIA and the GerencIA are off until turned on there
 export const resolviaOn = () => store.data.app.resolvia_on === true;
 export const gerenciaOn = () => store.data.app.gerencia_on === true;

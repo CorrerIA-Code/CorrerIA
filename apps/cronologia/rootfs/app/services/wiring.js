@@ -28,7 +28,7 @@ import { lembrarDe, nextSensor } from "./alerts.js";
 import { indicadoresAgora } from "./month-history.js";
 import {
   PORT, HA_REST, TOKEN, DATA_DIR, SHARE_DIR, store, resolviaOn, gerenciaOn, correriaOn, odisseiaOn, ha, dizer, ai, calStates, homeWatchers,
-  mandaHome, folhas, arquivos, feriadosApi, feriadosOn,
+  mandaHome, folhas, arquivos, feriadosApi, feriadosOn, tables, vaccinesOn,
 } from "./context.js";
 
 const pushHome = (index) => {
@@ -55,6 +55,12 @@ export const buscarFeriados = () =>
     .atualizar()
     .then((novos) => novos.length && home.changed())
     .catch((err) => log.warn(`Feriados: ${err.message}`));
+/** As tabelas que mudam por fora: uma vez por semana, só com as vacinas ligadas. */
+export const refreshTables = () =>
+  !vaccinesOn() ? Promise.resolve() : tables
+    .refresh()
+    .then(({ changed }) => changed.length && home.changed())
+    .catch((err) => log.warn(`Tabelas: ${err.message}`));
 // CorrerIA: share/cronologia/correria.json and the key of /api/integracao/ferramentas; the screen shows the last use
 export const correria = new Correria({
   about: { app: "cronologia", nome: "CronologIA", assunto: "agenda da família: compromissos, rotinas da casa, remédios, contas, manutenção e recompensas" },

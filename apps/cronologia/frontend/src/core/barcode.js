@@ -1,6 +1,9 @@
 // O leitor de código de barras (a pistola) e os atalhos do teclado. Mixed into <cronologia-app>.
 import { EMBED_CHAT } from "./keys.js";
 
+/** A chave de acesso de uma nota; desde julho de 2026, com letras nas 12 primeiras posições do CNPJ. No dígito, cada letra vale o código dela menos 48. */
+const NFCE_KEY = /\d{6}[0-9A-Z]{12}\d{26}/;
+
 export const BarcodeMixin = (Base) => class extends Base {
   /** Na Tela cheia do CorrerIA (?painel=1), captura bip de leitor QR/código de barras NF-e/NFC-e mesmo sem campo focado. */
   _bipLimpar() {
@@ -14,20 +17,20 @@ export const BarcodeMixin = (Base) => class extends Base {
     const t = String(texto || "").trim();
     if (!t || /\n/.test(t)) return false;
     const chOk = (ch) => {
-      if (!/^\d{44}$/.test(ch)) return false;
+      if (ch.length !== 44 || !NFCE_KEY.test(ch)) return false;
       const uf = Number(ch.slice(0, 2)), mes = Number(ch.slice(4, 6)), mod = ch.slice(20, 22);
       if (uf < 11 || uf > 53 || mes < 1 || mes > 12 || (mod !== "55" && mod !== "65")) return false;
       let soma = 0, peso = 2;
-      for (let i = 42; i >= 0; i--) { soma += Number(ch[i]) * peso; peso = peso === 9 ? 2 : peso + 1; }
+      for (let i = 42; i >= 0; i--) { soma += (ch.charCodeAt(i) - 48) * peso; peso = peso === 9 ? 2 : peso + 1; }
       const r = soma % 11;
       return (r < 2 ? 0 : 11 - r) === Number(ch[43]);
     };
     if (/^https?:\/\/\S+$/i.test(t)) {
-      const m = t.match(/\d{44}/);
+      const m = t.toUpperCase().match(NFCE_KEY);
       if (m && chOk(m[0])) return true;
       return /(?:sefaz|sef\.|fazenda|nfe|nfce|sat\.)/i.test(t) && /[?&](?:p|chNFe|chave)=/i.test(t);
     }
-    return /^[\d\s.\-/]+$/.test(t) && chOk(t.replace(/\D/g, ""));
+    return /^[\dA-Z\s.\-/]+$/i.test(t) && chOk(t.replace(/[\s.\-/]/g, "").toUpperCase());
   }
 
   _onBipNfce = (e) => {

@@ -1,0 +1,127 @@
+"""As tabelas que mudam por fora (python/live_tables.py): a mais nova vale, a que não confere não entra, e sem internet fica a que estava. E as que vão
+com os módulos (tables/) têm a forma que cada um espera."""
+import contextlib
+import datetime
+import http.server
+import json
+import os
+import tempfile
+import threading
+import unittest
+
+from shared import internet, live_tables
+
+SHARED = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DAY = 86400
+NOW = datetime.datetime(2026, 12, 29, 12).timestamp()
+
+
+def table(updated, value, name="taxes"):
+    return {"name": name, "updated": updated, "source": "https://exemplo.org", "data": {"value": value}}
+
+
+def valid(data):
+    if not isinstance(data, dict) or not isinstance(data.get("value"), int):
+        raise ValueError("o valor")
+
+
+class LiveTablesTest(unittest.TestCase):
+    def setUp(self):
+        internet.REDE_LOCAL_TESTE = True
+        self.addCleanup(setattr, internet, "REDE_LOCAL_TESTE", False)
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.bundled, self.saved = os.path.join(self.folder.name, "a"), os.path.join(self.folder.name, "b")
+        os.makedirs(self.bundled)
+        self.write(self.bundled, table("2026-12-01", 1))
+        self.reply, self.asked, self.now, self.said, self.changed = table("2026-12-20", 2), [], NOW, [], []
+        test = self
+
+        class Site(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                test.asked.append((self.path, dict(self.headers)))
+                body = test.reply if isinstance(test.reply, bytes) else json.dumps(test.reply).encode()
+                self.send_response(404 if test.reply is None else 200)
+                self.end_headers()
+                with contextlib.suppress(OSError):
+                    self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+        site = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        threading.Thread(target=site.serve_forever, daemon=True).start()
+        self.addCleanup(site.server_close)
+        self.addCleanup(site.shutdown)
+        self.base = f"http://127.0.0.1:{site.server_address[1]}"
+
+    def write(self, folder, t):
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "taxes.json"), "w", encoding="utf-8") as f:
+            json.dump(t, f)
+
+    def tables(self):
+        return live_tables.LiveTables({"taxes": valid}, self.bundled, self.saved, log=lambda *a: self.said.append(" ".join(a)), changed=self.changed.append,
+                                    base=self.base, clock=lambda: self.now)
+
+    def test_a_do_modulo_vale_ate_vir_uma_mais_nova(self):
+        t = self.tables()
+        self.assertEqual((t.data("taxes"), t.updated("taxes")), ({"value": 1}, "2026-12-01"))
+        self.assertEqual(t.refresh(), {"changed": ["taxes"], "failed": []})
+        self.assertEqual(t.list({"taxes": "Impostos"}), [{"nome": "Impostos", "conferida": "2026-12-20", "fonte": "https://exemplo.org"}])
+        self.assertEqual((t.data("taxes"), self.changed), ({"value": 2}, ["taxes"]))
+        self.assertEqual(self.asked[0][0], "/taxes.json")
+        self.assertNotIn("Cookie", self.asked[0][1])
+        self.assertEqual(self.tables().data("taxes"), {"value": 2}, "depois de reiniciar, a baixada continua valendo")
+
+    def test_uma_vez_por_semana_e_de_novo_em_6_horas_quando_falha(self):
+        t = self.tables()
+        t.refresh()
+        os.utime(os.path.join(self.saved, "taxes.json"), (NOW, NOW))
+        for self.now in (NOW + 6 * DAY, NOW + 6.9 * DAY):
+            self.assertEqual((t.refresh(), self.tables().refresh()), ({"changed": [], "failed": []},) * 2)
+        self.assertEqual(len(self.asked), 1)
+        self.now, self.reply = NOW + 7 * DAY, None
+        t.refresh()
+        self.now += 5 * 3600
+        t.refresh()
+        self.assertEqual(len(self.asked), 2, "falhou há menos de 6 horas")
+        self.now += 3600
+        t.refresh()
+        self.assertEqual(len(self.asked), 3)
+        self.assertEqual(t.data("taxes"), {"value": 2})
+        self.assertIn("fica a de 2026-12-20", self.said[-1])
+
+    def test_a_que_nao_confere_nao_entra(self):
+        t = self.tables()
+        for self.reply in (table("2026-12-20", "2"), table("2027-01-20", 2), table("ontem", 2), table("2026-12-20", 2, "outra"), b"<html>", b"[]", b" " * (3 * 1024 * 1024)):
+            self.assertEqual(t.refresh(force=True), {"changed": [], "failed": ["taxes"]})
+            self.assertEqual(t.data("taxes"), {"value": 1})
+        self.assertFalse(os.path.exists(os.path.join(self.saved, "taxes.json")))
+        self.reply = table("2026-11-01", 9)
+        self.assertEqual(t.refresh(force=True), {"changed": [], "failed": []}, "a mais velha não troca a do módulo")
+        self.assertEqual(t.data("taxes"), {"value": 1})
+
+    def test_o_modulo_novo_traz_uma_mais_nova_do_que_a_baixada(self):
+        self.write(self.saved, table("2026-11-01", 9))
+        self.assertEqual(self.tables().data("taxes"), {"value": 1})
+        with open(os.path.join(self.saved, "taxes.json"), "w", encoding="utf-8") as f:
+            f.write("{")
+        self.assertEqual(self.tables().data("taxes"), {"value": 1}, "um arquivo estragado não derruba o módulo")
+
+
+class BundledTest(unittest.TestCase):
+    def test_cada_tabela_diz_o_nome_o_dia_e_a_fonte(self):
+        folder = os.path.join(SHARED, "tables")
+        names = sorted(os.listdir(folder))
+        self.assertGreaterEqual(len(names), 4)
+        for n in names:
+            with self.subTest(n), open(os.path.join(folder, n), encoding="utf-8") as f:
+                t = json.load(f)
+                self.assertEqual(t["name"] + ".json", n)
+                datetime.date.fromisoformat(t["updated"])
+                self.assertRegex(t["source"], r"^https://[^/]+\.gov\.br/")
+                self.assertTrue(t["about"])
+
+
+if __name__ == "__main__":
+    unittest.main()

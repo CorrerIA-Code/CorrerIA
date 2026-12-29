@@ -248,7 +248,7 @@ class NaConversa(ComServidor):
         self.assertTrue(self.f.tem())
         r = self.pergunta("quais automações eu tenho no Home Assistant?", self.chama("list_automations"), {"resposta": "Você tem uma."})
         self.assertEqual((r["resposta"], r["apps"], len(self.s.usos())), ("Você tem uma.", ["Home Assistant"], 1))
-        self.assertIn("um serviço de fora da família", self.pedidos[0])
+        self.assertIn("um serviço de fora do CorrerIA", self.pedidos[0])
         ligar = self.chama("hass_turn_on", "Ligar a luz da sala", name="Luz da sala")
         r = self.pergunta("liga a luz da sala", ligar)
         self.assertEqual((r["pendente"][0]["resumo"], len(self.s.usos())), ("Ligar a luz da sala", 1), "de início, espera o Sim")

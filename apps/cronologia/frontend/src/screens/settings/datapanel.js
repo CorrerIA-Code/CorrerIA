@@ -5,6 +5,7 @@ import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { plural, clip, hm, ymd, parseWhen, rruleLabel, freqOf, weekDaysOf, withWeekDays } from "../../helpers/util.js";
 import { DataPanelBase } from "../../shared/data-panel.js";
+import { dataBR } from "../../../../rootfs/app/services/vacinas-regras.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
@@ -65,7 +66,7 @@ export const DataMixin = (Base) =>
           ["archive", "Tudo (ZIP)", "Os dados do CronologIA, os eventos de cada calendário em .ics e as planilhas de eventos e pontos num arquivo só. As chaves das Integrações não vão junto.", ["zip", "Baixar ZIP"]],
         ],
         apagados: "Os itens apagados ficam aqui por 30 dias.",
-        mais: this._cartaoCopias(),
+        mais: html`${this._cartaoCopias()}${this._tablesCard()}`,
         importar: {
           id: "importar",
           lead: "Um .zip ou .json exportado pelo CronologIA, ou um .ics com eventos, como um convite ou outra agenda.",
@@ -77,6 +78,32 @@ export const DataMixin = (Base) =>
         arquivo: ".zip,.json,application/zip,application/json",
       };
     }
+
+    /** O que muda por lei ou pelo governo, e vem de fora sozinho (shared/live-tables.js). Sem nada que use uma tabela, não aparece. */
+    _tablesCard() {
+      const tables = this._ix().tables || [];
+      if (!tables.length) return nothing;
+      const busy = this._dadosIndo === "tables";
+      return html`<div class="panel" id="tabelas">
+        ${this._secHead("sheet", "Tabelas", "O que muda por decisão do governo. O CronologIA busca a versão nova toda semana.")}
+        <ul class="opts">${tables.map((t) => html`<li><div class="ot"><b>${t.nome}</b><span>Conferida em ${dataBR(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer">Ver a fonte</a></span></div></li>`)}</ul>
+        <div class="btn-row sec-actions"><button class="btn outline sm" ?disabled=${busy} @click=${() => this._refreshTables()}>${icon("rotate-cw")}${busy ? "Buscando…" : "Atualizar agora"}</button></div>
+      </div>`;
+    }
+
+    async _refreshTables() {
+      this._dadosIndo = "tables";
+      try {
+        const { changed, failed, tables } = await this.api.refreshTables();
+        this._home = { ...this._ix(), tables };
+        this._showToast(failed ? "Não consegui buscar agora. Continua valendo a tabela que está aqui." : changed.length ? `Tabela nova: ${changed.join(", ")}` : "As tabelas já estão em dia");
+      } catch (err) {
+        this._showToast(err.message);
+      } finally {
+        this._dadosIndo = null;
+      }
+    }
+
     _confirmErase() {
       return this._confirmReset();
     }

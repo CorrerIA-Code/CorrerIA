@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.251.0
+
+- **Nota fiscal**: entra também a de empresa nova, com letras no CNPJ, pela chave, pelo leitor de código de barras e pelo link. Uma nota já lida não entra duas vezes.
+
 ## 1.250.0
 
 - **Colar mensagem**, no Novo item: cole «chegou a cafeteira, 350 reais, na cozinha», e a IA preenche o nome, os detalhes, a categoria, o valor, o cômodo e o dia em que chegou. Você confere antes de adicionar, e o **Desfazer** volta tudo.

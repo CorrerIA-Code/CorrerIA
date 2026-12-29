@@ -66,6 +66,16 @@ describe("accessibility: a janela", () => {
     await Promise.resolve();
     assert.equal($("#w1").querySelector("h3").id, $("#w1").getAttribute("aria-labelledby"));
   });
+  it("num navegador antigo, sem o CSS.escape, o nome que já aponta para o título fica", () => {
+    const { CSS } = globalThis;
+    delete globalThis.CSS;
+    try {
+      const { $ } = open(`<div class="sheet" id="old" role="dialog" aria-labelledby="own"><h2>Outro</h2><p id="own">Nova tarefa</p></div>`);
+      assert.equal($("#old").getAttribute("aria-labelledby"), "own");
+    } finally {
+      globalThis.CSS = CSS;
+    }
+  });
   it("sem título, continua sem nome (o teste da tela acusa)", () => {
     const { $ } = open(`<div class="sheet" role="dialog"><p>Texto</p></div>`);
     assert.equal($(".sheet").getAttribute("aria-labelledby"), null);
