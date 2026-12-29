@@ -330,7 +330,9 @@ class TestSaldoEPatrimonioComOSinal(_Graficos):
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#g-resumo .g-num-neg')).color"), cor, "a mesma cor do sinal")
         self.ir("inicio")
         self.assertEqual(self.texto("#fim-mes .fim-neg.ruim"), "O caixa fica negativo em 20/11")
-        self.assertEqual(self.js("getComputedStyle(document.querySelector('#fim-mes .fim-neg')).color"), cor)
+        inks = self.js("""(() => { const card = document.querySelector('#fim-mes'), i = document.createElement('i'); i.style.color = 'var(--danger-ink)'; card.append(i);
+          const ink = getComputedStyle(i).color; i.remove(); return [getComputedStyle(card.querySelector('.fim-neg')).color, ink]; })()""")
+        self.assertEqual(inks[0], inks[1], "em cima do vermelho clarinho, o vermelho das letras")
         self.assertEqual(self.conta("#fim-mes .fim-neg svg"), 1, "com o ícone de alerta")
         self.ir("investimentos")
         self.assertEqual(self.conta("#inv-evolucao .g-txt"), 0, "sem histórico, sem a frase")

@@ -92,8 +92,9 @@ async def main():
                 href = await bloco.locator("li a.i-chip").nth(0).get_attribute("href")
                 check(href and href.startswith("http") and "giassi" in href and await bloco.locator("li a").nth(0).get_attribute("target") == "_blank",
                       f"{tag}: cada loja abre o produto ({href})")
-                cor = await pg.evaluate("() => [getComputedStyle(document.querySelector('#deals .cmp-t')).color, getComputedStyle(document.querySelector('.off.num')).color]")
-                check(cor[0] == cor[1], f"{tag}: o aviso na cor das ofertas ({cor})")
+                cor = await pg.evaluate("""() => { const tone = (name) => { const i = document.createElement('i'); i.style.color = `var(${name})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+                  const of = (sel) => getComputedStyle(document.querySelector(sel)).color; return [of('#deals .cmp-t'), tone('--deal'), of('.off.num'), tone('--deal-ink')]; }""")
+                check(cor[0] == cor[1] and cor[2] == cor[3], f"{tag}: o aviso no vermelho das ofertas; a etiqueta, no das letras em cima do clarinho ({cor})")
                 check(await txt(cafe.locator('[data-act="comparar"]')) == "Comparar preço" and not await cafe.locator('[data-act="comparar"]').is_disabled(),
                       f"{tag}: o botão volta")
                 await espera(pg, "() => /mais barato em Giassi/.test(document.getElementById('toast').textContent)", 5000)

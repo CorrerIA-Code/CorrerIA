@@ -27,7 +27,7 @@ export const detailsStyles = css`
     display: grid;
     place-items: center;
     background: var(--cs, var(--rv-surface-2));
-    color: color-mix(in srgb, var(--ci, var(--rv-text)) 85%, var(--rv-text)); /* A letra da pessoa se lê também na linha tingida (era 4,1 no escuro) */
+    color: color-mix(in srgb, var(--ci, var(--rv-text)) 75%, var(--rv-text)); /* A letra da pessoa se lê também na linha atrasada (com 85%, 4,45 no escuro) */
     font-family: var(--rv-display);
     font-weight: 700;
     font-size: 17px;

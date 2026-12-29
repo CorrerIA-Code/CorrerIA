@@ -135,11 +135,7 @@ export const nowEventsStyles = css`
   }
   .ev-row.live {
     background: var(--cs);
-  }
-  .ev-row.live .ev-time small,
-  .ev-row.live .ev-sub,
-  .ev-row.live .ev-cal {
-    color: var(--rv-text-2);
+    --rv-muted: var(--rv-text-2); /* no fundo da cor do calendário, a letra cinza ficava fraca, também na linha já feita */
   }
   .now-line {
     display: flex;

@@ -15,7 +15,8 @@ LIT = {"text": "rv-text", "text-2": "rv-text-2", "muted": "rv-muted", "danger": 
 LIT_APPS = ("resolvia", "cronologia", "memoria")
 # o que tem outro tom de propósito: (o módulo, a variável, o valor) e o porquê
 ON_PURPOSE = {("inventaria", "ink", "#000"): "a folha impressa", ("inventaria", "ink-2", "#222"): "a folha impressa", ("inventaria", "muted", "#555"): "a folha impressa",
-              ("gerencia", "muted", "var(--text-2)"): "a linha marcada do Caixa, no fundo da cor do app: o cinza não se lia"}
+              ("gerencia", "muted", "var(--text-2)"): "a linha marcada do Caixa, no fundo da cor do app: o cinza não se lia",
+              ("cronologia", "rv-muted", "var(--rv-text-2)"): "a linha do que acontece agora, no fundo da cor do calendário: o cinza não se lia"}
 
 
 def read(path):
@@ -72,11 +73,13 @@ class DesignMd(unittest.TestCase):
                     special = {value for value in declared(css, name) if (app, name, value) in ON_PURPOSE}
                     used |= {(app, name, value) for value in special}
                     self.assertEqual(declared(css, name) - special, {f"var(--light-{tone})", f"var(--dark-{tone})"})
-        self.assertEqual(used, set(ON_PURPOSE), "o que não existe mais sai da lista")
         for app in LIT_APPS:
             with self.subTest(app=app):
                 self.assertIn("tonesStyles,", read(f"apps/{app}/frontend/src/styles/index.js"))
-                self.assertEqual({name: declared(sheets(app), name) for name in LIT.values() if declared(sheets(app), name)}, {})
+                own = {(app, name, value) for name in LIT.values() for value in declared(sheets(app), name)}
+                used |= own
+                self.assertEqual(own - set(ON_PURPOSE), set())
+        self.assertEqual(used, set(ON_PURPOSE), "o que não existe mais sai da lista")
 
     def test_the_ground_the_lines_and_the_corners_of_every_module(self):
         for app in (*WEB, *LIT_APPS):

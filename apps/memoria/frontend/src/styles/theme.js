@@ -166,7 +166,7 @@ export const themeStyles = css`
      do bloco rolava (ela não rola, e a folha fica com 170 px ou mais) */
   @media (max-height: 640px) {
     .detail-head h1 {
-      font-size: 34px;
+      font-size: 23px;
     }
   }
   .fit-title {

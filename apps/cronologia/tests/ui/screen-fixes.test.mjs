@@ -5,7 +5,7 @@ import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "../_source.mjs";
-import { contrast, themeColors } from "../_theme-colors.mjs";
+import { contrast, mix, rgb, themeColors } from "../_theme-colors.mjs";
 
 registerHooks({ load: (url, ctx, next) => (url.endsWith(".woff2") ? { format: "module", source: `export default ${JSON.stringify(url)};`, shortCircuit: true } : next(url, ctx)) });
 globalThis.__APP_VERSION__ = "0.0.0";
@@ -20,6 +20,7 @@ for (const [nome, fn] of Object.entries({ pushState: (s) => (history.state = s),
   if (typeof history[nome] !== "function") history[nome] = fn;
 const { render, text } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
+const { PALETTE } = await import("../../frontend/src/helpers/util.js");
 const { achadosEsquerda } = await import("../../frontend/src/screens/now/panel-rules.js");
 const { PainelMixin } = await import("../../frontend/src/screens/now/wall-panel.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
@@ -155,6 +156,18 @@ describe("1.221.0: os consertos das telas", () => {
           const ratio = contrast(color(`--rv-${letter}`), soft ? over(`--rv-${soft}`, color(behind)) : color(behind));
           assert.ok(ratio >= 4.5, `${dark ? "escuro" : "claro"}, --rv-${letter} em ${soft || behind}: ${ratio.toFixed(2)}`);
         }
+    }
+    // com a cor de cada pessoa ou calendário: a letra de quem fez, também numa linha atrasada, e as letras da linha que acontece agora
+    const share = Number(/\.qw-btn \{[^}]*color: color-mix\(in srgb, var\(--ci, var\(--rv-text\)\) (\d+)%, var\(--rv-text\)\);/.exec([EST, CAL].join("\n"))[1]) / 100;
+    assert.match(CAL, /\.ev-row\.live \{ background: var\(--cs\); --rv-muted: var\(--rv-text-2\);/);
+    for (const dark of [false, true]) {
+      const { color, over } = themeColors([EST, CAL].join("\n"), dark);
+      const [paper, strength] = [color("--rv-surface"), dark ? 0.18 : 0.15]; // a força do --cs, no colorVars
+      for (const c of PALETTE) {
+        const letter = mix(rgb(dark ? c.claro || c.fill : c.ink), color("--rv-text"), share);
+        const pairs = { "quem fez": [letter, mix(rgb(c.fill), over("--rv-late-soft", paper), strength)], "agora": [color("--rv-text-2"), mix(rgb(c.fill), paper, strength)] };
+        for (const [name, [a, b]] of Object.entries(pairs)) assert.ok(contrast(a, b) >= 4.5, `${dark ? "escuro" : "claro"}, ${name}, ${c.label}: ${contrast(a, b).toFixed(2)}`);
+      }
     }
     // nenhuma letra no cinza mais claro (2,3), e o verde das letras é o --rv-ok-ink
     const tudo = ["styles.js", "cal-styles.js", "wall-panel.js", "memoria-card.js", "about.js", "now-summary.js", "charts-report.js"].map((f) => semCodigo(css(f))).join(" ");

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.276.1
+
+- **Agora**, no tema escuro: a letra da pessoa ao lado de uma rotina atrasada ficou mais fácil de ler.
+
 ## 1.276.0
 
 - **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.

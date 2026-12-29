@@ -315,7 +315,7 @@ class TestInicio(TelaMais):
         self.assertEqual(self.textos("#fim-mes .fim-bk")[1], "Sai\nR$ 5.390")
         self.assertEqual(self.textos("#fim-mes .fim-b small")[1], "R$ 1.200 já saiu · R$ 190 a pagar · R$ 4.000 do dia a dia")
         self.assertTrue(self.js("document.querySelector('#fim-mes').classList.contains('falta')"))
-        self.assertTrue(self.pg.evaluate(f"({cor})('#fim-mes .fim-v', '--danger')"), "falta: o vermelho")
+        self.assertTrue(self.pg.evaluate(f"({cor})('#fim-mes .fim-v', '--danger-ink')"), "falta: o vermelho das letras, em cima do clarinho")
         self.assertEqual(self.js("document.querySelectorAll('#fim-mes .fim-trilho.dia, #fim-mes .fim-trilho .dia').length"), 1)
         # fecha pelo título; fechado, o resultado ao lado do nome
         self.assertFalse(self.visivel("#fim-mes .fim-rv"))

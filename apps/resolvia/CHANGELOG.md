@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.209.1
+
+- **Gráficos**: a linha e as barras do que vai bem têm o mesmo verde da frase de cima delas.
+
 ## 2.209.0
 
 - **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.

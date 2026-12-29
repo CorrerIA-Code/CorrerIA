@@ -38,7 +38,7 @@ FORA = """() => { const W = innerWidth, ruins = [];
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   if (document.documentElement.scrollWidth > W) ruins.push('página ' + document.documentElement.scrollWidth);
   return ruins.slice(0, 4); }"""
-VERMELHO = """e => { const p = document.createElement('i'); p.style.color = 'var(--deal)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return getComputedStyle(e).color === c; }"""
+VERMELHO = """e => { const p = document.createElement('i'); p.style.color = 'var(--deal-ink)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return getComputedStyle(e).color === c; }"""
 
 
 def prepara(lojas):

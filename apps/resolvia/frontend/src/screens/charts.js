@@ -688,9 +688,7 @@ export const chartStyles = `
   .k-house { --c: var(--g-later); }
   .k-ext { --c: var(--rv-ext); --cs: var(--rv-ext-soft); --ci: var(--rv-ext); }
   /* 2.159.0: os de tendência. Verde o que está bom, vermelho o que está ruim, cinza o resto (nunca a cor do app) */
-  :host { --g-ok: #1a7f37; } /* o das barras e das linhas; a letra é o --rv-ok */
-  :host([dark]) { --g-ok: #4ac26b; }
-  .k-feitas { --c: var(--g-ok); }
+  .k-feitas { --c: var(--rv-ok); }
   .k-criadas { --c: var(--g-later); }
   .k-novas { --c: var(--g-later); }
   .k-meio { --c: var(--g-today); }
@@ -706,7 +704,7 @@ export const chartStyles = `
   .g-lead { margin: 0 0 8px; font-size: 13.5px; color: var(--rv-muted); }
   .g-linha { position: relative; height: 120px; padding: 18px 0 0; border-bottom: 1px solid var(--rv-line); --c: var(--g-week); }
   .g-linha.ruim { --c: var(--rv-late); }
-  .g-linha.bom { --c: var(--g-ok); }
+  .g-linha.bom { --c: var(--rv-ok); }
   .g-linha svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .g-traco { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .g-area { fill: var(--c); opacity: 0.12; stroke: none; }

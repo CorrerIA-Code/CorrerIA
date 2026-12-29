@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.153.1
+
+- **Bloco com nome comprido**: num celular pequeno, a tela do bloco não rola mais.
+- **Adicionar link**, no celular: o teclado não abre mais sozinho.
+
 ## 1.153.0
 
 - **Falar**: embaixo do Gemini, a frase diz também o que o Google faz com o áudio no nível pago.

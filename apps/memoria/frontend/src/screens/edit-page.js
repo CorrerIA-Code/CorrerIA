@@ -152,7 +152,6 @@ export const EditPage = (Base) => class extends Base {
 
   _openLinkSheet(pageId) {
     this._openSubSheet("link", { page: pageId, url: "", name: "", error: "" });
-    this._cursorNo('.sheet textarea[aria-label="Link"]');
   }
 
   _renderLinkSheet() {

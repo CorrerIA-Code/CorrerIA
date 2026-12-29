@@ -64,7 +64,7 @@ class TestCaixaDoMes(TelaMais):
         self.assertEqual(self.linhas()[2][:2], ["Faltou", "R$ 2.200"])
         self.assertTrue(self.js("document.querySelector('#app .cx-card').classList.contains('falta')"))
         self.assertTrue(self.pg.evaluate(COR, ["#app .cxv-l.sob .cxv-v", "--danger"]))
-        self.assertTrue(self.pg.evaluate(COR, ["#app .cx-card .rot-ic", "--danger"]), "o ícone do título também")
+        self.assertTrue(self.pg.evaluate(COR, ["#app .cx-card .rot-ic", "--danger-ink"]), "o ícone do título também, em cima do vermelho clarinho")
 
     def test_numero_grande_cabe_em_320(self):
         lanc = [dict(LANC[0], valor=987654), dict(LANC[1], valor=123456)]
