@@ -1,6 +1,6 @@
 # MCP Brasil: a imagem do extra. O mcp-brasil e as bibliotecas dele vêm prontos do PyPI, e só entra o arquivo com o resumo que está no requirements.txt.
 # A licença e o NOTICE de cada um vêm junto, na pasta .dist-info dele.
-FROM python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 # o Diário Oficial precisa do tzdata: sem ele, essa parte não carrega
 RUN apk upgrade --no-cache && apk add --no-cache tzdata && adduser -D -H -u 1000 mcp
