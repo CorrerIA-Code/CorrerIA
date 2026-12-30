@@ -87,6 +87,7 @@ def preview_sample():
         "casa:energia_hoje": energy.ENERGY_BOARD_TODAY_SAMPLE, "casa:agua_hoje": energy.BOARD_WATER_TODAY_SAMPLE, "casa:gas_hoje": energy.GAS_BOARD_TODAY_SAMPLE,
         "casa:energia_mes": energy.ENERGY_BOARD_MONTH_SAMPLE, "casa:solar": energy.SOLAR_BOARD_SAMPLE, "correria:rondas": feeds.ROUNDS_BOARD_SAMPLE,
         "correria:encomendas": [{"nome": "Ração do Rex", "valor": "Chega hoje, até as 18h", "tom": "hoje"}, {"nome": "Tênis da Ana", "valor": "Chega amanhã"}, {"nome": "Abajur", "valor": "A caminho"}],
+        "correria:assuntos": [("concursos abertos na minha cidade", ["Agente de biblioteca"]), ("mods novos de Half-Life 2", ["Farol de City 17", "Laboratório Lambda"])],
         "casa:backup": dict(energy.BACKUP_BOARD_SAMPLE, quando=current),
         "correria:saude": feeds.HEALTH_BOARD_SAMPLE, "correria:casa": feeds.HOME_BOARD_SAMPLE, "correria:cotas": feeds.QUOTAS_BOARD_SAMPLE,
     }

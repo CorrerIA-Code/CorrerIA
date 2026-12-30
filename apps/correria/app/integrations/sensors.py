@@ -19,6 +19,7 @@ from integrations import home_assistant, whatsapp_account
 from services import access_log, arrivals, config, from_phone, home_alerts, notices, public_door
 import settings
 from board import lines
+from board import catalog
 from board import feeds
 
 # Os sensores no Home Assistant (Configurações › Integrações › Sensores; vem desligado): quantos dias faltam para o certificado de /ssl
@@ -69,7 +70,8 @@ def home_sensors(c, valid_items):
     out = {}
     if "sensor.correria_hoje_nos_apps" in valid_items:
         names = {a["app"]: a["nome"] for a in context.APPS.item_list()}
-        read_set = feeds.apps_board() or {}
+        # As vacinas e os documentos de cada um ficam nas telas daqui: o sensor aparece para todo mundo que abre o Home Assistant
+        read_set = catalog.now_with_visit(feeds.apps_board() or {}, catalog.FAMILY_KIND)
         rows = [dict(l, app=names.get(app, app)) for app, v in read_set.items() if not app.startswith(("casa:", "correria:"))
                   for l in (v or {}).get("linhas") or [] if l.get("tom") in ("atrasado", "hoje")]
         by_app = {}

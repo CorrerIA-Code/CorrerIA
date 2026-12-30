@@ -15,6 +15,7 @@ mais uma entrada no `DEFAULT`; outra etapa, no `MORE`.
   campo `comodo` se a ferramenta o declara (`rounds.is_accepted`).
 - **A IA não escreve a pergunta**: o `rounds.tidy` tira a que ela repetir, põe um item por linha e acrescenta a pergunta no fim, em negrito.
 - **As mudanças esperam o Sim**, como em toda a Conversa.
+- **`so_com`** com mais de uma opção (`inventario.areas|inventario.bens`): basta uma ligada. **`todos`**: a etapa lista tudo, sem o limite de 6. **`pedido_sem_onde`**: o pedido de uma etapa de cômodo numa ronda sem cômodo.
 - **Etapa nova numa ronda pronta**: só a que some com a função desligada no módulo, com `se_tem`. A ronda que a pessoa mudou fica como ela deixou, e a etapa
   espera no **Adicionar etapa**. Uma ronda pronta tem até 30 (`MAX_STAGES`), senão a pessoa não consegue salvar a dela.
 

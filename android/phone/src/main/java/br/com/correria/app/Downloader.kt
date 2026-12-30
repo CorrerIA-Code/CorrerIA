@@ -72,16 +72,32 @@ class Downloader(private val activity: Activity, private val site: Site, private
             put(MediaStore.Downloads.MIME_TYPE, mime)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IOException("sem lugar")
-        try {
-            (resolver.openOutputStream(uri) ?: throw IOException("sem lugar")).use { data.copyTo(it) }
+        val uri = fromStore { resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) } ?: throw IOException("sem lugar")
+        val saved = try {
+            (fromStore { resolver.openOutputStream(uri) } ?: throw IOException("sem lugar")).use { data.copyTo(it) }
+            publish(uri, name)
         } catch (e: IOException) {
-            resolver.delete(uri, null, null)
+            runCatching { resolver.delete(uri, null, null) }
             throw e
         }
-        resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-        toast("Salvo em Downloads: $name")
+        toast("Salvo em Downloads: $saved")
         activity.runOnUiThread { openFile(uri, mime) }
+    }
+
+    /** O arquivo pronto aparece em Downloads. O Android põe o (1) num nome repetido, mas às vezes recusa: aí ele ganha a hora no nome. */
+    private fun publish(uri: Uri, name: String): String {
+        val ready = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+        if (runCatching { activity.contentResolver.update(uri, ready, null, null) }.isSuccess) return name
+        val other = anotherName(name, System.currentTimeMillis())
+        fromStore { activity.contentResolver.update(uri, ready.apply { put(MediaStore.Downloads.DISPLAY_NAME, other) }, null, null) }
+        return other
+    }
+
+    /** O que o Android recusa (um nome repetido, o armazenamento cheio) vira o recado de que não deu, e não fecha o aplicativo. */
+    private fun <T> fromStore(ask: () -> T): T = try {
+        ask()
+    } catch (e: RuntimeException) {
+        throw IOException(e)
     }
 
     private fun openFile(uri: Uri, mime: String) {
@@ -99,6 +115,12 @@ class Downloader(private val activity: Activity, private val site: Site, private
             val lastPart = decode(url.substringBefore('?').substringBefore('#').substringAfterLast('/', ""))
             val name = listOf(stated, linkName, lastPart, "arquivo").first { it.isNotBlank() }.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim('.', ' ').ifEmpty { "arquivo" }.takeLast(120)
             return if (name.contains('.') || type != "application/pdf") name else "$name.pdf"
+        }
+
+        /** O mesmo nome, com a hora antes da extensão: «contas 1767090000000.pdf». */
+        fun anotherName(name: String, stamp: Long): String {
+            val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+            return "${name.take(dot)} $stamp${name.drop(dot)}"
         }
 
         private fun decode(t: String) = runCatching { URLDecoder.decode(t.replace("+", "%2B"), "UTF-8") }.getOrDefault(t)

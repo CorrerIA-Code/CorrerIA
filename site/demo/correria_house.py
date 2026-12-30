@@ -40,7 +40,7 @@ def numbers(app):
 
 
 NOW = {
-    "cronologia": [("Dentista da Ana", "hoje, 15:00", "hoje", "compromisso"), ("Regar as plantas", "hoje", "hoje", "rotina")],
+    "cronologia": [("Passaporte", f"venceu em {today - timedelta(days=3):%d/%m/%Y} · Beto", "atrasado", "documento"), ("Dentista da Ana", "hoje, 15:00", "hoje", "compromisso"), ("Regar as plantas", "hoje", "hoje", "rotina")],
     "gerencia": [("Conta de luz", "R$ 182,40, vence hoje", "hoje", "conta")],
     "resolvia": [("Trocar a lâmpada do abajur", "venceu ontem", "atrasado", "tarefa"), ("Limpar o ar-condicionado", "hoje", "hoje", "tarefa")],
     "economia": [("Café e detergente", "2 itens na lista", "", "compra")],
@@ -83,7 +83,8 @@ if __name__ == "__main__":
     S.save_config({"rondas_on": True, "quadros_on": True, "cor_dia": False})
     S.write_config({**S.load_config(), "verificacao": "exemplo-de-verificacao"})
     S.write_file(S.TOPICS_FILE, topics())
-    S.board_change({"lista": "Cardápio da semana"})
+    for board in ("Cardápio da semana", "Jogos grátis e em promoção", "Próximo jogo do time", "Assuntos acompanhados"):
+        S.board_change({"lista": board})
     S.STATE.update(conta=None, conta_em=None, ultimo_webhook=None)
     people_list = [{"id": "person.ana", "nome": "Ana", "usuario": "u-ana"}, {"id": "person.beto", "nome": "Beto", "usuario": "u-beto"}]
     with mock.patch.object(S, "APPS", P.apps.Apps(S.SHARE_DIR, S.log, cache=0)), mock.patch.object(S, "ha_people", return_value=people_list):

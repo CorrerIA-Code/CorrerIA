@@ -9,6 +9,7 @@ from board import house
 from board import lines
 from board import flights
 from board import apps as board_apps
+from board import leisure
 from shared.text import fold_keep_spaces
 
 
@@ -53,6 +54,8 @@ def model_rows(kind, states, map_data=None, apps=None, limits=None):
         return board_apps._home_health((apps or {}).get("correria:saude"))
     if kind == "encomendas":
         return (apps or {}).get("correria:encomendas") or [lines._nothing("Nenhuma encomenda a caminho")]
+    if kind == "assuntos":
+        return leisure.topic_rows((apps or {}).get("correria:assuntos"))
     if kind == "cotas":
         return flights._quotas((apps or {}).get("correria:cotas"))
     if kind == "atencao":
@@ -89,6 +92,7 @@ def model_rows(kind, states, map_data=None, apps=None, limits=None):
                   "feriados": ("cronologia:feriados", board_apps._holidays),
                   "voo": ("cronologia:voos", flights._flight),
                   "cardapio": ("memoria:cardapio", board_apps._week_menu),
+                  "jogos_gratis": ("odisseia:precos", leisure.free_games), "proximo_jogo": ("cronologia:jogos_do_time", leisure.next_match),
                   "amados": ("inventario:amados_e_odiados", board_apps._loved)}
     if kind in by_text:
         key, fn = by_text[kind]

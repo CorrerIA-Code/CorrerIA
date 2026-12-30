@@ -104,7 +104,7 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 
 - **Conversar** mostra em vermelho quantas mensagens você não leu. **Pedir algo**, com a IA do CorrerIA ligada, manda um pedido curto sem abrir a Conversa; a resposta aparece embaixo, com **Sim** e **Não** quando é uma mudança.
 - **Anotações** abre a folha no lugar da Conversa: a de agora; sem ela, a última aberta neste aparelho; sem nenhuma, a próxima. Ela fecha sozinha no tempo do **Recolher** da Conversa, até 120 minutos, e o **Fixar** deixa aberta. Com uma das duas fixada, ficam as duas.
-- **Visita**, com a **Visita em casa** ligada lá: tira do painel e do **Procurar** os remédios, as contas e o valor que falta no cofrinho do Placar. Volta com outro toque ou à meia-noite.
+- **Visita**, com a **Visita em casa** ligada lá: tira do painel e do **Procurar** os remédios, as contas e o valor que falta no cofrinho do Placar. Dos quadros do CorrerIA, tira também as vacinas e os documentos. Volta com outro toque ou à meia-noite.
 - **Os quadros**: são nove blocos, três em cada coluna, para as listas de sensores do Home Assistant, os quadros prontos, as fotos de um álbum do Google Fotos ou de uma pasta da casa e as partes do painel (o A seguir, o Depois, as Tarefas do dia, o Acontecendo agora, a folha do MemorIA e o Placar). As setas **‹ ›** de um bloco passam de lista.
 - **Qualidade do ar**: com ela ligada no CorrerIA, o quadro **Tempo** diz se o ar está bom e, quando está ruim, o que evitar.
 
@@ -132,7 +132,7 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/football.webp" width="260" alt="O cartão Futebol"></p>
 
-Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. Vem desligado.
+Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. No CorrerIA, há o quadro **Próximo jogo do time**. Vem desligado.
 
 1. Crie uma chave grátis em [football-data.org](https://www.football-data.org/client/register). Ela chega por e-mail.
 2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.
@@ -568,7 +568,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 - **Tomadas** tem as marcadas. O toque troca o dia ou desmarca.
 - **Outra vacina** põe na lista uma que não está nela, como a V10 do cachorro ou a de herpes-zóster.
 - **Ler a caderneta com IA** precisa da IA ligada. A foto vai para a IA escolhida e não fica guardada. Confira cada dose antes de marcar: a IA pode errar uma data escrita à mão.
-- O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali.
+- O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali. A atrasada aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
 - **Avisar das vacinas no celular** manda um aviso uma semana antes, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 
 As idades e os intervalos são os do [calendário nacional de vacinação](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. Quando ele muda, a tabela nova chega sozinha, uma vez por dia, sem atualizar o CronologIA. Em **Mais › Configurações › Dados › Tabelas**, você vê de quando ela é e busca na hora com **Atualizar agora**. A dose de daqui a mais de 12 anos não aparece. A lista não vale para gestante, povos indígenas, profissional de saúde nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
@@ -632,7 +632,7 @@ A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 - O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O CronologIA não pede o número de nenhum documento.
 - **Não vence** serve para a identidade de quem não precisa renovar.
 - **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros módulos.
-- O **Agora** mostra o que venceu ou vence em até 30 dias. Na Tela cheia, não.
+- O **Agora** mostra o que venceu ou vence em até 30 dias. A Tela cheia não tem esse cartão. O que já venceu aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
 - **Avisar dos documentos no celular** manda um aviso 90 e 30 dias antes e no dia, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 - **Nas Férias**: com um voo marcado, o cartão mostra em vermelho o passaporte ou o visto que vence antes do voo ou da volta. Alguns países pedem mais meses de validade: confira a regra do país.
 - Ao apagar um documento, as fotos dele saem um dia depois. Até lá, o **Desfazer** traz tudo de volta.

@@ -16,6 +16,7 @@ from shared.text import fold
 END = ("Não mude nada agora: só leia e conte. Responda assim: primeiro uma linha só com «TOTAL: N» (N é o número do que você achou "
        "para esta etapa; 0 se não há nada); depois uma frase curta com o total; depois, se houver itens, um por linha, "
        "cada linha começando com «- » (no máximo 6); nada mais (não diga para seguir nem para tocar em nada, e não repita o nome do cômodo: a tela já mostra). NÃO faça pergunta nenhuma: o módulo escreve a pergunta «{pergunta}» logo abaixo.")
+AT_MOST, EVERY_ONE = "(no máximo 6)", "(todos, também quando passam de 6)"  # a etapa com todos: a pergunta só se responde vendo a lista inteira
 
 
 # DEFAULT são as rondas prontas; ROUNDS, o que vale agora: as prontas com as mudanças e as rondas da pessoa por cima (build).
@@ -41,8 +42,10 @@ def catalog():
 
 
 def _ready(src):
+    """A etapa pronta «ronda.etapa». A que saiu da ronda pronta continua no MORE: numa ronda mudada pela pessoa, ela fica."""
     rid, _, eid = str(src or "").partition(".")
-    return next((e for e in (DEFAULT.get(rid) or MORE.get(rid) or {}).get("etapas", []) if e["id"] == eid), None)
+    places = [DEFAULT[rid], MORE["mais"]] if rid in DEFAULT else [MORE.get(rid) or {}]
+    return next((e for r in places for e in r.get("etapas", []) if e["id"] == eid), None)
 
 
 # O Quando perguntar de cada etapa, numa ronda por cômodo. A frase é da pessoa, mas quem decide não é a IA: o app acha na frase os nomes dos
@@ -181,7 +184,8 @@ def build(my_list):
                 e.update(id=str(x.get("id") or ready["id"]), pergunta=x.get("pergunta") or ready["pergunta"], de=x["de"])
                 if x.get("pedido"):  # o modo avançado: a pessoa escreveu o que a IA lê
                     e["pedido"] = f"Use {e['precisa']}{{do_comodo}}. {x['pedido']}"
-                    e.pop("pedido_com", None)
+                    for k in ("pedido_com", "pedido_sem_onde"):
+                        e.pop(k, None)
                     e["pedido_meu"] = x["pedido"]
             elif isinstance(x, dict) and x.get("ferramenta"):
                 e = stage(str(x.get("id") or "livre"), x.get("nome_app") or "", x.get("titulo") or "", x.get("app") or "", x.get("nome_app") or "",
@@ -298,10 +302,10 @@ def with_resources(is_enabled, item_list):
 
 
 def is_valid(only_with, is_enabled, item_list):
-    """A etapa vale agora? so_com «app.id»: só o false do app desliga; o nome curto: o que está em ligado."""
+    """A etapa vale agora? so_com «app.id»: só o false do app desliga, e com mais de um («a.x|a.y») basta um; o nome curto: o que está em ligado."""
     if not only_with:
         return True
-    return A.feature_enabled(item_list, only_with) if "." in only_with else only_with in is_enabled
+    return any(A.feature_enabled(item_list, x) for x in only_with.split("|")) if "." in only_with else only_with in is_enabled
 
 
 def stage_of(rid, eid):
@@ -325,6 +329,8 @@ def request(rid, eid, where, every_one, n, total, is_enabled=()):
     if not e.get("pedido"):
         return None
     model = next((t for k, t in (e.get("pedido_com") or {}).items() if k in is_enabled), e["pedido"])
+    if not where:  # a etapa que é de um cômodo, numa ronda sem cômodo
+        model = e.get("pedido_sem_onde") or model
     apply_filter = is_accepted(every_one, e["precisa"], "comodo")
     # Sem cômodo na ronda, o pedido escrito pela pessoa não pode dizer «do cômodo «»»
     text = model.format(onde=where, em=f" em «{where}»" if where else "",
@@ -332,7 +338,7 @@ def request(rid, eid, where, every_one, n, total, is_enabled=()):
     return "\n".join([
         f"{r['nome'].upper()}{f', cômodo «{where}»' if where else ''}, etapa {n} de {total}: {e['titulo']} ({e['nome_app']}).",
         text,
-        END.format(pergunta=question(rid, eid, where)),
+        (END.replace(AT_MOST, EVERY_ONE) if e.get("todos") else END).format(pergunta=question(rid, eid, where)),
     ] + ([e["depois"]] if e.get("depois") else []))
 
 

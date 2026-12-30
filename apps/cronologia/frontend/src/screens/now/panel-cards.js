@@ -17,6 +17,7 @@ export const CARD_IC = {
   horas: "clock-3", // O Horas do mês do CorrerIA 1.117.0
   voo: "plane", // O Próximo voo do CorrerIA 1.144.0
   nota: "receipt", novidade: "sparkles", recall: "triangle-alert", // O que é novo no InventarIA 1.215.0, pelo CorrerIA 1.159.1
+  vacina: "syringe", documento: "id-card", // As da família, daqui, que voltam pelo CorrerIA
 };
 
 /**

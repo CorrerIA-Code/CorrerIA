@@ -55,6 +55,11 @@ def where(d):
     return next((i for i in d.get("investimentos", []) if aj.get("ano_inv") and i.get("id") == aj["ano_inv"] and i.get("titular") != "terceiros"), None)
 
 
+def is_saving(d):
+    """A casa já guarda para as contas do ano: escolheu onde o dinheiro fica."""
+    return where(d) is not None
+
+
 def summary(d, today=None):
     """None sem nenhuma conta do ano. mes: quanto guardar por mês; falta_mes: tirando o que os aportes para esse investimento
     já guardam, em reais inteiros."""

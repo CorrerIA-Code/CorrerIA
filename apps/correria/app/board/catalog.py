@@ -147,6 +147,9 @@ BOARD_MODELS = (
     # Dos e-mails das lojas
     ("encomendas", "Encomendas", "O que chega hoje e o que está a caminho.", ""),
     ("cardapio", "Cardápio da semana", "A comida de cada um dos próximos 7 dias.", "memoria"),
+    ("assuntos", "Assuntos acompanhados", "O que saiu de novo em cada assunto.", ""),
+    ("jogos_gratis", "Jogos grátis e em promoção", "O jogo, a loja e até quando.", "odisseia"),
+    ("proximo_jogo", "Próximo jogo do time", "O adversário, o dia e o último placar.", "cronologia"),
 )
 MODEL = {m[0]: m for m in BOARD_MODELS}
 # O recurso do app de que cada quadro pronto depende (o recursos do correria.json): desligado no app, o quadro fica indisponível no Novo quadro, sai
@@ -157,12 +160,13 @@ ONLY_WITH = {"combustivel": "economia.postos",
           "beneficios": "gerencia.beneficios", "milhas": "gerencia.beneficios", "metas": "gerencia.beneficios", "horas": "gerencia.horas",
           "por_pessoa": "resolvia.responsaveis", "pendencias": "resolvia.prazos", "novidades_jogos": "odisseia.jogos",
           "feriados": "cronologia.feriados", "atrasadas": "resolvia.prazos", "garantias": "inventario.garantia", "cardapio": "memoria.cardapio",
-          "amados": "inventario.consumiveis"}
+          "amados": "inventario.consumiveis", "jogos_gratis": "odisseia.precos", "proximo_jogo": "cronologia.futebol"}
 # O que sai da Tela cheia com a visita, o dinheiro, a saúde e as contas; em cada quadro a pessoa muda (some_visita). O que a CronologIA desenha (o A
 # seguir, as Tarefas do dia…) fica, sem os remédios nem as contas
 VISIT_DISAPPEARS = frozenset(("contas", "saldo", "faturas", "investimentos", "metas", "milhas", "gastos_mes", "assinaturas", "beneficios", "fora_padrao",
                          "horas", "contas_hoje", "saude", "piorou", "acaba", "orcamento", "subiram", "remedios", "atencao"))
-VISIT_KIND = ("remedio", "conta")  # as linhas da Agenda de hoje que somem
+FAMILY_KIND = ("vacina", "documento")  # da família: com a visita, somem também do Hoje nos módulos e dos Gráficos
+VISIT_KIND = ("remedio", "conta", *FAMILY_KIND)  # as linhas do CronologIA que somem da Tela cheia
 # Os quadros prontos que são uma parte do agora do app (o filtro de cada linha e o que diz sem nenhuma)
 FILTER = {
     "remedios": (lambda l: l.get("tipo") == "remedio", "Nenhum remédio agora"),
@@ -217,6 +221,8 @@ EXTRAS = {
     "voo": (("cronologia", "voos", {}),),
     "amados": (("inventario", "amados_e_odiados", {}),),
     "cardapio": (("memoria", "cardapio", {}),),
+    "jogos_gratis": (("odisseia", "precos", {}),),
+    "proximo_jogo": (("cronologia", "jogos_do_time", {}),),
     # O quadro é da casa; o InventarIA só diz a pilha de cada um
     "baterias": (("inventario", "pilhas", {}),),
 }
@@ -290,7 +296,7 @@ VIS = {
     "atencao": "lista",
     "amados": "estado",
     "por_fazer": "numeros",
-    "encomendas": "lista",
+    "encomendas": "lista", "assuntos": "lista", "jogos_gratis": "lista", "proximo_jogo": "lista",
 }
 COLUMNS = (1, 2, 3)
 # Os que só têm o que mostrar com os aparelhos do Home Assistant (no site sem ele, nem aparecem)
@@ -320,11 +326,13 @@ IC_PAGE = {"piorou": "aviso", "acaba": "consumivel", "orcamento": "saldo", "pend
              "saude": "aviso",
              "cotas": "sensor", "voo": "voo",
              "atencao": "aviso", "amados": "consumivel",
-             "por_fazer": "tarefa", "encomendas": "consumivel", "cardapio": "bloco"}
+             "por_fazer": "tarefa", "encomendas": "consumivel", "cardapio": "bloco",
+             "assuntos": "novidade", "jogos_gratis": "jogo", "proximo_jogo": "evento"}
 # os tipos das linhas do agora dos apps que viram o ícone do cartão (os mesmos do Hoje nos apps)
 IC_KIND = ("remedio", "rotina", "conta", "manutencao", "evento", "tarefa", "lista", "compras", "repor", "consumivel", "garantia", "fatura",
            "aviso", "beneficio", "oportunidade", "saldo", "bloco", "serie", "filme", "jogo", "livro",
-           "horas", "nota", "novidade", "recall")  # As horas do GerencIA e o que é novo no InventarIA
+           "horas", "nota", "novidade", "recall",  # As horas do GerencIA e o que é novo no InventarIA
+           *FAMILY_KIND)
 
 
 def style_of(l):
@@ -355,13 +363,13 @@ def with_visit(q):
     return dict(q, listas=[dict(l, ligada=False) if visit_disappears(l) else l for l in q["listas"]])
 
 
-def now_with_visit(apps):
-    """O agora dos apps sem os remédios e as contas da CronologIA (a Agenda de hoje)."""
+def now_with_visit(apps, kinds=VISIT_KIND):
+    """O agora dos apps sem as linhas da CronologIA que a visita não vê: os remédios, as contas, as vacinas e os documentos."""
     v = (apps or {}).get("cronologia")
     if not isinstance(v, dict):
         return apps
     rows = v.get("linhas") or []
-    stays = [l for l in rows if not (isinstance(l, dict) and l.get("tipo") in VISIT_KIND)]
+    stays = [l for l in rows if not (isinstance(l, dict) and l.get("tipo") in kinds)]
     return {**apps, "cronologia": {**v, "linhas": stays, "total": max(len(stays), (v.get("total") or 0) - (len(rows) - len(stays)))}}
 
 

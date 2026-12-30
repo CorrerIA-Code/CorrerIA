@@ -33,6 +33,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `contas` | sempre ligado (as contas daqui; as do GerencIA seguem a integração) |
 | | `feriados` | **Feriados** (Opções) |
 | | `resolvia` | **Tarefas do ResolvIA** (Integrações) |
+| | `futebol` | **Futebol** (Integrações), com a chave e o time |
 | | `ia` | **Usar IA** |
 | MemorIA | `receita` | **Receita da internet** (Opções › Nova folha; `receita_on`) |
 | | `categorias` | **Usar categorias** (Opções; `cats_off` desligado) |
@@ -50,6 +51,8 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `integracao` | **Integrações com outros módulos** |
 | | `financiamentos` | **Financiamentos** (Opções › Investimentos; `financia`) |
 | | `reembolsos` | **Reembolsos** (Opções › Fluxo de caixa) |
+| | `dividir` | **Dividir gastos** (Opções › Fluxo de caixa) |
+| | `contas_do_ano` | não tem chave: ligado com o **Onde o dinheiro fica guardado** escolhido nas Contas do ano (a casa já guarda) |
 | | `ia` | **Usar IA** |
 | InventarIA | `consumiveis`, `bens`, `areas` | **Usar consumíveis**, **Usar bens** e **Usar itens da casa** (Opções › Inventário) |
 | | `novidades` | **Novidades** (Opções), com o **Usar IA** |
@@ -133,7 +136,7 @@ As outras ferramentas com regra própria:
 
 De que categoria vem o mercado, a farmácia e o combustível, quem decide é o **No CorrerIA** da categoria (na ferramenta `editar_categoria`, o argumento `indicador`). Os sinais vermelhos da renda, do mês e do cartão vão também no `agora` e no `resumo`.
 
-Saem da lista com o recurso desligado: `horas`, `lancar_horas`, `apagar_horas` e `nao_trabalhei` (horas); `dicas` e `dispensar_dica` (dicas); `financiamentos` e `mudar_financiamento`; `reembolsos` e `mudar_reembolso`; `oportunidades`; `regra_remetente` (email); as faturas para conferir, `ler_arquivo`, `identificar_beneficios` e `procurar_beneficios` (ia). O `conferir_agora` só oferece o que está ligado. Os `novos`: `despesa`, `receita`, `aporte`, `investimento`, `fixo`, `banco`, `beneficio` e `oportunidade`.
+Saem da lista com o recurso desligado: `horas`, `lancar_horas`, `apagar_horas` e `nao_trabalhei` (horas); `dicas` e `dispensar_dica` (dicas); `financiamentos` e `mudar_financiamento`; `reembolsos` e `mudar_reembolso`; `acerto` e `acertar` (dividir); `oportunidades`; `regra_remetente` (email); `ler_arquivo`, `identificar_beneficios` e `procurar_beneficios` (ia). As de conferir (`faturas_do_email`, `lancar_fatura_do_email` e `ignorar_fatura_do_email`) só saem com `ia`, `openfinance` e `compras` desligados: o extrato e as compras do cartão chegam sem a IA. O `conferir_agora` só oferece o que está ligado. Os `novos`: `despesa`, `receita`, `aporte`, `investimento`, `fixo`, `banco`, `beneficio` e `oportunidade`.
 
 ### InventarIA
 

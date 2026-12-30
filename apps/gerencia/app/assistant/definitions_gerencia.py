@@ -27,8 +27,8 @@ BANK_COLORS = ["#62B5FF", "#B99BFF", "#4ED3A6", "#FFA23E", "#FF77A9", "#F2C14E",
 INSTRUCTIONS = ("GerencIA: as finanças da casa (caixa, contas a pagar, cartões e faturas, investimentos e patrimônio). Valores em "
               "reais e datas no formato AAAA-MM-DD. Comece por gerencia_resumo; os ids que ele mostra servem nas outras "
               "ferramentas. Uma conta que já está em contas a pagar (fixo ou fatura) se paga com gerencia_marcar_pago, não se "
-              "lança de novo. As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "
-              "conferência estão em gerencia_faturas_do_email. Antes de gravar, diga à pessoa o que vai ser feito.")
+              "lança de novo. O que espera a conferência (as faturas do e-mail, as fotos e os PDFs do WhatsApp, as compras do cartão e o "
+              "extrato dos bancos) está em gerencia_faturas_do_email. Antes de gravar, diga à pessoa o que vai ser feito.")
 
 
 class ToolError(ValueError):
@@ -631,12 +631,14 @@ TOOLS = [
 ]
 BY_NAME_MAP = {f["nome"]: f for f in TOOLS}
 # A lista segue as chaves, como o toolList do ResolvIA. A ferramenta de um recurso desligado (o recursos do correria.json, server.recursos) sai da
-# lista; o pedido dela continua recusado no servidor. Sem os recursos, todas.
+# lista; o pedido dela continua recusado no servidor. Sem os recursos, todas. Com mais de um recurso, basta um ligado.
+TO_CHECK = ("ia", "openfinance", "compras")  # o extrato e as compras do cartão chegam sem a IA
 OF_FEATURE = {"horas": "horas", "lancar_horas": "horas", "apagar_horas": "horas", "nao_trabalhei": "horas", "dicas": "dicas", "dispensar_dica": "dicas",
-              "oportunidades": "oportunidades", "regra_remetente": "email", "sensores_do_aviso_do_banco": "compras", "faturas_do_email": "ia",
-              "lancar_fatura_do_email": "ia", "ignorar_fatura_do_email": "ia", "ler_arquivo": "ia",
+              "oportunidades": "oportunidades", "regra_remetente": "email", "sensores_do_aviso_do_banco": "compras", "faturas_do_email": TO_CHECK,
+              "lancar_fatura_do_email": TO_CHECK, "ignorar_fatura_do_email": TO_CHECK, "ler_arquivo": "ia",
               "identificar_beneficios": "ia", "procurar_beneficios": "ia", "financiamentos": "financiamentos", "mudar_financiamento": "financiamentos",
-              "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos", "procurar_fundo": "fundos"}
+              "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos", "procurar_fundo": "fundos",
+              "acerto": "dividir", "acertar": "dividir"}
 # o que o conferir_agora confere e o que cada um precisa ligado
 CHECK = {"dicas": ("os preços das assinaturas", ("ia", "dicas")),
             "oportunidades": ("as taxas e as ofertas de investimento", ("ia", "oportunidades")),
@@ -644,8 +646,8 @@ CHECK = {"dicas": ("os preços das assinaturas", ("ia", "dicas")),
             "fundos": ("a cota dos fundos de investimento, pela CVM", ("fundos",)),
             "bancos": ("o extrato dos bancos, pelo Open Finance", ("openfinance",)),
             "faturas": ("procurar faturas no e-mail", ("email",))}
-_INSTR_STATEMENTS = ("As faturas e contas que chegaram por e-mail (e as fotos e PDFs mandados pelo WhatsApp) e esperam a "
-                  "conferência estão em gerencia_faturas_do_email. ")
+_INSTR_STATEMENTS = ("O que espera a conferência (as faturas do e-mail, as fotos e os PDFs do WhatsApp, as compras do cartão e o "
+                  "extrato dos bancos) está em gerencia_faturas_do_email. ")
 
 
 def _check_desc(ops):
@@ -655,11 +657,18 @@ def _check_desc(ops):
             + ". O resultado aparece depois, na ferramenta de leitura de cada um.")
 
 
+def is_off(name, rec):
+    """Tudo de que a ferramenta depende está desligado."""
+    needs = OF_FEATURE.get(name, ())
+    needs = (needs,) if isinstance(needs, str) else needs
+    return bool(needs) and all((rec or {}).get(x) is False for x in needs)
+
+
 def item_list(rec=None):
     rec = rec or {}
     exit_ = []
     for f in TOOLS:
-        if rec.get(OF_FEATURE.get(f["nome"], "")) is False:
+        if is_off(f["nome"], rec):
             continue
         f = dict(f, apaga=bool(f.get("apaga")))
         if f["nome"] == "conferir_agora":
@@ -671,5 +680,5 @@ def item_list(rec=None):
 
 
 def instructions(rec=None):
-    """As instruções para o CorrerIA: sem a IA, nada de faturas para conferir."""
-    return INSTRUCTIONS.replace(_INSTR_STATEMENTS, "") if (rec or {}).get("ia") is False else INSTRUCTIONS
+    """As instruções para o CorrerIA: sem nada de onde chegue algo para conferir, a conferência fica fora delas."""
+    return INSTRUCTIONS.replace(_INSTR_STATEMENTS, "") if is_off("faturas_do_email", rec) else INSTRUCTIONS

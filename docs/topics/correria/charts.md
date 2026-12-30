@@ -4,7 +4,7 @@
 
 Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o CorrerIA abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
-- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro.
+- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro. A vacina atrasada e o documento vencido, com as **Vacinas** e os **Documentos que vencem** ligados no CronologIA, dizem de quem são. Com a **Visita em casa**, somem.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
 - **Saúde da casa**: uma nota de 0 a 100 e quantos números pedem atenção em cada módulo.
 - **Carga por pessoa**: quem fez o quê, com as tarefas abertas e as atrasadas de cada um. Com 70% ou mais numa pessoa só, a frase diz que dá para dividir melhor.

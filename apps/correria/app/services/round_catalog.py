@@ -559,6 +559,51 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     stage("dividir", "Quem faz", "Dividir", "resolvia", "ResolvIA", "resolvia_dividir_tarefas", "Quer dividir as tarefas entre vocês?", se_tem=True, so_com="resolvia.responsaveis",
           depois="Para dividir, chame primeiro resolvia_dividir_tarefas sem valer, com os ids das tarefas (resolvia_tarefas), e mostre a proposta. Só com o "
                  "meu sim, chame de novo com valer true."),
+    # O acerto e as contas do ano só aparecem para quem divide e para quem já guarda: quem diz é o GerencIA
+    stage("acerto", "Acerto", "Gastos divididos", "gerencia", "GerencIA", "gerencia_acertar", "Vocês já acertaram esses gastos?",
+          "Use gerencia_acerto e conte quem deve a quem, quanto e de quantos gastos (uma linha para cada par de pessoas). O TOTAL é o dos acertos.",
+          se_tem=True, tambem=("gerencia_acerto",), so_com="gerencia.dividir",
+          depois="Para marcar, use gerencia_acertar com quem_deve e quem_recebe, uma vez para cada par, só dos que eu disser que já foram pagos."),
+    stage("contas_ano", "Contas do ano", "Guardar o do mês", "gerencia", "GerencIA", "gerencia_contas_do_ano", "Já guardou o deste mês para as contas do ano?",
+          "Use gerencia_contas_do_ano e conte quanto guardar por mês, quanto já está guardado e onde, e as próximas contas (como o IPVA, o IPTU e o seguro: o "
+          "nome, o dia, o valor e quanto falta), sem as entradas. O TOTAL é 1 se onde_guarda diz um investimento e há quanto guardar por mês; 0 se não.",
+          se_tem=True, tambem=("gerencia_atualizar_investimento",), so_com="gerencia.contas_do_ano",
+          depois="Se eu disser quanto guardei: com um aporte deste mês a pagar para esse investimento (gerencia_contas_a_pagar), use gerencia_marcar_pago; sem "
+                 "ele, gerencia_atualizar_investimento com o id de onde_guarda e o aporte. Nunca os dois."),
+    stage("encomendas_viagem", "Encomendas na viagem", "Com a casa vazia", "correria", "CorrerIA", "correria_encomendas", "Quer combinar com alguém para receber alguma dessas?",
+          "Se houver a ferramenta cronologia_resumo, veja nela os dias da viagem (ferias: de e ate); sem eles, valem os que eu disse nesta conversa. Use "
+          "correria_encomendas e conte as que podem chegar com a casa vazia: as que chegam nesses dias (chega_em; com um prazo, até o ou_ate), as atrasadas e as "
+          "sem dia certo (o que é, a loja e quando chega). Sem os dias da viagem, conte todas as que estão a caminho e diga que a viagem não está marcada no "
+          "CronologIA. O TOTAL é só o dessas.", se_tem=True,
+          depois="Se eu disser com quem combinar, crie a tarefa com resolvia_criar_tarefa, se houver a ferramenta. Se alguma já chegou, use "
+                 "correria_mudar_encomenda com a acao chegou."),
+    stage("novidades_assuntos", "Assuntos acompanhados", "O que saiu de novo", "correria", "CorrerIA", "correria_cuidar_do_assunto", "Gostou de alguma dessas novidades?",
+          "Use correria_assuntos_acompanhados e conte as novidades de cada assunto (a novidade, o assunto, o porquê e o link), menos as que já têm o gosto anotado. O "
+          "TOTAL é só o dessas.", se_tem=True, tambem=("correria_assuntos_acompanhados",),
+          depois="Para anotar, use correria_cuidar_do_assunto com o id da novidade e fazer gostei ou nao_interessa, uma vez para cada uma que eu disser."),
+    # Só no Adicionar etapa: quem quer põe na sua ronda
+    stage("medidas", "Medidas", "Anotar", "cronologia", "CronologIA", "cronologia_anotar_medida", "Quer anotar alguma medida?",
+          "Use cronologia_medidas e conte a última de cada tipo, de cada pessoa e pet (de quem, o que é, o número e o dia). Só os números e os dias: não diga se "
+          "estão bons nem ruins. O TOTAL é o dessas medidas.", tambem=("cronologia_medidas",), abre="/mais/avisos",
+          depois="Para anotar, use cronologia_anotar_medida, uma vez para cada medida; «12 por 8» é 120 e 80. Se eu não disser de quem é, pergunte só isso."),
+    stage("emprestados", "Emprestados", "Com quem está", "inventario", "InventarIA", "inventario_editar_item", "Algum desses já foi devolvido?",
+          "Use inventario_buscar_itens com emprestados true{do_comodo} e conte os itens emprestados (o item, com quem está e desde quando; o que está fora há mais "
+          "tempo primeiro). O TOTAL é o dos emprestados.", se_tem=True, tambem=("inventario_buscar_itens",), so_com="inventario.areas|inventario.bens",
+          pedido_sem_filtro=" e o cômodo «{onde}»", depois="Para marcar que voltou, use inventario_editar_item com o id e o emprestado_para vazio."),
+    stage("antecipar", "Financiamentos", "Antecipar parcelas", "gerencia", "GerencIA", "gerencia_financiamentos", "Quer simular uma antecipação?",
+          "Use gerencia_financiamentos e conte quanto falta de cada um que ainda não acabou (o nome, quanto falta para quitar hoje, quantas parcelas faltam e quando "
+          "acaba). O TOTAL é o desses.", se_tem=True, so_com="gerencia.financiamentos",
+          depois="Para simular, use gerencia_financiamentos com o financiamento e quanto eu penso em antecipar, e diga quantas parcelas corta, quanto economiza e se "
+                 "vale mais do que investir. Nada é gravado, e o número oficial é o do banco."),
+    # Um cômodo por vez, com a lista inteira: a pessoa olha em volta e diz o que não está
+    stage("no_lugar", "No lugar", "Itens do cômodo", "inventario", "InventarIA", "inventario_conferir_comodo", "Os itens daqui estão todos no lugar?",
+          "Use inventario_buscar_itens com o cômodo «{onde}» e limite 200 e conte todos os itens dele, menos os emprestados (só o nome). O TOTAL é o desses itens.",
+          pedido_sem_onde="Um cômodo só: use inventario_resumo e escolha o que está há mais tempo sem conferir (o que não tem conferido_em vem antes), diga qual é, "
+                          "e, com inventario_buscar_itens com esse cômodo e limite 200, conte todos os itens dele, menos os emprestados (só o nome). O TOTAL é o "
+                          "desses itens.",
+          se_tem=True, todos=True, tambem=("inventario_buscar_itens", "inventario_resumo"),
+          depois="Se estiver tudo no lugar, use inventario_conferir_comodo com o cômodo, terminar true e o_resto aqui (num cômodo que já tem conferido_em, também "
+                 "de_novo true). Se faltar algum, mande os ids dele em nao_achei, na mesma chamada. O que estiver em outro cômodo muda com inventario_mover_itens."),
 ]}}
 for _x in MORE["mais"]["etapas"]:
     _x["orig"], _x["da"] = _x["id"], "mais"
@@ -573,26 +618,27 @@ for _rid, _r in (("patrimonio", _extra_round("Ronda do patrimônio", "Saber quan
                                                ["invest", "invest_vence", "invest_novo", "cotacoes", "oportunidades", "milhas", "bens", "bem_novo", "fipe", "valiosos", "sem_valor",
                                                 "sem_foto", "a_venda", "preco_mercado", "vendidos_lancar", "novidades", "novidades_conferir", "garantias", "recursos"])),
                  ("semana", _extra_round("Ronda da semana", "Planejar a semana: o que vence, o que está parado e o que precisa de atenção.",
-                                           ["hoje", "comece", "semana", "paradas", "pendencias", "externos", "por_pessoa", "dividir", "agenda_semana", "aniversarios", "manut", "equip_sem_manut", "remedios",
+                                           ["hoje", "comece", "semana", "pendencias", "externos", "por_pessoa", "dividir", "agenda_semana", "aniversarios", "manut", "equip_sem_manut", "remedios",
                                             "consumiveis_semana", "cardapio", "atrasadas", "horas_mes", "placar", "premio", "premio_entregue", "combustivel"])),
                  # A do OdisseIA, sem cômodo
                  ("lazer", _extra_round("Ronda do lazer", "Escolher o que ver, jogar e ler, e manter as séries em dia.",
-                                          ["continuar", "lendo", "quem_viu", "lancamentos", "quero_ver", "quero_jogar", "quero_ler", "ver_hoje", "em_alta", "estreias", "colecoes", "continuacoes", "assinaturas_uso"])),
+                                          ["continuar", "lendo", "quem_viu", "lancamentos", "quero_ver", "quero_jogar", "quero_ler", "ver_hoje", "em_alta", "estreias", "colecoes", "continuacoes", "novidades_assuntos",
+                                           "assinaturas_uso"])),
                  # As do dia a dia e as de cada módulo
                  ("dia", _extra_round("Ronda do dia", "Começar o dia sabendo o tempo, a agenda, os remédios e por onde começar.",
                                         ["tempo_hoje", "temperatura", "agenda_hoje", "lembretes_hoje", "remedio_hoje", "rotinas_atrasadas", "hoje", "comece", "pular", "sai_hoje", "sem_resposta"])),
                  ("noite", _extra_round("Ronda da noite", "Fechar a casa antes de dormir e deixar o dia de amanhã pronto.",
                                           ["ligado", "luzes", "seguranca", "remedio_hoje", "horas_hoje", "agenda_hoje", "sai_hoje", "ver_hoje", "amanha"])),
                  ("financas", _extra_round("Ronda das finanças", "Deixar as contas em dia: as faturas, os lançamentos, o saldo e os benefícios.",
-                                             ["faturas_email", "atrasadas", "lancados", "recebidos", "reembolsos", "horas_mes", "vendidos_lancar", "saldo", "beneficios", "beneficios_cartoes",
-                                              "beneficio_novo", "metas", "gastos_mes", "fora_do_padrao", "subiu", "previsao", "mes_fecha", "conta_luz", "projecao", "milhas", "assinaturas", "assinaturas_uso", "dicas"])),
+                                             ["faturas_email", "atrasadas", "lancados", "recebidos", "reembolsos", "horas_mes", "vendidos_lancar", "saldo", "beneficios",
+                                              "beneficio_novo", "metas", "gastos_mes", "fora_do_padrao", "subiu", "previsao", "conta_luz", "projecao", "milhas", "assinaturas", "assinaturas_uso", "dicas"])),
                  ("anotacoes", _extra_round("Ronda das anotações", "Arrumar as anotações: o que está parado, sem horário ou sem categoria.",
                                               ["blocos", "folhas", "horarios", "lembretes_hoje", "sem_horario", "sem_categoria", "parados", "arquivados"])),
                  # A casa no Home Assistant, sem cômodo
                  ("aparelhos", _extra_round("Ronda dos aparelhos", "Ver no Home Assistant o que gasta, o que ficou aberto e o que precisa de cuidado.",
                                               ["ligado", "energia", "energia_ontem", "luzes", "temperatura", "seguranca", "baterias", "sem_resposta", "casa_em_dia", "aspirador", "equip_sem_manut", "recursos"])),
                  ("viagem", _extra_round("Ronda da viagem", "Viajar tranquilo: as contas pagas, os remédios na mala e a casa fechada.",
-                                           ["ferias", "documentos", "voos", "contas_viagem", "cambio_viagem", "remedios_levar", "lista_viagem", "combustivel", "ligado", "luzes", "seguranca", "baterias"])),
+                                           ["ferias", "documentos", "voos", "contas_viagem", "cambio_viagem", "remedios_levar", "lista_viagem", "encomendas_viagem", "combustivel", "ligado", "luzes", "seguranca", "baterias"])),
                  # A Revisão do mês, dos números de todos os apps (o que os Gráficos da casa mostram), cada etapa com o que dá para fazer
                  ("revisao", _extra_round("Revisão do mês", "No começo do mês: a saúde da casa, o que piorou, o orçamento e o que acaba em 14 dias.",
                                             ["saude_casa", "piorou_casa", "caixa", "renda", "cartao", "subiu", "gastos_mes", "atrasadas_sobem", "velhas", "puladas",
@@ -613,12 +659,13 @@ for _rid, _after, _ids in (("casa", "rotina_sai", ["manut"]), ("casa", "manut", 
                             # O carrinho depois do roteiro, e as tarefas para apagar depois do dia fixo
                             ("compras", "roteiro", ["carrinho"]), ("mes", "dia_fixo", ["apagar_tarefas"]),
                             # As etapas novas também nas rondas em que cabem
-                            ("semana", "paradas", ["velhas", "atrasadas_sobem"]), ("semana", "manut", ["puladas", "esquecidas"]),
+                            ("semana", "semana", ["velhas", "atrasadas_sobem"]), ("semana", "manut", ["puladas", "esquecidas"]),
                             ("semana", "remedios", ["remedio_atraso"]), ("financas", "atrasadas", ["boleto"]),
-                            ("financas", "mes_fecha", ["caixa", "renda", "cartao"]), ("anotacoes", "parados", ["diario", "abre_sem_escrita", "checklists"]),
+                            ("financas", "previsao", ["caixa", "renda", "cartao"]), ("anotacoes", "parados", ["diario", "abre_sem_escrita", "checklists"]),
                             ("compras", "limpar", ["sem_marca"]), ("lazer", "quero_ler", ["novidades_jogos", "parados_od", "quero_velho"]),
                             # As das funções opcionais
                             ("chegada", None, ["encomendas"]), ("compras", "repor", ["cardapio_compras"]), ("mes", "rotinas", ["vacinas", "carros", "documentos"]),
+                            ("mes", "faturas_email", ["acerto", "contas_ano"]),
                             # Amados e odiados na chegada das compras
                             ("chegada", "consumivel", ["gostos"])):
     _by_id = {e["id"]: e for e in MORE["mais"]["etapas"]}
@@ -716,4 +763,12 @@ EMPTY = {"Reembolsos": ("Nenhum reembolso falta cair.", "reembolso", "reembolsos
          "O que piorou": ("Nada piorou no último mês.", "número piorou", "números pioraram"), "Voos": ("Nenhum voo acompanhado.", "voo", "voos"),
          "Preço de mercado": ("Nenhum item para pesquisar preço de mercado.", "item", "itens"),
          "Limites": ("Todos os limites estão folgados.", "integração perto do limite", "integrações perto do limite"),
-         "Gostos": ("Nenhum item amado ou odiado ainda.", "item", "itens")}
+         "Gostos": ("Nenhum item amado ou odiado ainda.", "item", "itens"),
+         "Acerto": ("Ninguém deve nada a ninguém.", "acerto em aberto", "acertos em aberto"),
+         "Contas do ano": ("Nada para guardar neste mês.", "valor para guardar", "valores para guardar"),
+         "Encomendas na viagem": ("Nenhuma encomenda chega com a casa vazia.", "encomenda", "encomendas"),
+         "Assuntos acompanhados": ("Nada de novo nos assuntos.", "novidade", "novidades"),
+         "Medidas": ("Nenhuma medida nos últimos 90 dias.", "medida", "medidas"),
+         "Emprestados": ("Nada emprestado.", "item emprestado", "itens emprestados"),
+         "Financiamentos": ("Nenhum financiamento em aberto.", "financiamento", "financiamentos"),
+         "No lugar": ("Nenhum item para conferir.", "item", "itens")}

@@ -6,6 +6,8 @@ import unittest
 from datetime import datetime
 import unittest.mock as mock
 
+from board import screen
+from integrations import sensors
 from tests.test_board import Base, Q, S, request_url
 from tests.test_screen_read_only_connections import Screen166
 from tests.test_screen_last_backup import HomeUpToDate
@@ -44,6 +46,80 @@ class Rules(unittest.TestCase):
         self.assertEqual(([x["texto"] for x in r["linhas"]], r["total"]), (["Arrumar a cama", "Aula do Davi"], 10))
         self.assertEqual(len(CALENDAR["cronologia"]["linhas"]), 4, "a leitura guardada fica inteira")
         self.assertEqual((Q.now_with_visit(None), Q.now_with_visit({"gerencia": {}})), (None, {"gerencia": {}}))
+        self.assertEqual(Q.VISIT_KIND, ("remedio", "conta", "vacina", "documento"))
+        self.assertLessEqual(set(Q.VISIT_KIND), set(Q.IC_KIND), "cada um com o ícone dele no cartão")
+
+
+class FamilyLines(Base):
+    """As vacinas atrasadas e os documentos vencidos do CronologIA: só vêm quando o CorrerIA pede, e somem com a visita."""
+    ROWS = [{"texto": "Penta", "detalhe": "vacina atrasada · Ana", "tom": "atrasado", "tipo": "vacina"}, {"texto": "Passaporte", "detalhe": "venceu em 05/01/2027 · Beto", "tom": "atrasado", "tipo": "documento"},
+            {"texto": "Remédio X", "detalhe": "atrasado 2 h", "tom": "atrasado", "tipo": "remedio"}, {"texto": "Regar as plantas", "detalhe": "rotina", "tipo": "rotina"}]
+
+    def setUp(self):
+        super().setUp()
+        self.asked, self.field = [], {"familia": {"type": "boolean"}}
+        app = {"app": "cronologia", "nome": "CronologIA", "ferramentas": "/f", "chave": "k", "versao": "1.283.0", "recursos": {}}
+
+        def use(a, name, args, *_, **__):
+            self.asked.append(args)
+            rows = [x for x in self.ROWS if args.get("familia") or x["tipo"] not in Q.FAMILY_KIND]
+            return json.dumps({"linhas": rows, "total": len(rows)})
+        for target, name, value in ((S.APPS, "item_list", lambda **k: [app]), (S.APPS, "tools", lambda *a, **k: {"ferramentas": [{"nome": "agora", "entrada": {"properties": self.field}}]}), (S.APPS, "use", use),
+                                    (S, "DEV", False), (S, "board_states", lambda: ([], {}))):
+            p = mock.patch.object(target, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        S.save_config({"cheia": True, "quadros_on": True, "visita_on": True, "quadro": {"ligado": True, "listas": [{"pronta": "agenda", "bloco": "dir_meio"}, {"pronta": "atencao", "bloco": "dir_cima"}]}})
+        self.addCleanup(S.save_config, {"visita_on": False})
+        self.fresh()
+
+    def fresh(self):
+        S._apps_cache.update(t=0.0, v=None, indo=False)
+        S._now_cache.update(t=0.0, v=None)
+
+    def seen(self):
+        """(o Hoje nos módulos, os quadros dos Gráficos, a Tela cheia): os tipos ou os nomes à vista."""
+        now = S.now_data(None, force=True)
+        boards = {p["id"]: [x["nome"] for x in p["linhas"]] for p in now["paginas"]}
+        full = {p["id"]: [x["nome"] for x in p["linhas"]] for p in screen.board_pages()["paginas"] if p.get("linhas")}
+        return [x["texto"] for x in now["apps"][0]["linhas"]], boards, full
+
+    def test_sem_visita_aparecem_nos_dois_lugares(self):
+        today, boards, full = self.seen()
+        self.assertEqual(today, ["Penta", "Passaporte", "Remédio X", "Regar as plantas"])
+        for place in (boards, full):
+            self.assertEqual(place["agenda"], today)
+            self.assertLessEqual({"Penta", "Passaporte"}, set(place["atencao"]))
+        self.assertTrue(all(a == {"familia": True} for a in self.asked))
+
+    def test_com_visita_somem_dos_dois(self):
+        self.seen()
+        S.save_config({"visita": True})
+        today, boards, full = self.seen()
+        self.assertEqual(today, ["Remédio X", "Regar as plantas"], "no Hoje nos módulos, o remédio continua: esquecer faz mal")
+        self.assertEqual(S.now_data(None)["apps"][0]["total"], 2, "nem a conta diz que há mais")
+        self.assertEqual(boards["agenda"], today)
+        self.assertNotIn("Penta", boards["atencao"])
+        self.assertEqual(full["agenda"], ["Regar as plantas"])
+        self.assertNotIn("atencao", full)
+        S.save_config({"visita": False})
+        self.assertIn("Penta", self.seen()[0], "a visita foi embora")
+
+    def test_o_sensor_do_home_assistant_nunca_leva(self):
+        self.seen()
+        with mock.patch.object(S, "TOKEN", "t"):
+            s = sensors.home_sensors(S.load_config(), {"sensor.correria_hoje_nos_apps"})["sensor.correria_hoje_nos_apps"]
+        self.assertEqual(([x["texto"] for x in s["attributes"]["itens"]], s["state"]), (["Remédio X"], 1), "todo mundo da casa vê os sensores")
+
+    def test_um_cronologia_de_antes_nao_ouve_o_pedido(self):
+        self.field = {}
+        self.assertEqual(self.seen()[0], ["Remédio X", "Regar as plantas"])
+        self.assertTrue(all(a == {} for a in self.asked))
+
+    def test_quem_nao_abre_o_cronologia_nao_ve(self):
+        with mock.patch.object(S.APPS, "item_list", lambda **k: []):
+            S._now_cache.update(t=0.0, v=None)
+            self.assertEqual(S.now_data(None, force=True)["apps"], [])
 
 
 class InServer(Base):

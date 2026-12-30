@@ -48,7 +48,7 @@ const bar = (n, max, src) => { const t = src > 0 ? src : max; return n != null &
 const KIND_IC = { remedio: 'pill', rotina: 'spray-can', conta: 'receipt', manutencao: 'wrench', evento: 'calendar', tarefa: 'list-checks',
   lista: 'list-checks', compras: 'cart', repor: 'refresh', consumivel: 'package', garantia: 'shield', fatura: 'mail', aviso: 'alert',
   beneficio: 'gift', oportunidade: 'chart', saldo: 'wallet', bloco: 'book-open', serie: 'tv', filme: 'clapperboard', jogo: 'gamepad', livro: 'book',
-  horas: 'clock', nota: 'receipt', novidade: 'sparkles', recall: 'alert' };
+  horas: 'clock', nota: 'receipt', novidade: 'sparkles', recall: 'alert', vacina: 'syringe', documento: 'id-card' };
 export function todayAppsCard(A) {
   const app = a => html`<div class="ag-app" data-app="${a.app}"><div class="ag-app-h"><span class="rot-ic">${ic(icApp(a.app))}</span><b>${brandName(a.nome)}</b></div>
       <ul class="ag-linhas">${a.linhas.map(l => html`<li class=${l.tom || nothing}><span class="ag-l-ic" aria-hidden="true">${ic(KIND_IC[l.tipo] || icApp(a.app))}</span><span class="ag-t">${l.texto}</span>${l.detalhe ? html`<small>${l.detalhe}</small>` : ''}</li>`)}</ul>

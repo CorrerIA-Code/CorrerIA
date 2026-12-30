@@ -1,5 +1,21 @@
 # Mudanças
 
+## 1.239.0
+
+- **Etapas novas nas rondas prontas**, cada uma só com a função ligada:
+  - **Mês**: quem deve a quem nos gastos divididos, e o dinheiro para as contas do ano (IPVA, IPTU, seguro), só para quem já guarda. Precisa do GerencIA 1.250.0.
+  - **Viagem**: as encomendas que podem chegar com a casa vazia.
+  - **Lazer**: as novidades dos **Assuntos acompanhados**, para dizer de quais você gostou.
+- **Etapas novas só no Adicionar etapa**: anotar uma medida, os itens emprestados, simular a antecipação de um financiamento e conferir se os itens de um cômodo estão no lugar.
+- **Rondas mais curtas**: as **Tarefas paradas** saíram da **Ronda da semana**, porque apareciam duas vezes. **O mês fecha** e **Benefícios dos cartões** saíram da **Ronda das finanças**. As três continuam no **Adicionar etapa**.
+- **A sua ronda fica como está**: uma ronda que você mudou não ganha nem perde etapas.
+- **Quadros novos**, no **Novo quadro**: **Assuntos acompanhados**, **Jogos grátis e em promoção** e **Próximo jogo do time**.
+- **Vacina atrasada e documento vencido**: aparecem no **Hoje nos módulos** e na Tela cheia, com o nome de quem é, e somem com a **Visita em casa**. Precisa do CronologIA 1.283.0.
+
+## 1.238.7
+
+- **Aplicativo do Android**: ao baixar um arquivo, se o celular recusava o nome, o aplicativo fechava sozinho. Agora o arquivo é salvo com a hora no nome.
+
 ## 1.238.6
 
 - **Compromissos por e-mail**: o CorrerIA continua percebendo quando você já apagou no CronologIA um compromisso que veio de um e-mail. O CronologIA 1.282.5 mudou o texto dessa resposta.

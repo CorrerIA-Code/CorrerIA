@@ -21,6 +21,14 @@ class TextsTest {
     }
 
     @Test
+    fun `o nome que o Android recusa ganha a hora`() {
+        assertEquals("contas de março 7.pdf", Downloader.anotherName("contas de março.pdf", 7))
+        assertEquals("backup.tar 7.gz", Downloader.anotherName("backup.tar.gz", 7))
+        assertEquals("arquivo 7", Downloader.anotherName("arquivo", 7))
+        assertEquals(".env 7", Downloader.anotherName(".env", 7))
+    }
+
+    @Test
     fun `a resposta comprida é falada em pedaços, no fim das frases`() {
         assertEquals(listOf("Oi, Ana."), Voice.split("  Oi, Ana. ", 20))
         assertEquals(emptyList<String>(), Voice.split("  \n ", 20))

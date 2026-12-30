@@ -10,6 +10,7 @@ from services import indicators
 import context
 from services import config
 import settings
+from board import catalog
 from board import lines
 from board import flights
 from board import states
@@ -107,13 +108,15 @@ def now_apps(person, scoreboard=False, so=None, muted_list=None):
         if so and a["app"] != so:
             continue
         try:
-            names = {f["nome"] for f in context.APPS.tools(a)["ferramentas"]}
+            tools = {f["nome"]: f for f in context.APPS.tools(a)["ferramentas"]}
         except Exception:  # noqa: BLE001 (o app fora do ar fica de fora)
             without[a["app"]] = a["nome"]
             continue
-        if "agora" in names:
-            requests.append((a, "agora", {}))
-        elif scoreboard and a["app"] == "cronologia" and "placar" in names:
+        if "agora" in tools:
+            # As vacinas e os documentos só vêm para quem pede: um CorrerIA que não os esconde da visita não pede
+            asks_family = a["app"] == "cronologia" and "familia" in ((tools["agora"].get("entrada") or {}).get("properties") or {})
+            requests.append((a, "agora", {"familia": True} if asks_family else {}))
+        elif scoreboard and a["app"] == "cronologia" and "placar" in tools:
             requests.append((a, "placar", {"limite": 1}))
     res = {}
 
@@ -171,6 +174,8 @@ def now_data(person, force=False):
     apps_list, scoreboard = now_apps(person, scoreboard=any(p.get("placar") for p in pgs), muted_list=muted_list)
     if not no:
         feeds._store_apps(apps_list, muted_list)  # Os quadros prontos dos apps aproveitam
+    if screen.visit_now(c):
+        apps_list = [catalog.now_with_visit({a["app"]: a}, catalog.FAMILY_KIND)[a["app"]] for a in apps_list]
     pgs =[dict(p, placar=scoreboard) if p.get("placar") else p for p in pgs if not p.get("placar") or scoreboard]
     quotas_lst = feeds.quotas_board(force=force)  # Cartão Limites das integrações direto nos Gráficos (igual ao quadro)
     # Com algum app ligado, o cartão aparece mesmo sem nenhuma cota lida, dizendo por quê (os apps ainda não responderam, ou nenhum tem chave)

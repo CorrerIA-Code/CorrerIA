@@ -26,6 +26,8 @@ blocks: icons.BLOCKS,
   snowflake: icons.SNOWFLAKE,
   battery: icons.BATTERY,
   pill: icons.PILL,
+  syringe: icons.SYRINGE,  // a vacina e o documento do CronologIA
+  'id-card': icons.ID_CARD,
   'spray-can': icons.SPRAY_CAN,
   wrench: icons.WRENCH,
   cart: icons.SHOPPING_CART,

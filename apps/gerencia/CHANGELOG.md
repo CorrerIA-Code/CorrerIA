@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.250.0
+
+- **CorrerIA sem a IA**: com o **Usar IA** desligado aqui, o CorrerIA continua vendo o extrato do Open Finance e as compras do cartão que esperam a conferência. Antes, ele deixava de ver os dois.
+- **Rondas do CorrerIA**: a ronda do mês pergunta se vocês já acertaram os gastos divididos e se você já guardou o do mês para as contas do ano. Cada pergunta só aparece para quem divide gastos ou já guarda para essas contas. Precisa do CorrerIA 1.239.0.
+
 ## 1.249.11
 
 - **Extrato do banco, feriados, preços da luz e taxas do Tesouro**: se o serviço de onde eles vêm mudar só a versão do endereço dele, o GerencIA segue sem esperar uma versão nova.

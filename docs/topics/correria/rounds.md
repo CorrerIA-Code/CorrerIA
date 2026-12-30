@@ -18,7 +18,7 @@ Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada 
 
 Cada uma lê o que há nos módulos e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
-A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou não ganha as etapas novas sozinha: ponha em **Adicionar etapa**.
+A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou fica como está: não ganha nem perde etapas. As novas estão em **Adicionar etapa**.
 
 **Por cômodo**
 
@@ -28,11 +28,11 @@ A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da sem
 
 - **Ronda do dia**, de manhã: os avisos de perigo do CronologIA, o tempo e a qualidade do ar, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
 - **Ronda da noite**, antes de dormir: o que ficou ligado ou aberto, as luzes, as portas e as fechaduras, os remédios que faltam, as horas trabalhadas (com o Salário por hora do GerencIA), o que ficou sem marcar e os compromissos de amanhã.
-- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
+- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e as que estão na lista há mais de 30, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
 
 **Do mês**
 
-- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
+- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, quem deve a quem nos gastos divididos, o dinheiro para as contas do ano, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
 - **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, os gastos de cada categoria, com o **Limite por mês** do GerencIA, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
 - **Ronda das finanças**: as faturas do e-mail, as compras do cartão e o extrato para conferir, as contas atrasadas, os lançamentos, os recebimentos e os reembolsos que faltam cair, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
@@ -44,10 +44,10 @@ A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da sem
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações, as novidades dos **Assuntos acompanhados** e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
 - **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
-- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
+- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, as encomendas que podem chegar com a casa vazia, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
 
 ### Criar e mudar rondas
 
@@ -59,6 +59,12 @@ Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **No
 - **Etapas**: arraste para mudar a ordem; a lixeira tira. A **Pergunta** você pode reescrever, terminando com «?»; `{onde}` vira o cômodo.
 - **Quando perguntar** (numa ronda por cômodo): «Não perguntar no Quarto» ou «Só no Banheiro e na Cozinha». Embaixo aparece o que o módulo entendeu.
 - **Adicionar etapa**: as etapas prontas de cada módulo e da casa, por tema. A de um módulo desligado fica inativa, e some a do recurso desligado no módulo, como os remédios ou a garantia.
+- **Só no Adicionar etapa**, para quem quiser pôr na sua ronda:
+  - **Anotar** (Medidas): o peso, a pressão e a temperatura, no CronologIA.
+  - **Com quem está** (Emprestados): os itens emprestados e desde quando, para marcar o que voltou.
+  - **Antecipar parcelas** (Financiamentos): quanto falta de cada um e quanto uma antecipação economiza.
+  - **Itens do cômodo** (No lugar): a lista inteira de um cômodo por vez, para dizer o que não está lá. O que você responde vai para o **Conferir** do InventarIA. Numa ronda sem cômodo, o CorrerIA escolhe o que está há mais tempo sem conferir.
+  - **Tarefas paradas** (ResolvIA), **O mês fecha** e **Benefícios dos cartões** (GerencIA).
 - **Por cômodo**, em **Opções**.
 
 **Voltar ao original** desfaz as mudanças numa ronda do CorrerIA. A que você criou tem a lixeira, **Apagar ronda**. Pela conversa também dá: «cria uma ronda da manhã com as tarefas de hoje», «tira a etapa da farmácia da ronda da casa». A IA mostra o que vai mudar e espera o **Sim**.

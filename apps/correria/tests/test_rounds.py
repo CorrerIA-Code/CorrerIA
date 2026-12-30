@@ -222,11 +222,16 @@ class TestEditor(Base):
         has["cronologia"] += " vacinas marcar_vacina carros anotar_quilometros documentos guardar_documento"
         has["odisseia"] += " lendo continuacoes"
         has["resolvia"] += " dividir_tarefas"
+        # As conferidas no GerencIA 1.250.0, no InventarIA 1.264.7, no CronologIA 1.283.0 e aqui
+        has["gerencia"] += " acerto acertar contas_do_ano atualizar_investimento financiamentos"
+        has["inventario"] += " conferir_comodo"
+        has["cronologia"] += " medidas anotar_medida"
+        has["correria"] += " assuntos_acompanhados cuidar_do_assunto"
         for c in rounds.catalog():
             for f in (c["precisa"], *c["tambem"]):
                 app, _, name = f.partition("_")
                 self.assertIn(name, has[app].split(), c["de"])
-        self.assertEqual((cat["mais.novidades"]["nome_app"], cat["mais.manut"]["grupo"], len([c for c in rounds.catalog() if c["de"].startswith("mais.")])), ("InventarIA", "Manutenção", 160))
+        self.assertEqual((cat["mais.novidades"]["nome_app"], cat["mais.manut"]["grupo"], len([c for c in rounds.catalog() if c["de"].startswith("mais.")])), ("InventarIA", "Manutenção", 168))
         for e in rounds.MORE["mais"]["etapas"]:  # o que a IA lê também é de uma ferramenta que o app tem
             for f in re.findall(r"Use ([a-z]+)_([a-z_]+)", e["pedido"] or ""):
                 self.assertIn(f[1], has[f[0]].split(), e["id"])
@@ -254,7 +259,7 @@ class TestEditor(Base):
         self.assertEqual((L["patrimonio"]["nome"], L["patrimonio"]["sem_onde"], [e["id"] for e in L["patrimonio"]["etapas"]]),
                          ("Ronda do patrimônio", True, ["invest", "invest_vence", "invest_novo", "valiosos", "sem_valor", "sem_foto", "garantias"]), "sem os bens e as novidades, desligados na casa de teste")
         self.assertEqual((L["semana"]["nome"], [e["id"] for e in L["semana"]["etapas"]]), ("Ronda da semana", ["hoje", "externos", "atrasadas"]), "só as etapas dos apps ligados (aqui, o ResolvIA e o GerencIA)")
-        self.assertEqual([e["id"] for e in rounds.DEFAULT["semana"]["etapas"]], ["hoje", "comece", "semana", "paradas", "velhas", "atrasadas_sobem", "pendencias", "externos", "por_pessoa", "dividir", "agenda_semana", "aniversarios", "manut", "puladas", "esquecidas", "equip_sem_manut",
+        self.assertEqual([e["id"] for e in rounds.DEFAULT["semana"]["etapas"]], ["hoje", "comece", "semana", "velhas", "atrasadas_sobem", "pendencias", "externos", "por_pessoa", "dividir", "agenda_semana", "aniversarios", "manut", "puladas", "esquecidas", "equip_sem_manut",
                                                                          "remedios", "remedio_atraso", "consumiveis_semana", "cardapio", "atrasadas", "horas_mes", "placar", "premio", "premio_entregue", "combustivel"])
         ed = self.j("/api/rondas/editor")[1]
         pat = next(r for r in ed["rondas"] if r["id"] == "patrimonio")
@@ -269,7 +274,7 @@ class TestEditor(Base):
         without = next(r for r in ed["rondas"] if r["id"] == "semana")
         self.assertEqual((st, without["nome"], without["mudada"]), (200, "Minha semana", True))
         ed = self.j("/api/rondas/editor", {"acao": "restaurar", "id": "semana"})[1]
-        self.assertEqual(len(next(r for r in ed["rondas"] if r["id"] == "semana")["etapas"]), 26)
+        self.assertEqual(len(next(r for r in ed["rondas"] if r["id"] == "semana")["etapas"]), 25, "sem as paradas")
 
     def test_ronda_do_lazer(self):
         """A Ronda do lazer, com as etapas do OdisseIA (sem cômodo); sem o OdisseIA ligado, ela não aparece."""
@@ -315,7 +320,7 @@ class TestEditor(Base):
         self.assertEqual(P["noite"], ["ligado", "luzes", "seguranca", "remedio_hoje", "horas_hoje", "agenda_hoje", "sai_hoje", "ver_hoje", "amanha"])
         self.assertEqual(P["financas"][:2], ["faturas_email", "atrasadas"])
         self.assertEqual(P["anotacoes"], ["blocos", "folhas", "horarios", "lembretes_hoje", "sem_horario", "sem_categoria", "parados", "diario", "abre_sem_escrita", "checklists", "arquivados"])
-        self.assertEqual(P["viagem"], ["ferias", "documentos", "voos", "contas_viagem", "cambio_viagem", "remedios_levar", "lista_viagem", "combustivel", "ligado", "luzes", "seguranca", "baterias"])
+        self.assertEqual(P["viagem"], ["ferias", "documentos", "voos", "contas_viagem", "cambio_viagem", "remedios_levar", "lista_viagem", "encomendas_viagem", "combustivel", "ligado", "luzes", "seguranca", "baterias"])
         self.assertEqual((P["compras"][:2], "cupons" in P["compras"], "reposto" in P["chegada"]), (["lista", "limpar"], True, True))
         # As que passam pela casa no Home Assistant (que está sempre lá) têm pelo menos três perguntas dela, e a do mês, duas
         home = {r: sum(e["app"] == "casa" for e in rounds.DEFAULT[r]["etapas"]) for r in ("dia", "noite", "viagem", "aparelhos", "mes")}
@@ -1507,7 +1512,7 @@ class TestStages1125(unittest.TestCase):
         self.assertEqual((rv["nome"], rv["onde"], [e["id"] for e in rv["etapas"]][:3]), ("Revisão do mês", None, ["saude_casa", "piorou_casa", "caixa"]))
         self.assertEqual(rounds.needs_all(rounds.stage_of("revisao", "puladas")), ("cronologia_editar_compromisso", "cronologia_rotinas_esquecidas"))
         # e nas rondas em que cabem
-        for rid, after, ids in (("semana", "paradas", ["velhas", "atrasadas_sobem"]), ("financas", "mes_fecha", ["caixa", "renda", "cartao"]),
+        for rid, after, ids in (("semana", "semana", ["velhas", "atrasadas_sobem"]), ("financas", "previsao", ["caixa", "renda", "cartao"]),
                                  ("anotacoes", "parados", ["diario", "abre_sem_escrita", "checklists"]), ("lazer", "quero_ler", ["novidades_jogos", "parados_od", "quero_velho"])):
             et = [e["id"] for e in rounds.DEFAULT[rid]["etapas"]]
             self.assertEqual(et[et.index(after) + 1:et.index(after) + 1 + len(ids)], ids, rid)
@@ -1797,7 +1802,7 @@ class TestStages141(unittest.TestCase):
     NEW_LIST = {"tempo_hoje": ("dia", ("casa_tempo", "cronologia_editar_compromisso")), "casa_em_dia": ("aparelhos", ("casa_manutencao", "resolvia_criar_tarefa")),
              "subiu": ("financas", ("gerencia_comparar_meses",)), "projecao": ("financas", ("gerencia_projecao",)),
              "promocao": ("compras", ("economia_historico_precos",)), "precos_hoje": ("compras", ("economia_buscar_agora", "economia_lista")),
-             "memoria_ia": ("mes", ("correria_esquecer", "correria_lembrancas")), "paradas": ("semana", ("resolvia_editar_tarefa", "resolvia_tarefas")),
+             "memoria_ia": ("mes", ("correria_esquecer", "correria_lembrancas")),
              "pendencias": ("semana", ("resolvia_relatorio",)), "garantias": ("patrimonio", ("inventario_buscar_itens",)),
              "ver_hoje": ("lazer", ("odisseia_sugerir",))}
 
@@ -1818,9 +1823,11 @@ class TestStages141(unittest.TestCase):
         self.assertIn("ver_hoje", P["noite"])
         self.assertEqual(P["compras"][P["compras"].index("ofertas") + 1:][:3], ["promocao", "cupons", "precos_hoje"])
         self.assertEqual(rounds.empty("patrimonio", "garantias", 0), "Nenhuma garantia acaba nos próximos dois meses.")
-        self.assertEqual(rounds.empty("semana", "paradas", 3), "3 tarefas paradas no ResolvIA.")
+        self.addCleanup(rounds.build, {})  # as paradas saíram da ronda da semana: ficam numa que a pessoa montou
+        rounds.build({"rondas": {"mparadas": {"nome": "Paradas", "onde": False, "etapas": [{"id": "paradas", "de": "mais.paradas"}]}}})
+        self.assertEqual(rounds.empty("mparadas", "paradas", 3), "3 tarefas paradas no ResolvIA.")
         self.assertIn("garantia_em_dias 60", rounds.request("patrimonio", "garantias", "", [], 3, 14))
-        self.assertIn("na_lista_ha_dias 30", rounds.request("semana", "paradas", "", [], 3, 14))
+        self.assertIn("na_lista_ha_dias 30", rounds.request("mparadas", "paradas", "", [], 1, 1))
 
 
 class TestStages149(unittest.TestCase):
@@ -1847,8 +1854,8 @@ class TestStages149(unittest.TestCase):
         self.assertEqual(rounds.empty("dia", "rotinas_atrasadas", 0), "Nenhuma rotina atrasada.")
         self.assertEqual(rounds.empty("lazer", "quero_ler", 2), "2 livros no OdisseIA.")
         self.assertEqual(E["fipe"]["so_com"], "bens")
-        # o benefício novo vem logo depois dos Benefícios (e da procura dos benefícios dos cartões), no mesmo grupo e sem pedido (só pergunta)
-        self.assertEqual(P["financas"][P["financas"].index("beneficios") + 1:][:2], ["beneficios_cartoes", "beneficio_novo"])
+        # o benefício novo vem logo depois dos Benefícios, no mesmo grupo e sem pedido (só pergunta)
+        self.assertEqual(P["financas"][P["financas"].index("beneficios") + 1], "beneficio_novo")
         self.assertIsNone(rounds.request("financas", "beneficio_novo", "", [], 3, 14))
         self.assertEqual(P["viagem"][P["viagem"].index("contas_viagem") + 1], "cambio_viagem")
         self.assertIn("combustivel", P["semana"])
@@ -2112,10 +2119,10 @@ class TestOptions150(Base):
 
 
 class TestStages1117(unittest.TestCase):
-    """O Procurar dos benefícios dos cartões e o O mês fecha na Ronda das finanças, o Simular carrinho na Ronda de compras e as Tarefas para apagar
-    na Ronda do mês."""
-    NEW_LIST = {"beneficios_cartoes": ("financas", "beneficios", ("gerencia_procurar_beneficios",)),
-             "mes_fecha": ("financas", "previsao", ("gerencia_mes_fecha", "gerencia_previsao_mes")),
+    """O Procurar dos benefícios dos cartões e o O mês fecha, só no Adicionar etapa, o Simular carrinho na Ronda de compras e as Tarefas para apagar na
+    Ronda do mês."""
+    NEW_LIST = {"beneficios_cartoes": (None, None, ("gerencia_procurar_beneficios",)),
+             "mes_fecha": (None, None, ("gerencia_mes_fecha", "gerencia_previsao_mes")),
              "carrinho": ("compras", "roteiro", ("economia_carrinho",)),
              "apagar_tarefas": ("mes", "dia_fixo", ("resolvia_apagar_tarefas", "resolvia_tarefas"))}
 
@@ -2124,23 +2131,27 @@ class TestStages1117(unittest.TestCase):
         P = {r: [e["id"] for e in v["etapas"]] for r, v in rounds.DEFAULT.items()}
         for eid, (r, before, needs) in self.NEW_LIST.items():
             self.assertEqual(rounds.needs_all(E[eid]), needs, eid)
-            self.assertEqual(P[r][P[r].index(before) + 1], eid, (eid, r))
-            self.assertEqual(rounds.stage_of(r, eid)["de"], f"mais.{eid}")
+            if r:
+                self.assertEqual(P[r][P[r].index(before) + 1], eid, (eid, r))
+                self.assertEqual(rounds.stage_of(r, eid)["de"], f"mais.{eid}")
             p = E[eid]["pergunta"]
             self.assertEqual((p.count("?"), p.endswith("?"), "," in p, " ou " in p), (1, True, False, False), p)
             self.assertIn(needs[0], E[eid]["depois"], "depois da resposta, a ferramenta que muda")
+        # os dois ajustes que se faz uma vez só ficam numa ronda que a pessoa montou
+        self.addCleanup(rounds.build, {})
+        rounds.build({"rondas": {"majustes": {"nome": "Ajustes", "onde": False, "etapas": [{"id": x, "de": f"mais.{x}"} for x in ("beneficios_cartoes", "mes_fecha")]}}})
         # as que só perguntam (o pedido vem da etapa de antes, no mesmo grupo)
-        self.assertIsNone(rounds.request("financas", "beneficios_cartoes", "", [], 9, 22))
+        self.assertIsNone(rounds.request("majustes", "beneficios_cartoes", "", [], 1, 2))
         self.assertIsNone(rounds.request("compras", "carrinho", "", [], 11, 11))
         self.assertEqual((E["carrinho"]["grupo"], E["carrinho"]["se_tem"]), ("Onde comprar", True), "sem loja com preço, nem pergunta")
         self.assertEqual(E["beneficios_cartoes"]["grupo"], "Benefícios")
         self.assertNotIn("se_tem", E["beneficios_cartoes"], "sem benefício guardado é quando mais vale procurar")
         # as que leem
-        self.assertIn("gerencia_previsao_mes", rounds.request("financas", "mes_fecha", "", [], 16, 22))
+        self.assertIn("gerencia_previsao_mes", rounds.request("majustes", "mes_fecha", "", [], 2, 2))
         self.assertIn("na_lista_ha_dias 90", rounds.request("mes", "apagar_tarefas", "", [], 15, 21))
         self.assertEqual(rounds.empty("mes", "apagar_tarefas", 0), "Nenhuma tarefa parada há mais de três meses.")
         self.assertEqual(rounds.empty("mes", "apagar_tarefas", 2), "2 tarefas paradas há mais de três meses no ResolvIA.")
-        self.assertEqual(rounds.empty("financas", "mes_fecha", 0), "Não consegui ver quando o mês do caixa fecha.")
+        self.assertEqual(rounds.empty("majustes", "mes_fecha", 0), "Não consegui ver quando o mês do caixa fecha.")
         self.assertIn("resolvia_apagar_tarefas", rounds.context("mes", "apagar_tarefas", ""))
         # as de antes continuam no lugar
         self.assertEqual(P["financas"][P["financas"].index("beneficio_novo") + 1:][:3], ["metas", "gastos_mes", "fora_do_padrao"])

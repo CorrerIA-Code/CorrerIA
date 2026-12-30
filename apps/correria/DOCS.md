@@ -1039,7 +1039,7 @@ Uma ronda é um roteiro pronto que passa pelos módulos, **uma pergunta de cada 
 
 Cada uma lê o que há nos módulos e só pergunta o que dá para fazer: com nada para fazer, a pergunta não aparece.
 
-A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou não ganha as etapas novas sozinha: ponha em **Adicionar etapa**.
+A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da semana**, só entra com ela ligada no módulo. Uma ronda que você mudou fica como está: não ganha nem perde etapas. As novas estão em **Adicionar etapa**.
 
 **Por cômodo**
 
@@ -1049,11 +1049,11 @@ A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da sem
 
 - **Ronda do dia**, de manhã: os avisos de perigo do CronologIA, o tempo e a qualidade do ar, a temperatura dos cômodos, a agenda e os remédios de hoje, as tarefas, por onde começar, o que não vai acontecer hoje, o que sai no OdisseIA e o que não responde na casa.
 - **Ronda da noite**, antes de dormir: o que ficou ligado ou aberto, as luzes, as portas e as fechaduras, os remédios que faltam, as horas trabalhadas (com o Salário por hora do GerencIA), o que ficou sem marcar e os compromissos de amanhã.
-- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e paradas, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
+- **Ronda da semana**: as tarefas de hoje, dos próximos 7 dias e as que estão na lista há mais de 30, quem faz o quê, com a opção de dividir as tarefas, os serviços externos, a agenda, os aniversários, as manutenções, os remédios, o placar e o prêmio, os consumíveis que acabam na semana, os dias sem comida no cardápio e as contas atrasadas.
 
 **Do mês**
 
-- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
+- **Ronda do mês**: os gastos, as contas, os recebimentos, os fixos, o saldo, o que espera a conferência no GerencIA, quem deve a quem nos gastos divididos, o dinheiro para as contas do ano, os compromissos, as rotinas, as vacinas, os quilômetros dos carros, os documentos que vencem, as tarefas atrasadas e as paradas há mais de três meses, para apagar de uma vez, os itens que saíram, a reposição, os blocos parados e a Memória da IA.
 - **Revisão do mês**, para o começo do mês: a saúde da casa, o que piorou, o caixa dos próximos 14 dias, a renda comprometida, o cartão, o que mais subiu, os gastos de cada categoria, com o **Limite por mês** do GerencIA, as tarefas e as rotinas esquecidas, os remédios com atraso, o diário parado e o que acaba em 14 dias. Para o lembrete, ponha 30 dias.
 - **Ronda das finanças**: as faturas do e-mail, as compras do cartão e o extrato para conferir, as contas atrasadas, os lançamentos, os recebimentos e os reembolsos que faltam cair, as horas que faltam lançar, o saldo, a projeção, os benefícios, as milhas, as dicas de economia e as **assinaturas em uso**: cada uma com quantos títulos da lista do OdisseIA há nela.
 - **Ronda do patrimônio**: os investimentos e os que vencem, as oportunidades, as milhas, os bens, os itens mais valiosos, sem valor e sem foto, as garantias vencendo, as novidades e os recursos dos equipamentos.
@@ -1065,10 +1065,10 @@ A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da sem
 
 **Outras**
 
-- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações e as assinaturas em uso.
+- **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações, as novidades dos **Assuntos acompanhados** e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
 - **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
-- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
+- **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, as encomendas que podem chegar com a casa vazia, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
 
 ### Criar e mudar rondas
 
@@ -1080,6 +1080,12 @@ Em **Mais › Rondas**, cada uma tem o **Editar**, e o **Adicionar** cria a **No
 - **Etapas**: arraste para mudar a ordem; a lixeira tira. A **Pergunta** você pode reescrever, terminando com «?»; `{onde}` vira o cômodo.
 - **Quando perguntar** (numa ronda por cômodo): «Não perguntar no Quarto» ou «Só no Banheiro e na Cozinha». Embaixo aparece o que o módulo entendeu.
 - **Adicionar etapa**: as etapas prontas de cada módulo e da casa, por tema. A de um módulo desligado fica inativa, e some a do recurso desligado no módulo, como os remédios ou a garantia.
+- **Só no Adicionar etapa**, para quem quiser pôr na sua ronda:
+  - **Anotar** (Medidas): o peso, a pressão e a temperatura, no CronologIA.
+  - **Com quem está** (Emprestados): os itens emprestados e desde quando, para marcar o que voltou.
+  - **Antecipar parcelas** (Financiamentos): quanto falta de cada um e quanto uma antecipação economiza.
+  - **Itens do cômodo** (No lugar): a lista inteira de um cômodo por vez, para dizer o que não está lá. O que você responde vai para o **Conferir** do InventarIA. Numa ronda sem cômodo, o CorrerIA escolhe o que está há mais tempo sem conferir.
+  - **Tarefas paradas** (ResolvIA), **O mês fecha** e **Benefícios dos cartões** (GerencIA).
 - **Por cômodo**, em **Opções**.
 
 **Voltar ao original** desfaz as mudanças numa ronda do CorrerIA. A que você criou tem a lixeira, **Apagar ronda**. Pela conversa também dá: «cria uma ronda da manhã com as tarefas de hoje», «tira a etapa da farmácia da ronda da casa». A IA mostra o que vai mudar e espera o **Sim**.
@@ -1099,7 +1105,7 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 
 Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o CorrerIA abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
-- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro.
+- **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro. A vacina atrasada e o documento vencido, com as **Vacinas** e os **Documentos que vencem** ligados no CronologIA, dizem de quem são. Com a **Visita em casa**, somem.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
 - **Saúde da casa**: uma nota de 0 a 100 e quantos números pedem atenção em cada módulo.
 - **Carga por pessoa**: quem fez o quê, com as tarefas abertas e as atrasadas de cada um. Com 70% ou mais numa pessoa só, a frase diz que dá para dividir melhor.
@@ -1142,7 +1148,7 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 - **Anotações** abre a folha do MemorIA no mesmo lugar. **Pedir algo…** (com a IA ligada) manda um pedido curto sem abrir a Conversa. A resposta aparece ali, com o **Sim** e o **Não** quando é uma mudança, e some sozinha em 40 segundos.
 - **Sair da tela cheia** ou o **Esc** saem. Com o CronologIA parado, a tela avisa e volta sozinha.
 
-**Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios e as contas da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro módulo vê tudo.
+**Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios, as contas, as vacinas e os documentos da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. As vacinas e os documentos saem também do **Hoje nos módulos**. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro módulo vê tudo.
 
 ### Quadros
 
@@ -1153,8 +1159,8 @@ Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações ›
 O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
-- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler e Novidades dos jogos (OdisseIA).
-- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Cotas das integrações, Rondas para fazer, Encomendas, Fotos e Foto da NASA do dia.
+- **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
+- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer, Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
 
 **Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece, nem o de uma função desligada no módulo.
 
@@ -1165,6 +1171,14 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 **Cardápio da semana**: a comida de cada um dos próximos 7 dias, com o cardápio ligado num bloco do MemorIA.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-cardapio.webp" width="260" alt="O quadro Cardápio da semana"></p>
+
+**Jogos grátis e em promoção**: os grátis, com a loja e até quando, e os que a casa quer com desconto, com o preço e a loja. Precisa do **Menor preço**, do **Grátis na Epic** ou dos **Jogos grátis** ligado no OdisseIA.
+
+**Próximo jogo do time**: o adversário, o dia e o último placar, com o **Futebol** ligado no CronologIA.
+
+**Assuntos acompanhados**: o que a última busca trouxe de novo em cada assunto. O que você marcou como **Não me interessa** não aparece.
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-jogos-gratis.webp" width="260" alt="O quadro Jogos grátis e em promoção"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-proximo-jogo.webp" width="260" alt="O quadro Próximo jogo do time"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-assuntos.webp" width="260" alt="O quadro Assuntos acompanhados"></p>
 
 **Gastos do mês**: a categoria com **Limite por mês** no GerencIA mostra quanto dele já foi, como «R$ 900 de R$ 800». Ao passar, fica em vermelho.
 

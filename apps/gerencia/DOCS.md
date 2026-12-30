@@ -885,7 +885,8 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 
 - O resumo de hoje, os lançamentos de um período, os gastos por categoria e de um mês contra outro, a previsão do mês e os **gastos fora do padrão**: o que veio mais caro que o costume, o que parece lançado duas vezes e a compra grande.
 - As contas a pagar, as faturas, os fixos, as assinaturas, os investimentos e a projeção deles.
-- As faturas do e-mail para conferir, os benefícios, as milhas, as oportunidades, as promoções e as dicas de economia.
+- O que espera a conferência: as faturas do e-mail e, também com o **Usar IA** desligado, o extrato do Open Finance e as compras do cartão.
+- Quem deve a quem, com o **Dividir gastos** ligado, os benefícios, as milhas, as oportunidades, as promoções e as dicas de economia.
 - Os financiamentos, os reembolsos e as horas do mês.
 
 **O que dá para pedir**:

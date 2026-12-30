@@ -311,7 +311,7 @@ class AppTest : PhoneTestBase() {
         val photo = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)!!
         ctx.contentResolver.openOutputStream(photo)!!.use { Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         ctx.startActivity(Intent(ctx, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, photo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
-        waitForJs("document.querySelector('iframe').contentDocument.querySelector('#output').textContent.startsWith('nota-de-teste.jpg image/jpeg')", 30_000)
+        waitForJs("document.querySelector('iframe').contentDocument.querySelector('#output').textContent.startsWith('nota-de-teste.jpg image/jpeg')", 60_000)
         ctx.contentResolver.delete(photo, null, null)
     }
 

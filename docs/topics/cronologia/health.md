@@ -14,7 +14,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 - **Tomadas** tem as marcadas. O toque troca o dia ou desmarca.
 - **Outra vacina** põe na lista uma que não está nela, como a V10 do cachorro ou a de herpes-zóster.
 - **Ler a caderneta com IA** precisa da IA ligada. A foto vai para a IA escolhida e não fica guardada. Confira cada dose antes de marcar: a IA pode errar uma data escrita à mão.
-- O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali.
+- O **Agora** mostra quem tem vacina atrasada ou nas próximas duas semanas. Quem nunca marcou nenhuma dose não aparece ali. A atrasada aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
 - **Avisar das vacinas no celular** manda um aviso uma semana antes, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 
 As idades e os intervalos são os do [calendário nacional de vacinação](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. Quando ele muda, a tabela nova chega sozinha, uma vez por dia, sem atualizar o CronologIA. Em **Mais › Configurações › Dados › Tabelas**, você vê de quando ela é e busca na hora com **Atualizar agora**. A dose de daqui a mais de 12 anos não aparece. A lista não vale para gestante, povos indígenas, profissional de saúde nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
@@ -78,7 +78,7 @@ A validade dos documentos de cada pessoa e de cada pet. Começa desligado.
 - O visto, o seguro e o **Outro** têm um nome, como «Seguro do carro». O CronologIA não pede o número de nenhum documento.
 - **Não vence** serve para a identidade de quem não precisa renovar.
 - **Anexos** guarda a foto ou o PDF, até 6 arquivos por documento. Eles ficam no CronologIA e nos backups dele. Não vão para a IA, para o Gemini Notebook nem para os outros módulos.
-- O **Agora** mostra o que venceu ou vence em até 30 dias. Na Tela cheia, não.
+- O **Agora** mostra o que venceu ou vence em até 30 dias. A Tela cheia não tem esse cartão. O que já venceu aparece também no CorrerIA: no **Hoje nos módulos** e nos quadros **Agenda de hoje** e **Atenção agora**. Com a **Visita**, some.
 - **Avisar dos documentos no celular** manda um aviso 90 e 30 dias antes e no dia, das 10h às 20h. Vai para o celular da pessoa ou, sem celular, para o de quem cuida.
 - **Nas Férias**: com um voo marcado, o cartão mostra em vermelho o passaporte ou o visto que vence antes do voo ou da volta. Alguns países pedem mais meses de validade: confira a regra do país.
 - Ao apagar um documento, as fotos dele saem um dia depois. Até lá, o **Desfazer** traz tudo de volta.

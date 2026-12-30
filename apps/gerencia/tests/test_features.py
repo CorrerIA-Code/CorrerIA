@@ -40,11 +40,11 @@ def write(case_item, d):
 class TestFeatures(unittest.TestCase):
     def test_cada_recurso_segue_a_sua_chave(self):
         r = S.features(home())
-        self.assertEqual(sorted(r), ["beneficios", "compras", "dicas", "email", "financiamentos", "fundos", "horas", "ia", "integracao", "openfinance", "oportunidades", "promocoes", "reembolsos"])
-        self.assertEqual({k for k, v in r.items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos"}, "o e-mail, as compras do cartão, os bancos, a cota dos fundos e o Salário por hora começam desligados")
+        self.assertEqual(sorted(r), ["beneficios", "compras", "contas_do_ano", "dicas", "dividir", "email", "financiamentos", "fundos", "horas", "ia", "integracao", "openfinance", "oportunidades", "promocoes", "reembolsos"])
+        self.assertEqual({k for k, v in r.items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano"}, "o e-mail, as compras do cartão, os bancos, a cota dos fundos e o Salário por hora começam desligados")
         self.assertEqual({k for k, v in S.features(home(oportunidades=False)).items() if not v},
-                         {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "oportunidades", "promocoes"}, "as promoções vão junto com as oportunidades")
-        self.assertEqual({k for k, v in S.features(home(ia=False)).items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "ia", "promocoes"},
+                         {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano", "oportunidades", "promocoes"}, "as promoções vão junto com as oportunidades")
+        self.assertEqual({k for k, v in S.features(home(ia=False)).items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano", "ia", "promocoes"},
                          "as promoções precisam da IA para ler as páginas")
         r = S.features(home(hora_on=True, email=True, dicas=False, integracao=False))
         self.assertEqual((r["horas"], r["email"], r["dicas"], r["integracao"], r["beneficios"]), (True, True, False, False, True))
@@ -91,6 +91,34 @@ class TestToolList(unittest.TestCase):
         self.assertEqual([n for n in self.OF_FEATURE if n in without], [])
         for n in ("beneficios", "salario_por_hora", "beneficios_sozinho", "resumo", "indicadores"):
             self.assertIn(n, without, "o que liga a chave e o que não tem chave ficam")
+
+    def test_o_banco_e_o_cartao_continuam_sem_a_ia(self):
+        to_check = ["faturas_do_email", "lancar_fatura_do_email", "ignorar_fatura_do_email"]
+        for on in ({"openfinance": True}, {"compras": True}):
+            with self.subTest(on):
+                names = self.names(ia=False, **on)
+                self.assertEqual([n for n in to_check if n in names], to_check)
+                self.assertNotIn("ler_arquivo", names, "o que precisa da IA continua fora")
+                self.assertIn("gerencia_faturas_do_email", definitions.instructions(S.features(home(ia=False, **on))))
+        self.assertEqual([n for n in to_check if n in self.names(ia=False, email=True)], [], "as faturas do e-mail são lidas pela IA")
+
+    def test_o_extrato_chega_ao_correria_sem_a_ia(self):
+        write(self, home(ia=False, openfinance=True))
+        item = {"id": "b1", "estado": "conferir", "origem": "banco", "de": "Banco Azul", "em": "2026-11-20T10:00", "recebido_em": "2026-11-20",
+                "resultado": {"lancamentos": [{"descricao": "Padaria", "valor": 18.5, "tipo": "despesa", "data": "2026-11-19"}]}}
+        with mock.patch.object(S, "read_emails", return_value={"itens": [item]}):
+            self.assertIn("Padaria", S.use_tool({"nome": "faturas_do_email", "argumentos": {}})["texto"])
+
+    def test_o_acerto_so_para_quem_divide(self):
+        self.assertEqual([n for n in ("acerto", "acertar") if n in self.names()], [])
+        self.assertEqual([n for n in ("acerto", "acertar") if n in self.names(dividir=True)], ["acerto", "acertar"])
+
+    def test_quem_guarda_para_as_contas_do_ano(self):
+        d = home(ano_inv="i-cofre")
+        self.assertFalse(S.features(d)["contas_do_ano"], "o investimento escolhido não existe mais")
+        d["investimentos"] = [{"id": "i-cofre", "nome": "Cofre", "titular": "eu"}]
+        self.assertTrue(S.features(d)["contas_do_ano"])
+        self.assertIn("contas_do_ano", [f["nome"] for f in definitions.item_list({"contas_do_ano": False})], "quem ainda não guarda pergunta quanto guardar")
 
     def test_o_conferir_agora_so_oferece_o_que_esta_ligado(self):
         ops, desc = self.check(email=True)

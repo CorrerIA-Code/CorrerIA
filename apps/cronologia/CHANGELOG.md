@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.283.0
+
+- **No CorrerIA**: a vacina atrasada e o documento vencido aparecem também no **Hoje nos módulos** e na Tela cheia de lá, com as **Vacinas** e os **Documentos que vencem** ligados aqui. Com a **Visita**, somem. Precisa do CorrerIA 1.239.0.
+- **Futebol**: o CorrerIA ganhou o quadro **Próximo jogo do time**, com o adversário, o dia e o último placar.
+
 ## 1.282.5
 
 - **Um nome só**: o que você marca na agenda se chama **compromisso** nos botões, nas janelas, nos avisos, nos erros e no manual. Antes, a mesma coisa aparecia também como «evento». Quem procura por «evento» nas Configurações ou pergunta por ele na Conversa continua achando.

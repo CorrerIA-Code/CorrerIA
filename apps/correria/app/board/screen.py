@@ -17,6 +17,7 @@ from board import photos
 from board import states
 from board import energy
 from board import feeds
+from board import leisure
 from board import nasa
 from board import now
 from board import preview
@@ -33,6 +34,8 @@ def _board_readings(uses):
         apps_ = {**(apps_ or {}), "correria:rondas": feeds.rounds_board()}
     if uses("encomendas"):
         apps_ = {**(apps_ or {}), "correria:encomendas": parcels.board_lines()}
+    if uses("assuntos"):
+        apps_ = {**(apps_ or {}), "correria:assuntos": leisure.followed_topics()}
     if uses("fotos"):
         apps_ = {**(apps_ or {}), "correria:fotos": photos.summary()}
     if uses("nasa"):
@@ -59,6 +62,8 @@ def _board_of(q, est, map_data, every_one=False, visit=False):
     apps_ = _board_readings(uses)
     if visit:
         apps_ = catalog.now_with_visit(apps_)
+    elif visit_now(config.load_config()):  # os Gráficos e a Prévia: só as linhas da família saem
+        apps_ = catalog.now_with_visit(apps_, catalog.FAMILY_KIND)
     if uses("energia_hoje"):  # O histórico dos medidores de energia do Home Assistant
         apps_ = {**(apps_ or {}), "casa:energia_hoje": energy.energy_board_today()}
     if uses("agua_hoje"):  # O mesmo para os medidores de água
@@ -95,6 +100,8 @@ def board_disabled(kind, item_list=None):
         return bool(feeds.nothing_to_do(item_list))
     if kind == "encomendas":
         return not parcels.has_parcels()
+    if kind == "assuntos":
+        return not leisure.topics_enabled()
     if kind == "fotos":
         return bool(without_photo_panel())
     return not apps.feature_enabled(item_list, catalog.ONLY_WITH.get(kind, ""))
@@ -114,7 +121,7 @@ def board_models():
         disabled = not no_app and board_disabled(t, item_list)
         out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": not no_app and not disabled,
                     "porque": f"Módulo desligado: o {names.get(app, app)} sem o CorrerIA ligado." if no_app
-                    else feeds.nothing_to_do(item_list) if disabled and t == "por_fazer" else without_photo_panel() if t == "fotos" else f"Desligado no {names.get(app, app)}." if disabled else "",
+                    else feeds.nothing_to_do(item_list) if disabled and t == "por_fazer" else without_photo_panel() if t == "fotos" else f"Desligado no {names.get(app) or 'CorrerIA'}." if disabled else "",
                     **({"fora": True} if t == "por_fazer" and (no_app or disabled) else {})})
     return out
 
@@ -151,7 +158,7 @@ def board_text():
     q = config.load_config()["quadro"]
     # E o Atenção agora, que lê os apps e não é de um só, e os que leem outra ferramenta do app (o Saldo e mês, a Lista de compras): a IA lia «nada
     # para mostrar agora»
-    outside = {t for t in (*catalog.ONLY_WITH, "por_fazer", "encomendas", "fotos") if board_disabled(t)}
+    outside = {t for t in (*catalog.ONLY_WITH, "por_fazer", "encomendas", "assuntos", "fotos") if board_disabled(t)}
     ready = {l.get("pronta") for l in q["listas"]} - outside
     of_apps = any(p == "atencao" or p in catalog.MODEL and catalog.MODEL[p][3] for p in ready)
     read_items = {**((feeds.apps_board() or {}) if of_apps else {}), **(_board_readings(lambda *ps: any(p in ready for p in ps)) or {})}

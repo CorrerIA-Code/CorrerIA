@@ -41,7 +41,8 @@ def shown(tool_def_):
 class TestOptionOff(Base):
     def test_a_etapa_some_com_a_opcao_desligada_no_modulo(self):
         self.addCleanup(rounds.build, {})
-        rounds.build({"rondas": {"mteste": {"nome": "Todas", "onde": False, "etapas": [{"id": "jogos_alta", "de": "mais.jogos_alta"}, {"id": "sem_prazo", "de": "mais.sem_prazo"}]}}})
+        rounds.build({"rondas": {"mteste": {"nome": "Todas", "onde": False, "etapas": [{"id": "jogos_alta", "de": "mais.jogos_alta"}, {"id": "sem_prazo", "de": "mais.sem_prazo"},
+                                                                                    {"id": "paradas", "de": "mais.paradas"}]}}})
         with_all = shown(house())
         for key, stages in STAGES_OF.items():
             app, rid = key.split(".")
@@ -136,6 +137,101 @@ class TestNewStages(unittest.TestCase):
     def test_o_link_abre_a_familia(self):
         for eid in ("vacinas", "carros", "documentos"):
             self.assertEqual(rounds.open_("mes", eid, "", {"cronologia": "/app/x"})["href"], "/app/x/mais/avisos")
+
+
+def one_stage_round(eid, by_room=False):
+    """Uma ronda da pessoa com essa etapa só, posta pelo Adicionar etapa."""
+    rounds.build({"rondas": {"mteste": {"nome": "A minha", "onde": by_room, "etapas": [{"id": eid, "de": f"mais.{eid}"}]}}})
+
+
+class TestStagesOfTheOwner(unittest.TestCase):
+    """As que entraram nas rondas prontas, as que ficaram só no Adicionar etapa e as que saíram das prontas."""
+    READY = {"acerto": ("mes", "faturas_email", ("gerencia_acertar", "gerencia_acerto")),
+             "contas_ano": ("mes", "acerto", ("gerencia_contas_do_ano", "gerencia_atualizar_investimento")),
+             "encomendas_viagem": ("viagem", "lista_viagem", ("correria_encomendas",)),
+             "novidades_assuntos": ("lazer", "continuacoes", ("correria_cuidar_do_assunto", "correria_assuntos_acompanhados"))}
+    ONLY_TO_ADD = {"medidas": ("cronologia_anotar_medida", "cronologia_medidas"), "emprestados": ("inventario_editar_item", "inventario_buscar_itens"),
+                   "antecipar": ("gerencia_financiamentos",), "no_lugar": ("inventario_conferir_comodo", "inventario_buscar_itens", "inventario_resumo"),
+                   "paradas": ("resolvia_editar_tarefa", "resolvia_tarefas"), "mes_fecha": ("gerencia_mes_fecha", "gerencia_previsao_mes"),
+                   "beneficios_cartoes": ("gerencia_procurar_beneficios",)}
+
+    def setUp(self):
+        self.addCleanup(rounds.build, {})
+
+    def test_onde_cada_uma_entra(self):
+        in_ready = {e["id"] for r in rounds.DEFAULT.values() for e in r["etapas"]}
+        for eid, (rid, after, needs) in self.READY.items():
+            ids = [e["id"] for e in rounds.DEFAULT[rid]["etapas"]]
+            with self.subTest(eid):
+                self.assertEqual((ids[ids.index(after) + 1], rounds.needs_all(CATALOG[eid]), CATALOG[eid]["se_tem"]), (eid, needs, True))
+                self.assertEqual([r for r, x in rounds.DEFAULT.items() if eid in [e["id"] for e in x["etapas"]]], [rid], "só nesta ronda")
+        listed = {c["de"] for c in rounds.catalog()}
+        for eid, needs in self.ONLY_TO_ADD.items():
+            with self.subTest(eid):
+                self.assertNotIn(eid, in_ready)
+                self.assertIn(f"mais.{eid}", listed, "está no Adicionar etapa")
+                self.assertEqual(rounds.needs_all(CATALOG[eid]), needs)
+
+    def test_cada_uma_some_com_o_que_esta_desligado(self):
+        rounds.build({"rondas": {"mtodas": {"nome": "Todas", "onde": False, "etapas": [{"id": x, "de": f"mais.{x}"} for x in (*self.READY, *self.ONLY_TO_ADD)]}}})
+        everything = (*self.READY, *self.ONLY_TO_ADD)
+        self.assertEqual([x for x in everything if x not in shown(house())], [])
+        for eid in everything:
+            for tool in rounds.needs_all(CATALOG[eid]):
+                home = house()
+                home.every_one = lambda tool=tool: [{"id": i, "app": {"app": i.split("_")[0]}} for i in every_tool() if i != tool]
+                with self.subTest(eid, sem=tool):
+                    self.assertNotIn(eid, shown(home))
+        for app, off, eid in (("gerencia", {"dividir": False}, "acerto"), ("gerencia", {"contas_do_ano": False}, "contas_ano"), ("gerencia", {"financiamentos": False}, "antecipar"),
+                              ("inventario", {"areas": False, "bens": False}, "emprestados")):
+            with self.subTest(eid, desligado=off):
+                self.assertNotIn(eid, shown(house({app: off})))
+        for off in ({"areas": False}, {"bens": False}):
+            self.assertIn("emprestados", shown(house({"inventario": off})), "um bem também se empresta")
+
+    def test_a_ronda_que_a_pessoa_mudou_nao_perde_nem_ganha(self):
+        mine = {"semana": [("hoje", "mais.hoje"), ("paradas", "mais.paradas")], "financas": [("mes_fecha", "mais.mes_fecha"), ("beneficios_cartoes", "mais.beneficios_cartoes"), ("saldo", "mais.saldo")],
+                "mes": [("gastos", "mes.gastos")], "viagem": [("voos", "mais.voos")], "lazer": [("continuar", "mais.continuar")]}
+        rounds.build({"rondas": {rid: {"nome": "A minha", "onde": False, "etapas": [{"id": eid, "de": src} for eid, src in stages]} for rid, stages in mine.items()}})
+        for rid, stages in mine.items():
+            self.assertEqual([e["id"] for e in rounds.ROUNDS[rid]["etapas"]], [eid for eid, _ in stages], rid)
+        self.assertEqual(rounds._ready("semana.paradas")["id"], "paradas", "gravada pelo nome da ronda de antes, a etapa ainda se acha")
+        self.assertIsNone(rounds._ready("semana.nada"))
+        self.assertIsNone(rounds._ready("nada.paradas"))
+
+    def test_o_que_a_etapa_le(self):
+        self.assertIn("quem deve a quem", CATALOG["acerto"]["pedido"])
+        self.assertIn("TOTAL é 1 se onde_guarda diz um investimento", CATALOG["contas_ano"]["pedido"], "num GerencIA de antes, quem não guarda não ouve a pergunta")
+        self.assertIn("Nunca os dois", CATALOG["contas_ano"]["depois"], "o aporte não conta duas vezes")
+        trip = CATALOG["encomendas_viagem"]["pedido"]
+        self.assertIn("Se houver a ferramenta cronologia_resumo", trip)
+        self.assertIn("com a casa vazia", trip)
+        self.assertIn("não diga se estão bons nem ruins", CATALOG["medidas"]["pedido"])
+        self.assertNotIn("se_tem", CATALOG["medidas"], "a primeira medida também se anota")
+        self.assertIn("Nada é gravado", CATALOG["antecipar"]["depois"])
+        self.assertEqual((rounds.empty("mes", "acerto", 0), rounds.empty("viagem", "encomendas_viagem", 0), rounds.empty("lazer", "novidades_assuntos", 2)),
+                         ("Ninguém deve nada a ninguém.", "Nenhuma encomenda chega com a casa vazia.", "2 novidades no CorrerIA."))
+
+    def test_o_comodo_no_lugar_e_um_por_vez_com_a_lista_inteira(self):
+        one_stage_round("no_lugar", by_room=True)
+        room = rounds.request("mteste", "no_lugar", "Sala", [], 1, 1)
+        self.assertIn("com o cômodo «Sala»", room)
+        self.assertIn(rounds.EVERY_ONE, room)
+        self.assertNotIn(rounds.AT_MOST, room)
+        self.assertEqual(rounds.open_("mteste", "no_lugar", "Sala", {"inventario": "/app/x"})["href"], "/app/x/comodo/Sala")
+        one_stage_round("no_lugar")
+        free = rounds.request("mteste", "no_lugar", "", [], 1, 1)
+        self.assertIn("Um cômodo só: use inventario_resumo", free)
+        self.assertNotIn("«»", free)
+        self.assertIn(rounds.AT_MOST, rounds.request("casa", "item_novo", "Sala", [], 1, 9), "as outras etapas continuam curtas")
+        rounds.build({"rondas": {"mteste": {"nome": "A minha", "onde": False, "etapas": [{"id": "no_lugar", "de": "mais.no_lugar", "pedido": "Só o quarto."}]}}})
+        self.assertIn("Só o quarto.", rounds.request("mteste", "no_lugar", "", [], 1, 1), "o que a pessoa escreveu no modo avançado vale")
+
+    def test_os_emprestados_do_comodo(self):
+        one_stage_round("emprestados", by_room=True)
+        self.assertIn("emprestados true e o cômodo «Sala» e conte", rounds.request("mteste", "emprestados", "Sala", [], 1, 1))
+        one_stage_round("emprestados")
+        self.assertIn("emprestados true e conte", rounds.request("mteste", "emprestados", "", [], 1, 1))
 
 
 class TestReadings(unittest.TestCase):

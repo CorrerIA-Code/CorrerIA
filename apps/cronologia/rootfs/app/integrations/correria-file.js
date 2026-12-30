@@ -2,7 +2,7 @@
 import { newFromHere } from "../services/kinds.js";
 import { screenPath } from "./presence.js";
 import { store, holidaysOn } from "../services/context.js";
-import { home, correria } from "../services/wiring.js";
+import { home, correria, football } from "../services/wiring.js";
 
 /**
  * O que está ligado aqui, para o CorrerIA (o recursos do correria.json; o CONTRATO.md de lá). Sem chave própria, sempre true: remédios, manutenção e
@@ -10,7 +10,7 @@ import { home, correria } from "../services/wiring.js";
  */
 export function featuresNow() {
   const app = store.data.app || {};
-  return { recompensas: !!home.scoreboardInfo().ativo, remedios: true, manutencao: true, contas: true, feriados: holidaysOn(), resolvia: app.resolvia_on === true, ia: !app.ai_off, anexos: true };
+  return { recompensas: !!home.scoreboardInfo().ativo, remedios: true, manutencao: true, contas: true, feriados: holidaysOn(), resolvia: app.resolvia_on === true, ia: !app.ai_off, anexos: true, futebol: football.index().on };
 }
 /** The novos of now: the Tarefa only with a list of tasks that takes new ones (the ResolvIA on). */
 export const newNow = () => newFromHere(home.index && home.index.todos && home.index.todos.lists, { recompensas: !!home.scoreboardInfo().ativo });

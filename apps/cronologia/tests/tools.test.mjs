@@ -192,10 +192,10 @@ describe("the list of tools (the contract with the CorrerIA)", () => {
     assert.deepEqual(names().filter((n) => !names({ ia: false }).includes(n)), ["ler_arquivo"]);
     // the list of the app: by its switches (the placar on in setup; the ResolvIA off)
     const { f, store } = setup();
-    assert.deepEqual(f.enabled(), { placar: true, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false });
+    assert.deepEqual(f.enabled(), { placar: true, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
     assert.deepEqual(f.listItems().map((t) => t.nome), names({ carros: false, resolvia: false, copias: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, futebol: false }));
     store.setApp({ score: { enabled: false, participants: ["Ana"] }, feriados: false, ai_off: true, resolvia_on: true });
-    assert.deepEqual(f.enabled(), { placar: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false });
+    assert.deepEqual(f.enabled(), { placar: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
     assert.ok(!f.listItems().some((t) => ["placar", "feriados", "ler_arquivo"].includes(t.nome)));
   });
   it("1.192.0: Opções › Feriados by the tools: opcoes shows it, mudar_opcoes turns it off and on, the tool refuses while off", async () => {
@@ -1925,6 +1925,19 @@ describe("1.123.0: what only the screen did", () => {
 });
 
 describe("1.126.0: agora, for the Agora of the CorrerIA", () => {
+  it("agora: as vacinas atrasadas e os documentos vencidos só para quem pede, no meio dos atrasados", async () => {
+    const { store, f, read } = setup();
+    assert.ok(!f.enabled().familia);
+    store.setApp({ vacinas: { on: true }, documentos: { on: true }, people: { ...store.data.app.people, Ana: { docs: [{ id: "dana1", t: "passaporte", vence: "2020-01-05" }] } } });
+    assert.ok(f.enabled().familia);
+    const has = (r) => r.linhas.filter((l) => ["vacina", "documento"].includes(l.tipo));
+    const [before, asked] = [await read("agora"), await read("agora", { familia: true })];
+    assert.deepEqual(has(before), [], "um CorrerIA de antes não pede, e a visita dele não vê");
+    assert.deepEqual(has(asked), [{ texto: "Passaporte", detalhe: "venceu em 05/01/2020 · Ana", tom: "atrasado", tipo: "documento" }]);
+    assert.equal(asked.total, before.total + 1);
+    const late = asked.linhas.map((l) => l.tom === "atrasado");
+    assert.ok(late.indexOf(true) <= late.lastIndexOf(true) && !late.slice(0, late.lastIndexOf(true)).includes(false), "os atrasados vêm na frente");
+  });
   it("the late first, then what is due now, then the rest of today; and the placar", async () => {
     const { read, f } = setup();
     assert.ok(TOOLS.some((x) => x.nome === "agora" && !x.grava));

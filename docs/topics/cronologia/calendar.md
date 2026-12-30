@@ -22,7 +22,7 @@ O número de um dia que já passou fica **verde** quando tudo o que havia nele f
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/football.webp" width="260" alt="O cartão Futebol"></p>
 
-Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. Vem desligado.
+Os jogos do seu time de futebol entram na agenda, só para ver, com o campeonato e o adversário. Depois do jogo, o placar aparece no nome. No CorrerIA, há o quadro **Próximo jogo do time**. Vem desligado.
 
 1. Crie uma chave grátis em [football-data.org](https://www.football-data.org/client/register). Ela chega por e-mail.
 2. Em **Mais › Configurações › Integrações › Futebol**, cole a chave e toque em **Salvar e testar**. Só quem administra põe, troca e apaga a chave.

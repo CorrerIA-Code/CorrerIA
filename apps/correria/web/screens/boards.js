@@ -72,6 +72,7 @@ export const IC_MODEL = { clima: 'casa', luzes: 'luz', aberturas: 'lock', bateri
   cotas: 'gauge', voo: 'plane', atencao: 'alert', amados: 'heart',
   por_fazer: 'list-checks',
   encomendas: 'package', celular: 'inbox', cardapio: 'utensils',
+  assuntos: 'newspaper', jogos_gratis: 'gamepad', proximo_jogo: 'trofeu',
   fotos: 'image', nasa: 'image' };
 export const modelOf = p => ((S.e && S.e.quadro && S.e.quadro.modelos) || []).find(m => m.tipo === p);
 export const IC_RECURRING = { aseguir: 'clock', depois: 'calendar-days', tarefasdia: 'list-checks', folha: 'book', agora: 'activity' };

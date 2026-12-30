@@ -112,6 +112,10 @@ EXTRAS_BOARD_SAMPLE = {
     "memoria:cardapio": json.dumps({"blocos": [{"bloco": "Receitas", "dias": [
         {"dia": (datetime.now() + timedelta(days=k)).strftime("%Y-%m-%d"), "nome": ("Hoje", "Amanhã")[k] if k < 2 else catalog.DAYS[(datetime.now() + timedelta(days=k)).weekday()], "escolha": x}
         for k, x in enumerate(("Lasanha", "Frango com legumes", "Pizza", "", "Sopa de abóbora", "Panqueca", "Feijoada"))]}]}, ensure_ascii=False),
+    "odisseia:precos": "Menor preço (IsThereAnyDeal, no Brasil):\n- Jogo Exemplo: R$ 19,90 na Loja Sol (−75%) — EM PROMOÇÃO\n"
+                       f"Grátis na Epic agora: Corrida Exemplo (até {(datetime.now() + timedelta(days=3)):%d/%m})",
+    "cronologia:jogos_do_time": (f"Próximos jogos do Time Azul:\n- {catalog.DAYS[(datetime.now() + timedelta(days=2)).weekday()].lower()}, {(datetime.now() + timedelta(days=2)):%d/%m/%Y}, às 16:00: "
+                                 f"Time Azul x Time Verde (Brasileirão)\nÚltimos placares:\n- domingo, {(datetime.now() - timedelta(days=5)):%d/%m/%Y}, às 18:30: Time Laranja 1 x 2 Time Azul (Brasileirão)"),
     "gerencia:resumo": "Caixa: saldo de hoje R$ 3.240,50. Neste mês: entrou R$ 8.000,00, saiu R$ 4.759,50, a receber R$ 0,00, "
                        "a pagar R$ 1.200,00. Atrasado: R$ 0,00.",
     "gerencia:previsao_mes": "Previsão de gastos de novembro de 2026: R$ 6.300,00.",

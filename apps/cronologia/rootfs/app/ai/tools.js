@@ -23,6 +23,7 @@ import { FIGURES, keyOf as chaveDaContagem, missingText, figure as figuraDe } fr
 import { homeText, missingTextList, takeText, buildPacking, RESERVE, BOOKING_MAX } from "../services/travel-medicine.js";
 import { findDoc, withName, ofTrip, validDay, inOrder, cleanDocs, MAX_DOCS, docName, newIdFor, situation as situacaoDoc, saidKind, KINDS as TIPOS_DOC, kindsOf } from "../services/document-rules.js";
 import { dangerRows, dangerSummary, weatherOptions } from "./weather-options.js";
+import { NOW_TOOL, lateFamilyRows } from "./now-tool.js";
 import { DUR_MAX as LIVRE_MAX, schedules, MAX_DAYS as LIVRE_DIAS, PARTS } from "../services/free-time.js";
 import { message as mensagemDoEvento } from "../services/send-invite.js";
 import { timeText } from "../helpers/event-weather.js";
@@ -643,14 +644,7 @@ export const TOOLS = [
       "Os próximos feriados nacionais (a lista da BrasilAPI; sem internet, pela conta: as datas fixas e, pela Páscoa, o Carnaval, a Sexta-feira Santa e o Corpus Christi), ou os de um período. Aparecem no Agora e no Calendário, sem ir para os calendários do Home Assistant. Uma rotina com pular_feriados não fica pendente no feriado.",
     entrada: obj({ de: DATA, ate: DATA, quantos: { type: "integer", minimum: 1, maximum: 50, description: "Sem período: quantos dos próximos (padrão 5)." } }),
   },
-  {
-    nome: "agora",
-    titulo: "O que vale agora",
-    grava: false,
-    descricao:
-      "Em poucas linhas, o que precisa de atenção agora: os avisos de perigo do tempo, os remédios atrasados e os da hora, as rotinas de hoje que faltam, as contas atrasadas ou que vencem hoje, a manutenção vencida e os compromissos que ainda vêm hoje, as atrasadas primeiro; no fim, a rotina mais esquecida; e o placar. Para os detalhes e os ids, use cronologia_resumo.",
-    entrada: obj({}),
-  },
+  NOW_TOOL,
   {
     nome: "rotinas_esquecidas",
     titulo: "Rotinas esquecidas",
@@ -825,7 +819,7 @@ const BY_NAME_MAP = new Map(TOOLS.map((f) => [f.nome, f]));
  * desligado: sem o ler_arquivo (quem lê é a IA daqui).
  */
 const ONLY_WITH = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"], futebol: ["jogos_do_time"] };
-const FIELDS_WITH = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"] };
+const FIELDS_WITH = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"], familia: ["familia"] };
 export function itemList(on = {}) {
   const off = Object.keys({ ...ONLY_WITH, ...FIELDS_WITH }).filter((k) => on[k] === false);
   const outside = new Set(off.flatMap((k) => ONLY_WITH[k] || []));
@@ -1024,7 +1018,7 @@ export class Tools {
   /** O que está ligado agora (a lista de ferramentas e o recursos do correria.json). */
   enabled() {
     const app = this.store.data.app || {};
-    return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on };
+    return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on, familia: !!((app.vacinas && app.vacinas.on) || (app.documentos && app.documentos.on)) };
   }
 
   /** A lista do GET de /api/integracao/ferramentas, só com o que está ligado. */
@@ -1583,7 +1577,8 @@ export class Tools {
    * What needs attention now, in short lines for the Agora of the CorrerIA:
    * {linhas: [{texto, detalhe?, tom?: atrasado|hoje, tipo}], total, placar?}. The danger notices of the weather first, then the late, what is due
    * now and the rest of today in time order. The bills of the GerencIA stay out (the GerencIA tells its own). tipo is what the line is (aviso,
-   * remedio, rotina, conta, manutencao, evento), for the icon there.
+   * remedio, rotina, conta, manutencao, evento), for the icon there. With familia, also vacina and documento, that the visitor of the house does
+   * not see: an old CorrerIA would show them with the Visita on, and it does not ask for them.
    */
   async _agora(a, ctx, now) {
     const ix = this.index(now);
@@ -1634,6 +1629,7 @@ export class Tools {
       const day = isDay(x.e.start);
       by(2, x.e.summary, day ? "o dia todo" : x.s <= now.getTime() ? `agora, até ${hm(new Date(x.f))}` : `às ${hm(new Date(x.s))}`, "", day ? "" : hm(new Date(x.s)));
     }
+    if (a.familia === true) items.push(...lateFamilyRows(this.store.data.app, todayYmd).map((l) => ({ o: 0, k: "", l })));
     items.sort((p, q) => p.o - q.o || String(p.k).localeCompare(String(q.k)));
     const occasion = {};
     const out = { linhas: items.map((i) => i.l).filter((l) => (occasion[l.tipo] = (occasion[l.tipo] || 0) + 1) <= NOW_MAX), total: items.length };
