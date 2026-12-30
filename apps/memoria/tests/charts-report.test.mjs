@@ -260,6 +260,7 @@ describe("1.119.0: o relatório que o servidor faz", () => {
     const part = reportHtml(rep(), { parte: true, tema: "claro" });
     assert.ok(part.includes('<header class="header">') && !part.includes("<h1"));
     assert.match(reportHtml(rep()), /<h1>Relatório<\/h1>/);
+    assert.match(reportHtml(rep(), { parte: true }), /<h2 class="heading">Relatório<\/h2>/, "na tela do módulo, que já tem o h1 dela");
     assert.match(reportPdf(rep()).toString("latin1"), /\(Relat\\363rio\)/);
   });
   it("os meses com letra minúscula, na tela e no PDF", () => {

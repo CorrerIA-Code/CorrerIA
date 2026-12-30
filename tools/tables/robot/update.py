@@ -22,6 +22,7 @@ import app_codes
 import appliance_states
 import central_bank
 import civil_defense
+import weather_regions
 import coding_programs
 import cvm_funds
 import energy_rates
@@ -65,7 +66,7 @@ def is_last_quarter(updated, today):
 
 # As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
-BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites"), YEARLY),
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites", "calendar-services", "stores", "subscriptions"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa, nem a Microsoft o do Xbox. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
@@ -74,6 +75,12 @@ BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "servic
                             "caminho dos alarmes da Alexa (`alexa_alarms`), e o projeto que o usa está no GitLab, que também não deixa: em https://gitlab.com/keatontaylor/alexapy/-/blob/dev/alexapy/alexaapi.py, procure "
                             "`alerts/alarms`."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
+# O que não cabe numa tabela e uma pessoa revê uma vez por ano: (o título, o dia (MM-DD), o que fazer)
+REVIEWS = (
+    ("O que ficou fixo no código", "11-15", "Peça à IA a skill `fixed-values`, no repositório CorrerIA: ela lê o código atrás do que o mundo muda (lei, preço, prazo, nome, endereço) e de limite que a casa devia escolher. "
+     "É antes da virada do ano, quando mais coisa muda."),
+    ("Quem vigia o que vem de fora", "05-15", "Rode `python3 tools/watched.py --list`, no repositório CorrerIA, ou peça à IA a skill `watched`: a lista diz quem confere cada pacote, cada cópia e cada tabela. "
+     "Veja se algo novo entrou sem passar por ela, como um serviço que só um módulo usa."))
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
 NO_TABLE = ("**O que fazer:** abra a página e veja se o módulo dito em cima continua certo. Se ele precisar mudar, corrija no repositório CorrerIA. Se não, feche esta issue.")
@@ -653,6 +660,7 @@ def sources(folder):
         energy_rates.NAME: (energy_rates.SITE, ("service-addresses", energy_rates.HOURS)),
         appliance_states.NAME: (open_sources.CORE, (appliance_states.TABLE,)),
         civil_defense.NAME: (civil_defense.SITE, (civil_defense.TABLE,)),
+        weather_regions.NAME: (weather_regions.SITE, (weather_regions.TABLE,)),
         payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)),
         ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
         FLYERS: (links.HOME, (flyer_sites.TABLE,)),
@@ -676,6 +684,8 @@ def check_by_hand(folder, pages, today):
             issues.append({"mark": f"by-hand {table} {updated}", "title": f"Conferir {table}: {when}",
                            "body": f"A `tables/{table}.json` foi conferida em {show_day(updated)}. {why}\n\n**O que fazer:** confira na fonte que está em `source` e ponha o dia de hoje em `updated`, mude "
                                    "ou não mude algum número."})
+    issues += [{"mark": f"review {day} {today[:4]}", "follows": f"review {day} ", "title": f"Revisão do ano: {title[0].lower()}{title[1:]}", "body": f"**O que fazer:** {what}\n\nQuando terminar, feche esta issue. Volta no ano que vem."}
+               for title, day, what in REVIEWS if day <= today[5:] <= f"{day[:2]}-31"]
     return issues + [{"mark": f"neglected {table}", "title": f"A tabela {table} não tem quem a confira",
                       "body": f"A `tables/{table}.json` não está em nenhuma leitura do robô.\n\n**O que fazer:** no `robot/`, ponha a página dela na vigia ou o nome em `BY_HAND`."} for table in neglected(folder, pages)]
 
@@ -745,6 +755,7 @@ WEEKLY = {
     energy_rates.NAME: run_review(energy_rates.NAME, energy_rates.SITE, lambda folder, today: energy_rates.review(load(folder, "service-addresses")["data"], load(folder, energy_rates.HOURS)["data"], today), "energy_rates"),
     google_album.NAME: run_google_album,
     civil_defense.NAME: run_review(civil_defense.NAME, civil_defense.SITE, lambda folder, _today: civil_defense.review(load(folder, "service-addresses")["data"][civil_defense.ADDRESS], load(folder, civil_defense.TABLE)["data"]), "civil_defense"),
+    weather_regions.NAME: run_review(weather_regions.NAME, weather_regions.SITE, lambda folder, _today: weather_regions.review(load(folder, "service-addresses")["data"][weather_regions.ADDRESS], load(folder, weather_regions.TABLE)["data"]), "weather_regions"),
     payment_codes.NAME: run_payment_codes,
     ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
     FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),

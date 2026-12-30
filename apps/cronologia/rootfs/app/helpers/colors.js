@@ -3,6 +3,7 @@
 // tela) e no `pessoas` do share/cronologia/integracao.json, que os outros apps leem; a tela usa as mesmas regras para ordenar os calendários.
 import { foldText, personCalendar } from "../services/kinds.js";
 import { colorOfPerson } from "../shared/people-colors.js";
+import { platform } from "./calendar-services.js";
 
 export const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 // os calendários sem cor escolhida, nesta ordem (o autoColor do frontend/src/helpers/util.js)
@@ -10,25 +11,6 @@ export const CAL_AUTO = ["turquesa", "lilas", "laranja", "verde", "rosa", "azul"
 // as pessoas sem cor e sem calendário, nesta ordem (as do placar antes da 1.213.0); depois, as que faltam da paleta
 export const PERSON_AUTO = ["turquesa", "rosa", "laranja", "lilas", "verde", "azul", "ouro", "coral", "menta", "indigo"];
 const ORDER = [...PERSON_AUTO, ...COLORS.filter((c) => !PERSON_AUTO.includes(c))];
-
-// o nome do grupo de cada integração de calendário (Mais › Calendários); a tela põe o ícone
-export const PLATFORMS = {
-  local_calendar: "Calendário local",
-  google: "Google Agenda",
-  caldav: "CalDAV",
-  ms365_calendar: "Outlook (Microsoft 365)",
-  o365: "Outlook (Office 365)",
-  remote_calendar: "Calendário remoto (.ics)",
-  ics_calendar: "Calendário .ics",
-  holiday: "Feriados",
-  workday: "Dias úteis",
-  todo: "Tarefas",
-};
-export function platform(pl) {
-  if (PLATFORMS[pl]) return PLATFORMS[pl];
-  const s = String(pl || "").replace(/_/g, " ");
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "Outros";
-}
 
 /** Os calendários na ordem de Mais › Calendários (o grupo, depois o nome do Home Assistant): rows [{id, grupo, orig}]. */
 export const calendarOrder = (rows) => [...rows].sort((a, b) => a.grupo.localeCompare(b.grupo, "pt-BR") || a.orig.localeCompare(b.orig, "pt-BR"));

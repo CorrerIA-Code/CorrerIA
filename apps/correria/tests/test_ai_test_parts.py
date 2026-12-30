@@ -33,7 +33,7 @@ class TestTestParts(unittest.TestCase):
     def test_nothing_refused_goes_whole(self):
         self.assertEqual(self.claude(lambda body, beta: False), {"ok": 1})
         body, beta = self.sent[0]
-        self.assertEqual((body["fallbacks"], body["output_config"], beta, len(body["tools"])), ("default", {"effort": P.EFFORT}, P.FALLBACK_BETA, 3))
+        self.assertEqual((body["fallbacks"], body["output_config"], beta, len(body["tools"])), ("default", {"effort": P.effort()}, P.FALLBACK_BETA, 3))
         self.assertEqual(P.BASICS_ONLY, set())
 
     def test_the_beta_that_ended(self):

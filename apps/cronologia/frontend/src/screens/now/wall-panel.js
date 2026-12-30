@@ -208,7 +208,8 @@ export const PanelMixin = (Base) =>
           ${repeat(p.later, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { time: true }))}
           ${p.soon.length
             ? html`<div class="wall-sep"><span>Amanhã cedo</span></div>
-                ${repeat(p.soon, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { time: true, soon: true }))}`
+                ${repeat(p.soon, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { time: true, soon: true }))}
+                ${p.soonMore ? html`<div class="wall-sep"><span>e mais ${p.soonMore}</span></div>` : nothing}`
             : nothing}
           ${this._pnAllDay(p.allDay, now)}
         </div>

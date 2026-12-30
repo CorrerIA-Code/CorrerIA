@@ -410,7 +410,7 @@ export function cronologiaReportData({
     atrasadas: ix ? lateByRoom(ix, { cals: scopedCals.map((c) => c.entity_id), agora: now }) : null,
     remedios: medicines,
     rotinas: routineList,
-    compromissos: appointments.slice(0, 120),
+    compromissos: appointments,
     compromissosTotal: eventsTotal,
     pontos: pointList,
     pontosFrase: pointsSentence,
@@ -773,7 +773,7 @@ export function cronologiaReportPdf(rep, { periodLabel = "", calLabel = "", acce
       section("Rotinas e manutenções", "repeat");
       sinceWhen();
       pdf.begin("L");
-      for (const rt of rep.rotinas.slice(0, 30)) rowOf(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restOf(rt.previstas, rt.porVir, until)], accountOf(rt.feitas, rt.previstas, rt.pct, rt.porVir), rt.pct == null ? "#667085" : "#151922");
+      for (const rt of rep.rotinas) rowOf(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restOf(rt.previstas, rt.porVir, until)], accountOf(rt.feitas, rt.previstas, rt.pct, rt.porVir), rt.pct == null ? "#667085" : "#151922");
       pdf.end();
       y += 6;
       return true;

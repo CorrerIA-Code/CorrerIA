@@ -29,7 +29,7 @@ export function paintSide() {
   const rel = withRounds ? link('relatorio', 'Relatório', 'relatorio', t === 'relatorio') : '';
   draw(html`<div class="side-upper"><button type="button" class="side-brand go-start" data-a="lado-ir" data-v="" tabindex="-1" aria-label="CorrerIA: ir para o início" title="Início"><span class="side-bolt" aria-hidden="true">${ic('zap')}</span>${SHORT ? '' : html`<span>Correr<b>IA</b></span>`}</button>${foldsSide()}</div>
       <nav class="side-nav" aria-label="Seções">${withAI ? chunks([link('', 'Conversa', 'chat', inConversation, newB()), proc, rounds, link('agora', 'Gráficos', 'chart', t === 'agora')]) : chunks([link('', 'Gráficos', 'chart', !t), proc])}${rel}${link('mais', 'Mais', 'mais', t !== 'procurar' && t !== 'relatorio' && (withAI ? !inConversation && t !== 'agora' && !inChoice : !!t))}${SHORT && withAI ? html`<button class="side-link" data-a="ch-nova" title="Nova conversa">${ic('plus')}<span>Nova conversa</span></button>` : ''}</nav>
-      ${withAI ? html`<div class="side-h"><span>Conversas</span><button class="side-new" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('plus', 'ic-s')}</button></div>
+      ${withAI ? html`<div class="side-h"><span>Conversas</span><button class="side-new" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('pencil', 'ic-s')}</button></div>
       <div class="side-search">${searchField('conv', 'Procurar nas conversas')}</div>
       <div class="side-items" id="side-body" data-results ${renderInto(listSide(inConversation))}></div>` : html`<div class="side-items"></div>`}
       <apps-do-site></apps-do-site>

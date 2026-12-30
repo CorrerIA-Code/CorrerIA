@@ -72,15 +72,15 @@ describe("o que se grava", () => {
     assert.equal(another.takeStock(CALCIUM, 1), null);
     assert.equal(another.sumStock(CALCIUM, 1), null);
   });
-  it("no máximo 200: sai o que está há mais tempo sem mexer", () => {
+  it("nenhum sai da lista: 202 remédios, os 202 ficam", () => {
     const store = new Store(dir, makeLog());
     for (let i = 0; i < 202; i++) {
       mock.timers.setTime(NOW + i * 1000);
       store.setStock(medKey(`Remédio ${i}`), { nome: `Remédio ${i}`, tem: 1 });
     }
     const names = Object.keys(store.allStock());
-    assert.equal(names.length, 200);
-    assert.ok(!names.includes(medKey("Remédio 1")) && names.includes(medKey("Remédio 2")) && names.includes(medKey("Remédio 201")));
+    assert.equal(names.length, 202);
+    assert.ok(names.includes(medKey("Remédio 0")) && names.includes(medKey("Remédio 201")));
   });
 });
 
@@ -330,9 +330,9 @@ describe("a ferramenta remedio_em_casa", () => {
     assert.equal(await asks("remedio_em_casa", { remedio: "Ferro", tem: 6, sai: 2 }), "Gravado. Ferro (Ana): 6, acaba em 4 dias.");
     assert.equal(await asks("remedio_em_casa", { remedio: "Ferro", sai: 3 }), "Gravado. Ferro (Ana): 6, acaba em 3 dias.");
     assert.equal(store.allStock()[medKey("Ferro", "Ana")].sai, 3);
-    await refusal({ remedio: "Cálcio", tem: -1 }, /de 0 a 99999/);
-    await refusal({ remedio: "Cálcio", sai: 0 }, /mais que 0/);
-    await refusal({ remedio: "Cálcio", comprei: 0 }, /mais que 0/);
+    await refusal({ remedio: "Cálcio", tem: -1 }, /de 0 para cima/);
+    await refusal({ remedio: "Cálcio", sai: 0 }, /maior que 0/);
+    await refusal({ remedio: "Cálcio", comprei: 0 }, /maior que 0/);
     await refusal({ remedio: "Zinco" }, /Não achei o remédio Zinco/);
     await refusal({ remedio: " " }, /Falta o nome do remédio/);
     await refusal({ remedio: "Cálcio", na_lista: true }, /não está disponível/);

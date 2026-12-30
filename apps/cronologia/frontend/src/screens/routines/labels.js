@@ -166,9 +166,9 @@ export const unitFreq = (unit) => freqOf(rruleOf({ n: 1, unit }));
 export const ruleDays = (byday) => (byday.length ? `;BYDAY=${byday.toSorted().map((d) => WD_CODES[d]).join(",")}` : "");
 /** O que a janela diz da repetição: igual ao de quando abriu, a regra da agenda fica como estava. */
 export const fromRepeat = (f) => JSON.stringify([f.freq, f.interval, f.intervalU, f.byday, f.dur, f.until, f.days, f.repeat, f.cada, f.date, f.allDay, f.noMes]);
-// o Avisar de novo se não tomar: as prontas e o Outro (de 1 minuto a 12 horas)
+// o Avisar de novo se não tomar: as prontas e o Outro (de 1 minuto a um dia)
 export const LATE_READY = [[0, "Não"], [15, "15 min"], [30, "30 min"], [60, "1 hora"]];
-export const LATE_MAX = { minutos: 720, horas: 12 };
+export const LATE_MAX = { minutos: 1440, horas: 24 };
 export const inHours = (min) => (min >= 60 && min % 60 === 0 ? { n: min / 60, unit: "horas" } : { n: min, unit: "minutos" });
 // a conta que vai para o GerencIA se repete em meses inteiros (1 ano são 12)
 export const EACH_ACCOUNT = { meses: EVERY_LIMIT.meses, anos: EVERY_LIMIT.anos };

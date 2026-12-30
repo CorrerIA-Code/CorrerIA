@@ -8,6 +8,7 @@ import { site } from "../shared/ai-usage.js";
 import { asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { typed } from "./settings-messages.js";
+import { moreOptions, numberField } from "../components/more-options.js";
 
 const typedText = id => String(S.num[id] || '').trim();
 const FIELDS = { cloud: ['f-key-crawl4ai'], home: ['f-crawl-address', 'f-crawl-password'] };
@@ -67,7 +68,8 @@ export function pageReaderCard(e) {
         ${R.chrome ? choices('reader-engine', 'Quem lê', 'chrome', crawl ? 'crawl4ai' : 'chrome', [['chrome', 'Chrome do CorrerIA', 'chrome'], ['crawl4ai', 'Crawl4AI', 'globe']]) : ''}
         ${R.leitor ? usePart(e, R) : ''}
         ${crawl ? html`${choices('crawl-place', 'Onde fica o Crawl4AI', 'map-pin', C.onde, [['cloud', 'No site deles', 'cloud'], ['home', 'Na sua casa', 'casa']])}
-          ${ownerOnly(C.onde === 'home' ? homePart(C) : cloudPart(e, C))}` : ''}</div></div>` : ''}</section>`;
+          ${ownerOnly(C.onde === 'home' ? homePart(C) : cloudPart(e, C))}` : ''}
+        ${moreOptions('leitor', numberField('leitor_espera', 'hourglass', 'Esperar uma página por', 'Com internet lenta, uma loja pesada precisa de mais tempo.'))}</div></div>` : ''}</section>`;
 }
 
 async function save(place, el) {

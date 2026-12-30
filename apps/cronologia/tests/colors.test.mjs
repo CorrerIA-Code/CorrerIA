@@ -4,11 +4,12 @@ import { makeLog, tmpDir } from "./helpers.mjs";
 import { describe, it, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { COLORS, CAL_AUTO, PERSON_AUTO, PLATFORMS, platform, calendarOrder, calendarsWithColor, peopleColors, leastUsedColor, personByName } from "../rootfs/app/helpers/colors.js";
+import { COLORS, CAL_AUTO, PERSON_AUTO, calendarOrder, calendarsWithColor, peopleColors, leastUsedColor, personByName } from "../rootfs/app/helpers/colors.js";
 import { COLORS as PALETTE_VALUE, Store } from "../rootfs/app/data/store.js";
 import { Home } from "../rootfs/app/services/home.js";
 import { PEOPLE_COLORS, peopleOfCronologia, colorOfPerson } from "../rootfs/app/shared/people-colors.js";
 import { PALETTE, autoColor } from "../frontend/src/helpers/util.js";
+import { platform } from "../rootfs/app/helpers/calendar-services.js";
 
 const dirs = [];
 after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
@@ -23,7 +24,7 @@ describe("1.213.0: helpers/colors.js", () => {
   });
 
   it("o grupo de cada integração: o nome conhecido; senão o id com a primeira maiúscula; sem nada, Outros", () => {
-    assert.equal(platform("google"), PLATFORMS.google);
+    assert.equal(platform("google"), "Google Agenda");
     assert.equal(platform("meu_calendario"), "Meu calendario");
     assert.equal(platform(null), "Outros");
     assert.equal(platform(""), "Outros");

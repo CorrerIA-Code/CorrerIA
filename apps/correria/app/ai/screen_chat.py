@@ -16,7 +16,7 @@ from ai import answer, app_tools
 import context
 from data import backup, conversation_store, message_log, store
 from integrations import home_assistant
-from services import config, messages, round_steps, scam_check
+from services import config, messages, number_options, round_steps, scam_check
 import settings
 from shared.text import fold_keep_spaces
 
@@ -347,8 +347,7 @@ def _talk(body, person, key):
     Devolve a conversa toda."""
     if not config.load_config()["ia_on"]:
         raise ValueError(config.AI_DISABLED)
-    integer = str(body.get("texto") or "").strip()[:scam_signs.MAX]
-    text = integer[:2000]
+    text = str(body.get("texto") or "").strip()
     raw_items = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo")]
     raw_items = [a for a in raw_items if isinstance(a, dict) and a.get("b64")]
     attachment = raw_items[0] if raw_items else None
@@ -367,7 +366,7 @@ def _talk(body, person, key):
     hist = [{"papel": m.get("papel"), "texto": _ai_text(m),
              **({"anexo": m["anexo"]} if m.get("anexo") and m.get("texto") else {}),
              **({"app": m["app"]} if m.get("papel") == "ia" and m.get("app") else {}),
-             **({"usou": m["usou"]} if m.get("papel") == "ia" and m.get("usou") else {})} for m in item_list][-settings.MAX_HISTORY:]
+             **({"usou": m["usou"]} if m.get("papel") == "ia" and m.get("usou") else {})} for m in item_list][-number_options.chosen("conversa_mensagens"):]
     settings.CHANNEL.did_use = None
     last_one = next((m.get("app_id") for m in reversed(item_list) if m.get("app_id")), None)
     me = {"papel": "eu", "texto": text, "em": settings.now_iso()}
@@ -429,7 +428,7 @@ def _talk(body, person, key):
     et = rounds.stage_of(rd["id"], rd["etapas"][rd["i"]]) if rd and attachment else None
     in_stage = bool(et) and et["app"] in (context.TOOL_DEF.they_receive(kind) if context.TOOL_DEF.has() else set())
     # «é golpe?», com a mensagem, com o print, ou logo depois deles; antes de tudo, para o texto de fora não ir à IA que tem ferramentas
-    says = None if undoes or to_app else scam_check.is_scam("tela:" + key, integer, attachments, before=next((scam_signs.IN_STORY if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(item_list) if m.get("papel") == "eu"), ""))
+    says = None if undoes or to_app else scam_check.is_scam("tela:" + key, text, attachments, before=next((scam_signs.IN_STORY if m.get("suspeita") else str(m.get("texto") or "") for m in reversed(item_list) if m.get("papel") == "eu"), ""))
     if et and in_stage:
         hist = [*hist, {"papel": "eu", "texto": rounds.attachment_context(et, kind)}]
     if et and not in_stage:

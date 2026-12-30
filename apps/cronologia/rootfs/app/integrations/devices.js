@@ -6,8 +6,9 @@ import { ymdOf } from "../services/kinds.js";
 import { tagOfThe } from "../services/touch-tag.js";
 import { IS_QUIET, RAN, homeDevices, estadosQueTeve, cleanChoice, pointOf } from "../services/device-rules.js";
 import { asActor } from "../helpers/actor.js";
+import { PLENTY } from "../helpers/plenty.js";
 
-const MAX = 200;
+const MAX = PLENTY;
 const DAYS = 130; // os dias em que a hora chegou, para o histórico e o relatório
 const HISTORIA = 30 * 24 * 3600000; // o Home Assistant guarda 10 dias, de início
 const IS_VALID = 24 * 3600000; // o app fechou com o aparelho trabalhando: na volta, ainda conta

@@ -4,7 +4,7 @@ import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { instructions, extractJson, cleanEvents, AI } from "../rootfs/app/ai/ai.js";
+import { instructions, extractJson, cleanEvents, AI, joinItems } from "../rootfs/app/ai/ai.js";
 import { resultOf, AiUsage } from "../rootfs/app/shared/usage.js";
 
 const dirs = [];
@@ -34,9 +34,9 @@ describe("ai: instructions", () => {
     assert.match(p, /Hoje é sábado, 07\/11\/2026, 00:00\. /);
     assert.doesNotMatch(p, /Mensagem:/);
   });
-  it("a long message is cut at 20000 characters", () => {
+  it("a long message goes whole", () => {
     const p = instructions({ text: "x".repeat(30000), now: at(2026, 11, 2) });
-    assert.equal(p.match(/x+/g).sort((a, b) => b.length - a.length)[0].length, 20000);
+    assert.equal(p.match(/x+/g).sort((a, b) => b.length - a.length)[0].length, 30000);
   });
 });
 
@@ -100,11 +100,11 @@ describe("ai: cleanEvents", () => {
     assert.equal(a.end_date, "2026-12-27");
     assert.equal(b.end_date, "");
   });
-  it("at most 50 events; long texts are cut", () => {
+  it("all the events of a long list, with the whole notes; a long place is cut", () => {
     const many = Array.from({ length: 70 }, (_, i) => ({ title: `E${i}`, date: "2026-11-05", notes: "n".repeat(3000), location: "l".repeat(400) }));
     const out = cleanEvents({ events: many });
-    assert.equal(out.length, 50);
-    assert.equal(out[0].notes.length, 2000);
+    assert.equal(out.length, 70);
+    assert.equal(out[0].notes.length, 3000);
     assert.equal(out[0].location.length, 300);
   });
   it("garbage gives no events", () => {
@@ -233,6 +233,35 @@ describe("ai: AI (with a fake Home Assistant)", () => {
     assert.equal(records[0].kind, "mensagem");
     assert.equal(records[0].result, "ok");
     assert.ok(records[0].output > 0);
+  });
+  it("many photos or a long message go in parts, and the same appointment comes once", async () => {
+    const asked = [];
+    const ai = new AI({ ha: fakeHA({ answer: "" }), log: makeLog(), mediaDir: newDir(), usage: { record() {} } });
+    const event = (n) => ({ title: `Jogo ${n}`, date: "2026-11-05", start: "15:00" });
+    ai._request = async ({ files, prompt }, read) => {
+      asked.push([files.length, (prompt.match(/linha \d+/g) || []).length]);
+      if (asked.length === ai.stops) throw new Error("sem resposta");
+      return read({ events: [event(0), event(asked.length)] });
+    };
+    const photos = (n) => Array.from({ length: n }, () => ({ data: "AQ==", mime: "image/png" }));
+    let out = await ai.extract({ images: photos(14) });
+    assert.deepEqual([asked.map((x) => x[0]), out.events.map((e) => e.title)], [[6, 6, 2], ["Jogo 0", "Jogo 1", "Jogo 2", "Jogo 3"]]);
+    asked.length = 0;
+    out = await ai.extract({ text: Array.from({ length: 300 }, (_, i) => `linha ${i}`).join("\n") });
+    assert.deepEqual([asked.map((x) => x[1]), out.resto], [[120, 120, 60], undefined]);
+    // parou no meio: volta o que leu, com o que falta
+    asked.length = 0;
+    ai.stops = 2;
+    out = await ai.extract({ images: photos(14) });
+    assert.deepEqual([out.events.length, out.fotos_resto], [2, 8]);
+    asked.length = 0;
+    ai.stops = 1;
+    await assert.rejects(ai.extract({ images: photos(14) }), /sem resposta/);
+  });
+  it("one item in many photos: the first that says each field wins, and the doses add up", () => {
+    assert.deepEqual(joinItems([null, { title: "Dipirona", dose: "", times: ["08:00"] }, { title: "Outro", dose: "1 comprimido", times: ["08:00", "20:00"] }]), { title: "Dipirona", dose: "1 comprimido", times: ["08:00", "20:00"] });
+    assert.deepEqual(joinItems([{ doses: [{ id: "bcg", data: "2020-01-01" }], outras: [] }, { doses: [{ id: "bcg", data: "2020-01-01" }, { id: "hepb", data: "2020-01-02" }], outras: [] }]).doses.length, 2);
+    assert.equal(joinItems([null, null]), null);
   });
   it("extract: an answer that can't be measured counts 0 characters out (the call is still counted)", async () => {
     const records = [];

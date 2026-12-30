@@ -18,6 +18,7 @@ from datetime import datetime
 
 from ai import central as C
 from data import tables
+from services import quiet_hours
 from shared import safe_files
 
 ALL_LISTS = {"alertas": "ha_alerts", "falhas": "ha_advisories"}  # o nome de cada endereço na tabela service-addresses
@@ -27,7 +28,6 @@ STALE_DAYS = 3
 PHONE_APPS = {"ios", "android"}  # o aplicativo do celular às vezes vem com o nome do Home Assistant
 DAY_MON = 24 * 3600
 MAX_BYTES = 8_000_000
-DAYTIME = range(8, 22)  # as horas em que o aviso sai: a correção é de hoje, e não das 3 da manhã
 VERSION = r"(20\d\d)\.(\d{1,2})(?:\.(\d+))?((?:b|rc|\.?dev)\d*)?"
 VERSION_RE = re.compile(VERSION)
 SECURITY_RE = re.compile(r"secur|vulnerab|GHSA|CVE", re.I)
@@ -186,7 +186,7 @@ class Alerts:
         próxima hora."""
         with self.lock:
             d = self._read()
-            if not u or self.now().hour not in DAYTIME or d["avisado"] and version(u["corrigido"]) <= version(d["avisado"]) or not do_send():
+            if not u or quiet_hours.is_quiet(self.now()) or d["avisado"] and version(u["corrigido"]) <= version(d["avisado"]) or not do_send():
                 return False
             self._write({**d, "avisado": u["corrigido"]})
             return True

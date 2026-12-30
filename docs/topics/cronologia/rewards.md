@@ -17,7 +17,7 @@ Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configura�
 
 O período fecha **toda semana** (no dia em que a semana começa), **a cada 15 dias**, **todo mês** ou **Outro**: até 365 dias, 52 semanas, 24 meses ou 2 anos. O resultado vai para o **Histórico** e, com a opção ligada, para o celular de quem participa. Trocar o período recomeça a contagem no de agora, sem apagar os pontos.
 
-O **Histórico** traz os últimos 10 períodos, com quem venceu, o placar e o prêmio. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele, que fica guardado para sempre.
+O **Histórico** traz os períodos que já fecharam, com quem venceu, o placar e o prêmio; **Ver mais** mostra os de antes. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele, que fica guardado para sempre.
 
 ### Extrato
 

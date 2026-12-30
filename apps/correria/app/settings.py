@@ -48,8 +48,6 @@ JUMPS_FILE = os.path.join(DATA_DIR, "ronda_pulos.json")  # {ronda: {cômodo, ou 
 PENDING_VALID = 30 * 60       # uma mudança proposta espera o "sim" por até 30 minutos
 MAX_MCP = 1024 * 1024
 MAX_BODY = 3 * 1024 * 1024   # a Meta manda até 3 MB
-MAX_HISTORY = 16            # as últimas mensagens de cada pessoa que vão junto com a pergunta
-CONVERSATION_HOURS = 12           # depois disso, a conversa recomeça
 PERSON_RE = re.compile(r"^person\.[a-z0-9_]+$")
 
 LOCK = threading.Lock()

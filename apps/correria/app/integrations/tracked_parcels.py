@@ -11,6 +11,7 @@ import threading
 import time
 from datetime import datetime
 
+from helpers.cut import cut
 from integrations import notebook
 from integrations import pacotevicio
 from integrations.pacotevicio import TrackingError
@@ -18,6 +19,7 @@ from services import parcel_rules
 from services import tracking
 from services import tracking_codes
 from shared import safe_files
+from shared.text_sizes import NAME
 
 A_ROUND = 4  # por minuto; o resto do limite deles fica para quem toca em Atualizar agora
 WAITS = {**dict.fromkeys(tracking.ACCOUNT_ERRORS, 6 * 3600), "quota_exceeded": 86400, "rate_limit_exceeded": 60, "service_unavailable": 900, "internal_error": 900, "offline": 900}
@@ -144,7 +146,7 @@ class TrackedParcels:
     def add(self, code, name):
         """Acompanha um código, já com a primeira resposta. O que não é um código de rastreio nem entra na lista; sem resposta agora, entra e
         pergunta de novo sozinho."""
-        code, name = tracking_codes.clean(code), " ".join(str(name or "").split())[:parcel_rules.ON_SCREEN]
+        code, name = tracking_codes.clean(code), cut(name, NAME)
         self._data_without(code)
         self._may_ask(True)
         parcel = tracking.new("r" + secrets.token_hex(4), code, name, self.today().isoformat())

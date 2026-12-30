@@ -105,7 +105,6 @@ export const ChatMixin = (Base) =>
       const calendarAll = (this._events(from, addDays(from, 31)) || []).filter((e) => !e.kind && !e.todo && !e.gerencia && !e.odisseia);
       const calendar = calendarAll
         .sort((a, b) => a.start - b.start)
-        .slice(0, 150)
         .map((e) => ({ titulo: e.summary || "", data: ymd(e.start), inicio: e.allDay ? null : hm(e.start), fim: e.allDay ? null : hm(e.end), calendario: e.football ? "Futebol" : cal(e.cal),
           de: owner.get(e.cal) || "", local: clip(e.location || "", 120), notas: clip(String(e.description || "").replace(/\s+/g, " ").trim(), 200) }));
       // Quanto há em casa de cada remédio que a pessoa conta
@@ -131,11 +130,11 @@ export const ChatMixin = (Base) =>
         recompensas: score && this._scoreOn && this._scoreOn() ? {
           periodo: (score.current && score.current.label) || "",
           premio: (score.current && (score.current.reward || Object.entries(score.current.prizes || {}).map(([n, t]) => `${n}: ${t}`).join(" · "))) || "",
-          extrato: (score.log || []).slice(0, 15).map((l) => ({ quando: String(l.at || "").slice(0, 16).replace("T", " "), pessoa: l.who || "", pontos: Number(l.points) || 0, o_que: l.title || "" })),
+          extrato: (score.log || []).map((l) => ({ quando: String(l.at || "").slice(0, 16).replace("T", " "), pessoa: l.who || "", pontos: Number(l.points) || 0, o_que: l.title || "" })),
           demeritos: ((this._demerits && this._demerits()) || []).map((d) => ({ nome: d.title, pontos: d.points })),
         } : null,
         // O que está cadastrado (as rotinas, os remédios, as contas e a manutenção de todos os dias, não só os de hoje)
-        cadastros: (ix.catalog || []).slice(0, 200).map((c) => ({
+        cadastros: (ix.catalog || []).map((c) => ({
           tipo: c.kind || "", nome: c.summary || "", quem: c.reveza ? `${saysWho(c)} (revezam: ${c.reveza.join(", ")})` : c.who || "", quando: c.time || (periodInfo(c.period) || {}).label || "",
           repete: c.kind === "manutencao" ? `a cada ${eachLabel(c)}` : c.after ? `volta ${everyLabel(c.after)} depois de feita` : c.rrule ? rruleLabel(c.rrule) : "uma vez",
           proxima: c.next || null, dose: c.dose || "", ...(c.kind === "remedio" ? remains(c.summary, c.who) : {}), valor: c.value == null ? null : Number(c.value), atrasada: !!c.late,
@@ -145,7 +144,7 @@ export const ChatMixin = (Base) =>
         pessoas: (ix.people || []).map((p) => ({ nome: p.name, pet: !!p.pet, calendario: cal([...owner].find(([, n]) => n === p.name)?.[0]) })),
         // Quem está usando o app agora ("você")
         eu: (this._user && (this._user.person || this._user.name)) || "",
-        tarefas: ((allItems && allItems.items) || []).filter((t) => !t.done).slice(0, 60).map((t) => ({ nome: t.summary, lista: t.listName || "", prazo: t.undated || !t.due ? null : String(t.due).slice(0, 10), atrasada: !!t.overdue })),
+        tarefas: ((allItems && allItems.items) || []).filter((t) => !t.done).map((t) => ({ nome: t.summary, lista: t.listName || "", prazo: t.undated || !t.due ? null : String(t.due).slice(0, 10), atrasada: !!t.overdue })),
         // How many there are, when the lists above are cut (the AI says it saw only part)
         agenda_total: calendarAll.length,
         tarefas_total: ((allItems && allItems.items) || []).filter((t) => !t.done).length,

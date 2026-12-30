@@ -45,6 +45,7 @@ import { findKey } from "./services/attachments.js";
 import { closeHistory } from "./services/month-history.js";
 import { handleTools } from "./routes/tools.js";
 import { didNotGo, fromScreen } from "./routes/http.js";
+import { HouseChoices } from "./integrations/house-choices.js";
 if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no CronologIA?");
 // Numa instalação nova, o aviso no celular começa desligado; uma casa que já usava (com o arquivo) fica como estava (e a que não abriu: sem saber o
 // que já foi tomado, o aviso tocaria à toa até alguém restaurar) (de_antes: a casa nova olha se os calendários já tinham eventos do app: calendar-index.js,
@@ -80,10 +81,12 @@ setInterval(() => messagesLeft.conferir(), 60 * 1000);
 home.noites = nights;
 home.compras = purchases;
 home.sair.rotas = new RouteList({ shareDir: SHARE_DIR, log, prazo: 15000 });
+home.escolhas = new HouseChoices(SHARE_DIR);
 home.diarista.limpeza = new CleaningList({ shareDir: SHARE_DIR, log });
 home.preparos.ligado = () => resolviaOn() && store.data.app.preparar_on === true;
 holidaysApi.carregar();
 home.feriados = () => (holidaysOn() ? holidaysApi.toScreen() : {});
+home.namesTables = () => ({ regions: tables.data("weather-regions"), services: tables.data("calendar-services") }); // a tela usa os mesmos nomes
 home.vaccineCalendar = () => (vaccinesOn() ? tables.data("vaccines") : null);
 home.tables = () => tables.list(tableTitles());
 home.pages = outsidePages;

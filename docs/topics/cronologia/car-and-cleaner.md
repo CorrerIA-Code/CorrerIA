@@ -30,7 +30,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 2. Ponha a visita na agenda, com «Diarista» no título. Se na sua agenda ela tem outro nome, escreva em **Nome na agenda**.
 3. Escreva o **WhatsApp da diarista**, com o DDD. Sem ele, o WhatsApp pergunta para quem mandar.
 
-O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
+O cartão diz por onde começar (os cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso, com o mesmo botão, para o celular de quem tem o compromisso na agenda. Escolha a hora em **Horário**.

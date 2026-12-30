@@ -1,5 +1,18 @@
 # Mudanças
 
+## 1.286.0
+
+- **Não avisar entre**: diga as horas em que a casa dorme, em **Configurações › Integrações › Tempo**. O aviso de tempestade que pode esperar sai depois; o que está perto passa sempre. Com o CorrerIA 1.242.0, vale o de lá.
+- **Ler os avisos a cada**: em **Tempo › Mais opções**, de 15 minutos a 6 horas, com o gasto de internet por dia escrito ao lado.
+- **Achar um horário livre**: usa as **Partes do dia** da sua casa. Com **Manhã**, aparece também o horário das 6h.
+- **Aviso do compromisso de dia todo**: se o CronologIA estava desligado de manhã, o aviso sai quando ele volta, no mesmo dia.
+- **Quantos precisar**: carros, documentos, voos, contagens, tarefas dos preparativos, modelos, equipamentos, produtos e quem reveza não têm mais um máximo.
+- **Nada some**: medidas, folhas, avisos, etiquetas, remédios e malas guardados ficam todos. Antes, os mais velhos saíam quando a lista enchia.
+- **Relatório e PDF**: trazem todos os compromissos e todas as rotinas.
+- **Histórico do placar**: **Ver mais** mostra os períodos de antes. A ficha da rotina mostra todos os dias em que foi feita que o CronologIA guarda.
+- **Conversa e Ler com a IA**: a IA vê a agenda, as tarefas e os cadastros inteiros, e lê a mensagem comprida até o fim.
+- Cabem nomes e observações mais compridos, e números maiores.
+
 ## 1.285.1
 
 - **Medidas acertadas**: o ícone de **Todos** e o **Período** da folha do médico, que agora cabe numa tela estreita.

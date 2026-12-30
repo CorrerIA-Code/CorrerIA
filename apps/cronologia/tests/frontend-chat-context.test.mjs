@@ -124,10 +124,10 @@ describe("chat context: the same as the screen", () => {
     assert.equal(c.tela, "Calendário, no dia 25/11");
   });
 
-  it("a long agenda goes cut, with how many there are", () => {
+  it("a long agenda goes whole, with how many there are", () => {
     const events = Array.from({ length: 170 }, (_, i) => ev(`Compromisso ${i}`, 19, 8));
     const c = new Panel({ events })._chatContext();
-    assert.equal(c.agenda.length, 150);
+    assert.equal(c.agenda.length, 170);
     assert.equal(c.agenda_total, 170);
   });
 
@@ -173,7 +173,7 @@ describe("chat context: the same as the screen", () => {
       { nome: "Lavar o carro", lista: "Casa", prazo: null, atrasada: false },
       { nome: "Sem data", lista: "Casa", prazo: null, atrasada: false },
     ]);
-    assert.equal(c.tarefas.length, 60);
+    assert.equal(c.tarefas.length, 73);
     assert.equal(c.tarefas_total, 73, "the done one does not count");
   });
 

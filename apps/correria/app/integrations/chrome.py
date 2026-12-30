@@ -32,7 +32,6 @@ import contextlib
 NEKO = ("127.0.0.1", 48080)
 CDP_PORT = 9222  # CDP só em 127.0.0.1, para abrir link do cupom e ler a página aberta pelo usuário
 WEBRTC_PORT = 52000   # a mesma no config.yaml (52000/udp e 52000/tcp): não mude a porta do lado do servidor
-MINUTES = 20           # sem ninguém vendo, desliga
 READY_WAIT = 120    # segundos para o neko responder depois de ligar
 NEKO_BIN = "/usr/bin/neko"
 SUPERVISORD = "/usr/bin/supervisord"
@@ -181,7 +180,7 @@ redirect_stderr=true
 
 class Chrome:
     def __init__(self, data_dir, log, supervisor="http://supervisor", token="", is_enabled=None, is_available=None, open_=None,
-                 vaapi=None, now=time.time, neko=NEKO, conf=CONF, chrome_conf=CHROME_CONF, minutes_count=MINUTES, verify=30,
+                 vaapi=None, now=time.time, neko=NEKO, conf=CONF, chrome_conf=CHROME_CONF, minutes=lambda: 20, verify=30,
                  prepare_profile=None, snooze=time.sleep, cdp_port=CDP_PORT):
         self.data, self.log, self.sup, self.token = data_dir, log, supervisor, token
         self.is_enabled = is_enabled or (lambda: False)       # a opção «Chrome virtual» (o chrome_on do config)
@@ -190,7 +189,7 @@ class Chrome:
         self.vaapi = vaapi if vaapi is not None else has_vaapi
         self.now, self.neko, self.conf, self.chrome_conf = now, neko, conf, chrome_conf
         self.cdp_port = cdp_port
-        self.minutes_count, self.verify, self.snooze = minutes_count, verify, snooze
+        self.minutes, self.verify, self.snooze = minutes, verify, snooze  # minutes(): sem ninguém vendo, desliga depois disso; 0 é nunca
         self.prepare_profile = prepare_profile or self._profile
         self.proc = None
         self.is_ready = False
@@ -218,7 +217,7 @@ class Chrome:
         """{disponivel, ligado (a opção), rodando, pronto, ligando, erro, motivo (sem o amd64)}."""
         d = self.is_available()
         return {"disponivel": d, "ligado": bool(self.is_enabled()) and d, "rodando": self.is_running(), "pronto": self.is_ready and self.is_running(),
-                "ligando": self.connecting, "erro": self.error, "motivo": "" if d else AMD64_ONLY, "minutos": self.minutes_count}
+                "ligando": self.connecting, "erro": self.error, "motivo": "" if d else AMD64_ONLY, "minutos": self.minutes()}
 
     # ---- ligar
     def password(self, name):
@@ -323,7 +322,7 @@ class Chrome:
                 f.write(chrome_conf_get(profile, self.cdp_port))
             env = dict(os.environ, **self.environment(ip, vaapi_dev))
             self.log(f"Chrome virtual: codificação: {'Intel (VAAPI, ' + vaapi_dev + ')' if vaapi_dev else 'processador'}; "
-                     f"WebRTC na porta {WEBRTC_PORT}{' (' + ip + ')' if ip else ' (sem o endereço da casa)'}; desliga depois de {self.minutes_count} min sem ninguém")
+                     f"WebRTC na porta {WEBRTC_PORT}{' (' + ip + ')' if ip else ' (sem o endereço da casa)'}; {f'desliga depois de {self.minutes()} min sem ninguém' if self.minutes() else 'não desliga sozinho'}")
             with self.lock:
                 self.proc = self.open_([SUPERVISORD, "-c", self.conf], env=env)
             self._watch()
@@ -363,7 +362,8 @@ class Chrome:
         self.last = self.now()
 
     def stopped(self):
-        return self.actives == 0 and self.now() - self.last >= self.minutes_count * 60
+        most = self.minutes()
+        return bool(most) and self.actives == 0 and self.now() - self.last >= most * 60
 
     def playing(self):
         """Um vídeo ou um som tocando numa aba do Chrome virtual (a tela pergunta antes de fechar por falta de uso:
@@ -384,7 +384,7 @@ class Chrome:
 
     def no_usage(self):
         """A tela ficou `minutos` sem ninguém mexer e fechou o Chrome virtual; desliga na hora, sem esperar a vigia."""
-        self.stop(f"{self.minutes_count} minutos sem uso na tela: desligando")
+        self.stop(f"{self.minutes()} minutos sem uso na tela: desligando")
         return self.state()
 
     def check(self):
@@ -394,7 +394,7 @@ class Chrome:
         if not self.is_enabled():
             return self.stop("a opção foi desligada: desligando")
         if self.stopped():
-            return self.stop(f"{self.minutes_count} minutos sem ninguém: desligando")
+            return self.stop(f"{self.minutes()} minutos sem ninguém: desligando")
         return False
 
     def _watch(self):

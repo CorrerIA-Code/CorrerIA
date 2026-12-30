@@ -3,17 +3,19 @@
 // em store.data.carros: {id, nome, sensor, por_mes, leituras: [{em: "AAAA-MM-DD", km, de}]}.
 import { addEvery, foldText, thousands, ymdOf } from "./kinds.js";
 import { fromIsoDay } from "../shared/dates.js";
+import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
-export const MAX_CARS = 8;
+export const MAX_CARS = PLENTY;
 export const RETURN_DAYS = 30; // o carro que saiu da lista ainda volta, com as leituras
-const MAX_GONE = 20;
-export const MAX_READINGS = 400;
-export const KM_MAX = 2000000;
+const MAX_GONE = PLENTY;
+export const MAX_READINGS = 100_000;
+export const KM_MAX = 99_999_999;
 export const KM_EVERY = [5000, 10000, 15000]; // os botões do Quilômetros da manutenção; o resto, no Outro
 export const EVERY_KM_MIN = 100;
-export const EVERY_KM_MAX = 200000;
+export const EVERY_KM_MAX = 9_999_999;
 export const PER_MONTH = [500, 1000, 1500]; // enquanto as leituras não dizem
-export const MONTH_MAX = 30000;
+export const MONTH_MAX = 999_999;
 const DAY = 86400000;
 const MONTH = 365.25 / 12;
 const DIALOG = 365; // o ritmo é o do último ano
@@ -40,7 +42,7 @@ export const kmText = (n) => `${thousands(Math.round(n))}\u00a0km`;
 
 // ------------------------------------------------------------------ o que se guarda
 
-const cleanName = (s) => String(s || "").replace(/[\s;:]+/g, " ").trim().slice(0, 40);
+const cleanName = (s) => String(s || "").replace(/[\s;:]+/g, " ").trim().slice(0, NAME);
 
 export function cleanCars(raw) {
   const out = [];
@@ -51,7 +53,7 @@ export function cleanCars(raw) {
       const km = l ? readKm(l.km) : null;
       if (km !== null && isDay(l.em)) readings.set(l.em, { em: l.em, km, ...(l.de === "carro" ? { de: "carro" } : {}) });
     }
-    const before = (Array.isArray(c.antes) ? c.antes : []).map(cleanName).filter(Boolean).slice(0, 6);
+    const before = (Array.isArray(c.antes) ? c.antes : []).map(cleanName).filter(Boolean).slice(0, PLENTY);
     out.push({
       id: c.id,
       nome: cleanName(c.nome),

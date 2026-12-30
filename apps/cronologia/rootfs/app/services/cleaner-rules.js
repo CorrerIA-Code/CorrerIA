@@ -6,8 +6,8 @@ import { businessDay } from "../shared/holidays.js";
 import { keptHour } from "./house-hours.js";
 
 export const WORD = "Diarista";
-const VALUE_MAX = 10000;
-const MAX_ACCOUNTS = 60;
+const VALUE_MAX = 1_000_000;
+const MAX_ACCOUNTS = 5_000;
 export const DIA_MAX = 28; // o dia que todo mês tem
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const row = (s, n) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n);

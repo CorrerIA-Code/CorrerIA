@@ -1,6 +1,7 @@
 // A pontuação, as recompensas e as tarefas do ResolvIA.
 import { store, resolviaOn } from "../services/context.js";
 import { allItems, home } from "../services/wiring.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 /** A pontuação e as recompensas. */
 export const scoreRoutes = {
@@ -60,9 +61,9 @@ export const taskRoutes = {
     // the room and the equipment (InventarIA in the ResolvIA): the ResolvIA keeps them, by the task name
     const okId = (v) => v && /^[A-Za-z0-9_-]{1,64}$/.test(String(v));
     // several items (ResolvIA 2.31): the ResolvIA takes the room from them
-    const equips = (Array.isArray(t.equips) ? t.equips : [t.equip]).filter(okId).map(String).slice(0, 10);
+    const equips = (Array.isArray(t.equips) ? t.equips : [t.equip]).filter(okId).map(String).slice(0, PLENTY);
     // several rooms (without items): a list (ResolvIA 2.39.2)
-    const rooms = [...new Set((Array.isArray(t.rooms) ? t.rooms : [t.room]).filter(okId).map(String))].slice(0, 40);
+    const rooms = [...new Set((Array.isArray(t.rooms) ? t.rooms : [t.room]).filter(okId).map(String))].slice(0, PLENTY);
     // prazo: the deadline of a list without dates, kept by the ResolvIA (2.59.0+)
     if (rooms.length || equips.length || added.prazo) {
       const event_data = { entity_id: String(msg.entity_id || ""), tarefa: String(t.summary || "").trim(), origem: "CronologIA" };

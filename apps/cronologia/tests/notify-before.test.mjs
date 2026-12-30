@@ -131,7 +131,7 @@ describe("o Avisar antes", () => {
     await calendar.tick();
     assert.deepEqual(notices(), []);
   });
-  it("o de dia todo conta das 9h: no dia, até o meio-dia; e um dia antes", async () => {
+  it("o de dia todo conta das 9h: no dia, até o fim do dia, também com o módulo desligado de manhã; e um dia antes", async () => {
     const fair = { uid: "feira", summary: "Feira de ciências", start: "2026-11-04", end: "2026-11-05" };
     assert.equal(accountOf(fair), at(2026, 11, 4, 9, 0).getTime());
     const { agenda: calendar, avisos: notices } = home({ events: { [BETO]: [fair, { ...fair, uid: "prova", summary: "Prova" }] } });
@@ -140,7 +140,7 @@ describe("o Avisar antes", () => {
     mock.timers.tick(19 * 3600000); // terça, 9h
     await calendar.tick();
     assert.deepEqual(notices(), [["beto", "📅 Prova", "Amanhã, o dia todo"]]);
-    mock.timers.tick(26 * 3600000); // quarta, 11h
+    mock.timers.tick(35 * 3600000); // quarta, 20h
     await calendar.tick();
     assert.deepEqual(notices().slice(1), [["beto", "📅 Feira de ciências", "Hoje, o dia todo"]]);
   });

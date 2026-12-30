@@ -8,7 +8,7 @@ import path from "node:path";
 import { Files } from "../rootfs/app/data/attached-files.js";
 import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
-import { findDoc, noticesOf, ofTrip, validDay, inOrder, cleanDocs, MAX_DOCS, docName, newIdFor, pendingItems, docsSummary, situation, saidKind, kindsOf } from "../rootfs/app/services/document-rules.js";
+import { findDoc, noticesOf, ofTrip, validDay, inOrder, cleanDocs, docName, newIdFor, pendingItems, docsSummary, situation, saidKind, kindsOf } from "../rootfs/app/services/document-rules.js";
 
 const H = "2026-12-26";
 const nbsp = (t) => t.replaceAll("\u00a0", " ");
@@ -21,7 +21,7 @@ describe("services/document-rules.js", () => {
     assert.deepEqual(cleanDocs([{ ...goodItems[0], nome: "X", numero: "123" }]), [goodItems[0]], "nem o número, nem um nome no passaporte");
     assert.deepEqual(cleanDocs([null, doc("X", "passaporte", H), doc("dabcd", "cpf", H), doc("dabcd", "outro", H), doc("dabcd", "visto", "2027-02-30"), { id: "dabcd", t: "visto" }]), []);
     assert.deepEqual(cleanDocs("x"), []);
-    assert.equal(cleanDocs(Array.from({ length: 40 }, (_, i) => doc(`d${1000 + i}`, "identidade", ""))).length, MAX_DOCS);
+    assert.equal(cleanDocs(Array.from({ length: 40 }, (_, i) => doc(`d${1000 + i}`, "identidade", ""))).length, 40);
     assert.match(newIdFor(), /^d[a-z0-9]{4,12}$/);
     assert.ok(validDay("2028-02-29") && !validDay("2027-02-29") && !validDay("amanhã") && !validDay(null));
     assert.deepEqual(kindsOf(true), ["passaporte", "seguro", "outro"]);

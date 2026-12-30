@@ -18,7 +18,7 @@ describe("o horário livre", () => {
     l = freeList({ eventos: events, de: at(2), ate: at(3), agora: at(2, 13, 10) });
     assert.equal(dialogsText(l[0].janelas), "13:10–19:00");
     l = freeList({ eventos: events, de: at(2), ate: at(3), parte: "manha" });
-    assert.equal(dialogsText(l[0].janelas), "08:00–09:00");
+    assert.equal(dialogsText(l[0].janelas), "05:00–09:00", "a manhã da casa: o treino das 6h entra");
     assert.equal(dialogsText(freeList({ eventos: [ev(2, 8, 22)], de: at(2), ate: at(3) })[0].janelas), "", "o dia cheio");
     assert.equal(dialogsText([[600, 620]]), "", "vinte minutos não contam");
   });

@@ -75,7 +75,7 @@ p, .lead, .help, .note-text { text-wrap: pretty; }
 .g-num { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; align-content: start; gap: 6px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
 .g-num-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
 .g-num-n { min-width: 0; font: 600 14px/1.2 var(--font); color: var(--text); }
-.g-num > b { grid-column: 1 / -1; min-width: 0; font: 700 24px/1.1 var(--font-d); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.g-num > b { grid-column: 1 / -1; min-width: 0; font: 700 26px/1.1 var(--font-d); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .g-num > small { grid-column: 1 / -1; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
 /* em 320 px, um valor de seis dígitos cabe numa linha, e o nome inteiro ao lado do ícone, sem o quadrado dele (como no OdisseIA) */
 @media (max-width: 359px) {

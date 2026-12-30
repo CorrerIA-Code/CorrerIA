@@ -449,10 +449,10 @@ describe("agenda", () => {
     const r = await read("agenda", { calendario: "Pessoal da Ana", busca: "festa" });
     assert.deepEqual(r.eventos[0], { id: "calendar.pessoal|festa|2026-11-04T22:00:00-03:00", de: "Ana", titulo: "Festa", data: "2026-11-04", inicio: "22:00", fim: "02:00", termina: "2026-11-05", calendario: "Pessoal da Ana" });
   });
-  it("refused: the end before the start, more than 400 days, a day that doesn't exist, a calendar that isn't there", async () => {
+  it("refused: the end before the start, more than ten years, a day that doesn't exist, a calendar that isn't there", async () => {
     const { refused } = setup();
     await refused("agenda", { de: "2026-11-10", ate: "2026-11-01" }, /vem antes/);
-    await refused("agenda", { de: "2026-01-01", ate: "2027-12-31" }, /400 dias/);
+    await refused("agenda", { de: "2026-01-01", ate: "2046-12-31" }, /3660 dias/);
     await refused("agenda", { de: "31/02/2026" }, /de: data inválida/);
     await refused("agenda", { calendario: "Trabalho" }, /Calendário não encontrado: Trabalho\. Os calendários: Casa \(calendar\.casa\), Escondido/);
   });
@@ -1547,7 +1547,7 @@ describe("dar_pontos", () => {
     await s.refused("dar_pontos", { quem: "Ana" }, /um dos dois/);
     await s.refused("dar_pontos", { quem: "Ana", pontos: 1, demerito: "x" }, /um dos dois/);
     await s.refused("dar_pontos", { quem: "Ana", pontos: 0, motivo: "x" }, /sem ser zero/);
-    await s.refused("dar_pontos", { quem: "Ana", pontos: 5000, motivo: "x" }, /-1000 a 1000/);
+    await s.refused("dar_pontos", { quem: "Ana", pontos: 500_000, motivo: "x" }, /um número inteiro, sem ser zero/);
     await s.refused("dar_pontos", { quem: "Ana", pontos: 5 }, /Diga o motivo/);
     await s.refused("dar_pontos", { quem: "Ana", demerito: "x" }, /Nenhum demérito cadastrado/);
     s = setup();
@@ -1727,7 +1727,7 @@ describe("o Extrato e os deméritos pelo CorrerIA (1.119.0)", () => {
     assert.deepEqual(s.store.data.app.demerits.map((d) => d.title), ["Toalha molhada"]);
     await s.refused("demeritos", { acao: "novo", nome: "Toalha molhada", pontos: 2 }, /Já existe/);
     await s.refused("demeritos", { acao: "novo", nome: "Outro" }, /Faltam os pontos/);
-    await s.refused("demeritos", { acao: "novo", nome: "Outro", pontos: 0 }, /de 1 a 1000/);
+    await s.refused("demeritos", { acao: "novo", nome: "Outro", pontos: 0 }, /de 1 para cima/);
     await s.refused("demeritos", { acao: "mudar", nome: "Nada", pontos: 2 }, /não encontrado: Nada\. Os deméritos: Toalha molhada/);
     await s.refused("demeritos", { acao: "mudar", nome: "Toalha molhada" }, /Diga o que muda/);
     await s.refused("demeritos", { acao: "x", nome: "Toalha molhada" }, /novo, mudar ou apagar/);
@@ -1826,9 +1826,9 @@ describe("1.123.0: what only the screen did", () => {
     const s = setup();
     fakeAll(s);
     let r = await s.read("opcoes");
-    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, partes_do_dia: { manha: "05:00", tarde: "12:00", noite: "18:00" }, documentos: false, preparar_compromissos: false, como_se_faz: false });
+    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, partes_do_dia: { manha: "05:00", tarde: "12:00", noite: "18:00" }, nao_avisar_entre: "22:00-07:00", documentos: false, preparar_compromissos: false, como_se_faz: false });
     assert.deepEqual(r.recompensas, { ligado: true, participantes: ["Ana", "Beto"], periodo: "semana", avisar_resultado: true, pontuar_a_mao: false, lembrete: "nao", lembrete_para: "todos", mesada: false });
-    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, adiar_minutos: 15, quem_cuida: [], agenda: false, chuva: false, chuva_hora: "18:00", tempestade: "nao", defesa_civil: "nao" });
+    assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, adiar_minutos: 15, quem_cuida: [], agenda: false, chuva: false, chuva_hora: "18:00", tempestade: "nao", defesa_civil: "nao", leitura_minutos: 30 });
     assert.deepEqual(r.pessoas, [{ nome: "Ana" }]);
     const t = (await s.call("mudar_opcoes", { semana_comeca: "domingo", local_e_notas: true, placar_na_tela_cheia: false, listas_de_fora: ["mercado"], calendario_padrao: "casa", resolvia: true, marcar_por_outros: true })).texto;
     assert.equal(t, "Opções mudadas: a semana começa no domingo; Local e observações nos compromissos; o Feito pergunta quem fez; o placar sai da Tela cheia; integração com o ResolvIA ligada; de fora da agenda: Mercado; calendário padrão: Casa.");
@@ -1926,7 +1926,7 @@ describe("1.123.0: what only the screen did", () => {
     // Qualquer número de minutos, até 12 horas (o Outro da tela)
     assert.equal((await s.call("avisos", { atraso_minutos: 10 })).texto, "Avisos: quem cuida é avisado com 10 minutos de atraso.");
     assert.equal(s.store.data.app.alerts.late, 10);
-    for (const n of [721, -1, 7.5, "logo"]) await s.refused("avisos", { atraso_minutos: n }, /atraso_minutos: de 0 \(não avisa\) a 720 \(12 horas\)/);
+    for (const n of [1441, -1, 7.5, "logo"]) await s.refused("avisos", { atraso_minutos: n }, /atraso_minutos: de 0 \(não avisa\) a 1440 \(um dia\)/);
     await s.refused("avisos", { remedios: 1 }, /true ou false/);
     await s.refused("avisos", { quem_cuida: "Ana" }, /a lista das pessoas/);
     assert.equal((await s.call("pessoas", { acao: "apagar", nome: "Beto" })).texto, "Tirado de Pessoas e pets: Beto. O que já foi marcado continua.");
@@ -2588,7 +2588,7 @@ describe("feriados e pular_feriados", () => {
     assert.match((await call("feriados", { ate: "2026-11-10" })).texto, /^2026-11-02 \(segunda\): Finados$/);
     assert.equal((await call("feriados", { de: "2026-12-26", ate: "2026-12-31" })).texto, "Nenhum feriado nacional nesse período.");
     await refused("feriados", { de: "2026-12-31", ate: "2026-12-01" }, /ate antes de de/);
-    await refused("feriados", { de: "2026-01-01", ate: "2028-01-01" }, /grande demais/);
+    await refused("feriados", { de: "2026-01-01", ate: "2046-01-01" }, /grande demais/);
   });
   it("criar_compromisso e editar_compromisso: pular_feriados só na rotina", async () => {
     const { call, calls, refused } = setup();
@@ -2825,8 +2825,9 @@ describe("1.245.0 (CR-S03): os documentos que vencem", () => {
     await refused("guardar_documento", { pessoa: "Ana", documento: "visto", vence: "2027-02-30" }, /AAAA-MM-DD/);
     await refused("guardar_documento", { pessoa: "Ana", documento: "outro", vence: "2027-02-03" }, /diga o nome/);
     await refused("guardar_documento", { pessoa: "Mimi", documento: "cnh", vence: "2027-02-03" }, /Num pet: passaporte, seguro, outro/);
-    store.setApp({ people: { Ana: { docs: Array.from({ length: 30 }, (_, i) => ({ id: `d${1000 + i}`, t: "seguro", nome: `S${i}`, vence: "" })) } } });
-    await refused("guardar_documento", { pessoa: "Ana", documento: "passaporte", vence: "2027-02-03" }, /Até 30/);
+    store.setApp({ people: { Ana: { docs: Array.from({ length: 60 }, (_, i) => ({ id: `d${1000 + i}`, t: "seguro", nome: `S${i}`, vence: "" })) } } });
+    await call("guardar_documento", { pessoa: "Ana", documento: "passaporte", vence: "2027-02-03" });
+    assert.equal(docs().length, 61, "quantos documentos a pessoa tiver");
   });
   it("anexos: a foto de um documento não aparece", async () => {
     const { f, call } = turnsOn();
@@ -3062,10 +3063,10 @@ describe("1.250.0: o horário livre para todos (CR-P03) e o Mandar para quem é 
     const s = setup({ app });
     const refusal = (args, re) => assert.rejects(s.call("horario_livre", args), re);
     await refusal({ pessoas: ["Zeca"] }, /Zeca não tem calendário no CronologIA\. Têm: Ana\./);
-    await refusal({ minutos: 5 }, /minutos: de 15 a 720/);
+    await refusal({ minutos: 5 }, /minutos: de 15 a 1440/);
     await refusal({ parte: "madrugada" }, /manha, tarde ou noite/);
     await refusal({ de: "2026-11-05", ate: "2026-11-04" }, /antes do começo/);
-    await refusal({ de: "2026-11-05", ate: "2027-11-04" }, /até 62 dias/);
+    await refusal({ de: "2026-11-05", ate: "2028-11-04" }, /até 366 dias/);
     s.store.setApp({ people: null });
     s.store.setCalendar("calendar.pessoal", { name: "Pessoal" });
     await refusal({}, /Nenhuma pessoa tem calendário/);

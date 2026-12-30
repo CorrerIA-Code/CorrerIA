@@ -109,7 +109,13 @@ O CorrerIA nunca abre o link: só o nome do site sai da casa. Com o **Google Saf
 
 ### O que vai para a IA em cada pergunta
 
-Vão as ferramentas dos módulos que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um módulo, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.
+Vão as ferramentas dos módulos que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um módulo, a IA pede. As últimas mensagens da conversa vão junto, inteiras.
+
+Em **Mais › Configurações › Integrações › IA**, abra **Mais opções**:
+
+- **Capricho da resposta**: **Rápido**, **Médio** ou **Caprichado**. Quanto mais capricho, mais a IA pensa antes: demora e gasta mais. Vale para o Claude, o Gemini, o ChatGPT e o OpenRouter, também nos outros módulos.
+- **Quantas mensagens a IA lembra**: numa conversa comprida, um número maior evita que ela esqueça o começo.
+- **A conversa recomeça depois de**: no WhatsApp e no Telegram, depois desse tempo sem falar.
 
 ### Mandar fotos e arquivos na Conversa
 
@@ -379,7 +385,7 @@ O Crawl4AI fica num destes lugares:
 
 O que o leitor faz e não faz:
 
-- Lê uma página por vez, em até 40 segundos. Cada módulo lê até 30 por dia: mude em **Limite de cada módulo**. O **Quem usou hoje** mostra a conta.
+- Lê uma página por vez. Com internet lenta, aumente **Esperar uma página por**, em **Mais opções**. Cada módulo lê até 30 por dia: mude em **Limite de cada módulo**. O **Quem usou hoje** mostra a conta.
 - Respeita o que o site pede: a página que o `robots.txt` fecha não abre, e a que recusa programas também não.
 - Não passa por verificação de robô e não entra em conta nenhuma. A página que pede login fica de fora.
 - Só abre página da internet. Um link da rede da casa, de um arquivo ou de outra porta não abre.
@@ -745,7 +751,7 @@ Para acompanhar uma encomenda, abra **Mais › Encomendas**, toque em **Acompanh
 
 - Cada encomenda mostra a situação, a transportadora e a última movimentação. **Histórico** abre todas, com o **Atualizar agora**.
 - **Chegou** marca e oferece guardar no InventarIA. O **X** tira da lista, com o **Desfazer**. A que a transportadora entregou vai para **Chegaram** sozinha depois de 3 dias.
-- O CorrerIA pergunta sozinho 4 vezes por dia, das 7h às 22h, e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
+- O CorrerIA pergunta sozinho umas 4 vezes por dia, fora do **Não avisar entre** (**Configurações › Opções › Avisos**), e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
 - Perto do fim das consultas, ele para e guarda as últimas para o **Atualizar agora**. A tela diz até quando.
 - Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. Com muitas encomendas, ele pergunta menos vezes por dia por cada uma, para as consultas do mês durarem. O cartão mostra quantas já foram.
 - **CPF**: algumas transportadoras só respondem com o CPF de quem recebe. O cartão diz quais. Escreva em **CPF de quem recebe**: ele só vai na consulta das encomendas dessas transportadoras.
@@ -856,8 +862,12 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
 - **Módulo parado** (ligado de início): depois de 30 minutos sem resposta de um módulo, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o módulo volta.
-- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
+- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, fora do **Não avisar entre**, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
+
+### Não avisar entre
+
+No cartão **Avisos**, diga as horas em que a casa dorme. O aviso de encomenda, de página vigiada, de assunto acompanhado e de correção urgente espera esse horário acabar. No CronologIA, vale para os avisos do INMET que podem esperar. O urgente passa sempre: o remédio, a tempestade que está chegando e o que você marcou com hora. As caixas de som têm o horário delas.
 
 ### Avisar a bateria com
 
@@ -1296,7 +1306,7 @@ Depois, cada pessoa entra com a conta dela:
 
 Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
 
-- Ele fecha sozinho depois de 20 minutos sem uso. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
+- Ele fecha sozinho quando fica sem uso; o tempo está em **Mais opções**, embaixo da chave. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
 - O vídeo vem pela porta **52000** (UDP ou TCP), só na rede de casa. Não encaminhe essa porta no roteador nem mude o número dela.
 - Nos computadores Intel/AMD, o CorrerIA baixa perto de **1 GB** e ocupa uns **3 GB**, mesmo com a opção desligada. Cada atualização traz o Chrome mais novo, uns **220 MB** a mais.
 - Netflix, Prime Video e Disney+ não tocam nele. Com a placa da Intel, o **Log** diz **codificação: Intel**.

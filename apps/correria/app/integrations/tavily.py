@@ -15,7 +15,6 @@ API = os.environ.get("CORRERIA_TAVILY", "")  # só para testes, no lugar do da t
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
 MAX_BYTES = 2 * 1024 * 1024
 MAX_RESULTS = 6
-MAX_TEXT = 6000
 SYNC = 6 * 3600  # de quanto em quanto pergunta a conta do mês (o /usage aceita 10 pedidos a cada 10 minutos)
 PAUSE = 300
 BAD_KEY = "O Tavily não aceitou a chave. Copie de novo do painel deles."
@@ -83,12 +82,11 @@ def as_text(answer):
     lines = []
     for x in (answer.get("results") or [])[:MAX_RESULTS]:
         if isinstance(x, dict) and str(x.get("url") or "").startswith(("https://", "http://")):
-            lines.append((" ".join(str(x.get("title") or "").split())[:160], str(x["url"])[:400], " ".join(str(x.get("content") or "").split())[:800]))
+            lines.append((" ".join(str(x.get("title") or "").split())[:160], str(x["url"])[:400], " ".join(str(x.get("content") or "").split())))
     if not lines:
         return ""
     found, sources = "\n\n".join(f"{title}: {content}" for title, _, content in lines), "\n".join(f"- {title}: {url}" for title, url, _ in lines)
-    room = MAX_TEXT - len(sources) - 12
-    return f"{found[:max(room, 0)]}\n\nFontes:\n{sources}"
+    return f"{found}\n\nFontes:\n{sources}"
 
 
 class Tavily:

@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
+from services import number_options
 from shared import ai_errors
 from shared.text import fold_keep_spaces
 
@@ -29,8 +30,8 @@ MAX_TOOLS = 300  # de cada app; o tools/tool_count.py reprova antes de um chegar
 # O que está ligado em cada app (o recursos do correria.json): {"<id>": true|false}; sem o mapa ou sem a chave, ligado
 FEATURE_RE = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 MAX_RESOURCES = 40
-MAX_TEXT = 60000      # o resultado de uma ferramenta
-LIST_WAIT = 4  # quanto esperar o app dizer as ferramentas dele: um travado seguraria a tela toda
+MAX_TEXT = 60000      # o resultado de uma ferramenta que a IA lê de uma vez
+TOO_LONG = "\n(A resposta é maior que isto e o resto não veio. Peça um período menor, uma busca ou uma parte de cada vez.)"
 
 # As palavras de cada app, para escolher quando há mais de um (o "assunto" do arquivo também conta) e para achar as ferramentas que vão para
 # a IA (tool_scope.py). A que termina em * vale como começo (gast*: gasto, gastei, gastando), e as FRASES valem VALID_SENTENCE
@@ -235,6 +236,8 @@ class ToolError(Exception):
 
 
 class Apps:
+    list_wait = staticmethod(lambda: number_options.chosen("modulo_espera"))  # segundos para o módulo dizer o que sabe fazer
+
     def __init__(self, share_dir, log, cache=60):
         self.share_dir, self.log, self.cache = share_dir, log, cache
         self._item_list, self._when = [], 0.0
@@ -421,7 +424,7 @@ class Apps:
         return v
 
     def _read_tools(self, app):
-        r = self._ask_for(app, app["ferramentas"], timeout=LIST_WAIT)
+        r = self._ask_for(app, app["ferramentas"], timeout=self.list_wait())  # um travado seguraria a tela toda
         item_list, seen_items = [], set()
         for f in r.get("ferramentas") or []:
             if not isinstance(f, dict) or not NAME_RE.match(str(f.get("nome") or "")) or f["nome"] in seen_items:
@@ -451,4 +454,5 @@ class Apps:
                                                   "pessoa": person or {}, "cliente": client, **({"anexo": attachment} if attachment else {}),
                                                   **({"anexos": attachments} if attachments and len(attachments) > 1 else {})},
                         timeout=max(timeout, 150) if attachments and len(attachments) > 1 else timeout, tool=True)  # O app lê cada foto
-        return str(r.get("texto") if r.get("texto") is not None else json.dumps(r, ensure_ascii=False))[:maximum]
+        text = str(r.get("texto") if r.get("texto") is not None else json.dumps(r, ensure_ascii=False))
+        return text if maximum is None or len(text) <= maximum else text[:maximum] + TOO_LONG

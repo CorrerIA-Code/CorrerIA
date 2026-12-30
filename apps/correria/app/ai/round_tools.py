@@ -3,7 +3,7 @@ import json
 
 from integrations import cloud_calendars
 from integrations import house_speakers
-from ai import central
+from ai import answer_care, central
 from ai import model_list
 from services import rounds
 from services import last_one_out
@@ -104,7 +104,7 @@ def options_text():
     c = config.load_config()
     return json.dumps({
         "usar_ia": c["ia_on"], "casa": c["casa"], "sensores": c["sensores"], "tela_cheia": c["cheia"], "youtube": c["youtube_on"], "visita_em_casa": c["visita_on"], "com_visita": screen.visit_now(c), "rondas": config.enabled_rounds(c), "quadros": c["quadros_on"], "procurar_na_casa_toda": c["procurar_on"], "mandar_do_celular": c["mandar_on"], "apagar_conversas_dias": c["apagar_dias"], "recolher_minutos": c["recolher"],
-        "numeros": house_numbers.describe(NUMBERS, c["numeros"]),
+        "nao_avisar_entre": f"{c['quieto_de']}-{c['quieto_ate']}" if c["quieto_de"] else "nunca", "capricho_da_resposta": c["capricho"], "numeros": house_numbers.describe(NUMBERS, c["numeros"]),
         "resumo_do_dia": c["resumo"], "resumo_da_semana": c["resumo_semana"], "horario_resumo": c["resumo_hora"],
         "resumo_para": _names_of(c["resumo_para"]), "aviso_das_rondas": c["ronda_aviso"], "horario_rondas": c["ronda_hora"], "rondas_para": _names_of(c["ronda_para"]), "backup_sozinho": c["backup_auto"],
         "aviso_app_parado": c["avisa_parado"], "aviso_modelo_novo": c["modelo_aviso"], "modelo_novo_para": _names_of(c["modelo_para"]),
@@ -149,6 +149,13 @@ def change_options(a):
         body["apagar_dias"] = a["apagar_conversas_dias"]
         n = a["apagar_conversas_dias"]
         mud.append("as conversas paradas " + ("nunca saem" if n == 0 else f"saem em {n} {'dia' if n == 1 else 'dias'}"))
+    if "nao_avisar_entre" in a:
+        src, _, until = ("", "", "") if a["nao_avisar_entre"] == "nunca" else str(a["nao_avisar_entre"]).partition("-")
+        body.update(quieto_de=src, quieto_ate=until)
+        mud.append(f"os avisos que podem esperar não saem das {src} às {until}" if src else "os avisos saem a qualquer hora")
+    if "capricho_da_resposta" in a:
+        body["capricho"] = a["capricho_da_resposta"]
+        mud.append(f"Capricho da resposta: {answer_care.CARE_NAMES.get(a['capricho_da_resposta'], '?')}")
     if "numeros" in a:
         asked = a["numeros"] if isinstance(a["numeros"], dict) and a["numeros"] else {"": None}
         mud += [house_numbers.change(NUMBERS, {}, k, v).rstrip(".") for k, v in asked.items()]

@@ -16,8 +16,12 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
 - **Módulo parado** (ligado de início): depois de 30 minutos sem resposta de um módulo, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o módulo volta.
-- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
+- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, fora do **Não avisar entre**, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
+
+### Não avisar entre
+
+No cartão **Avisos**, diga as horas em que a casa dorme. O aviso de encomenda, de página vigiada, de assunto acompanhado e de correção urgente espera esse horário acabar. No CronologIA, vale para os avisos do INMET que podem esperar. O urgente passa sempre: o remédio, a tempestade que está chegando e o que você marcou com hora. As caixas de som têm o horário delas.
 
 ### Avisar a bateria com
 

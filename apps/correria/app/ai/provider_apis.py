@@ -25,6 +25,7 @@ import uuid
 from datetime import date
 
 from ai import account_errors, gemini_options, official_prices, optional_parts
+from ai.answer_care import effort, max_tokens
 from shared import api_versions, model_lifecycle
 
 # os testes trocam os três: por um Google, uma Anthropic e uma OpenAI de mentira ou, pelo ambiente, por um endereço que não responde
@@ -55,8 +56,6 @@ CLAUDE_MODELS = (("claude-fable-5-2", "Claude Fable 5.2"), ("claude-opus-5-6", "
 CHATGPT_MODELS = (("gpt-6.3-astra", "GPT-6.3 Astra"), ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6-luna", "GPT-6 Luna"))
 CLAUDE_VERSION = "2026-10-21"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-MAX_TOKENS = 16000
-EFFORT = "medium"  # o effort do Claude e do ChatGPT e o thinkingLevel do Gemini
 PAGES = 10        # as listas de modelos vêm de mil em mil; mais que isso, algo está errado
 
 
@@ -198,7 +197,7 @@ BASICS_ONLY = set()  # (modelo, os opcionais que ele recusou): não pergunta de 
 def gemini_generate(key, model, body, timeout=150):
     """Todo generateContent passa por aqui: a busca, o gerar e a Conversa. Recusado com os opcionais (400), vai uma vez sem eles;
     se assim deu certo, o modelo fica sem eles (um PDF que não abre não tira o esforço dos outros pedidos)."""
-    full_path, (with_, brand) = f"models/{model}:generateContent", gemini_options.add(model, body, EFFORT)
+    full_path, (with_, brand) = f"models/{model}:generateContent", gemini_options.add(model, body, effort())
     plain = len(brand) == 1 or brand in BASICS_ONLY
     try:
         try:
@@ -356,7 +355,7 @@ def fetch(key, model, question, instructions="", fmt_kind="texto", timeout=90):
             sights.add(url)
             sources.append({"titulo": str(web.get("title") or "")[:200], "url": url[:2000]})
     usage = dict(_gemini_usage(r), buscas=len(meta.get("webSearchQueries") or []) or (1 if sources else 0))
-    out = {"texto": text, "fontes": sources[:20], "modelo": model, "uso": usage}
+    out = {"texto": text, "fontes": sources, "modelo": model, "uso": usage}
     if fmt_kind == "json":
         data = json_from_text(text)
         if isinstance(data, dict):
@@ -583,7 +582,7 @@ def _sum_up(usage, r, model):
 
 def claude_body(model, messages, **extra):
     """O corpo do /messages, sem temperatura nem thinking, com o effort escrito e o fallback do servidor; e o beta dele."""
-    body = {"model": model, "max_tokens": MAX_TOKENS, "messages": messages, "output_config": {"effort": EFFORT}, "fallbacks": "default"}
+    body = {"model": model, "max_tokens": max_tokens(), "messages": messages, "output_config": {"effort": effort()}, "fallbacks": "default"}
     for k, v in extra.items():
         if k == "formato" and v:
             body["output_config"]["format"] = v
@@ -676,7 +675,7 @@ def _claude_sources(content):
         if url.startswith(("https://", "http://")) and url not in sights:
             sights.add(url)
             sources.append({"titulo": str(f.get("title") or "")[:200], "url": url[:2000]})
-    return sources[:20]
+    return sources
 
 
 def search_claude(key, model, question, instructions="", fmt_kind="texto", timeout=120):
@@ -822,7 +821,7 @@ def usage_chatgpt(r):
 def openai_answer(key, body, timeout=150, attempts=3, keep_search=False):
     """Todo /responses passa por aqui (o gerar, a busca e a Conversa): sem guardar nada na OpenAI, com o esforço escrito. A
     resposta que falhou no caminho (status failed) vira ProviderError."""
-    whole = dict({"store": False, "reasoning": {"effort": EFFORT}, "max_output_tokens": MAX_TOKENS}, **body)
+    whole = dict({"store": False, "reasoning": {"effort": effort()}, "max_output_tokens": max_tokens()}, **body)
     r = without_test_parts("chatgpt", whole, lambda now, _: openai_request(key, "POST", "/responses", now, timeout, attempts), None, keep_search)
     if r.get("status") == "failed":
         e = r["error"] if isinstance(r.get("error"), dict) else {}
@@ -857,7 +856,7 @@ def chatgpt_parts(r):
                 if url.startswith(("https://", "http://")) and url not in sights:
                     sights.add(url)
                     sources.append({"titulo": str(c.get("title") or "")[:200], "url": url[:2000]})
-    return "".join(texts).strip(), sources[:20], refused
+    return "".join(texts).strip(), sources, refused
 
 
 CHATGPT_REFUSAL = "O ChatGPT não quis responder a este pedido."

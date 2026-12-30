@@ -4,8 +4,9 @@
 // a tela, e o que foi escolhido continua guardado.
 import { parseKind, isPossible } from "../services/kinds.js";
 import { sheetOk } from "../shared/how-to-pages.js";
+import { PLENTY } from "../helpers/plenty.js";
 
-export const MAX_SHEET_COUNT = 500;
+export const MAX_SHEET_COUNT = PLENTY;
 
 /** As folhas guardadas, conferidas: {"cal|uid": {id, titulo}}. */
 export function cleanSheets(raw) {

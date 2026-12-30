@@ -132,14 +132,14 @@ export const MedicineTools = (Base) => class extends Base {
     }
     const before = this.store.allStock()[key];
     if (a.tem != null || (a.sai != null && before)) {
-      if (a.tem != null && numberOf(a.tem) == null) throw error("tem: de 0 a 99999.");
-      if (a.sai != null && !numberOf(a.sai, LEAVE_MAX, 0.01)) throw error("sai: mais que 0, até 999.");
+      if (a.tem != null && numberOf(a.tem) == null) throw error("tem: um número, de 0 para cima.");
+      if (a.sai != null && !numberOf(a.sai, LEAVE_MAX, 0.01)) throw error("sai: um número maior que 0.");
       this.store.setStock(key, { ...r, tem: a.tem != null ? a.tem : before.tem, sai: a.sai != null ? a.sai : before && before.sai });
       done.push("Gravado");
     }
     if (a.comprei != null) {
       const n = numberOf(a.comprei, HAS_MAX, 0.01);
-      if (n == null) throw error("comprei: mais que 0, até 99999.");
+      if (n == null) throw error("comprei: um número maior que 0.");
       if (!this.store.sumStock(key, n)) throw error(`O CronologIA não conta quanto há em casa de ${spoken(r)}. Mande tem com quantos há agora, já com a compra.`);
       done.push("Somado");
     }

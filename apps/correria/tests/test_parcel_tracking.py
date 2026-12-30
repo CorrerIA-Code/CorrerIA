@@ -71,7 +71,7 @@ class TheAnswer(unittest.TestCase):
         self.assertEqual(len(T.moves(paid)), 1, "o evento da transportadora que eles não traduziram não é o crédito")
         many = [event("in_transit", f"Passo {i}") for i in range(100)]
         T.apply(p, package(SHOES, "in_transit", *many), NOW)
-        self.assertEqual((len(p["eventos"]), p["eventos"][0]["texto"], p["eventos"][-1]["texto"]), (T.MAX_EVENTS, CREDIT["description"], "Passo 99"))
+        self.assertEqual((len(p["eventos"]), p["eventos"][0]["texto"], p["eventos"][-1]["texto"]), (101, CREDIT["description"], "Passo 99"), "todos os passos")
 
     def test_the_forecast(self):
         p = tracked()

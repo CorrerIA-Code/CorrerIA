@@ -11,7 +11,7 @@ export const ScoreHistory = (Base) =>
     _renderHistory(s) {
       const h = s.history || [];
       if (!h.length) return nothing;
-      const list = h.slice(0, 10);
+      const list = this._allHistory ? h : h.slice(0, 10);
       const wins = {};
       for (const x of h) if (x.winner) wins[x.winner] = (wins[x.winner] || 0) + 1;
       return html`<div class="panel history" data-results>
@@ -31,6 +31,7 @@ export const ScoreHistory = (Base) =>
               : html`<span class="hist-gift tie" role="img" aria-label="Empate: ninguém leva">${icon("handshake")}</span>`}
           </div>`,
         )}
+        ${list.length < h.length ? html`<button type="button" class="btn outline" @click=${() => ((this._allHistory = true), this.requestUpdate())}>${icon("chevron-down")}Ver mais</button>` : nothing}
       </div>`;
     }
 

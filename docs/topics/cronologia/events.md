@@ -51,7 +51,7 @@ Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário*
 
 - Contam os compromissos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
 - Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um compromisso de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
-- Os horários vão das 8h às 22h. Quem não anota os compromissos parece sempre livre.
+- Sem escolher a parte do dia, os horários vão das 8h às 22h; com ela, seguem as **Partes do dia** da casa, e dá para achar o treino das 6h. Quem não anota os compromissos parece sempre livre.
 
 Com a chave ligada, a **Conversa** e o CorrerIA respondem a «quando dá para jantar todo mundo?» para as próximas duas semanas.
 

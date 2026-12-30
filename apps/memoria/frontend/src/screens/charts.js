@@ -193,7 +193,7 @@ export const chartsStyles = css`
     grid-row: 2;
     min-width: 0;
     font-family: var(--rv-display);
-    font-size: 28px;
+    font-size: 26px;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }

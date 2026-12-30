@@ -15,7 +15,7 @@ Para acompanhar uma encomenda, abra **Mais › Encomendas**, toque em **Acompanh
 
 - Cada encomenda mostra a situação, a transportadora e a última movimentação. **Histórico** abre todas, com o **Atualizar agora**.
 - **Chegou** marca e oferece guardar no InventarIA. O **X** tira da lista, com o **Desfazer**. A que a transportadora entregou vai para **Chegaram** sozinha depois de 3 dias.
-- O CorrerIA pergunta sozinho 4 vezes por dia, das 7h às 22h, e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
+- O CorrerIA pergunta sozinho umas 4 vezes por dia, fora do **Não avisar entre** (**Configurações › Opções › Avisos**), e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
 - Perto do fim das consultas, ele para e guarda as últimas para o **Atualizar agora**. A tela diz até quando.
 - Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. Com muitas encomendas, ele pergunta menos vezes por dia por cada uma, para as consultas do mês durarem. O cartão mostra quantas já foram.
 - **CPF**: algumas transportadoras só respondem com o CPF de quem recebe. O cartão diz quais. Escreva em **CPF de quem recebe**: ele só vai na consulta das encomendas dessas transportadoras.

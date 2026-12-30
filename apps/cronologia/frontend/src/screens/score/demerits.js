@@ -163,7 +163,7 @@ export const DemeritsMixin = (Base) =>
       return html`${this._sheetHead(f.mode === "edit" ? "Editar demérito" : "Novo demérito")}
         <label class="field" data-sem-dobrar>
           <span class="flabel">O que foi</span>
-          <textarea class="grow" rows="1" aria-required="true" .value=${f.title || ""} placeholder="Ex.: Toalha molhada na cama" maxlength="80" @keydown=${oneLine} @input=${(e) => this._setForm({ title: e.target.value })}></textarea>
+          <textarea class="grow" rows="1" aria-required="true" .value=${f.title || ""} placeholder="Ex.: Toalha molhada na cama" maxlength="200" @keydown=${oneLine} @input=${(e) => this._setForm({ title: e.target.value })}></textarea>
         </label>
         <div class="field">
           <span class="flabel">Quantos pontos tira</span>
@@ -172,7 +172,7 @@ export const DemeritsMixin = (Base) =>
             <button class="pick ${custom ? "on" : ""}" @click=${() => this._setForm({ custom: true })}>${icon("pencil")}<span>Outro</span></button>
           </div>
           ${custom
-            ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(numberOnly(e), 10) || 0)) })} /><span class="tl">pontos</span></div>`
+            ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="6" class="num" .value=${String(n || "")} @input=${(e) => this._setForm({ points: Math.max(0, Math.min(1000, parseInt(numberOnly(e), 10) || 0)) })} /><span class="tl">pontos</span></div>`
             : nothing}
         </div>
         <div class="sheet-actions">
@@ -199,7 +199,7 @@ export const DemeritsMixin = (Base) =>
       const other = !!f.custom || ![5, 10, 20, 30, 50].includes(Number(f.points));
       return html`${this._sheetHead("Pontos avulsos")}
         <p class="sheet-note top">Para o que não está na agenda.</p>
-        <label class="field" data-sem-dobrar><span class="flabel">O que foi feito</span><textarea class="grow" rows="1" id="ex-title" aria-required="true" .value=${f.title} placeholder="Ex.: Lavou o carro" maxlength="120" @keydown=${oneLine} @input=${(e) => this._setForm({ title: e.target.value })}></textarea></label>
+        <label class="field" data-sem-dobrar><span class="flabel">O que foi feito</span><textarea class="grow" rows="1" id="ex-title" aria-required="true" .value=${f.title} placeholder="Ex.: Lavou o carro" maxlength="200" @keydown=${oneLine} @input=${(e) => this._setForm({ title: e.target.value })}></textarea></label>
         <div class="field"><span class="flabel">Quem fez</span>
           <div class="chip-row">${s.participants.map((p) => html`<button class="pick person list ${f.who === p ? "on" : ""}" style=${personColor(this, p)} @click=${() => this._setForm({ who: p })}><span class="avatar sm">${initial(p)}</span><span>${p}</span></button>`)}${
             // Cada pessoa do placar ganha os pontos
@@ -211,7 +211,7 @@ export const DemeritsMixin = (Base) =>
             ${[5, 10, 20, 30, 50].map((n) => html`<button class="pick ${Number(f.points) === n && !other ? "on" : ""}" @click=${() => this._setForm({ points: n, custom: false })}>${icon("trophy")}<span>+${n}</span></button>`)}
             <button class="pick ${other ? "on" : ""}" @click=${() => this._setForm({ custom: true })}>${icon("pencil")}<span>Outro</span></button>
           </div>
-          ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(f.points)} aria-label="Outro valor" @input=${(e) => this._setForm({ points: numberOnly(e, true), custom: true })} /><span class="tl">pontos</span></div>` : nothing}
+          ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="6" class="num-input" .value=${String(f.points)} aria-label="Outro valor" @input=${(e) => this._setForm({ points: numberOnly(e, true), custom: true })} /><span class="tl">pontos</span></div>` : nothing}
         </div>
         <div class="sheet-actions">
           <button class="btn primary" ?disabled=${!f.who || !(f.title || "").trim() || !Number(f.points)} @click=${() => this._saveExtra()}>${icon("trophy")}Dar ${Number(f.points) || 0} pontos${f.who === ALL ? " a cada um" : ""}</button>

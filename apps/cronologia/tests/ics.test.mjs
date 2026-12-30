@@ -170,10 +170,10 @@ describe("frontend/ics: parseICS", () => {
     const [e] = parseICS(ics(...vevent("SUMMARY:Consulta", 'LOCATION;ALTREP="https://maps.example/?q=1":Clínica Sorriso', "DTSTART:20261105T140000Z")));
     assert.equal(e.location, "Clínica Sorriso");
   });
-  it("notes are cut at 4000 characters and trimmed", () => {
+  it("long notes come whole, and trimmed", () => {
     const [e] = parseICS(ics(...vevent("SUMMARY:  Longo  ", `DESCRIPTION:  ${"x".repeat(5000)}`, "DTSTART:20261105T140000Z")));
     assert.equal(e.title, "Longo");
-    assert.equal(e.notes.length, 4000);
+    assert.equal(e.notes.length, 5000);
   });
   it("nothing in, nothing out", () => {
     assert.deepEqual(parseICS(""), []);

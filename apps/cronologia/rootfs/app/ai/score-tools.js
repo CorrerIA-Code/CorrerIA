@@ -3,6 +3,7 @@ import { foldText, everyLabel, formatMoney } from "../services/kinds.js";
 import { scoreSettings, scoreEvery } from "../services/score.js";
 import { fromIsoDay } from "../shared/dates.js";
 import { error, ymd, startOfDay, addDays, hm, dm, json, row, plural, parseDay } from "./tool-values.js";
+import { POINTS_MAX } from "../helpers/plenty.js";
 
 export const ScoreTools = (Base) => class extends Base {
   async _recompensas(a) {
@@ -247,7 +248,7 @@ export const ScoreTools = (Base) => class extends Base {
     const n = foldText(name);
     const d = list.find((x) => x.id === a.nome || foldText(x.title) === n);
     const pointList = a.pontos == null || a.pontos === "" ? null : Math.round(Number(a.pontos));
-    if (pointList !== null && !(pointList >= 1 && pointList <= 1000)) throw error("pontos: de 1 a 1000 (quantos o demérito tira).");
+    if (pointList !== null && !(pointList >= 1 && pointList <= POINTS_MAX)) throw error("pontos: um número inteiro, de 1 para cima (quantos o demérito tira).");
     const writes = (l) => {
       this.setApp({ demerits: l });
       this.home.changed();
@@ -292,7 +293,7 @@ export const ScoreTools = (Base) => class extends Base {
       return `Demérito para ${who}: ${d.title} (−${plural(d.points, "ponto", "pontos")}).`;
     }
     const n = Math.round(Number(a.pontos));
-    if (!n || Math.abs(n) > 1000) throw error("pontos: um número inteiro de -1000 a 1000, sem ser zero.");
+    if (!n || Math.abs(n) > POINTS_MAX) throw error("pontos: um número inteiro, sem ser zero.");
     const reason = row(a.motivo, 120);
     if (!reason) throw error("Diga o motivo (o que foi feito).");
     this.home.extraPoints(who, n, reason);

@@ -47,3 +47,18 @@ export function cleanDayParts(raw) {
   const inOrder = parts.manha < parts.tarde && parts.tarde < parts.noite;
   return inOrder && Object.keys(DAY_PARTS).some((id) => parts[id] !== DAY_PARTS[id]) ? parts : null;
 }
+
+/** O Não avisar entre: as horas em que a casa dorme. Os dois vazios: avisa a qualquer hora. Com o CorrerIA, vale o de lá (share/correria/casa.json). */
+export const QUIET = { de: "22:00", ate: "07:00" };
+const quietOk = (v) => !!v && typeof v === "object" && ((v.de === "" && v.ate === "") || (isTime(v.de) && isTime(v.ate) && v.de !== v.ate));
+export const cleanQuiet = (v) => (quietOk(v) && (v.de !== QUIET.de || v.ate !== QUIET.ate) ? { de: v.de, ate: v.ate } : null);
+export const quietOf = (correria, own) => (quietOk(correria) ? correria : quietOk(own) ? own : QUIET);
+export function isQuiet({ de: src, ate: until }, now) {
+  if (!src) return false;
+  const [at, a, b] = [minuteNow(new Date(now)), minutesOf(src), minutesOf(until)];
+  return a < b ? at >= a && at < b : at >= a || at < b;
+}
+
+/** De quanto em quanto tempo ler os avisos do INMET e da Defesa Civil, em minutos. */
+export const READ_EVERY = { base: 30, min: 15, max: 360 };
+export const readEvery = (v) => (Number.isInteger(v) && v >= READ_EVERY.min && v <= READ_EVERY.max ? v : READ_EVERY.base);

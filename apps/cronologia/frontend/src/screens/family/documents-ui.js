@@ -126,7 +126,7 @@ export const DocumentsMixin = (Base) =>
         </div>
         ${withName(f.t)
           ? html`<label class="field"><span class="flabel">Nome</span>
-              <input type="text" id="doc-name" maxlength="60" data-obrigatorio="nome" aria-required=${f.t === "outro" ? "true" : "false"} aria-invalid=${this._missing === "nome" ? "true" : "false"}
+              <input type="text" id="doc-name" maxlength="200" data-obrigatorio="nome" aria-required=${f.t === "outro" ? "true" : "false"} aria-invalid=${this._missing === "nome" ? "true" : "false"}
                 placeholder=${{ visto: "Ex.: Visto dos Estados Unidos", seguro: "Ex.: Seguro do carro" }[f.t] || "Ex.: Carteirinha do clube"} .value=${f.nome}
                 @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveDocument()} /></label>`
           : nothing}

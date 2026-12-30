@@ -316,7 +316,7 @@ describe("Integrações › MemorIA", () => {
     assert.deepEqual(app.prefs.at(-1), { memoria_on: null });
     assert.equal(app._memo, null);
   });
-  it("1.219.0: Voltar para a folha de agora, com o Outro: de 1 a 120 minutos; 3 é o de início", () => {
+  it("1.219.0: Voltar para a folha de agora, com o Outro: de 1 minuto a um dia; 3 é o de início", () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     try {
       const app = new App({ memo: OK(THREE) });
@@ -328,9 +328,9 @@ describe("Integrações › MemorIA", () => {
       mock.timers.tick(700);
       assert.deepEqual(app.prefs.at(-1), { memo_back: 45 });
       assert.match(render(v()).html, /data-valor="45 minutos"/);
-      fire(v(), "Minutos até voltar", "input", { target: { value: "500" } });
+      fire(v(), "Minutos até voltar", "input", { target: { value: "2000" } });
       mock.timers.tick(700);
-      assert.match(text(v()), /De 1 a 120 minutos\./);
+      assert.match(text(v()), /De 1 a 1\.?440 minutos\./);
       assert.equal(app.prefs.length, 1);
       click(v(), "3 min");
       assert.deepEqual([app.prefs.at(-1), /Depois de/.test(text(v()))], [{ memo_back: null }, false]);

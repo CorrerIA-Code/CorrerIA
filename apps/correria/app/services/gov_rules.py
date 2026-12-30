@@ -11,6 +11,9 @@ from email.errors import MessageError
 from email.header import decode_header, make_header
 from html.parser import HTMLParser
 
+from helpers.cut import cut
+from shared.text_sizes import NAME, TEXT
+
 GOV = "gov.br"
 # os finais que só órgão público registra: valem inteiros, como o .gov.br
 PUBLIC_ONES = {GOV, "jus.br", "leg.br", "mp.br", "def.br", "mil.br", "tc.br"}
@@ -169,7 +172,7 @@ def strip_numbers(t):
 
 def subject(msg):
     t = _decodes(next((v for n, v in _headers(msg) if n == "subject"), ""))[:2000]
-    return " ".join(strip_numbers(strip_links(t)).split())[:120] or "Sem assunto"
+    return cut(strip_numbers(strip_links(t)), NAME) or "Sem assunto"
 
 
 class _Html(HTMLParser):
@@ -330,8 +333,8 @@ def checks(data, text_, subject_, today):
     e-mail; a conta sem valor e o prazo sem data viram um aviso. None: ela não devolveu nada que sirva."""
     if not isinstance(data, dict):
         return None
-    cleaned = lambda k, n: " ".join(strip_links(data.get(k)).split())[:n].strip()  # noqa: E731
-    title, summary, everything = cleaned("titulo", 80), cleaned("resumo", 320), f"{subject_}\n{text_}"
+    cleaned = lambda k, n: cut(strip_links(data.get(k)), n)  # noqa: E731
+    title, summary, everything = cleaned("titulo", NAME), cleaned("resumo", TEXT), f"{subject_}\n{text_}"
     if not title and not summary:
         return None
     value = data.get("valor")
@@ -344,7 +347,7 @@ def checks(data, text_, subject_, today):
         due = None
     kind = data.get("tipo") if data.get("tipo") in ("conta", "prazo") else "aviso"
     kind = "conta" if kind == "conta" and value else "prazo" if kind != "aviso" and due else "aviso"
-    return {"tipo": kind, "titulo": title or subject_[:80], "resumo": summary, "valor": value if kind == "conta" else None,
+    return {"tipo": kind, "titulo": title or cut(subject_, NAME), "resumo": summary, "valor": value if kind == "conta" else None,
             "vencimento": due.isoformat() if due and kind != "aviso" else ""}
 
 

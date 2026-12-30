@@ -16,7 +16,7 @@ const OPENS = new Set(["door", "window", "garage_door", "opening"]);
 const SHAKE = new Set(["running", "moving", "vibration", "power", "sound"]);
 const ENABLE = new Set(["switch", "light", "fan", "climate", "media_player", "humidifier"]);
 const NOTHING = new Set(["", "unknown", "unavailable"]);
-const MAX_ESTADOS = 5; // os que a pessoa marca como o fim
+const MAX_ESTADOS = 200; // os que a pessoa marca como o fim
 
 const ALL_LISTS = ["trabalhando", "terminou", "parado", "outros"];
 const WORD = /^[a-z0-9_]{1,60}\*?$/; // «running_*»: tudo o que começa assim
@@ -99,7 +99,7 @@ export function estadosQueTeve(st, story = []) {
   const before = (Array.isArray(story) ? story : []).map((h) => String((h && (h.s ?? h.state)) ?? "")).reverse();
   const options = ((st && st.attributes) || {}).options;
   const l = [String((st && st.state) ?? ""), ...before, ...(Array.isArray(options) ? options.map(String) : [])];
-  return [...new Set(l)].filter((s) => !NOTHING.has(s) && s.length <= 80).slice(0, 40).map((state) => ({ estado: state, quer_dizer: queEstado(state) }));
+  return [...new Set(l)].filter((s) => !NOTHING.has(s) && s.length <= 80).slice(0, 200).map((state) => ({ estado: state, quer_dizer: queEstado(state) }));
 }
 
 /** «Quando Robô aspirador termina, marca Feito.» */

@@ -55,4 +55,10 @@ O CorrerIA nunca abre o link: só o nome do site sai da casa. Com o **Google Saf
 
 ### O que vai para a IA em cada pergunta
 
-Vão as ferramentas dos módulos que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um módulo, a IA pede. As últimas mensagens, de até 12 horas atrás, vão junto; depois disso, recomeça.
+Vão as ferramentas dos módulos que a pergunta cita, as da resposta anterior quando ela continua o assunto («e no mês passado?»), a Memória da IA e o básico. Se faltar um módulo, a IA pede. As últimas mensagens da conversa vão junto, inteiras.
+
+Em **Mais › Configurações › Integrações › IA**, abra **Mais opções**:
+
+- **Capricho da resposta**: **Rápido**, **Médio** ou **Caprichado**. Quanto mais capricho, mais a IA pensa antes: demora e gasta mais. Vale para o Claude, o Gemini, o ChatGPT e o OpenRouter, também nos outros módulos.
+- **Quantas mensagens a IA lembra**: numa conversa comprida, um número maior evita que ela esqueça o começo.
+- **A conversa recomeça depois de**: no WhatsApp e no Telegram, depois desse tempo sem falar.

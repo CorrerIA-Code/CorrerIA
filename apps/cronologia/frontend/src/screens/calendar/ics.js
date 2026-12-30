@@ -140,7 +140,7 @@ export function parseICS(text) {
       end: "",
       end_date: "",
       location: (e.location || "").trim(),
-      notes: (e.description || "").trim().slice(0, 4000),
+      notes: (e.description || "").trim().slice(0, 50_000),
       repeat: "",
       rrule: e.rrule && /FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)/.test(e.rrule) ? e.rrule : "",
     };

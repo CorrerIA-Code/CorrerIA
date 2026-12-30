@@ -5,8 +5,9 @@ import { dayOf } from "../data/series.js";
 import { parseKind, ymdOf } from "./kinds.js";
 import { betweenDays } from "./preparation-rules.js";
 import { foldKeepSpaces } from "../shared/text.js";
+import { PLENTY } from "../helpers/plenty.js";
 
-export const MAX_COUNTS = 3; // mais que isso, ninguém olha
+export const MAX_COUNTS = PLENTY;
 const GONE_MS = 10 * 60000; // fora do calendário por tanto tempo: saiu mesmo (o Google some por um instante ao abrir)
 const SHOW_MS = 2 * 60000; // o que o app apagou ainda pode aparecer no calendário por este tempo
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;

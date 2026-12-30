@@ -1553,7 +1553,7 @@ describe("Home: points from the ResolvIA and automations", () => {
     home.onPoints({ chave: "resolvia|todo.casa|t1", quem: "Davi", pontos: 10 });
     home.onPoints({ chave: key, quem: "Visita", pontos: 10 });
     home.onPoints({ chave: key, quem: "Davi", pontos: 0 });
-    home.onPoints({ chave: key, quem: "Davi", pontos: 1001 });
+    home.onPoints({ chave: key, quem: "Davi", pontos: 100_001 });
     home.onPoints({ chave: key, quem: "Davi" });
     assert.equal(store.data.score.entries.length, 0);
     assert.equal(log.lines.filter((l) => l[0] === "warn").length, 2);
@@ -1734,7 +1734,7 @@ describe("Home: extra points, demerits, removing and restoring", () => {
     assert.match(e.key, /^extra\|/);
     assert.throws(() => home.extraPoints("Visita", 5, "x"), { code: "invalid_format" });
     assert.throws(() => home.extraPoints("Davi", 0, "x"), { code: "invalid_format" });
-    assert.throws(() => home.extraPoints("Davi", 1001, "x"), { code: "invalid_format" });
+    assert.throws(() => home.extraPoints("Davi", 100_001, "x"), { code: "invalid_format" });
     assert.throws(() => home.extraPoints("Davi", 5, "  "), { code: "invalid_format" });
   });
   it("1.166.0: extraPoints for Todos: each one of the placar, the whole points, and the key takes them all off", () => {

@@ -13,6 +13,7 @@ tamanho      nenhum arquivo de código passa de 900 linhas; os de antes estão e
 instruções   o CLAUDE.md, os AGENTS.md, as regras e as skills curtos o bastante para carregar inteiros
 junto        a versão, o teste, o manual e a imagem mudam com o código e com a tela (together.py)
 ferramentas  nenhum módulo perto do número de ferramentas que o CorrerIA aceita de cada um (tool_count.py)
+vigia        tudo o que vem de fora tem quem confira: os pacotes, as cópias feitas à mão e as tabelas (watched.py)
 escrita      nenhum vício de texto de IA nem palavra de repartição no que a pessoa lê (writing.py)
 módulo       o InventarIA é «inventaria»; o identificador de antes, só no que está gravado nas casas (modules.py)
 nomes        cada função pedida a um módulo do app existe (names.py)
@@ -134,7 +135,7 @@ def main(args):
         tool("stored_names.py", "--base")
     checks = {"cópias": lambda: tool("sync_shared.py", "--check"), "telas": lambda: tool("style.py"), "documentação": lambda: tool("build_docs.py", "--check"),
               "imagens": lambda: tool("manual_shots.py", "--check"),
-              "versão": versions, "ficha": store_cards, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "ferramentas": lambda: tool("tool_count.py"), "escrita": lambda: tool("writing.py"), "módulo": lambda: tool("modules.py"), "nomes": lambda: tool("names.py"), "gravado": lambda: tool("stored_names.py"), "Python": ruff, "JavaScript": eslint}
+              "versão": versions, "ficha": store_cards, "tamanho": lambda: sizes(save), "instruções": instructions, "junto": lambda: tool("together.py"), "ferramentas": lambda: tool("tool_count.py"), "vigia": lambda: tool("watched.py"), "escrita": lambda: tool("writing.py"), "módulo": lambda: tool("modules.py"), "nomes": lambda: tool("names.py"), "gravado": lambda: tool("stored_names.py"), "Python": ruff, "JavaScript": eslint}
     failed = 0
     for name, check in checks.items():
         bad = check()

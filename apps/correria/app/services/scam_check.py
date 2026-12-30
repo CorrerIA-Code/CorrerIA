@@ -36,7 +36,7 @@ def is_scam(key, text, photos=(), before="", forwarded=False):
         for k in [k for k, v in list(d.items()) if now - (v[0] if isinstance(v, tuple) else v) > SCAM_SEC]:
             d.pop(k, None)
     asked = SCAM_ASKS.pop(key, None) is not None
-    photos = [f for f in photos if len(str(f.get("b64") or "")) < 8_000_000][:3]
+    photos = [f for f in photos if f.get("b64")]
     if photos:
         while len(SCAM_PHOTO) >= 10:
             SCAM_PHOTO.pop(next(iter(SCAM_PHOTO)))

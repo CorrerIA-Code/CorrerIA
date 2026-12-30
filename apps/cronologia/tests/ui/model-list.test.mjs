@@ -1473,7 +1473,7 @@ describe("Mais › Avisos", () => {
     writesText("90");
     assert.equal(a.prefs.at(-1).alerts.late, 90);
     click(v(), "horas");
-    assert.deepEqual([a.prefs.length, /De 1 a 12 horas\./.test(text(v()))], [1, true], "90 horas não vale: não grava");
+    assert.deepEqual([a.prefs.length, /De 1 a 24 horas\./.test(text(v()))], [1, true], "90 horas não vale: não grava");
     writesText("2");
     assert.equal(a.prefs.at(-1).alerts.late, 120);
     assert.match(render(v()).html, /data-valor="2 horas"/);

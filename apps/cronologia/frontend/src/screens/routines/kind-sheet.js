@@ -71,7 +71,7 @@ export const KindSheet = (Base) =>
         if (dev) facts.push(["plug", `${dev.modo === "marca" ? "Marca sozinha quando" : "Aparece quando"} ${dev.aparelho} ${VERB[dev.faz]}`]);
         if (k.after && !e.rrule) {
           facts.push(["repeat", `Volta ${everyLabel(k.after)} depois de feita (na agenda, só a próxima vez)`]);
-          if (k.history && k.history.length) facts.push(["check", `Feito em ${k.history.slice(0, 4).map((d) => dateShort(fromYmd(d), now)).join(", ")}`]);
+          if (k.history && k.history.length) facts.push(["check", `Feito em ${k.history.map((d) => dateShort(fromYmd(d), now)).join(", ")}`]);
         }
       } else if (k.kind === "manutencao") {
         if (k.points > 0 && this._scoreOn()) facts.push(["award", `${k.points} pontos para quem fizer`]);
@@ -83,7 +83,7 @@ export const KindSheet = (Base) =>
         if (rooms.length) facts.push(["door-open", roomsShown(rooms, this._roomNamesAll()).join(", ")]);
         for (const e of namesOf(k.equips, k.equip)) facts.push(["package", e]);
         facts.push(["bell-ring", `Aparece na tela inicial ${plural(k.warn, "dia", "dias")} antes`]);
-        if (k.history && k.history.length) facts.push(["check", `Feito em ${k.history.slice(0, 4).map((d) => dateShort(fromYmd(d), now)).join(", ")}`]);
+        if (k.history && k.history.length) facts.push(["check", `Feito em ${k.history.map((d) => dateShort(fromYmd(d), now)).join(", ")}`]);
       }
       const ui = KIND_UI[k.kind];
       // Feito em parte: how much was done, with the circle filled that much; the rest, for whoever finishes it

@@ -2,7 +2,7 @@
 // minutos; 0 é na hora.
 import { foldText } from "./kinds.js";
 import { requestedBefore, timeBefore } from "./notify-before.js";
-import { viaInternet } from "../helpers/event-weather.js";
+import { viaInternet } from "../helpers/calendar-services.js";
 
 /** Até quanto antes, por unidade do Outro. */
 export const ARRIVE_MAX = { minutos: 600, horas: 12 };

@@ -122,7 +122,7 @@ class RobotApiVersionsTest(unittest.TestCase):
 
     def test_a_new_version_of_each_service(self):
         """A página que passa a mostrar a seguinte abre uma issue, com o nome da tabela onde a nossa está."""
-        for service in robot.PAGES:
+        for service in robot.PAGES.keys() - robot.PROOFS.keys():
             ours, table = robot.ours_of(service, DATA, ADDRESSES)
             newer = f"{'v' if ours[0] == 'v' else ''}{robot.number(ours)[0] + 1}" + (".0" if "." in ours else "")
             with self.subTest(service):
@@ -132,6 +132,29 @@ class RobotApiVersionsTest(unittest.TestCase):
                 self.assertEqual(([x["mark"] for x in issues], failed), ([f"api-versions new {service} {newer}"], []))
                 self.assertIn(f"Os módulos usam a {ours} (`{service}` em `tables/{table}.json`)", issues[0]["body"])
                 self.assertIn(f"troque só o número em `tables/{table}.json`", issues[0]["body"])
+
+    def test_a_new_version_that_can_be_asked_is_proved_first(self):
+        """A v3 do CEP saiu e falhava em quase tudo: o robô só avisa quando ela responde a todas as amostras, e então a issue é outra."""
+        whole, address = {"state": "SP", "city": "São Paulo", "street": "Praça da Sé"}, "https://brasilapi.com.br/api/cep/v3/{}"
+        samples = robot.PROOFS["brasilapi_postal_code"][1]
+
+        def ask(good):
+            def get(url):
+                if url == robot.BRASILAPI:
+                    return '"/cep/v2/{cep}" "/cep/v3/{cep}"'
+                sample = next(x for x in samples if url == address.format(x))
+                if samples.index(sample) >= good:
+                    raise fetch.FetchError("o site respondeu 404")
+                return json.dumps(whole if good > 1 else {**whole, "city": ""})
+            return robot.review(DATA, ADDRESSES, services=("brasilapi_postal_code",), get=get)
+
+        for good, said in ((0, "0 de 5"), (1, "0 de 5"), (4, "4 de 5")):
+            issues, read, silent = ask(good)
+            self.assertEqual((issues, silent), ([], {}), said)
+            self.assertIn(f"respondeu {said} pedidos de prova", read[0])
+        issues, _, _ = ask(5)
+        self.assertEqual([i["mark"] for i in issues], ["api-versions works brasilapi_postal_code v3"], "uma marca nova: a issue fechada antes não a cala")
+        self.assertIn("respondeu a todos", issues[0]["body"])
 
     def test_the_new_one_of_ibge_and_steam(self):
         newer = f"v{int(DATA['ibge_maps'][1:]) + 1}"

@@ -31,7 +31,7 @@ from ai import chat_apps
 from services import page_reading
 from services import followed_topics
 from services import watched_pages
-from services import sold_item
+from services import number_options, sold_item
 from ai import house_voice
 from integrations import youtube
 from ai import answer, app_tools, home_ai, mcp_server, memory, page_tool, page_watch_tool, providers, radio_tools, round_tools, screen_chat, topic_tools
@@ -58,7 +58,8 @@ SAFE_BROWSING = safe_browsing.Checker(lambda: config.load_config()["safe_browsin
 TAVILY = tavily.Tavily(os.path.join(settings.DATA_DIR, "tavily.json"), after(store, "read_json"), after(store, "write_file"), after(config, "load_config"), settings.log)
 AIR = air_quality.AirQuality(after(home_assistant, "ha_get"), lambda: config.load_config()["air_on"], settings.log, simulated=settings.DEV and not settings.TOKEN)
 # O Chrome virtual (o neko na imagem do amd64), ligado só quando a Tela cheia pede, com a opção ligada
-CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", is_enabled=lambda: config.load_config()["chrome_on"])
+CHROME = chrome.Chrome(settings.DATA_DIR, settings.log, settings.SUPERVISOR, settings.TOKEN or "", is_enabled=lambda: config.load_config()["chrome_on"],
+                       minutes=lambda: number_options.chosen("chrome_minutos"))
 NB = notebook.Notebook(os.path.join(settings.DATA_DIR, "notebook.json"), settings.SHARE_DIR, settings.log, is_enabled=lambda: config.load_config()["notebook_on"])  # O Gemini Notebook (só mandar)
 # A conta do Google (o login, com o ID e a chave secreta do Gemini Notebook, se ele já tem) e as listas em planilhas
 GOOGLE = google_account.Account(os.path.join(settings.DATA_DIR, "google.json"), lambda: tuple(str(NB.read().get(k) or "") for k in ("client_id", "client_secret")), settings.log)

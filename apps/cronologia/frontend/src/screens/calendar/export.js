@@ -42,7 +42,7 @@ export const ExportScreen = (Base) => class extends Base {
           ${/* O Outro abre com as datas do que estava marcado */ ""}
           ${otherButton({ on: other, dito: other ? datesText(f.de, f.ate) : "", abre: () => !other && this._setForm({ range: "outro", de: ymd(a), ate: ymd(addDays(b, -1)) }) })}
         </div>
-        ${other ? datesLine({ de: f.de, ate: f.ate, max: 730, limite: "Até 2 anos por vez.", semana: this._app("week_start", 1), bid: "exp", muda: (d) => this._setForm(d) }) : nothing}
+        ${other ? datesLine({ de: f.de, ate: f.ate, max: 3_660, limite: "Até 10 anos por vez.", semana: this._app("week_start", 1), bid: "exp", muda: (d) => this._setForm(d) }) : nothing}
       </div>
       <p class="sheet-note">O que se repete vai uma vez só, com a repetição. Abre no Google Agenda, no Outlook e no iPhone.</p>
       <div class="sheet-actions">

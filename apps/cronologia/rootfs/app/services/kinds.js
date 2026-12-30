@@ -13,6 +13,7 @@ import { holiday } from "../shared/holidays.js";
 import { foldTrim } from "../shared/text.js";
 import { fromIsoDay, toIsoDay } from "../shared/dates.js";
 import { DAY_PARTS, cleanDayParts } from "./house-hours.js";
+import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
 
 /** Os tipos com o Como se faz, a folha do MemorIA (integrations/how-to.js); o compromisso e a conta, não. */
 export const isPossible = (kind) => ["rotina", "manutencao", "remedio"].includes(kind);
@@ -216,7 +217,7 @@ const historyText = (list) => list.map((s) => `${s.slice(8, 10)}/${s.slice(5, 7)
 
 const parsePoints = (text) => {
   const m = /(\d+)/.exec(String(text || ""));
-  return m ? Math.min(1000, Number(m[1])) : 0;
+  return m ? Math.min(POINTS_MAX, Number(m[1])) : 0;
 };
 
 /** "10.000 km" -> 10000; sem número, 0. */
@@ -288,12 +289,11 @@ export function parseKind(description) {
 }
 
 /**
- * "Ar-condicionado; Geladeira" -> the names (no repeats; up to 10 items, or up to 40 rooms: A routine of the whole house, Todos, has every room, and
- * a house can have more than 10: the last ones came back unmarked).
+ * "Ar-condicionado; Geladeira" -> the names (no repeats): a routine of the whole house (Todos) has every room and every item.
  */
-const MAX_ROOMS = 40;
-export const MAX_TAKE_TURNS = 12;
-function nameList(text, max = 10) {
+const MAX_ROOMS = PLENTY;
+export const MAX_TAKE_TURNS = PLENTY;
+function nameList(text, max = PLENTY) {
   const out = [];
   for (const s of String(text || "").split(";")) {
     const n = s.trim();

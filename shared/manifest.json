@@ -465,9 +465,10 @@
     "memoria"
    ],
    "reading-parts.js": [
-    "resolvia",
-    "memoria"
-   ],
+     "resolvia",
+     "cronologia",
+     "memoria"
+    ],
    "access.js": [
     "resolvia",
     "cronologia",
@@ -855,10 +856,12 @@
     "inventaria"
    ],
    "sensor_lists.py": [
+    "correria",
     "economia",
     "odisseia"
    ],
    "text_sizes.py": [
+    "correria",
     "economia",
     "odisseia",
     "inventaria"
@@ -1775,6 +1778,12 @@
     "cronologia"
    ],
    "appliance-states.json": [
+    "cronologia"
+   ],
+   "weather-regions.json": [
+    "cronologia"
+   ],
+   "calendar-services.json": [
     "cronologia"
    ],
    "disaster-names.json": [

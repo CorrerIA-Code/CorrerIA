@@ -156,7 +156,7 @@ Depois, cada pessoa entra com a conta dela:
 
 Um Chrome inteiro dentro do CorrerIA, mostrado no lugar do YouTube, com o login que fica. Só nos computadores Intel/AMD. Ligue em **Configurações › Opções › Tela cheia › Chrome virtual** (desligado de início).
 
-- Ele fecha sozinho depois de 20 minutos sem uso. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
+- Ele fecha sozinho quando fica sem uso; o tempo está em **Mais opções**, embaixo da chave. A senha do Google você digita no próprio Chrome: o CorrerIA não vê. O login dele vai no backup do Home Assistant.
 - O vídeo vem pela porta **52000** (UDP ou TCP), só na rede de casa. Não encaminhe essa porta no roteador nem mude o número dela.
 - Nos computadores Intel/AMD, o CorrerIA baixa perto de **1 GB** e ocupa uns **3 GB**, mesmo com a opção desligada. Cada atualização traz o Chrome mais novo, uns **220 MB** a mais.
 - Netflix, Prime Video e Disney+ não tocam nele. Com a placa da Intel, o **Log** diz **codificação: Intel**.

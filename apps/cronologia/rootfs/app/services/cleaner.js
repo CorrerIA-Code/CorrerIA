@@ -10,9 +10,6 @@ import { isNoticeTime } from "./house-hours.js";
 import { isHers, guideRule, zapLink, message, hasGuide, dueGuide } from "./cleaner-rules.js";
 
 const DAY = 86400000;
-const ROOMS = 6;
-const ITEMS = 4;
-const PRODUCTS_LIST = 12;
 const GUIDE_BEFORE = 7; // dias antes do vencimento em que o cartão aparece
 const GUIDE_AFTER = 10;
 const AGAIN = 5 * 60000; // a conta que não chegou ao GerencIA
@@ -32,7 +29,7 @@ export class CleaningList extends Shopping {
 
   async produtos() {
     const { produtos: products } = await this.pedir("GET");
-    return [...new Set((Array.isArray(products) ? products : []).map((p) => String(p || "").replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean))].slice(0, PRODUCTS_LIST);
+    return [...new Set((Array.isArray(products) ? products : []).map((p) => String(p || "").replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean))];
   }
 }
 
@@ -47,8 +44,7 @@ export function whereToStart(ix, now) {
     }
   return [...by]
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "pt-BR"))
-    .slice(0, ROOMS)
-    .map(([name, items]) => ({ nome: name, itens: items.slice(0, ITEMS) }));
+    .map(([name, items]) => ({ nome: name, itens: items }));
 }
 
 export class Cleaner {

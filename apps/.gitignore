@@ -40,11 +40,13 @@
 /correria/app/shared/robots.py
 /correria/app/shared/safe_files.py
 /correria/app/shared/security.py
+/correria/app/shared/sensor_lists.py
 /correria/app/shared/site_registry.py
 /correria/app/shared/speech_privacy.py
 /correria/app/shared/speech_text.py
 /correria/app/shared/strip_ids.py
 /correria/app/shared/text.py
+/correria/app/shared/text_sizes.py
 /correria/app/shared/usage_estimate.py
 /correria/app/shared/ws_ha.py
 /correria/app/tables/ai-errors.json
@@ -241,6 +243,7 @@
 /cronologia/rootfs/app/shared/pdf.js
 /cronologia/rootfs/app/shared/people-colors.js
 /cronologia/rootfs/app/shared/phones.js
+/cronologia/rootfs/app/shared/reading-parts.js
 /cronologia/rootfs/app/shared/release-notes.js
 /cronologia/rootfs/app/shared/remind.js
 /cronologia/rootfs/app/shared/retry.js
@@ -259,6 +262,7 @@
 /cronologia/rootfs/app/tables/allergens.json
 /cronologia/rootfs/app/tables/api-versions.json
 /cronologia/rootfs/app/tables/appliance-states.json
+/cronologia/rootfs/app/tables/calendar-services.json
 /cronologia/rootfs/app/tables/disaster-names.json
 /cronologia/rootfs/app/tables/domestic-worker.json
 /cronologia/rootfs/app/tables/holidays.json
@@ -266,6 +270,7 @@
 /cronologia/rootfs/app/tables/service-addresses.json
 /cronologia/rootfs/app/tables/speech-privacy.json
 /cronologia/rootfs/app/tables/vaccines.json
+/cronologia/rootfs/app/tables/weather-regions.json
 /cronologia/tests/_old-app.mjs
 /cronologia/tests/_page.mjs
 /cronologia/tests/_pdf.mjs

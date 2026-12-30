@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.252.5
+
+- **Relatório e Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.
+
 ## 1.252.4
 
 - **Reembolsos** e **Financiamentos** com o ícone no título, como as outras telas.

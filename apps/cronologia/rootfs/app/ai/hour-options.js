@@ -4,6 +4,7 @@ import { DAY_PARTS, MAX_BEFORE, chosenDays, cleanDayParts, daysBefore, isTime, n
 
 const HOUR = (when) => ({ type: "string", description: `HH:MM. ${when}` });
 export const HOUR_FIELDS = {
+  nao_avisar_entre: { type: "string", description: "O Não avisar entre, no formato 22:00-07:00, ou nunca: o aviso que pode esperar sai depois; o urgente passa sempre. Com o CorrerIA ligado, muda-se lá." },
   partes_do_dia: { type: "object", additionalProperties: false, properties: Object.fromEntries(Object.keys(DAY_PARTS).map((id) => [id, { type: "string" }])), description: "Quando começa cada parte do dia, HH:MM (só a que mudar): as rotinas sem horário, a Tela cheia e o lembrete do placar seguem." },
   vacinas_hora: HOUR("A que horas o aviso das vacinas sai."),
   vacinas_dias_antes: { type: "integer", minimum: 0, maximum: MAX_BEFORE, description: "Quantos dias antes de cada dose o celular avisa." },
@@ -26,6 +27,12 @@ export function askedHour(a, field, fail) {
 /** Muda as opções pedidas em change (a ser gravado) e diz em said o que mudou. */
 export function hourOptions(a, change, said, { app, fail }) {
   const option = (key) => ({ on: false, avisar: false, ...(change[key] || app[key] || {}) });
+  if (a.nao_avisar_entre !== undefined) {
+    const [src, until] = a.nao_avisar_entre === "nunca" ? ["", ""] : String(a.nao_avisar_entre).split("-");
+    if (a.nao_avisar_entre !== "nunca" && !(isTime(src) && isTime(until) && src !== until)) throw fail("nao_avisar_entre: como 22:00-07:00, ou nunca.");
+    change.nao_avisar = { de: src, ate: until };
+    said.push(src ? `os avisos que podem esperar não saem das ${src} às ${until}` : "os avisos saem a qualquer hora");
+  }
   if (a.partes_do_dia !== undefined) {
     const next = { ...(cleanDayParts(app.partes_do_dia) || DAY_PARTS), ...(a.partes_do_dia || {}) };
     if (!Object.values(next).every(isTime) || !(next.manha < next.tarde && next.tarde < next.noite)) throw fail("partes_do_dia: a manhã, a tarde e a noite em HH:MM, nesta ordem.");

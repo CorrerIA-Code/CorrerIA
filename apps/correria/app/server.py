@@ -26,10 +26,12 @@ import context  # primeiro: cria as peças do app depois de carregar todos os m�
 from services import year_correria as year
 from integrations import apps
 from integrations import phone_share
-from ai import central
+from ai import answer_care, central
 from services import data_panel as backups
 from integrations import google_account
+from helpers.cut import cut
 from shared import nfce
+from shared.text_sizes import NAME, TEXT
 from reports import report_correria as report
 from services import number_options, sold_item
 from ai import house_voice
@@ -220,7 +222,7 @@ class Screen(Request):
                 return self.submit(400, {"erro": "O GerencIA não está conectado ao CorrerIA."})
             try:
                 c = self.json_body()
-                desc = " ".join(str(c.get("descricao") or "").split())[:120]
+                desc = cut(c.get("descricao"), NAME)
                 value = round(float(c.get("valor") or 0), 2)
                 if not desc or value <= 0:
                     raise ValueError("Informe a descrição e o valor da despesa.")
@@ -229,9 +231,9 @@ class Screen(Request):
                 if re.match(r"^\d{4}-\d{2}-\d{2}$", data):
                     args["data"] = data
                 if str(c.get("conta") or "").strip():
-                    args["conta"] = str(c.get("conta")).strip()[:80]
+                    args["conta"] = cut(c.get("conta"), NAME)
                 if str(c.get("categoria") or "").strip():
-                    args["categoria"] = str(c.get("categoria")).strip()[:80]
+                    args["categoria"] = cut(c.get("categoria"), NAME)
                 if c.get("cartao") is True:
                     args["cartao"] = True
                     parc = int(c.get("parcelas") or 1)
@@ -243,7 +245,7 @@ class Screen(Request):
                         total = round(float(c.get("valor_total") or 0), 2)
                         if total > 0 and now.tool_accepted(ger, "lancar", "valor_total"):
                             args["valor_total"] = total
-                obs = " ".join(str(c.get("obs") or "").split())[:240]
+                obs = cut(c.get("obs"), TEXT)
                 if obs:
                     args["obs"] = obs
                 txt = context.APPS.use(ger, "lancar", args, None, "InventarIA", timeout=15)
@@ -770,6 +772,7 @@ def main():
     config.migrate_memories()  # A memória é de todos os apps, na pasta share
     providers.publish_central(c)  # O central.json dos outros apps (o endereço pode ter mudado)
     number_options.publish(c)
+    answer_care.use_care(c["capricho"])
     browser_bridge.publish_chrome(c)  # O chrome.json para o InventarIA usar o Chrome virtual no cupom fiscal
     threading.Thread(target=sensors.sensors_loop, daemon=True).start()
     threading.Thread(target=notebooks.notebook_loop, daemon=True).start()

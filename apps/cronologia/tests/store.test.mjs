@@ -262,9 +262,9 @@ describe("Store: app settings", () => {
     s.setApp(Object.fromEntries(keys.map((k) => [k, false])));
     assert.deepEqual(s.data.app, {});
   });
-  it("todo_hidden: only todo ids, no repeats, at most 100", () => {
+  it("todo_hidden: only todo ids, no repeats, a long list whole", () => {
     assert.deepEqual(set({ todo_hidden: ["todo.casa", "todo.casa", "calendar.x", "todo.Bad", "todo.lista_2"] }).todo_hidden, ["todo.casa", "todo.lista_2"]);
-    assert.equal(set({ todo_hidden: Array.from({ length: 150 }, (_, i) => `todo.l${i}`) }).todo_hidden.length, 100);
+    assert.equal(set({ todo_hidden: Array.from({ length: 150 }, (_, i) => `todo.l${i}`) }).todo_hidden.length, 150);
     assert.deepEqual(set({ todo_hidden: [] }), {});
     assert.deepEqual(set({ todo_hidden: "todo.casa" }), {});
   });
@@ -292,7 +292,7 @@ describe("Store: app settings", () => {
     // The calendar of the person (or false: none)
     assert.deepEqual(set({ people: { Ana: { cal: "calendar.pessoal_ana" }, Beto: { cal: false }, Davi: { cal: "sensor.x" }, Mimi: { cal: true } } }).people, { Ana: { cal: "calendar.pessoal_ana" }, Beto: { cal: false }, Davi: {}, Mimi: {} });
     assert.deepEqual([1, 3, 5, 10, "5", 0].map((n) => set({ memo_back: n }).memo_back), [1, undefined, 5, 10, undefined, undefined], "the minutes of a next sheet (3: by default)");
-    assert.deepEqual([2, 45, 120, 121, 2.5].map((n) => set({ memo_back: n }).memo_back), [2, 45, 120, undefined, undefined], "1.219.0: o Outro, até 120 minutos");
+    assert.deepEqual([2, 45, 1440, 1441, 2.5].map((n) => set({ memo_back: n }).memo_back), [2, 45, 1440, undefined, undefined], "1.219.0: o Outro, até um dia");
   });
   it("score: participants, period, anchor, notify (on by default), manual", () => {
     const sc = set({ score: { enabled: 1, participants: [" Davi ", "Aurora", "Davi", "", ...Array.from({ length: 12 }, (_, i) => `P${i}`)], period: "quinzena", anchor: "2026-10-26", manual: 1 } }).score;
@@ -311,7 +311,7 @@ describe("Store: app settings", () => {
     const d = set({ score: { period: "ano", anchor: "26/10/2026", notify: false } }).score;
     assert.deepEqual(d, { enabled: false, participants: [], period: "semana", anchor: null, notify: false, manual: false, remind: null, remind_to: null });
   });
-  it("demerits: title, points 1..1000 (sign dropped), stable ids, no repeated ids", () => {
+  it("demerits: title, points from 1 up (sign dropped), stable ids, no repeated ids", () => {
     const list = set({
       demerits: [
         { id: "toalha1", title: " Toalha molhada na cama ", points: -5 },
@@ -319,7 +319,7 @@ describe("Store: app settings", () => {
         { title: "Sem id", points: 2.6 },
         { title: "", points: 5 },
         { title: "Zero", points: 0 },
-        { title: "Demais", points: 1001 },
+        { title: "Demais", points: 100_001 },
         null,
       ],
     }).demerits;
@@ -332,7 +332,7 @@ describe("Store: app settings", () => {
   it("alerts: meds on by default, late in minutes, caregivers are people (a phone of before 1.54.0 kept until migrated)", () => {
     assert.deepEqual(set({ alerts: { late: 45, caregivers: [" Ana ", "Ana", "mobile_app_celular_do_davi", "", 7] } }).alerts, { meds: true, late: 45, caregivers: ["Ana", "mobile_app_celular_do_davi"] });
     assert.deepEqual(set({ alerts: { meds: false, late: 17 } }).alerts, { meds: false, late: 17, caregivers: [] }, "1.219.0: o Outro, qualquer minuto");
-    assert.deepEqual([720, 721, -1, 7.5, "x", null].map((late) => set({ alerts: { late } }).alerts.late), [720, 30, 30, 30, 30, 0], "de 0 (não) a 12 horas; o resto, 30");
+    assert.deepEqual([1440, 1441, -1, 7.5, "x", null].map((late) => set({ alerts: { late } }).alerts.late), [1440, 30, 30, 30, 30, 0], "de 0 (não) a um dia; o resto, 30");
     assert.equal(set({ alerts: { late: "0" } }).alerts.late, 0);
   });
   it("unknown keys are ignored; null removes a key; not an object is refused", () => {
@@ -398,7 +398,7 @@ describe("Store: checks, alerts sent, calendars with models", () => {
     s.setApp({ score: { enabled: true, participants: ["Davi", "Aurora"] } });
     s.setCheck("c|u|1", { by: "Todos", kind: "rotina", moved: { cal: "c", uid: "u", start: "2026-11-02", end: "2026-11-03", day: "2026-11-02", summary: "Cama", recreated: true, next: "2026-11-04T08:00:00-03:00", who: "D".repeat(80), due: "2026-11-01", copy: 1 } });
     const { moved } = s.data.checks["c|u|1"];
-    assert.deepEqual([moved.next, moved.who.length, moved.due, moved.copy], ["2026-11-04", 60, "2026-11-01", true]);
+    assert.deepEqual([moved.next, moved.who.length, moved.due, moved.copy], ["2026-11-04", 80, "2026-11-01", true]);
     s.setCheck("sem", { by: "x", moved: { cal: "c", uid: "u", recreated: true, who: "" } });
     assert.deepEqual([s.data.checks.sem.moved.who, "next" in s.data.checks.sem.moved, "due" in s.data.checks.sem.moved, "copy" in s.data.checks.sem.moved], ["", false, false, false], "nobody's is kept too");
     for (const k of ["c|u|1", "c|u|1|+1", "c|u|10"]) s.addPoints({ key: k, who: "Davi", points: 5, title: "Cama", kind: "rotina" });
@@ -415,7 +415,7 @@ describe("Store: checks, alerts sent, calendars with models", () => {
     s.setCheck("k", { at: "2026-11-01T10:00:00.000Z", by: "x".repeat(100), kind: "remedio-muito-longo-mesmo" });
     const c = s.data.checks.k;
     assert.equal(c.at, "2026-11-01T10:00:00.000Z");
-    assert.equal(c.by.length, 60);
+    assert.equal(c.by.length, 100);
     assert.equal(c.kind.length, 20);
     assert.equal("skipped" in c, false);
     assert.equal("moved" in c, false);
@@ -474,15 +474,15 @@ describe("Store: points and the Extrato", () => {
     assert.equal(s.data.score.entries.length, 1);
     assert.equal(s.pointsByKey("k1").who, "Aurora");
   });
-  it("points are rounded and kept within ±1000; texts are cut", () => {
+  it("points are rounded; only a defect passes ±100,000; texts are cut", () => {
     const s = fresh();
-    s.addPoints(entry({ points: 5000, title: "t".repeat(200) }));
-    s.addPoints(entry({ key: "k2", points: -3000 }));
+    s.addPoints(entry({ points: 500_000, title: "t".repeat(200) }));
+    s.addPoints(entry({ key: "k2", points: -300_000 }));
     s.addPoints(entry({ key: "k3", points: 2.6 }));
     s.addPoints(entry({ key: "k4", points: "abc" }));
     assert.deepEqual(
       s.data.score.entries.map((e) => e.points),
-      [1000, -1000, 3, 0],
+      [100_000, -100_000, 3, 0],
     );
     assert.equal(s.pointsByKey("k1").title.length, 120);
   });

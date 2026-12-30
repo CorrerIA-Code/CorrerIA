@@ -3,10 +3,11 @@
 import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { when } from "../../../../rootfs/app/services/measure-rules.js";
 import { REGIONS, noticeLink, noticeName, whenNotice, stateCodeOf } from "../../../../rootfs/app/integrations/inmet.js";
-import { viaInternet, eventTime, timeText } from "../../../../rootfs/app/helpers/event-weather.js";
+import { eventTime, timeText } from "../../../../rootfs/app/helpers/event-weather.js";
+import { viaInternet } from "../../../../rootfs/app/helpers/calendar-services.js";
 import { WEATHER_IC } from "../now/panel-cards.js";
 import { ymd } from "../../helpers/util.js";
-import { noticeHourField } from "../settings/house-hours-ui.js";
+import { noticeHourField, quietField, readingField } from "../settings/house-hours-ui.js";
 import { icon } from "../../helpers/icon.js";
 
 
@@ -126,9 +127,10 @@ export const WeatherMixin = (Base) =>
         <div class="field">
           <span class="flabel">Avisos de tempestade</span>
           <select class="select" aria-label="Estado" @change=${(ev) => state(ev.target.value)}>
-            <option value="" ?selected=${!uf}>Desligados</option>
+            <option value="" ?selected=${!uf}>${region && !stateCodeOf(region) ? "Escolha o estado" : "Desligados"}</option>
             ${Object.entries(REGIONS).map(([acronym, [name]]) => html`<option value=${acronym} ?selected=${acronym === uf}>${name}</option>`)}
           </select>
+          ${region && !stateCodeOf(region) ? html`<div class="field-hint warn">${icon("triangle-alert")}<span>O INMET mudou o nome da região escolhida (${region}). Escolha a sua de novo, para os avisos voltarem.</span></div>` : nothing}
         </div>
         ${uf
           ? html`<div class="field">
@@ -139,7 +141,8 @@ export const WeatherMixin = (Base) =>
               </select>
               ${region ? html`<div class="field-hint">${icon("info")}<span>${t.mudo ? "O INMET não está respondendo. O CronologIA tenta de novo sozinho." : "Perigo e Grande Perigo chegam no celular de todos da casa. Fonte: INMET."}</span></div>` : nothing}
             </div>
-            ${region ? this._renderCivilDefense(region, t.defesaMuda) : nothing}`
+            ${region ? this._renderCivilDefense(region, t.defesaMuda) : nothing}
+            ${region ? html`${quietField(this)}${readingField(this, t.leitura || 0)}` : nothing}`
           : nothing}
       </div>`;
     }

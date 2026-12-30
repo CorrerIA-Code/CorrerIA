@@ -85,6 +85,8 @@ import { appStyles } from "../styles/index.js";
 import { hasHA } from "../shared/basics.js";
 import { opening } from "../shared/opening.js";
 import { useDayParts } from "../../../rootfs/app/services/kinds.js";
+import { useRegions } from "../../../rootfs/app/integrations/inmet.js";
+import { useServices } from "../../../rootfs/app/helpers/calendar-services.js";
 // The Tela cheia only from this width on (the same as the MemorIA, and where the sheet goes beside the cards)
 const FULL_MIN = 1100;
 // ?novo=<tipo>&janela=1 ({tipo}), a página só com a janela de cadastro do tipo, dentro de um quadro do CorrerIA: sem a barra de baixo, a lateral e o
@@ -499,6 +501,7 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
           useHolidays(ix && ix.holidayRules);
           useAllergens(ix && ix.allergens);
           setHolidays(ix && ix.feriados); // Os da BrasilAPI (o ano que falta, a conta)
+          if (ix && ix.names) useRegions(ix.names.regions), useServices(ix.names.services);
           if (ix && ix.vaccineCalendar) useCalendar(ix.vaccineCalendar); // O que o servidor usa: ele pode ter baixado um mais novo
           this._home = ix;
         })

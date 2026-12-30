@@ -37,7 +37,7 @@ export const LEARN = {
       <li>${here ? html`Cole aqui e toque em <b>Salvar e testar</b>.` : html`Cole a chave em <b>Configurações › Integrações › YouTube</b>, fora da Tela cheia, e toque em <b>Salvar e testar</b>.`}</li></ol></div>`; },
   nv: () => html`<div class="yt-learn-more"><p>O Chrome virtual é um navegador completo, com a sua conta do Google, as inscrições, o mouse e o teclado daqui.</p><ol>
       <li>Fora da Tela cheia, abra <b>Configurações › Opções › Tela cheia</b>.</li>
-      <li>Ligue <b>Chrome virtual</b>, embaixo do YouTube. Ele só roda quando você abre e fecha sozinho depois de 20 minutos sem uso. Um vídeo tocando conta como uso.</li>
+      <li>Ligue <b>Chrome virtual</b>, embaixo do YouTube. Ele só roda quando você abre e fecha sozinho quando fica sem uso. Um vídeo tocando conta como uso.</li>
       <li>Volte aqui: o botão do Chrome virtual aparece no alto do YouTube.</li></ol>
       <p>Só na rede de casa. Netflix, Prime Video e Disney+ não tocam nele.</p></div>`,
 };

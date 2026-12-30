@@ -90,7 +90,7 @@ export const CleanerMixin = (Base) =>
         ${key("on", "Preparar a mensagem", "Diz por onde começar a limpeza e o que falta comprar.")}
         ${o.on
           ? html`<div class="sub-op"><div class="sub-box cleaner-op">
-              <div class="field"><span class="flabel">Nome na agenda</span><input type="text" id="cleaner-word" maxlength="40" aria-label="Nome na agenda" .value=${o.palavra} @change=${(e) => change({ palavra: e.target.value.trim() || WORD })} />
+              <div class="field"><span class="flabel">Nome na agenda</span><input type="text" id="cleaner-word" maxlength="200" aria-label="Nome na agenda" .value=${o.palavra} @change=${(e) => change({ palavra: e.target.value.trim() || WORD })} />
                 <div class="field-hint">${icon("info")}<span>O compromisso com este nome no título é o dia da limpeza.</span></div></div>
               <div class="field"><span class="flabel">WhatsApp da diarista</span><input type="text" id="cleaner-phone" aria-label="WhatsApp da diarista" inputmode="tel" maxlength="20" placeholder="(51) 99999-1234" .value=${prettyPhone(o.fone)} @change=${phoneNum} />
                 <div class="field-hint">${icon("info")}<span>Sem o número, o WhatsApp pergunta para quem mandar.</span></div></div>

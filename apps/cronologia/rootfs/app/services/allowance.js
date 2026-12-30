@@ -3,10 +3,12 @@
 // não guarda dinheiro: lê de lá quanto cada um tem.
 import { foldText, formatMoney } from "./kinds.js";
 import { periodLabel, tally } from "./score.js";
+import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
-const RECURRING_MAX = 10000;
-const POINT_MAX = 1000;
-const QUEUE_MAX = 60;
+const RECURRING_MAX = 1_000_000;
+const POINT_MAX = 100_000;
+const QUEUE_MAX = PLENTY;
 
 const centsBr = (v) => Math.round((Number(v) || 0) * 100) / 100;
 const days = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
@@ -29,7 +31,7 @@ export function cleanAllowance(raw, participants) {
 export function cleanQueue(raw) {
   return (Array.isArray(raw) ? raw : [])
     .filter((m) => m && typeof m === "object" && typeof m.ref === "string" && m.ref && typeof m.pessoa === "string" && m.pessoa && centsBr(m.valor) > 0)
-    .map((m) => ({ ref: m.ref.slice(0, 120), pessoa: m.pessoa.slice(0, 40), valor: centsBr(m.valor), nome: String(m.nome || "Mesada").slice(0, 80), data: /^\d{4}-\d{2}-\d{2}$/.test(m.data || "") ? m.data : "" }))
+    .map((m) => ({ ref: m.ref.slice(0, 120), pessoa: m.pessoa.slice(0, NAME), valor: centsBr(m.valor), nome: String(m.nome || "Mesada").slice(0, 80), data: /^\d{4}-\d{2}-\d{2}$/.test(m.data || "") ? m.data : "" }))
     .slice(-QUEUE_MAX);
 }
 

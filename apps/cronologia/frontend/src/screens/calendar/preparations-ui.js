@@ -197,7 +197,7 @@ export const PrepsMixin = (Base) =>
             </div>`}
         ${f.modelo === "novo"
           ? html`<label class="field"><span class="flabel">Nome do modelo</span>
-              <input type="text" id="prep-template" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder="Ex.: Festa junina" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>`
+              <input type="text" id="prep-template" maxlength="200" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder="Ex.: Festa junina" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>`
           : nothing}
         ${f.tarefas.length
           ? html`<div class="field prep-tasks" data-sem-dobrar><span class="flabel">Tarefas</span>

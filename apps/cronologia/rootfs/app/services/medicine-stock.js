@@ -5,8 +5,8 @@ import { thousands } from "./kinds.js";
 import { fold } from "../shared/text.js";
 
 export const RUNNING_OUT = 5; // dias
-export const HAS_MAX = 99999;
-export const LEAVE_MAX = 999;
+export const HAS_MAX = 9_999_999;
+export const LEAVE_MAX = 99_999;
 const DAYS_AHEAD = 400;
 const DAY = 86400000;
 const EPS = 0.01; // 1/3 de comprimido: três doses acabam com um

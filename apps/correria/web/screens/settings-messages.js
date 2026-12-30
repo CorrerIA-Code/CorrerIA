@@ -17,6 +17,7 @@ import { joinAnd } from "./boards.js";
 import { brDay } from "./more.js";
 import { iaOn, storeRounds, talkPlaces } from "./rounds-ask.js";
 import { onPhone } from "./settings-apps.js";
+import { SILENCES } from "./settings-house.js";
 import { forWho } from "./settings-mcp.js";
 import { leftOptions } from "./settings.js";
 
@@ -44,6 +45,11 @@ export const DURATIONS = {
 export const amount = (v, uns) => `${v}${uns[1] === '%' ? '' : ' '}${uns[v === 1 ? 0 : 1]}`;
 const houseNumber = (k, T) => { DURATIONS[k] = { a: 'numero', de: T.unlimited ? 0 : T.low, rotulo: T.nome, ...T, nomes: { ...Object.fromEntries(T.prontas.map(v => [v, v ? amount(v, T.uns) : T.unlimited])), ...T.nomes },
   ler: e => (e.numeros || {})[k], gravar: (n, spoken) => action('config', { numeros: { [k]: n } }, spoken), dito: q => `${T.nome}: ${q || T.unlimited}` }; };
+houseNumber('conversa_mensagens', { nome: 'Quantas mensagens a IA lembra', icone: 'conversas', prontas: [8, 16, 30, 60], inicio: 16, low: 4, max: 60, uns: ['mensagem', 'mensagens'], nomes: { 8: '8', 16: '16', 30: '30', 60: '60' } });
+houseNumber('conversa_horas', { nome: 'A conversa recomeça depois de', icone: 'clock', prontas: [6, 12, 24, 72], inicio: 12, low: 1, max: 72, uns: ['hora', 'horas'] });
+houseNumber('modulo_espera', { nome: 'Esperar um módulo por', icone: 'hourglass', prontas: [4, 8, 15], inicio: 4, low: 2, max: 30, uns: ['segundo', 'segundos'], nomes: { 4: '4 s', 8: '8 s', 15: '15 s' } });
+houseNumber('leitor_espera', { nome: 'Esperar uma página por', icone: 'hourglass', prontas: [40, 60, 90], inicio: 40, low: 20, max: 120, uns: ['segundo', 'segundos'], nomes: { 40: '40 s', 60: '1 min', 90: '1 min 30' } });
+houseNumber('chrome_minutos', { nome: 'Fechar sem uso depois de', icone: 'hourglass', prontas: [5, 20, 60, 0], inicio: 20, low: 5, max: 240, unlimited: 'Nunca', uns: ['minuto', 'minutos'], nomes: { 5: '5 min', 20: '20 min', 60: '1 hora' } });
 houseNumber('bateria_fraca', { nome: 'Avisar a bateria com', icone: 'battery', prontas: [10, 20, 30], inicio: 20, low: 5, max: 50, uns: ['%', '%'] });
 export const timeOf = k => { const T = DURATIONS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
@@ -134,6 +140,16 @@ function wakeOptions(D) {
       ${whoGets({ para: D.para }, 'desp-pessoa', 'desp-testar', 'Escolha quem recebe.')}
       ${WAS_MISSING.desp ? againNewsBadge('desp') : without.length ? html`<p class="tip-text">${joinAnd(without)}: o CorrerIA não vê o despertador. ${ofHome().ha ? 'No Android, ligue o sensor do próximo alarme no app do Home Assistant. No iPhone, o aviso é só da bateria fraca.' : onPhone('Despertador')}</p>` : ''}`;
 }
+/** O Não avisar entre: as horas em que a casa dorme; o urgente passa sempre. */
+function quietField({ de: src = '', ate: until = '' }) {
+  const i = SILENCES.findIndex(([a, b]) => a === src && b === until), other = !!S.outro.quieto || i < 0;
+  const chip = (v, on, icon, name) => html`<button class="chip${on ? ' on' : ''}" data-a="quieto" data-v="${v}" role="radio" aria-checked="${on}">${ic(icon, 'ic-s')}${name}</button>`;
+  const time = (id, icon, name, v) => html`<div class="form-field">${label(id, icon, name)}<input id="${id}" class="inp" type="text" inputmode="numeric" data-hora maxlength="5" autocomplete="off" placeholder="${name === 'De' ? '22:00' : '07:00'}" .value=${valorVivo(typed(id, v))}></div>`;
+  return html`<div class="form-field" id="quiet-hours">${rowTitle('moon', 'Não avisar entre')}
+        <div class="chips-time" role="radiogroup" aria-label="Não avisar entre">${SILENCES.map(([a, b], n) => chip(n, !other && n === i, a ? 'moon' : 'bell', a ? `${a} às ${b}` : 'Avisar sempre'))}${chip('outro', other, 'pencil', 'Outro')}</div>
+        ${other ? html`<div class="two-hours">${time('quiet-from', 'moon', 'De', src)}${time('quiet-until', 'sun', 'Até', until)}<button class="btn pri" id="quiet-ok" data-a="quieto-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
+        <span class="tip-text">Os avisos que podem esperar saem quando esse horário acaba${(S.e.apps || []).some(a => a.app === 'cronologia') ? ', aqui e no CronologIA' : ''}. O urgente passa sempre.</span></div>`;
+}
 export function noticesCard(e) {
   const A = e.avisos || {}, Q = A.saiu || {}, D = A.desp || {}, G = A.chegada || {}, ais = ['claude', 'gemini', 'chatgpt'].filter(p => ((e.central || {})[p] || {}).chave).map(p => CH[p].nome);
   if ((ais.length || A.urgente || Q.on || D.on || G.on) && S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; loadRounds(); }  // com as pessoas do Quem recebe
@@ -153,6 +169,7 @@ export function noticesCard(e) {
       ${e.apps.some(a => a.app === 'cronologia') ? chunks([key('aviso-desp', D.on, 'alarm-clock', 'Despertador de amanhã', 'Na véspera, avisa no celular se o despertador vai tocar tarde para o primeiro compromisso da manhã, ou se não há despertador.', 'Despertador de amanhã'), D.on ? html`<div class="sub-op"><div class="sub-box" id="expense-notice">${wakeOptions(D)}</div></div>` : '']) : ''}
       ${ais.length ? key('aviso-modelo', A.modelo, 'sparkles', 'Modelo novo de IA', `Quando sai um modelo do ${ais.join(', do ').replace(/, (?!.*, )/, ' ou ')}, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.`, 'Aviso de modelo novo de IA') : ''}
       ${ais.length && A.modelo ? html`<div class="sub-op"><div class="sub-box" id="template-notice">${whoGets(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
+      ${quietField(e.quieto || {})}
       ${ofHome().aparelhos ? html`<div class="form-field" id="weak-battery">${rowTitle('battery', 'Avisar a bateria com')}${weatherChoice('bateria_fraca')}
         <span class="tip-text">A partir de quanto a bateria é fraca: no quadro Baterias fracas, nos avisos${e.apps.some(a => a.app === 'inventario') ? ' e nas Pilhas fracas do InventarIA' : ''}.</span></div>` : ''}
     </section>`;

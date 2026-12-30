@@ -1,0 +1,21 @@
+{
+ "name": "calendar-services",
+ "updated": "2026-12-30",
+ "source": "https://www.home-assistant.io/integrations/#calendar",
+ "about": "Nomes de fora que o CronologIA reconhece na agenda. calendarios: cada integração de calendário do Home Assistant (o platform dela), com o nome que aparece em Mais › Calendários e o ícone; a que não está aqui aparece com o nome dela e o ícone de calendário. videochamadas: o que, no local de um compromisso, diz que ele é pela internet, em minúsculas; ele não ganha aviso de chuva nem hora de sair. Um endereço com https já conta como internet, mesmo de um serviço que não está aqui.",
+ "data": {
+  "calendarios": [
+   ["local_calendar", "Calendário local", "calendar"],
+   ["google", "Google Agenda", "calendar-days"],
+   ["caldav", "CalDAV", "server"],
+   ["ms365_calendar", "Outlook (Microsoft 365)", "briefcase"],
+   ["o365", "Outlook (Office 365)", "briefcase"],
+   ["remote_calendar", "Calendário remoto (.ics)", "link"],
+   ["ics_calendar", "Calendário .ics", "link"],
+   ["holiday", "Feriados", "party-popper"],
+   ["workday", "Dias úteis", "briefcase"],
+   ["todo", "Tarefas", "list-checks"]
+  ],
+  "videochamadas": ["meet.google", "google meet", "zoom.us", "zoom", "teams.microsoft", "microsoft teams", "skype", "online", "on-line", "videochamada"]
+ }
+}

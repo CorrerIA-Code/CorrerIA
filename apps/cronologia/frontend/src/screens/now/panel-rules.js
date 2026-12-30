@@ -266,7 +266,7 @@ export function panelPlan({ events = [], meds = [], routines = [], maint = [], t
   // A conta com o dia em que vou pagar (o Hoje e o Amanhã da ficha) aparece nesse dia, não antes
   const todayYmd = ymd(today);
   const accounts = bills.filter((b) => !b.paid && (b.plan ? b.plan <= todayYmd : b.overdue || dayDiff(fromYmd(b.due), today) <= 3));
-  return { current, next, later: timed.slice(next.length), soon: soon.slice(0, 3), late, groups, contas: accounts, allDay };
+  return { current, next, later: timed.slice(next.length), soon: soon.slice(0, 3), soonMore: Math.max(0, soon.length - 3), late, groups, contas: accounts, allDay };
 }
 
 /** How the parts of the day go on the panel: the one of now first (until when, and how long is left), then the next. */

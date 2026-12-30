@@ -2,6 +2,7 @@
 // criança, cachorro, gato, outro pet).
 import { extractJson, stripNumbers, PRIVACY } from "./ai.js";
 import { fold } from "../shared/text.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 /** Os perfis de quem toma (Família): os da pessoa e os do pet. */
 export const PROFILES = {
@@ -17,7 +18,7 @@ export const PET_PROFILES = ["cachorro", "gato", "outro"];
 /** A chave de um remédio: o nome e quem toma, sem acento nem maiúscula ("dipirona 500 mg|ana"). */
 export const medKey = (name, who = "") => `${fold(name).slice(0, 120)}|${fold(who).slice(0, 40)}`;
 export const KEY_RE = /^[^|]{1,120}\|[^|]{0,40}$/;
-export const MAX_MED_INFO = 200;
+export const MAX_MED_INFO = PLENTY;
 
 const str = (v, max) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 const itemList = (v, n, max) =>

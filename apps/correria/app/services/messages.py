@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 from helpers import messengers
 from integrations import whatsapp
 from data import message_log, store
+from services import number_options
+from services.number_options import NUMBERS
 import settings
 
 
@@ -72,12 +74,12 @@ def record(kind, who, text, app="", channel="whatsapp"):
 
 
 def history_log(number):
-    """As últimas mensagens dessa pessoa (de até 12 horas atrás), para a IA lembrar da conversa."""
-    limit = (datetime.now() - timedelta(hours=settings.CONVERSATION_HOURS)).isoformat(timespec="seconds")
+    """As últimas mensagens dessa pessoa, para a IA lembrar da conversa: quantas e até quando, a casa escolhe."""
+    limit = (datetime.now() - timedelta(hours=number_options.chosen("conversa_horas"))).isoformat(timespec="seconds")
     folder, key = _place(number)
     item_list = read_conversations()[folder].get(key) or []
     return [{"papel": m.get("papel"), "texto": m.get("texto"), **({"usou": m["usou"]} if m.get("usou") else {})}
-            for m in item_list if str(m.get("em") or "") >= limit][-settings.MAX_HISTORY:]
+            for m in item_list if str(m.get("em") or "") >= limit][-number_options.chosen("conversa_mensagens"):]
 
 
 def store_conversation(number, question, response, app=None, did_use=None):
@@ -86,9 +88,9 @@ def store_conversation(number, question, response, app=None, did_use=None):
     with settings.LOCK:
         c = read_conversations()
         item_list = c[folder].get(k) or []
-        item_list += [{"papel": "eu", "texto": question[:2000], "em": settings.now_iso()},
-                  {"papel": "ia", "texto": response[:4000], "em": settings.now_iso(), **({"usou": did_use} if did_use else {})}]
-        c[folder][k] = item_list[-settings.MAX_HISTORY * 2:]
+        item_list += [{"papel": "eu", "texto": question, "em": settings.now_iso()},
+                  {"papel": "ia", "texto": response, "em": settings.now_iso(), **({"usou": did_use} if did_use else {})}]
+        c[folder][k] = item_list[-NUMBERS["conversa_mensagens"].high * 2:]  # para quem aumentar o número depois
         if app:
             c["ultimo_app"][sender_key(number)] = app["app"]
         _write_if_opened(c)

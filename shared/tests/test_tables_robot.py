@@ -637,6 +637,19 @@ class IssuesTest(unittest.TestCase):
         with self.assertRaises(SystemExit), mock.patch.dict(self.ENV, GITHUB_REPOSITORY="a/b/../c?d"):
             self.run_it(todo)
 
+    def test_a_novidade_do_mesmo_assunto_entra_na_issue_aberta(self):
+        """A v3 que passou a funcionar, a v4 que saiu, a revisão do ano que ninguém fez: um assunto, uma issue."""
+        todo = [{"mark": "api-versions works cep v3", "follows": "api-versions new cep ", "title": "Já responde bem", "body": "b"}]
+        made, asked = self.run_it(todo, [self.kept(12, "api-versions new cep v3"), self.kept(9, "api-versions new cepx v3")])
+        self.assertEqual((made, [x[0] for x in asked]), (0, ["/repos/Casa/exemplo/issues/12/comments", "/repos/Casa/exemplo/issues/12"]))
+        self.assertEqual((asked[0][1], asked[1][1]["title"], asked[1][2]), ({"body": "b"}, "Já responde bem", "PATCH"))
+        self.assertEqual(asked[1][1]["body"], "texto\n\n<!-- tables-robot api-versions new cep v3 -->\n<!-- tables-robot api-versions works cep v3 -->", "com a marca, a semana seguinte não escreve de novo")
+        both = {**self.kept(12, "api-versions new cep v3"), "body": asked[1][1]["body"]}
+        self.assertEqual(self.run_it(todo, [both]), (0, []))
+        for closed in ([], [self.kept(12, "api-versions new cep v3", "closed")]):
+            made, asked = self.run_it(todo, closed)
+            self.assertEqual((made, asked[0][0]), (1, "/repos/Casa/exemplo/issues"), "a fechada não volta: nasce outra, uma vez")
+
     def test_a_do_problema_que_passou_se_fecha(self):
         todo = [{"mark": "unread www.gov.br 1", "close": "Voltou."}]
         self.assertEqual(self.run_it(todo, [self.kept(5, "unread www.gov.br 1")]),

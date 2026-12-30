@@ -93,7 +93,7 @@ describe("carro: a chave, os carros e a janela de cada um", () => {
     click(app._renderCarEditSheet(), "Outro");
     assert.match(text(app._renderCarEditSheet()), /quilômetros Vale até o CronologIA aprender com as leituras\./);
     fire(app._renderCarEditSheet(), "Quilômetros por mês", "input", { target: { value: "" } });
-    assert.match(text(app._renderCarEditSheet()), /De 1 km a 30\.000 km\./);
+    assert.match(text(app._renderCarEditSheet()), /Um número a partir de 1 km\./);
     app._saveCarInfo();
     assert.match(last(app), /quanto o carro anda por mês/);
     fire(app._renderCarEditSheet(), "Quilômetros por mês", "input", { target: { value: "1.200" } });
@@ -228,8 +228,8 @@ describe("carro: a manutenção pelos quilômetros", () => {
     assert.deepEqual(app._kmFromForm(app._form, true), { km: 5000, carro: "Solaris", kmFeita: 8000 });
     click(app._renderKmField(), "Outro");
     fire(app._renderKmField(), "De quantos em quantos quilômetros", "input", { target: { value: "20" } });
-    assert.throws(() => app._kmFromForm(app._form, true), /Quilômetros: de 100/);
-    assert.match(text(app._renderKmField()), /De 100 km a 200\.000 km/);
+    assert.throws(() => app._kmFromForm(app._form, true), /Quilômetros: um número a partir de 100/);
+    assert.match(text(app._renderKmField()), /Um número a partir de 100 km/);
     click(app._renderKmField(), "Não contar");
     assert.deepEqual([app._kmFromForm(app._form, true), app._kmNext(app._form, { n: 1, unit: "anos" })], [{}, null]);
     // o Novo carro de dentro da manutenção volta para ela com o carro escolhido

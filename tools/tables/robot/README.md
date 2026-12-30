@@ -41,11 +41,12 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `api-versions.json` | na quarta, vê se cada serviço de fora tem uma versão nova da API, se a página dele marca o fim da nossa ou se ela já indica outra API. Lê o catálogo e as descrições do Google e, dos outros, a documentação ou a descrição pública (o `PAGES`, no `api_versions.py`). Abre uma issue por versão; nada é trocado sozinho |
 | `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |
 | `disaster-names.json` | na quarta, lê a lista de alertas da Defesa Civil inteira e abre uma issue com o desastre que a tabela não reconhece |
+| `weather-regions.json` | na quarta, lê os avisos de tempestade do INMET e abre uma issue com a região que a tabela não conhece |
 | `appliance-states.json` | na quarta, lê os textos das integrações de lavadoras, secadoras, lava-louças e fornos no Home Assistant, na versão que ainda vai sair, e abre uma issue por integração com um estado que a tabela não conhece. As integrações lidas estão em `fontes` |
 | `product-codes.json` | na quarta, confere na lista oficial do NCM, do Portal Único Siscomex, se cada código fiscal continua lá com o mesmo nome. Abre uma issue com o que saiu, o que mudou de nome e as posições novas. A lista da BrasilAPI não serve: com o Siscomex fora do ar, ela responde uma de 2022 sem avisar |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
 | `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json`, `push-services.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
-| `bank-notices.json`, `parcel-phrases.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json`, `ai-errors.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
+| `bank-notices.json`, `parcel-phrases.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json`, `ai-errors.json`, `calendar-services.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
 | `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
 | `service-limits.json` | vigia as páginas do Gemini Notebook, do Telegram, do Open Food Facts, do Tavily (os sites de uma pesquisa; os créditos ele diz na própria resposta, e a página diz se ela muda de forma) e da OpenAI (os sites de uma pesquisa). A da Meta e a do Mercado Livre não deixam um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `service-errors.json` | vigia os códigos da Microsoft e do Google. A página da Meta não deixa um robô ler: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
@@ -139,6 +140,10 @@ uma issue nova e fecha a de antes. Mais de um terço morto de uma vez é problem
 **O ICMS fica só na vigia.** Nenhuma fonte oficial junta a alíquota dos remédios de cada estado. As tabelas públicas trazem a alíquota geral, que
 em alguns estados não é a dos remédios (no Distrito Federal, 20% nelas e 17% na nossa), e em dezembro de 2026 discordavam entre si sobre Alagoas (19% e 21,5%; a
 nossa diz 20,5%). O robô vigia as colunas da planilha da Anvisa e a tabela geral do Brasil Indicadores; quem decide é a lei do estado.
+
+## O que uma pessoa revê uma vez por ano
+
+O que não cabe numa tabela está em `REVIEWS`, no `update.py`. No dia marcado, o robô abre uma issue com o que fazer.
 
 ## Corrigir uma tabela à mão
 

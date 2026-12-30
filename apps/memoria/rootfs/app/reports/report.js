@@ -418,7 +418,7 @@ const CSS_A = `.header{display:flex;gap:14px;align-items:center;background:var(-
 .header .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
 .header .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
 .header .app .wm b{color:var(--at)}
-.header h1{font:700 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
+.header h1, .heading {font:700 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
 .header p{margin:0;color:var(--mut);font-size:13.5px}
 section{background:var(--card);border:1px solid var(--rule-line);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--b,var(--a));padding:8px 0 6px;margin:0 0 4px}
@@ -514,7 +514,7 @@ export function reportHtml(rep, { tema: themeName = null, cor: color = DEFAULT_C
   const light = `--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;${BACKGROUND};--border:#d6dbe2;--g2:#aab3bd;--late:#d92d20;--at:${inkOf(accent)}`;
   const darkTone = `--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;${BACKGROUND};--border:#334051;--g2:#66727f;--late:#ff6b5e;--at:var(--a)`;
   // Dentro do app, o título fica só no alto da tela (saía escrito duas vezes); na página e no PDF, no cabeçalho
-  const content = `<header class="header">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${part ? "" : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
+  const content = `<header class="header">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${part ? '<h2 class="heading">Relatório</h2>' : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
 ${parts(rep)
   .map((p) => (p.numeros ? numbersHtml(p.numeros) : p.graficos ? `<div class="charts">${p.graficos.map(chartHtml).join("")}</div>` : p.blocos ? p.blocos.map(section).join("") : `<p class="empty-text">${p.frase}</p>`))
   .join("\n")}

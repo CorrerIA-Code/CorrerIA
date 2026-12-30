@@ -12,7 +12,7 @@ import re
 import urllib.error
 import urllib.request
 
-from integrations.page_reader import NOT_OPEN, SLOW, Refused
+from integrations.page_reader import NOT_OPEN, SLOW, Refused, patience
 from shared import internet
 
 CLOUD = os.environ.get("CORRERIA_CRAWL4AI", "https://api.crawl4ai.com")
@@ -21,7 +21,7 @@ KEY_RE = re.compile(r"^sk_live_[A-Za-z0-9_-]{8,200}$")
 TOKEN_RE = re.compile(r"^[!-~]{8,200}$")
 EXAMPLE = "https://example.com/"  # a página do teste, feita para isso (a IANA cuida dela)
 MAX_BYTES = 12 * 1024 * 1024
-TIME = 45
+SPARE = 5  # segundos a mais que a espera da página, para a resposta chegar
 BAD_KEY = "O Crawl4AI não aceitou a chave. Copie de novo do painel deles."
 BAD_TOKEN = "O Crawl4AI não aceitou a senha. É a que está no CRAWL4AI_API_TOKEN dele."
 SILENT = "O Crawl4AI não respondeu. Tente de novo."
@@ -66,8 +66,8 @@ def _dict(value):
 
 
 def _read_home(address, token, url):
-    params = {"check_robots_txt": True, "cache_mode": "bypass", "wait_until": "load", "delay_before_return_html": 2, "page_timeout": 30000}
-    status, answer, _ = _ask(address + "/crawl", token, {"urls": [url], "crawler_config": {"type": "CrawlerRunConfig", "params": params}}, TIME)
+    params = {"check_robots_txt": True, "cache_mode": "bypass", "wait_until": "load", "delay_before_return_html": 2, "page_timeout": max(10, patience() - 10) * 1000}
+    status, answer, _ = _ask(address + "/crawl", token, {"urls": [url], "crawler_config": {"type": "CrawlerRunConfig", "params": params}}, patience() + SPARE)
     if status in (401, 403):
         raise Refused(BAD_TOKEN, "sem_leitor")
     if status in (429, 503):
@@ -87,7 +87,7 @@ def _read_home(address, token, url):
 
 
 def _read_cloud(key, url, engine="browser"):
-    status, answer, headers = _ask(CLOUD + "/tools/scrape", key, {"url": url, "format": "html", "engine": engine, "proxy": "standard", "timeout": TIME - 5}, TIME)
+    status, answer, headers = _ask(CLOUD + "/tools/scrape", key, {"url": url, "format": "html", "engine": engine, "proxy": "standard", "timeout": patience()}, patience() + SPARE)
     reason, page = _dict(answer.get("failure")).get("reason") or answer.get("error"), _dict(answer.get("data"))
     if status == 401:
         raise Refused(BAD_KEY, "sem_leitor")

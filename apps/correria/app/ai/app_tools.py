@@ -9,7 +9,7 @@ from integrations import echo_devices
 from integrations import apps, photo_album
 from integrations import house_speakers
 from integrations import house_assist
-from ai import central
+from ai import answer_care, central
 from ai import openrouter
 from services import alarm_clock
 from services import indicators
@@ -124,6 +124,8 @@ CHANGE_OPTIONS_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerI
                       "casa": {"type": "boolean"}, "sensores": {"type": "boolean"}, "tela_cheia": {"type": "boolean"}, "rondas": {"type": "boolean"},
                       "youtube": {"type": "boolean"}, "radio": {"type": "boolean"}, "visita_em_casa": {"type": "boolean"}, "com_visita": {"type": "boolean"},
                       "quadros": {"type": "boolean"}, "procurar_na_casa_toda": {"type": "boolean"}, "mandar_do_celular": {"type": "boolean"}, "apagar_conversas_dias": {"type": "integer", "minimum": 0, "maximum": settings.DELETE_MAX},
+                      "nao_avisar_entre": {"type": "string", "description": "O Não avisar entre, no formato 22:00-07:00, ou nunca. O que pode esperar sai depois; o urgente passa sempre. Vale também no CronologIA."},
+                      "capricho_da_resposta": {"type": "string", "enum": list(answer_care.CARES), "description": "Quanto a IA pensa antes de responder: o caprichado demora e gasta mais."},
                       "numeros": {"type": "object", "description": "Os números das Opções, só os que mudam: o que cada um é e a faixa estão em numeros, no correria_opcoes; 0 é o Sem limite dos que têm.",
                                   "properties": {k: {"type": "integer", "minimum": 0} for k in NUMBERS}, "additionalProperties": False},
                       "recolher_minutos": {"type": "integer", "minimum": 1, "maximum": settings.COLLECT_MAX},

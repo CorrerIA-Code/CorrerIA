@@ -6,19 +6,19 @@ import { outsidePage } from "../services/outside-pages.js";
 import addresses from "../tables/service-addresses.json" with { type: "json" };
 import { ADDRESS, DOMAIN as ALERTS_DOMAIN, readAlerts } from "./civil-defense.js";
 import { REGIONS, UnknownFormat, checkFeed, readNotices, noticeLink, noticeName, whenNotice, stateCodeOf } from "./inmet.js";
-import { viaInternet, eventTime } from "../helpers/event-weather.js";
+import { eventTime } from "../helpers/event-weather.js";
+import { viaInternet } from "../helpers/calendar-services.js";
 import { dayOf } from "../data/series.js";
 import { apiVersion } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
-import { isNoticeTime } from "../services/house-hours.js";
+import { READ_EVERY, isNoticeTime, isQuiet, readEvery } from "../services/house-hours.js";
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
-const EACH = 30 * MIN; // de quanto em quanto pergunta; falhou, em 5 minutos
+const AGAIN = 5 * MIN; // falhou: pergunta de novo
 const IS_VALID = 3 * HOUR; // a leitura de antes serve até aí
 const SILENCE = 6 * HOUR; // sem uma leitura boa por tanto tempo, o Agora também diz
 const SILENCE_CHANGED = HOUR; // a lista que mudou de formato não volta sozinha: diz antes
-const AWAKE = [7, 22]; // o aviso do INMET que ainda demora espera a manhã
 const [DAILY_FORECAST, PER_HOUR] = [1, 2]; // supported_features do weather
 export const DOMAINS = { [ADDRESS]: ALERTS_DOMAIN, inmet: "inmet.gov.br", ibge: "ibge.gov.br" }; // de quem é cada endereço da tabela service-addresses
 let places = addresses.data;
@@ -53,6 +53,7 @@ export class Weather {
     this.centros = new Map(); // cidade: {lat, lon}
     this.em = { previsao: 0, inmet: 0, defesa: 0 }; // a última leitura que deu certo
     this.de = { previsao: 0, inmet: 0, defesa: 0 }; // a última tentativa
+    this.peso = {}; // quantos bytes cada lista tinha na última leitura
     this.dito = {};
     this.outroFormato = {}; // a que respondeu, mas de um jeito que não se sabe ler
   }
@@ -91,6 +92,7 @@ export class Weather {
       ...(region ? { mudo: silentOne("inmet") } : {}),
       ...(city ? { defesaMuda: silentOne("defesa") } : {}),
       ...(silent.length ? { silent } : {}),
+      ...(region ? { leitura: (this.peso.inmet || 0) + ((city && this.peso.defesa) || 0) } : {}), // bytes de uma leitura dos avisos
     };
   }
 
@@ -126,8 +128,13 @@ export class Weather {
     if (city) await this.avisaDefesa(city, now);
   }
 
+  /** De quanto em quanto pergunta: a previsão, de meia em meia hora; os avisos, a casa escolhe. */
+  cada(which) {
+    return (which === "previsao" ? READ_EVERY.base : readEvery(this.store.data.app.tempo_cada)) * MIN;
+  }
+
   async le(which, now, read) {
-    if (now - this.de[which] < (this.em[which] >= this.de[which] ? EACH : 5 * MIN)) return false;
+    if (now - this.de[which] < (this.em[which] >= this.de[which] ? this.cada(which) : AGAIN)) return false;
     this.de[which] = now;
     try {
       await read();
@@ -163,15 +170,17 @@ export class Weather {
     const r = await this.buscar(this.url || places.inmet, { headers: { "user-agent": "CronologIA/1.0 (Home Assistant)" }, signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error(`o INMET respondeu ${r.status}`);
     const xml = await r.text();
+    this.peso.inmet = Buffer.byteLength(xml);
     checkFeed(xml);
     this.avisos = readNotices(xml);
+    if (!stateCodeOf(this.opcoes().regiao)) throw new UnknownFormat("a região escolhida saiu da lista: escolha outra em Integrações › Tempo");
   }
 
   async leDefesa({ ibge }) {
     const centro = await this.centroDe(ibge).catch(() => null); // sem ele, valem os alertas que trazem o código da cidade
     const r = await this.buscar(this.alertsUrl || places[ADDRESS], { headers: { "user-agent": "CronologIA/1.0" }, signal: AbortSignal.timeout(120000) });
     if (!r.ok) throw new Error(`a Defesa Civil respondeu ${r.status}`);
-    this.alertas = { ibge, lista: await readAlerts(r.body, { ibge, points: [centro, this.home.posicao].filter(Boolean) }) };
+    this.alertas = { ibge, lista: await readAlerts(r.body, { ibge, points: [centro, this.home.posicao].filter(Boolean) }, (bytes) => (this.peso.defesa = bytes)) };
   }
 
   // ------------------------------------------------------------------ as cidades, do IBGE
@@ -237,10 +246,10 @@ export class Weather {
     }
   }
 
-  /** Já é hora de tocar? O que demora mais de 3 horas espera a manhã. */
+  /** Já é hora de tocar? O que demora mais de 3 horas espera o fim do Não avisar entre. */
   naHora(a, now) {
-    const [missing, h] = [a.inicio - now, new Date(now).getHours()];
-    return a.grau > 1 && missing <= 24 * HOUR && (missing <= 3 * HOUR || (h >= AWAKE[0] && h < AWAKE[1]));
+    const missing = a.inicio - now;
+    return a.grau > 1 && missing <= 24 * HOUR && (missing <= 3 * HOUR || !isQuiet(this.home.naoAvisar(), now));
   }
 
   /** Este aviso já foi? O que ainda vale continua marcado (o que já foi sai da memória em 3 dias). */

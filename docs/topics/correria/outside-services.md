@@ -72,7 +72,7 @@ O Crawl4AI fica num destes lugares:
 
 O que o leitor faz e não faz:
 
-- Lê uma página por vez, em até 40 segundos. Cada módulo lê até 30 por dia: mude em **Limite de cada módulo**. O **Quem usou hoje** mostra a conta.
+- Lê uma página por vez. Com internet lenta, aumente **Esperar uma página por**, em **Mais opções**. Cada módulo lê até 30 por dia: mude em **Limite de cada módulo**. O **Quem usou hoje** mostra a conta.
 - Respeita o que o site pede: a página que o `robots.txt` fecha não abre, e a que recusa programas também não.
 - Não passa por verificação de robô e não entra em conta nenhuma. A página que pede login fica de fora.
 - Só abre página da internet. Um link da rede da casa, de um arquivo ou de outra porta não abre.

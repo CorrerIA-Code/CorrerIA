@@ -85,7 +85,7 @@ export function openNfceReceipt(text, fromConversation) {
 }
 async function requestFromPanel(text) {
   const c = S.ch;
-  text = String(text || '').trim().slice(0, 2000);
+  text = String(text || '').trim();
   if (!text || !S.cheia || !S.e) return;
   if (isNfceCoupon(text)) { openNfceReceipt(text, false); return; }
   if (S.e.ia_on === false) return;

@@ -86,8 +86,8 @@ function parseAlert(entry, place) {
   };
 }
 
-/** Os alertas da lista que valem para a casa. chunks: os pedaços da resposta, na ordem. */
-export async function readAlerts(chunks, place) {
+/** Os alertas da lista que valem para a casa. chunks: os pedaços da resposta, na ordem; size(bytes): o tamanho dela inteira. */
+export async function readAlerts(chunks, place, size = () => {}) {
   const decoder = new TextDecoder();
   const found = [];
   let [pending, tail, total, all, known] = [[], "", 0, 0, 0];
@@ -111,6 +111,7 @@ export async function readAlerts(chunks, place) {
   }
   const end = pending.join("");
   if (!/<\/feed>\s*$/.test(end.slice(-40))) throw /<\/(?!html>)[\w:]+>\s*$/i.test(end.slice(-60)) ? new UnknownFormat("a lista veio em outro formato") : new Error("a lista veio pela metade");
+  size(total);
   if (known < all / 2) throw new UnknownFormat(`a lista mudou: ${all - known} de ${all} alertas sem ${FIELDS.join(", ")}`);
   return found;
 }

@@ -113,7 +113,7 @@ def answer_message(wa, m, src, person, c):
 def answer_text(wa, src, person, text, already_recorded=False, change_info="", photos=(), forwarded=False):
     """Uma pergunta em texto (ou o que a pessoa disse no áudio): vai para o app do assunto e a resposta volta. mudanca: o código da mudança do botão
     tocado. fotos: as que vieram com ela; encaminhada: a pessoa encaminhou de outra conversa."""
-    text = text.strip()[:2000]
+    text = text.strip()
     if not text:
         return None
     if not already_recorded:
@@ -302,7 +302,7 @@ def album_close(k, src):
             return None
         answer.store_photo(k, a["fotos"])
         n = len(a["fotos"])
-        text = "\n".join(a["legendas"])[:2000] or ("Mandei uma foto." if n == 1 else f"Mandei {n} fotos.")
+        text = "\n".join(a["legendas"]) or ("Mandei uma foto." if n == 1 else f"Mandei {n} fotos.")
         channel, name = messages.channel_of(src)
         try:
             with a["wa"].typing(src), only_open_modules(src, a["pessoa"]):
@@ -318,7 +318,7 @@ def handle_attachment(wa, m, src, person):
     ou o primeiro), junto com a legenda; o app lê com a IA e responde."""
     kind = m.get("type")
     info = m.get(kind) or {}
-    caption = str(info.get("caption") or "").strip()[:2000]
+    caption = str(info.get("caption") or "").strip()
     mime = str(info.get("mime_type") or "").split(";")[0].strip().lower()
     name = str(info.get("filename") or "")[:120]
     label_text = app_tools.LABEL.get(kind, kind)

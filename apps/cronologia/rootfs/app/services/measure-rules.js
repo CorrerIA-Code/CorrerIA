@@ -1,9 +1,11 @@
 // Peso, pressão e temperatura de cada pessoa e pet. Puro: a tela, o servidor e a folha do médico usam as mesmas contas. O app guarda e mostra o
 // número; nunca diz se está bom ou ruim.
 import { foldText } from "./kinds.js";
+import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const DAY = 86400000;
-const MAX = 3000; // por pessoa
+const MAX = 100_000; // por pessoa: décadas de três medidas por dia
 /** v (e w, a mínima da pressão): o menor e o maior que valem; casas: quantas depois da vírgula. */
 export const KINDS = {
   peso: { nome: "Peso", icone: "weight", un: "kg", de: 0.05, ate: 500, casas: 3 },
@@ -42,8 +44,8 @@ export function checks({ t, v, w }) {
 /** O arquivo conferido: {nome: [{id, t, v, w, em, de}]}, da mais antiga para a mais nova; de "cel": veio do celular. */
 export function cleanMeasures(raw) {
   const out = {};
-  for (const [name, l] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}).slice(0, 60)) {
-    const n = name.trim().slice(0, 40);
+  for (const [name, l] of Object.entries(raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}).slice(0, PLENTY)) {
+    const n = name.trim().slice(0, NAME);
     const ids = new Set();
     const good = (Array.isArray(l) ? l : []).flatMap((m) => {
       const at = Date.parse(m && m.em);

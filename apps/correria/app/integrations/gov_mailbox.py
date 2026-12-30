@@ -22,12 +22,14 @@ from datetime import datetime
 from services import email_events
 from services import parcel_phrases
 from services import parcel_rules
+from helpers.cut import cut
 from services import gov_rules
 from services import missing_receipt
 from integrations import notebook
 from integrations.google_account import GoogleError
 import contextlib
 from shared import api_versions
+from shared.text_sizes import NAME
 
 GMAIL = "https://gmail.googleapis.com/gmail/{v}/users/me/messages"
 READ = "https://www.googleapis.com/auth/gmail.readonly"
@@ -348,7 +350,7 @@ class Emails:
             n = missing_receipt.point_list(subject, gov_rules.text(msg), attachments, ps, stores)
             if n:
                 when = datetime.fromtimestamp(_number(msg.get("internalDate")) / 1000).date().isoformat()
-                findings.append((n, {"id": mid, "de": whose(who_is, addr), "assunto": subject[:140] or "Sem assunto", "dia": when, "arquivos": [a["nome"] for a in attachments[:missing_receipt.MAX_FILES]]}))
+                findings.append((n, {"id": mid, "de": whose(who_is, addr), "assunto": cut(subject, NAME) or "Sem assunto", "dia": when, "arquivos": [a["nome"] for a in attachments[:missing_receipt.MAX_FILES]]}))
         findings = [x for _, x in sorted(findings, key=lambda x: (-x[0], x[1]["dia"]))[:missing_receipt.MAX_FOUND]]
         self.found_invoice[who] = {x["id"] for x in findings}
         return findings
@@ -601,7 +603,7 @@ class Emails:
             if self.state()["falhas"] < NO_AI_AFTER:  # sem ela, o valor e a data se perderiam
                 raise NoAi from err
         read_data = read_data or {"tipo": "aviso", "titulo": "", "resumo": "", "valor": None, "vencimento": ""}
-        return {**read_data, "titulo": _pure(read_data["titulo"]) or _pure(subject)[:80] or "Sem assunto", "resumo": _pure(read_data["resumo"]), "de": _pure(src),
+        return {**read_data, "titulo": _pure(read_data["titulo"]) or cut(_pure(subject), NAME) or "Sem assunto", "resumo": _pure(read_data["resumo"]), "de": _pure(src),
                 "assunto": _pure(subject), "onde": gov_rules.where_to_check(subject, text)}
 
     def _appointment(self, msg, src, today):

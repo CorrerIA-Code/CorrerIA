@@ -19,7 +19,7 @@ const SHOWN_LINES = 6;
 // agora (memo_back: 1, 5 or 10 minutes; 3 by default; O Outro, de 1 a 120)
 export const MEMO_BACK_MS = 3 * 60 * 1000;
 export const MEMO_BACK = [1, 3, 5, 10];
-const MEMO_BACK_MAX = { minutos: 120 };
+const MEMO_BACK_MAX = { minutos: 1440 };
 /**
  * O Recolher a Conversa sozinha que o CorrerIA manda ({conversa: {recolher_ms}}), em ms: de 1 a 120 minutos, como ele deixa escolher (aqui, mais de
  * 1 hora valia por nada); fora disso, 0.

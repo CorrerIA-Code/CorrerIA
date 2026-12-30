@@ -19,9 +19,10 @@ import { notesOfModels } from "./event-details.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS } from "../services/allergies.js";
 import { HOUR_FIELDS } from "./hour-options.js";
-import { SNOOZE } from "../services/house-hours.js";
+import { READ_EVERY, SNOOZE } from "../services/house-hours.js";
+import { POINTS_MAX } from "../helpers/plenty.js";
 
-export const MAX_DAYS = 400; // a busca da agenda: até 400 dias
+export const MAX_DAYS = 3_660; // a busca da agenda: até dez anos por vez
 export const MAX_LIST = 500;
 export const KIND_LIST = ["compromisso", "remedio", "rotina", "conta", "manutencao"];
 export const REPEATS = { nao: "", diario: "FREQ=DAILY", semanal: "FREQ=WEEKLY", mensal: "FREQ=MONTHLY", anual: "FREQ=YEARLY" };
@@ -112,7 +113,7 @@ export const TOOLS = [
         quem: { type: "string", description: "compromisso: de quem é (vai para o calendário da pessoa); remedio: quem toma; rotina e manutencao: quem faz." },
         revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais), no lugar do quem. A vez passa quando a rotina fica feita." },
         dose: { type: "string", description: "remedio: a dose (ex.: 1 comprimido)." },
-        pontos: { type: "integer", minimum: 0, maximum: 1000, description: "rotina e manutencao: pontos no placar." },
+        pontos: { type: "integer", minimum: 0, maximum: POINTS_MAX, description: "rotina e manutencao: pontos no placar." },
         como_se_faz: { type: "string", description: "rotina, manutencao e remedio: a folha do MemorIA que explica o passo a passo (o título ou o id dela); a pessoa abre na hora de fazer." },
         periodo: { type: "string", enum: PERIODS.map((p) => p.id), description: "rotina sem horário: a parte do dia." },
         volta_dias: { type: "integer", minimum: 1, maximum: 365, description: "rotina que volta N dias depois de feita (em vez de repete)." },
@@ -148,7 +149,7 @@ export const TOOLS = [
         quem: { type: "string" },
         revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "rotina: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
         dose: { type: "string" },
-        pontos: { type: "integer", minimum: 0, maximum: 1000 },
+        pontos: { type: "integer", minimum: 0, maximum: POINTS_MAX },
         comodos: { type: "array", items: { type: "string" }, description: "Os cômodos de uma rotina ou manutenção, pelo nome (os de cronologia_cadastros); vazio tira." },
         como_se_faz: { type: "string", description: "rotina, manutencao e remedio: a folha do MemorIA que explica o passo a passo (o título ou o id dela), de todos os dias; vazio tira." },
         pular_feriados: { type: "boolean", description: "rotina: no feriado nacional não fica pendente nem atrasada (o Pular feriados da tela)." },
@@ -250,7 +251,7 @@ export const TOOLS = [
     entrada: obj(
       {
         quem: { type: "string", description: "Quem; «todos»: cada pessoa do placar ganha os pontos (ou perde, num demérito)." },
-        pontos: { type: "integer", minimum: -1000, maximum: 1000 },
+        pontos: { type: "integer", minimum: -POINTS_MAX, maximum: POINTS_MAX },
         motivo: { type: "string", description: "O que foi feito (com pontos)." },
         demerito: { type: "string", description: "O nome do demérito (de cronologia_cadastros)." },
       },
@@ -310,7 +311,7 @@ export const TOOLS = [
         ids: { type: "array", minItems: 1, maxItems: 200, items: { type: "string" } },
         quem: { type: "string", description: "Quem faz (vazio: ninguém em especial)." },
         revezam: { type: "array", items: { type: "string" }, maxItems: MAX_TAKE_TURNS, description: "Só rotinas: quem se reveza, na ordem da vez (2 pessoas ou mais); vazio: ninguém mais se reveza." },
-        pontos: { type: "integer", minimum: 0, maximum: 1000 },
+        pontos: { type: "integer", minimum: 0, maximum: POINTS_MAX },
         comodos: { type: "array", items: { type: "string" }, description: "Os cômodos, pelo nome; vazio tira." },
       },
       ["ids"],
@@ -334,7 +335,7 @@ export const TOOLS = [
     descricao:
       "A lista dos deméritos de Recompensas (o que tira pontos, como Toalha molhada na cama): novo (nome e pontos), mudar (o nome com novo_nome e/ou os pontos) ou apagar. Para descontar um demérito de alguém, use cronologia_dar_pontos.",
     entrada: obj(
-      { acao: { type: "string", enum: ["novo", "mudar", "apagar"] }, nome: { type: "string" }, pontos: { type: "integer", minimum: 1, maximum: 1000 }, novo_nome: { type: "string" } },
+      { acao: { type: "string", enum: ["novo", "mudar", "apagar"] }, nome: { type: "string" }, pontos: { type: "integer", minimum: 1, maximum: POINTS_MAX }, novo_nome: { type: "string" } },
       ["acao", "nome"],
     ),
   },
@@ -453,7 +454,7 @@ export const TOOLS = [
     titulo: "Avisos dos remédios",
     grava: true,
     descricao: "Configurações › Opções › Avisos de remédio e Avisos da agenda no celular (só o que for mandado): avisar os remédios no celular, depois de quantos minutos de atraso avisar quem cuida (de 0 a 720; 0 não avisa) e quem cuida (a lista inteira das pessoas).",
-    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, adiar_minutos: { type: "integer", minimum: SNOOZE.min, maximum: SNOOZE.max, description: "O botão Adiar do aviso do remédio: em quantos minutos ele avisa de novo." }, quem_cuida: { type: "array", items: { type: "string" } }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Na véspera, a chuva prevista para os compromissos de amanhã." }, chuva_hora: { type: "string", description: "A que horas o aviso da chuva sai, HH:MM." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
+    entrada: obj({ remedios: { type: "boolean" }, atraso_minutos: { type: "integer", minimum: 0, maximum: LATE_MAX }, adiar_minutos: { type: "integer", minimum: SNOOZE.min, maximum: SNOOZE.max, description: "O botão Adiar do aviso do remédio: em quantos minutos ele avisa de novo." }, quem_cuida: { type: "array", items: { type: "string" } }, agenda: { type: "boolean", description: "O Avisar quando outra pessoa mudar: cada pessoa recebe no celular o que os outros adicionam, mudam ou apagam no calendário dela." }, chuva: { type: "boolean", description: "Na véspera, a chuva prevista para os compromissos de amanhã." }, chuva_hora: { type: "string", description: "A que horas o aviso da chuva sai, HH:MM." }, leitura_minutos: { type: "integer", minimum: READ_EVERY.min, maximum: READ_EVERY.max, description: "De quantos em quantos minutos ler os avisos do INMET e da Defesa Civil: um número maior gasta menos internet, e o aviso pode demorar isso." }, tempestade: { type: "string", description: "Os avisos de Perigo e Grande Perigo do INMET: a região (Norte Goiano, Vale do Paraíba Paulista…), ou nao." }, defesa_civil: { type: "string", description: "Os alertas altos e extremos da Defesa Civil: a cidade, dentro da região escolhida em tempestade, ou nao." } }),
   },
   {
     nome: "pessoas",
@@ -481,7 +482,7 @@ export const TOOLS = [
     entrada: obj({
       pessoas: { type: "array", items: { type: "string" }, description: "Quem vai (os nomes). Sem elas, todas as que têm calendário." },
       minutos: { type: "integer", minimum: 15, maximum: LIVRE_MAX.minutos, description: "Quanto dura. Padrão: 60." },
-      parte: { type: "string", enum: PARTS.map((p) => p.id).filter(Boolean), description: "Sem ela, das 8h às 22h." },
+      parte: { type: "string", enum: PARTS.map((p) => p.id).filter(Boolean), description: "Sem ela, o dia todo." },
       de: DATA,
       ate: DATA,
       quantos: { type: "integer", minimum: 1, maximum: 10, description: "Padrão: 3." },
@@ -754,7 +755,7 @@ export const TOOLS = [
       {
         remedio: { type: "string", description: "Nome (ou parte do nome) do remédio." },
         quem: { type: "string", description: "Quem toma, quando mais de uma pessoa toma o mesmo remédio." },
-        tem: { type: "number", description: "Quantos há em casa agora: comprimidos, cápsulas, gotas, ml… (0 a 99999)." },
+        tem: { type: "number", description: "Quantos há em casa agora: comprimidos, cápsulas, gotas, ml…" },
         sai: { type: "number", description: "Quantos saem a cada dose. Só quando a dose não diz a quantidade (50 mg, por exemplo)." },
         comprei: { type: "number", description: "Quantos foram comprados agora: soma ao que há." },
         parar: { type: "boolean", description: "true: deixa de contar este remédio." },

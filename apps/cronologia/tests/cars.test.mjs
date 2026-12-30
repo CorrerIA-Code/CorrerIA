@@ -17,7 +17,7 @@ const OIL = { kind: "manutencao", every: { n: 1, unit: "anos" }, km: 10000, carr
 describe("carro: as contas", () => {
   it("lê o número do painel escrito de todo jeito", () => {
     assert.deepEqual(["45.230", "45230 km", "45 230", "45.230,7", 45230.4, "1.045.230", "0", " 12 Km "].map((x) => readKm(x)), [45230, 45230, 45230, 45231, 45230, 1045230, 0, 12]);
-    for (const x of ["", null, undefined, "abc", "-5", "1,2,3", 3000000, "12.34.5"]) assert.equal(readKm(x), null, String(x));
+    for (const x of ["", null, undefined, "abc", "-5", "1,2,3", 100000000, "12.34.5"]) assert.equal(readKm(x), null, String(x));
     assert.equal(readKm(200, 100), null);
     assert.equal(kmText(45230), "45.230\u00a0km");
   });
@@ -27,11 +27,11 @@ describe("carro: as contas", () => {
       { id: "a1", nome: "Outro" }, { id: "X!", nome: "Outro" }, { id: "b", nome: "  " }, null, { id: "c", nome: "Solaris", sensor: "torto", por_mes: 0 },
     ]);
     assert.deepEqual(r, [
-      { id: "a1", nome: "Carro da Ana", antes: ["Velho"], sensor: "sensor.carro_odometer", por_mes: 30000, leituras: [l("2026-12-01", 400, "carro"), l("2026-12-10", 600)] },
+      { id: "a1", nome: "Carro da Ana", antes: ["Velho"], sensor: "sensor.carro_odometer", por_mes: 90000, leituras: [l("2026-12-01", 400, "carro"), l("2026-12-10", 600)] },
       { id: "c", nome: "Solaris", sensor: "", por_mes: 1000, leituras: [] },
     ]);
     for (const x of [null, "x", {}]) assert.deepEqual(cleanCars(x), []);
-    assert.equal(cleanCars(Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, nome: `Carro ${i}` }))).length, 8);
+    assert.equal(cleanCars(Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, nome: `Carro ${i}` }))).length, 12);
     assert.deepEqual(cleanStations({ "cal|a": "2026-12-01", "cal|b": "mao|2026-12-01", "cal|c": "2026-12-01@2027-01-01", sem: "2026-12-01", "cal|d": "x", "cal|e": 3 }), { "cal|a": "2026-12-01", "cal|b": "mao|2026-12-01", "cal|c": "2026-12-01@2027-01-01" });
     for (const x of [null, [], "x"]) assert.deepEqual(cleanStations(x), {});
   });
@@ -264,10 +264,9 @@ describe("carro: as leituras e o dia das manutenções", () => {
     const b = await c.carros.salva({ id: a.id, nome: "Solaris" }, NOW);
     assert.deepEqual([b.nome, b.antes, b.por_mes, b.leituras.length], ["Solaris", ["Carro da Ana"], 1500, 1]);
     assert.equal(findCar(c.carros.todos, "Carro da Ana").id, a.id, "as manutenções escritas com o nome de antes continuam dele");
-    for (let i = 0; i < 7; i++) await c.carros.salva({ nome: `Carro ${i}` }, NOW);
-    await assert.rejects(c.carros.salva({ nome: "Mais um" }, NOW), /Cabem até 8 carros/);
+    for (let i = 0; i < 12; i++) await c.carros.salva({ nome: `Carro ${i}` }, NOW);
     assert.equal(c.carros.apaga(a.id).nome, "Solaris");
-    assert.equal(c.carros.todos.length, 7);
+    assert.equal(c.carros.todos.length, 12, "não há um máximo de carros");
     assert.equal(c.carros.volta(a.id).nome, "Solaris");
     assert.equal(c.carros.todos[0].nome, "Solaris", "volta para o lugar dele");
     assert.throws(() => c.carros.volta(a.id), /Não dá mais para desfazer/);
@@ -283,12 +282,10 @@ describe("carro: as leituras e o dia das manutenções", () => {
     const back = new Cars({ ha: c.ha, store: c.store, log: c.log, home: c.home });
     assert.deepEqual(back.volta("c1", NOW), car([l("2026-12-20", 46000)]), "como era, sem o que é da lixeira");
     assert.deepEqual([back.todos.map((x) => x.id), back.gone(NOW).map((x) => x.id)], [["c1", "c3"], ["c2"]]);
-    // outro ficou com o nome dele; e a lista cheia
+    // outro ficou com o nome dele
     await back.salva({ nome: "Solaris" }, NOW);
     assert.throws(() => back.volta("c2", NOW), /Já existe um carro com o nome Solaris/);
     back.apaga(back.todos.at(-1).id, NOW);
-    for (let i = 0; i < 6; i++) await back.salva({ nome: `Carro ${i}` }, NOW);
-    assert.throws(() => back.volta("c2", NOW), /Cabem até 8 carros/);
     assert.equal(back.gone(NOW).length, 2, "nenhum se perde quando não volta");
     // depois de 30 dias, o tique da hora limpa
     assert.throws(() => back.volta("c2", NOW + 31 * DAY), /Não dá mais para desfazer/);
@@ -299,9 +296,9 @@ describe("carro: as leituras e o dia das manutenções", () => {
   it("1.254.0: do que está gravado, só o que é carro, saiu há menos de 30 dias e uma vez cada", () => {
     const at = (n) => new Date(NOW - n * DAY).toISOString();
     const itemList = [null, "x", { ...car(), saiu: "ontem" }, { ...car(), saiu: at(31) }, { ...car(), saiu: at(3), pos: 2 }, { ...car([l("2026-12-01", 5)]), saiu: at(1), pos: 99 }, { id: "a b", nome: "X", saiu: at(1) }];
-    assert.deepEqual(cleanLeft(itemList, NOW), [{ ...car([l("2026-12-01", 5)]), saiu: at(1), pos: 8 }]);
+    assert.deepEqual(cleanLeft(itemList, NOW), [{ ...car([l("2026-12-01", 5)]), saiu: at(1), pos: 99 }]);
     assert.deepEqual(cleanLeft({ a: 1 }), []);
-    assert.equal(cleanLeft(Array.from({ length: 30 }, (_, i) => ({ ...car(), id: `x${i}`, saiu: at(1) })), NOW).length, 20);
+    assert.equal(cleanLeft(Array.from({ length: 30 }, (_, i) => ({ ...car(), id: `x${i}`, saiu: at(1) })), NOW).length, 30);
   });
   it("o carro ligado ao Home Assistant: uma leitura por dia, sem repetir o número parado", async () => {
     const st = (km) => [{ entity_id: "sensor.solaris_odometer", state: String(km), attributes: { unit_of_measurement: "km", friendly_name: "Solaris Odometer" } }];

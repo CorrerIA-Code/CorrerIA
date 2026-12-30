@@ -80,7 +80,7 @@ export const CarMixin = (Base) =>
 
     /** O número do painel: só os algarismos, com os pontos dos milhares ao sair do campo. */
     _kmField({ rotulo: label, valor: value, muda: change, id, exemplo: example = "", obrigatorio: requiredField = "", envia: sends = null }) {
-      return html`<input type="text" inputmode="numeric" maxlength="9" id=${id} aria-label=${label} placeholder=${example ? `Ex.: ${example}` : nothing} autocomplete="off"
+      return html`<input type="text" inputmode="numeric" maxlength="11" id=${id} aria-label=${label} placeholder=${example ? `Ex.: ${example}` : nothing} autocomplete="off"
         data-obrigatorio=${requiredField || nothing} aria-required=${requiredField ? "true" : nothing} aria-invalid=${yes(!!requiredField && this._missing === requiredField)}
         .value=${String(value ?? "")} @input=${(e) => change(e.target.value.replace(/[^\d.]/g, ""))} @keydown=${(e) => sends && e.key === "Enter" && !e.isComposing && sends()} />`;
     }
@@ -201,7 +201,7 @@ export const CarMixin = (Base) =>
       const enter = (e) => e.key === "Enter" && !e.isComposing && this._saveCarInfo();
       return html`${this._sheetHead(f.id ? "Editar carro" : "Novo carro", () => this._backToParent(), "car")}
         <label class="field"><span class="flabel">Nome</span>
-          <input type="text" id="car-name" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${yes(this._missing === "nome")} placeholder="Ex.: Carro da Ana" autocomplete="off" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${enter} /></label>
+          <input type="text" id="car-name" maxlength="200" data-obrigatorio="nome" aria-required="true" aria-invalid=${yes(this._missing === "nome")} placeholder="Ex.: Carro da Ana" autocomplete="off" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${enter} /></label>
         ${f.id || f.sensor
           ? nothing
           : html`<div class="field"><span class="flabel">Quilômetros no painel</span>
@@ -236,10 +236,10 @@ export const CarMixin = (Base) =>
       const n = readKm(value);
       const bom = n !== null && n >= min && n <= max;
       return html`<div class="time-row other-row" data-do-outro>
-          <input type="text" inputmode="numeric" maxlength="7" class="num-input km" aria-label=${label} aria-invalid=${yes(!bom)} .value=${typeof value === "number" ? thousands(value) : String(value ?? "")} @input=${(e) => change(e.target.value.replace(/[^\d.]/g, ""))} />
+          <input type="text" inputmode="numeric" maxlength="11" class="num-input km" aria-label=${label} aria-invalid=${yes(!bom)} .value=${typeof value === "number" ? thousands(value) : String(value ?? "")} @input=${(e) => change(e.target.value.replace(/[^\d.]/g, ""))} />
           <span class="tl">quilômetros</span>
         </div>
-        ${bom ? nothing : html`<span class="field-hint other-strip" role="status">${icon("info")}<span>De ${kmText(min)} a ${kmText(max)}.</span></span>`}`;
+        ${bom ? nothing : html`<span class="field-hint other-strip" role="status">${icon("info")}<span>Um número a partir de ${kmText(min)}.</span></span>`}`;
     }
 
     async _saveCarInfo() {
@@ -291,7 +291,7 @@ export const CarMixin = (Base) =>
       };
       if (!f.km && !f.kmOutro) return {};
       const km = readKm(f.km);
-      if (km === null || km < EVERY_KM_MIN || km > EVERY_KM_MAX) return deny("km", `Quilômetros: de ${kmText(EVERY_KM_MIN)} a ${kmText(EVERY_KM_MAX)}`);
+      if (km === null || km < EVERY_KM_MIN || km > EVERY_KM_MAX) return deny("km", `Quilômetros: um número a partir de ${kmText(EVERY_KM_MIN)}`);
       // com a opção desligada, ou o carro apagado, fica o que estava
       if (!this._carsOn()) return { km, carro: f.carro, kmFeita: readKm(f.kmFeita) };
       const c = findCar(this._carros(), f.carro);

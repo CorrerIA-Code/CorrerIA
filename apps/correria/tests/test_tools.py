@@ -111,7 +111,7 @@ class TestTools(unittest.TestCase):
         self.stuck("economia", "EconomIA", with_ip=True)
         self.stuck("inventario", "InventarIA")
         self.stuck("resolvia", "ResolvIA")
-        with mock.patch.object(A, "LIST_WAIT", 1):
+        with mock.patch.object(A.Apps, "list_wait", staticmethod(lambda: 1)):
             t = time.time()
             self.assertEqual([x["id"] for x in self.f.every_one()], ["cronologia_resumo", "cronologia_lancar", "cronologia_apagar"], "o que responde, na hora")
             self.assertLess(time.time() - t, 2.5, "os três ao mesmo tempo (e o IP não é a mesma espera de novo)")
@@ -128,7 +128,6 @@ class TestTools(unittest.TestCase):
             with mock.patch.object(A.Apps, "item_list", lambda s, force=False: [dict(app, url=echo.url)]):
                 self.assertEqual([x["id"] for x in self.f.every_one()], ["economia_resumo", "economia_lancar", "economia_apagar"])
             self.assertEqual([k for k in ("economia", "inventario") if k in self.f.errors], ["inventario"])
-        self.assertEqual(A.LIST_WAIT, 4)
 
     def test_resumo_args(self):
         self.assertEqual(F.args_summary({"valor": 10, "pago": True, "cartao": False, "obs": "", "x": None}), "valor: 10, pago, sem cartao")

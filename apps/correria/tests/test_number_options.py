@@ -1,6 +1,9 @@
 """Os números que a casa escolhe (services/number_options.py): a gravação, a tela, a IA, o arquivo dos outros módulos e a bateria fraca em cada lugar."""
 import json
 import os
+import subprocess
+import sys
+import tempfile
 import unittest
 import unittest.mock as mock
 
@@ -13,6 +16,16 @@ from integrations import house_assist  # noqa: E402
 from services import arrival_rules, number_options as N  # noqa: E402
 
 BATTERY = {"entity_id": "sensor.porta_bateria", "state": "27", "attributes": {"device_class": "battery", "unit_of_measurement": "%", "friendly_name": "Porta"}}
+
+
+class OnlyOneFile(unittest.TestCase):
+    def test_the_page_reader_opened_by_itself(self):
+        """A prova do contêiner (tests/running.sh) abre só o leitor de página, sem o servidor."""
+        app = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app")
+        with tempfile.TemporaryDirectory() as folder:
+            done = subprocess.run([sys.executable, "-c", "from integrations import page_reader; print(page_reader.patience())"], cwd=app, capture_output=True, text=True, encoding="utf-8", timeout=60, check=False,
+                                  env={**os.environ, "CORRERIA_DATA": folder, "CORRERIA_SHARE": folder, "PYTHONUTF8": "1"})
+        self.assertEqual((done.returncode, done.stdout.strip()[-2:]), (0, "40"), done.stderr[-600:])
 
 
 class NumberOptions(TS.Base):

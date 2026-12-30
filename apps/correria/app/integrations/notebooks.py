@@ -98,7 +98,7 @@ def month_summary(today, opens="O resumo que o CorrerIA manda ao Gemini Notebook
         if num:
             body = indicators.as_text(num, month, today)
         else:  # sem o indicadores: o resumo ou o agora do app, como vier
-            body = notebook.json_to_md(v) if isinstance(v, (dict, list)) else str(txt or "").strip()[:20000]
+            body = notebook.json_to_md(v) if isinstance(v, (dict, list)) else str(txt or "").strip()
             body = body and f"### No dia {today:%d/%m/%Y}\n\n{body}"
         if body:
             parts += ["", f"## {ap['nome']}", "", body]

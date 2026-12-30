@@ -15,7 +15,7 @@ from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, screen_chat
 import context
 from data import store
-from services import config, home_alerts, incoming, notices
+from services import config, home_alerts, incoming, notices, number_options
 import settings
 from shared import safe_files
 
@@ -400,7 +400,7 @@ def round_step(body, person, key):
     answer.store_pending("tela:" + key, None)  # mudou de etapa: o que esperava o «sim» da anterior não vale mais
     cid = screen_chat.opened_conversation(key)  # a etapa vai para esta conversa, mesmo que a pessoa abra outra no meio
     item_list = screen_chat.conversation_screen(key)
-    hist = [{"papel": m.get("papel"), "texto": screen_chat._ai_text(m)} for m in item_list][-settings.MAX_HISTORY:]  # O texto de um e-mail não vai
+    hist = [{"papel": m.get("papel"), "texto": screen_chat._ai_text(m)} for m in item_list][-number_options.chosen("conversa_mensagens"):]  # O texto de um e-mail não vai
     label_text, text, names, confirm, link = _round_stage(r, "tela:" + key, hist, person, "correria", "CorrerIA")
     me = {"papel": "eu", "em": settings.now_iso(), "ronda": True, "texto": label_text}
     ia_msg = {"papel": "ia", "texto": whatsapp.to_whatsapp(text), "em": settings.now_iso(), "app": ", ".join(names) or "CorrerIA", "app_id": "_ia"}

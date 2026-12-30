@@ -66,6 +66,9 @@ STEAM_METHODS = {"steam_vanity": ("ISteamUser", "ResolveVanityURL"), "steam_play
 IBGE_SAMPLES = {"ibge_places": "/localidades/estados/33", "ibge_maps": "/malhas/municipios/3550308/metadados"}
 IN_ADDRESSES = ("bcb_ptax", "fipe", "fipe_spare")  # a versão vai dentro do endereço, na service-addresses
 BY_HAND = ("meta_graph", "alexa_alarms")
+# As que dá para provar sem chave: {serviço: (o endereço com a versão e a amostra, as amostras, o que a resposta tem de trazer)}. A versão nova só vira issue quando responde a todas:
+# a v3 do CEP saiu e, em 30/12/2026, falhava em 4 de 5
+PROOFS = {"brasilapi_postal_code": ("https://brasilapi.com.br/api/cep/{}/{}", ("01001000", "01310100", "80010000", "69005010", "89010025"), ("state", "city", "street"))}
 DOCS = "https://developers.google.com/{}?hl=en"  # em português, a frase do fim seria outra
 # {serviço: (o nome no catálogo, o nome nas páginas, onde o Google conta o que mudou)}
 GOOGLE = {"google_calendar": ("calendar", "Calendar", DOCS.format("workspace/calendar/release-notes")), "google_tasks": ("tasks", "Tasks", DOCS.format("workspace/tasks/reference/rest")),
@@ -246,6 +249,19 @@ def once(get):
     return read
 
 
+def answers(service, version, get):
+    """Quantas das amostras a versão responde por inteiro, e quantas são."""
+    address, samples, wants = PROOFS[service]
+    good = 0
+    for sample in samples:
+        try:
+            answer = json.loads(get(address.format(version, sample)))
+        except (fetch.FetchError, fetch.WrongPage, ValueError):
+            continue
+        good += isinstance(answer, dict) and all(answer.get(field) for field in wants)
+    return good, len(samples)
+
+
 def review(data, addresses, services=tuple(READ), get=fetch.page):
     """(as issues, o que foi lido, {serviço: por que não respondeu}). Uma issue por versão nova e uma por fim marcado: fechada, não volta."""
     issues, read, silent, get = [], [], {}, once(get)
@@ -262,9 +278,14 @@ def review(data, addresses, services=tuple(READ), get=fetch.page):
         except fetch.FetchError as e:
             silent[service] = str(e)
             continue
-        read.append(f"{name} {ours}" + (f", e já há a {newest}" if rank(newest) > rank(ours) else "") + (", com o fim marcado" if end else "") + (", e a página indica outra API" if other else ""))
-        if rank(newest) > rank(ours):
-            issues.append({"mark": f"api-versions new {service} {newest}", "title": f"{name}: saiu a versão {newest} da API",
+        is_new = rank(newest) > rank(ours)
+        good, asked = answers(service, newest, get) if is_new and service in PROOFS else (0, 0)
+        read.append(f"{name} {ours}" + (f", e já há a {newest}" if is_new else "") + (f", que respondeu {good} de {asked} pedidos de prova" if asked else "") + (", com o fim marcado" if end else "") + (", e a página indica outra API" if other else ""))
+        if asked and good == asked:
+            issues.append({"mark": f"api-versions works {service} {newest}", "follows": f"api-versions new {service} ", "title": f"{name}: a versão {newest} da API já responde bem",
+                           "body": f"**Onde:** {where}\n\nO robô pediu {asked} exemplos à {newest}, e ela respondeu a todos. {where_it_is}\n\n{what_to_do}Se for esperar, feche esta issue: esta versão não avisa de novo."})
+        elif is_new and not asked:
+            issues.append({"mark": f"api-versions new {service} {newest}", "follows": f"api-versions new {service} ", "title": f"{name}: saiu a versão {newest} da API",
                            "body": f"**Onde:** {where}\n\n{where_it_is}\n\n{what_to_do}Se for esperar, feche esta issue: esta versão não avisa de novo."})
         if other:
             issues.append({"mark": f"api-versions other {service}", "title": f"{name}: a página indica uma API mais nova, em outro endereço",

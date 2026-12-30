@@ -8,7 +8,7 @@ import { Home } from "../rootfs/app/services/home.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { itemList } from "../rootfs/app/ai/definitions.js";
 import { Tools } from "../rootfs/app/ai/tools.js";
-import { parseKind, buildDescription, occurrenceKey, MAX_TAKE_TURNS } from "../rootfs/app/services/kinds.js";
+import { parseKind, buildDescription, occurrenceKey } from "../rootfs/app/services/kinds.js";
 import { dataFollows } from "../rootfs/app/data/series.js";
 import { theyTakeTurns, homeOrder, turnNow, afterOf, inTurn, shiftsOf, timeOfDay, currentId, cleanTurn, saysWho } from "../rootfs/app/services/take-turns.js";
 import { cronologiaReportData } from "../rootfs/app/reports/report.js";
@@ -32,7 +32,7 @@ describe("a ordem escrita no evento", () => {
     for (const l of [["Ana"], ["Ana", "ana "], [], null]) assert.ok(!buildDescription({ kind: "rotina", reveza: l }).includes("Reveza"), JSON.stringify(l));
     assert.equal(parseKind("#rotina\nReveza: Ana").reveza, undefined);
     assert.deepEqual(parseKind(buildDescription({ kind: "rotina", reveza: ["Ana; mãe", "Beto"] })).reveza, ["Ana, mãe", "Beto"]);
-    assert.equal(parseKind(buildDescription({ kind: "rotina", reveza: Array.from({ length: 20 }, (_, i) => `Pessoa ${i}`) })).reveza.length, MAX_TAKE_TURNS);
+    assert.equal(parseKind(buildDescription({ kind: "rotina", reveza: Array.from({ length: 20 }, (_, i) => `Pessoa ${i}`) })).reveza.length, 20);
     assert.equal(theyTakeTurns(parseKind(descr())), true);
     for (const k of [null, parseKind("#rotina"), parseKind("#remédio\nQuem toma: Ana")]) assert.equal(theyTakeTurns(k), false);
   });
@@ -237,7 +237,7 @@ describe("o Feito passa a vez", () => {
     assert.equal(another.data.vez[`${CAL}|x`], undefined);
     assert.throws(() => another.setVez("", { nome: "Ana" }), /item inválido/);
     for (let i = 0; i < 310; i++) another.setVez(`${CAL}|r${i}`, { nome: "Ana" });
-    assert.equal(Object.keys(another.data.vez).length, 300);
+    assert.equal(Object.keys(another.data.vez).length, 311, "nenhuma rotina perde a vez");
     another.resetAll();
     assert.deepEqual(another.data.vez, {});
   });

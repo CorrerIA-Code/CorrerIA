@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.242.0
+
+- **Nova conversa** com o lápis: no alto da Conversa, o **+** fica só para o Adicionar.
+- **Mensagem comprida**: a IA recebe a pergunta inteira, na Conversa, no WhatsApp, no Telegram e no painel. Antes, o que passava de 2.000 letras sumia sem avisar.
+- **Quantas mensagens a IA lembra**: escolha em **Integrações › IA › Mais opções**, com o tempo para a conversa do WhatsApp e do Telegram recomeçar. As mensagens de antes vão inteiras.
+- **Capricho da resposta**: **Rápido**, **Médio** ou **Caprichado**, no mesmo lugar. Vale também para os outros módulos.
+- **Não avisar entre**: em **Opções › Avisos**, diga as horas em que a casa dorme. O que pode esperar sai depois; o urgente passa sempre. Vale também no CronologIA (precisa do CronologIA 1.286.0).
+- **Mais opções** também em **Módulos** e **Leitor de página** (quanto esperar) e no **Chrome virtual** (quando fechar, ou **Nunca**).
+- **Resumo do dia e da semana**: a Conversa guarda o texto inteiro. No celular, um resumo comprido para no fim de uma linha e diz que o resto está na Conversa.
+- **Pesquisa e leitura de arquivos**: a resposta e as fontes vêm inteiras. Se a resposta de um módulo não couber, a IA fica sabendo e pede o resto.
+- **É golpe?**: todas as fotos da mensagem são conferidas, e não só as 3 primeiras.
+- **Resumo do mês no Gemini Notebook**: as listas vão inteiras.
+- **E-mails**: cabem títulos, assuntos e nomes de produto mais compridos.
+
 ## 1.241.1
 
 - **Tela estreita**: num cartão das Configurações, o campo fica em cima do **Salvar**, na largura toda.

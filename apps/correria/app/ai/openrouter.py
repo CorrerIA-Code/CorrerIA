@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime
 
-from ai import openrouter_limits, provider_apis as P
+from ai import answer_care, openrouter_limits, provider_apis as P
 from shared import api_versions
 from shared.live_tables import bundled
 
@@ -30,7 +30,6 @@ LIMITS = openrouter_limits.LIMITS
 FREE = ""  # o que escolhe um grátis para cada pedido, e só cai em outro grátis: vem da tabela (use_table)
 MODELS = []  # [(FREE, "Grátis automático")]
 PRIVACY = {"data_collection": "deny"}
-EFFORT = "low"  # os grátis pensam no máximo, se ninguém diz nada, e a resposta demora
 DAY_WAIT = 120  # segundos: o limite que só volta depois disso é o do dia, não o do minuto
 RETRY = {408, 500, 502, 503, 504}
 PLACE = "Configurações › Integrações › OpenRouter"
@@ -227,7 +226,7 @@ def chat(key, model, messages, tools=None, timeout=150, retries=1, testing=False
     """Todo /chat/completions passa por aqui. A tentativa recusada também pode contar no dia: só a queda da empresa do modelo tenta de novo,
     uma vez. No automático, a segunda tentativa vai para outro modelo; por isso o 404 dele também tenta. testing: quem testa um modelo
     já trata o 404 dele, sem ler a lista de novo (o que gastaria mais pedidos)."""
-    body = {"model": model, "messages": messages, "max_tokens": P.MAX_TOKENS, "reasoning": {"effort": EFFORT}, "provider": dict(PRIVACY)}
+    body = {"model": model, "messages": messages, "max_tokens": P.max_tokens(), "reasoning": {"effort": answer_care.CARES[answer_care.care()][1]}, "provider": dict(PRIVACY)}
     if tools:
         body["tools"] = tools
     for attempt in range(retries + 1):

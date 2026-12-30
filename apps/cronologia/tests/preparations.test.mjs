@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makeLog } from "./helpers.mjs";
 import { TodoLists } from "../rootfs/app/integrations/todos.js";
 import { sentence, Preparations } from "../rootfs/app/services/preparations.js";
-import { daysBefore, betweenDays, sameAsReady, cleanModels, cleanPreps, cleanTasks, MAX_TASKS, modelsOf, dueDateOf, PRESETS, sumDay, suggestsModel } from "../rootfs/app/services/preparation-rules.js";
+import { daysBefore, betweenDays, sameAsReady, cleanModels, cleanPreps, cleanTasks, modelsOf, dueDateOf, PRESETS, sumDay, suggestsModel } from "../rootfs/app/services/preparation-rules.js";
 import { dataFollows } from "../rootfs/app/data/series.js";
 
 const CAL = "calendar.familia";
@@ -30,8 +30,8 @@ describe("as regras dos preparativos", () => {
     assert.deepEqual(cleanModels([1]), {});
   });
   it("cada tarefa conferida: sem nome, com dias demais ou pela metade não entra", () => {
-    assert.deepEqual(cleanTasks([{ nome: "a", dias: 1 }, { nome: "", dias: 1 }, { nome: "b", dias: 366 }, { nome: "c", dias: 1.5 }, { nome: "d", dias: -1 }, null, "x"]), [{ nome: "a", dias: 1 }]);
-    assert.equal(cleanTasks(Array.from({ length: 60 }, (_, i) => ({ nome: `t${i}`, dias: 1 }))).length, MAX_TASKS);
+    assert.deepEqual(cleanTasks([{ nome: "a", dias: 1 }, { nome: "", dias: 1 }, { nome: "b", dias: 731 }, { nome: "c", dias: 1.5 }, { nome: "d", dias: -1 }, null, "x"]), [{ nome: "a", dias: 1 }]);
+    assert.equal(cleanTasks(Array.from({ length: 60 }, (_, i) => ({ nome: `t${i}`, dias: 1 }))).length, 60);
     assert.deepEqual(cleanTasks("x"), []);
   });
   it("o nome do compromisso sugere o modelo", () => {
@@ -143,8 +143,8 @@ describe("o Preparar", () => {
     c.p.changeModel("festa", { tarefas: T });
     c.p.changeModel("mzz", { tarefas: T });
     assert.deepEqual(Object.values(c.store.data.preparos.modelos).map((x) => x.nome), ["Festa junina", "Festa", "Modelo"]);
-    for (let i = 0; i < 15; i++) c.p.changeModel(`mm${i}`, { nome: `M${i}`, tarefas: T });
-    assert.throws(() => c.p.storeModel("", "Mais um", T), /Até 17 modelos/);
+    for (let i = 0; i < 30; i++) c.p.changeModel(`mm${i}`, { nome: `M${i}`, tarefas: T });
+    assert.ok(c.p.storeModel("", "Mais um", T), "quantos modelos quiser");
   });
 
   it("recusa o que não dá, dizendo por quê", async () => {
@@ -162,7 +162,6 @@ describe("o Preparar", () => {
     await no({ lista: "todo.outra" }, /Escolha a lista/);
     await c.criar();
     await no({}, /já tem preparativos/);
-    await no({ mais: true, tarefas: Array.from({ length: 38 }, (_, i) => ({ nome: `t${i}`, dias: 1 })) }, /Até 40 tarefas/);
     assert.throws(() => c.p.acha("x"), /Não achei os preparativos/);
     const noDueDate = home({ features: 7 });
     await assert.rejects(noDueDate.criar(), /não aceita tarefa com prazo/);

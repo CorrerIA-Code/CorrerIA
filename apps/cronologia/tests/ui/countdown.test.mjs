@@ -119,14 +119,13 @@ describe("contar os dias", () => {
     assert.equal(app._countOf(e).figura, "festa");
   });
 
-  it("a quarta é recusada com as que já contam; o erro fica na janela", async () => {
+  it("a quarta também conta; o erro fica na janela", async () => {
     const app = await newApp();
     const one = app.put("Jogo 1", 1);
     await app.conta(one);
     for (const n of [2, 3]) await app.conta(app.put(`Jogo ${n}`, n));
     await app.conta(app.put("Jogo 4", 4));
-    assert.match(app.avisos.at(-1)[0], /Até 3 contagens\. Pare uma antes: Jogo 1, Jogo 2, Jogo 3/);
-    assert.equal(app._sheet, "contar");
+    assert.equal(app._countdowns().length, 4);
     app._backToParent();
     app.api.removeCountdown = async () => Promise.reject(new Error("x"));
     click(app._renderCountButton(one), "Mudar a contagem");

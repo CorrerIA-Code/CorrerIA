@@ -227,12 +227,12 @@ class TheReading(unittest.TestCase):
         self.assertIn(("Page.handleJavaScriptDialog", {"accept": False}, "s1"), chrome.calls)
 
     def test_it_always_ends(self):
-        self.refused(FakeChrome(answers={"Page.navigate": None}), text=R.SLOW, MAX_TIME=1)
-        self.refused(FakeChrome(answers={"Runtime.evaluate": {"error": {"message": "sem contexto"}}}), text=R.FAILED, MAX_TIME=1.5, LAST_CALL=1)
+        self.refused(FakeChrome(answers={"Page.navigate": None}), text=R.SLOW, patience=lambda: 1)
+        self.refused(FakeChrome(answers={"Runtime.evaluate": {"error": {"message": "sem contexto"}}}), text=R.FAILED, patience=lambda: 1.5, LAST_CALL=1)
         self.refused(FakeChrome(opens=False), text=R.FAILED)
         growing = FakeChrome(states=[{"ready": "complete", "size": n, "status": 200, "url": SHOP} for n in range(400)])
-        self.assertEqual(self.read(growing, MAX_TIME=2, LAST_CALL=1)["text"], "oi")
-        self.refused(FakeChrome({"html": "x" * 90_000}), text=R.FAILED, MAX_TIME=5) if self.small_messages() else None
+        self.assertEqual(self.read(growing, patience=lambda: 2, LAST_CALL=1)["text"], "oi")
+        self.refused(FakeChrome({"html": "x" * 90_000}), text=R.FAILED, patience=lambda: 5) if self.small_messages() else None
 
     def small_messages(self):
         from integrations import devtools

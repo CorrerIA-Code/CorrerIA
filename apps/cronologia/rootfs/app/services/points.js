@@ -5,6 +5,7 @@ import { asActor } from "../helpers/actor.js";
 import { toIsoDay } from "../shared/dates.js";
 import { coded } from "./home-values.js";
 import { ofApp } from "./phone-notices.js";
+import { POINTS_MAX } from "../helpers/plenty.js";
 
 const HOUR = 3600000;
 const MIRROR = /^espelho\|(todo\.[a-z0-9_]+)\|([^|]{1,300})$/; // os pontos de uma tarefa levada para a lista do ResolvIA
@@ -94,7 +95,7 @@ export const Points = (Base) => class extends Base {
       return;
     }
     const n = Math.round(Number(d.pontos) || 0);
-    if (n < 1 || n > 1000 || this.store.pointsByKey(key)) return;
+    if (n < 1 || n > POINTS_MAX || this.store.pointsByKey(key)) return;
     const title = String(d.titulo || "Tarefa").trim().slice(0, 120) || "Tarefa";
     this.store.addPoints({ key, who, points: n, title, kind: "tarefa", ...this.onItsDay(at) });
     this.log.info(`+${n} para ${who}: ${title} (ResolvIA)`);
@@ -177,7 +178,7 @@ export const Points = (Base) => class extends Base {
     const person = this.whoWins(who);
     if (!person.length) throw coded("invalid_format", "Escolha quem fez");
     const n = Math.round(Number(points) || 0);
-    if (!n || Math.abs(n) > 1000) throw coded("invalid_format", "Pontos inválidos");
+    if (!n || Math.abs(n) > POINTS_MAX) throw coded("invalid_format", "Pontos inválidos");
     const t = String(title || "").trim();
     if (!t) throw coded("invalid_format", "Diga o que foi feito");
     const key = `extra|${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -268,8 +269,8 @@ export const Points = (Base) => class extends Base {
       leader: winnerOf(rows),
       mesada_agora: this.mesada.indice(cur),
       entries,
-      // the last 10 periods; each one opens its Extrato
-      history: sc.history.slice(0, 10),
+      // each period opens its Extrato
+      history: sc.history,
       // Extrato of this period: the newest changes; Ver mais asks for the older ones
       log: this.store.logPage(0, 20, t0, t1),
       log_count: this.store.logCount(t0, t1),

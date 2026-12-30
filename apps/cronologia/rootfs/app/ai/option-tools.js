@@ -5,7 +5,7 @@ import { DIA_MAX, prettyPhone, cleanPhone, guideRule, cleanCleaner, WORD } from 
 import { chooseSensor } from "./health-tools.js";
 import { weatherOptions } from "./weather-options.js";
 import { askedHour, hourOptions, hoursNow } from "./hour-options.js";
-import { SNOOZE, noticeHour, snoozeOf, snoozeSaid } from "../services/house-hours.js";
+import { SNOOZE, noticeHour, readEvery, snoozeOf, snoozeSaid } from "../services/house-hours.js";
 import { LATE_MAX } from "../data/store.js";
 import { cleanAllergies, listNamesOf } from "../services/allergies.js";
 import { error, json, row } from "./tool-values.js";
@@ -66,11 +66,12 @@ export const OptionTools = (Base) => class extends Base {
         documentos: !!(app.documentos && app.documentos.on),
         ...(app.documentos && app.documentos.on ? { documentos_avisar: !!app.documentos.avisar } : {}),
         ...hoursNow(app),
+        nao_avisar_entre: ((q) => (q.de ? `${q.de}-${q.ate}` : "nunca"))(this.home.naoAvisar()),
         ...(di.on ? { diarista: { nome: di.palavra, hora_do_aviso: noticeHour("diarista", di.hora), whatsapp: prettyPhone(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0, dia_da_guia: di.dia || guideRule(ymdOf(new Date()).slice(0, 7)).dia } } : {}),
       },
       integracoes: { resolvia: app.resolvia_on === true, gerencia: app.gerencia_on === true, memoria: app.memoria_on === true, odisseia: app.odisseia_on === true, google_health: app.sono_on === true, tempo: app.tempo_on === true, hora_de_sair: app.sair_on === true, futebol: app.football_on === true, usar_ia: !app.ai_off },
       recompensas: { ligado: sc.enabled, participantes: sc.participants, periodo: sc.period, ...(sc.every ? { cada: everyLabel(sc.every) } : {}), avisar_resultado: sc.notify !== false, pontuar_a_mao: !!sc.manual, lembrete: sc.remind || "nao", lembrete_para: sc.remind_to || "todos", mesada: !!(sc.mesada && sc.mesada.on), ...(sc.mesada && sc.mesada.on ? { valores: Object.entries(sc.mesada.pessoas).map(([person, v]) => ({ pessoa: person, por_periodo: v.fixo, por_ponto: v.ponto })) } : {}) },
-      avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, adiar_minutos: snoozeOf(al.snooze), quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, chuva_hora: noticeHour("chuva", app.chuva_hora), tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
+      avisos: { remedios: al.meds !== false, atraso_minutos: Number.isFinite(al.late) ? al.late : 30, adiar_minutos: snoozeOf(al.snooze), quem_cuida: al.caregivers || [], agenda: app.agenda_mudou === true, chuva: app.chuva_vespera === true, chuva_hora: noticeHour("chuva", app.chuva_hora), leitura_minutos: readEvery(app.tempo_cada), tempestade: app.inmet || "nao", defesa_civil: (app.defesa || {}).nome || "nao" },
       pessoas: this._pessoas(true).map((n) => ({ nome: n, ...(people[n] && people[n].pet ? { pet: true } : {}), ...(people[n] && people[n].care ? { cuida: people[n].care } : {}), ...(people[n] && listNamesOf(people[n]).length ? { nao_pode_comer: listNamesOf(people[n]) } : {}), ...(people[n] ? { adicionada_aqui: true } : {}) })),
       levar_para_resolvia: { manutencoes: listName(m.maint_list), rotinas: listName(m.routine_list) },
       ferias: app.away ? { de: app.away.from, ate: app.away.to } : null,
@@ -130,6 +131,7 @@ export const OptionTools = (Base) => class extends Base {
         changed.push(`${name}: ${a[field] ? "sim" : "não"}`);
       }
     }
+    if (a.nao_avisar_entre !== undefined && this.home.naoAvisar().correria) throw error("O Não avisar entre é o do CorrerIA: mude lá (correria_mudar_opcoes, nao_avisar_entre).");
     hourOptions(a, p, changed, { app: this.store.data.app, fail: error });
     if (a.sensor_de_saude !== undefined) {
       changed.push(await chooseSensor(a.sensor_de_saude || {}, p, { home: this.home, app: this.store.data.app, person: (v) => this._pessoa(v, "sensor_de_saude.pessoa"), fail: error }));
@@ -165,7 +167,7 @@ export const OptionTools = (Base) => class extends Base {
     }
     if (a.atraso_minutos !== undefined) {
       const n = Number(a.atraso_minutos);
-      if (!Number.isInteger(n) || n < 0 || n > LATE_MAX) throw error(`atraso_minutos: de 0 (não avisa) a ${LATE_MAX} (12 horas).`);
+      if (!Number.isInteger(n) || n < 0 || n > LATE_MAX) throw error(`atraso_minutos: de 0 (não avisa) a ${LATE_MAX} (um dia).`);
       al.late = n;
       changed.push(n ? `quem cuida é avisado com ${n} minutos de atraso` : "quem cuida não é avisado do atraso");
     }

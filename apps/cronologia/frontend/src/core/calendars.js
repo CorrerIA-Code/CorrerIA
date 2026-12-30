@@ -2,20 +2,19 @@
 import { colorOfDay } from "../shared/look.js";
 import { parentHass } from "../api/api.js";
 import { personCalendar, whereOf, waitDevice } from "../../../rootfs/app/services/kinds.js";
-import { platform, calendarOrder } from "../../../rootfs/app/helpers/colors.js";
+import { calendarOrder } from "../../../rootfs/app/helpers/colors.js";
 import { TODO_COLOR } from "../screens/routines/tasks.js";
 import { isShowOnly } from "../screens/routines/labels.js";
 import { calLabel, onCal } from "../screens/family/calendar-owners.js";
 import { PALETTE, colorById, nearestColor, autoColor, ymd, startOfDay, failedMsg } from "../helpers/util.js";
 import { holiday } from "./keys.js";
+import { platform, platformIcon } from "../../../rootfs/app/helpers/calendar-services.js";
 
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4 };
 const has = (features, bit) => (Number(features) & bit) === bit;
 
-// the name of the group comes from helpers/colors.js (the server sorts the calendars the same way, for the colors of the people); here, the icon of
-// each
-const PLATFORM_IC = { google: "calendar-days", caldav: "server", ms365_calendar: "briefcase", o365: "briefcase", remote_calendar: "link", ics_calendar: "link", holiday: "party-popper", workday: "briefcase", todo: "list-checks" };
-const platformOf = (pl) => ({ label: platform(pl), icon: PLATFORM_IC[pl] || "calendar" });
+// the name and the icon of the group: tables/calendar-services.json
+const platformOf = (pl) => ({ label: platform(pl), icon: platformIcon(pl) });
 
 export const CalendarsCore = (Base) => class extends Base {
   _onCalendar(ev) {

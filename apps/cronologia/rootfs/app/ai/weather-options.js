@@ -2,6 +2,7 @@
 import { REGIONS, noticeName, whenNotice } from "../integrations/inmet.js";
 import { foldText } from "../services/kinds.js";
 import { askedHour } from "./hour-options.js";
+import { READ_EVERY, readEvery } from "../services/house-hours.js";
 
 /** Para o resumo: {avisos_de_perigo: [{aviso, quando, texto, fonte}]}; sem nenhum, ou com os avisos desligados, {}. weather: o tempo do índice. */
 export function dangerSummary(weather, now) {
@@ -26,6 +27,11 @@ export async function weatherOptions(asked, { app, cities, fail }) {
     if (typeof asked.chuva !== "boolean") throw fail("chuva: true ou false.");
     change.chuva_vespera = asked.chuva;
     said.push(asked.chuva ? "a chuva dos compromissos de amanhã avisa na véspera" : "a chuva não avisa na véspera");
+  }
+  if (asked.leitura_minutos !== undefined) {
+    if (readEvery(asked.leitura_minutos) !== asked.leitura_minutos) throw fail(`leitura_minutos: de ${READ_EVERY.min} a ${READ_EVERY.max}.`);
+    change.tempo_cada = asked.leitura_minutos;
+    said.push(`os avisos de tempestade são lidos a cada ${asked.leitura_minutos} minutos`);
   }
   if (asked.chuva_hora !== undefined) {
     change.chuva_hora = askedHour(asked, "chuva_hora", fail);

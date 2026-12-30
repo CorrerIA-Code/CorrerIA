@@ -6,11 +6,12 @@ dia certo, nada é perguntado; sem a hora, a pergunta diz que falta. Nada vai pa
 import re
 from datetime import datetime, timedelta
 
+from helpers.cut import cut
 from services import gov_rules
 from shared.text import fold_words
+from shared.text_sizes import NAME
 
 TITLE = "Compromissos por e-mail"
-ON_SCREEN = 80  # letras do título
 VALID_DAYS = 7  # quanto tempo o Sim do celular vale; nunca passa do dia do compromisso
 WEEK = "segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo".split()
 
@@ -101,7 +102,7 @@ def checks(data, text, subject, now):
         return None
     cleaned = lambda k, n: " ".join(gov_rules.strip_numbers(gov_rules.strip_links(data.get(k))).split())[:n].strip()  # noqa: E731
     local, in_text = cleaned("local", 120), set(_words(everything))
-    return {"titulo": cleaned("titulo", ON_SCREEN) or subject[:ON_SCREEN], "data": day.isoformat(), "hora": time,
+    return {"titulo": cleaned("titulo", NAME) or cut(subject, NAME), "data": day.isoformat(), "hora": time,
             "local": local if _words(local) and all(p in in_text for p in _words(local)) else "",
             "outra": another.isoformat() if is_valid(another) and another != day else ""}
 

@@ -14,7 +14,7 @@ const { installDom } = await import("../_dom.mjs");
 installDom();
 for (const [name, fn] of Object.entries({ pushState: (s) => (history.state = s), replaceState: (s) => (history.state = s), back() {}, forward() {}, go() {} }))
   if (typeof history[name] !== "function") history[name] = fn;
-const { fire, render, text } = await import("../_lit.mjs");
+const { click, fire, render, text } = await import("../_lit.mjs");
 await import("../../frontend/src/core/cronologia-app.js");
 const { MockApi } = await import("../../frontend/preview/mock-api.js");
 const { toEvent } = await import("../../frontend/src/core/events.js");
@@ -149,6 +149,7 @@ describe("Configurações › Integrações › Tempo", () => {
   });
   it("a cidade: busca as da região, liga, desliga e sai junto com a região; sem a lista, o Tentar de novo", async () => {
     const app = await newApp({}, { inmet: "Centro Goiano" });
+    const cities = (a) => nothingVal(dashboard(a)).split(" Não avisar entre")[0]; // sem o que vem depois da cidade
     const requested = [];
     let failure = true;
     app.api.cidadesDaRegiao = async (region) => {
@@ -157,26 +158,41 @@ describe("Configurações › Integrações › Tempo", () => {
       return [{ ibge: "5200050", nome: "Abadia de Goiás" }, { ibge: "5208707", nome: "Goiânia" }];
     };
     const back = () => new Promise((ok) => setTimeout(ok, 5));
-    assert.match(nothingVal(dashboard(app)), /Alertas da Defesa Civil Buscando as cidades…$/);
+    assert.match(cities(app), /Alertas da Defesa Civil Buscando as cidades…$/);
     await back();
-    assert.match(nothingVal(dashboard(app)), /Não consegui buscar a lista de cidades\. Toque em Tentar de novo\. Tentar de novo$/);
+    assert.match(cities(app), /Não consegui buscar a lista de cidades\. Toque em Tentar de novo\. Tentar de novo$/);
     failure = false;
     app._loadCities("Centro Goiano");
     await back();
-    assert.match(nothingVal(dashboard(app)), /Alertas da Defesa Civil Desligados Abadia de Goiás Goiânia$/);
+    assert.match(cities(app), /Alertas da Defesa Civil Desligados Abadia de Goiás Goiânia$/);
     change(dashboard(app), "Cidade", "5208707");
     assert.deepEqual(app.salvou.at(-1), { defesa: { ibge: "5208707", nome: "Goiânia" } });
-    assert.match(nothingVal(dashboard(app)), /Os alertas altos e extremos chegam no celular de todos da casa\.$/);
+    assert.match(cities(app), /Os alertas altos e extremos chegam no celular de todos da casa\.$/);
     app._home.tempo.defesaMuda = { desde: Date.now() };
-    assert.match(nothingVal(dashboard(app)), /A Defesa Civil não está respondendo desde hoje às \d\d:\d\d\. O CronologIA tenta de novo sozinho\.$/);
+    assert.match(cities(app), /A Defesa Civil não está respondendo desde hoje às \d\d:\d\d\. O CronologIA tenta de novo sozinho\.$/);
     app._home.tempo.defesaMuda.mudou = true;
-    assert.match(nothingVal(dashboard(app)), /A lista da Defesa Civil mudou de formato, e os alertas estão parados desde hoje às/);
+    assert.match(cities(app), /A lista da Defesa Civil mudou de formato, e os alertas estão parados desde hoje às/);
     change(dashboard(app), "Cidade", "");
     assert.deepEqual(app.salvou.at(-1), { defesa: null });
     change(dashboard(app), "Cidade", "5200050");
     change(dashboard(app), "Região", "Sul Goiano");
     assert.deepEqual(app.salvou.at(-1), { inmet: "Sul Goiano", defesa: null });
-    nothingVal(dashboard(app));
+    cities(app);
     assert.deepEqual(requested, ["Centro Goiano", "Centro Goiano", "Sul Goiano"]);
+  });
+
+  it("o Não avisar entre e de quanto em quanto ler: só com uma região; com o CorrerIA, é o de lá", async () => {
+    const app = await newApp({}, {});
+    assert.doesNotMatch(nothingVal(dashboard(app)), /Não avisar entre|Ler os avisos/);
+    app._prefs.app.inmet = "Centro Goiano";
+    app._home.tempo.leitura = 15 * 1024 * 1024;
+    assert.match(nothingVal(dashboard(app)), /Não avisar entre 22:00 às 07:00 23:00 às 08:00 Avisar sempre Outro .*Mais opções Ler os avisos a cada 15 min 30 min 1 hora 3 horas 6 horas Gasta perto de 720 MB de internet por dia\./);
+    click(dashboard(app), "Avisar sempre");
+    assert.deepEqual(app.salvou.at(-1), { nao_avisar: { de: "", ate: "" } });
+    click(dashboard(app), "6 horas");
+    assert.deepEqual(app.salvou.at(-1), { tempo_cada: 360 });
+    assert.match(nothingVal(dashboard(app)), /Gasta perto de 60 MB/);
+    app._home.nao_avisar = { de: "23:00", ate: "09:00", correria: true };
+    assert.match(nothingVal(dashboard(app)), /Não avisar entre Das 23:00 às 09:00, como no CorrerIA\. Mude lá/);
   });
 });

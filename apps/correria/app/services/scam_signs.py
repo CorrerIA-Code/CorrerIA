@@ -19,7 +19,7 @@ from shared import pix_payload, site_registry
 
 MAX_SITES = 3
 NEW_MONTHS = 6
-MAX = 6000
+MAX = 60_000  # letras: um texto muito maior que uma mensagem não trava a conferência
 
 ASKS = "Mande a mensagem, o link ou o código do Pix, ou o print. Eu confiro os sinais, sem abrir o link."
 ALREADY_SAID = "Os sinais estão na resposta de cima. Para conferir outra, mande a mensagem ou o print."

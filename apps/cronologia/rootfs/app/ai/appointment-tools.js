@@ -14,6 +14,7 @@ import { withoutDetailsOff } from "./event-details.js";
 import { fromIsoDay } from "../shared/dates.js";
 import { DAY, WEEKDAY, error, ymd, startOfDay, addDays, isDay, msOf, hm, json, row, text, plural, utcStamp, parseDay, parseTime, at, askedInterval } from "./tool-values.js";
 import { MAX_DAYS, MAX_LIST, KIND_LIST, REPEATS, IN_MONTH, MAXIMUMS } from "./definitions.js";
+import { POINTS_MAX } from "../helpers/plenty.js";
 
 const inRequestedMonth = (v) => {
   if (v == null || v === "") return "";
@@ -174,7 +175,7 @@ export const AppointmentTools = (Base) => class extends Base {
     if (kind !== "compromisso") {
       k = { kind: kind, notes: text(a.notas) };
       const who = row(a.quem, 40);
-      const pointList = Math.max(0, Math.min(1000, Math.round(Number(a.pontos) || 0)));
+      const pointList = Math.max(0, Math.min(POINTS_MAX, Math.round(Number(a.pontos) || 0)));
       if (kind === "remedio") {
         if (!start) throw error("Remédio precisa do horário (inicio). Em mais de um horário, chame uma vez para cada um.");
         Object.assign(k, { dose: row(a.dose, 80), who, alert: true, ...(a.tocar_no_silencioso === true ? { alto: true } : {}) });
@@ -379,7 +380,7 @@ export const AppointmentTools = (Base) => class extends Base {
         if (order.length) nk.who = "";
       }
       if ("dose" in a) nk.dose = row(a.dose, 80);
-      if ("pontos" in a) nk.points = Math.max(0, Math.min(1000, Math.round(Number(a.pontos) || 0)));
+      if ("pontos" in a) nk.points = Math.max(0, Math.min(POINTS_MAX, Math.round(Number(a.pontos) || 0)));
       if ("pular_feriados" in a) {
         if (nk.kind !== "rotina") throw error("pular_feriados só vale para rotina.");
         nk.skipHolidays = a.pular_feriados === true;

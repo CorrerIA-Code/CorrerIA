@@ -30,6 +30,8 @@ import { Voice } from "../shared/voice.js";
 import { Access } from "../shared/access.js";
 import { doesNotOpen, forWho } from "./per-person.js";
 import { log } from "../shared/http.js";
+import { checkRegions, useRegions } from "../integrations/inmet.js";
+import { checkServices, useServices } from "../helpers/calendar-services.js";
 
 export const DEV = process.env.CRONOLOGIA_DEV === "1";
 export const PORT = Number(process.env.PORT || 8099);
@@ -44,7 +46,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
 // dos feriados, os alimentos das alergias, a regra da guia do eSocial e as palavras dos aparelhos
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["airlabs", "football_data", "ibge_places", "ibge_maps", "brasilapi_holidays"]) },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, "weather-regions": checkRegions, "calendar-services": checkServices, [ADDRESSES]: (data) => (checkAddresses(data, { ...DOMAINS, brasilapi: "brasilapi.com.br" }), checkPages(data)), [AI_ERRORS]: checkAiErrors, [API_VERSIONS]: checkApiVersions(["airlabs", "football_data", "ibge_places", "ibge_maps", "brasilapi_holidays"]) },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -57,6 +59,8 @@ function useTables() {
   useGuide(tables.data("domestic-worker"));
   useStates(tables.data("appliance-states"));
   useNames(tables.data("disaster-names"));
+  useRegions(tables.data("weather-regions"));
+  useServices(tables.data("calendar-services"));
   useAddresses(tables.data("service-addresses"));
   useAiErrors(tables.data(AI_ERRORS));
   useApiVersions(tables.data(API_VERSIONS));
@@ -65,7 +69,7 @@ function useTables() {
 useTables();
 const cleanerOn = () => !!(store.data.app.diarista && store.data.app.diarista.on);
 /** Dados › Tabelas: o nome de cada uma para a pessoa, só das que servem ao que está ligado. */
-export const tableTitles = () => ({ ...(store.data.app.defesa ? { "disaster-names": "Nomes dos alertas da Defesa Civil" } : {}), ...(Object.keys(store.data.aparelhos).length ? { "appliance-states": "Estados dos aparelhos" } : {}), ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(holidaysOn() ? { holidays: "Feriados nacionais" } : {}), ...(homeAllergies(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
+export const tableTitles = () => ({ "calendar-services": "Nomes dos calendários e das chamadas de vídeo", ...(store.data.app.inmet ? { "weather-regions": "Regiões dos avisos do INMET" } : {}), ...(store.data.app.defesa ? { "disaster-names": "Nomes dos alertas da Defesa Civil" } : {}), ...(Object.keys(store.data.aparelhos).length ? { "appliance-states": "Estados dos aparelhos" } : {}), ...(vaccinesOn() ? { vaccines: "Calendário de vacinas do SUS" } : {}), ...(holidaysOn() ? { holidays: "Feriados nacionais" } : {}), ...(homeAllergies(store.data.app.people).length ? { allergens: "Alimentos das alergias" } : {}), ...(cleanerOn() ? { "domestic-worker": "Guia do eSocial" } : {}) });
 
 export const store = new Store(DATA_DIR, log);
 /** Opções › Família › Vacinas: desligada, nenhum pedido sai. */

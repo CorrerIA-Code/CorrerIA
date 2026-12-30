@@ -8,10 +8,12 @@ import path from "node:path";
 import { thousands } from "../services/kinds.js";
 import { apiAddress } from "../shared/api-versions.js";
 import { toIsoDay } from "../shared/dates.js";
+import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const AIRLABS_BASE = process.env.AIRLABS_URL || "https://airlabs.co/api/{v}"; // a versão vem da tabela (shared/api-versions.js)
 export const CACHE_MIN = 10;
-export const MAX_FLIGHTS = 20;
+export const MAX_FLIGHTS = PLENTY;
 
 export const STATUSES = {
   scheduled: "Programado",
@@ -210,7 +212,7 @@ export class Flights {
     if (!codeId) throw errorCode("invalid_code", "Informe o código do voo (ex.: LA3021 ou G31234).");
     const dt = cleanDate(data);
     if (!dt) throw errorCode("invalid_date", "Informe a data do voo (AAAA-MM-DD).");
-    const obs = String(note || "").trim().slice(0, 80);
+    const obs = String(note || "").trim().slice(0, NAME);
     const d = this._readData();
     const already = d.voos.find((v) => v.codigo === codeId && v.data === dt);
     if (already) {

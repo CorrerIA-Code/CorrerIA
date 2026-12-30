@@ -197,7 +197,7 @@ Ligue em **Mais › Configurações › Opções › Adicionar**. No **Horário*
 
 - Contam os compromissos do calendário de cada pessoa (**Mais › Família**) e os dos calendários sem dono. Um calendário só de leitura, como o dos feriados, não conta. Os remédios, as rotinas, as contas e as tarefas também não.
 - Uma viagem de dois dias ou mais ocupa os dias dela, e nos dias de **Ninguém em casa** não aparece horário. Um compromisso de dia todo de um dia só, como um aniversário, não ocupa: aparece escrito ao lado do horário.
-- Os horários vão das 8h às 22h. Quem não anota os compromissos parece sempre livre.
+- Sem escolher a parte do dia, os horários vão das 8h às 22h; com ela, seguem as **Partes do dia** da casa, e dá para achar o treino das 6h. Quem não anota os compromissos parece sempre livre.
 
 Com a chave ligada, a **Conversa** e o CorrerIA respondem a «quando dá para jantar todo mundo?» para as próximas duas semanas.
 
@@ -495,7 +495,7 @@ A folha só sai quando alguém baixa: ela não vai para a IA nem para o CorrerIA
 Em **Configurações › Opções**, no cartão **Avisos de remédio no celular**, ligue **Avisar no celular** (numa instalação nova, começa desligado):
 
 - **Na hora** de cada dose, o celular de quem toma recebe um aviso com **Tomei** e **Adiar**. Quando a dose é marcada, o aviso some dos celulares.
-- **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até 12 horas depois), avisa de novo, também para **Quem cuida**.
+- **Se não tomar** (15 min, 30 min, 1 hora ou, em **Outro**, até um dia depois), avisa de novo, também para **Quem cuida**.
 - **Adiar por**: em quanto tempo o aviso volta depois de um toque em **Adiar**.
 - Quem não tem celular, como uma criança ou o gato, avisa já na hora a pessoa escolhida nos **Avisos no celular** dele, em **Mais › Família**, ou **Quem cuida**.
 - **Tocar no silencioso**, em **Opções**, na janela do remédio, começa desligado. Se ninguém marcar **Tomei**, o aviso seguinte toca alto, como um despertador, também no celular de quem cuida: o do atraso, o do **Adiar** ou, com o atraso em **Não**, um 30 minutos depois da dose. No iPhone, ele toca também no Não Perturbe, com a permissão de **Avisos críticos**. No Android, toca pelo volume do despertador; para passar pelo Não Perturbe, libere o canal **alarm_stream** nas notificações do app Home Assistant.
@@ -676,7 +676,7 @@ Na véspera e no dia em que a diarista vem, um cartão no **Agora** traz a mensa
 2. Ponha a visita na agenda, com «Diarista» no título. Se na sua agenda ela tem outro nome, escreva em **Nome na agenda**.
 3. Escreva o **WhatsApp da diarista**, com o DDD. Sem ele, o WhatsApp pergunta para quem mandar.
 
-O cartão diz por onde começar (até 6 cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
+O cartão diz por onde começar (os cômodos com rotina atrasada ou manutenção vencida) e o que falta comprar.
 
 - **Mandar no WhatsApp** abre a conversa com o texto escrito. O CronologIA não manda nada sozinho.
 - **Avisar na véspera** manda um aviso, com o mesmo botão, para o celular de quem tem o compromisso na agenda. Escolha a hora em **Horário**.
@@ -727,10 +727,12 @@ Em **Mais › Configurações › Integrações › Tempo**. Tudo começa deslig
 - **Mostrar o tempo nos compromissos**: a linha mostra a hora em que a chuva começa e a temperatura, como **Chuva às 16h · 27°**. Usa a previsão do tempo do Home Assistant, lida a cada 30 minutos. Sem a previsão da hora, vale a do dia: **Chuva no dia · 18° a 27°**. A ficha mostra também a chance de chuva. O compromisso de dia todo só tem o tempo na ficha.
 - Ficam sem o tempo as reuniões pela internet (um link no **Local**), os remédios, as rotinas, as contas e os **Dias fora**.
 - **Avisar na véspera se vai chover**: no **Horário** que você escolher, cada pessoa recebe no celular os compromissos de amanhã com chuva, num aviso só. No calendário da casa, todos recebem. Conta como chuva a chance de 50% ou mais.
-- **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET a cada 30 minutos e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera das 7h às 22h para tocar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
+- **Avisos de tempestade**: escolha o estado e a região. O CronologIA lê os avisos do INMET sozinho e manda **Perigo** e **Grande Perigo** para o celular de todos, uma vez cada um. O que começa em mais de 3 horas espera o **Não avisar entre** acabar. No alto do **Agora**, o aviso fica até acabar, com o texto e o link do INMET. No CorrerIA, ele aparece no **Hoje nos módulos** e na **Ronda do dia**. O **Perigo Potencial** não aparece.
 - **Alertas da Defesa Civil**: aparece depois da região. Escolha a cidade, e os alertas altos e extremos dela chegam no celular de todos: tempestade, vendaval, inundação, deslizamento, onda de calor e outros. No alto do **Agora**, o alerta fica até acabar, com o que fazer. O que só prorroga um alerta que ainda vale não toca de novo.
+- **Não avisar entre**: as horas em que a casa dorme. O urgente passa sempre. Com o CorrerIA ligado, vale o de lá, em **Configurações › Opções › Avisos**.
+- **Mais opções › Ler os avisos a cada**: de 15 minutos a 6 horas. O cartão mostra quanto isso gasta de internet por dia, porque a lista da Defesa Civil é grande. Numa internet de celular ou por antena, um tempo maior gasta menos, e o aviso pode demorar esse tempo para chegar.
 
-A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil), a cada 30 minutos.
+A região é a do IBGE (mesorregião). O CronologIA só baixa as listas públicas de avisos: a sua região e a sua cidade não vão para o INMET nem para a Defesa Civil. A lista de cidades vem do IBGE, que recebe só o estado e o código da cidade. Fontes: [INMET](https://avisos.inmet.gov.br) e [Defesa Civil](https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil).
 
 > A lista da Defesa Civil é grande: uns 15 MB a cada leitura. Numa internet com limite de dados, deixe desligada.
 
@@ -757,7 +759,7 @@ Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configura�
 
 O período fecha **toda semana** (no dia em que a semana começa), **a cada 15 dias**, **todo mês** ou **Outro**: até 365 dias, 52 semanas, 24 meses ou 2 anos. O resultado vai para o **Histórico** e, com a opção ligada, para o celular de quem participa. Trocar o período recomeça a contagem no de agora, sem apagar os pontos.
 
-O **Histórico** traz os últimos 10 períodos, com quem venceu, o placar e o prêmio. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele, que fica guardado para sempre.
+O **Histórico** traz os períodos que já fecharam, com quem venceu, o placar e o prêmio; **Ver mais** mostra os de antes. O presente, à direita, marca o prêmio como entregue; de novo, desfaz. Toque num período para ver o extrato dele, que fica guardado para sempre.
 
 ### Extrato
 

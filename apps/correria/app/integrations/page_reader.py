@@ -20,6 +20,7 @@ import urllib.parse
 
 from integrations.devtools import DevTools
 from integrations.page_gate import PORTS, Gate
+from services import number_options
 from shared import internet
 
 # O programa em si, e não o /usr/bin/google-chrome: aquele é um script, e o perfil do AppArmor não deixa rodar um terminal
@@ -29,7 +30,6 @@ PREFIX = "reader-"  # a pasta de passagem, também no apparmor.txt
 MAX_ADDRESS = 2000
 MAX_HTML = 2_000_000
 MAX_TEXT = 200_000
-MAX_TIME = 40  # segundos para a página inteira
 LAST_CALL = 6  # segundos guardados para trazer o que já apareceu
 BUSY_WAIT = 20
 QUIET, SETTLED = 0.7, 4  # a página parou de mudar: sem pedido em andamento, ou com um que não acaba
@@ -81,6 +81,11 @@ def check_form(url):
     if port not in (None, *PORTS) and not internet.LOCAL_TEST_NETWORK:
         raise Refused(LINK, "link")
     return address, part, port
+
+
+def patience():
+    """Os segundos para a página inteira: a casa escolhe."""
+    return number_options.chosen("leitor_espera")
 
 
 def check_address(url):
@@ -259,7 +264,7 @@ class PageReader:
             raise Refused("O Chrome do leitor só existe em computadores Intel/AMD.", "sem_leitor")
         profile = process = gate = tools = account = None
         try:
-            until = time.monotonic() + MAX_TIME
+            until = time.monotonic() + patience()
             account = self._account()
             profile, gate = self._new_profile(), Gate()
             process = self._start(profile, gate, account)

@@ -48,7 +48,7 @@ describe("mesada: o que se guarda", () => {
     assert.equal(cleanAllowance({ on: false, pessoas: { Davi: { fixo: 0 } } }, ["Davi"]), null);
     assert.deepEqual(cleanAllowance({ on: true }, ["Davi"]), { on: true, pessoas: {} });
     assert.deepEqual(cleanAllowance({ on: 1, pessoas: { Davi: { fixo: "5.005", ponto: -3 }, Visita: { fixo: 9 }, Aurora: "x" } }, ["Davi", "Aurora"]), { on: true, pessoas: { Davi: { fixo: 5.01, ponto: 0 } } });
-    assert.deepEqual(cleanAllowance({ pessoas: { Davi: { fixo: 1e9, ponto: 1e9 } } }, ["Davi"]), { on: false, pessoas: { Davi: { fixo: 10000, ponto: 1000 } } });
+    assert.deepEqual(cleanAllowance({ pessoas: { Davi: { fixo: 25000, ponto: 1500 } } }, ["Davi"]), { on: false, pessoas: { Davi: { fixo: 25000, ponto: 1500 } } });
     assert.equal("mesada" in scoreSettings({}), false);
     assert.deepEqual(scoreSettings({ score: { mesada: ALLOWANCE } }).mesada, ALLOWANCE);
   });

@@ -256,7 +256,7 @@ class Tools:
                 return str(e), True
         try:
             if f["nome"] == ASK:
-                return self.apps.ask(f["app"], str(args.get("pergunta") or "").strip()[:2000] or "Oi", [], person or {}, channel="correria"), False
+                return self.apps.ask(f["app"], str(args.get("pergunta") or "").strip() or "Oi", [], person or {}, channel="correria"), False
             return self._with_files(f, args, person, client, attachments), False
         except A.ToolError as e:
             if refusal is not None:  # O app recusou os argumentos (dá para corrigir e tentar de novo)

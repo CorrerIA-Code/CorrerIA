@@ -31,7 +31,6 @@ WEB_SEARCH = P.WEB_SEARCH
 SUMMARY = "resumo_da_mudanca"  # o «resumo» do pedido do sim, que o CorrerIA tira antes de chamar o app
 MAX_VIEW = 5                 # as ferramentas à vista (o núcleo); as outras, pela busca de ferramentas
 MAX_PAUSES = 3                # o pause_turn do servidor (a busca na web longa): até 3 vezes por rodada
-MAX_SOURCES = 8
 LAST = ("Agora responda com o que já tem, sem chamar mais ferramentas de leitura. Se algo ficou sem conferir, diga o que você não "
           "chegou a ver; não mande a pessoa procurar.")
 NOT_DONE = "Não foi feita agora: veja a nota do CorrerIA."
@@ -118,7 +117,7 @@ def messages(history_log, note, replace=lambda t: t):
     na frente. A primeira é sempre da pessoa; as seguidas do mesmo lado viram uma só (com um bloco cada)."""
     msgs = []
     for m in history_log or []:
-        txt = str(m.get("texto") or "").strip()[:4000]
+        txt = str(m.get("texto") or "").strip()
         if not txt:
             continue
         role = "assistant" if m.get("papel") == "ia" else "user"
@@ -278,7 +277,7 @@ class Claude:
                 texts.append(str(b.get("text") or ""))
                 for c in b.get("citations") or []:
                     url = str((c or {}).get("url") or "") if isinstance(c, dict) else ""
-                    if url.startswith(("https://", "http://")) and url not in {x["url"] for x in self.sources} and len(self.sources) < MAX_SOURCES:
+                    if url.startswith(("https://", "http://")) and url not in {x["url"] for x in self.sources}:
                         self.sources.append({"titulo": str(c.get("title") or url)[:200], "url": url[:2000]})
             elif t == "tool_use" and stop_point != "max_tokens":  # cortada, a chamada pode ter vindo pela metade
                 args = dict(b.get("input")) if isinstance(b.get("input"), dict) else {}
@@ -487,7 +486,7 @@ class Gemini(Claude):
             raise ia.AiError(sentence(e), e.technical) from None
         self.record("pesquisa:gemini", self.model, r["uso"], time.time() - beginning, None)
         for x in r["fontes"]:
-            if x["url"] not in {y["url"] for y in self.sources} and len(self.sources) < MAX_SOURCES:
+            if x["url"] not in {y["url"] for y in self.sources}:
                 self.sources.append(x)
         return r["texto"]
 
@@ -510,7 +509,7 @@ class Gemini(Claude):
 
     def _ask_for(self):
         body = {"systemInstruction": {"parts": [{"text": self.system}]}, "contents": self.msgs,
-                 "generationConfig": {"maxOutputTokens": P.MAX_TOKENS}}
+                 "generationConfig": {"maxOutputTokens": P.max_tokens()}}
         if self.decl:
             body["tools"] = [{"functionDeclarations": self.decl}]
         self.letters = len(json.dumps(body, ensure_ascii=False))
@@ -663,7 +662,7 @@ class ChatGPT(Claude):
             self.log(f"ChatGPT direto: recusou ({has_stopped or 'recusa'}).")
             return {"chamar": [], "resposta": CHATGPT_REFUSAL}
         for x in sources:
-            if x["url"] not in {y["url"] for y in self.sources} and len(self.sources) < MAX_SOURCES:
+            if x["url"] not in {y["url"] for y in self.sources}:
                 self.sources.append(dict(x, titulo=x["titulo"] or x["url"]))
         if has_stopped:  # cortada: a chamada pode ter vindo pela metade
             return {"chamar": [], "resposta": text + ("\n\n(A resposta foi cortada: era grande demais.)" if text else TRUNCATED)}

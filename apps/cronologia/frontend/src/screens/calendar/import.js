@@ -115,22 +115,34 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
       const kind = this._form.tipo || null;
       const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined, ...(kind ? { tipo: kind } : {}) });
       if (!live()) return;
-      if (kind) return this._fillRead(kind, res.item, !!text);
+      if (kind) {
+        this._fillRead(kind, res.item, !!text);
+        if (res.item && (res.resto || res.fotos_resto)) this._showToast("A IA parou no meio: confira e complete o que faltou");
+        return;
+      }
+      const rest = res.resto || res.fotos_resto ? { text: res.resto || "", images: res.fotos_resto && images ? images.slice(-res.fotos_resto) : null } : null;
       const found = res.events || [];
-      if (!found.length) {
+      if (!found.length && !rest) {
         const msg = text ? "Não encontrei compromissos com data nessa mensagem." : "Não encontrei compromissos com data nessa foto. Tente mais de perto e com boa luz.";
-        if (appending) this._setForm({ step: "review", note: msg });
+        if (appending) this._setForm({ step: "review", note: msg, rest: null });
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
       }
       this._haptic("success");
-      this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], provider: res.provider || null, note: null, error: null });
+      this._setForm({ step: "review", items: [...keep, ...found.map((e) => ({ ...e, on: true }))], provider: res.provider || null, note: rest ? "A IA parou no meio, e falta um pedaço." : null, rest, error: null });
     } catch (err) {
       if (!live()) return;
       if (this._form.tipo && !text) return this._backToParent(), this._showToast(err.message || "Algo deu errado");
-      if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado" });
+      if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado", rest: { text: text || "", images: images || null } });
       else this._setForm({ step: text ? "text" : "pick", error: err.message || "Algo deu errado" });
     }
+  }
+
+  /** O que a IA não leu, quando ela parou no meio: a leitura continua dali, e o que vier se junta. */
+  _readRest() {
+    const { text, images } = this._form.rest;
+    this._setForm({ step: "loading", error: null, note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto com IA…" });
+    this._runExtract({ text: text || undefined, images: images || undefined, appending: true });
   }
 
   _readText() {
@@ -319,7 +331,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         ${f.heard ? html`<p class="heard">${icon("mic")}<span>“${f.heard}”</span></p>` : nothing}
         <p class="sheet-note top">${remained ? plural(f.items.length, "compromisso não entrou", "compromissos não entraram") : `${plural(f.items.length, "compromisso encontrado", "compromissos encontrados")}${f.provider === "ics" && from ? ` · ${from}` : ""}`}.${la ? ` ${la === f.items.length ? (la === 1 ? "Já está" : "Todos já estão") : la === 1 ? "1 já está" : `${la} já estão`} ${inCal(this, target)}.` : ""}</p>
         ${error}
-        ${f.note ? html`<div class="imp-error soft">${icon(f.provider === "ics" ? "circle-alert" : "sparkles")}<span>${f.note}</span></div>` : nothing}
+        ${f.note ? html`<div class="imp-error soft">${icon(f.provider === "ics" ? "circle-alert" : "sparkles")}<span>${f.note}</span>${f.rest ? html`<button type="button" class="btn outline" @click=${() => this._readRest()}>${icon("sparkles")}Ler o resto</button>` : nothing}</div>` : nothing}
         <div class="rv-list">
           ${f.items.map(
             (it, i) => html`<div class="rv-card ${it.on ? "" : "off"}">

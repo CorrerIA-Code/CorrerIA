@@ -2,14 +2,14 @@
 // color, hidden), the app settings (people and phone alerts too), which
 // doses/chores/bills were marked done, and what was already sent to phones.
 // Events stay in Home Assistant.
-import { cleanTown, stateCodeOf } from "../integrations/inmet.js";
+import { cleanRegion, cleanTown } from "../integrations/inmet.js";
 import fs from "node:fs";
 import path from "node:path";
 import { actor } from "../helpers/actor.js";
 import { remove } from "../shared/data-notice.js";
 import { appDatabase } from "./tables.js";
-import { cleanAway, mirrorLists, NOW_CARDS, nowOrder, fromAnother, foldText, ymdOf, useDayParts } from "../services/kinds.js";
-import { SNOOZE, cleanDayParts, cleanNotice, keptHour, snoozeOf } from "../services/house-hours.js";
+import { cleanAway, mirrorLists, fromAnother, foldText, ymdOf, useDayParts } from "../services/kinds.js";
+import { READ_EVERY, SNOOZE, cleanDayParts, cleanNotice, cleanQuiet, keptHour, readEvery, snoozeOf } from "../services/house-hours.js";
 import { VERSION_RE } from "./data.js";
 import { dataFollows } from "./series.js";
 import { OldRecords } from "./old-records.js";
@@ -36,6 +36,9 @@ import { cleanSuitcases } from "../services/travel-medicine.js";
 import { scoreEvery } from "../services/score.js";
 import { cleanAllowance, cleanQueue } from "../services/allowance.js";
 import { MAX_VERSIONS, StoreBase, stamp } from "../shared/store-base.js";
+import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
+import { cleanCardOrder } from "./card-order.js";
 
 export const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 const CAL_RE = /^calendar\.[a-z0-9_]+$/;
@@ -45,10 +48,10 @@ const AI_RE = /^(ai_task\.[a-z0-9_]+|correria\.(claude|gemini|chatgpt))$/;
 const AI_SEARCH_RE = /^((ai_task|conversation)\.[a-z0-9_]+|correria\.(claude|gemini|chatgpt))$/;
 const VIEWS = ["mes", "semana", "lista"];
 const NOTIFY_RE = /^mobile_app_[a-z0-9_]+$/;
-export const LATE_MAX = 720; // Avisar de novo se não tomar, em minutos: 0 (não) a 12 horas
-const MEMO_BACK_MAX = 120; // Voltar para a folha de agora, em minutos
-const MAX_TURN = 300; // de quantas rotinas que revezam o app guarda a vez (services/take-turns.js)
-const MAX_FOLKS = 100; // e quem já foi da casa, para saber quem saiu
+export const LATE_MAX = 1440; // Avisar de novo se não tomar, em minutos: 0 (não) a um dia
+const MEMO_BACK_MAX = 1440; // Voltar para a folha de agora, em minutos
+const MAX_TURN = PLENTY; // de quantas rotinas que revezam o app guarda a vez (services/take-turns.js)
+const MAX_FOLKS = PLENTY; // e quem já foi da casa, para saber quem saiu
 const LOG_TYPES = ["ganhou", "perdeu", "tirou", "desmarcou", "trocou", "voltou", "ajuste", "fechou"];
 const SCORE_PERIODS = ["semana", "quinzena", "mes"];
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -87,8 +90,8 @@ function cleanApp(raw) {
   if ("sono_on" in raw) out.sono_on = raw.sono_on ? true : null; // A noite no Agora. O sono_de é a escolha de antes, do aparelho inteiro: só a mudança para os sensores o lê
   if ("sono_de" in raw) {
     const src = {};
-    for (const [name, v] of Object.entries(raw.sono_de && typeof raw.sono_de === "object" ? raw.sono_de : {}).slice(0, 30)) {
-      const n = String(name).trim().slice(0, 40);
+    for (const [name, v] of Object.entries(raw.sono_de && typeof raw.sono_de === "object" ? raw.sono_de : {}).slice(0, PLENTY)) {
+      const n = String(name).trim().slice(0, NAME);
       if (n && (v === false || (typeof v === "string" && /^[\w-]{1,64}$/.test(v)))) src[n] = v;
     }
     out.sono_de = Object.keys(src).length ? src : null;
@@ -103,7 +106,7 @@ function cleanApp(raw) {
   if ("memo_back" in raw) out.memo_back = Number.isInteger(raw.memo_back) && raw.memo_back >= 1 && raw.memo_back <= MEMO_BACK_MAX && raw.memo_back !== 3 ? raw.memo_back : null;
   if ("todo_hidden" in raw) {
     // to-do lists left out of the agenda (ResolvIA lists)
-    const ids = [...new Set((Array.isArray(raw.todo_hidden) ? raw.todo_hidden : []).filter((id) => /^todo\.[a-z0-9_]+$/.test(id)))].slice(0, 100);
+    const ids = [...new Set((Array.isArray(raw.todo_hidden) ? raw.todo_hidden : []).filter((id) => /^todo\.[a-z0-9_]+$/.test(id)))].slice(0, PLENTY);
     out.todo_hidden = ids.length ? ids : null;
   }
   if ("todo_off_calendar" in raw) out.todo_off_calendar = raw.todo_off_calendar ? true : null;
@@ -114,26 +117,7 @@ function cleanApp(raw) {
       const ids = Array.isArray(raw[k]) ? [...new Set(raw[k].filter((x) => typeof x === "string" && /^[a-z][a-z0-9-]{0,29}$/.test(x)))].slice(0, 30) : [];
       out[k] = ids.length ? ids : null;
     }
-  // Agora › Ordem dos cartões: {person (or "" without one): [card ids]}, each person their own
-  if ("now_order" in raw) {
-    const by = {};
-    const src = raw.now_order && typeof raw.now_order === "object" && !Array.isArray(raw.now_order) ? raw.now_order : {};
-    for (const [who, ids] of Object.entries(src).slice(0, 30)) {
-      const list = nowOrder(ids);
-      if (Array.isArray(ids) && ids.some((x) => NOW_CARDS.includes(x)) && list.join() !== NOW_CARDS.join()) by[String(who).slice(0, 60)] = list;
-    }
-    out.now_order = Object.keys(by).length ? by : null;
-  }
-  // Agora › Ordem dos cartões › Mostrar desligado: {person (or ""): [card ids]}, the cards each person hid
-  if ("now_hidden" in raw) {
-    const by = {};
-    const src = raw.now_hidden && typeof raw.now_hidden === "object" && !Array.isArray(raw.now_hidden) ? raw.now_hidden : {};
-    for (const [who, ids] of Object.entries(src).slice(0, 30)) {
-      const list = Array.isArray(ids) ? [...new Set(ids.filter((x) => NOW_CARDS.includes(x)))] : [];
-      if (list.length) by[String(who).slice(0, 60)] = list;
-    }
-    out.now_hidden = Object.keys(by).length ? by : null;
-  }
+  Object.assign(out, cleanCardOrder(raw)); // a ordem dos cartões do Agora e os escondidos, de cada pessoa
   // Agora also lists the pending tasks without a due date
   if ("todo_undated" in raw) out.todo_undated = raw.todo_undated ? true : null;
   // Novo › Tarefa also offers the lists of another person (De quem é)
@@ -149,8 +133,8 @@ function cleanApp(raw) {
   // Tarefas do ResolvIA: whose each list is ({"todo.tarefas_aurora": "Aurora"}); a list with an owner only shows to them
   if ("todo_owner" in raw) {
     const owners = {};
-    for (const [id, name] of Object.entries(raw.todo_owner && typeof raw.todo_owner === "object" ? raw.todo_owner : {}).slice(0, 100)) {
-      const n = String(name || "").trim().slice(0, 40);
+    for (const [id, name] of Object.entries(raw.todo_owner && typeof raw.todo_owner === "object" ? raw.todo_owner : {}).slice(0, PLENTY)) {
+      const n = String(name || "").trim().slice(0, NAME);
       if (/^todo\.[a-z0-9_]+$/.test(id) && n) owners[id] = n;
     }
     out.todo_owner = Object.keys(owners).length ? owners : null;
@@ -186,8 +170,10 @@ function cleanApp(raw) {
   if ("carros_on" in raw) out.carros_on = raw.carros_on === true ? true : null;
   if ("chuva_vespera" in raw) out.chuva_vespera = raw.chuva_vespera === true ? true : null;
   if ("chuva_hora" in raw) out.chuva_hora = keptHour("chuva", raw.chuva_hora).hora || null;
+  if ("nao_avisar" in raw) out.nao_avisar = cleanQuiet(raw.nao_avisar);
+  if ("tempo_cada" in raw) out.tempo_cada = readEvery(raw.tempo_cada) === READ_EVERY.base ? null : raw.tempo_cada; // de quantos em quantos minutos ler os avisos de tempestade
   if ("partes_do_dia" in raw) out.partes_do_dia = cleanDayParts(raw.partes_do_dia);
-  if ("inmet" in raw) out.inmet = stateCodeOf(raw.inmet) ? raw.inmet : null;
+  if ("inmet" in raw) out.inmet = cleanRegion(raw.inmet);
   if ("defesa" in raw) out.defesa = cleanTown(raw.defesa);
   if ("notebook_receitas" in raw) out.notebook_receitas = raw.notebook_receitas === true ? true : null;
   // Mais › Configurações › Integrações › Usar IA: off hides the AI import (and the server refuses to read with AI)
@@ -214,12 +200,12 @@ function cleanApp(raw) {
     // gets the alerts of one without a phone (none: Quem cuida). notify: a phone picked before 1.54.0, until
     // Home Assistant says whose it is (Home.migratePhones)
     const people = {};
-    for (const [name, v] of Object.entries(raw.people && typeof raw.people === "object" ? raw.people : {}).slice(0, 40)) {
-      const n = String(name).trim().slice(0, 40);
+    for (const [name, v] of Object.entries(raw.people && typeof raw.people === "object" ? raw.people : {}).slice(0, PLENTY)) {
+      const n = String(name).trim().slice(0, NAME);
       if (!n) continue;
       people[n] = {};
       if (v && NOTIFY_RE.test(v.notify || "")) people[n].notify = v.notify;
-      const care = v && typeof v.care === "string" ? v.care.trim().slice(0, 40) : "";
+      const care = v && typeof v.care === "string" ? v.care.trim().slice(0, NAME) : "";
       if (care) people[n].care = care;
       // a pet: takes medicines, but does not do chores nor play in the placar
       if (v && v.pet === true) people[n].pet = true;
@@ -241,7 +227,7 @@ function cleanApp(raw) {
   if ("score" in raw) {
     // Recompensas: who competes, how long a period is, and whether the result goes to the phones
     const a = raw.score && typeof raw.score === "object" ? raw.score : {};
-    const participants = [...new Set((Array.isArray(a.participants) ? a.participants : []).map((n) => String(n).trim().slice(0, 40)).filter(Boolean))];
+    const participants = [...new Set((Array.isArray(a.participants) ? a.participants : []).map((n) => String(n).trim().slice(0, NAME)).filter(Boolean))];
     const every = a.period === "outro" ? scoreEvery(a.every) : null; // O Outro do O placar fecha
     const allowance = cleanAllowance(a.mesada, participants);
     out.score = {
@@ -256,7 +242,7 @@ function cleanApp(raw) {
       // Lembrete do placar: once a day at this time ("20:00"), the points and who is ahead on the phones
       remind: /^([01]\d|2[0-3]):[0-5]\d$/.test(a.remind || "") ? a.remind : null,
       // to these players (Quem recebe, 1.65.0); null: everyone who plays
-      remind_to: Array.isArray(a.remind_to) ? [...new Set(a.remind_to.map((n) => String(n).trim().slice(0, 40)))].filter((n) => participants.includes(n)) : null,
+      remind_to: Array.isArray(a.remind_to) ? [...new Set(a.remind_to.map((n) => String(n).trim().slice(0, NAME)))].filter((n) => participants.includes(n)) : null,
       // Mesada pelos pontos: {on, pessoas: {Nome: {fixo, ponto}}}
       ...(allowance ? { mesada: allowance } : {}),
     };
@@ -264,11 +250,11 @@ function cleanApp(raw) {
   if ("demerits" in raw) {
     // Recompensas › Deméritos: what costs points ("Toalha molhada na cama", 5)
     const list = [];
-    for (const d of (Array.isArray(raw.demerits) ? raw.demerits : []).slice(0, 40)) {
+    for (const d of (Array.isArray(raw.demerits) ? raw.demerits : []).slice(0, PLENTY)) {
       if (!d || typeof d !== "object") continue;
-      const title = String(d.title || "").trim().slice(0, 80);
+      const title = String(d.title || "").trim().slice(0, NAME);
       const points = Math.round(Math.abs(Number(d.points) || 0));
-      if (!title || points < 1 || points > 1000) continue;
+      if (!title || points < 1 || points > POINTS_MAX) continue;
       const id = /^[a-z0-9]{4,16}$/.test(d.id || "") ? d.id : Math.random().toString(36).slice(2, 10);
       if (!list.some((x) => x.id === id)) list.push({ id, title, points });
     }
@@ -278,7 +264,7 @@ function cleanApp(raw) {
   if ("pagar_em" in raw) {
     const when = {};
     const src = raw.pagar_em && typeof raw.pagar_em === "object" && !Array.isArray(raw.pagar_em) ? raw.pagar_em : {};
-    for (const [id, day] of Object.entries(src).slice(0, 200)) if (/^[\w.:-]{1,80}$/.test(id) && YMD_RE.test(day || "")) when[id] = day;
+    for (const [id, day] of Object.entries(src).slice(0, PLENTY)) if (/^[\w.:-]{1,80}$/.test(id) && YMD_RE.test(day || "")) when[id] = day;
     out.pagar_em = Object.keys(when).length ? when : null;
   }
   if ("alerts" in raw) {
@@ -289,7 +275,7 @@ function cleanApp(raw) {
       late: Number.isInteger(late) && late >= 0 && late <= LATE_MAX ? late : 30,
       ...(snoozeOf(a.snooze) === SNOOZE.base ? {} : { snooze: a.snooze }), // o Adiar do remédio, em minutos
       // Quem cuida: people (a phone of before 1.54.0 until Home Assistant says whose it is)
-      caregivers: [...new Set((Array.isArray(a.caregivers) ? a.caregivers : []).map((t) => (typeof t === "string" ? t.trim().slice(0, 60) : "")).filter(Boolean))],
+      caregivers: [...new Set((Array.isArray(a.caregivers) ? a.caregivers : []).map((t) => (typeof t === "string" ? t.trim().slice(0, NAME) : "")).filter(Boolean))],
     };
   }
   return out;
@@ -309,7 +295,7 @@ const FRACS = [0.25, 0.5, 0.75];
 /** One part of a routine: {frac, entry (its points), by, points, at}. */
 function cleanPart(v) {
   if (!v || typeof v !== "object" || !FRACS.includes(v.frac) || !Number.isFinite(Date.parse(v.at))) return null;
-  return { frac: v.frac, entry: String(v.entry || "").slice(0, 700), by: String(v.by || "").slice(0, 60), points: Math.max(0, Math.min(1000, Math.round(Number(v.points) || 0))), at: v.at };
+  return { frac: v.frac, entry: String(v.entry || "").slice(0, 700), by: String(v.by || "").slice(0, NAME), points: Math.max(0, Math.min(POINTS_MAX, Math.round(Number(v.points) || 0))), at: v.at };
 }
 
 /** What was done of a routine so far: {done (0.25 to 0.75), list: [parts]}; null when nothing (or all). */
@@ -401,7 +387,7 @@ function normalize(raw, strict = false) {
     if (x) out.vez[id.slice(0, 600)] = x;
   }
   if (YMD_RE.test(raw.uma_vez || "")) out.uma_vez = raw.uma_vez;
-  if (Array.isArray(raw.gente)) out.gente = raw.gente.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim().slice(0, 60)).slice(-MAX_FOLKS);
+  if (Array.isArray(raw.gente)) out.gente = raw.gente.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim().slice(0, NAME)).slice(-MAX_FOLKS);
   const sc = obj(raw.score);
   out.score = {
     entries: Array.isArray(sc.entries) ? sc.entries.filter((e) => e && e.key && Number.isFinite(Date.parse(e.at)) && typeof e.who === "string") : [],
@@ -675,7 +661,7 @@ export class Store extends StoreBase {
   setCheck(key, value) {
     if (typeof key !== "string" || !key || key.length > 600) fail("item inválido");
     if (value) {
-      const c = { at: value.at || new Date().toISOString(), by: String(value.by || "").slice(0, 60), kind: String(value.kind || "").slice(0, 20) };
+      const c = { at: value.at || new Date().toISOString(), by: String(value.by || "").slice(0, NAME), kind: String(value.kind || "").slice(0, 20) };
       // Feita no ResolvIA com este app fechado: at é quando foi feita, e visto, quando chegou aqui
       if (Number.isFinite(Date.parse(value.visto))) c.visto = String(value.visto).slice(0, 40);
       // Pular: not done this time (no points)
@@ -694,7 +680,7 @@ export class Store extends StoreBase {
         // The date it went to and whose it is (to find the one created again); the day it was due, when the calendar had left it on the day it was
         // done; a copy left behind, that only left the calendar
         if (m.next) c.moved.next = String(m.next).slice(0, 10);
-        if (typeof m.who === "string") c.moved.who = m.who.slice(0, 60);
+        if (typeof m.who === "string") c.moved.who = m.who.slice(0, NAME);
         if (m.due) c.moved.due = String(m.due).slice(0, 10);
         if (m.copy) c.moved.copy = true;
       }
@@ -867,7 +853,7 @@ export class Store extends StoreBase {
   addPoints(entry, why = "") {
     const sc = this.data.score;
     const old = sc.entries.find((e) => e.key === entry.key);
-    const e = { key: String(entry.key).slice(0, 600), at: entry.at || new Date().toISOString(), who: String(entry.who).slice(0, 40), points: Math.max(-1000, Math.min(1000, Math.round(Number(entry.points) || 0))), title: String(entry.title || "").slice(0, 120), kind: String(entry.kind || "").slice(0, 20) };
+    const e = { key: String(entry.key).slice(0, 600), at: entry.at || new Date().toISOString(), who: String(entry.who).slice(0, NAME), points: Math.max(-POINTS_MAX, Math.min(POINTS_MAX, Math.round(Number(entry.points) || 0))), title: String(entry.title || "").slice(0, 120), kind: String(entry.kind || "").slice(0, 20) };
     sc.entries = sc.entries.filter((x) => x.key !== entry.key);
     sc.entries.push(e);
     const base = { key: e.key, who: e.who, title: e.title, kind: e.kind };
@@ -953,7 +939,7 @@ export class Store extends StoreBase {
     else delete sc.rewards[periodKey];
     const map = {};
     for (const [name, text] of Object.entries(per && typeof per === "object" ? per : {})) {
-      const n = String(name).trim().slice(0, 40);
+      const n = String(name).trim().slice(0, NAME);
       const v = String(text || "").trim().slice(0, 200);
       if (n && v) map[n] = v;
     }

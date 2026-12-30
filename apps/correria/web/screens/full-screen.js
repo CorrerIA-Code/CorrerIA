@@ -101,8 +101,8 @@ export function fsListen(q) {
   try { FS_USAGE.forEach(t => q.contentWindow.addEventListener(t, fsTouch, { capture: true, passive: true })); } catch { /* fechou */ }
 }
 async function fsCheck() {
-  const min = (S.e && S.e.chrome && S.e.chrome.minutos) || 20, isValid = () => YT.aberto && ytChrome() && YT.nv && YT.nv.fase === 'pronto';
-  if (!isValid() || Date.now() - fsTouched < min * 60000) return;
+  const C = (S.e && S.e.chrome) || {}, min = Number.isInteger(C.minutos) ? C.minutos : 20, isValid = () => YT.aberto && ytChrome() && YT.nv && YT.nv.fase === 'pronto';
+  if (!min || !isValid() || Date.now() - fsTouched < min * 60000) return;
   let r;
   try { r = await askFor('chrome?tocando=1'); } catch { return; }
   if (r.tocando) return fsTouch();

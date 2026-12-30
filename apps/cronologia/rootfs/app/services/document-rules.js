@@ -3,6 +3,7 @@
 import { brDate, daysUntil } from "./vaccine-rules.js";
 import { foldTrim } from "../shared/text.js";
 import { DAYS_BEFORE } from "./house-hours.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 export const KINDS = {
   habilitacao: { nome: "Habilitação", icone: "car" },
@@ -18,7 +19,7 @@ export const kindsOf = (pet) => (pet ? OF_PET : Object.keys(KINDS));
 export const withName = (t) => ["visto", "seguro", "outro"].includes(t);
 /** A tela pede para renovar com tantos dias. */
 export const BEFORE = 30;
-export const MAX_DOCS = 30;
+export const MAX_DOCS = PLENTY;
 export const KEY = "documento"; // a dos Anexos: «documento|<id>»
 const SLACK = 2; // o app desligado no dia do aviso: ele vale por mais dois (a marca de enviado dura 3 dias: store.js, prune)
 

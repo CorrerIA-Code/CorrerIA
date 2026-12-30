@@ -106,7 +106,7 @@ class TestProvider(WithOpenAI, unittest.TestCase):
         self.assertEqual(P.generate_chatgpt(CHATGPT, "gpt-6.2-sol", "Diga olá"),
                          ("Olá, Beto.", {"entrada": 200, "saida": 200, "cache_lida": 700, "cache_gravada": 100, "buscas": 0, "modelo": "gpt-6.2-sol"}, "gpt-6.2-sol"))
         c = srv.bodies()[0]
-        self.assertEqual((c["model"], c["store"], c["reasoning"], c["max_output_tokens"]), ("gpt-6.2-sol", False, {"effort": "medium"}, P.MAX_TOKENS))
+        self.assertEqual((c["model"], c["store"], c["reasoning"], c["max_output_tokens"]), ("gpt-6.2-sol", False, {"effort": "medium"}, P.max_tokens()))
         self.assertEqual(c["input"], [{"role": "user", "content": [{"type": "input_text", "text": "Diga olá"}]}])
         for k in ("temperature", "top_p", "tools", "text"):
             self.assertNotIn(k, c)
@@ -346,7 +346,7 @@ class TestConversation(WithOpenAI, TD.Base):
         r = self.answer("quanto tenho de contas hoje?")
         self.assertEqual((r["resposta"], self.app.done[-1]["nome"]), ("Hoje são 3 contas, R$ 120,00.", "resumo"))
         c1, c2 = srv.bodies()
-        self.assertEqual((c1["store"], c1["reasoning"], c1["max_output_tokens"]), (False, {"effort": "medium"}, P.MAX_TOKENS))
+        self.assertEqual((c1["store"], c1["reasoning"], c1["max_output_tokens"]), (False, {"effort": "medium"}, P.max_tokens()))
         for k in ("temperature", "top_p", "tool_choice", "stream", "previous_response_id", "max_tool_calls"):
             self.assertNotIn(k, c1)
         # a busca de ferramentas, a web (tela), uma à vista e as outras escondidas no grupo do app

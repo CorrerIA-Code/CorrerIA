@@ -158,7 +158,7 @@ export const PeopleMixin = (Base) =>
           <span class="flabel">Alergias${spoken.length ? html`<span class="fl-val">· ${spoken.join(", ")}</span>` : nothing}</span>
           <div class="chip-row">${ALLERGIES.map(([id, name, ic]) => html`<button type="button" class="pick ${has.includes(id) ? "on" : ""}" aria-pressed=${has.includes(id) ? "true" : "false"} @click=${() => plays(id)}>${icon(ic)}${name}</button>`)}
             <button type="button" class="pick ${f.outra ? "on" : ""}" aria-pressed=${f.outra ? "true" : "false"} @click=${() => this._setForm({ outra: !f.outra })}>${icon("pencil")}Outra</button></div>
-          ${f.outra ? html`<input type="text" maxlength="160" aria-label="Outra alergia" placeholder="Ex.: Kiwi, corante" .value=${f.alergia_outra} @input=${(e) => this._setForm({ alergia_outra: e.target.value })} />` : nothing}
+          ${f.outra ? html`<input type="text" maxlength="200" aria-label="Outra alergia" placeholder="Ex.: Kiwi, corante" .value=${f.alergia_outra} @input=${(e) => this._setForm({ alergia_outra: e.target.value })} />` : nothing}
           <span class="field-hint">${icon("info")}<span>O EconomIA avisa quando um item da lista de compras tem o que ${clip(f.name, 24)} não pode.</span></span>
         </div>`;
     }
@@ -209,7 +209,7 @@ export const PeopleMixin = (Base) =>
               </div>`
           : html`<label class="field">
           <span class="flabel">Nome</span>
-          <textarea class="ev-title-input grow" rows="1" maxlength="40" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name || ""} placeholder=${f.pet ? "Ex.: Rex" : "Ex.: Ana"}
+          <textarea class="ev-title-input grow" rows="1" maxlength="200" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name || ""} placeholder=${f.pet ? "Ex.: Rex" : "Ex.: Ana"}
             @input=${(e) => this._setForm({ name: e.target.value })}
             @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._savePerson())}></textarea>
         </label>

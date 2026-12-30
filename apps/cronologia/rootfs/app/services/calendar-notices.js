@@ -7,11 +7,12 @@ import { parseKind, occurrenceKey, personCalendar, foldText } from "./kinds.js";
 import { HOUR_OF_DAY, cleanBefore, jaAvisa } from "./notify-before.js";
 import { actor } from "../helpers/actor.js";
 import { msFrom, dayOf } from "../data/series.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 const DAY = 86400000;
 const CREATE = 1;
-const AFTER = 3 * 3600000; // o «no dia», às 9h, ainda sai até o meio-dia (o app podia estar desligado)
-const MAX = 500; // de quantos compromissos o app guarda o aviso
+const AFTER = 3 * 3600000; // o «na hora» de um compromisso com hora ainda sai por este tempo (o app podia estar desligado)
+const MAX = PLENTY; // de quantos compromissos o app guarda o aviso
 const NO = -1; // só este dia da série, sem aviso
 const WEEK = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -141,7 +142,8 @@ export class CalendarNotifies {
         if (!a || parseKind(raw.description)) continue;
         const key = occurrenceKey(cal, raw);
         const when = accountOf(raw) - a.min * 60000;
-        const runsOut = accountOf(raw) + (a.min ? 0 : AFTER);
+        // o «no dia» de um compromisso de dia todo sai até o fim do dia
+        const runsOut = a.min ? accountOf(raw) : dayOnly(raw.start) ? msFrom(raw.start) + DAY : accountOf(raw) + AFTER;
         // o aviso posto depois da hora dele não toca na hora de salvar
         if (now < when || now >= runsOut || Date.parse(a.em) > when) continue;
         if ((this.store.data.sent[key] || {}).antes || this.store.data.checks[key]) continue;

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.196.3
+
+- **Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.
+
 ## 1.196.2
 
 - **Conversa**: com o **Anexar** aberto, a frase de cima aparece inteira.

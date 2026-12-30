@@ -3,6 +3,7 @@
 import { newIdFor } from "./document-rules.js";
 import { findCar, withReading, odometers, readingAge, kmFromState, kmOnDay, cleanCars, cleanLeft, MAX_CARS, whereToPut, byTime, nextTime, pace, lastReading, STALE_ITEM } from "./car-rules.js";
 import { eachLabel, foldText, movedTo, ymdOf } from "./kinds.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const F_UPDATE = 4; // o calendário deixa mudar um evento
 const AGAIN = 60 * 60000;
@@ -41,7 +42,7 @@ export class Cars {
 
   /** Um carro novo ou mudado: {id?, nome, sensor, por_mes, km?}; km: o do painel hoje. Devolve o carro. */
   async salva(v, now = Date.now()) {
-    const name = String((v && v.nome) || "").replace(/[\s;:]+/g, " ").trim().slice(0, 40);
+    const name = String((v && v.nome) || "").replace(/[\s;:]+/g, " ").trim().slice(0, NAME);
     if (!name) throw new Error("Escreva o nome do carro.");
     const was = v.id ? this.de(v.id) : null;
     const isEqual = findCar(this.todos.map((c) => ({ nome: c.nome, id: c.id })), name);
@@ -275,7 +276,6 @@ export class Cars {
       const age = readingAge(c, today);
       return {
         ...c,
-        leituras: c.leituras.slice(-60),
         km: u ? u.km : null,
         em: u ? u.em : null,
         porMes: r.porMes,

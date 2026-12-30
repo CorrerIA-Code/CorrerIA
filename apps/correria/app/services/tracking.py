@@ -7,14 +7,12 @@ import re
 import zlib
 from datetime import datetime, timedelta
 
-from services import parcel_rules
+from services import parcel_rules, quiet_hours
 from services import tracking_codes
 
-MAX_EVENTS = 60
 QUIET_DAYS = 30  # sem notícia por tantos dias, para de perguntar
 KEPT_DAYS = 90  # e a encomenda parada sai da lista
-WAKES, SLEEPS = 7, 22  # as horas em que pergunta e avisa
-HOURS = 4  # entre uma pergunta e outra: 7h, 11h, 15h e 19h
+HOURS = 4  # entre uma pergunta e outra, fora das horas de silêncio da casa (quiet_hours.py)
 RESERVE = 100  # as consultas do mês guardadas para o Atualizar agora
 MANUAL_GAP = 60  # segundos: dois toques seguidos não gastam duas consultas
 SITUATION = {"pending": "comprada", "collected": "a_caminho", "in_transit": "a_caminho", "out_for_delivery": "saiu", "available_for_pickup": "retirar", "tax": "imposto",
@@ -53,8 +51,6 @@ def read_events(answer):
     """[{quando, texto, onde, situacao}], do mais antigo para o mais novo. O primeiro do plano grátis é o crédito deles: fica como veio, só
     com a marca credito. É o único sem nada da transportadora; o que ela disse e eles não traduziram vem com o código dela."""
     events = [e for e in answer.get("events") or [] if isinstance(e, dict) and _text(e.get("description"))] if isinstance(answer.get("events"), list) else []
-    if len(events) > MAX_EVENTS:
-        events = [events[0], *events[1 - MAX_EVENTS:]]
     out = []
     for i, e in enumerate(events):
         when, credit = local_time(e.get("timestamp")), i == 0 and e.get("status") == "unknown" and not any(e.get(k) for k in ("courier_status_code", "courier_status_label", "location"))
@@ -135,20 +131,20 @@ def hours_between(followed, quota, now):
     if not quota or not quota["volta"] or now >= quota["volta"]:
         return HOURS
     a_day = max(1, (quota["resta"] - reserve_of(quota)) / max(1, (quota["volta"] - now) / 86400))
-    return min(24, max(HOURS, (SLEEPS - WAKES) * followed / a_day))
+    return min(24, max(HOURS, quiet_hours.awake_hours() * followed / a_day))
 
 
 def next_time(parcel, now, hours=HOURS):
-    """A próxima pergunta: a que saiu para entrega, em uma hora; as outras, em `hours`. De noite, fica para a manhã seguinte, com alguns
+    """A próxima pergunta: a que saiu para entrega, em uma hora; as outras, em `hours`. No silêncio da casa, fica para quando ele acaba, com alguns
     minutos de diferença entre as encomendas."""
     when = now + timedelta(hours=1 if parcel["situacao"] == "saiu" and parcel["saiu"] == now.date().isoformat() else hours)
-    if WAKES <= when.hour < SLEEPS:
+    if not quiet_hours.is_quiet(when):
         return when
-    return (when + timedelta(days=1 if when.hour >= SLEEPS else 0)).replace(hour=WAKES, minute=zlib.crc32(parcel["id"].encode()) % 40, second=0, microsecond=0)
+    return quiet_hours.next_awake(when) + timedelta(minutes=zlib.crc32(parcel["id"].encode()) % 40)
 
 
 def is_awake(now):
-    return WAKES <= now.hour < SLEEPS
+    return not quiet_hours.is_quiet(now)
 
 
 # ------------------------------------------------------------ junto com as dos e-mails

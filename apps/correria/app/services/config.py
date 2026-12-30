@@ -12,7 +12,7 @@ from datetime import datetime
 from integrations import crawl4ai
 from integrations import echo_devices
 from integrations import house_speakers
-from ai import central
+from ai import answer_care, central
 from services import arrival_rules
 from services import alarm_clock
 from integrations import mcp_client
@@ -31,7 +31,7 @@ import context
 from data import backup, store
 from integrations import alexa_devices, browser_bridge, sensors
 from services import from_phone, home_alerts, notices, public_door, round_steps, telegram_inbox
-from services import number_options
+from services import number_options, quiet_hours
 from services.number_options import NUMBERS
 from shared import house_numbers
 import settings
@@ -188,6 +188,10 @@ def _config_of(c):
            # A IA é o básico daqui (a Conversa e o WhatsApp), ligada de início; o conector MCP e a Tela cheia não dependem dela
            "ia_on": c.get("ia_on") is not False,
            # As conversas paradas há mais de tantos dias saem sozinhas (0: nunca; 30 de início)
+           "capricho": c["capricho"] if c.get("capricho") in answer_care.CARES else "medio",  # quanto a IA pensa antes de responder
+           # O Não avisar entre, para o CorrerIA e o CronologIA (services/quiet_hours.py)
+           **({"quieto_de": c["quieto_de"], "quieto_ate": c["quieto_ate"]} if all(isinstance(c.get(k), str) and (c[k] == "" or house_speakers.HOUR.fullmatch(c[k])) for k in ("quieto_de", "quieto_ate"))
+              else {"quieto_de": quiet_hours.FROM, "quieto_ate": quiet_hours.UNTIL}),
            # Os números que a casa escolhe nas Opções (services/number_options.py)
            "numeros": {k: house_numbers.get(NUMBERS, c.get("numeros") if isinstance(c.get("numeros"), dict) else {}, k) for k in NUMBERS},
            "apagar_dias": c.get("apagar_dias") if integer(c.get("apagar_dias"), 0, settings.DELETE_MAX) else 30,
@@ -361,6 +365,10 @@ def save_config(body):
             if not integer(body.get("recolher"), 1, settings.COLLECT_MAX):
                 raise ValueError(f"De 1 a {settings.COLLECT_MAX} minutos.")
             c["recolher"] = body.get("recolher")
+        if "capricho" in body:
+            if body["capricho"] not in answer_care.CARES:
+                raise ValueError("Capricho da resposta: " + ", ".join(answer_care.CARES) + ".")
+            c["capricho"] = body["capricho"]
         if "numeros" in body:
             c["numeros"] = dict(c["numeros"])
             for k, v in (body["numeros"] if isinstance(body["numeros"], dict) else {"": None}).items():
@@ -420,11 +428,12 @@ def save_config(body):
             if not isinstance(v, list) or not all(x in house_speakers.KINDS for x in v):
                 raise ValueError("O que falar: " + ", ".join(house_speakers.KINDS) + ".")
             c["falar_que"] = [t for t in house_speakers.KINDS if t in v]
-        if "falar_de" in body or "falar_ate" in body:  # os dois juntos; vazios, sem silêncio
-            src, until = str(body.get("falar_de") or ""), str(body.get("falar_ate") or "")
-            if (src or until) and not (house_speakers.HOUR.fullmatch(src) and house_speakers.HOUR.fullmatch(until) and src != until):
-                raise ValueError("O horário de silêncio vai de uma hora até outra, como 22:00 e 07:00.")
-            c["falar_de"], c["falar_ate"] = src, until
+        for key in ("falar", "quieto"):  # o silêncio das caixas e o Não avisar entre: os dois juntos; vazios, sem silêncio
+            if f"{key}_de" in body or f"{key}_ate" in body:
+                src, until = str(body.get(f"{key}_de") or ""), str(body.get(f"{key}_ate") or "")
+                if (src or until) and not (house_speakers.HOUR.fullmatch(src) and house_speakers.HOUR.fullmatch(until) and src != until):
+                    raise ValueError("O horário de silêncio vai de uma hora até outra, como 22:00 e 07:00.")
+                c[f"{key}_de"], c[f"{key}_ate"] = src, until
         for k in ("resumo_para", "ronda_para", "modelo_para", "saiu_para", "desp_para"):  # quem recebe cada aviso; O do modelo novo; O de quem saiu
             if k in body:
                 to = body[k]
@@ -550,7 +559,9 @@ def save_config(body):
             context.MODELS.delete(prov)
         elif f"{prov}_modelo" in body:
             context.MODELS.chose(prov)
-    if "numeros" in body:
+    if "capricho" in body:
+        answer_care.use_care(c["capricho"])
+    if "numeros" in body or "quieto_de" in body:
         number_options.publish(c)
     if "apagar_dias" in body:  # As velhas saem na hora, com uma versão guardada antes
         if screen_chat.count_stale():

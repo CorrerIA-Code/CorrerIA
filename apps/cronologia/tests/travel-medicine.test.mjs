@@ -233,7 +233,7 @@ describe("o que fica guardado", () => {
     });
     assert.deepEqual(r, { [`${CAL}|a`]: right, [`${CAL}|b|v`]: { de: "2027-01-22", ate: "2027-01-29", vez: true, reserva: RESERVE, na: {} }, [OUT_MARK]: right });
     assert.deepEqual([cleanSuitcases(null), cleanSuitcases([1]), cleanSuitcases("x")], [{}, {}, {}]);
-    assert.equal(Object.keys(cleanSuitcases(Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`${CAL}|${i}`, right])))).length, 40);
+    assert.equal(Object.keys(cleanSuitcases(Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`${CAL}|${i}`, right])))).length, 50);
     assert.deepEqual(BOOKINGS, [0, 1, 2, 3]);
   });
   it("segue o compromisso quando o calendário troca o uid; as dos Dias fora ficam", () => {
@@ -276,11 +276,11 @@ describe("a mala de cada viagem", () => {
     assert.throws(() => m.guarda(v, { reserva: 31 }), /de 0 a 30 dias/);
     assert.throws(() => m.guarda(v, { reserva: 1.5 }), { code: "invalid_format" });
   });
-  it("a vez de uma série tem a mala dela, e passam 40 no máximo", () => {
+  it("a vez de uma série tem a mala dela, e nenhuma some", () => {
     const { m, store } = home();
     for (let i = 0; i < 42; i++) m.guarda(m.ofEvent(CAL, { ...BEACH, recurrence_id: `v${i}` }), { reserva: 1 });
     const l = Object.keys(store.data.malas);
-    assert.deepEqual([l.length, l[0], store.data.malas[l[0]].vez], [40, `${CAL}|p1|v2`, true]);
+    assert.deepEqual([l.length, l[0], store.data.malas[l[0]].vez], [42, `${CAL}|p1|v0`, true]);
   });
   it("os Dias fora: o nome, o período, e outras férias começam do zero", () => {
     const { m, store, home: house } = home({ away: { from: "2027-01-20", to: "2027-01-31", ferias: true } });

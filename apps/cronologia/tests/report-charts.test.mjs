@@ -429,7 +429,7 @@ test("renderCronologiaGraficos e renderCronologiaRelatorio cobrem filtros, estad
     endYmd: "2026-12-08",
     dias: 8,
   });
-  assert.equal(repExtra.compromissos.length, 120);
+  assert.equal(repExtra.compromissos.length, repExtra.compromissosTotal, "o relatório lista todos");
   assert.equal(repExtra.compromissosTotal, 126);
   assert.equal(cronologiaReportPdf(repExtra).subarray(0, 5).toString("ascii"), "%PDF-");
 

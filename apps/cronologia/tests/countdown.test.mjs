@@ -36,7 +36,7 @@ describe("a frase e a figura", () => {
   it("o que está nos dados é conferido campo a campo", () => {
     const correct = { nome: "Praia", data: "2027-01-22", figura: "praia" };
     const r = cleanCounts({ [`${CAL}|a`]: { ...correct, nome: "  Praia  ", lixo: 1 }, ruim: correct, [`${CAL}|b`]: { ...correct, data: "x" }, [`${CAL}|c|v`]: { data: "2027-02-01", figura: "zzz", vez: true, sumiu: true }, [`${CAL}|d`]: correct, [`${CAL}|e`]: correct });
-    assert.deepEqual(r, { [`${CAL}|a`]: correct, [`${CAL}|c|v`]: { nome: "Compromisso", data: "2027-02-01", figura: "especial", vez: true, sumiu: true }, [`${CAL}|d`]: correct });
+    assert.deepEqual(r, { [`${CAL}|a`]: correct, [`${CAL}|c|v`]: { nome: "Compromisso", data: "2027-02-01", figura: "especial", vez: true, sumiu: true }, [`${CAL}|d`]: correct, [`${CAL}|e`]: correct });
     assert.deepEqual([cleanCounts(null), cleanCounts([1])], [{}, {}]);
   });
   it("segue o compromisso quando o calendário troca o uid", () => {
@@ -64,7 +64,7 @@ describe("contar os dias", () => {
     assert.equal(c.indice().length, 2);
     assert.throws(() => c.tira(k), { code: "not_found" });
   });
-  it("recusa: desligado, o quarto, o que passou, o que não está na agenda e o que não é compromisso", () => {
+  it("recusa: desligado, o que passou, o que não está na agenda e o que não é compromisso", () => {
     const { c, store, dia: day } = home({ on: false });
     assert.throws(() => c.put(BEACH, { cal: CAL }), { code: "contagem_off" });
     assert.deepEqual(c.indice(), []);
@@ -73,10 +73,10 @@ describe("contar os dias", () => {
     assert.throws(() => c.put({ ...BEACH, start: "2027-01-09" }, { cal: CAL }), { code: "passou" });
     assert.throws(() => c.put({ ...BEACH, description: "#remedio" }, { cal: CAL }), { code: "invalid_format" });
     for (const n of [1, 2, 3]) c.put({ uid: `u${n}`, summary: `Festa ${n}`, start: `2027-01-1${n}` }, { cal: CAL });
-    assert.throws(() => c.put(BEACH, { cal: CAL }), (e) => e.code === "cheio" && /Até 3 contagens\. Pare uma antes: Festa 1, Festa 2, Festa 3\./.test(e.message));
-    day("2027-01-12");
     c.put(BEACH, { cal: CAL });
-    assert.deepEqual(c.indice().map((x) => x.nome), ["Festa 2", "Festa 3", "Viagem para a praia"], "a que passou dá o lugar");
+    assert.equal(c.indice().length, 4, "quantas quiser");
+    day("2027-01-12");
+    assert.deepEqual(c.indice().map((x) => x.nome), ["Festa 2", "Festa 3", "Viagem para a praia"], "a que passou sai");
   });
   it("o compromisso muda de dia e de nome, e a contagem muda junto; no dia seguinte, sai", () => {
     const { c, store, home: house, dia: day } = home();

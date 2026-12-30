@@ -32,6 +32,7 @@ import { MaintenanceDone } from "./maintenance-done.js";
 import { Points } from "./points.js";
 import { BringFromResolvia } from "./bring-from-resolvia.js";
 import { HouseSensors } from "../integrations/house-sensors.js";
+import { quietOf } from "./house-hours.js";
 
 export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(MaintenanceDone(Points(BringFromResolvia(HouseSensors(Object)))))))) {
   constructor({ ha, store, log, rest, token, calState, calReg, gerencia, odisseia, todos: allItems, onChange, pausaLonge: awayPause }) {
@@ -77,6 +78,7 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
     this.aparelhos = new Devices({ ha, store, log, home: this });
     // A chuva nos compromissos e os avisos do INMET
     this.tempo = new Weather({ store, log, home: this });
+    this.escolhas = null; // o que a casa escolheu no CorrerIA (integrations/house-choices.js); o server.js dá
     this.persons = new Map(); // person.x -> {id, name, trackers}
     this.targets = new Set(); // mobile_app_x
     this.trackerDevices = null; // device_tracker.x -> {name, mobile}: from the registries (null: by the id)
@@ -153,6 +155,13 @@ export class Home extends People(CalendarIndex(PhoneNotices(MarkDone(Maintenance
     if (this.ha.ready) this.documentos.tick().catch((err) => this.log.warn(`Documentos: ${err.message}`));
     if (this.ha.ready) this.tempo.tick().catch((err) => this.log.warn(`Tempo: ${err.message}`));
     this.scoreReminder().catch((err) => this.log.warn(`Lembrete do placar: ${err.message}`));
+  }
+
+  /** O Não avisar entre em uso: {de, ate, correria?}. */
+  naoAvisar() {
+    const there = this.escolhas ? this.escolhas.read().nao_avisar : null;
+    const quiet = quietOf(there, this.store.data.app.nao_avisar);
+    return { de: quiet.de, ate: quiet.ate, ...(quiet === there ? { correria: true } : {}) };
   }
 
   onAction(data, context = null) {

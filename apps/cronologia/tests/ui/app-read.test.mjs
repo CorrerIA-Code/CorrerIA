@@ -127,6 +127,28 @@ describe("Ler com IA › Colar mensagem", () => {
     await until(() => app._form.error === "Algo deu errado");
   });
 
+  it("the AI stopped halfway: what it read is there, and Ler o resto goes on from the photo where it stopped", async () => {
+    const app = await open();
+    app._ai = { ...app._ai, ready: true };
+    app._openImport("text");
+    const asked = [];
+    const event = (title) => ({ title, date: "2026-12-04", start: "15:00", end: "", end_date: "", location: "", notes: "", repeat: "" });
+    app.api.extract = async ({ images }) => {
+      asked.push(images.map((x) => x.data));
+      if (asked.length === 2) throw new Error("A IA não respondeu");
+      return asked.length === 1 ? { events: [event("Jogo 1")], fotos_resto: 2 } : { events: [event("Jogo 2")] };
+    };
+    await app._runExtract({ images: ["a", "b", "c"].map((data) => ({ data, mime: "image/png" })) });
+    assert.deepEqual([app._form.step, app._form.items.length, app._form.rest.images.length], ["review", 1, 2]);
+    assert.match(text(app._renderSheet()), /A IA parou no meio, e falta um pedaço\. Ler o resto/);
+    app._readRest();
+    await until(() => app._form.note === "A IA não respondeu");
+    assert.equal(app._form.rest.images.length, 2, "falhou de novo: dá para tentar outra vez");
+    app._readRest();
+    await until(() => app._form.items.length === 2);
+    assert.deepEqual([asked, app._form.rest, app._form.items.map((x) => x.title)], [[["a", "b", "c"], ["b", "c"], ["b", "c"]], null, ["Jogo 1", "Jogo 2"]]);
+  });
+
   it("closed in the middle of the reading: what comes back later is not shown", async () => {
     const app = await open();
     app._ai = { ...app._ai, ready: true };

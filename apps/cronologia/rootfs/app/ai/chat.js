@@ -9,8 +9,8 @@ import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 import { cleanMessages, isDate, oneLine, whenText } from "../shared/chat-text.js";
 
-const MAX_ROWS = 120;
-export const MAX_ACTIONS = 10;
+const MAX_ROWS = 2_000;
+export const MAX_ACTIONS = 500;
 
 const isTime = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const num = (v) => (Number.isFinite(v) ? v : null);
@@ -47,26 +47,26 @@ export function cleanChat(raw) {
   const context = {
     tela: oneLine(c.tela, 160),
     criar: c.criar === true,
-    agenda: rows(c.agenda, 160, (e) => ({ titulo: oneLine(e.titulo, 160), data: isDate(e.data) ? e.data : null, inicio: isTime(e.inicio) ? e.inicio : null, fim: isTime(e.fim) ? e.fim : null, calendario: oneLine(e.calendario, 60), de: oneLine(e.de, 60), local: oneLine(e.local, 120), notas: oneLine(e.notas, 200) })).filter((e) => e.titulo && e.data),
+    agenda: rows(c.agenda, MAX_ROWS, (e) => ({ titulo: oneLine(e.titulo, 160), data: isDate(e.data) ? e.data : null, inicio: isTime(e.inicio) ? e.inicio : null, fim: isTime(e.fim) ? e.fim : null, calendario: oneLine(e.calendario, 60), de: oneLine(e.de, 60), local: oneLine(e.local, 120), notas: oneLine(e.notas, 200) })).filter((e) => e.titulo && e.data),
     rotinas: rows(c.rotinas, MAX_ROWS, (x) => ({ id: typeof x.id === "string" && KEY.test(x.id) ? x.id : null, nome: oneLine(x.nome, 160), feito: x.feito === true, pulada: x.pulada === true, periodo: oneLine(x.periodo, 20), hora: isTime(x.hora) ? x.hora : null, quem: oneLine(x.quem, 60), pontos: Math.max(0, Math.min(999, Math.round(num(x.pontos) || 0))), atrasada: x.atrasada === true })).filter((x) => x.nome),
     remedios: rows(c.remedios, MAX_ROWS, (x) => ({ id: typeof x.id === "string" && KEY.test(x.id) ? x.id : null, nome: oneLine(x.nome, 160), hora: isTime(x.hora) ? x.hora : null, quem: oneLine(x.quem, 60), dose: oneLine(x.dose, 80), estado: oneLine(x.estado, 20), resta: oneLine(x.resta, 90) })).filter((x) => x.nome),
-    contas: rows(c.contas, 60, (x) => ({ nome: oneLine(x.nome, 160), valor: num(x.valor), vence: isDate(x.vence) ? x.vence : null, atrasada: x.atrasada === true })).filter((x) => x.nome),
-    manutencao: rows(c.manutencao, 60, (x) => ({ nome: oneLine(x.nome, 160), vence: isDate(x.vence) ? x.vence : null, estado: oneLine(x.estado, 20) })).filter((x) => x.nome),
-    placar: rows(c.placar, 20, (x) => ({ pessoa: oneLine(x.pessoa, 60), pontos: Math.round(num(x.pontos) || 0) })).filter((x) => x.pessoa),
+    contas: rows(c.contas, MAX_ROWS, (x) => ({ nome: oneLine(x.nome, 160), valor: num(x.valor), vence: isDate(x.vence) ? x.vence : null, atrasada: x.atrasada === true })).filter((x) => x.nome),
+    manutencao: rows(c.manutencao, MAX_ROWS, (x) => ({ nome: oneLine(x.nome, 160), vence: isDate(x.vence) ? x.vence : null, estado: oneLine(x.estado, 20) })).filter((x) => x.nome),
+    placar: rows(c.placar, MAX_ROWS, (x) => ({ pessoa: oneLine(x.pessoa, 60), pontos: Math.round(num(x.pontos) || 0) })).filter((x) => x.pessoa),
     tarefas: rows(c.tarefas, MAX_ROWS, (x) => ({ nome: oneLine(x.nome, 160), lista: oneLine(x.lista, 60), prazo: isDate(x.prazo) ? x.prazo : null, atrasada: x.atrasada === true })).filter((x) => x.nome),
   };
   // O que está livre para todos em cada dia, já calculado pela tela
   context.livres = rows(c.livres, 31, (x) => ({ data: isDate(x.data) ? x.data : null, livre: oneLine(x.livre, 200) })).filter((x) => x.data);
   // Who uses the app now, the catalog, the scoreboard in full and the people (and pets) of the house
   context.eu = oneLine(c.eu, 80);
-  context.cadastros = rows(c.cadastros, 200, (x) => ({ tipo: oneLine(x.tipo, 20), nome: oneLine(x.nome, 160), quem: oneLine(x.quem, 200), quando: oneLine(x.quando, 40), repete: oneLine(x.repete, 80), proxima: isDate(x.proxima) ? x.proxima : null, dose: oneLine(x.dose, 60), resta: oneLine(x.resta, 90), valor: num(x.valor), atrasada: x.atrasada === true })).filter((x) => x.nome);
+  context.cadastros = rows(c.cadastros, MAX_ROWS, (x) => ({ tipo: oneLine(x.tipo, 20), nome: oneLine(x.nome, 160), quem: oneLine(x.quem, 200), quando: oneLine(x.quando, 40), repete: oneLine(x.repete, 80), proxima: isDate(x.proxima) ? x.proxima : null, dose: oneLine(x.dose, 60), resta: oneLine(x.resta, 90), valor: num(x.valor), atrasada: x.atrasada === true })).filter((x) => x.nome);
   const rw = c.recompensas && typeof c.recompensas === "object" ? c.recompensas : null;
   context.recompensas = rw ? {
     periodo: oneLine(rw.periodo, 60), premio: oneLine(rw.premio, 200),
-    extrato: rows(rw.extrato, 20, (l) => ({ quando: oneLine(l.quando, 20), pessoa: oneLine(l.pessoa, 60), pontos: Math.round(num(l.pontos) || 0), o_que: oneLine(l.o_que, 120) })).filter((l) => l.pessoa),
-    demeritos: rows(rw.demeritos, 30, (d) => ({ nome: oneLine(d.nome, 80), pontos: Math.round(num(d.pontos) || 0) })).filter((d) => d.nome),
+    extrato: rows(rw.extrato, MAX_ROWS, (l) => ({ quando: oneLine(l.quando, 20), pessoa: oneLine(l.pessoa, 60), pontos: Math.round(num(l.pontos) || 0), o_que: oneLine(l.o_que, 120) })).filter((l) => l.pessoa),
+    demeritos: rows(rw.demeritos, MAX_ROWS, (d) => ({ nome: oneLine(d.nome, 80), pontos: Math.round(num(d.pontos) || 0) })).filter((d) => d.nome),
   } : null;
-  context.pessoas = rows(c.pessoas, 30, (p) => ({ nome: oneLine(p.nome, 60), pet: p.pet === true, calendario: oneLine(p.calendario, 60) })).filter((p) => p.nome);
+  context.pessoas = rows(c.pessoas, MAX_ROWS, (p) => ({ nome: oneLine(p.nome, 60), pet: p.pet === true, calendario: oneLine(p.calendario, 60) })).filter((p) => p.nome);
   // How many the screen has, when it sends only the first ones
   for (const k of ["agenda", "tarefas", "cadastros"]) {
     const n = Math.round(num(c[`${k}_total`]) || 0);

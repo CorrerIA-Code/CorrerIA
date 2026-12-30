@@ -119,7 +119,7 @@ describe("o cadastro: Opções › Tenho em casa", () => {
     const app = await open([{ ...CALCIUM, tem: 7.5 }]);
     const f = await edit(app, CALCIUM);
     assert.match(field(app._renderStockForm(f), "Tenho em casa").attrs, / value="7,5"/);
-    for (const [change, re] of [[{ tem: "9999999" }, /^Tenho em casa: de 0 a 99\.999$/], [{ tem: "3", dose: "50 mg", sai: "0" }, /^Quantos vão em cada dose: mais que 0, até 999$/]]) {
+    for (const [change, re] of [[{ tem: "99999999" }, /^Tenho em casa: um número, de 0 para cima$/], [{ tem: "3", dose: "50 mg", sai: "0" }, /^Quantos vão em cada dose: um número maior que 0$/]]) {
       app._setForm(change);
       assert.match(app._stockError(app._form), re);
       await app._saveKindForm();

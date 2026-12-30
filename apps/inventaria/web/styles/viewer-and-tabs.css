@@ -110,7 +110,7 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
    quebra em duas linhas */
 .kpi { container-type: inline-size; }
 .kpi .kpi-t { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink); overflow-wrap: break-word; }
-.kpi b { grid-column: 1 / -1; font: 700 clamp(15px, calc(100cqi / (var(--n, 7) * 0.42)), 28px)/1.05 var(--font-c); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi b { grid-column: 1 / -1; font: 700 clamp(15px, calc(100cqi / (var(--n, 7) * 0.42)), 26px)/1.05 var(--font-c); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 @media (max-width: 360px) { /* o ícone pequeno, sem o quadrado: sobra lugar para o nome */
   .kpi { grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; padding: 12px 10px; }
   .kpi-ic { width: 18px; background: none; }

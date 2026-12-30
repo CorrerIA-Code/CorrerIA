@@ -7,13 +7,14 @@ import { foldText, ymdOf } from "../services/kinds.js";
 import { READ_MS, tagOfThe } from "../services/touch-tag.js";
 import { asActor } from "../helpers/actor.js";
 import { routinesAt } from "../services/routines-at.js";
+import { PLENTY } from "../helpers/plenty.js";
 
 const HOUR = 3600000;
 const STORES = 3 * READ_MS; // a resposta fica à espera da tela que caiu enquanto o celular lia
 const AGAIN = 5000; // o mesmo toque lido duas vezes; pouco, para quem lê e já experimenta
 const BEFORE = HOUR; // a dose de daqui a até 1 hora já vale
 const AFTER = 12 * HOUR;
-const MAX = 300;
+const MAX = PLENTY;
 const MAX_TOUCHES = 20; // os últimos toques do aplicativo em cada etiqueta: o que chega de novo não marca outra vez
 const LATE = 10000; // depois disso, o celular já disse que o toque ia esperar, e a resposta vai num aviso
 const NO_CONNECTION = ["ha_fora", "disconnected"];

@@ -9,6 +9,7 @@ import { attrs, asText, html, chunks, valorVivo } from "../shared/lit.js";
 import { when } from "./conversations.js";
 import { icApp } from "./home.js";
 import { iaOn } from "./rounds-ask.js";
+import { moreOptions, numberField } from "../components/more-options.js";
 
 // O preço da Meta, da tabela: «As 1.000 primeiras respostas do mês são grátis. Depois, a Meta cobra US$ 0,0068 por resposta.»
 const replyPrice = ({ gratis: freeOfCharge, dolar: dollar }) => (!dollar ? 'As respostas são grátis.'
@@ -144,6 +145,7 @@ export function appsCard(e) {
   const outside = chunks(D.map(a => html`<div class="app-l off"><span class="rot-ic">${ic(icApp(a.nome))}</span><span class="app-t"><span class="app-n">${appName(a)}${st(false)}</span><small>${capitalize(a.assunto || '')}</small></span></div>`));
   return html`<section class="card" id="apps">${hdr('layers', 'Módulos')}
       ${itemList}${D.length ? html`<p class="apps-off-t">${ic('unlink', 'ic-s')}Desligados (${D.length})${A.length ? html`<small>Ligue no módulo: Mais › Configurações › Integrações › CorrerIA.</small>` : ''}</p>${outside}` : ''}
+      ${A.length ? moreOptions('apps', numberField('modulo_espera', 'hourglass', 'Esperar um módulo por', 'Num aparelho antigo, ou logo depois de reiniciar, um módulo pode demorar a responder, e a Conversa segue sem ele.')) : ''}
     </section>`;
 }
 

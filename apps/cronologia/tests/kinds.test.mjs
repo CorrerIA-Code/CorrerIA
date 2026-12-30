@@ -322,11 +322,11 @@ describe("1.108.1: a routine of the whole house keeps every room (it kept only 1
       assert.equal(k.room, "Hall de entrada");
     }
   });
-  it("up to 40 rooms; the items stay at 10", () => {
+  it("every room and every item of a big house", () => {
     const many = Array.from({ length: 45 }, (_, i) => `Cômodo ${i + 1}`);
     const k = parseKind(buildDescription({ kind: "rotina", who: "Ana", rooms: many, equips: many }));
-    assert.equal(k.rooms.length, 40);
-    assert.equal(k.equips.length, 10);
+    assert.equal(k.rooms.length, 45);
+    assert.equal(k.equips.length, 45);
   });
 });
 
@@ -402,13 +402,13 @@ describe("parseKind", () => {
     assert.equal(parseKind("#conta").value, null);
     assert.equal(parseKind("#conta\nValor: a combinar").value, null);
   });
-  it("rotina: who, points (capped), period", () => {
+  it("rotina: who, points, period", () => {
     const k = parseKind("#rotina\nQuem faz: Aurora\nPontos: 10 pontos\nPeríodo: Manhã\nO caminhão passa às 20h");
     assert.deepEqual(k, { kind: "rotina", notes: "O caminhão passa às 20h", who: "Aurora", points: 10, period: "manha", after: null, rooms: [], equips: [], room: "", equip: "" });
     // the room: like the maintenance
     const r = parseKind("#rotina\nQuem faz: Davi\nCômodo: Quarto\nArrumar com o lençol novo");
     assert.deepEqual([r.rooms, r.room, r.notes], [["Quarto"], "Quarto", "Arrumar com o lençol novo"]);
-    assert.equal(parseKind("#rotina\nPontos: 5000").points, 1000);
+    assert.equal(parseKind("#rotina\nPontos: 5000").points, 5000);
     assert.equal(parseKind("#rotina\nPontos: muitos").points, 0);
     assert.equal(parseKind("#rotina\nPeriodo: tarde").period, "tarde");
     assert.equal(parseKind("#rotina\nPeríodo: NOITE").period, "noite");
@@ -451,7 +451,7 @@ describe("parseKind", () => {
     assert.deepEqual(parseKind("#manutenção\nEquipamento: TV; Som").equips, ["TV", "Som"]);
     assert.deepEqual(parseKind("#manutenção\nComodos: Sala").rooms, ["Sala"]);
     const many = Array.from({ length: 14 }, (_, i) => `Item ${i + 1}`).join("; ");
-    assert.equal(parseKind(`#manutenção\nEquipamentos: ${many}`).equips.length, 10, "up to 10");
+    assert.equal(parseKind(`#manutenção\nEquipamentos: ${many}`).equips.length, 14, "all of them");
   });
   it("manutenção defaults: 6 months, warn 7 days, empty history", () => {
     const k = parseKind("#manutenção");

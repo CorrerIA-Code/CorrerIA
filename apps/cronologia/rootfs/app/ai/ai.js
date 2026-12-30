@@ -8,7 +8,10 @@ import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../sha
 import { isCentral, hubLeft } from "../shared/correria.js";
 import { cleanMedCtx, medInfoInstructions, cleanMedInfo } from "./medicine-info.js";
 import { known, toRead } from "../services/vaccine-rules.js";
+import { foldText } from "../services/kinds.js";
 import { replyOf } from "../shared/chat-text.js";
+import { NAME } from "../shared/text-sizes.js";
+import { readInParts } from "../shared/reading-parts.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 
@@ -26,7 +29,9 @@ export const TASKS = {
 };
 export const task = (kind) => `CronologIA: ${TASKS[kind] || TASKS.mensagem}`;
 
-const MAX_EVENTS = 50;
+const MAX_EVENTS = 1_000;
+const NOTES = 50_000; // as observações de um compromisso, inteiras
+export const MESSAGE_LETTERS = 200_000; // um texto maior que um livro não é uma mensagem
 const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const REPEATS = ["daily", "weekly", "monthly", "yearly"];
 
@@ -50,7 +55,7 @@ export function instructions({ text, images, now = new Date(), tz = "" }) {
     "Regras: não invente nada; ignore o que não tiver data. Junte informações do mesmo evento num item só.",
     'Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:',
     '{"events":[{"title":"","date":"","start":"","end":"","end_date":"","location":"","notes":"","repeat":""}]}',
-    text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
+    text ? `\nMensagem:\n"""\n${text.slice(0, MESSAGE_LETTERS)}\n"""` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -114,7 +119,7 @@ export function cleanEvents(raw) {
       end: normTime(e.end || e.end_time),
       end_date: endDate && endDate > date ? endDate : "",
       location: str(e.location, 300),
-      notes: str(e.notes || e.description, 2000),
+      notes: str(e.notes || e.description, NOTES),
       repeat: REPEATS.includes(e.repeat) ? e.repeat : "",
     });
     if (out.length >= MAX_EVENTS) break;
@@ -214,7 +219,7 @@ export function itemInstructions({ tipo: kind, text, images, now = new Date(), t
     PRIVACY,
     "Responda somente com JSON válido, sem markdown e sem texto antes ou depois, neste formato:",
     t.modelo,
-    text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
+    text ? `\nMensagem:\n"""\n${text.slice(0, MESSAGE_LETTERS)}\n"""` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -247,9 +252,30 @@ function cleanBooklet(e) {
   const until = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   const itemList = (l) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === "object").map((x) => ({ ...x, data: normDate(x.data) })).filter((x) => x.data && x.data <= until);
   const single = (l, key) => l.filter((x, i) => l.findIndex((y) => key(y) === key(x)) === i);
-  const doses = single(itemList(e.doses).filter((x) => known(x.id)).map(({ id, data }) => ({ id, data })), (x) => `${x.id} ${x.data}`).slice(0, 120);
-  const otherOnes = single(itemList(e.outras).map(({ nome: name, data }) => ({ nome: stripNumbers(str(name, 60)), data })).filter((x) => x.nome), (x) => `${x.nome} ${x.data}`).slice(0, 30);
+  const doses = single(itemList(e.doses).filter((x) => known(x.id)).map(({ id, data }) => ({ id, data })), (x) => `${x.id} ${x.data}`).slice(0, MAX_EVENTS);
+  const otherOnes = single(itemList(e.outras).map(({ nome: name, data }) => ({ nome: stripNumbers(str(name, NAME)), data })).filter((x) => x.nome), (x) => `${x.nome} ${x.data}`).slice(0, MAX_EVENTS);
   return doses.length || otherOnes.length ? { doses, outras: otherOnes } : null;
+}
+
+/** The events of every part, once each: the same one can be in two photos. */
+export function joinEvents(parts) {
+  const seen = new Set();
+  return parts.flat().filter((e) => {
+    const key = `${foldText(e.title)}|${e.date}|${e.start}`;
+    return !seen.has(key) && seen.add(key);
+  });
+}
+/** One item read in parts: the first part that says each field wins, and the lists add up. */
+export function joinItems(parts) {
+  const items = parts.filter(Boolean);
+  if (!items.length) return null;
+  const all = { ...items[0] };
+  for (const item of items.slice(1))
+    for (const [k, v] of Object.entries(item)) {
+      if (Array.isArray(v)) all[k] = [...new Map([...(all[k] || []), ...v].map((x) => [JSON.stringify(x), x])).values()];
+      else if (!all[k] && v) all[k] = v;
+    }
+  return all;
 }
 
 /** The item the AI read, only with the fields of that kind, each one checked; null without a title. */
@@ -265,7 +291,7 @@ export function cleanItem(raw, kind) {
   if (kind === "tarefa") return { title, date: normDate(e.date), time: normTime(e.time), notes };
   if (kind === "remedio") {
     const times = [...new Set((Array.isArray(e.times) ? e.times : []).map(normTime).filter(Boolean))].sort();
-    return { title, dose: stripNumbers(str(e.dose, 120)), times, date: normDate(e.date), days: integer(e.days, 365), valid_until: normDate(e.valid_until), notes };
+    return { title, dose: stripNumbers(str(e.dose, 120)), times, date: normDate(e.date), days: integer(e.days, 3_650), valid_until: normDate(e.valid_until), notes };
   }
   if (kind === "conta") {
     const v = Number(String(e.value ?? "").replace(",", "."));
@@ -350,17 +376,24 @@ export class AI extends AiBase {
    * the photos of the screen: "anexo" (Ler com a IA of an attachment) or "arquivo" (the cronologia_ler_arquivo of the CorrerIA).
    */
   async extract({ text, images, tipo: category, kind }) {
-    images = Array.isArray(images) ? images.slice(0, 6) : [];
+    images = Array.isArray(images) ? images : [];
     text = typeof text === "string" ? text.trim() : "";
     if (category != null && !KINDS[category]) throw coded("bad_kind", "Tipo inválido: use tarefa, remedio, conta, rotina, manutencao ou caderneta.");
     if (!text && !images.length) return category ? { item: null, provider: null } : { events: [], provider: null };
     const entity = await this._para(images.length);
     kind = kind || (category === "caderneta" ? "caderneta" : images.length ? "fotos" : "mensagem");
-    const asks = { text, images: images.length, now: new Date(), tz: process.env.TZ || "" };
-    const prompt = materialOnly(category ? itemInstructions({ ...asks, tipo: category }) : instructions(asks));
-    // No "structure": the answer comes as JSON text, like in the other apps (the PDF too)
-    const files = images.map((img) => ({ data: img.data, mime: MIMES[img.mime] ? img.mime : "image/jpeg" }));
-    return this._request({ entity, kind, prompt, files }, (raw) => ({ ...(category ? { item: cleanItem(raw, category) } : { events: cleanEvents(raw) }), provider: entity.name, entity: entity.id }));
+    const readPart = ({ texto: part, fotos: photos }) => {
+      const asks = { text: part, images: photos.length, now: new Date(), tz: process.env.TZ || "" };
+      const prompt = materialOnly(category ? itemInstructions({ ...asks, tipo: category }) : instructions(asks));
+      // No "structure": the answer comes as JSON text, like in the other apps (the PDF too)
+      const files = photos.map((img) => ({ data: img.data, mime: MIMES[img.mime] ? img.mime : "image/jpeg" }));
+      return this._request({ entity, kind, prompt, files }, (raw) => (category ? cleanItem(raw, category) : cleanEvents(raw)));
+    };
+    const { partes: parts, resto: rest, fotosResto: photosLeft } = await readInParts({ texto: text, fotos: images }, readPart);
+    return {
+      ...(category ? { item: joinItems(parts) } : { events: joinEvents(parts) }), provider: entity.name, entity: entity.id,
+      ...(rest ? { resto: rest } : {}), ...(photosLeft ? { fotos_resto: photosLeft } : {}), // the AI stopped halfway: the screen offers the rest
+    };
   }
 
   /**

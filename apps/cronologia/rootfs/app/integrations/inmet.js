@@ -1,36 +1,20 @@
 // Os avisos de tempo do INMET (a lista pública, que pode ser reproduzida citando a fonte). Cada aviso diz as regiões (as mesorregiões do IBGE, com
 // os mesmos nomes) e a gravidade; a casa escolhe a dela. Puro: a tela importa as regiões e as frases.
+import bundled from "../tables/weather-regions.json" with { type: "json" };
 
-/** {sigla: [estado, ...regiões]}: https://servicodados.ibge.gov.br/api/v1/localidades/mesorregioes */
-export const REGIONS = {
-  AC: ["Acre", "Vale do Acre", "Vale do Juruá"],
-  AL: ["Alagoas", "Agreste Alagoano", "Leste Alagoano", "Sertão Alagoano"],
-  AP: ["Amapá", "Norte do Amapá", "Sul do Amapá"],
-  AM: ["Amazonas", "Centro Amazonense", "Norte Amazonense", "Sudoeste Amazonense", "Sul Amazonense"],
-  BA: ["Bahia", "Centro Norte Baiano", "Centro Sul Baiano", "Extremo Oeste Baiano", "Metropolitana de Salvador", "Nordeste Baiano", "Sul Baiano", "Vale São-Franciscano da Bahia"],
-  CE: ["Ceará", "Centro-Sul Cearense", "Jaguaribe", "Metropolitana de Fortaleza", "Noroeste Cearense", "Norte Cearense", "Sertões Cearenses", "Sul Cearense"],
-  DF: ["Distrito Federal", "Distrito Federal"],
-  ES: ["Espírito Santo", "Central Espírito-santense", "Litoral Norte Espírito-santense", "Noroeste Espírito-santense", "Sul Espírito-santense"],
-  GO: ["Goiás", "Centro Goiano", "Leste Goiano", "Noroeste Goiano", "Norte Goiano", "Sul Goiano"],
-  MA: ["Maranhão", "Centro Maranhense", "Leste Maranhense", "Norte Maranhense", "Oeste Maranhense", "Sul Maranhense"],
-  MT: ["Mato Grosso", "Centro-Sul Mato-grossense", "Nordeste Mato-grossense", "Norte Mato-grossense", "Sudeste Mato-grossense", "Sudoeste Mato-grossense"],
-  MS: ["Mato Grosso do Sul", "Centro Norte de Mato Grosso do Sul", "Leste de Mato Grosso do Sul", "Pantanais Sul Mato-grossense", "Sudoeste de Mato Grosso do Sul"],
-  MG: ["Minas Gerais", "Campo das Vertentes", "Central Mineira", "Jequitinhonha", "Metropolitana de Belo Horizonte", "Noroeste de Minas", "Norte de Minas", "Oeste de Minas", "Sul/Sudoeste de Minas", "Triângulo Mineiro/Alto Paranaíba", "Vale do Mucuri", "Vale do Rio Doce", "Zona da Mata"],
-  PA: ["Pará", "Baixo Amazonas", "Marajó", "Metropolitana de Belém", "Nordeste Paraense", "Sudeste Paraense", "Sudoeste Paraense"],
-  PB: ["Paraíba", "Agreste Paraibano", "Borborema", "Mata Paraibana", "Sertão Paraibano"],
-  PR: ["Paraná", "Centro Ocidental Paranaense", "Centro Oriental Paranaense", "Centro-Sul Paranaense", "Metropolitana de Curitiba", "Noroeste Paranaense", "Norte Central Paranaense", "Norte Pioneiro Paranaense", "Oeste Paranaense", "Sudeste Paranaense", "Sudoeste Paranaense"],
-  PE: ["Pernambuco", "Agreste Pernambucano", "Mata Pernambucana", "Metropolitana de Recife", "São Francisco Pernambucano", "Sertão Pernambucano"],
-  PI: ["Piauí", "Centro-Norte Piauiense", "Norte Piauiense", "Sudeste Piauiense", "Sudoeste Piauiense"],
-  RJ: ["Rio de Janeiro", "Baixadas", "Centro Fluminense", "Metropolitana do Rio de Janeiro", "Noroeste Fluminense", "Norte Fluminense", "Sul Fluminense"],
-  RN: ["Rio Grande do Norte", "Agreste Potiguar", "Central Potiguar", "Leste Potiguar", "Oeste Potiguar"],
-  RS: ["Rio Grande do Sul", "Centro Ocidental Rio-grandense", "Centro Oriental Rio-grandense", "Metropolitana de Porto Alegre", "Nordeste Rio-grandense", "Noroeste Rio-grandense", "Sudeste Rio-grandense", "Sudoeste Rio-grandense"],
-  RO: ["Rondônia", "Leste Rondoniense", "Madeira-Guaporé"],
-  RR: ["Roraima", "Norte de Roraima", "Sul de Roraima"],
-  SC: ["Santa Catarina", "Grande Florianópolis", "Norte Catarinense", "Oeste Catarinense", "Serrana", "Sul Catarinense", "Vale do Itajaí"],
-  SP: ["São Paulo", "Araçatuba", "Araraquara", "Assis", "Bauru", "Campinas", "Itapetininga", "Litoral Sul Paulista", "Macro Metropolitana Paulista", "Marília", "Metropolitana de São Paulo", "Piracicaba", "Presidente Prudente", "Ribeirão Preto", "São José do Rio Preto", "Vale do Paraíba Paulista"],
-  SE: ["Sergipe", "Agreste Sergipano", "Leste Sergipano", "Sertão Sergipano"],
-  TO: ["Tocantins", "Ocidental do Tocantins", "Oriental do Tocantins"],
-};
+/** {sigla: [estado, ...regiões]}, da tabela que fica no GitHub (tables/weather-regions.json). */
+export let REGIONS = bundled.data.regioes;
+const PLACE = /^[\p{L}][\p{L}'/ -]{1,79}$/u;
+export function checkRegions(data) {
+  const states = data && data.regioes;
+  if (!states || typeof states !== "object" || Object.keys(states).length !== 27) throw new Error("as regiões dos avisos do INMET");
+  for (const [uf, names] of Object.entries(states)) if (!/^[A-Z]{2}$/.test(uf) || !Array.isArray(names) || names.length < 2 || names.length > 60 || !names.every((n) => typeof n === "string" && PLACE.test(n))) throw new Error(`as regiões dos avisos do INMET: ${uf}`);
+}
+export function useRegions(data) {
+  REGIONS = data.regioes;
+}
+/** A região escolhida, como fica guardada: também a que saiu da tabela, para a tela pedir outra em vez de desligar os avisos sem dizer. */
+export const cleanRegion = (v) => (typeof v === "string" && PLACE.test(v) ? v : null);
 
 /** O estado de uma região: a sigla, ou "". */
 export const stateCodeOf = (region) => Object.keys(REGIONS).find((uf) => region && REGIONS[uf].lastIndexOf(region) > 0) || "";

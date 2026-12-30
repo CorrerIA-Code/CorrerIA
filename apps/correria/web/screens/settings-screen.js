@@ -13,6 +13,7 @@ import { shortWhen } from "./settings-house.js";
 import { nameOfDuration, weatherChoice } from "./settings-messages.js";
 import { spotifySwitch } from "./spotify-settings.js";
 import { LEARN } from "./youtube.js";
+import { moreOptions, numberField } from "../components/more-options.js";
 
 /* A chave, desligada de início; ligada, o Recolher no quadro embaixo e o Quadro de sensores */
 export function fullScreenCard(e) {
@@ -40,7 +41,8 @@ function opChrome(c) {
   if (!c.disponivel) return '';
   const on = !!c.ligado;
   return html`<div class="line-sw" id="chrome-op"><div>${rowTitle('chrome', 'Chrome virtual')}<span>Veja o YouTube com a sua conta, as inscrições e o histórico, e qualquer outro site.</span></div>
-      <button class="sw${on ? ' on' : ''}" data-a="chrome-ligar" role="switch" aria-checked="${on}" aria-label="Chrome virtual"></button></div>`;
+      <button class="sw${on ? ' on' : ''}" data-a="chrome-ligar" role="switch" aria-checked="${on}" aria-label="Chrome virtual"></button></div>
+      ${on ? html`<div class="sub-op"><div class="sub-box">${moreOptions('chrome', numberField('chrome_minutos', 'hourglass', 'Fechar sem uso depois de', 'Um vídeo tocando conta como uso.'))}</div></div>` : ''}`;
 }
 /* Configurações › Integrações › YouTube (com o YouTube da Tela cheia ligado): a chave grátis da YouTube Data API v3, para procurar pelo nome. Só o
    fim dela volta para a tela; Salvar e testar confere com o YouTube antes de guardar. */

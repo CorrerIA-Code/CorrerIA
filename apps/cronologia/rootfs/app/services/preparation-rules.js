@@ -1,8 +1,9 @@
 // Os preparativos de um compromisso: as tarefas da festa, da viagem ou da volta às aulas, com o prazo contado para trás a partir do dia dele. Aqui,
 // os modelos e as contas, que a tela e o servidor usam; quem põe no ResolvIA é o services/preparations.js.
 import { foldText } from "./kinds.js";
+import { PLENTY } from "../helpers/plenty.js";
 
-export const [MAX_TASKS, MAX_MODELS, DAYS_LIMIT, MAX_DONE] = [40, 20, 365, 60];
+export const [MAX_TASKS, MAX_MODELS, DAYS_LIMIT, MAX_DONE] = [PLENTY, PLENTY, 730, PLENTY];
 
 /** Os modelos que já vêm prontos: cada tarefa com quantos dias antes. Mudou um, o mudado fica no lugar dele. */
 export const PRESETS = {

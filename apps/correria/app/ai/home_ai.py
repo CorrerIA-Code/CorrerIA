@@ -129,8 +129,8 @@ def research_directly(c, prov, research_task):
         settings.log(f"IA ({model}): a pesquisa na internet não deu certo: {e.technical}")
         raise ia.AiError(direct.sentence(e), e.technical) from None
     providers.record_direct(f"pesquisa:{prov}", r.get("modelo") or model, r["uso"], time.time() - beginning, None)
-    sources = "\n".join(f"- {x['titulo']}: {x['url']}" for x in (r.get("fontes") or [])[:8])
-    return (str(r["texto"]).strip() + (f"\n\nFontes:\n{sources}" if sources else ""))[:6000]
+    sources = "\n".join(f"- {x['titulo']}: {x['url']}" for x in r.get("fontes") or [])
+    return str(r["texto"]).strip() + (f"\n\nFontes:\n{sources}" if sources else "")
 
 
 def research_internet(research_task):
@@ -165,7 +165,7 @@ def research_internet(research_task):
         raise ia.AiError(sentence, msg) from None
     text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False)
     home_assistant.count_usage("pesquisa", len(instr), len(text), time.time() - beginning, ia=name)
-    return text.strip()[:6000]
+    return text.strip()
 
 
 # A foto ou o PDF da Conversa lido pela IA «Para ler fotos e PDFs» (a arquivo_ler do ia.py), quando não é de nenhum app. Pela IA do Home Assistant,
@@ -229,7 +229,7 @@ def _read_group(c, photos, question, prov, ent):
                 return read_ai_file(photos, question, (other, c["ia_entidade"] if other == "ha" else "")) + f"\n\n({answer.fallback_note(other)})"
             raise ia.AiError(direct.sentence(e) if isinstance(e, provider_apis.ProviderError) else str(e), technical) from None
         providers.record_direct(f"arquivo:{prov}", model, usage_, time.time() - beginning, None)
-        return str(text).strip()[:6000]
+        return str(text).strip()
     if not settings.TOKEN:
         if settings.DEV:
             return "(leitura simulada) O arquivo mostra uma lista com 3 itens."
@@ -268,4 +268,4 @@ def _read_group(c, photos, question, prov, ent):
                 os.unlink(t)
     text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False)
     home_assistant.count_usage("arquivo", len(instr), len(text), time.time() - beginning, ia=name)
-    return text.strip()[:6000]
+    return text.strip()

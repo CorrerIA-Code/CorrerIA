@@ -102,8 +102,8 @@ describe("1.150.0: Anotações dentro do CorrerIA", () => {
     assert.equal(render(new App({ memo: OK([]) })._renderMemoryPanel(true)).html.trim(), "", "fechada: nada");
   });
 
-  it("1.221.0: o Recolher do CorrerIA vale de 1 a 120 minutos (acima de 1 hora, a folha fechava em 3 minutos)", () => {
-    for (const [v, ms] of [[60000, 60000], [3600000, 3600000], [3600001, 3600001], [7200000, 7200000], ["90000", 90000], [59999, 0], [7200001, 0], [0, 0], ["x", 0], [undefined, 0]])
+  it("1.221.0: o Recolher do CorrerIA vale de 1 minuto a um dia (acima de 1 hora, a folha fechava em 3 minutos)", () => {
+    for (const [v, ms] of [[60000, 60000], [3600000, 3600000], [3600001, 3600001], [7200000, 7200000], ["90000", 90000], [59999, 0], [86400000, 86400000], [86400001, 0], [0, 0], ["x", 0], [undefined, 0]])
       assert.equal(collapseDelayMs(v), ms, String(v));
     const app = new App({ conv: { aberta: false, recolher_ms: 120 * 60000 } });
     click(app._renderMemoBtn(), "Anotações");

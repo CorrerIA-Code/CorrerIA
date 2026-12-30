@@ -24,7 +24,7 @@ from integrations import mcp_protocol as P
 from shared import internet
 from shared.text import fold_keep_spaces
 
-MAX_TOOLS = 200    # de cada um
+MAX_TOOLS = 2_000    # de cada um: um MCP que não para de mandar páginas não enche a memória
 MAX_BYTES = 4 * 1024 * 1024
 MAX_DESCRIPTION, MAX_FIELD = 500, 200
 LIST_WAIT, USAGE_WAIT = 20, 60

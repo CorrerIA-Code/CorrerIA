@@ -46,7 +46,7 @@ export const StockMixin = (Base) =>
       const leaves = f.sai != null ? f.sai : inField((current && current.sai) || 1);
       const readData = howMuchGoes(f.dose);
       const n = numberOf(has);
-      const field = (name, value, change) => html`<input type="text" inputmode="decimal" maxlength="8" class="num-input" aria-label=${name} .value=${value} @input=${(e) => this._setForm({ [change]: quantityOnly(e) })} />`;
+      const field = (name, value, change) => html`<input type="text" inputmode="decimal" maxlength="11" class="num-input" aria-label=${name} .value=${value} @input=${(e) => this._setForm({ [change]: quantityOnly(e) })} />`;
       const notifies = f.alert && (this._app("alerts", null) || {}).meds !== false;
       const spoken = [notifies && f.alto ? "Toca no silencioso" : "", this._tagOf(f) ? "com etiqueta" : "", n != null ? `${howMuchText(n, readData || {})} em casa` : ""].filter(Boolean);
       return html`<div class="field" data-f="opcoes">
@@ -76,8 +76,8 @@ export const StockMixin = (Base) =>
     /** O que está errado no Tenho em casa e no Quantos vão em cada dose, para o Salvar dizer; "" quando está certo. */
     _stockError(f) {
       if (f.kind !== "remedio") return "";
-      if (f.tem && numberOf(f.tem) == null) return `Tenho em casa: de 0 a ${howMuchText(HAS_MAX)}`;
-      if (f.sai != null && f.tem !== "" && !howMuchGoes(f.dose) && numberOf(f.sai, LEAVE_MAX, 0.01) == null) return `Quantos vão em cada dose: mais que 0, até ${LEAVE_MAX}`;
+      if (f.tem && numberOf(f.tem) == null) return "Tenho em casa: um número, de 0 para cima";
+      if (f.sai != null && f.tem !== "" && !howMuchGoes(f.dose) && numberOf(f.sai, LEAVE_MAX, 0.01) == null) return "Quantos vão em cada dose: um número maior que 0";
       return "";
     }
 
@@ -158,7 +158,7 @@ export const StockMixin = (Base) =>
       return html`${this._sheetHead("Comprei mais")}
         <label class="field">
           <span class="flabel">Quantos você comprou</span>
-          <input type="text" inputmode="decimal" maxlength="8" data-obrigatorio="n" aria-required="true" aria-invalid=${this._missing === "n" ? "true" : "false"} .value=${f.n} placeholder="Ex.: 30" @input=${(e) => this._setForm({ n: quantityOnly(e) })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveBought()} />
+          <input type="text" inputmode="decimal" maxlength="11" data-obrigatorio="n" aria-required="true" aria-invalid=${this._missing === "n" ? "true" : "false"} .value=${f.n} placeholder="Ex.: 30" @input=${(e) => this._setForm({ n: quantityOnly(e) })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveBought()} />
           ${x.un === "gota" ? html`<div class="field-hint">1 ml tem cerca de 20 gotas.</div>` : nothing}
         </label>
         <p class="next-line with-prev">${icon("package")}<span>${f.nome}${f.quem ? ` de ${f.quem}` : ""}: ${n ? html`fica com <b>${howMuchText(total(x.tem, n), x)}</b>` : html`<b>${howMuchText(x.tem, x)}</b> em casa`}</span></p>

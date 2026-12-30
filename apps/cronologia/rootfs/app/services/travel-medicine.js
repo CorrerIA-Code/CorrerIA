@@ -6,6 +6,8 @@
 import { cleanAway, foldText, parseKind, ymdOf } from "./kinds.js";
 import { howMuchGoes, howMuchText } from "./medicine-stock.js";
 import { dayOf } from "../data/series.js";
+import { PLENTY } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const BOOKINGS = [0, 1, 2, 3]; // dias, em botões; o Outro vai até o BOOKING_MAX
 export const RESERVE = 2;
@@ -16,7 +18,7 @@ const LOOSE = 90; // dias: o remédio que se tomou uma vez, há até tanto tempo
 const DROPS = 20; // em 1 ml, mais ou menos (a dica do Tenho em casa)
 const NIGHT = 12 * 3600000; // a festa que passa da meia-noite não é viagem
 const FAR = 800; // dias à frente que o app lê da agenda (o AHEAD_DAYS do calendar-index.js)
-const MAX_PACKINGS = 40;
+const MAX_PACKINGS = PLENTY;
 const DAY = 86400000;
 const EPS = 0.01;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -170,7 +172,7 @@ export function packingText(m, when) {
   return l.join("\n");
 }
 
-const names = (l) => [...new Set(l.map((n) => String(n == null ? "" : n).replace(/\s+/g, " ").trim().slice(0, 40)))].slice(0, 30);
+const names = (l) => [...new Set(l.map((n) => String(n == null ? "" : n).replace(/\s+/g, " ").trim().slice(0, NAME)))].slice(0, PLENTY);
 const bookingOk = (n) => Number.isInteger(n) && n >= 0 && n <= BOOKING_MAX;
 const ofKey = (k) => k === OUT_MARK || (k.length <= 700 && /^calendar\.[a-z0-9_]+\|./.test(k));
 

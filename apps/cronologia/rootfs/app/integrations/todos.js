@@ -6,6 +6,8 @@
 import { foldText } from "../services/kinds.js";
 import { COLORS } from "../helpers/colors.js";
 import { toIsoDay } from "../shared/dates.js";
+import { PLENTY, POINTS_MAX } from "../helpers/plenty.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const DAY = 86400000;
 /** How the ResolvIA keys its points: the task name, folded. */
@@ -39,7 +41,7 @@ function byTask(raw, isValid) {
 function cleanOwners(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const out = {};
-  for (const [id, name] of Object.entries(raw).slice(0, 200)) if (isTodo(id) && typeof name === "string" && name.trim()) out[id] = name.trim().slice(0, 80);
+  for (const [id, name] of Object.entries(raw).slice(0, PLENTY)) if (isTodo(id) && typeof name === "string" && name.trim()) out[id] = name.trim().slice(0, 80);
   return out;
 }
 
@@ -47,7 +49,7 @@ function cleanRooms(raw) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.lista)) return null;
   const itemList = raw.lista
     .filter((c) => c && typeof c.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(c.id))
-    .slice(0, 2000)
+    .slice(0, 50_000)
     // tipo "bens" (ResolvIA 2.62.0): the area Bens of the InventarIA (house, car: outside the house), not a room of the house;
     // cor (ResolvIA 2.169.0, 1.214.0 here): the color of the room in the InventarIA (an id of the palette of 12)
     .map((c) => ({ id: c.id, nome: String(c.nome || c.id).slice(0, 120), ...(typeof c.comodo === "string" ? { comodo: c.comodo.slice(0, 60) } : {}), ...(c.tipo === "bens" ? { tipo: "bens" } : {}), ...(COLORS.includes(c.cor) ? { cor: c.cor } : {}) }));
@@ -59,7 +61,7 @@ function cleanRooms(raw) {
     // one id, or a list (ResolvIA 2.31: several items of a task, so several rooms)
     for (const [k, v] of Object.entries(map)) {
       const ids = (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x));
-      if (ids.length) tasks[list][k] = [...new Set(ids)].slice(0, 40);
+      if (ids.length) tasks[list][k] = [...new Set(ids)].slice(0, PLENTY);
     }
   }
   return { lista: itemList, tarefas: tasks };
@@ -80,7 +82,7 @@ export function cleanLists(v) {
   if (!Array.isArray(v)) return out;
   for (const l of v) {
     if (!l || !isTodo(l.id) || out[l.id]) continue;
-    const name = String(l.nome || "").trim().slice(0, 80);
+    const name = String(l.nome || "").trim().slice(0, NAME);
     const color = /^#[0-9a-f]{6}$/i.test(String(l.cor || "")) ? String(l.cor) : "";
     if (name) out[l.id] = { nome: name, ...(color ? { cor: color } : {}) };
   }
@@ -196,7 +198,7 @@ export class TodoLists {
           // passos (ResolvIA 2.188.0+): os textos dos passos de cada tarefa, para o Trazer não os perder
           passos: byTask(j.passos, (v) => {
             const correct = (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 200));
-            return correct.length ? correct.slice(0, 60) : null;
+            return correct.length ? correct.slice(0, PLENTY) : null;
           }),
           // com_prazo_app: the lists whose deadline the ResolvIA keeps (2.59.0+): Adicionar › Tarefa offers one there
           // and sends it in resolvia_comodo (Home Assistant takes no date in them)
@@ -348,7 +350,7 @@ export class TodoLists {
   pointsOf(list, summary, app = this.app()) {
     const map = app && app.pontos && app.pontos[list];
     const n = map && Number(map[taskKey(summary)]);
-    return Number.isFinite(n) && n > 0 ? Math.min(1000, Math.round(n)) : 0;
+    return Number.isFinite(n) && n > 0 ? Math.min(POINTS_MAX, Math.round(n)) : 0;
   }
 
   /** The summary of a task, for the points. */

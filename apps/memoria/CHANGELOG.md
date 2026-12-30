@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.155.4
+
+- **Relatório**: o cartão do alto ganhou o título, e o número dos quadrinhos tem o tamanho dos outros módulos.
+
 ## 1.155.3
 
 - **Medidas acertadas** no **Repetir uma semana** e no Sobre.

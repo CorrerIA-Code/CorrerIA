@@ -12,6 +12,7 @@ import { attrs, draw, asText, html, live, chunks, valorVivo } from "../shared/li
 import { ic } from "./icons.js";
 import { openRouterOptions, openRouterToday } from "./openrouter-card.js";
 import { VOICE_PT, aloud } from "./voice.js";
+import { aiMore } from "./more-options.js";
 
 // Ligada, só o que está em uso; desligada, tudo o que volta com ela, para a pessoa achar o WhatsApp e o Telegram
 function whatAiGives(e) {
@@ -66,6 +67,7 @@ export function iaCard(e) {
   if (!on) return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}</section>`;
   return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}<div class="sub-op"><div class="sub-box">${stWho || st}
       ${L.length || direct.length ? chunks([box('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swMeaning, box('f-ia-fotos', 'scan-text', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', photos, { soImagem: true, note: photosNote }), box('f-ia-pesquisa', 'busca', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', research, { soPesquisa: true, note: searchNote }), researchHA && ofHome().ha ? html`<small class="ai-note">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '', tavilyOn && !noSearch ? html`<small class="ai-note">Com o Tavily ligado, esta IA só pesquisa quando os créditos dele acabam.</small>` : '']) : swMeaning}
+      ${aiMore(e)}
       </div></div>
       <div class="data-actions"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div></section>`;
 }

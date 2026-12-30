@@ -199,11 +199,11 @@ describe("Todos: the ResolvIA integration file", () => {
     for (const bad of ["https://outro.site/x", "/api/hassio_ingress/a", "/api/hassio_ingress/abcdefgh/../x", 5]) assert.equal(make({ app: appFile({ tela: bad }) }).t.app(NOW).tela, null, String(bad));
     assert.equal(make({ app: appFile({}) }).t.app(NOW).tela, null);
   });
-  it("pointsOf: by the folded name, positive, at most 1000", () => {
+  it("pointsOf: by the folded name, positive", () => {
     const { t } = make({ app: appFile({ pontos: { "todo.casa": { "passar pano na casa": 15, grande: 5000, neg: -3, frac: 2.4 } } }) });
     const app = t.app(NOW);
     assert.equal(t.pointsOf("todo.casa", "Passar  pano na CASA", app), 15);
-    assert.equal(t.pointsOf("todo.casa", "grande", app), 1000);
+    assert.equal(t.pointsOf("todo.casa", "grande", app), 5000);
     assert.equal(t.pointsOf("todo.casa", "neg", app), 0);
     assert.equal(t.pointsOf("todo.casa", "frac", app), 2);
     assert.equal(t.pointsOf("todo.casa", "outra", app), 0);

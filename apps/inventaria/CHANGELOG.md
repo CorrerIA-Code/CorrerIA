@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.17
+
+- **Relatório e Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.
+
 ## 1.264.16
 
 - **Pilhas fracas**: seguem o número escolhido no CorrerIA, em **Configurações › Opções › Avisos › Avisar a bateria com**. Sem o CorrerIA, continua em 20%. Precisa do CorrerIA 1.241.0.

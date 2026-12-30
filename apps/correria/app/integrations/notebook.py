@@ -126,7 +126,7 @@ def json_to_md(v, level=0, limit=400):
             if name:
                 out.append(f"{pre}{name}:")
                 n += 1
-            for y in x[:40]:
+            for y in x:
                 advances(y, n)
         else:
             out.append(f"{pre}{name + ': ' if name else ''}{x}")

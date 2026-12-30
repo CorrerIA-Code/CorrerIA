@@ -101,7 +101,7 @@ describe("a janela Preparar", () => {
     fire(dialog(app), "Quantos dias antes", "input", { target: { value: "" } });
     assert.match(text(dialog(app)), /Escreva quantos dias antes/);
     click(dialog(app), "Criar 7 tarefas");
-    assert.match(app.avisos.at(-1)[0], /^Quando: de 0 a 365 dias/);
+    assert.match(app.avisos.at(-1)[0], /^Quando: de 0 a 730 dias/);
     fire(dialog(app), "Quantos dias antes", "input", { target: { value: "10" } });
     assert.equal(cake().dias, 10);
     // tirar uma, e o Desfazer

@@ -18,6 +18,7 @@ from ai import answer, mcp_server, screen_chat
 import context
 from data import store
 from integrations import home_assistant, sensors
+from helpers.cut import cut_lines
 from services import config, round_steps, state
 import settings
 from shared.text import fold_keep_spaces
@@ -102,6 +103,7 @@ def send_notice(targets, title, message, tag, group="correria-rondas", channel="
 # O Resumo do dia e o da semana. No horário escolhido, a IA lê os apps só com as ferramentas de leitura (uma mudança proposta joga o resumo
 # fora), e o texto vai para os celulares de quem recebe e, inteiro, para a Conversa de cada um. Pelo WhatsApp não vai: a regra das 24 horas
 # da Meta. É um resumo para a casa toda: uma chamada à IA por dia, e mais uma aos domingos.
+PHONE_LETTERS = 1500  # um aviso no celular leva uns 4 mil bytes, com os acentos e o endereço
 SUMMARIES_FILE = os.path.join(settings.DATA_DIR, "resumos.json")
 _READ_ONLY = ("Só leia: não proponha mudança nenhuma e não faça pergunta. Pule o assunto sem nada e o módulo que não respondeu, sem dizer que pulou. "
            "Sem saudação. Uma linha curta por assunto, começando pelo que pede uma ação.")
@@ -161,7 +163,7 @@ def generate_summary(kind):
     if r.get("pendente") or not text or text in ia.FAILED_MSG:
         settings.log(f"Resumo ({kind}): a resposta da IA não serve (propôs uma mudança ou veio vazia).")
         return "" if r.get("pendente") else None
-    return text[:1500]
+    return text
 
 
 def deliver_summary(kind, text, folks, were=None):
@@ -177,7 +179,7 @@ def deliver_summary(kind, text, folks, were=None):
             except backups.DataError as e:  # as conversas não abrem: o celular recebe assim mesmo
                 settings.log("Resumo:", e)
         for cel in p["celulares"]:
-            if f"{kind} {cel}" not in were and send_notice([cel], SUMMARY_TITLES[kind], text.replace("*", ""), "correria-resumo-" + kind, group="correria-resumo", channel="Resumo"):
+            if f"{kind} {cel}" not in were and send_notice([cel], SUMMARY_TITLES[kind], cut_lines(text.replace("*", ""), PHONE_LETTERS, "O resto está na Conversa."), "correria-resumo-" + kind, group="correria-resumo", channel="Resumo"):
                 were.append(f"{kind} {cel}")
                 n += 1
     return n

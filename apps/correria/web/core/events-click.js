@@ -77,6 +77,8 @@ document.addEventListener('click', async ev => {
     if (k === 'apagar_dias') S.ch.lista = undefined;
     render();
     if (keyboard() && document.activeElement === document.body) { const c = $(`[data-k="${k}"][aria-checked="true"]`); if (c) c.focus({ preventScroll: true }); }  // o número era um dos prontos: o Outro fechou
+  } else if (a === 'ia-capricho') {
+    await action('config', { capricho: el.dataset.v }, `Capricho da resposta: ${el.textContent.trim()}`);
   } else if (a === 'ia-ligar') {
     const turnsOn = S.e.ia_on === false;
     if (!turnsOn) { Object.assign(S.ch, { rondas: null, ronda: null, rapidas: false, editando: null, menu: false }); stopSpeech(); }
@@ -324,6 +326,18 @@ document.addEventListener('click', async ev => {
     if (save && (!src || !until || src === until)) { refuse(!src ? cFrom : cUntil); toast('Escreva duas horas, como 22:00 e 07:00.'); return; }
     if (!await action('config', { falar_de: src, falar_ate: until }, src ? `Em silêncio das ${src} às ${until}` : 'Sem horário de silêncio')) return;
     delete S.outro.caixas; delete S.num['speakers-from']; delete S.num['speakers-until'];
+    render();
+  } else if (a === 'quieto' || a === 'quieto-salvar') {  // com o Outro: nada muda até o Salvar
+    if (el.dataset.v === 'outro') {
+      S.outro.quieto = true; render();
+      const i = $('#quiet-from'); if (i) i.focus({ preventScroll: true });
+      return;
+    }
+    const save = a === 'quieto-salvar', [cFrom, cUntil] = [$('#quiet-from'), $('#quiet-until')];
+    const [src, until] = save ? [freeTime(cFrom.value), freeTime(cUntil.value)] : SILENCES[Number(el.dataset.v)];
+    if (save && (!src || !until || src === until)) { refuse(!src ? cFrom : cUntil); toast('Escreva duas horas, como 22:00 e 07:00.'); return; }
+    if (!await action('config', { quieto_de: src, quieto_ate: until }, src ? `Sem avisos das ${src} às ${until}` : 'Os avisos saem a qualquer hora')) return;
+    delete S.outro.quieto; delete S.num['quiet-from']; delete S.num['quiet-until'];
     render();
   } else if (a === 'caixas-testar') {
     travar(el);

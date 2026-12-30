@@ -1,7 +1,7 @@
 // Conversa (the chat beside the microphone): what the screen sends, the instructions and the actions.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, CHAT_STRUCTURE, MAX_ACTIONS, FAMILY } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
 import { replyOf } from "../rootfs/app/shared/chat-text.js";
 
 const NOW = new Date(2026, 10, 3, 8, 30);
@@ -180,10 +180,10 @@ describe("parseChatActions", () => {
     assert.deepEqual(parseChatActions(["tomei | Vitamina C | 08:00"], ctx()), []);
     assert.deepEqual(parseChatActions(["tomei | Ômega 3"], ctx()), [], "1.58.0: nor a skipped one");
   });
-  it("repeated actions once, unknown kinds ignored, at most 10, a text with lines works too", () => {
+  it("repeated actions once, unknown kinds ignored, a long list whole, a text with lines works too", () => {
     assert.equal(parseChatActions(["feito | Arrumar a cama", "feito | arrumar a cama", "apagar | tudo", "x"], ctx()).length, 1);
     const many = Array.from({ length: 15 }, (_, i) => `evento | E${i} | 2026-11-06`);
-    assert.equal(parseChatActions(many, ctx()).length, MAX_ACTIONS);
+    assert.equal(parseChatActions(many, ctx()).length, 15);
     assert.equal(parseChatActions("feito | Arrumar a cama\ntomei | Cálcio | 08:00", ctx()).length, 2);
     assert.deepEqual(parseChatActions(null, ctx()), []);
   });

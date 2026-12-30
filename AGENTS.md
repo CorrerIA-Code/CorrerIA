@@ -81,6 +81,7 @@ As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; 
 | Teste novo, teste que falha, cobertura | `testing` |
 | O que muda por fora: tirar do código, criar ou mudar uma tabela, o robô das tabelas | `live-tables` |
 | Procurar o que está fixo no código | `fixed-values` |
+| Ver quem vigia cada pacote, cópia e tabela de fora, e se falta algum | `watched` |
 | Conferir que uma troca de nomes ou uma limpeza não mudou nenhuma tela | `compare-screens` |
 | Uma opção nova das Configurações, ou o que depende de uma: ver se, desligada, algo dela sobra na tela | `python3 tools/options_off.py`, na `ui-standards` |
 | Uma rodada do GitHub que falhou, os avisos do GitHub | `ci-failures` |

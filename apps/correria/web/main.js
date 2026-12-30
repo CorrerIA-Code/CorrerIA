@@ -92,6 +92,7 @@ import "./core/navigation.js";
 import "./screens/rounds-ask.js";
 import "./api/chat.js";
 import "./components/drag.js";
+import "./components/more-options.js";
 import "./core/events-click.js";
 import "./core/events-click-accounts.js";
 import "./core/events-click-windows.js";

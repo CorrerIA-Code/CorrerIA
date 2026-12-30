@@ -31,7 +31,7 @@ updates:
     commit-message: { prefix: "Versões" }
   # as ferramentas de montar e conferir a tela
   - package-ecosystem: npm
-    directory: "/"
+    directories: ["/", "/tools/nvda"]
     schedule: { interval: monthly }
     groups: { ferramentas: { patterns: ["*"] } }
     commit-message: { prefix: "Versões" }

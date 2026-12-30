@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { usePages } from "../rootfs/app/services/outside-pages.js";
 import { REGIONS, checkFeed, readNotices, noticeLink, noticeName, whenNotice, stateCodeOf } from "../rootfs/app/integrations/inmet.js";
-import { viaInternet, eventTime, timeText } from "../rootfs/app/helpers/event-weather.js";
+import { eventTime, timeText } from "../rootfs/app/helpers/event-weather.js";
+import { viaInternet } from "../rootfs/app/helpers/calendar-services.js";
 import { Weather, useAddresses, findTime } from "../rootfs/app/integrations/weather.js";
 import addresses from "../rootfs/app/tables/service-addresses.json" with { type: "json" };
 import versions from "../rootfs/app/tables/api-versions.json" with { type: "json" };
@@ -15,6 +16,7 @@ import { CalendarNotifies } from "../rootfs/app/services/calendar-notices.js";
 import { buildDescription } from "../rootfs/app/services/kinds.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { feed } from "./_civil-defense.mjs";
+import { quietOf } from "../rootfs/app/services/house-hours.js";
 
 const H = 3600000;
 const no = (day, h, m = 0) => new Date(2026, 11, day, h, m).getTime();
@@ -125,6 +127,7 @@ describe("o app lê e avisa", () => {
     const store = { data: { app, sent, checks: {}, avisar: {}, calendars: {} }, save() {}, markSent(k, stage, phones) { sent[k] = { ...(sent[k] || {}), [stage]: iso(Date.now()), targets: phones }; } };
     const log = { info() {}, warn: (m) => notices.push(m) };
     home = {
+      naoAvisar: () => quietOf(null, null),
       ha: { send: async (m) => { requests.push(m.service_data.type); if (haError) throw new Error(haError); return { response: { "weather.casa": { forecast: response[m.service_data.type] } } }; } },
       index: { people: [{ name: "Ana" }, { name: "Beto" }, { name: "Rex", pet: true }] },
       persons: new Map(),
@@ -311,8 +314,10 @@ describe("o app lê e avisa", () => {
     s.setApp({ tempo_on: true, chuva_vespera: true, inmet: "Sul Goiano" });
     const { tempo_on: timeOn, chuva_vespera: rainEve, inmet } = s.data.app;
     assert.deepEqual([timeOn, rainEve, inmet], [true, true, "Sul Goiano"]);
-    s.setApp({ tempo_on: false, chuva_vespera: 1, inmet: "Goiás" });
+    s.setApp({ tempo_on: false, chuva_vespera: 1, inmet: "<b>1</b>" });
     assert.deepEqual([s.data.app.tempo_on, s.data.app.chuva_vespera, s.data.app.inmet].filter(Boolean), []);
+    s.setApp({ inmet: "Região Antiga" }); // a que saiu da tabela fica: a tela pede outra, em vez de desligar os avisos sem dizer
+    assert.equal(s.data.app.inmet, "Região Antiga");
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });
@@ -327,7 +332,7 @@ describe("os alertas da Defesa Civil no app", () => {
   beforeEach(() => {
     [app, sent, pushed, asked, warnings, alertList, down] = [{ inmet: "Centro Goiano", defesa: TOWN }, {}, [], [], [], [], ""];
     const store = { data: { app, sent }, markSent: (k, step, phones) => (sent[k] = { ...(sent[k] || {}), [step]: iso(duration.relogio), targets: phones }) };
-    home = { index: null, changed() {}, posicao: null, agenda: { todos: () => ["mobile_app_ana"], envia: async (phones, title, message, tagName, data) => pushed.push({ phones, title, message, tagName, data }) } };
+    home = { index: null, changed() {}, naoAvisar: () => quietOf(null, null), posicao: null, agenda: { todos: () => ["mobile_app_ana"], envia: async (phones, title, message, tagName, data) => pushed.push({ phones, title, message, tagName, data }) } };
     const get = async (url) => {
       asked.push(url);
       if (down && url.includes(down)) return { ok: false, status: 503 };

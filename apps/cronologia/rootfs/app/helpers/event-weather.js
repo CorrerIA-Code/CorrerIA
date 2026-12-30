@@ -9,9 +9,6 @@ const MM = 0.2; // sem a chance, a chuva da hora
 const dayOnly = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const rains = (chance, mm, how) => (chance != null ? chance >= CHANCE : mm != null ? mm >= MM : /rain|pouring|hail/.test(how || ""));
 
-/** Uma reunião pela internet: a chuva não muda nada. */
-export const viaInternet = (local) => /https?:\/\/|\b(meet\.google|google meet|zoom\.us|zoom|teams\.microsoft|microsoft teams|skype|online|on-line|videochamada)\b/i.test(local || "");
-
 /**
  * {hora, chove, chance, como, graus} (a hora em que a chuva começa) ou, sem a previsão da hora, {dia: true, chove, chance, como, max,
  * min}; null: sem previsão, ou já passou. start e end: Date, ou o AAAA-MM-DD do dia todo.

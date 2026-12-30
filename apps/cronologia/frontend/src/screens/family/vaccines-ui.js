@@ -247,7 +247,7 @@ export const VaccinesMixin = (Base) =>
       const rep = f.outro ? "outro" : f.rep;
       return html`${this._sheetHead("Outra vacina", () => this._backToParent(), "syringe")}
         <label class="field"><span class="flabel">Nome</span>
-          <input type="text" id="vaccine-name" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder=${this._vacOf(f.quem).pet ? "Ex.: V10" : "Ex.: Herpes-zóster"} .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>
+          <input type="text" id="vaccine-name" maxlength="200" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder=${this._vacOf(f.quem).pet ? "Ex.: V10" : "Ex.: Herpes-zóster"} .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>
         <div class="field"><span class="flabel">Repete</span>
           <div class="chip-row">
             ${READY_LIST.map(([id, name]) => html`<button type="button" class="pick ${rep === id ? "on" : ""}" aria-pressed=${rep === id ? "true" : "false"} @click=${() => this._setForm({ rep: id, outro: null })}>${icon(id ? "repeat" : "x")}<span>${name}</span></button>`)}

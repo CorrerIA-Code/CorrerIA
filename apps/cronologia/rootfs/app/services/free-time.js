@@ -1,19 +1,31 @@
 // Quando ninguém tem nada na agenda. As contas, que a tela e o servidor (a ferramenta horario_livre e a Conversa) usam. Só entra o que está na
 // agenda: quem não anota parece sempre livre.
+import { minutesOf } from "./house-hours.js";
+import { periodInfo } from "./kinds.js";
 
 const MIN = 60000;
 const STEP = 30; // de meia em meia hora
-const [SRC, UNTIL] = [8 * 60, 22 * 60]; // o dia de quem combina alguma coisa
 export const DURATIONS = [30, 60, 120, 180];
-export const DUR_MAX = { minutos: 720, horas: 12 };
-export const MAX_DAYS = 62;
+export const DUR_MAX = { minutos: 1440, horas: 24 };
+export const MAX_DAYS = 366;
 
-/** As partes do dia, em minutos; bom: o horário que se tenta primeiro. */
+/** As partes do dia, em minutos, com as horas que a casa escolheu (Opções › Partes do dia); bom: o horário que se tenta primeiro. */
+const inside = (min, p) => Math.min(Math.max(min, minutesOf(p.from)), minutesOf(p.until));
+/** Até que horas se combina alguma coisa: 22h; na casa em que a noite começa tarde, até o fim dela. */
+const bedtime = () => {
+  const night = periodInfo("noite");
+  return minutesOf(night.from) >= 21 * 60 ? minutesOf(night.until) : 22 * 60;
+};
+const part = (id, icon, good) => {
+  const p = periodInfo(id);
+  return { id, label: p.label, icon, get de() { return minutesOf(p.from); }, get ate() { return id === "noite" ? bedtime() : minutesOf(p.until); }, get bom() { return inside(good, p); } };
+};
 export const PARTS = [
-  { id: "", label: "Tanto faz", icon: "clock", de: SRC, ate: UNTIL },
-  { id: "manha", label: "Manhã", icon: "sunrise", de: SRC, ate: 12 * 60, bom: 9 * 60 },
-  { id: "tarde", label: "Tarde", icon: "sun", de: 12 * 60, ate: 18 * 60, bom: 14 * 60 },
-  { id: "noite", label: "Noite", icon: "moon", de: 18 * 60, ate: UNTIL, bom: 19 * 60 },
+  // o dia de quem combina alguma coisa: das 8h às 22h, se a casa não acorda depois nem dorme antes
+  { id: "", label: "Tanto faz", icon: "clock", get de() { return inside(8 * 60, periodInfo("manha")); }, get ate() { return bedtime(); } },
+  part("manha", "sunrise", 9 * 60),
+  part("tarde", "sun", 14 * 60),
+  part("noite", "moon", 19 * 60),
 ];
 const partOf = (id) => PARTS.find((p) => p.id === id) || PARTS[0];
 

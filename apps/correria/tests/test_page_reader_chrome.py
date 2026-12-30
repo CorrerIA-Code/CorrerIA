@@ -119,21 +119,21 @@ class RealChrome(unittest.TestCase):
         self.assertFalse([f for names in self.erased for f in names if f.endswith((".zip", ".crdownload")) or "Downloads" in f])
 
     def test_an_alert_and_a_page_that_never_ends(self):
-        with mock.patch.object(R, "MAX_TIME", 14):
+        with mock.patch.object(R, "patience", lambda: 14):
             page = self.read({"/": "<title>x</title><p>antes</p><script>alert('oi'); confirm('sim?'); document.body.append(' depois'); setInterval(() => document.body.append(' mais'), 100)</script>"})
         self.assertIn("antes", page["text"])
         self.assertIn("depois", page["text"])
 
     def test_a_stuck_page_ends_on_time(self):
         start = time.monotonic()
-        with mock.patch.object(R, "MAX_TIME", 9), self.assertRaises(R.Refused) as e:
+        with mock.patch.object(R, "patience", lambda: 9), self.assertRaises(R.Refused) as e:
             self.read({"/": "<title>x</title><p>oi</p><script>for (;;) {}</script>"})
         self.assertEqual(str(e.exception), R.SLOW)
         self.assertLess(time.monotonic() - start, 20)
         self.assertEqual(os.listdir(self.folder), [])
 
     def test_a_huge_page_comes_cut(self):
-        with mock.patch.object(R, "MAX_TIME", 25):
+        with mock.patch.object(R, "patience", lambda: 25):
             page = self.read({"/": "<title>x</title><script>document.write('<p>' + 'a'.repeat(9000000))</script>"})
         self.assertLessEqual(len(page["html"]), R.MAX_HTML)
         self.assertLessEqual(len(page["text"]), R.MAX_TEXT)

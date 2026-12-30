@@ -213,7 +213,7 @@ export function conversation(e) {
   const hasMsgs = !!(M && M.length) || c.enviando, notice = chunks([S.cheia ? '' : chunks([googleLine(e), modelRows(e)]), dataNotice(e)]);
   return html`<header class="header"><div class="header-l">${eyebrowApp()}<h1>${screenTitle('Conversa')}</h1></div>
         <div class="header-bts">${lateral() ? '' : html`<button class="bt-icon notice" data-a="conversas" data-novas-nome="Conversas" aria-label=${live(newOnesName('Conversas'))} title="Conversas">${ic('conversas')}${newB()}</button>
-          ${M && M.length ? html`<button class="bt-icon" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('plus')}</button>` : ''}`}
+          ${M && M.length ? html`<button class="bt-icon" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('pencil')}</button>` : ''}`}
           ${e.apps.length && roundsOn(e) && !lateral() ? html`<button class="bt-icon${c.rondas || c.ronda ? ' on' : ''}${nBehind(e) ? ' notice' : ''}" data-a="rondas" aria-label="${nBehind(e) ? `Roteiros: ${nBehind(e)} ${nBehind(e) === 1 ? 'ronda atrasada' : 'rondas atrasadas'}` : 'Roteiros'}" title="Roteiros" aria-expanded="${c.rondas ? 'true' : 'false'}">${ic('ronda')}${nBehindB(nBehind(e))}</button>` : ''}
           ${findButton(e)}${fullScreenButton(e)}${addButton(e)}${lateral() || S.cheia ? '' : html`<button class="bt-icon" data-a="mais" aria-label="Mais" title="Mais">${ic('mais')}</button>`}</div></header>
       ${hasMsgs ? '' : chunks([radioNotice(), pendingItems(e), progConversation(e), notice])}

@@ -27,7 +27,7 @@ test("quantoSai: a quantidade escrita na dose, com a unidade", () => {
   assert.deepEqual(src("2"), [2, "", ""]);
   assert.deepEqual(src("meio"), [0.5, "", ""]);
   // a força do remédio não diz quantos saem da caixa
-  for (const t of ["", null, undefined, "50 mg", "2.000 UI", "20 UI", "125 mcg", "1 g", "0 comprimido", "conforme o médico", "a cada 8 horas", "1/0 comprimido", "5000 gotas"]) assert.equal(howMuchGoes(t), null, String(t));
+  for (const t of ["", null, undefined, "50 mg", "2.000 UI", "20 UI", "125 mcg", "1 g", "0 comprimido", "conforme o médico", "a cada 8 horas", "1/0 comprimido", "500000 gotas"]) assert.equal(howMuchGoes(t), null, String(t));
   assert.equal(leavesDose("2 comprimidos", 5), 2, "a dose manda");
   assert.equal(leavesDose("50 mg", 2), 2, "sem quantidade, o que a pessoa escreveu");
   assert.equal(leavesDose("50 mg"), 1);
@@ -39,7 +39,7 @@ test("numeroDe: o que a pessoa escreve no campo", () => {
   assert.equal(numberOf("1.200"), 1200);
   assert.equal(numberOf("0"), 0);
   assert.equal(numberOf(12.3456), 12.346);
-  for (const v of ["", null, undefined, "abc", "-3", "1e3", "100000", NaN]) assert.equal(numberOf(v), null, String(v));
+  for (const v of ["", null, undefined, "abc", "-3", "1e3", "10000000", NaN]) assert.equal(numberOf(v), null, String(v));
   assert.equal(numberOf("0", 999, 1), null, "abaixo do menor");
 });
 
