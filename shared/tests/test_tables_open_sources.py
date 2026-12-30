@@ -1,8 +1,10 @@
 """As fontes que um módulo lê direto (tools/tables/robot/open_sources.py): o que conta como mudança, o que é só o site fora do ar, e os nomes do Home Assistant."""
 import json
 import os
+import re
 import sys
 import unittest
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
@@ -47,6 +49,18 @@ class OpenSources(unittest.TestCase):
             table = json.load(f)["data"]
         for name, _, place, rest, _ in O.OPEN:
             self.assertTrue(fetch.allowed((place if place.startswith("https://") else table[place]) + rest), name)
+
+    def test_every_address_of_mcp_brasil_is_watched(self):
+        with open(os.path.join(ROOT, "extras", "mcp-brasil", "outbound.py"), encoding="utf-8") as f:
+            hosts = set(re.findall(r'"([a-z0-9.-]+\.[a-z]{2,})"', f.read().split("MAX_BYTES")[0]))
+        watched = {urllib.parse.urlsplit(place).hostname for _, _, place, _, _ in O.OPEN if place.startswith("https://")}
+        self.assertEqual(hosts - watched, {"pesquisa.in.gov.br"})  # o Diário Oficial pede para provar que não é um robô
+
+    def test_the_screen_of_home_assistant_comes_from_the_frontend(self):
+        asked = []
+        O.review_home_assistant(lambda url, *_: asked.append(url) or b"")
+        self.assertTrue(all(url.startswith((O.CORE, O.FRONTEND)) for url in asked))
+        self.assertTrue(any(url.startswith(O.FRONTEND) for url in asked))
 
     def test_the_names_of_home_assistant(self):
         files = (("ai_task/services.yaml", ("generate_data", "outra")), ("sumiu.py", ("x",)))

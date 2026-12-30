@@ -10,6 +10,7 @@ from datetime import date, timedelta
 
 from services import email_events
 from services import gov_rules
+from services import parcel_phrases
 from services import tracking_codes
 
 TITULO = "Encomendas"
@@ -51,11 +52,6 @@ Assunto: {assunto}
 {texto}
 </email>"""
 
-# a loja manda muita propaganda, e cada leitura da IA custa: só vai para ela o e-mail que fala de uma compra que está vindo
-RE_ENTREGA = re.compile(
-    r"\b(?:seu|sua|teu|tua|do|da|o|a)\s+(?:pedido|encomenda|pacote|compra|objeto)\b|\bpedido\s*(?:n\b|no\b|numero|#|:|\d)|\brastre|\bsaiu para (?:a )?entrega"
-    r"|\bpreparando o envio|\ba caminho\b|\bentrega prevista|\bprevisao de entrega|\bprevista para\b|\bfoi (?:enviad|despachad|postad|entregue)|\bobjeto (?:postado|entregue)"
-    r"|\bchega (?:hoje|amanha|em|ate|entre|na|no|dia)\b|\b(?:order|package|parcel)\b.{0,60}\b(?:shipped|delivered|on its way|out for delivery|arriving)", re.S)
 DIAS = {"segunda": 0, "terca": 1, "quarta": 2, "quinta": 3, "sexta": 4, "sabado": 5, "domingo": 6}
 RE_SEMANA = re.compile(r"\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b(?:[- ]feira)?")
 VAGAS = {"encomenda", "pedido", "compra", "pacote", "produto", "produtos", "item", "itens", "objeto", "sua", "seu", "mais"}  # não dizem o que é
@@ -63,10 +59,6 @@ VAGAS = {"encomenda", "pedido", "compra", "pacote", "produto", "produtos", "item
 
 def sem_acento(t):
     return "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if unicodedata.category(c) != "Mn")
-
-
-def fala_de_entrega(assunto, texto):
-    return bool(RE_ENTREGA.search(sem_acento(f"{assunto}\n{texto}")))
 
 
 def instrucoes(de, assunto, texto, dia):
@@ -111,6 +103,35 @@ def confere(dados, texto, assunto, dia):
             "data": (data or ate).isoformat() if data or ate else "", "ate": ate.isoformat() if data and ate and ate != data else "",
             "hora": next(iter(email_events.horas(str(dados.get("hora") or "")) & email_events.horas(tudo)), "") if data or ate or dados["situacao"] == "saiu" else "",
             **({"rastreio": tracking} if tracking else {})}
+
+
+def without_ai(assunto, texto, dia):
+    """O que as frases da tabela dizem de um e-mail, na forma do confere; None sem uma encomenda. O nome do produto só a IA acha."""
+    situation = parcel_phrases.situation(assunto, texto)
+    days = sorted(d for d in dias_escritos(parcel_phrases.around_arrival(assunto, texto), dia) if d >= dia)
+    first, last = (days[0].isoformat(), days[-1].isoformat()) if days else ("", "")
+    return confere({"tipo": "encomenda", "situacao": situation, "produto": "", "numero": parcel_phrases.order_number(assunto, texto), "data": first, "ate": last, "hora": ""}, texto, assunto, dia) if situation else None
+
+
+# ------------------------------------------------------------ a conta dos e-mails de cada loja
+ASK_A_DAY, ASK_A_STORE = 10, 3  # quantos e-mails sem nenhuma frase conhecida a IA lê por dia, ao todo e de uma loja: a propaganda diária não gasta os pedidos
+SILENT_AFTER = 5  # e-mails seguidos sem nenhuma encomenda
+
+
+def may_ask(counts, site, today):
+    """A IA ainda lê hoje um e-mail desta loja em que nenhuma frase bate? Conta esta vez."""
+    if counts.get("dia") != today:
+        counts.clear()
+        counts.update(dia=today, lojas={})
+    stores = counts["lojas"]
+    if sum(stores.values()) >= ASK_A_DAY or stores.get(site, 0) >= ASK_A_STORE:
+        return False
+    stores[site] = stores.get(site, 0) + 1
+    return True
+
+
+def silent_stores(misses):
+    return sorted(site for site, n in misses.items() if n >= SILENT_AFTER)
 
 
 # ------------------------------------------------------------ os vários e-mails de uma compra

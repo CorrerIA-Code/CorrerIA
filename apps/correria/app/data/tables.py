@@ -9,7 +9,7 @@ import re
 import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
-from services import known_networks, scam_lists, scam_signs, service_errors, service_limits
+from services import known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
 from shared import ai_errors, amazon_app, browser_agent, google_limits, model_lifecycle, payment_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
@@ -18,7 +18,7 @@ SCAM, WHATSAPP, AMAZON = "scam-signs", "whatsapp-price", "amazon-app"
 NAMES = {"claude": "Preços do Claude", "gemini": "Preços do Gemini", "chatgpt": "Preços do ChatGPT"}  # O nome de cada uma para a pessoa
 OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da terra", SCAM: "Sites oficiais, para o É golpe?", WHATSAPP: "Preço do WhatsApp",
                AMAZON: "Entrada na Amazon, para a Alexa", receipt_portals.TABLE: receipt_portals.TITLE, payment_codes.TABLE: payment_codes.TITLE, speech_privacy.TABLE: speech_privacy.TITLE,
-               openrouter_limits.TABLE: openrouter_limits.TITLE,
+               openrouter_limits.TABLE: openrouter_limits.TITLE, parcel_phrases.TABLE: "Frases dos e-mails de encomenda",
                google_limits.TABLE: google_limits.TITLE}  # a do Google por último: o for_screen monta a linha dela. O fim dos modelos vai à parte: só conta como novo quando um dia muda
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
@@ -65,14 +65,14 @@ def check_whatsapp_price(data):
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
 _USES = {browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
-         receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, openrouter_limits.TABLE: openrouter.use_table}  # quem guarda a tabela para usar
+         receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, openrouter_limits.TABLE: openrouter.use_table, parcel_phrases.TABLE: parcel_phrases.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
 OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
                      model_lifecycle.TABLE: model_lifecycle.check_table, ADDRESSES: check_services,
                      SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table,
                      speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,
                      openrouter_limits.TABLE: openrouter_limits.check_table, known_networks.TABLE: known_networks.check_table, browser_agent.TABLE: browser_agent.check_table,
-                     ai_errors.TABLE: ai_errors.check_table, service_limits.TABLE: service_limits.check_table, service_errors.TABLE: service_errors.check_table}, _BUNDLED, _SAVED, settings.log,
+                     ai_errors.TABLE: ai_errors.check_table, service_limits.TABLE: service_limits.check_table, service_errors.TABLE: service_errors.check_table, parcel_phrases.TABLE: parcel_phrases.check_table}, _BUNDLED, _SAVED, settings.log,
                     changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
 official_prices.use_table(TABLES.data(AI_PRICES))
 for _name, _use in _USES.items():

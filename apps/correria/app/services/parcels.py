@@ -21,8 +21,8 @@ def ia_da_encomenda(pedido):
     return government_emails.ia_dos_emails(pedido, parcel_rules.ESTRUTURA, "encomenda", "encomenda do e-mail")
 
 
-def entrega_falta():
-    return "" if config.ler_config()["ia_on"] else "ia"
+def has_ai():
+    return config.ler_config()["ia_on"]
 
 
 def _tem_inventaria():

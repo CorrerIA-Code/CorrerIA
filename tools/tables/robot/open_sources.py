@@ -1,7 +1,8 @@
 """As fontes abertas que um módulo lê direto, sem tabela: toda semana, o robô faz o mesmo pedido, com um exemplo, e confere que a resposta ainda traz o que o módulo procura nela. Sem chave e sem
 dado de ninguém: o CEP é o da Praça da Sé, e o livro e o carro são os da documentação. Quem guarda o endereço é a service-addresses.json ou o próprio módulo.
 
-E o Home Assistant: os nomes das ações e dos pedidos que os módulos usam, na versão que ainda vai sair (o ramo dev). Um que some ali some nas casas em um ou dois meses: dá tempo."""
+E o Home Assistant: os nomes das ações, dos pedidos e das partes da tela que os módulos usam, na versão que ainda vai sair (o ramo dev). Um que some ali some nas casas em um ou dois
+meses: dá tempo."""
 import json
 import re
 
@@ -9,6 +10,7 @@ import fetch
 
 SAMPLE = 400_000  # a resposta inteira de uma API; de um arquivo grande, só o começo
 CORE = "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/components"
+FRONTEND = "https://raw.githubusercontent.com/home-assistant/frontend/dev/src"
 
 
 def fields(*paths):
@@ -40,6 +42,7 @@ def fuel_files(data):
         raise LookupError("não há mais um arquivo CSV embaixo de «Quatro últimas semanas»")
 
 
+MCP_BRASIL = "o extra MCP Brasil (`outbound.py`)"
 # (o nome, quem lê, o endereço na tabela ou inteiro, o resto do pedido, o que tem de vir). None: pede a chave da pessoa, e a recusa sem ela prova que o pedido ainda existe
 OPEN = (
     ("Avisos do INMET", "o CronologIA (`weather.js`)", "https://apiprevmet3.inmet.gov.br/avisos/rss", "", phrases("<rss", "<channel>")),
@@ -60,14 +63,30 @@ OPEN = (
     ("Foto do dia da NASA", "o CorrerIA (`nasa_photo.py`)", "nasa_photo", "?page=1&per_page=1", fields("0.date", "0.title")),
     ("Previsão da Open-Meteo", "o site do CorrerIA (`weather.js`)", "open_meteo", "/v1/forecast?latitude=-23.55&longitude=-46.63&daily=temperature_2m_max&timezone=auto", fields("daily.time", "daily.temperature_2m_max")),
     ("Registro dos sites, da IANA", "o CorrerIA e o EconomIA (`site_registry.py`)", "rdap_list", "", fields("services.0.0", "services.0.1")),
+    # o que o MCP Brasil lê: a lista fechada do outbound.py, um pedido por endereço. O do Diário Oficial fica fora: às vezes ele pede para provar que não é um robô
+    ("Séries do Banco Central", MCP_BRASIL, "https://api.bcb.gov.br", "/dados/serie/bcdata.sgs.11/dados/ultimos/1?formato=json", fields("0.data", "0.valor")),
+    ("Moedas do Banco Central", MCP_BRASIL, "https://olinda.bcb.gov.br", "/olinda/servico/PTAX/versao/v1/odata/Moedas?$top=1&$format=json", fields("value.0.simbolo")),
+    ("Estabelecimentos de saúde", MCP_BRASIL, "https://apidadosabertos.saude.gov.br", "/cnes/estabelecimentos?limit=1", fields("estabelecimentos.0.codigo_cnes")),
+    ("Alerta da dengue", MCP_BRASIL, "https://info.dengue.mat.br", "/api/alertcity?geocode=3550308&disease=dengue&format=json&ew_start=1&ew_end=2&ey_start=2026&ey_end=2026",
+     fields("0.SE", "0.casos", "0.nivel")),
+    ("CEP do EncontraCEP", MCP_BRASIL, "https://encontracep.com.br", "/desenvolvedores/", phrases("/api/v1/cep/")),
+    ("Tábua das marés", MCP_BRASIL, "https://tabuamare.api.br", "/api/v2/states", fields("data.0")),
+    ("Notícias da Agência Brasil", MCP_BRASIL, "https://agenciabrasil.ebc.com.br", "/rss/geral/feed.xml", phrases("<rss", "<item>")),
+    ("Notícias da Câmara", MCP_BRASIL, "https://www.camara.leg.br", "/noticias/rss/ultimas-noticias", phrases("<rss", "<item>")),
+    ("Notícias do Senado", MCP_BRASIL, "https://www12.senado.leg.br", "/noticias/rss.xml", phrases("<rss", "<item>")),
+    ("Queimadas do INPE", MCP_BRASIL, "https://dataserver-coids.inpe.br", "/queimadas/queimadas/focos/csv/diario/Brasil/", phrases("focos_diario_br_")),
 )
-# (o arquivo do Home Assistant, os nomes que os módulos usam dele)
+# (o arquivo do Home Assistant, o do servidor sem o começo do endereço; os nomes que os módulos usam dele)
 HOME_ASSISTANT = (
     ("ai_task/services.yaml", ("generate_data",)), ("weather/services.yaml", ("get_forecasts",)), ("notify/services.yaml", ("send_message",)), ("tts/services.yaml", ("speak",)),
     ("assist_satellite/services.yaml", ("announce",)), ("media_player/services.yaml", ("play_media", "volume_set", "media_stop", "turn_off")),
     ("todo/services.yaml", ("add_item", "update_item", "remove_item", "get_items")), ("todo/__init__.py", ("todo/item/subscribe",)), ("config/auth.py", ("config/auth/list",)),
     ("config/entity_registry.py", ("config/entity_registry/list_for_display",)), ("config/device_registry.py", ("config/device_registry/list",)), ("hassio/ingress.py", ("/api/hassio_ingress",)),
     ("stt/__init__.py", ("/api/stt/",)), ("api/__init__.py", ("/api/states",)),
+    # a tela em volta do módulo (connection.js, ha-theme.js e go-to-panel.js): quem ela é, como se troca de painel, a vibração, o claro e o escuro e as cores
+    (f"{FRONTEND}/layouts/home-assistant.ts", ('@customElement("home-assistant")',)), (f"{FRONTEND}/common/navigate.ts", ("location-changed",)), (f"{FRONTEND}/data/haptics.ts", ("haptic",)),
+    (f"{FRONTEND}/data/ws-themes.ts", ("darkMode",)), (f"{FRONTEND}/resources/theme/color/color.globals.ts", ("--primary-background-color", "--card-background-color")),
+    (f"{FRONTEND}/components/ha-card.ts", ("--ha-card-background",)),
 )
 
 
@@ -106,7 +125,7 @@ def review_home_assistant(get=fetch.download, files=HOME_ASSISTANT):
     gone, unread, there = [], {}, 0
     for file, names in files:
         try:
-            text = get(f"{CORE}/{file}", SAMPLE, True).decode("utf-8", "replace")
+            text = get(file if file.startswith("https://") else f"{CORE}/{file}", SAMPLE, True).decode("utf-8", "replace")
         except fetch.FetchError as e:
             if "404" in str(e):
                 gone.append(f"`{file}` não existe mais ({', '.join(names)})")

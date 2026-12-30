@@ -12,6 +12,7 @@ import { administra } from "../shared/home-assistant.js";
 import { semPular } from "../shared/keep-scroll.js";
 import { html, live, nothing, pedacos, renderInto, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
+import { juntarE } from "./boards.js";
 import { procCorpo, quandoG } from "./find-things.js";
 import { SAIR_G, contaG, loginGoogle, permitirG } from "./google-outlook.js";
 import { diaBR, topoTela } from "./more.js";
@@ -43,17 +44,18 @@ export function emailsGov(e) {
   /* As lojas de onde vêm as encomendas, no mesmo quadro. O Procurar lojas mostra, apagadas, as que já mandaram um e-mail de pedido (S.lojasG: null,
      'lendo' ou a lista) */
   const entregas = () => {
-    const falta = m.entrega_falta ? 'Precisa da IA ligada.' : '', on = m.entregas_on && !falta, L = S.lojasG, lendo = L === 'lendo', outra = !!S.outro.entregas;
+    const on = m.entregas_on, quiet = m.lojas_mudas || [], L = S.lojasG, lendo = L === 'lendo', outra = !!S.outro.entregas;
     const achadas = Array.isArray(L) ? L.map(x => x.dominio).filter(d => !m.entregas.includes(d)) : [];
     const loja = (r, sim) => html`<button class="chip${sim ? ' on' : ''}" data-a="entregas-de" data-v="${r}" aria-pressed="${sim}">${ic('cart', 'ic-s')}${r}</button>`;
-    return html`<div class="linha-sw" id="entregas-chave"><div>${tituloLinha('package', 'Encomendas por e-\u2060mail')}<span>${falta || 'O que chega hoje e o que está a caminho, pelos e-mails das lojas.'}</span></div>
-          <button class="sw${on ? ' on' : ''}" data-a="entregas-ligar" role="switch" aria-checked="${on}" aria-label="Encomendas por e-mail" ?disabled=${falta}></button></div>
+    return html`<div class="linha-sw" id="entregas-chave"><div>${tituloLinha('package', 'Encomendas por e-\u2060mail')}<span>O que chega hoje e o que está a caminho, pelos e-mails das lojas.</span></div>
+          <button class="sw${on ? ' on' : ''}" data-a="entregas-ligar" role="switch" aria-checked="${!!on}" aria-label="Encomendas por e-mail"></button></div>
         ${on ? html`<div class="campo" id="entregas-de">${tituloLinha('cart', 'De quais lojas')}
           <div class="chips-tempo um" role="group" aria-label="De quais lojas">${m.entregas.map(r => loja(r, true))}${achadas.map(r => loja(r, false))}
             <button class="chip${outra ? ' on' : ''}" data-a="entregas-outro" aria-expanded="${outra}">${ic('nova', 'ic-s')}Outro</button></div>
           ${outra ? html`<div class="ch-ed-nova ronda-outro"><input id="f-entregas-de" class="inp" type="text" inputmode="email" data-f="entregas-de" .value=${valorVivo(S.form['entregas-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
             <button class="btn pri" id="entregas-de-ok" data-a="entregas-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
           ${outra ? html`<span class="dica">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !achadas.length ? html`<span class="dica">Nenhuma outra loja nos e-mails dos últimos 3 meses.</span>` : ''}
+          ${quiet.length ? html`<span class="dica" id="lojas-mudas">Os últimos e-mails de ${juntarE(quiet)} não falam de encomenda com nenhuma frase conhecida. Ligue a IA para ela ler, ou acompanhe pelo código em Rastreio de encomendas.</span>` : ''}
           <button class="btn out op-testar" id="entregas-lojas" data-a="entregas-lojas" ?disabled=${lendo}>${ic('busca', 'ic-s')}${lendo ? 'Procurando…' : 'Procurar lojas no meu e-\u2060mail'}</button></div>
           <div class="campo">${rotulo('entregas-hora', 'clock', 'Avisar o que chega hoje')}<select id="entregas-hora" class="inp" data-entregas-hora aria-label="Avisar o que chega hoje"><option value="" .selected=${live(!m.entregas_hora)}>Não avisar</option>${HORAS.map(h => html`<option value="${h}" .selected=${live(h === m.entregas_hora)}>${h}</option>`)}</select><span class="dica">A lista fica em Mais › Encomendas.</span></div>` : ''}`;
   };
@@ -110,7 +112,7 @@ export function cardGov(e) {
 }
 /* Mais › Encomendas, das lojas e do rastreio pelo código: o que chega hoje, o atrasado, o que está a caminho e o que chegou (fechado). Depois do Chegou, a janela que guarda o produto no
    InventarIA (S.enc: a lista; S.encG: a janela) */
-export const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on && !m.entrega_falta) || isTrackingOn(e); };
+export const comEncomendas = e => { const m = (e || {}).emails || {}; return !!(m.on && m.entregas_on) || isTrackingOn(e); };
 export const carregarEncomendas = () => pedir('encomendas').then(r => { S.enc = r; veio('encomendas'); render(); }).catch(err => { FALTOU.encomendas = err; render(); });
 export const ENC_GRUPOS = [['hoje', 'package', 'Chega hoje'], ['atrasada', 'hourglass', 'Atrasadas'], ['caminho', 'refresh', 'A caminho'], ['chegou', 'check', 'Chegaram']];
 /* Um campo só, e cada app ligado responde no seu tempo, num cartão com o que achou. O toque abre no lugar certo do app. S.proc: {texto, vez, de:

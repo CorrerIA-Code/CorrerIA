@@ -19,7 +19,7 @@ mcp-brasil: os dados são públicos, e cada resposta diz de quem são.
 - `run.py` arruma a pasta em `share/`, deixa de ser root e só então carrega o código de terceiro.
 - `server.py` é o servidor MCP: as ferramentas, os limites e as frases de erro.
 - `catalog.py` diz o que se oferece e por que o resto fica de fora. É a lista que a IA recebe.
-- `outbound.py` é a saída para a internet: só os endereços da lista, só `https`, até 10 MB por resposta.
+- `outbound.py` é a saída para a internet: só os endereços da lista, só `https`, até 10 MB por resposta. Toda quarta, o robô das tabelas pede um exemplo a cada um e abre uma issue quando um muda; o Diário Oficial fica fora, porque às vezes ele pede para provar que não é um robô.
 - `card.py` é o arquivo que o CorrerIA lê (`share/mcp_brasil/integracao.json`, sem segredo). O outro lado é o `apps/correria/app/integrations/mcp_extras.py`.
 - `tools/make_logo.py` desenha o ícone e o logo.
 

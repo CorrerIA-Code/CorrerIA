@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from tests.test_email_server import ANA, Base as EBase, S
 from integrations import gov_mailbox
-from services import parcel_rules as E
+from services import parcel_phrases as PH, parcel_rules as E
 from services import gov_rules
 
 HOJE = date(2027, 1, 12)  # terça-feira
@@ -25,9 +25,9 @@ class AConferencia(unittest.TestCase):
     def test_so_o_que_fala_de_entrega_vai_para_a_ia(self):
         for t in ("Seu pedido foi enviado", "Sua encomenda saiu para entrega", "O objeto foi postado", "Código de rastreio: AB123", "Entrega prevista para sexta", "Pedido #1234",
                   "Your package is out for delivery", "Sua compra chega amanhã"):
-            self.assertTrue(E.fala_de_entrega(t, ""), t)
+            self.assertTrue(PH.mentions(t, ""), t)
         for t in ("Só hoje: 50% em tudo", "Entrega grátis em todo o site", "Avalie o seu atendimento", "Sua fatura chegou"):
-            self.assertFalse(E.fala_de_entrega(t, ""), t)
+            self.assertFalse(PH.mentions(t, ""), t)
 
     def test_o_dia_a_hora_e_o_numero_so_se_estao_escritos(self):
         texto = "A sua Ração Premium 15 kg chega em 14/01/2027, entre 9h e 18h. Pedido 10-2030."
@@ -167,7 +167,7 @@ class NoServidor(Base):
         self.assertIsNone(S.FERR.achar("correria_encomendas"))
         self.assertTrue(S.quadro_desligado("encomendas"))
         e = self.ligada()
-        self.assertEqual((e["entregas"], e["entrega_falta"]), (["lojasol.exemplo"], ""))
+        self.assertEqual((e["entregas"], e["lojas_mudas"]), (["lojasol.exemplo"], []))
         self.assertFalse(S.quadro_desligado("encomendas"))
         st, r = self.j("/api/emails/mudar", {"entregas_hora": "25:00"})
         self.assertEqual((st, r["erro"]), (400, "Escolha a hora do aviso."))
@@ -187,8 +187,9 @@ class NoServidor(Base):
         self.diz = diz(situacao="saiu", numero="102030", hora="18:00", produto="")
         self.vem("e2", "Pedido 102030 saiu para entrega", "Chega até as 18h.")
         self.assertEqual([(x["frase"], x["grupo"]) for x in self.tela()], [("Saiu para entrega hoje, até as 18h", "hoje")])
+        self.diz = {"tipo": "nada"}
         self.vem("e3", "Só hoje: 50% em tudo", "Aproveite.")
-        self.assertEqual(len(self.leu), 2, "a propaganda não vai para a IA")
+        self.assertEqual((len(self.leu), len(self.tela())), (3, 1), "sem nenhuma frase conhecida, a IA confere")
 
     def test_os_e_mails_de_antes_de_escolher_a_loja(self):
         self.ligar_emails(("person.ana",))
@@ -212,8 +213,53 @@ class NoServidor(Base):
         self.ligada()
         S.salvar_config({"ia_on": False})
         self.addCleanup(S.salvar_config, {"ia_on": True})
-        self.assertEqual(self.certo("/api/estado")["emails"]["entrega_falta"], "ia")
-        self.assertNotIn("lojasol.exemplo", self.emails.de_quem())
+        self.assertIn("lojasol.exemplo", self.emails.de_quem())
+        self.vem("e1", "Seu pedido 102030 foi confirmado", "Previsão de entrega: 14/01/2027. Obrigado pela compra. Pedido confirmado.")
+        self.vem("e2", "Seu pedido 102030 saiu para entrega", "Hoje.")
+        self.assertEqual([(x["nome"], x["frase"], x["grupo"]) for x in self.tela()], [("Encomenda", "Saiu para entrega hoje", "hoje")], "as frases da tabela bastam; o nome do produto, só a IA acha")
+        for n in range(E.SILENT_AFTER):
+            self.assertEqual(self.certo("/api/estado")["emails"]["lojas_mudas"], [])
+            self.vem(f"p{n}", "Acompanhe seu pedido", "Ofertas da semana.")
+        self.assertEqual((self.certo("/api/estado")["emails"]["lojas_mudas"], self.leu), (["lojasol.exemplo"], []), "a tela diz que ninguém reconhece os e-mails dela")
+        self.vem("e4", "Seu pedido 555666 foi entregue", "Pronto.")
+        self.assertEqual(self.certo("/api/estado")["emails"]["lojas_mudas"], [])
+
+    def test_an_ai_that_does_not_exist(self):
+        """Ligada, mas sem nenhuma para responder: valem as frases."""
+        self.ligada()
+        self.diz = None
+        self.vem("e1", "Seu pedido 102030 saiu para entrega", "Hoje.")
+        self.assertEqual(len(self.tela()), 1)
+
+    def test_a_mail_nobody_recognizes_goes_once_and_up_to_a_limit(self):
+        self.ligada()
+        self.diz = diz(situacao="a_caminho", numero="998877", produto="Vaso")
+        self.vem("n1", "Boas notícias, Ana", "O vaso azul chegou na transportadora. Nota 998877.")
+        self.assertEqual([x["nome"] for x in self.tela()], ["Vaso"], "a IA reconheceu")
+        self.ler()
+        self.assertEqual(len(self.leu), 1, "cada e-mail vai uma vez só")
+        self.diz = {"tipo": "nada"}
+        for n in range(6):
+            self.vem(f"p{n}", "Novidades da semana", "Veja a loja.")
+        self.assertEqual(len(self.leu), E.ASK_A_STORE, "a propaganda de uma loja não gasta os pedidos do dia")
+        self.assertEqual(self.certo("/api/estado")["emails"]["lojas_mudas"], [], "com a IA, a tela não reclama")
+        self.vem("e9", "Seu pedido foi enviado", "O vaso.")
+        self.assertEqual(len(self.leu), E.ASK_A_STORE + 1, "o que tem uma frase conhecida vai sempre")
+        self.relogio[0] += 86400
+        self.vem("p9", "Novidades da semana", "Veja a loja.")
+        self.assertEqual(len(self.leu), E.ASK_A_STORE + 2, "no outro dia, a conta recomeça")
+
+        def fails(_):
+            raise OSError("fora do ar")
+        self.diz = fails
+        self.vem("p10", "Novidades da semana", "Veja a loja.")
+        self.assertEqual(self.emails.estado()["falhas"], 0, "a falha num e-mail assim não segura os outros")
+
+    def test_the_daily_limit_counts_all_stores(self):
+        counts = {}
+        asked = [site for site in "abcde" for _ in range(4) if E.may_ask(counts, site, "2027-01-12")]
+        self.assertEqual((len(asked), asked.count("a"), asked.count("d")), (E.ASK_A_DAY, E.ASK_A_STORE, 1))
+        self.assertTrue(E.may_ask(counts, "e", "2027-01-13"))
 
     def test_a_ia_que_nao_responde(self):
         self.ligada()

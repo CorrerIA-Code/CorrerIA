@@ -1646,6 +1646,9 @@
    "subscriptions.json": [
     "gerencia"
    ],
+   "parcel-phrases.json": [
+    "correria"
+   ],
    "flyer-sites.json": [
     "economia"
    ],

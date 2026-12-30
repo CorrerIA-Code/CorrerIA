@@ -72,7 +72,7 @@ misnamed_files.take_back(EMAILS_ARQ, os.path.join(settings.DATA_DIR, "gov_mailbo
 EMAILS = gov_mailbox.Emails(GOOGLE, os.path.join(settings.DATA_DIR, "emails_gov_estado.json"), lambda: store.ler_json(EMAILS_ARQ),
                            lambda d: store.gravar_arquivo(EMAILS_ARQ, json.dumps(d, ensure_ascii=False)), depois(government_emails, "ia_dos_emails"),
                            depois(government_emails, "chegou_email"), settings.log, ia_agenda=depois(government_emails, "ia_do_compromisso"), agenda_falta=depois(government_emails, "agenda_falta"),
-                           ia_entrega=depois(parcels, "ia_da_encomenda"), entrega_falta=depois(parcels, "entrega_falta"))
+                           ia_entrega=depois(parcels, "ia_da_encomenda"), has_ai=depois(parcels, "has_ai"))
 # As encomendas acompanhadas pelo código, sem a leitura de e-mails. A lista e as escolhas vão no backup; a chave, não
 TRACKED_ARQ = os.path.join(settings.DATA_DIR, "rastreio.json")
 TRACKED = tracked_parcels.TrackedParcels(os.path.join(settings.DATA_DIR, "rastreio_chave.json"), lambda: store.ler_json(TRACKED_ARQ), lambda d: store.gravar_arquivo(TRACKED_ARQ, d),

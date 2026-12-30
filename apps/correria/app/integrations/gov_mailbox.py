@@ -20,6 +20,7 @@ import urllib.parse
 from datetime import datetime
 
 from services import email_events
+from services import parcel_phrases
 from services import parcel_rules
 from services import gov_rules
 from services import missing_receipt
@@ -40,7 +41,6 @@ DE_NOVO, DE_NOVO_ATE = 600, 7200  # o aviso que não saiu: de 10 em 10 minutos, 
 MAX_REMETENTES = 12
 DELA = {"SENT", "DRAFT", "CHAT"}  # o que a própria pessoa escreveu
 LOJAS_DIAS, LOJAS_LE, MAX_LOJAS = 90, 60, 12  # o Procurar lojas: os e-mails dos últimos dias, quantos lê (só o cabeçalho) e quantas mostra
-LOJAS_Q = 'subject:(pedido OR encomenda OR entrega OR rastreio OR rastreamento OR enviado OR "a caminho") -in:sent'
 HORA_RE = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 SEM_IA_DEPOIS = 3  # a IA que não responde: tenta de novo antes de mandar o e-mail só com o assunto
 
@@ -119,13 +119,14 @@ def aviso(it):
 
 class Emails:
     """conta: a google_conta.Conta. ler e gravar: as escolhas. ia, ia_agenda e ia_entrega (pedido): os campos da ESTRUTURA do gov_rules.py, do
-    email_events.py e do parcel_rules.py, ou None com a IA desligada. agenda_falta e entrega_falta: "" ou o que falta («ia», «cronologia»).
+    email_events.py e do parcel_rules.py, ou None com a IA desligada. agenda_falta: "" ou o que falta («ia», «cronologia»). has_ai: a IA está ligada? Sem ela, as encomendas saem das
+    frases da tabela (parcel_phrases.py).
     chegou(item): põe na Conversa e avisa no celular; se levantar, vai de novo em 10 minutos, só para quem não está em item["foram"]."""
 
     def __init__(self, conta, estado_arq, ler, gravar, ia, chegou, log=print, agora=time.time, ia_agenda=None, agenda_falta=lambda: "",
-                 ia_entrega=None, entrega_falta=lambda: ""):
+                 ia_entrega=None, has_ai=lambda: True):
         self.conta, self.estado_arq, self._ler, self._gravar, self.ia, self.chegou = conta, estado_arq, ler, gravar, ia, chegou
-        self.ia_agenda, self.agenda_falta, self.ia_entrega, self.entrega_falta = ia_agenda, agenda_falta, ia_entrega, entrega_falta
+        self.ia_agenda, self.agenda_falta, self.ia_entrega, self.has_ai = ia_agenda, agenda_falta, ia_entrega, has_ai
         self.log, self.agora = log, agora
         self.trava, self.lendo = threading.RLock(), threading.Lock()
         self.achou_nota = {}  # {quem: os ids que o procurar_nota mostrou}; só na memória
@@ -155,7 +156,7 @@ class Emails:
         """De quem ler agora: os do governo e, com a chave ligada e sem nada faltando, os dos compromissos e os das encomendas."""
         e = e or self.escolhas()
         return (e["remetentes"] + (e["agenda"] if e["agenda_on"] and e["agenda"] and not self.agenda_falta() else [])
-                + (e["entregas"] if e["entregas_on"] and e["entregas"] and not self.entrega_falta() else []))
+                + (e["entregas"] if e["entregas_on"] and e["entregas"] else []))
 
     def mudar(self, c):
         """Uma escolha da tela: on, remetente, minutos ou recebe; agenda_on e agenda; entregas_on, entregas e entregas_hora ("" não avisa).
@@ -229,7 +230,8 @@ class Emails:
                 "itens": [i for i in do_tipo("itens", list) if isinstance(i, dict) and i.get("id") and i.get("tipo")], "falsos": do_tipo("falsos", dict),
                 "encomendas": [x for x in do_tipo("encomendas", list) if isinstance(x, dict) and x.get("id") and x.get("situacao") in parcel_rules.ORDEM],
                 "ate": _numero(d.get("ate")), "ultima": _numero(d.get("ultima")), "erro": d.get("erro") if isinstance(d.get("erro"), dict) else None,
-                "falhas": int(_numero(d.get("falhas"))), "novos": int(_numero(d.get("novos"))), "espera": _numero(d.get("espera")), "mais": d.get("mais") is True}
+                "falhas": int(_numero(d.get("falhas"))), "novos": int(_numero(d.get("novos"))), "espera": _numero(d.get("espera")), "mais": d.get("mais") is True,
+                "sem_frase": {"dia": "", "lojas": {}, **do_tipo("sem_frase", dict)}, "sem_encomenda": {k: int(_numero(v)) for k, v in do_tipo("sem_encomenda", dict).items()}}
 
     def _gravar_estado(self, st):
         notebook.gravar_so_dono(self.estado_arq, json.dumps(st, ensure_ascii=False))
@@ -271,7 +273,7 @@ class Emails:
 
     def le_entregas(self):
         e = self.escolhas()
-        return e["on"] and e["entregas_on"] and not self.entrega_falta()
+        return e["on"] and e["entregas_on"]
 
     def encomendas(self):
         """As que estão a caminho e as que chegaram, na ordem da tela."""
@@ -303,7 +305,7 @@ class Emails:
         if not self.conta.permite(LER):
             raise ErroGoogle(PERMITIR, login=True)
         achadas, usados = {}, set(self.escolhas()["remetentes"] + self.escolhas()["agenda"])
-        for mid in self._ids(f"{LOJAS_Q} newer_than:{LOJAS_DIAS}d", 1)[:LOJAS_LE]:
+        for mid in self._ids(f"{parcel_phrases.gmail_query()} newer_than:{LOJAS_DIAS}d", 1)[:LOJAS_LE]:
             try:
                 msg = self.conta.pedir("GET", f"{GMAIL}/{urllib.parse.quote(mid, safe='')}?format=metadata&metadataHeaders=From&metadataHeaders=Authentication-Results")
             except ErroGoogle as err:
@@ -621,24 +623,46 @@ class Emails:
                 "resumo": "", "valor": None, "vencimento": "", "onde": ""}
 
     def _entrega(self, mid, msg, de, site, dia):
-        """O que o e-mail da loja diz da encomenda; None na propaganda, que nem vai para a IA. dia: o do e-mail."""
+        """O que o e-mail da loja diz da encomenda; None na propaganda. A IA lê o que tem uma frase conhecida e, até um limite por dia, o que não tem. dia: o do e-mail."""
         assunto, texto = gov_rules.assunto(msg), ""
         try:
             texto = gov_rules.texto(msg)
         except Exception as err:  # o assunto também diz («Seu pedido saiu para entrega»)
             self.log(f"Encomendas: o texto de um e-mail não abriu ({type(err).__name__})")
-        if not parcel_rules.fala_de_entrega(assunto, texto):
-            return None
+        known, has_ai = parcel_phrases.mentions(assunto, texto), self.has_ai()
+        ask = has_ai and (known or self._may_ask(site))
         try:
-            lido = self.ia_entrega(parcel_rules.instrucoes(de, assunto, texto, dia))
+            lido = self.ia_entrega(parcel_rules.instrucoes(de, assunto, texto, dia)) if ask else None
         except Exception as err:
             self.log(f"Encomendas: um e-mail não foi lido ({type(err).__name__})")
+            if not known:  # um e-mail assim vai uma vez só
+                return None
             if self.estado()["falhas"] < SEM_IA_DEPOIS:
                 raise SemIa from err
             raise Depois from err
-        x = parcel_rules.confere(lido, texto, assunto, dia)
+        x = parcel_rules.confere(lido, texto, assunto, dia) if lido else parcel_rules.without_ai(assunto, texto, dia)
+        self._count_misses(site, bool(x) or has_ai and (lido is not None or not ask))
         return x and {"tipo": "encomenda", **x, "produto": _puro(x["produto"]), "id": mid, "de": _puro(de), "site": site,
                       "dia": dia.isoformat()}
+
+    def _may_ask(self, site):
+        with self.trava:
+            st = self.estado()
+            may = parcel_rules.may_ask(st["sem_frase"], site, self.hoje().isoformat())
+            self._gravar_estado(st)
+            return may
+
+    def _count_misses(self, site, settled):
+        """Quantos e-mails seguidos desta loja, sem uma IA para conferir, não falaram de encomenda: com muitos, a tela diz. settled: a encomenda veio, ou a IA leu."""
+        with self.trava:
+            st = self.estado()
+            st["sem_encomenda"] = {k: v for k, v in st["sem_encomenda"].items() if k != site} | ({} if settled else {site: st["sem_encomenda"].get(site, 0) + 1})
+            self._gravar_estado(st)
+
+    def silent_stores(self):
+        """As lojas escolhidas que mandam e-mail e não rendem encomenda, sem uma IA para conferir."""
+        chosen = {loja_do_dominio(r.rpartition("@")[2]) for r in self.escolhas()["entregas"]}
+        return [s for s in parcel_rules.silent_stores(self.estado()["sem_encomenda"]) if s in chosen]
 
     def _avisar(self, it):
         foi = True
@@ -653,7 +677,7 @@ class Emails:
     def publico(self, falsos=False):
         """O que o cartão mostra: nada do corpo de um e-mail. falsos: também o alerta do que não passou (a tela sem a Conversa)."""
         e, st = self.escolhas(), self.estado()
-        return {**e, "agenda_falta": self.agenda_falta(), "entrega_falta": self.entrega_falta(), "le": bool(self.de_quem(e)), "permitido": self.conta.permite(LER), "gov": gov_rules.GOV in e["remetentes"], "outros": [r for r in e["remetentes"] if r != gov_rules.GOV],
+        return {**e, "agenda_falta": self.agenda_falta(), "lojas_mudas": self.silent_stores(), "le": bool(self.de_quem(e)), "permitido": self.conta.permite(LER), "gov": gov_rules.GOV in e["remetentes"], "outros": [r for r in e["remetentes"] if r != gov_rules.GOV],
                 "ultima": datetime.fromtimestamp(st["ultima"]).isoformat(timespec="minutes") if st["ultima"] else "", "erro": st["erro"],
                 "novos": st["novos"], "lendo": self.lendo.locked(), "itens": [{k: i.get(k) for k in ("id", "tipo", "titulo", "resumo", "de", "dia", "valor", "vencimento", "onde")}
                                                        | {"feito": sorted(i.get("feito") or {})}

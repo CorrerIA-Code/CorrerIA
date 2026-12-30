@@ -1,0 +1,21 @@
+{
+ "name": "parcel-phrases",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/parcel-phrases.json",
+ "about": "As frases com que as lojas e as transportadoras falam de uma encomenda por e-mail, em português e em inglês. O CorrerIA só lê os e-mails das lojas que a pessoa escolheu. Maiúscula e acento não contam. {n} é um número, com ou sem nº, # ou dois-pontos antes; … são até 60 letras quaisquer, na mesma frase. compra: o e-mail fala de uma compra de quem recebe; situacoes: em que pé ela está; talvez: também aparece em propaganda, e só vale quando a IA confere; chegada: o que vem antes do dia em que ela chega; procura: as palavras do assunto com que o CorrerIA acha, no Gmail, de quais lojas a pessoa recebe pedidos. Sem a IA, um e-mail só vira encomenda com uma frase de compra e uma de situação. Não há lista oficial: uma frase nova entra à mão, de um e-mail sem nenhum dado da pessoa.",
+ "data": {
+  "compra": ["seu pedido", "teu pedido", "seu pacote", "teu pacote", "seu objeto", "teu objeto", "sua encomenda", "tua encomenda", "sua compra", "tua compra", "pedido {n}", "encomenda {n}", "rastreio", "rastreamento", "rastrear", "rastreie", "your order", "your package", "your parcel", "order {n}"],
+  "situacoes": {
+   "comprada": ["pedido … confirmado", "pedido … recebido", "pedido … realizado", "pedido … aprovado", "recebemos seu pedido", "recebemos o seu pedido", "compra … confirmada", "compra … aprovada", "pagamento aprovado", "pagamento confirmado", "confirmação do pedido", "confirmação de pedido", "preparando o envio", "preparando seu pedido", "preparando o seu pedido", "order confirmed", "order confirmation", "order … confirmed"],
+   "a_caminho": ["a caminho", "pedido … foi enviado", "encomenda … foi enviada", "compra … foi enviada", "pacote … foi enviado", "objeto … foi enviado", "produto … foi enviado", "produtos foram enviados", "itens foram enviados", "pedido enviado", "encomenda enviada", "foi despachado", "foi despachada", "foi postado", "foi postada", "objeto postado", "em trânsito", "em transporte", "saiu do centro de distribuição", "order … shipped", "package … shipped", "parcel … shipped", "order … on its way", "package … on its way", "parcel … on its way"],
+   "saiu": ["saiu para entrega", "saiu para a entrega", "está saindo para entrega", "order … out for delivery", "package … out for delivery", "parcel … out for delivery", "order … arriving today", "package … arriving today", "parcel … arriving today"],
+   "entregue": ["foi entregue", "pedido entregue", "encomenda entregue", "objeto entregue", "pacote entregue", "compra entregue", "entrega realizada", "entrega concluída", "order … delivered", "package … delivered", "parcel … delivered"],
+   "retirar": ["pronto para retirada", "pronta para retirada", "pronto para retirar", "disponível para retirada", "aguardando retirada", "aguarda retirada", "ready for pickup", "ready to pick up"],
+   "falhou": ["tentativa de entrega", "não conseguimos entregar", "não foi possível entregar", "entrega não realizada", "entrega não efetuada", "destinatário ausente", "delivery attempt", "unable to deliver"],
+   "cancelada": ["pedido … cancelado", "compra … cancelada", "order cancelled", "order canceled", "order … cancelled", "order … canceled"]
+  },
+  "talvez": ["o pedido", "do pedido", "o pacote", "do pacote", "o objeto", "do objeto", "a encomenda", "da encomenda", "a compra", "da compra", "entrega prevista", "previsão de entrega", "prevista para", "prevista entre", "chega hoje", "chega amanhã", "chega em", "chega até", "chega entre", "chega na", "chega no", "chega dia"],
+  "chegada": ["chega", "previsão de entrega", "entrega prevista", "prevista para", "prevista entre", "data de entrega", "entrega até", "receba até", "estimated delivery", "arriving"],
+  "procura": ["pedido", "encomenda", "entrega", "rastreio", "rastreamento", "enviado", "a caminho"]
+ }
+}

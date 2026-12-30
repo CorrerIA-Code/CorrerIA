@@ -14,7 +14,7 @@ PROG = """S.tela = 'programar'; S.pgOutro = false; S.pgNovo = { projeto: '', pro
 ALEXA = """S.tela = 'alexa'; S.alFala = ''; e.alexa = { ligada: true, compras: true, tarefas: 'lista-1' }; S.alOnde = ['a1'];
   S.alexa = { audio: true, aparelhos: [{ id: 'a1', nome: 'Cozinha', online: true }, { id: 'g1', nome: 'A casa toda', tipo: 'grupo', online: true }],
     avisos: [{ id: 'v1', tipo: 'alarme', aparelho: 'a1', onde: 'Cozinha', ligado: true, hora: '07:00', repete: [1], quando_txt: 'seg às 07:00' }] };"""
-ENC = """S.tela = 'encomendas'; e.emails = { ...e.emails, on: true, entregas_on: true, entrega_falta: '' };
+ENC = """S.tela = 'encomendas'; e.emails = { ...e.emails, on: true, entregas_on: true };
   S.enc = { inventario: true, itens: [{ id: 'e1', nome: 'Encomenda', loja: 'Loja da Ana', grupo: 'chegou', situacao: 'chegou' }] };"""
 
 LOGINS = {"todos": True, "logins": [{"id": "ana", "nome": "Ana", "admin": True, "pode": True}, {"id": "beto", "nome": "Beto", "pode": True}]}

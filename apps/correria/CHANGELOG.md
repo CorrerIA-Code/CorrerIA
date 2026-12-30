@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.232.0
+
+- **Encomendas por e-mail sem a IA**: a encomenda aparece também com a IA desligada, com a situação, o número e o dia. O nome do produto continua precisando dela.
+- **Encomendas por e-mail com a IA**: um e-mail de loja que não usa nenhuma frase conhecida também é lido, até 10 por dia.
+- **Frases dos e-mails de encomenda**: uma nova tabela, em **Mais › Configurações › Dados › Tabelas**. Uma frase nova das lojas chega sem atualizar o módulo.
+- **Loja que não rende encomenda**: com a IA desligada e 5 e-mails seguidos sem nenhuma encomenda reconhecida, o quadro diz o que fazer.
+
 ## 1.231.0
 
 - **Fotos na Tela cheia**: as fotos também vêm de uma pasta da casa. Em **Mais › Quadros**, no quadro **Fotos**, escolha **Pasta da casa** em **De onde vêm as fotos**. A janela diz onde pôr as fotos e quantas achou. A Tela cheia não recebe onde cada foto foi tirada.

@@ -49,6 +49,7 @@
 /correria/app/tables/home-limits.json
 /correria/app/tables/known-networks.json
 /correria/app/tables/openrouter-limits.json
+/correria/app/tables/parcel-phrases.json
 /correria/app/tables/payment-codes.json
 /correria/app/tables/receipt-portals.json
 /correria/app/tables/robot-walls.json

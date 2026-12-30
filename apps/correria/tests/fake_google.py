@@ -568,7 +568,7 @@ class NoServidor:
         self.g.ligar(self.conta, self.plan)
         self.emails = gov_mailbox.Emails(self.conta, os.path.join(self.dir, "emails_gov_estado.json"), S.EMAILS._ler, S.EMAILS._gravar, S.EMAILS.ia, S.EMAILS.chegou,
                                         log=lambda *a: None, agora=agora, ia_agenda=S.EMAILS.ia_agenda, agenda_falta=S.EMAILS.agenda_falta,
-                                        ia_entrega=S.EMAILS.ia_entrega, entrega_falta=S.EMAILS.entrega_falta)
+                                        ia_entrega=S.EMAILS.ia_entrega, has_ai=S.EMAILS.has_ai)
         self.outlook = microsoft_account.Conta(os.path.join(self.dir, "microsoft.json"), log=lambda *a: None, agora=agora, dormir=lambda s: time.sleep(0.02), login=self.ms.url)
         self.site = SiteFalso()
         self.agendas = cloud_calendars.Agendas({"google": self.conta, "outlook": self.outlook}, S.AGENDAS._ler, S.AGENDAS._gravar, self.site, log=lambda *a: None, agora=agora)
