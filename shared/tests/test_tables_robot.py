@@ -157,13 +157,16 @@ class ChangeTest(unittest.TestCase):
 
 class FetchTest(unittest.TestCase):
     def setUp(self):
-        self.reply, self.asked = (200, b"ola", {}), []
+        self.reply, self.asked, self.robots = (200, b"ola", {}), [], b""
         test = self
 
         class Site(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
-                test.asked.append((self.path, self.headers["User-Agent"]))
-                code, body, headers = test.reply(len(test.asked)) if callable(test.reply) else test.reply
+                if self.path == "/robots.txt":
+                    code, body, headers = (200, test.robots, {}) if test.robots else (404, b"", {})
+                else:
+                    test.asked.append((self.path, self.headers["User-Agent"]))
+                    code, body, headers = test.reply(len(test.asked)) if callable(test.reply) else test.reply
                 self.send_response(code)
                 for k, v in headers.items():
                     self.send_header(k, v)
@@ -178,7 +181,7 @@ class FetchTest(unittest.TestCase):
         self.addCleanup(site.server_close)
         self.addCleanup(site.shutdown)
         self.url = f"http://127.0.0.1:{site.server_address[1]}/"
-        for name, value in (("HOSTS", {"127.0.0.1", "127.0.0.2"}), ("SCHEMES", {"http"}), ("RETRY_WAIT", (0, 0)), ("LOST", {})):
+        for name, value in (("HOSTS", {"127.0.0.1", "127.0.0.2"}), ("SCHEMES", {"http"}), ("RETRY_WAIT", (0, 0)), ("LOST", {}), ("RULES", {})):
             patch = mock.patch.object(fetch, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -194,6 +197,20 @@ class FetchTest(unittest.TestCase):
         self.reply = (302, b"", {"Location": "http://localhost:1/"})
         with self.assertRaisesRegex(fetch.FetchError, "outro site"):
             fetch.download(self.url)
+
+    def test_a_site_that_starts_to_refuse_robots_is_not_read_anymore(self):
+        self.robots = b"User-agent: *\nDisallow: /br\n"
+        self.assertEqual(fetch.page(self.url), "ola")
+        with self.assertRaisesRegex(fetch.FetchError, "robots.txt"):
+            fetch.page(self.url + "br/streaming")
+        self.assertEqual([path for path, _ in self.asked], ["/"], "a página proibida nem é pedida")
+        fetch.RULES.clear()
+        with mock.patch.object(fetch, "FOR_PROGRAMS", {"127.0.0.1"}):
+            self.assertEqual(fetch.page(self.url + "br/api"), "ola", "a API que o dono oferece para programas")
+        for answer in (b"<html>Desculpe</html>", b"User-agent: Outro\nDisallow: /\n"):
+            fetch.RULES.clear()
+            self.robots = answer
+            self.assertEqual(fetch.page(self.url + "br/streaming"), "ola")
 
     def test_os_limites_e_as_tentativas(self):
         self.reply = (200, b"x" * 200_000, {})
@@ -216,6 +233,7 @@ class FetchTest(unittest.TestCase):
             fetch.download(self.url)
         self.assertEqual(len(self.asked), 1, "gastou o tempo dele: uma tentativa só")
         fetch.LOST["127.0.0.1"] = fetch.SITE_TIME
+        fetch.RULES |= {"127.0.0.1": None, "127.0.0.2": None}
         with mock.patch.object(fetch, "_read", side_effect=TimeoutError) as read:
             for url in (self.url, "http://127.0.0.2/"):
                 with self.assertRaisesRegex(fetch.FetchError, "TimeoutError"):

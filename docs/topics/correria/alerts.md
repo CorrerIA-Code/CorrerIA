@@ -1,4 +1,4 @@
-## Resumo do dia e da semana
+## <img src="../../../apps/correria/docs/icons/sun.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Resumo do dia e da semana
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/resumo.webp" width="260" alt="O cartão Resumo"></p>
 
@@ -9,7 +9,7 @@ Em **Mais › Configurações › Opções › Resumo**, duas chaves, desligadas
 
 O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (duas aos domingos), e ele só lê. Se a IA não responde na hora, o CorrerIA tenta de novo a cada 10 minutos, por até 2 horas. **Testar no meu celular** monta o de hoje na hora.
 
-## Avisos
+## <img src="../../../apps/correria/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Avisos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/avisos.webp" width="260" alt="O cartão Avisos"></p>
 

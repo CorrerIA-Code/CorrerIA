@@ -6,7 +6,7 @@
 
 Seu dinheiro num lugar só: o caixa do dia a dia (o que entra, o que sai, fixos, parcelas e faturas de cartão) e os investimentos (quanto você tem, onde está, de quem é e quanto vai ter daqui a alguns anos).
 
-## Instalar
+## <img src="../../../apps/gerencia/docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Instalar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/comecar.webp" width="260" alt="O Vamos começar, na primeira vez"></p>
 

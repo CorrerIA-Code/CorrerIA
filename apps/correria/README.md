@@ -16,7 +16,7 @@
 </tr>
 </table>
 
-## O que ele faz
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que ele faz
 
 <table>
 <tr>

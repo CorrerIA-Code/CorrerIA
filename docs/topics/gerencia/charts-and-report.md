@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/gerencia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -13,7 +13,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o período do caixa e o **De quem**
 - **Fluxo de caixa mensal**, **Saldo em caixa** (com o dia em que fica negativo) e **Evolução do patrimônio**.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
-## Relatório
+## <img src="../../../apps/gerencia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

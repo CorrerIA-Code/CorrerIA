@@ -1,4 +1,4 @@
-## Contas do GerencIA
+## <img src="../../../apps/cronologia/docs/icons/wallet.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Contas do GerencIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" width="260" alt="As contas do GerencIA"></p>
 
@@ -11,7 +11,7 @@ As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no 
 - **Pagar hoje**, **Pagar amanhã** e **Outro dia** (até um ano na frente), na ficha da conta, guardam o dia em que você vai pagar; o vencimento fica. Na **Tela cheia**, a conta aparece nas **Tarefas do dia** nesse dia. Um toque no marcado tira o dia; o dia que passou sai sozinho.
 - **Já foi paga?** Abra o **Outro dia** e toque no dia do pagamento, até 60 dias atrás: a conta fica paga no GerencIA naquele dia, e o **Desfazer** volta.
 
-## O que sai no OdisseIA
+## <img src="../../../apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que sai no OdisseIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/odisseia.webp" width="260" alt="O cartão OdisseIA"></p>
 
@@ -19,7 +19,7 @@ Os **episódios**, as **estreias** dos filmes e os **lançamentos** dos jogos da
 
 É só para ler: não tem **Feito** e não conta no número do Agora. O toque abre a ficha, com o episódio, o dia, de quem é e o **Abrir o OdisseIA**.
 
-## MemorIA no Agora
+## <img src="../../../apps/cronologia/docs/icons/notebook-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;MemorIA no Agora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/memoria.webp" width="260" alt="A folha no Agora"></p>
 
@@ -44,7 +44,7 @@ Uma rotina, uma manutenção ou um remédio pode ter a folha do MemorIA que expl
 - Desligado, o botão e o campo somem, e o que você escolheu continua guardado.
 - Pelo CorrerIA: «ponha a folha Limpar o filtro na limpeza do ar».
 
-## Outlook, Google e Alexa
+## <img src="../../../apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outlook, Google e Alexa
 
 - **Outlook**: pelo **MS365 Calendar** (HACS), que cria calendários normais no Home Assistant e, com a opção de editar, deixa criar e mudar compromissos por aqui. Precisa de um registro de app no Microsoft Entra (Azure), gratuito, que pede uma conta de trabalho ou escola ou um diretório do Entra. A outra forma é publicar o calendário no Outlook na web (Configurações > Calendário > Calendários compartilhados) e adicionar o link ICS como **Calendário remoto**: só leitura, atualizado uma vez por dia.
 - **Google Agenda**: a integração oficial do Home Assistant, atualizada a cada 15 minutos.

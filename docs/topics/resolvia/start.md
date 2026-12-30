@@ -9,7 +9,7 @@ Um painel para as **listas de tarefas**.
 - **No Home Assistant**, são as listas de lá (`todo.*`): Lista de tarefas local, Shopping list, Alexa, Google Tasks, CalDAV… Nada é copiado: o ResolvIA mostra e edita as mesmas listas.
 - **Sem o Home Assistant**, as listas ficam no próprio site, e as do Google Tasks podem aparecer ao lado. Veja **Sem o Home Assistant**.
 
-## Primeiros passos
+## <img src="../../../apps/resolvia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/mais.webp" width="260" alt="O Mais"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
 

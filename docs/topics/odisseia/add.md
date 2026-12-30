@@ -1,4 +1,4 @@
-## Adicionar
+## <img src="../../../apps/odisseia/docs/icons/plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Adicionar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/adicionar.png" width="260" alt="O Adicionar"></p>
 

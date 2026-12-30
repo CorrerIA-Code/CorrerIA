@@ -1,4 +1,4 @@
-## A lista de compras
+## <img src="../../../apps/economia/docs/icons/shopping-cart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A lista de compras
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista.png" width="260" alt="A lista"></p>
 
@@ -85,7 +85,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que pode: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
 
-## Foto do que vocês compram
+## <img src="../../../apps/economia/docs/icons/camera.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Foto do que vocês compram
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-compra.webp" width="260" alt="A foto da última compra, em cada item"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/foto-grande.webp" width="260" alt="A foto aberta, com o preço, a loja e o dia"></p>
 
@@ -94,7 +94,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Cabem 80. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
-## Amados e odiados
+## <img src="../../../apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/amados.webp" width="260" alt="O que vocês amam, com a conta contra o mais barato"></p>
 

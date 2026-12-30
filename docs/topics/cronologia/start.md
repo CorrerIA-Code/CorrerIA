@@ -9,7 +9,7 @@ A agenda: compromissos, rotinas, remédios, contas e recompensas.
 - **No Home Assistant**, são os calendários de lá (`calendar.*`): calendário local, Google Agenda, Outlook, CalDAV, calendários remotos (.ics), feriados… Nada é copiado: o CronologIA mostra e edita os mesmos calendários. Se um compromisso muda no Google ou no Outlook, ele muda aqui assim que o Home Assistant fica sabendo.
 - **Sem o Home Assistant**, os calendários ficam no próprio site, e os do Google e do Outlook podem aparecer ao lado. Veja **Sem o Home Assistant**.
 
-## Primeiros passos
+## <img src="../../../apps/cronologia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/comecar.webp" width="260" alt="O Vamos começar, numa casa nova"></p>
 

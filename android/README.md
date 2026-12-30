@@ -1,8 +1,8 @@
-# Os aplicativos do Android
+# <img src="../apps/correria/docs/icons/smartphone.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Os aplicativos do Android
 
 O do celular (`phone`) e o do relógio (`watch`); o que os dois usam está em `shared`.
 
-## O do celular
+## <img src="../apps/correria/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O do celular
 
 O site do CorrerIA (a pasta `site`) em tela cheia no celular, com os avisos, o Compartilhar e o que os módulos usam do celular. Android 12 ou
 mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é escrito na primeira tela: ele não está em lugar nenhum daqui.
@@ -25,7 +25,7 @@ Para trocar o endereço: segure o ícone do CorrerIA e toque em **Trocar o ender
 Antes de escrever o endereço, **Ver a demonstração** abre uma casa inventada, que vai dentro do aplicativo e funciona sem internet. A página
 vem da release `demo` (a ação **CorrerIA - Demo** a refaz); sem ela, o APK sai com um recado no lugar.
 
-## O do relógio
+## <img src="../apps/correria/docs/icons/clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O do relógio
 
 O dia da pessoa com o Feito, a lista de compras e a pergunta falada, num relógio com o Wear OS (Android 11 ou mais novo: Galaxy Watch4 em diante, Pixel
 Watch e os parecidos). Ele fala direto com o site, com uma chave só dele.
@@ -57,7 +57,7 @@ Em `watch/src/main/java/br/com/correria/relogio/`:
 - `MainActivity.kt`, `ChecklistActivity.kt` e `AskActivity.kt`: as telas, em cima do `WatchActivity.kt`. `Screen.kt`: o que o CorrerIA mandou (`apps/correria/app/integrations/watch_app.py`). `Demo.kt`: a casa inventada.
   `ViewKit.kt`: as medidas: letra de 14 para cima, toque de 52, as margens da tela redonda e a coroa.
 
-## Os nomes que ficam em português
+## <img src="../apps/correria/docs/icons/type.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os nomes que ficam em português
 
 Já estão gravados no aparelho de quem instalou, ou combinados com o site. Trocar um deles tira da pessoa o ícone da tela inicial, uma permissão ou o que o
 aplicativo guardou. O `StoredNamesTest.kt` (celular) e o `storedKeysKeepTheirNames` (relógio) conferem.
@@ -69,7 +69,7 @@ aplicativo guardou. O `StoredNamesTest.kt` (celular) e o `storedKeysKeepTheirNam
 - **Os textos entre aspas** que são chave do `Store.kt`, canal de aviso, atalho, ação e campo de um Intent, arquivo, caminho entre o celular e o relógio, pedido da página
   e campo do site.
 
-## A chave que assina
+## <img src="../apps/correria/docs/icons/key.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A chave que assina
 
 O Android só atualiza um aplicativo por outro assinado com a mesma chave. A do CorrerIA fica só nos segredos do repositório (**Settings › Secrets and
 variables › Actions**): `ANDROID_KEYSTORE_BASE64` (o arquivo PKCS12 em base64), `ANDROID_KEYSTORE_PASSWORD` e `ANDROID_KEY_ALIAS`. Se ela for apagada ou trocada, a próxima versão pede para
@@ -78,7 +78,7 @@ desinstalar o aplicativo e instalar de novo. A ação confere a impressão do ce
 Sem os segredos (num fork, por exemplo), o APK sai com a chave de teste do Android, que muda a cada execução. Nunca ponha uma chave no repositório: ele é
 público.
 
-## Como funciona o do celular
+## <img src="../apps/correria/docs/icons/route.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como funciona o do celular
 
 Em `phone/src/main/java/br/com/correria/app/`:
 
@@ -104,7 +104,7 @@ Em `phone/src/main/java/br/com/correria/app/`:
 
 O registro do Android nunca diz o endereço, a sessão, a posição, uma medida nem o texto de um aviso: o teste do emulador confere.
 
-## Testes
+## <img src="../apps/correria/docs/icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Testes
 
 A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo no Android 12, no 13, no 15, no 16 e no 17, contra o site
 de verdade com uma casa inventada (`tests/house.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução, e em cada tela fotografada, também as do relógio, roda a conferência de acessibilidade do Google (`shared/androidTest`). Um push num ramo `test-android…` roda tudo sem publicar nada.

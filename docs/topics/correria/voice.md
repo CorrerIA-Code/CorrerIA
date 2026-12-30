@@ -1,4 +1,4 @@
-## Perguntar por voz
+## <img src="../../../apps/correria/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Perguntar por voz
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/voz.webp" width="260" alt="Perguntar por voz"></p>
 
@@ -13,7 +13,7 @@ Em **Mais › Configurações › Integrações › Perguntar por voz** (desliga
 - **De quais módulos**: a caixa responde também a uma visita. Por isso o GerencIA começa de fora. Com a **Visita em casa** ligada, ele sai até a meia-noite.
 - **Leu nos últimos 7 dias** e **Mudou por voz** mostram o que foi usado. Desligar e ligar de novo pede outra confirmação lá.
 
-## Caixas de som
+## <img src="../../../apps/correria/docs/icons/speaker.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Caixas de som
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/caixas.webp" width="260" alt="As Caixas de som"></p>
 
@@ -25,7 +25,7 @@ Em **Mais › Configurações › Integrações › Caixas de som › Falar nas 
 - **O que falar**: **Remédio atrasado** (o nome do remédio nunca é dito; uma dose atrasada há mais de 2 horas já não é falada), **Ronda concluída** e **Ronda atrasada**, uma vez por dia.
 - **Horário de silêncio**: das 22:00 às 07:00 de início. **Testar na caixa** fala na hora.
 
-## Alexa
+## <img src="../../../apps/correria/docs/icons/speaker.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Alexa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa.webp" width="260" alt="A Alexa"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/alexa-ajustes.webp" width="260" alt="O cartão Alexa"></p>
 
@@ -43,7 +43,7 @@ A senha fica só no site da Amazon. **Sair da conta** tira a autorização e o C
 
 Este não é um caminho oficial da Amazon. Se ela mudar alguma coisa, a Alexa pode parar de responder aqui. Quando é só a versão do aplicativo da Amazon, o conserto chega sozinho: em **Mais › Configurações › Dados › Tabelas**, toque em **Atualizar agora**. No resto, só com uma versão nova do CorrerIA.
 
-## Mandar do celular
+## <img src="../../../apps/correria/docs/icons/smartphone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mandar do celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/do-celular.webp" width="260" alt="Mandar do celular"></p>
 

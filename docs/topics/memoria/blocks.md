@@ -1,4 +1,4 @@
-## Blocos
+## <img src="../../../apps/memoria/docs/icons/notebook-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Blocos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/blocos.png" width="260" alt="Os blocos"></p>
 

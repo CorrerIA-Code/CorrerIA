@@ -1,4 +1,4 @@
-## Bancos e cartões
+## <img src="../../../apps/gerencia/docs/icons/landmark.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Bancos e cartões
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/bancos.webp" width="260" alt="Os Bancos"></p>
 

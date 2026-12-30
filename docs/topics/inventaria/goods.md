@@ -1,4 +1,4 @@
-## Bens
+## <img src="../../../apps/inventaria/docs/icons/car.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Bens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/bens.webp" width="260" alt="Os Bens"></p>
 

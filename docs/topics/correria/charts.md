@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/correria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -21,7 +21,7 @@ O módulo que não respondeu, ou que ainda não manda os números, aparece pelo 
 
 Em **Mais › O ano da casa**, um cartão por módulo com o que foi feito no ano: o número, os 12 meses, quem fez mais e o destaque. Nos **Filtros**, escolha o **Ano** e ligue **Mostrar valores em dinheiro** (desligado de início). **Baixar PDF** leva a mesma página. Cada módulo conta com o histórico que tem: «Contado desde 10/03/2026.»
 
-## Relatório
+## <img src="../../../apps/correria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

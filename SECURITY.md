@@ -1,4 +1,4 @@
-# Segurança
+# <img src="apps/correria/docs/icons/shield.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Segurança
 
 Achou uma falha de segurança? Conte em particular, pelo GitHub: aba **Security** › **Report a vulnerability**. Não abra uma issue pública: ela mostraria a falha a todos antes do conserto.
 

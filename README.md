@@ -11,7 +11,7 @@
 
 **[Veja a demonstração](https://correria-code.github.io/CorrerIA/)**, com pessoas e dados inventados. Não precisa instalar nada.
 
-## Os módulos
+## <img src="apps/correria/docs/icons/layout-grid.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os módulos
 
 <table>
 <tr>
@@ -30,7 +30,7 @@
 
 Instale só o que quiser. Os módulos se acham sozinhos, e o que um usa do outro se escolhe em **Mais › Configurações › Integrações**.
 
-## Instalar
+## <img src="apps/correria/docs/icons/download.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Instalar
 
 ### No Home Assistant
 
@@ -50,13 +50,13 @@ Tudo num endereço só, num computador seu ou num servidor alugado, com o Docker
 
 O aplicativo abre o CorrerIA em tela cheia, com os avisos. Ele precisa do CorrerIA instalado sem o Home Assistant e do Android 12 ou mais novo; o do relógio, do Wear OS. Veja [O aplicativo do Android](apps/correria/DOCS.md#o-aplicativo-do-android) e [O aplicativo do relógio](apps/correria/DOCS.md#o-aplicativo-do-relógio). Dentro do Home Assistant, use o aplicativo dele.
 
-## Documentação
+## <img src="apps/correria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Documentação
 
 - **O manual de cada módulo** é o `DOCS.md` dele, o mesmo da aba **Documentação** no Home Assistant. Na Conversa de cada um, pergunte «como faço para…?»: a resposta sai dali.
 - **Por assunto**: o [índice da documentação](docs/README.md). O que vale para todos os módulos está escrito uma vez só.
 - **O que mudou**: o `CHANGELOG.md` de cada módulo e, na tela, **Mais › Sobre**.
 
-## Como o repositório é organizado
+## <img src="apps/correria/docs/icons/folder.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como o repositório é organizado
 
 | Pasta | O que tem |
 |---|---|
@@ -70,7 +70,7 @@ O aplicativo abre o CorrerIA em tela cheia, com os avisos. Ele precisa do Correr
 
 Para desenvolver, comece pelo [AGENTS.md](AGENTS.md).
 
-## Créditos
+## <img src="apps/correria/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Créditos
 
 - [Lit](https://lit.dev), a base das telas do CronologIA, do ResolvIA e do MemorIA (BSD-3-Clause).
 - [Lucide](https://lucide.dev), os ícones (ISC).

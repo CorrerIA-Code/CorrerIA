@@ -1,4 +1,4 @@
-## Rondas
+## <img src="../../../apps/correria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rondas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas-ajustes.webp" width="260" alt="O cartão Rondas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rondas.png" width="260" alt="Uma ronda"></p>
 

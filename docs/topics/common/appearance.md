@@ -1,6 +1,6 @@
 > Este arquivo monta o manual de vários módulos. O trecho com o nome de um módulo em cima só entra no manual dele.
 
-## Aparência
+## <img src="../../icons/palette.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Aparência
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/aparencia.webp" width="260" alt="A aba Aparência"></p>
 

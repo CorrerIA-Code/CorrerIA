@@ -15,8 +15,10 @@ import sys
 import collect_links
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import doc_icons  # noqa: E402
 TABLES, ROBOT = os.path.join(ROOT, "shared", "tables"), os.path.join(ROOT, "tools", "tables", "robot")
-OWN = {"watch.json", "pending.json", "links.json", "page-links.json"}  # do robô, só lá
+OWN = {"watch.json", "pending.json", "links.json", "page-links.json", "seen.json"}  # do robô, só lá
 
 
 def day(path):
@@ -59,6 +61,15 @@ def main(args):
                 f.write(fresh)
     with open(os.path.join(target, "tables", "README.md"), encoding="utf-8") as f:
         listed = set(re.findall(r"^\| `([\w-]+\.json)`", f.read(), re.M))
+    for name in (n for n in ("README.md", "tables/README.md") if os.path.exists(os.path.join(target, n))):  # os que só existem lá: um ícone em cada título
+        with open(os.path.join(target, name), encoding="utf-8", newline="") as f:
+            page = f.read()
+        dressed, _ = doc_icons.with_icons(page, name, doc_icons.names(), away=True)
+        if dressed != page:
+            print(f"{name}: título sem ícone{', posto' if copy else ''}")
+            if copy:
+                with open(os.path.join(target, name), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(dressed)
     here = {n for n in os.listdir(TABLES) if n.endswith(".json")}
     for name in sorted(here - listed):
         print(f"tables/README.md: falta a linha de {name} (o que tem e qual módulo usa)")

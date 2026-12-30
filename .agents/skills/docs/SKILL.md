@@ -21,6 +21,11 @@ O `tools/together.py` (dentro do `tools/check.py`) compara o ramo com o que est�
 Não era o caso? Diga por quê no texto do commit, uma linha por item, com o motivo de verdade: `Sem manual: só o nome de uma função mudou`,
 `Sem imagem: …`, `Sem teste: …`, `Sem versão: …`. Nunca escreva um motivo para passar: se a pessoa vê diferença, o manual muda.
 
+## O ícone de cada título
+
+Todo título (`#` e `##`) de um documento que uma pessoa lê tem ícone: o README, os guias, os assuntos e as páginas do repositório das tabelas. Escreva só o título e rode
+`python3 tools/build_docs.py`, que põe o ícone. Um título novo entra em `documents`, no `docs/icons.json`; sem isso, a conferência recusa. O que só a IA lê fica sem.
+
 ## O manual
 
 1. A fonte é `docs/topics/<app>/<assunto>.md`; o que vale para mais de um app, `docs/topics/common/`. O `apps/<app>/DOCS.md` é montado: nunca mexa nele.

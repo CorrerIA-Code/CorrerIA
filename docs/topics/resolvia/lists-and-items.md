@@ -1,4 +1,4 @@
-## Listas e tarefas
+## <img src="../../../apps/resolvia/docs/icons/list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Listas e tarefas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/inicio.png" width="260" alt="As listas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/lista.png" width="260" alt="Uma lista"></p>
 

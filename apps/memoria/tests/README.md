@@ -1,4 +1,4 @@
-# Testes do MemorIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do MemorIA
 
 - `npm test` ou `tests/run.sh` (na raiz): o servidor (`rootfs/app`: dados, categorias, de quem é e arquivados, o Agora e o sensor, relatório e PDF, exportação, as ferramentas do CorrerIA em `tests/tools.test.mjs`; as caixas de marcar e o texto delas no PDF em `tests/checkboxes.test.mjs`; o Agora de agora em diante, o Fica no Agora, as marcas do Agora e os trechos para o CronologIA em `tests/now.test.mjs`; duas pessoas na mesma folha em `tests/merge.test.mjs`; o que se escreve, sem conexão ou com a folha apagada no meio, em `tests/save.test.mjs`; procurar por palavras em `tests/search-apps.test.mjs`; o Filtros e as telas sem folha dos Gráficos e do Relatório em `tests/charts-report.test.mjs`; a folha comprida, contando o que a tela desenha, mede e copia, em `tests/long-page.test.mjs`; os avisos em `tests/screen-notices.test.mjs`; quem administra o Home Assistant em `tests/admin-only.test.mjs`) e, em `tests/server.test.mjs`, o servidor de verdade com o Home Assistant simulado (também a rota `/api/integracao/ferramentas`, o arquivo `share/memoria/correria.json`, a rota `/api/integracao/agora` com o `share/memoria/integracao.json` e as pessoas da casa, Ana e Beto, com a pessoa de cada login) e em `tests/admin-server.test.mjs` (Ana administra e Beto não: importar, restaurar e apagar tudo; os dados que não abriram no Relatório; o Home Assistant que não responde, com o `FAKE_HA_FAIL` do `dev/fake-ha.mjs`), com `node:test`, sem instalar nada. Nunca dependem do relógio real.
 - `tests/version.test.mjs`: a versão só no `config.yaml`; o build a escreve no `helpers/version.js` e na prévia.
@@ -64,7 +64,7 @@ da tela (localStorage) depois de recarregar.
 
 Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` de cada página ou contexto; o padrão do Playwright é 30 s). No GitHub, as conferências rodam em 3 máquinas ao mesmo tempo: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda uma a cada n, a partir da k-ésima.
 
-## Cobertura
+## <img src="../docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cobertura
 
 `npm run test:coverage` (o GitHub roda a cada push) ou `tests/run.sh --cobertura`: a cobertura de linhas, caminhos (ramos) e
 funções do servidor (`rootfs/app`) e dos arquivos da tela que os testes carregam (`frontend/src`), pela do próprio

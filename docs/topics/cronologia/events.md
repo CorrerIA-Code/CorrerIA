@@ -1,4 +1,4 @@
-## Criar, editar e apagar
+## <img src="../../../apps/cronologia/docs/icons/calendar-plus.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Criar, editar e apagar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/novo-evento.webp" width="260" alt="Um compromisso novo"></p>
 

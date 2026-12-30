@@ -1,4 +1,4 @@
-## Procurar na casa toda
+## <img src="../../../apps/correria/docs/icons/search.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Procurar na casa toda
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/procurar.webp" width="260" alt="O Procurar"></p>
 

@@ -1,6 +1,6 @@
 > Este arquivo monta o manual de vários módulos. O trecho com o nome de um módulo em cima só entra no manual dele.
 
-## Dados
+## <img src="../../icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dados
 
 Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup são de todos. **Baixar banco de dados**, **Importar**, **Ver backups**, **Versões anteriores** e **Começar do zero** aparecem só para quem administra o Home Assistant.
 

@@ -1,4 +1,4 @@
-## Conversa com a IA
+## <img src="../../../apps/correria/docs/icons/message-circle.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conversa com a IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
 

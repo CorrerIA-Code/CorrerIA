@@ -1,4 +1,4 @@
-## Assuntos acompanhados
+## <img src="../../../apps/correria/docs/icons/newspaper.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Assuntos acompanhados
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/followed-topics.webp" width="260" alt="Os Assuntos acompanhados"></p>
 

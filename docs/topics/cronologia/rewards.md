@@ -1,4 +1,4 @@
-## Recompensas
+## <img src="../../../apps/cronologia/docs/icons/trophy.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Recompensas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" width="260" alt="As recompensas"></p>
 

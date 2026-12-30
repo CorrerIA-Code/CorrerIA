@@ -1,4 +1,4 @@
-## Contas no CronologIA
+## <img src="../../../apps/gerencia/docs/icons/calendar-clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Contas no CronologIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/outros-apps.webp" width="260" alt="As Integrações com outros módulos"></p>
 

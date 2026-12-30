@@ -1,4 +1,4 @@
-## Rádio
+## <img src="../../../apps/correria/docs/icons/radio.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rádio
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio.webp" width="260" alt="A tela Rádio"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/radio-card.webp" width="260" alt="O cartão Rádio"></p>
 

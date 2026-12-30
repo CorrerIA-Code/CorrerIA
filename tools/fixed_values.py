@@ -36,7 +36,8 @@ PLAIN = (0, 1, 2, -1, "", True, False, None)
 INLINE = {
     "corte": re.compile(r"\[\s*(?:0\s*)?:\s*(?:\d{1,6}|[A-Z][A-Z_]{2,})\s*\]|\[\s*-(?:\d{1,6}|[A-Z][A-Z_]{2,})\s*:\s*\]|\.slice\(\s*(?:0\s*,\s*)?-?(?:\d{1,6}|[A-Z][A-Z_]{2,})\s*\)|\.(?:take|takeLast|splice)\(\d+"
                         r"|(?:\blen\([^()]*(?:\([^()]*\))?[^()]*\)|\.(?:length|size))\s*(?:<|>|<=|>=)\s*\d{1,6}\b|[\"']?\b(?:limit|maxResults|per_page|pageSize|maxlength)[\"']?\s*[:=]\s*[\"']?\$?\{?(?:\d+|[A-Z][A-Z_]{2,})|\bmax\w*\(|\bislice\("),
-    "prazo": re.compile(r"\btimedelta\([^()]*\d|\b(?:add|plus|minus)\w*\([^()]*(?:\([^()]*\))?[^()]*,\s*-?\d{1,4}\s*\)|\bsleep\(\s*\d|\b(?:3600|86400|604800)(?:000)?\b|\*\s*(?:DAY|HOUR|DIA|HORA)\w*\b"),
+    "prazo": re.compile(r"\btimedelta\([^()]*\d[^()]*\)|\b(?:add|plus|minus)\w*\([^()]*(?:\([^()]*\))?[^()]*,\s*-?\d{1,4}\s*\)|\bsleep\(\s*\d[\d.]*|\b\d[\d_.]*\s*\*\s*(?:\d+\s*\*\s*)*(?:3600|86400|604800|60)(?:_?000)?\b"
+                        r"|\b(?:3600|86400|604800)(?:_?000)?\s*\*\s*\d+|\b\d[\d_]*\s*\*\s*(?:DAY|HOUR|DIA|HORA|MINUTE|MINUTO)\w*|\b(?:DAY|HOUR|DIA|HORA|MINUTE|MINUTO)\w*\s*\*\s*\d+"),
     "nomes": re.compile(r"(?:[\"'][\w .&-]{3,}[\"']\s*,\s*){2,}[\"'][\w .&-]{3,}[\"']|(?:[\w-]{3,}(?:\\?\.\w+)*\|){2,}[\w-]{3,}"),
 }
 # «[:10]» de uma data e o começo de um código ou de um erro não são limite de nada; «[:30]» de uma lista por data é
@@ -104,6 +105,16 @@ def script_values(source, top):
     return found
 
 
+def is_term(found):
+    """Se o prazo é uma escolha, e não conta de calendário: ontem, amanhã, a semana e o quadro do mês (35 e 42 dias) não são."""
+    numbers = [float(n.replace("_", "")) for n in re.findall(r"\d[\d_]*(?:\.\d+)?", found[0])]
+    if found[0].startswith("sleep"):
+        return numbers[0] >= 1
+    if "*" not in found[0]:  # timedelta(days=30), addDays(dia, 30)
+        return any(n not in (0, 1, 6, 7, 24, 35, 42) for n in numbers)
+    return any(n not in (0, 1, 60, 1000, 3600, 86400, 604800, 60000, 3600000, 86400000, 604800000) for n in numbers)  # 7 * 86400
+
+
 def is_limit(code, cut):
     """Se o corte é um limite: não o pedaço de uma data, o começo de um código, nem um 0, 1 ou 2."""
     around, numbers = code[max(0, cut.start() - 60):cut.end() + 12], re.findall(r"\d+", cut[0])  # no slice(0, 50), o que vale é o 50
@@ -119,7 +130,7 @@ def inline(source, known):
         code = line.strip()
         if number in known or not code or code.startswith(("#", "//", "*", "/*", "import ", "from ")):
             continue
-        kinds = [kind for kind, pattern in INLINE.items() if any(kind != "corte" or is_limit(code, m) for m in pattern.finditer(code))]
+        kinds = [kind for kind, pattern in INLINE.items() if any(is_limit(code, m) if kind == "corte" else is_term(m) if kind == "prazo" else True for m in pattern.finditer(code))]
         if kinds:
             found.append((number, f"{'/'.join(kinds)}: {code}", kinds))
     return found

@@ -1,8 +1,8 @@
-# MemorIA: para quem mexe no código
+# <img src="icons/code.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;MemorIA: para quem mexe no código
 
 Comece pelo [AGENTS.md](../AGENTS.md) e pelas [regras de cada assunto](rules/). O mapa dos arquivos: `python3 tools/code_map.py memoria`, na raiz. O que o app faz, para quem usa, está no [manual](../DOCS.md), montado a partir de [docs/topics](../../../docs/README.md). As imagens desta pasta são as do [README](../README.md).
 
-## Desenvolvimento
+## <img src="icons/code.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Desenvolvimento
 
 ```bash
 python3 ../../tools/build.py memoria             # monta a tela e a prévia
@@ -18,6 +18,6 @@ Os arquivos iguais aos dos outros apps ficam no `shared/` da raiz do repositóri
 
 O HA falso simula duas IAs (`ai_task.google_ai_task`, que lê fotos, e `ai_task.ollama_ai_task`, só texto) e recebe o `sensor.memoria_agora`; use `FAKE_MEDIA_DIR` igual a `MEDIA_DIR` para testar a leitura de fotos, ou `FAKE_HA_NO_AI=1` para testar sem IA. A prévia (o `.html` que o build põe em `preview/`) abre direto no navegador, sem servidor.
 
-## Como os apps conversam
+## <img src="icons/handshake.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como os apps conversam
 
 - **CorrerIA → MemorIA** (o contrato é o mesmo para todos os apps da família; `contract.md`, na skill `ai-standards`): com **Mais › Configurações › Integrações › CorrerIA** ligado (desligado por padrão, sem depender do Usar IA), o app grava `share/memoria/correria.json` (`app: "memoria"`, `nome`, `assunto`, `url`, `ip_url`, `chave`, `versao`, `ferramentas`, `gravado_em`; permissão 600, gravado de uma vez; chave própria em `/data/correria.key`; `MEMORIA_URL_INTERNA` troca o `url`) e responde, com `Authorization: Bearer <chave>`, em `GET /api/integracao/ferramentas` → `{instrucoes, ferramentas: [{nome, titulo, descricao, entrada (JSON Schema), grava, apaga}]}` e `POST` `{nome, argumentos, pessoa, cliente}` → `{texto}` (400 `{erro}` dizendo o que vale; 404 ferramenta desconhecida; 401 desligado ou chave errada). As ferramentas (`rootfs/app/ai/tools.js`): `summary`, `fetch`, `ler_bloco`, `ler_folha`, `nova_folha`, `append`, `editar_folha`, `adicionar_link`, `apagar_folha`, `novo_bloco`, `editar_bloco` (também `de` e `arquivado`) e `nova_categoria`; os blocos arquivados ficam fora do `summary` e do `fetch` sem `arquivados: true`, e as folhas deles não mudam; o `now` do `summary` é o da `pessoa` (os blocos dela e os de todos); gravam pelas mesmas funções da tela (`data/store.js` e as regras de `helpers/writing.js`, usadas também pela interface) e avisam todas as telas pelo WebSocket. Desligado, o arquivo some. O último uso (`cliente` e quando) fica em `/data/correria-uso.json` e aparece no cartão.

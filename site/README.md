@@ -1,4 +1,4 @@
-# O site do CorrerIA
+# <img src="../apps/correria/docs/icons/globe.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;O site do CorrerIA
 
 Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home Assistant, ligados a ele ou sozinhos. Para instalar, siga
 **Sem o Home Assistant** no [manual do CorrerIA](../apps/correria/DOCS.md#sem-o-home-assistant). Aqui, o que serve para mexer no código.
@@ -22,7 +22,7 @@ Os 8 apps num endereço só (`/correria`, `/correria/economia`…), fora do Home
 - `app/import-backup.js` e `app/lib/tar.js`: o backup do Home Assistant vira a pasta `dados`. `app/folders.js`: as pastas vazias.
 - A lista de apps dentro de cada app é do `shared/web/site-apps.js`, que procura o `window.parent.correriaSite`.
 
-## Testes
+## <img src="../apps/correria/docs/icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Testes
 
 ```
 node --test tests/*.test.mjs                               a entrada, a ponte, o backup e o compose.yml
@@ -34,7 +34,7 @@ O Google, o Outlook e o serviço de avisos dos testes são de mentira (`tests/_g
 Com `SITE_FOTOS=<pasta>`, o segundo guarda as capturas. O `test_installed.py` roda no GitHub (a ação **CorrerIA - Site**): liga o `compose.yml` com as
 imagens publicadas e abre os 8.
 
-## A demonstração
+## <img src="../apps/correria/docs/icons/play.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A demonstração
 
 `demo/build.py` junta os 8 apps em páginas prontas, sem servidor, com uma casa inventada: as prévias que os apps já têm e, no OdisseIA e no CorrerIA, as respostas do servidor de verdade
 gravadas pelo `demo/record.py`. A mesma pasta serve três lugares: a página do GitHub (a ação **CorrerIA - Demo**), o demo e 1234 do site (`app/lib/demo.js`, ligado com `COMPOSE_PROFILES=casa,demo`)

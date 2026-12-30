@@ -1,4 +1,4 @@
-## InventarIA
+## <img src="../../../apps/memoria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;InventarIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/inventaria.webp" width="260" alt="O cartão InventarIA"></p>
 
@@ -12,7 +12,7 @@ O InventarIA pode mostrar as anotações do bloco na ficha do item: ligue lá, e
 
 Os cômodos e os itens vêm de 10 em 10 minutos ou no **Verificar de novo**. Desligar uma chave não apaga o que os blocos tinham.
 
-## CronologIA
+## <img src="../../../apps/memoria/docs/icons/calendar-days.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CronologIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/memoria.webp" width="260" alt="A folha do MemorIA no Agora do CronologIA"></p>
 

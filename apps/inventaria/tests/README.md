@@ -1,4 +1,4 @@
-# Testes do InventarIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do InventarIA
 
 Três camadas, todas rodando a cada push no GitHub (aba Actions, workflow **Testes**):
 
@@ -14,19 +14,19 @@ Os testes não deixam lixo na pasta temporária: o `helpers.py` põe tudo o que 
 
 Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_default_timeout(8000)` do contexto, no `page()` do `e2e/e2e_lib.py`; o padrão do Playwright é 30 s); as esperas com `timeout=` próprio ficam como estão, e um download espera até 30 s. No GitHub, os visuais rodam em 3 máquinas ao mesmo tempo, cada uma com o `E2E_JOBS=3`: `E2E_PARTE=k E2E_PARTES=n tests/e2e/run.sh` roda um script a cada n, a partir do k-ésimo.
 
-## Cobertura
+## <img src="../docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cobertura
 
 `tools/cobertura.py` roda as três camadas e mostra quanto do `server.py` (por camada e no total), dos outros arquivos do servidor (`ferramentas.py`, `relatorio.py`, `pdf.py`) e do `app.js` (pelos visuais) os testes executam (cada arquivo fica acima de 95% das linhas); `--sem-visuais` pula os visuais. Só biblioteca padrão: o servidor é medido com `sys.monitoring` (`cobertura/sitecustomize.py`, Python 3.12+) e a tela com a contagem do próprio Chromium (`E2E_COV` em `e2e/e2e_lib.py`). As linhas que nenhum teste roda ficam em `faltam-server.txt` e `faltam-app.txt`, na pasta que ele mostra no fim. Com `--minimo 95`, falha se algum arquivo do servidor ficar abaixo de 95% das linhas; o GitHub roda `tools/cobertura.py --sem-visuais --minimo 95` no job **Unitários e integração** (os unitários e os de integração já passam de 95% em cada arquivo).
 
 `tools/screen_coverage.py` mede a tela inteira (o `app.js` e os outros `.js` de `app/web`) pelos visuais, em linhas, caminhos e funções, como nos outros apps da família: roda o `tests/e2e/run.sh` (todos, ou os nomes que receber) com `COBERTURA_TELA=<pasta>`, e o `e2e_lib.py` importa o `tests/screen_coverage.py` (igual nos apps em Python), que liga em cada página a contagem do V8 (colhida antes de cada `goto` e ao fechar: o `main()` do `e2e_lib.py` fecha cada página no fim, senão o que veio depois do último `goto` não contava). `--linhas` e `--funcoes` mostram o que falta; `--juntar PASTA` só junta o que já foi medido; `--minimo 95` falha abaixo de 95%.
 
-## A casa de teste
+## <img src="../docs/icons/house.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A casa de teste
 
 `fixtures/home/` é uma casa **inventada** (6 cômodos, 38 itens, 9 fotos ilustradas): é a casa de todos os testes, da prévia (`tools/build_preview.py`) e do `dev/run.sh`. Nunca use dados, fotos ou valores reais aqui.
 
 `fixtures/site/` é uma loja de mentira para a busca de fotos na internet: páginas com JSON-LD, `og:image`, `twitter:image`, redirecionamento, gzip, imagem pequena demais e página sem foto.
 
-## Peças
+## <img src="../docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peças
 
 - `helpers.py`: `AppServer` (sobe o `server.py` num diretório temporário, com ou sem a casa de teste, com a IA simulada ou um `FakeHA`), `FakeSite`, `search_answer()` e utilidades.
 - `fake_ha.py`: o Home Assistant de mentira (API do Supervisor e WebSocket); guarda cada pedido para os testes conferirem.
@@ -34,7 +34,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 - `integration/_boot.py`: um servidor por classe de teste.
 - `e2e/e2e_lib.py`: `Run` (conferências, capturas, app no ar, páginas como celular ou computador) e `main()`. Se um teste para no meio, grava `<nome>-parou-N.png` de cada página aberta.
 
-## Os testes visuais
+## <img src="../docs/icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os testes visuais
 
 | Arquivo | O que cobre |
 |---|---|
@@ -160,7 +160,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 | `e2e_cov_speak`, `e2e_cov_camera` | a cobertura do Falar, do Catalogar, do Editar cômodo, da câmera do app do Android, da foto da internet e da janela que o Adicionar do CorrerIA abre |
 | `e2e_cov_taps`, `e2e_cov_frame_more` | a cobertura dos toques que valem para o app todo, do link que chega antes dos dados, das janelas (o toque fora, o Voltar que não vem, o foco), da tela que deu errado e dos cartões do Agora |
 
-## Ao mudar o app
+## <img src="../docs/icons/check-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ao mudar o app
 
 - Um caminho novo no `DOCS.md` (`**Mais › …**`) com um nome que a tela não tem reprova no `e2e_how_to_use`.
 - Mudou o comportamento: ajuste o teste que confere aquilo, ou crie um. Achou um erro: escreva o teste que pega o erro antes de corrigir.

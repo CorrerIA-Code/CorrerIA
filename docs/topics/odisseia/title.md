@@ -1,4 +1,4 @@
-## O título
+## <img src="../../../apps/odisseia/docs/icons/film.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O título
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/quem-ve.webp" width="260" alt="O cartão Quem vê"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/titulo.png" width="260" alt="Um título"></p>
 

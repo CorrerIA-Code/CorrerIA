@@ -1,4 +1,4 @@
-## CorrerIA
+## <img src="../../icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;CorrerIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/ligar-correria.webp" width="260" alt="O cartão CorrerIA"></p>
 

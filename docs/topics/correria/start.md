@@ -14,7 +14,7 @@ Cada módulo, com a opção **CorrerIA** ligada nele, diz o que dá para ler e m
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/apps.png" width="260" alt="Os módulos"></p>
 
-## Primeiros passos
+## <img src="../../../apps/correria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/comecar.webp" width="260" alt="O Vamos começar, sem nenhum módulo ligado"></p>
 

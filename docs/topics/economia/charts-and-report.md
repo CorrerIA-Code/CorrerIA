@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/economia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -13,7 +13,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 
 Sem histórico, o cartão diz o que falta. O EconomIA guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
-## Relatório
+## <img src="../../../apps/economia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

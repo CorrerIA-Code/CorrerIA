@@ -9,13 +9,15 @@ identificador do módulo (modules.py), nas pastas de share/ e de media/.
 Num assunto, um título de seis # diz em quais manuais entra o que vem depois dele, até o próximo: `###### Só: GerencIA, EconomIA`,
 `###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `).
 
-docs/icons.json diz o ícone de cada seção, pelo nome no shared/icons/icon-set.js: ele sai na cor do módulo, em apps/<app>/docs/icons/. A parte dos módulos do docs/README.md também sai daqui."""
+docs/icons.json diz o ícone de cada seção, pelo nome no shared/icons/icon-set.js: ele sai na cor do módulo, em apps/<app>/docs/icons/. A parte dos módulos do docs/README.md também sai daqui, e o
+ícone no título dos outros documentos (doc_icons.py)."""
 import html
 import json
 import re
 import sys
 from pathlib import Path
 
+import doc_icons
 import join_web
 import modules
 
@@ -125,15 +127,30 @@ def modules_bar(apps, current):
     return '<p align="center">' + "&nbsp;&nbsp;".join(logo(a, c) if a == current else f'<a href="{PAGE}/apps/{a}/DOCS.md">{logo(a, c)}</a>' for a, c in apps.items()) + "</p>"
 
 
-def write_icons(apps, check):
-    """Os ícones de cada módulo, na cor dele, e os cinza dos assuntos de todos. Devolve o que estava fora de dia."""
+def write_titles(check):
+    """(os documentos em que faltava um ícone, {pasta: os ícones que eles usam})."""
+    old, used, known = [], {doc_icons.HOUSE: doc_icons.of_house()}, doc_icons.names()
+    for name in doc_icons.documents():
+        path = ROOT / name
+        text = path.read_text(encoding="utf-8")
+        fresh, icons_here = doc_icons.with_icons(text, name, known)
+        used.setdefault(doc_icons.folder_of(name), set()).update(icons_here)
+        if fresh != text:
+            old.append(name)
+            if not check:
+                path.write_text(fresh, encoding="utf-8", newline="\n")
+    return old, used
+
+
+def write_icons(apps, check, more=None):
+    """Os ícones de cada módulo, na cor dele, e os cinza dos assuntos de todos. more: os dos outros documentos. Devolve o que estava fora de dia."""
     names, drawings = icons()
     old, sets = [], {"docs/icons": (GRAY, {topic_icon(t) for c in apps.values() for t in c["topics"] if t.startswith("common/")})}
     for app in apps:
         own = {topic_icon(t) for t in apps[app]["topics"] if t.startswith(f"{app}/")}
         sets[f"apps/{app}/docs/icons"] = (COLORS[app], own | {names[t] for t, _ in titles(build(app, apps))})
     for folder, (color, used) in sets.items():
-        for name in sorted(used):
+        for name in sorted(used | (more or {}).get(folder, set())):
             path = ROOT / folder / f"{name}.svg"
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" '
                    f'stroke-linejoin="round">{drawings[name].replace("currentColor", color)}</svg>\n')
@@ -152,7 +169,7 @@ def build(app, apps):
         path = TOPICS / f"{topic}.md"
         if not path.is_file():
             raise Wrong(f"index.json: {app} pede {topic}, que não existe")
-        text = cut(path.read_text(encoding="utf-8"), app, {a: c["words"]["nome"] for a, c in apps.items()}, f"{topic}.md")
+        text = cut(doc_icons.plain(path.read_text(encoding="utf-8")), app, {a: c["words"]["nome"] for a, c in apps.items()}, f"{topic}.md")
 
         def word(m, topic=topic):
             if m[1] not in words:
@@ -166,7 +183,7 @@ def build(app, apps):
 
 def topic_icon(topic):
     """O nome do ícone de um assunto: o da primeira seção dele."""
-    m = re.search(r"^## (.+)$", (TOPICS / f"{topic}.md").read_text(encoding="utf-8"), re.M)
+    m = re.search(r"^## (.+)$", doc_icons.plain((TOPICS / f"{topic}.md").read_text(encoding="utf-8")), re.M)
     title = "Primeiros passos" if topic.endswith("/start") else m[1].replace("*", "").strip() if m else ""
     return icons()[0].get(title, "file-text")
 
@@ -218,14 +235,15 @@ def main(args):
                 old.append(app)
                 if not check:
                     path.write_text(text, encoding="utf-8", newline="\n")
-        old += write_icons(apps, check)
         page = README.read_text(encoding="utf-8")
-        fresh = re.sub(r"(<!-- modules -->\n).*?(<!-- /modules -->)", lambda m: f"{m[1]}\n{readme(apps)}\n{m[2]}", page, flags=re.S)
-        if fresh != page:
+        fresh = re.sub(r"(<!-- modules -->\n).*?(<!-- /modules -->)", lambda m: f"{m[1]}\n{readme(apps)}\n{m[2]}", doc_icons.plain(page), flags=re.S)
+        if fresh != doc_icons.plain(page):
             old.append("docs/README.md")
             if not check:
                 README.write_text(fresh, encoding="utf-8", newline="\n")
-    except Wrong as e:
+        without, more = write_titles(check)
+        old += without + write_icons(apps, check, more)
+    except (Wrong, doc_icons.Missing) as e:
         print(e)
         return 1
     if check and old:

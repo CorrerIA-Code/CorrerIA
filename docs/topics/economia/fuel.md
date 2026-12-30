@@ -1,4 +1,4 @@
-## Combustível
+## <img src="../../../apps/economia/docs/icons/fuel.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Combustível
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis-opcoes.webp" width="260" alt="As opções dos Combustíveis"></p>
 

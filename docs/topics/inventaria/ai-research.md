@@ -1,4 +1,4 @@
-## Pesquisas da IA
+## <img src="../../../apps/inventaria/docs/icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Pesquisas da IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/pesquisas.webp" width="260" alt="As Pesquisas da IA"></p>
 

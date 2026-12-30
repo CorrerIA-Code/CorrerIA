@@ -1,4 +1,4 @@
-# Testes do ResolvIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do ResolvIA
 
 Três camadas, todas rodando a cada push no GitHub (aba Actions):
 
@@ -24,7 +24,7 @@ Quem abre este módulo (2.196.0): as regras em `tests/access.test.mjs` e o cart�
 
 O banco SQLite (2.201.0): `tests/database.test.mjs` (o `shared/database.js`, o mesmo nos apps em Node: a primeira abertura, gravar, ler, o banco estragado, o que sumiu, a cópia do dia e o programa morto em cada passo), `tests/resolvia-database.test.mjs` (as tabelas e as visões daqui e o Baixar banco de dados) e o visual em `rv_database` (a linha do Exportar e o cartão de quando os dados não passaram).
 
-## Peças que ajudam
+## <img src="../docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peças que ajudam
 
 - O que o app guardou: `kept(dir, doc)` do `tests/_helpers.mjs`, `stack.guardado(doc)` do `tests/integration/_harness.mjs` e `kept(DATA)` do `tests/e2e/database_lib.py` leem o banco de fora; `stashes(dir, doc, dados)` põe um documento, com o app fechado. Um `resolvia.json` posto na pasta antes de o app abrir também vale: ele passa para o banco.
 - `tests/_lit.mjs`: deixa testar no Node os mixins da tela (Lit) sem navegador. Importe antes do módulo da tela; `text(view)` lê o que a pessoa veria, `click(view, "rótulo")` e `fire(view, rótulo, "change", ev)` rodam o que o botão faz, e `hostOf(Mixin)` dá um painel de mentira (toasts, janelas, preferências salvas) com `fakeHass({tipo: resposta})`.

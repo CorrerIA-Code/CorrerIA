@@ -1,4 +1,4 @@
-## Dicas de economia
+## <img src="../../../apps/gerencia/docs/icons/piggy-bank.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Dicas de economia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/dicas.webp" width="260" alt="As Dicas de economia"></p>
 
@@ -11,7 +11,7 @@ O GerencIA acha as assinaturas nos seus fixos e nas faturas e confere se o plano
 - **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
 - Com o **Usar IA** desligado, o GerencIA não abre as páginas de preço, e o cartão sai de **Mais › Índices e oportunidades**. No Agora ficam as dicas de categoria. Os planos que a IA já achou voltam quando você liga a IA de novo.
 
-## Oportunidades de investimento
+## <img src="../../../apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Oportunidades de investimento
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/oportunidades.webp" width="260" alt="As Oportunidades"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tesouro-parado.webp" width="260" alt="O aviso de que as taxas do Tesouro pararam de chegar"></p>
 

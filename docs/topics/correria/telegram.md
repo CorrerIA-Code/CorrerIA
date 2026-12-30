@@ -1,4 +1,4 @@
-## Telegram
+## <img src="../../../apps/correria/docs/icons/send.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Telegram
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/telegram.webp" width="260" alt="O cartão Telegram"></p>
 

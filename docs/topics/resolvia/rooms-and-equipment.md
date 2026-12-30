@@ -1,4 +1,4 @@
-## Cômodos e equipamentos (InventarIA)
+## <img src="../../../apps/resolvia/docs/icons/door-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cômodos e equipamentos (InventarIA)
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/comodos.webp" width="260" alt="O cartão InventarIA"></p>
 

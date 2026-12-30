@@ -1,4 +1,4 @@
-## Itens e cômodos
+## <img src="../../../apps/inventaria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Itens e cômodos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 

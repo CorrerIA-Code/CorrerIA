@@ -1,4 +1,4 @@
-## Tela cheia
+## <img src="../../../apps/correria/docs/icons/maximize.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Tela cheia
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia.webp" width="520" alt="A Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tela-cheia-ajustes.webp" width="260" alt="O cartão Tela cheia"></p>
 

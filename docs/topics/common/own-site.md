@@ -1,4 +1,4 @@
-## Sem o Home Assistant
+## <img src="../../icons/globe.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Sem o Home Assistant
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/site-computador.webp" width="620" alt="Os módulos no pé da barra lateral, no computador"></p>
 

@@ -14,7 +14,7 @@ mcp-brasil: os dados são públicos, e cada resposta diz de quem são.
 
 ---
 
-## Para quem mexe no código
+## <img src="../../apps/correria/docs/icons/code.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Para quem mexe no código
 
 - `run.py` arruma a pasta em `share/`, deixa de ser root e só então carrega o código de terceiro.
 - `server.py` é o servidor MCP: as ferramentas, os limites e as frases de erro.

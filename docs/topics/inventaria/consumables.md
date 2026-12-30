@@ -1,4 +1,4 @@
-## Consumíveis
+## <img src="../../../apps/inventaria/docs/icons/spray-can.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Consumíveis
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tipos.webp" width="260" alt="A chave Usar consumíveis, no cartão Inventário"></p>
 

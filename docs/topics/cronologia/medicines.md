@@ -1,4 +1,4 @@
-## Remédios de hoje
+## <img src="../../../apps/cronologia/docs/icons/pill.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Remédios de hoje
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedios-hoje.webp" width="260" alt="Os remédios de hoje"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/remedio.png" width="260" alt="Um remédio novo"></p>
 

@@ -1,4 +1,4 @@
-## Escrever e virar a página
+## <img src="../../../apps/memoria/docs/icons/pen-line.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Escrever e virar a página
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/virar.png" width="260" alt="Virar a página"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/trecho.png" width="260" alt="Uma folha"></p>
 

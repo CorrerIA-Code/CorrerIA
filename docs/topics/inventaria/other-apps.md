@@ -1,4 +1,4 @@
-## Cômodos e itens nos outros módulos
+## <img src="../../../apps/inventaria/docs/icons/door-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cômodos e itens nos outros módulos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/tarefas-resolvia.webp" width="260" alt="As Tarefas no ResolvIA e os Consertos, na ficha"></p>
 

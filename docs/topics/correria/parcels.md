@@ -1,4 +1,4 @@
-## Rastreio de encomendas
+## <img src="../../../apps/correria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Rastreio de encomendas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rastreio.webp" width="260" alt="O Rastreio de encomendas"></p>
 

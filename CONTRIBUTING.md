@@ -1,8 +1,8 @@
-# Como contribuir
+# <img src="apps/correria/docs/icons/handshake.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Como contribuir
 
 Obrigado pelo interesse no CorrerIA. O jeito mais útil de ajudar é contar o que não funcionou ou o que faz falta.
 
-## Achou um problema?
+## <img src="apps/correria/docs/icons/circle-alert.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Achou um problema?
 
 1. Veja se já não está nas [issues](https://github.com/CorrerIA-Code/CorrerIA/issues).
 2. Abra uma com o modelo **Problema**: o módulo, a versão (em **Mais › Sobre**), o que você fez e o que apareceu.
@@ -10,11 +10,11 @@ Obrigado pelo interesse no CorrerIA. O jeito mais útil de ajudar é contar o qu
 
 Falha de segurança não vai em issue: siga o [SECURITY.md](SECURITY.md).
 
-## Tem uma ideia?
+## <img src="apps/correria/docs/icons/lightbulb.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Tem uma ideia?
 
 Use o modelo **Ideia** e conte a situação que ela resolve. Uma situação de verdade vale mais que a solução pronta.
 
-## Quer mexer no código?
+## <img src="apps/correria/docs/icons/code.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quer mexer no código?
 
 A [licença](LICENSE) deixa ver e usar sem fins comerciais, mas não modificar nem distribuir. Por isso, combine antes numa issue: um pull request sem conversa
 pode não ser aceito. Ao enviar um, você confirma que o código é seu e autoriza o projeto a usá-lo com a mesma licença.

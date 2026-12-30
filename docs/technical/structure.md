@@ -1,4 +1,4 @@
-# As pastas de um app
+# <img src="../../apps/correria/docs/icons/folder.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;As pastas de um app
 
 O que é cada pasta, igual em todos os apps. O que há em cada arquivo e onde está cada função, na raiz:
 
@@ -9,7 +9,7 @@ python3 tools/code_map.py <app> <palavra>     só o que tem a palavra no nome ou
 python3 tools/code_map.py shared              a parte comum e quem usa cada arquivo
 ```
 
-## Na pasta do app
+## <img src="../../apps/correria/docs/icons/folder.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Na pasta do app
 
 | Caminho | O que é |
 |---|---|
@@ -21,7 +21,7 @@ python3 tools/code_map.py shared              a parte comum e quem usa cada arqu
 | `tools/` | as capturas do README, a cobertura, as listas geradas |
 | `tests/`, `tests/e2e/` | os do servidor e da tela, e os visuais; o `tests/README.md` diz o que cada um cobre |
 
-## O servidor
+## <img src="../../apps/correria/docs/icons/server.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O servidor
 
 Em Python (CorrerIA, GerencIA, InventarIA, EconomIA, OdisseIA), em `app/`; em Node (ResolvIA, CronologIA, MemorIA), em `rootfs/app/`.
 
@@ -53,7 +53,7 @@ Nos apps em Node, um pedido do WebSocket é um método com o nome dele (`"resolv
 `ROUTE_LIST` do `routes/session.js`; os endereços HTTP da tela estão no `fromScreen` do `routes/http.js`, depois da barreira de quem abre. O que vai para o
 banco está no `data/tables.js`.
 
-## A tela
+## <img src="../../apps/correria/docs/icons/monitor.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A tela
 
 Em Lit nos oito: em `web/` nos cinco apps em Python (o [screens-lit.md](screens-lit.md)) e em `frontend/src/` nos três em Node.
 

@@ -1,4 +1,4 @@
-# Testes
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes
 
 - `tests/run.sh`: todos (servidor e tela). A tela precisa do playwright: `pip install playwright && python -m playwright install chromium`.
 - `tests/run.sh --cobertura`: a cobertura de linhas do servidor (`app/*.py`), que fica acima de 95%.

@@ -1,4 +1,4 @@
-## Prazos
+## <img src="../../../apps/resolvia/docs/icons/calendar-days.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Prazos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/outra-data.webp" width="260" alt="Outra data"></p>
 

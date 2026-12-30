@@ -1,4 +1,4 @@
-## Ler com IA
+## <img src="../../../apps/gerencia/docs/icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ler com IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/ler-com-ia.webp" width="260" alt="Ler com IA"></p>
 

@@ -1,4 +1,4 @@
-# O robô das tabelas
+# <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/search-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;O robô das tabelas
 
 As tabelas que mudam por fora ficam em `tables/`, neste repositório, e cada casa baixa uma cópia por dia. O robô lê os preços das
 IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerIA - Tables › Run workflow**, lê tudo.
@@ -11,6 +11,8 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 | a página vigiada mudou | uma issue na hora, com o que mudou |
 | a página não respondeu | anota em `tables/pending.json` e tenta todo dia; com 7 dias, a rodada fica vermelha e abre uma issue por site, que se fecha sozinha quando ele volta |
 | a tabela não tem página que um robô leia (`BY_HAND`, no `robot/update.py`) | uma issue quando o `updated` passa de 1 ano (o preço do WhatsApp, a cada trimestre) |
+| um site passou a recusar robôs no `robots.txt` | para de ler na hora, vale a tabela de antes, e a issue sai como a de quem não respondeu. As APIs feitas para programas (`FOR_PROGRAMS`, no `robot/fetch.py`) ficam de fora |
+| apareceu um streaming, uma loja, uma rede de rua ou um modelo de IA que não está nas tabelas (`robot/newcomers.py`) | uma issue por assunto, com a linha pronta; o que já foi contado fica em `tables/seen.json` e não volta |
 | o próprio robô quebrou | uma issue com o link da rodada, que se fecha sozinha na primeira que der certo |
 
 Um site fora do ar gasta no máximo uns 2 minutos e meio: depois disso, cada página dele tem uma tentativa curta, e as dos outros sites seguem. Uma tabela nova sem
@@ -141,15 +143,15 @@ uma issue nova e fecha a de antes. Mais de um terço morto de uma vez é problem
 em alguns estados não é a dos remédios (no Distrito Federal, 20% nelas e 17% na nossa), e em dezembro de 2026 discordavam entre si sobre Alagoas (19% e 21,5%; a
 nossa diz 20,5%). O robô vigia as colunas da planilha da Anvisa e a tabela geral do Brasil Indicadores; quem decide é a lei do estado.
 
-## O que uma pessoa revê uma vez por ano
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/calendar-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que uma pessoa revê uma vez por ano
 
 O que não cabe numa tabela está em `REVIEWS`, no `update.py`. No dia marcado, o robô abre uma issue com o que fazer.
 
-## Corrigir uma tabela à mão
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Corrigir uma tabela à mão
 
 Mude o `data` e ponha o dia de hoje em `updated`: as casas só trocam por uma de dia mais novo. O módulo confere a tabela inteira e recusa a que tem erro.
 
-## Os arquivos
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/folder.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os arquivos
 
 - `robot/update.py` lê a internet e escreve em `tables/`; `robot/issues.py` abre as issues. `python3 robot/update.py --tables tables` só lê e diz o que faria.
 - `tables/watch.json` guarda a impressão digital de cada página, e `tables/watch/`, o texto dela, para a issue dizer o que mudou. A primeira rodada só guarda.

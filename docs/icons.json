@@ -1,5 +1,5 @@
 {
- "about": "As seções dos manuais em que entra cada ícone do shared/icons/icon-set.js, o mesmo das telas. Quem usa: tools/build_docs.py.",
+ "about": "O ícone de cada título, pelo nome no shared/icons/icon-set.js, o mesmo das telas. icons: as seções dos manuais (tools/build_docs.py). documents: os títulos dos outros documentos, sem o nome do módulo (tools/doc_icons.py).",
  "icons": {
   "activity": [
    "Sensores no Home Assistant"
@@ -282,6 +282,315 @@
   "zap": [
    "CorrerIA",
    "Conta de luz pelo consumo"
+  ]
+ },
+ "documents": {
+  "award": [
+   "Clube em cada loja"
+  ],
+  "ban": [
+   "Nunca mostrar uma palavra",
+   "O que não se aceita",
+   "O que quebra"
+  ],
+  "bell": [
+   "As lojas e os benefícios a cada X, com o aviso no celular."
+  ],
+  "blocks": [
+   "Como mudar o manual",
+   "Similares"
+  ],
+  "book-open": [
+   "Documentação",
+   "Os manuais"
+  ],
+  "calendar-check": [
+   "O que uma pessoa revê uma vez por ano"
+  ],
+  "calendar-days": [
+   "Agenda e tempo"
+  ],
+  "car": [
+   "O consumo do carro sem «,0» e a cobertura desde a importação"
+  ],
+  "chart-column": [
+   "A Ordem dos cartões nos Gráficos e o mês dos preços no custo",
+   "indicadores: os números para as análises"
+  ],
+  "check-check": [
+   "A revisão final. Nada de recurso novo: o que falhava e o",
+   "Antes de publicar",
+   "Ao mudar o app"
+  ],
+  "circle-alert": [
+   "Achou um problema?"
+  ],
+  "circle-check": [
+   "Cobertura",
+   "Como conferir",
+   "O mínimo de todo app",
+   "O que ele faz",
+   "O que os módulos fazem",
+   "O que se espera"
+  ],
+  "clapperboard": [
+   "Filmes, jogos e fotos"
+  ],
+  "clipboard-check": [
+   "Os testes visuais",
+   "Testar agora (uma loja)",
+   "Teste das lojas online",
+   "Testes",
+   "Unitários e integração"
+  ],
+  "clock": [
+   "Busca velha",
+   "O Agora, as Ofertas e o Roteiro no padrão",
+   "O agora",
+   "O do relógio"
+  ],
+  "code": [
+   "Desenvolvimento",
+   "Para quem mexe no código",
+   "Quer mexer no código?",
+   "para quem mexe no código"
+  ],
+  "database": [
+   "O banco"
+  ],
+  "eye": [
+   "Visuais",
+   "Visuais (tests/e2e)"
+  ],
+  "folder": [
+   "A pasta apps/<app>/",
+   "As pastas de um app",
+   "Como o repositório é organizado",
+   "Na pasta do app",
+   "Os arquivos"
+  ],
+  "fuel": [
+   "A Distância dos postos. config.comb_raio_km (0, a cidade toda, ou um dos",
+   "Combustível (ANP)",
+   "O desconto fixo por loja e o combustível no roteiro",
+   "Os Postos no Onde, o preço a cada e o desconto em qualquer loja."
+  ],
+  "git-fork": [
+   "\"ou\" no item"
+  ],
+  "globe": [
+   "A página da organização",
+   "O site",
+   "Serviços de fora"
+  ],
+  "hand": [
+   "Achou uma barreira?"
+  ],
+  "handshake": [
+   "Como contribuir",
+   "Como os apps conversam",
+   "Ligar aos outros"
+  ],
+  "history": [
+   "Costuma baixar e a inflação da sua casa",
+   "Histórico da lista"
+  ],
+  "house": [
+   "A Casa nas Configurações, os Combustíveis e a Reposição no padrão",
+   "A casa de teste",
+   "Casa e aparelhos"
+  ],
+  "info": [
+   "Mais › Sobre"
+  ],
+  "instagram": [
+   "Instagram (Business Discovery)"
+  ],
+  "key": [
+   "A chave que assina"
+  ],
+  "keyboard": [
+   "O foco só com o teclado, o mouse sem pintar e o Abrir tudo do Agora"
+  ],
+  "layers": [
+   "Dados, Aparência e Integrações na ordem da família",
+   "Os assuntos que se repetem"
+  ],
+  "layout-grid": [
+   "Agrupar por (Minha lista)",
+   "O que cada app entrega ao CorrerIA",
+   "Os módulos"
+  ],
+  "lightbulb": [
+   "1.169.0: «Como faço para…?», e a tela certa abre",
+   "Tem uma ideia?",
+   "«Como faço para…?»"
+  ],
+  "link": [
+   "Casamento do item com o produto",
+   "O arquivo da ligação"
+  ],
+  "list-checks": [
+   "Os assuntos de cada módulo",
+   "Quantidade e listas prontas"
+  ],
+  "lock": [
+   "PDFs com senha (inventados)"
+  ],
+  "map": [
+   "Atacarejos no mapa"
+  ],
+  "map-pin": [
+   "Loja sem localização",
+   "O CEP pela BrasilAPI e o Roteiro sem o combustível"
+  ],
+  "menu": [
+   "Mais: o menu"
+  ],
+  "monitor": [
+   "A tela",
+   "A tela em Lit nos apps em Python",
+   "As Configurações em duas colunas",
+   "Onde funciona",
+   "Testes da tela (tests/screen_base.py)",
+   "Uma altura só"
+  ],
+  "music": [
+   "À mão: o Spotify com uma conta de verdade"
+  ],
+  "newspaper": [
+   "Portafolhetos e sinais de conteúdo",
+   "Página de ofertas do site (sem IA)"
+  ],
+  "package": [
+   "Criar um app novo",
+   "O que já vem pronto de shared/",
+   "O que é de terceiros",
+   "Peças",
+   "Um extra, que não é um módulo"
+  ],
+  "palette": [
+   "A cor das pessoas no Quem recebe",
+   "Cor do dia"
+  ],
+  "pencil": [
+   "Correção de digitação"
+  ],
+  "pill": [
+   "De graça na Farmácia Popular",
+   "O mesmo remédio, mais barato"
+  ],
+  "play": [
+   "A demonstração"
+  ],
+  "plus": [
+   "O Adicionar"
+  ],
+  "repeat": [
+   "Como cada uma fica em dia"
+  ],
+  "route": [
+   "As rotas do GerencIA para os outros apps",
+   "Como funciona o do celular",
+   "De carro pelo Routes do Google",
+   "De carro pelo TomTom",
+   "Rotas (relativas ao ingress)"
+  ],
+  "scale": [
+   "Comparar preço",
+   "Comparar só o mesmo produto",
+   "Escolha, economia e preço antigo",
+   "Leis e segurança",
+   "O que acontece",
+   "Peso e volume na VTEX"
+  ],
+  "scan-barcode": [
+   "Câmera do código de barras",
+   "Código de barras"
+  ],
+  "search": [
+   "Brave Search",
+   "Busca de ofertas",
+   "Busca do site",
+   "Sugestões ao digitar",
+   "Toda busca igual, o campo obrigatório e o Tab"
+  ],
+  "search-check": [
+   "O robô das tabelas"
+  ],
+  "server": [
+   "O servidor"
+  ],
+  "settings-2": [
+   "Variáveis do servidor para testar",
+   "config.json"
+  ],
+  "sheet": [
+   "As tabelas que mudam por fora",
+   "Tabelas dos módulos"
+  ],
+  "shopping-cart": [
+   "Compras e lojas",
+   "O Comprar agora, o Quanto pagou?, o Mandar a lista e o item que baixou de preço",
+   "O Salvar sempre à vista, as distâncias, as Ofertas e as compras"
+  ],
+  "smartphone": [
+   "O Site novo",
+   "O do celular",
+   "Os aplicativos do Android"
+  ],
+  "sparkles": [
+   "A IA de cada uso",
+   "A IA de pesquisar pelo CorrerIA, o Achar parecidos no cartão da IA e a Reposição",
+   "Comparar pelo sentido (embeddings do Gemini)",
+   "O Claude e o Gemini pelo CorrerIA nas caixas da IA. O contrato é a «Central do CorrerIA (v1)» do contract-central.md da skill ai-standards.",
+   "O Uso da IA, o Falar, o F3 e os «Como…» das chaves no padrão"
+  ],
+  "stethoscope": [
+   "Saúde"
+  ],
+  "store": [
+   "Rede sem loja",
+   "Seção da loja",
+   "Site das lojas pela IA"
+  ],
+  "tag": [
+   "A oferta é o item (a IA do EconomIA)",
+   "As ofertas e os preços pelo sentido",
+   "Catálogos Ofertas",
+   "Meta tags de produto (Magazord)",
+   "O Mais fontes de preço, o dia de cada preço e o Reclame Aqui",
+   "Preço online sem Online",
+   "ofertas.json",
+   "«Esse preço está bom?»"
+  ],
+  "tags": [
+   "Categoria da loja nos preços sem IA",
+   "O gasto por tipo de loja no indicadores",
+   "Previsor de categorias do Mercado Livre"
+  ],
+  "toggle-right": [
+   "recursos: o que está ligado"
+  ],
+  "type": [
+   "Como escrever",
+   "Os nomes que ficam em português",
+   "Textos que dependem de uma opção ou integração"
+  ],
+  "users": [
+   "Acessibilidade",
+   "Código de conduta",
+   "Lojas repetidas"
+  ],
+  "wallet": [
+   "Dinheiro"
+  ],
+  "wrench": [
+   "Corrigir uma tabela à mão",
+   "Peças de apoio",
+   "Peças que ajudam",
+   "Peças que ajudam (tests/base.py)",
+   "detalhes técnicos"
   ]
  }
 }

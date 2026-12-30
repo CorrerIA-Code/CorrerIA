@@ -1,4 +1,4 @@
-## Nota fiscal
+## <img src="../../../apps/inventaria/docs/icons/receipt.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Nota fiscal
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-fiscal.webp" width="260" alt="A Nota fiscal"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/nota-revisar.webp" width="260" alt="A nota aberta, para conferir antes de adicionar"></p>
 

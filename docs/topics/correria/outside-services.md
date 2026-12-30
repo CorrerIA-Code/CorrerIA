@@ -1,4 +1,4 @@
-## Serviços grátis de fora
+## <img src="../../../apps/correria/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Serviços grátis de fora
 
 Cada um vem desligado e tem um cartão em **Mais › Configurações › Integrações**. Só quem administra põe, troca e apaga uma chave.
 

@@ -1,4 +1,4 @@
-## Avisos da agenda no celular
+## <img src="../../../apps/cronologia/docs/icons/bell.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Avisos da agenda no celular
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/avisar-antes.webp" width="260" alt="Avisar antes"></p>
 

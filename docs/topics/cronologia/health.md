@@ -1,4 +1,4 @@
-## Vacinas
+## <img src="../../../apps/cronologia/docs/icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Vacinas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/vacinas.webp" width="260" alt="As vacinas"></p>
 
@@ -19,7 +19,7 @@ A lista de vacinas de cada pessoa e de cada pet, com o que falta e as próximas.
 
 As idades e os intervalos são os do [calendário nacional de vacinação](https://www.gov.br/saude/pt-br/vacinacao/publicacoes/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026.pdf), do Ministério da Saúde. Quando ele muda, a tabela nova chega sozinha, uma vez por dia, sem atualizar o CronologIA. Em **Mais › Configurações › Dados › Tabelas**, você vê de quando ela é e busca na hora com **Atualizar agora**. A dose de daqui a mais de 12 anos não aparece. A lista não vale para gestante, povos indígenas, profissional de saúde nem quem tem doença crônica, que têm outras vacinas. A da raiva, para cão e gato, é uma por ano. O posto, o médico ou o veterinário decide a dose e a data.
 
-## Peso, pressão e febre
+## <img src="../../../apps/cronologia/docs/icons/thermometer.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peso, pressão e febre
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/medidas.webp" width="260" alt="As medidas"></p>
 
@@ -53,7 +53,7 @@ O celular ainda não aparece na lista? Ligue os sensores nele:
 
 O sensor manda só a última medida, então as de antes não vêm. O iPhone e a balança não dizem de que dia é a medida: a primeira que chega não entra na lista. As que vieram de um sensor têm o ícone do celular. A lista dos sensores do celular está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
 
-## A noite
+## <img src="../../../apps/cronologia/docs/icons/moon.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A noite
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/noite.webp" width="260" alt="Os sensores do sono"></p>
 
@@ -65,7 +65,7 @@ O **Agora** mostra quanto cada pessoa dormiu e de que horas a que horas, pelo re
 
 O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros módulos.
 
-## Documentos que vencem
+## <img src="../../../apps/cronologia/docs/icons/file.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Documentos que vencem
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/documentos.webp" width="260" alt="Os documentos"></p>
 

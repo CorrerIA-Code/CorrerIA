@@ -1,4 +1,4 @@
-## Gráficos e Relatório
+## <img src="../../../apps/odisseia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos e Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/graficos.webp" width="260" alt="Os Gráficos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

@@ -1,4 +1,4 @@
-## WhatsApp
+## <img src="../../../apps/correria/docs/icons/phone.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;WhatsApp
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="260" alt="O WhatsApp"></p>
 

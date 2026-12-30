@@ -1,4 +1,4 @@
-## Claude API, Gemini API e ChatGPT API
+## <img src="../../../apps/correria/docs/icons/key.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Claude API, Gemini API e ChatGPT API
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/gemini.webp" width="260" alt="O cartão Gemini"></p>
 

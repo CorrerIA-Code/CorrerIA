@@ -1,4 +1,4 @@
-## Benefícios
+## <img src="../../../apps/gerencia/docs/icons/gift.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Benefícios
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/beneficios.webp" width="260" alt="Os Benefícios"></p>
 

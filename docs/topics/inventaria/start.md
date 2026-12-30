@@ -8,7 +8,7 @@ O inventário, com o Home Assistant ou sem ele: cômodos, itens com fotos e valo
 
 O InventarIA abre pela barra lateral. Quem já entrou no Home Assistant, ou no site, usa direto, sem outra senha.
 
-## Primeiro uso
+## <img src="../../../apps/inventaria/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiro uso
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/comecar.webp" width="260" alt="O Vamos começar, na primeira vez"></p>
 

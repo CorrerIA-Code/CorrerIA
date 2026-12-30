@@ -1,8 +1,8 @@
-# O que cada app entrega ao CorrerIA
+# <img src="../../apps/correria/docs/icons/layout-grid.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;O que cada app entrega ao CorrerIA
 
 Para quem mexe no código. O contrato inteiro está na skill `ai-standards` (o `contract.md`); aqui ficam as listas de cada app: o que está ligado (`recursos`), os indicadores e as ferramentas com regra própria. O que a pessoa vê e pede fica no manual, em [docs/topics](../README.md).
 
-## O arquivo da ligação
+## <img src="../../apps/correria/docs/icons/link.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O arquivo da ligação
 
 Com **Usar com o CorrerIA** ligado, o app grava `share/<app>/correria.json`: o endereço dele na rede interna, uma chave só dessa ligação, os `recursos`, a `tela` (o endereço no navegador, `/api/hassio_ingress/<token>`, do cabeçalho `X-Ingress-Path`; sem saber ainda, sem ela) e os `novos` (o que dá para criar: `[{tipo, nome, ic}]`). O arquivo é gravado de novo quando uma opção dos `recursos` muda. Desligado, o arquivo some e a chave não vale mais.
 
@@ -16,7 +16,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 
 `<tela>/?novo=<tipo>&janela=1` abre só a janela daquele tipo, sem entradas no histórico, e avisa a página em volta (`window.parent`, da mesma origem) com `{novo: "pronto"|"salvo"|"fechou", tipo, nome?}`; um tipo que não há dá `fechou` com `erro: "tipo"`. A página em volta fecha com `{novo: "fechar"}`, como o X. `/app/<slug>/novo/<tipo>` abre o app com a janela já aberta.
 
-## `recursos`: o que está ligado
+## <img src="../../apps/correria/docs/icons/toggle-right.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;`recursos`: o que está ligado
 
 `{id: true|false}`, com os mesmos nomes em todos os apps. A ferramenta do que está desligado sai da lista e das descrições; chamada assim mesmo, diz por quê e onde ligar.
 
@@ -78,7 +78,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `biblioteca` | uma loja ligada em Integrações, com os jogos |
 | | `precos` | o Menor preço ou o Grátis na Epic, com os jogos |
 
-## `indicadores`: os números para as análises
+## <img src="../../apps/correria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;`indicadores`: os números para as análises
 
 A ferramenta só lê e não usa a IA do app. É a fonte do CorrerIA para «análise», «como estamos» e «o que piorou». Devolve `{app, em, itens, mensal, pessoas?}`. Cada item: `{id, titulo, valor, unidade, sinal: "ruim"|"bom"|"neutro", detalhe}`, só os que têm dados e estão ligados. `mensal`: até 12 meses, o de agora com `parcial: true`. Com `graficos: true`, também `graficos: [{id, titulo, pergunta, sinal, nota?, serie}]`, com até 24 pontos cada; só números e nomes que já estão no app.
 

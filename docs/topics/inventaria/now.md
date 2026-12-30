@@ -1,4 +1,4 @@
-## Agora
+## <img src="../../../apps/inventaria/docs/icons/clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Agora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/inicio.png" width="260" alt="O Agora"></p>
 

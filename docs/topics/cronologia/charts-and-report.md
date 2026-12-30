@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/cronologia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -14,7 +14,7 @@ Em **Mais › Gráficos**. O **Filtros** tem o **Período** e o **De quem é**. 
 
 Os três primeiros vêm de um histórico que o CronologIA guarda: cada dia fechado, por 400 dias, e o total de cada mês, por 36 meses. O que você marca depois, até uns 4 meses atrás, acerta o dia. Ele guarda números e o nome de quem fez, nunca o nome dos itens. Com menos de 2 semanas, o gráfico diz quantos dias já tem.
 
-## Relatório
+## <img src="../../../apps/cronologia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

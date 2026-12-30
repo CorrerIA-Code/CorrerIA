@@ -1,4 +1,4 @@
-# PDFs com senha (inventados)
+# <img src="../../../docs/icons/lock.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;PDFs com senha (inventados)
 
 Faturas de mentira (Banco Azul, Mercado Bom, Farmácia Sol) para os testes do `locked_pdf.py`, cifradas com o `qpdf`:
 

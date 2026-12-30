@@ -1,4 +1,4 @@
-## Reposição
+## <img src="../../../apps/economia/docs/icons/rotate-cw.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Reposição
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao.webp" width="260" alt="Uma reposição nova"></p>
 

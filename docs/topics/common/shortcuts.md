@@ -1,6 +1,6 @@
 > Este arquivo monta o manual de vários módulos. O trecho com o nome de um módulo em cima só entra no manual dele.
 
-## Teclas, toques e janelas
+## <img src="../../icons/keyboard.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Teclas, toques e janelas
 
 ### Atalhos no computador
 

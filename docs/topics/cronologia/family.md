@@ -1,4 +1,4 @@
-## Família
+## <img src="../../../apps/cronologia/docs/icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Família
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/familia.webp" width="260" alt="A Família"></p>
 

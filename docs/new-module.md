@@ -1,11 +1,11 @@
-# Criar um app novo
+# <img src="../apps/correria/docs/icons/package.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Criar um app novo
 
 O app novo nasce parecido com os outros: a pessoa que usa um já sabe usar o outro. O modelo é o **OdisseIA** (Python e Lit, o menor
 dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só quem administra).
 
 `<app>` é o nome da pasta, em minúsculas e sem acento. Ele e o `slug` **nunca mais mudam**: a casa perderia os dados.
 
-## 1. A pasta `apps/<app>/`
+## <img src="../apps/correria/docs/icons/folder.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;1. A pasta `apps/<app>/`
 
 | Arquivo | O que pôr |
 |---|---|
@@ -18,13 +18,13 @@ dos 8). Antes de tudo, combine o nome, a cor, o ícone e quem abre (todos ou só
 | `AGENTS.md`, `CLAUDE.md` | até 16 KB, com as partes do modelo; o segundo tem uma linha só, que chama o primeiro |
 | `docs/rules/` | `ui.md`, `data.md`, `integrations.md`. As pastas são as do [structure.md](technical/structure.md): nada de lista de arquivos |
 
-## 2. O que já vem pronto de `shared/`
+## <img src="../apps/correria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;2. O que já vem pronto de `shared/`
 
 Ponha o app no `shared/manifest.json` (`folders` e `files`) e rode `python3 tools/build.py <app>`. Não escreva de novo: quem abre e quem administra
 (`acesso`, `administra`), o banco (`banco`), a Memória da IA, o Uso da IA, a Central das chaves, a fala, o PDF, as fontes, as caixas de seleção, o
 teclado, o Voltar, a régua das telas e o pé das janelas.
 
-## 3. O mínimo de todo app
+## <img src="../apps/correria/docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;3. O mínimo de todo app
 
 - **Agora**, **Mais**, **Configurações** (com a aba **Dados**), **Sobre**, **Vamos começar**: a skill `ui-standards`.
 - **Usar IA**, **Conversa**, **Falar**, **Memória da IA**, **Uso da IA** e as ferramentas: a skill `ai-standards`.
@@ -32,7 +32,7 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 - Exportar, Backup, Importar, Versões e Começar do zero: a skill `data`.
 - Funciona sem o Home Assistant: a skill `self-hosted`.
 
-## 4. Ligar aos outros
+## <img src="../apps/correria/docs/icons/handshake.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;4. Ligar aos outros
 
 - **As ferramentas**: `tools/build.py` (`STEPS`), `tools/ci_plan.py` (`NAMES`, `UNIT`, `VISUAL`), `tools/style.py` (`TELAS`).
 - **O CorrerIA**, em `apps/correria/app/`: `integrations/apps.py` (a descrição e as palavras), `services/search_apps.py`, `board/` (os quadros),
@@ -41,12 +41,12 @@ teclado, o Voltar, a régua das telas e o pé das janelas.
 - **A lista dos apps**: o `AGENTS.md` da raiz e o `README.md`.
 - Procure se faltou algum: `grep -rln odisseia apps/correria/app site shared tools .github`.
 
-## 5. Antes de publicar
+## <img src="../apps/correria/docs/icons/check-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;5. Antes de publicar
 
 `python3 tools/check.py`, os testes, o `/code-review` e a skill `release`. A imagem nova nasce fechada no GitHub: quem administra a organização abre o pacote uma vez
 (Packages › o pacote › Package settings › Change visibility › Public).
 
-## Um extra, que não é um módulo
+## <img src="../apps/correria/docs/icons/package.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Um extra, que não é um módulo
 
 Um programa de terceiro que a casa instala à parte, como o `extras/mcp-brasil`. Ele não entra na lista dos módulos nem nas contas deles.
 

@@ -1,4 +1,4 @@
-## Mídias e Concluídos
+## <img src="../../../apps/odisseia/docs/icons/library.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mídias e Concluídos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/midias.webp" width="260" alt="As Mídias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/concluidos.png" width="260" alt="Os Concluídos"></p>
 

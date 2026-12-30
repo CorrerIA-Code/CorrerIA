@@ -1,6 +1,6 @@
 > Este arquivo monta o manual de vários módulos. O trecho com o nome de um módulo em cima só entra no manual dele.
 
-## Segurança
+## <img src="../../icons/shield.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Segurança
 
 ###### Menos: CorrerIA
 O Home Assistant só deixa o {{nome}} abrir as pastas dele (`/data`, `share/{{id}}` e `media/{{id}}`), a Memória da IA (`share/familia`) e os avisos que os outros módulos deixam em `share`. Nenhum outro programa roda dentro do {{nome}}.

@@ -1,4 +1,4 @@
-# As rotas do GerencIA para os outros apps
+# <img src="../../apps/correria/docs/icons/route.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;As rotas do GerencIA para os outros apps
 
 Para quem mexe no código. O GerencIA grava em `share/gerencia/integracao.json` o endereço dele na rede interna e uma chave. O CronologIA, o InventarIA, o OdisseIA e o EconomIA usam essa chave, com `Authorization: Bearer <chave>`. Desligar o **Compartilhar com os outros apps** apaga o arquivo.
 

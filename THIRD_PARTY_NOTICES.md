@@ -1,4 +1,4 @@
-# O que é de terceiros
+# <img src="apps/correria/docs/icons/package.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;O que é de terceiros
 
 A licença do [LICENSE](LICENSE) vale para o código do CorrerIA. O que está aqui é de outras pessoas, com a licença de cada uma.
 

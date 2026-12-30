@@ -1,4 +1,4 @@
-## Lojas
+## <img src="../../../apps/economia/docs/icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Lojas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 

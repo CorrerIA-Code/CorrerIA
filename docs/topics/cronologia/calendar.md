@@ -1,4 +1,4 @@
-## Calendário
+## <img src="../../../apps/cronologia/docs/icons/calendar.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Calendário
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/semana.webp" width="260" alt="A semana"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/mes.png" width="260" alt="O mês"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/3dias.png" width="260" alt="Os 3 dias"></p>
 

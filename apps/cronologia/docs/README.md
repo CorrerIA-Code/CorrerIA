@@ -1,8 +1,8 @@
-# CronologIA: para quem mexe no código
+# <img src="icons/code.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;CronologIA: para quem mexe no código
 
 Comece pelo [AGENTS.md](../AGENTS.md) e pelas [regras de cada assunto](rules/). O mapa dos arquivos: `python3 tools/code_map.py cronologia`, na raiz. O que o app faz, para quem usa, está no [manual](../DOCS.md), montado a partir de [docs/topics](../../../docs/README.md). As imagens desta pasta são as do [README](../README.md).
 
-## Desenvolvimento
+## <img src="icons/code.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Desenvolvimento
 
 Como trabalhar no projeto (checklist de cada mudança, versão, testes, arquivos em comum com os outros apps e como eles conversam): [AGENTS.md](../AGENTS.md). Os testes: [tests/README.md](../tests/README.md).
 

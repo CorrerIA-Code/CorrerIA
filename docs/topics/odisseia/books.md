@@ -1,4 +1,4 @@
-## Os livros
+## <img src="../../../apps/odisseia/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os livros
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/livro.webp" width="260" alt="Um livro"></p>
 

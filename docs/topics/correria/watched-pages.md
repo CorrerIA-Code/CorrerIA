@@ -1,4 +1,4 @@
-## Páginas vigiadas
+## <img src="../../../apps/correria/docs/icons/eye.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Páginas vigiadas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/watched-pages.webp" width="260" alt="As Páginas vigiadas"></p>
 

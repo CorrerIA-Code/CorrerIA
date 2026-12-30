@@ -6,7 +6,7 @@
 
 Os filmes, as séries, os jogos e os livros: o que cada pessoa quer ver, jogar ou ler, o que já terminou, onde parou, o que vai sair, onde assistir no Brasil e em que plataformas jogar.
 
-## Primeiro passo: a chave do TMDB
+## <img src="../../../apps/odisseia/docs/icons/key.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiro passo: a chave do TMDB
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/tmdb.webp" width="260" alt="O cartão do TMDB"></p>
 

@@ -1,4 +1,4 @@
-## O carro pelos quilômetros
+## <img src="../../../apps/cronologia/docs/icons/car.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O carro pelos quilômetros
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/carro.webp" width="260" alt="Um carro novo"></p>
 
@@ -20,7 +20,7 @@ A troca de óleo, os pneus e a revisão vencem pelo tempo ou pelos quilômetros,
 
 A ideia de contar os dois veio do [LubeLogger](https://docs.lubelogger.com/Records/Reminders).
 
-## O dia da diarista
+## <img src="../../../apps/cronologia/docs/icons/house.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O dia da diarista
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/diarista.webp" width="260" alt="O Dia da diarista"></p>
 

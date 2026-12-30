@@ -1,4 +1,4 @@
-## Conta de luz pelo consumo
+## <img src="../../../apps/gerencia/docs/icons/zap.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conta de luz pelo consumo
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/luz.webp" width="260" alt="A Conta de luz"></p>
 
@@ -25,7 +25,7 @@ Ligue **Comparar com a luz por horário** no cartão e escolha a **Distribuidora
 - Se a sua distribuidora muda de nome, ela continua escolhida, com a mesma hora mais cara. Uma distribuidora nova entra na lista com o nome que a ANEEL usa.
 - O GerencIA pergunta à ANEEL só o nome ou o CNPJ da distribuidora.
 
-## Salário por hora
+## <img src="../../../apps/gerencia/docs/icons/hourglass.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Salário por hora
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/salario-hora.webp" width="260" alt="O Salário por hora"></p>
 

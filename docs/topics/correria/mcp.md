@@ -1,4 +1,4 @@
-## Conector MCP
+## <img src="../../../apps/correria/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conector MCP
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/claude-gemini.png" width="260" alt="O pedido de uma IA"></p>
 
@@ -58,7 +58,7 @@ O Home Assistant sai para a internet pelo túnel, e a Cloudflare recebe as IAs n
 
 O WhatsApp pode usar o mesmo endereço. Com o túnel funcionando, a porta do roteador pode ser fechada.
 
-## Outros MCPs na Conversa
+## <img src="../../../apps/correria/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Outros MCPs na Conversa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/outros-mcps.webp" width="260" alt="Os Outros MCPs"></p>
 

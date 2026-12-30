@@ -1,4 +1,4 @@
-## Recompensas (pontos)
+## <img src="../../../apps/resolvia/docs/icons/trophy.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Recompensas (pontos)
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/pontos.webp" width="260" alt="O cartão CronologIA"></p>
 

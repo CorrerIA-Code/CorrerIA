@@ -1,6 +1,6 @@
 > Este arquivo monta o manual de vários módulos. O trecho com o nome de um módulo em cima só entra no manual dele.
 
-## Trazer de mensagem ou foto
+## <img src="../../icons/scan-text.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Trazer de mensagem ou foto
 
 ###### Menos: CorrerIA
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/{{app}}/docs/colar.webp" width="260" alt="Colar mensagem"></p>

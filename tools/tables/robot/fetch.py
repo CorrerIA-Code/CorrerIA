@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 
 HOSTS = {"www.gov.br", "versionhistory.googleapis.com", "api.bcb.gov.br", "brasilindicadores.com.br", "platform.claude.com", "ai.google.dev", "aistudio.google.com", "developers.openai.com", "models.dev",
          "developers.google.com", "core.telegram.org", "learn.microsoft.com", "cloud.google.com", "davidmegginson.github.io", "brasilapi.com.br", "www2.camara.leg.br", "nfce.encat.org", "openrouter.ai", "docs.tomtom.com", "www.omdbapi.com", "www.wikidata.org", "olinda.bcb.gov.br", "rdap.registro.br",
@@ -22,7 +23,10 @@ HOSTS = {"www.gov.br", "versionhistory.googleapis.com", "api.bcb.gov.br", "brasi
          "www12.senado.leg.br", "dataserver-coids.inpe.br", "wiki.openstreetmap.org", "ovp.dresel.systems", "overpass.private.coffee", "pacotevicio.dev", "painel.pacotevicio.dev", "api.pacotevicio.dev", "world.openfoodfacts.org", "global.si5.com.br", "portalunico.siscomex.gov.br", "www.googleapis.com", "notebook.googleapis.com", "generativelanguage.googleapis.com", "docs.cloud.google.com", "developer.spotify.com",
          "air-quality-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.tavily.com", "api.openai.com",
          "accounts.google.com", "airlabs.co", "www.football-data.org", "api-dashboard.search.brave.com", "developer.themoviedb.org", "api-docs.igdb.com", "open-meteo.com", "openweathermap.org",
-         "www.weatherapi.com", "docs.ckan.org", "dadosabertos.bcb.gov.br", "docs.isthereanydeal.com", "deividfortuna.github.io"}
+         "www.weatherapi.com", "docs.ckan.org", "dadosabertos.bcb.gov.br", "docs.isthereanydeal.com", "deividfortuna.github.io", "www.justwatch.com", "www.pelando.com.br"}
+# As APIs que o próprio dono oferece para programas: o robots.txt delas só afasta os buscadores
+FOR_PROGRAMS = {"air-quality-api.open-meteo.com", "api.open-meteo.com", "viacep.com.br", "world.openfoodfacts.org", "www.cheapshark.com", "www.gamerpower.com",
+                "www.wikidata.org"}
 SCHEMES = {"https"}
 AGENT = "CorrerIA-tables/1.0 (+https://github.com/CorrerIA-Code)"
 PAGE_BYTES, FILE_BYTES, TEXT_BYTES = 4 * 1024 * 1024, 60 * 1024 * 1024, 8 * 1024 * 1024
@@ -30,6 +34,8 @@ TIMEOUT, TOTAL_TIME, PDF_TIME = 30, 180, 90
 RETRY_WAIT = (15, 45)  # os sites do governo caem por instantes
 # O que um site pode gastar sem responder na rodada inteira; depois disso, cada página dele tem uma tentativa só, curta
 SITE_TIME, SHORT_TIMEOUT, SHORT_TOTAL = 150, 10, 60
+ROBOTS_BYTES = 512 * 1024
+RULES = {}  # {site: o robots.txt dele, ou None quando não tem}: lido uma vez por rodada
 LOST = {}  # {site: os segundos que ele já gastou}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -70,10 +76,30 @@ def _read(url, limit, timeout, total_time, only_start=False):
     return b"".join(parts)[:limit]
 
 
+def refuses(url):
+    """Se o robots.txt do site não deixa mais o robô ler este endereço. Quem não tem robots.txt, ou não responde com um, deixa."""
+    parts = urllib.parse.urlsplit(url)
+    site = parts.hostname
+    if site in FOR_PROGRAMS:
+        return False
+    if site not in RULES:
+        RULES[site] = None
+        try:
+            text = _read(f"{parts.scheme}://{parts.netloc}/robots.txt", ROBOTS_BYTES, SHORT_TIMEOUT, SHORT_TOTAL).decode("utf-8", "replace")
+        except (OSError, FetchError):
+            text = ""
+        if text and not text.lstrip().startswith("<"):
+            RULES[site] = urllib.robotparser.RobotFileParser()
+            RULES[site].parse(text.splitlines())
+    return bool(RULES[site]) and not RULES[site].can_fetch(AGENT, url)
+
+
 def download(url, limit=FILE_BYTES, only_start=False):
-    """only_start: basta o começo, até o limite."""
+    """only_start: basta o começo, até o limite. Um site que passou a recusar robô conta como quem não respondeu: vale a tabela de antes, e a issue sai em 7 dias."""
     if not allowed(url):
         raise FetchError("este site não está na lista")
+    if refuses(url):
+        raise FetchError("o robots.txt do site não deixa mais um robô ler esta página: o robô parou")
     site, start = urllib.parse.urlsplit(url).hostname, time.monotonic()
     before = LOST.get(site, 0)
     try:

@@ -1,4 +1,4 @@
-# Testes do CorrerIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do CorrerIA
 
 ```
 tests/run.sh                  todos (o mesmo que python3 -m unittest discover -s tests -t .)
@@ -100,7 +100,7 @@ Ajuda em `base.py`: `import_server()` (o `server.py` com pastas temporárias), `
 
 O site do CorrerIA tem os testes dele, em `site/tests/` (`site/README.md` diz como rodar); no GitHub, a ação **CorrerIA - Site**, só quando a pasta `site` muda.
 
-## À mão: o Spotify com uma conta de verdade
+## <img src="../docs/icons/music.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;À mão: o Spotify com uma conta de verdade
 
 Os testes usam um Spotify e um tocador de mentira (`fake_spotify.py` e o `SDK` do `test_screen_spotify.py`). O que só uma conta que o Spotify aceita prova, em uns cinco minutos:
 

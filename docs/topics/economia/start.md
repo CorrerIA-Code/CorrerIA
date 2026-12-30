@@ -8,7 +8,7 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/inicio.png" width="260" alt="O Agora"></p>
 
-## Primeiros passos
+## <img src="../../../apps/economia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
 

@@ -1,4 +1,4 @@
-# Testes do EconomIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do EconomIA
 
 Três camadas, rodando a cada push no GitHub (aba Actions):
 
@@ -40,7 +40,7 @@ A IA de verdade, à mão (nunca no CI): `tests/llm/run_app.py` faz as 25 pergunt
 Assistant (o endereço e o token só nas variáveis `ECONOMIA_HA_URL` e `ECONOMIA_HA_TOKEN`), numa casa de teste, e dá a nota;
 o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a IA.
 
-## Peças de apoio
+## <img src="../docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peças de apoio
 
 - `support.py`: `read_screen()` é a página como foi escrita, para o teste que lê o código (na montada, o esbuild troca as aspas e os nomes); `server()` carrega o `server.py` do zero numa pasta de dados temporária, sem internet; `FakeStores`
   responde como a busca da VTEX (regiões, texto, código de barras, seção), o OAuth e o previsor de categorias do
@@ -55,7 +55,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
   `espera` e `abrir_mais(pg, onde)`, que abre Mais e a linha da tela (casa, lojas, config, sobre) ou Configurações numa
   aba (integracoes, dados, aparencia, opcoes).
 
-## Unitários e integração
+## <img src="../docs/icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Unitários e integração
 
 - `test_helpers.py`: a resposta da IA fora do formato e o JSON no meio do texto, o tipo de cada chamada, preço e data,
   o @ do Instagram, blocos de texto da página, tamanho de imagem, períodos de folheto, robots.txt, o teste de um site que
@@ -131,7 +131,7 @@ o `tests/llm/test_questions.py` (no `tests/run.sh`) confere as perguntas sem a I
 - `test_official_tables.py`: o que confere cada tabela do governo, a nova que vale na hora e o Atualizar agora, com um servidor de mentira.
 - `test_gs1.py` (1.153.0): o `gs1.js` (igual no InventarIA), pelo `gs1.test.mjs` no Node.
 
-## Visuais
+## <img src="../docs/icons/eye.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Visuais
 
 - `e2e/ec_stale_search.py`: com a última busca de mais de 3 dias, nenhuma linha de status embaixo do título nem na barra lateral (1.98.0); o Buscar ofertas à vista.
 - `e2e/ec_list.py`: a lista com preços (busca de verdade contra lojas falsas), similares, escolher, roteiro, adicionar,

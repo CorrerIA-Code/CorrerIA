@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/inventaria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/graficos.png" width="260" alt="Os gráficos"></p>
 
@@ -15,7 +15,7 @@ Em **Mais › Gráficos**. A frase de cada um fica verde na notícia boa e verme
 - **Onde está o valor**, fechado de início: os cômodos e as categorias que mais valem, os 10 itens mais valiosos e os bens.
 - **Uso da IA**, com custo neste mês pelo CorrerIA: o custo e os tokens do mês, com a previsão, e o custo por tipo e por IA.
 
-## Relatório
+## <img src="../../../apps/inventaria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

@@ -1,4 +1,4 @@
-## Conta do Google
+## <img src="../../../apps/correria/docs/icons/user.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Conta do Google
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/google.webp" width="260" alt="A Conta do Google"></p>
 
@@ -82,7 +82,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 A chave fica no InventarIA. O CorrerIA só procura quando a pessoa toca em **Procurar no e-mail**, e só para quem está em **Quem recebe**. Vão os e-mails que o Gmail conferiu; do escolhido, o texto sem links e os arquivos em PDF e XML.
 
-## Gemini Notebook
+## <img src="../../../apps/correria/docs/icons/notebook.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gemini Notebook
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook.webp" width="260" alt="O Gemini Notebook"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/notebook-ligado.webp" width="260" alt="O Gemini Notebook conectado"></p>
 

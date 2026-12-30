@@ -1,4 +1,4 @@
-## Ofertas
+## <img src="../../../apps/economia/docs/icons/percent.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Ofertas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 

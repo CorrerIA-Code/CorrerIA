@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/memoria/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -13,7 +13,7 @@ Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precis
 
 O MemorIA guarda por 400 dias quem escreveu, em que bloco e em que dia, e desde quando cada item com caixa está aberto, sem o texto dele. O histórico entra no backup, e o **Começar do zero** apaga.
 
-## Relatório
+## <img src="../../../apps/memoria/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

@@ -1,4 +1,4 @@
-## Vendas
+## <img src="../../../apps/inventaria/docs/icons/tag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Vendas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/vendas.webp" width="260" alt="As Vendas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/vender.webp" width="260" alt="Pôr à venda"></p>
 
@@ -21,7 +21,7 @@ Ligue em **Mais › Configurações › Integrações › CorrerIA** (começa de
 
 Nada vem marcado. O **Desfazer** da venda traz tudo de volta, por até 30 dias. Se um módulo não responder, a janela diz qual, e a venda segue sem ele. **Parar o resto**, em **Vendidos**, mostra a lista de novo. A janela lembra ainda de comunicar a venda de um veículo no Detran e de sair das contas de um eletrônico.
 
-## Emprestado
+## <img src="../../../apps/inventaria/docs/icons/hand.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Emprestado
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/docs/emprestado.webp" width="260" alt="Emprestado para"></p>
 

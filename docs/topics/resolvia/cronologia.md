@@ -1,4 +1,4 @@
-## Manutenções e rotinas do CronologIA
+## <img src="../../../apps/resolvia/docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Manutenções e rotinas do CronologIA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/levar-resolvia.webp" width="260" alt="O Levar para o ResolvIA, no CronologIA"></p>
 

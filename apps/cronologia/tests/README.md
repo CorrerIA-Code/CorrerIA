@@ -1,4 +1,4 @@
-# Testes do CronologIA
+# <img src="../docs/icons/clipboard-check.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Testes do CronologIA
 
 Quatro camadas, todas rodando a cada push no GitHub (aba Actions):
 
@@ -19,7 +19,7 @@ Um clique ou uma leitura que não acha o que procura desiste em 8 s (o `set_defa
 
 O banco SQLite (1.262.0): `tests/database.test.mjs` (o `shared/database.js`, o mesmo nos apps em Node: a primeira abertura, gravar, ler, o banco estragado, o que sumiu, a cópia do dia e o programa morto em cada passo), `tests/cronologia-database.test.mjs` (as tabelas e as visões daqui e o Baixar banco de dados) e o visual em `cr_database` (a linha do Exportar e o cartão de quando os dados não passaram).
 
-## Peças que ajudam
+## <img src="../docs/icons/wrench.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Peças que ajudam
 
 - O que o app guardou: `kept(dir, doc)` do `tests/helpers.mjs`, `stack.guardado(doc)` do `tests/integration/harness.mjs` e `kept(data)` do `tests/e2e/database_lib.py` leem o banco de fora; `stashes(dir, doc, dados)` põe um documento, com o app fechado. Um `cronologia.json` posto na pasta antes de o app abrir também vale: ele passa para o banco.
 - `tests/_lit.mjs`: deixa testar no Node os mixins da tela (Lit) sem navegador. Importe antes do módulo da tela; `text(view)` lê o que a pessoa veria, `click(view, "rótulo")` e `fire(view, rótulo, "change", ev)` rodam o que o botão faz, e `hostOf(Mixin)` dá um app de mentira (toasts, janelas, preferências salvas) com `fakeApi({método: resposta})` no lugar de `this.api`.

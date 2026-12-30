@@ -1,4 +1,4 @@
-# Acessibilidade
+# <img src="apps/correria/docs/icons/users.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;Acessibilidade
 
 O CorrerIA é feito para a família toda usar: com o dedo, com o mouse ou só com o teclado, no celular, no computador e na TV. Esta página diz o que
 funciona e como avisar quando algo atrapalha.
@@ -6,7 +6,7 @@ funciona e como avisar quando algo atrapalha.
 Quem confere são os testes automáticos. Falta uma pessoa usar os módulos do começo ao fim com um leitor de tela (TalkBack, NVDA ou VoiceOver) e no Safari de
 um iPhone ou de um Mac. Não há uma certificação de acessibilidade.
 
-## O que os módulos fazem
+## <img src="apps/correria/docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que os módulos fazem
 
 - **Só com o teclado.** O Tab, as setas, o Enter e o Esc andam pelas telas, pelas janelas e pelas listas, e o contorno mostra onde você está. **Alt** com as
   setas muda uma linha de lugar, e **Alt+Delete** toca na lixeira dela. Os atalhos estão no manual, em **Teclas, toques e janelas**.
@@ -25,12 +25,12 @@ Os testes de cada módulo medem o contraste, o tamanho dos botões e o texto cor
 e em cada janela, conferem também o que o leitor de tela encontra (com o axe-core) e a volta do Tab. Uma tela que piora não é publicada. O aplicativo do
 Android e o do relógio passam pela conferência de acessibilidade do Google.
 
-## Onde funciona
+## <img src="apps/correria/docs/icons/monitor.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Onde funciona
 
 No Chrome, no Edge e no aplicativo do Android, com e sem o Home Assistant. Os testes automáticos rodam no Chromium, a base dos três. As telas de cada módulo
 são conferidas também no Firefox e no WebKit, o motor do Safari.
 
-## Achou uma barreira?
+## <img src="apps/correria/docs/icons/hand.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Achou uma barreira?
 
 Abra um [problema](https://github.com/CorrerIA-Code/CorrerIA/issues/new?template=bug_report.yml) e conte a tela, o que você tentou fazer e o que usa: o
 aparelho, o navegador, o leitor de tela ou outro recurso. Não ponha nome, valor nem endereço: a página é pública.

@@ -1,4 +1,4 @@
-## Investimentos
+## <img src="../../../apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Investimentos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/invest.png" width="260" alt="Os investimentos"></p>
 

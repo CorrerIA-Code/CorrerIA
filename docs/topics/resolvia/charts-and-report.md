@@ -1,4 +1,4 @@
-## Gráficos
+## <img src="../../../apps/resolvia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
@@ -24,7 +24,7 @@ O ResolvIA guarda por 400 dias o que alimenta os gráficos de tendência, o Rela
 - **A idade**: as tarefas que já estavam nas listas quando o ResolvIA começou a contar aparecem como «Desde» a data.
 - O histórico guarda os nomes das pessoas e o nome das tarefas que se repetem. O texto das outras tarefas, não.
 
-## Relatório
+## <img src="../../../apps/resolvia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 

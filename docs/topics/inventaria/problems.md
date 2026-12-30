@@ -1,4 +1,4 @@
-## Problemas comuns
+## <img src="../../../apps/inventaria/docs/icons/triangle-alert.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Problemas comuns
 
 - **«A sessão do Home Assistant expirou»**: recarregue a página do Home Assistant.
 - **A IA aparece como não configurada**: confira se a integração de IA tem uma tarefa de IA criada e se o modelo lê imagens. Depois, toque em **Verificar de novo**.

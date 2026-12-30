@@ -36,6 +36,7 @@ import links
 import mail_servers
 import mcp_versions
 import ncm_codes
+import newcomers
 import official_sites
 import outside_lists
 import open_sources
@@ -563,6 +564,19 @@ def one_dead_list(kind, before, dead, today, of, body):
     return mark, issues
 
 
+def run_newcomers(folder, today, save, review=newcomers.review):
+    """O que apareceu no mundo e não está nas tabelas: só abre issue. O que já foi contado fica em seen.json."""
+    path = os.path.join(folder, f"{newcomers.STATE}.json")
+    before = load(folder, newcomers.STATE) if os.path.exists(path) else {}
+    state, issues, failed = review({name: load(folder, name)["data"] for name in newcomers.TABLES}, before, today)
+    for line in failed:
+        say(line)
+    say(f"{newcomers.NAME}: {len(issues)} novidades" if issues else f"{newcomers.NAME}: nada")
+    if save and state != before:
+        write(path, json.dumps(state, ensure_ascii=False, indent=1) + "\n")
+    return issues, failed, ""
+
+
 def run_page_links(folder, today, save, visit=page_links.visit, path=page_links.LIST):
     """Uma vez por mês, os links que uma pessoa abre nas telas e no manual: (as issues, o que não deu para ler, a frase do commit)."""
     place, name = os.path.join(folder, f"{page_links.STATE}.json"), page_links.NAME
@@ -665,6 +679,7 @@ def sources(folder):
         ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
         FLYERS: (links.HOME, (flyer_sites.TABLE,)),
         **{api_versions.reading(service): (api_versions.page_of(service), (api_versions.ADDRESSES if service in api_versions.IN_ADDRESSES else api_versions.TABLE,)) for service in api_versions.READ},
+        newcomers.NAME: (newcomers.JUSTWATCH, newcomers.TABLES),
         page_links.NAME: (page_links.HOME, (page_links.TABLE,)),
     }
 
@@ -760,6 +775,7 @@ WEEKLY = {
     ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
     FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),
     page_links.NAME: run_page_links,
+    newcomers.NAME: run_newcomers,
 }
 
 

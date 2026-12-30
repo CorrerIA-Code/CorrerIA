@@ -8,7 +8,7 @@
 
 <!-- modules -->
 
-## Os manuais
+## <img src="../apps/correria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os manuais
 
 <table>
 <tr>
@@ -25,7 +25,7 @@
 </tr>
 </table>
 
-## Os assuntos de cada módulo
+## <img src="../apps/correria/docs/icons/list-checks.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os assuntos de cada módulo
 
 ### <img src="../apps/correria/icon.png" width="28" height="28" align="absmiddle" alt=""> CorrerIA
 
@@ -59,7 +59,7 @@
 
 <table><tr><td width="300" valign="top"><img src="../apps/odisseia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/start.md">Primeiros passos</a><br><img src="../apps/odisseia/docs/icons/clock.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/now.md">Agora</a><br><img src="../apps/odisseia/docs/icons/plus.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/add.md">Adicionar</a><br><img src="../apps/odisseia/docs/icons/film.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/title.md">O título</a><br><img src="../apps/odisseia/docs/icons/library.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/media.md">Mídias e Concluídos</a></td><td width="300" valign="top"><img src="../apps/odisseia/docs/icons/book-open.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/books.md">Os livros</a><br><img src="../apps/odisseia/docs/icons/clapperboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/streaming.md">Streamings da casa</a><br><img src="../apps/odisseia/docs/icons/bell.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/releases.md">O que sai: o aviso no celular</a><br><img src="../apps/odisseia/docs/icons/gamepad-2.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/games.md">Jogos: novidades, lojas e preços</a><br><img src="../apps/odisseia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/charts-and-report.md">Gráficos e Relatório</a></td><td width="300" valign="top"><img src="../apps/odisseia/docs/icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/correria.md">Pelo CorrerIA</a><br><img src="../apps/odisseia/docs/icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/sensors.md">Os sensores</a><br><img src="../apps/odisseia/docs/icons/file-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/import-watched.md">Importar o que já vi</a><br><img src="../apps/odisseia/docs/icons/heart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="topics/odisseia/credits.md">Créditos</a></td></tr></table>
 
-## Os assuntos que se repetem
+## <img src="../apps/correria/docs/icons/layers.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Os assuntos que se repetem
 
 Cada um está escrito uma vez só e entra no manual dos módulos que o usam.
 
@@ -77,7 +77,7 @@ Cada um está escrito uma vez só e entra no manual dos módulos que o usam.
 
 <!-- /modules -->
 
-## Para quem mexe no código
+## <img src="../apps/correria/docs/icons/code.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Para quem mexe no código
 
 - [Como criar um app novo](new-module.md)
 - [As pastas de um app](technical/structure.md)
@@ -85,7 +85,7 @@ Cada um está escrito uma vez só e entra no manual dos módulos que o usam.
 - [As rotas do GerencIA para os outros apps](technical/gerencia-routes.md)
 - As regras de cada app, em `apps/<app>/docs/rules/`, e o [AGENTS.md](../AGENTS.md)
 
-## Como mudar o manual
+## <img src="../apps/correria/docs/icons/blocks.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como mudar o manual
 
 1. Mude o assunto em `docs/topics/`. Nunca o `DOCS.md`: ele é refeito.
 2. Rode `python tools/build_docs.py`.

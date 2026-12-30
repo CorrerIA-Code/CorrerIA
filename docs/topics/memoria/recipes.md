@@ -1,4 +1,4 @@
-## Receitas
+## <img src="../../../apps/memoria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Receitas
 
 ### Receita da internet
 

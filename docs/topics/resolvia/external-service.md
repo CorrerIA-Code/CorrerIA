@@ -1,4 +1,4 @@
-## Serviço externo
+## <img src="../../../apps/resolvia/docs/icons/plug.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Serviço externo
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/servico.webp" width="260" alt="Quem faz"></p>
 

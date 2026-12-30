@@ -1,4 +1,4 @@
-## Caixa
+## <img src="../../../apps/gerencia/docs/icons/wallet.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Caixa
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/fluxo.webp" width="260" alt="O fluxo"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/categorias.webp" width="260" alt="As categorias"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/caixa.png" width="260" alt="O caixa"></p>
 

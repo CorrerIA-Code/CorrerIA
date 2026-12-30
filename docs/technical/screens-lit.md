@@ -1,4 +1,4 @@
-# A tela em Lit nos apps em Python
+# <img src="../../apps/correria/docs/icons/monitor.svg" width="28" height="28" align="absmiddle" alt="">&nbsp;A tela em Lit nos apps em Python
 
 As funções devolvem `` html`…` `` e o `desenhar(marca, elemento)`
 muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS e os testes de tela não mudam.
@@ -11,7 +11,7 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 | `web/shared/icon-set.js` | os ícones dos oito módulos (`shared/icons`): `import * as icons` e `icons.TRASH`; na tela, `` svg`…` `` pelo `desenhoSvg`. Só os citados entram no arquivo montado |
 | `tools/build_web.mjs` | junta tudo com o esbuild; o app entra no `LIT` do `tools/build.py` e sai do `web/order.json` (que fica só com o CSS) |
 
-## Como escrever
+## <img src="../../apps/correria/docs/icons/type.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como escrever
 
 - `${x}` já escapa: não há `esc()`. `pronto()` é só para o que já vem pronto do nosso servidor (um gráfico, o relatório), nunca de pessoa ou de fora.
 - O arquivo solto, sem o Lit (`select-sheet.js`), recebe texto: `renderToText(ic(k))`. Um `` html`…` `` ali vira `[object Object]`.
@@ -25,7 +25,7 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 - A tela e a janela com `keyed(nome, …)`: outra tela nasce de novo; a mesma só se atualiza. Lista que muda de ordem ou perde linhas: cada
   linha com `keyedRow(id, marca)` e a lista com `keyedRows(linhas)`; senão, a caixa marcada passa a ser a da linha que tomou o lugar.
 
-## O que quebra
+## <img src="../../apps/correria/docs/icons/ban.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que quebra
 
 Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até fechar continua como está.
 
@@ -66,7 +66,7 @@ Só no que é pintado de novo: a janela desenhada uma vez e mexida à mão até 
     atributo sem valor é `''`.
 21. **`out.join('')` e `` `…${marca}` ``** (sem o `html`) dão `[object Object]`, e nem tudo o conversor vê: procure isso no texto da página em cada teste de tela.
 
-## Como conferir
+## <img src="../../apps/correria/docs/icons/circle-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Como conferir
 
 - `npx eslint apps/<app>/web shared/web` e `python3 tools/check.py`.
 - Os testes de tela do app, e escrever em cada busca: o campo tem de continuar o mesmo.

@@ -1,4 +1,4 @@
-## Novidades dos jogos
+## <img src="../../../apps/odisseia/docs/icons/gamepad-2.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Novidades dos jogos
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/novidades-jogos.webp" width="260" alt="As Novidades dos jogos"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/jogo.webp" width="260" alt="Um jogo"></p>
 
@@ -23,7 +23,7 @@ Em **Configurações › Opções › Novidades dos jogos › Jogos grátis** (d
 - A lista é da [GamerPower.com](https://www.gamerpower.com), grátis e sem chave. As lojas marcadas não saem da casa. Uma loja nova de lá aparece na lista, com o nome que veio.
 - Pela Conversa, com o CorrerIA: «tem jogo grátis hoje?», «liga os jogos grátis da Steam e da GOG».
 
-## As lojas de jogos e o Menor preço
+## <img src="../../../apps/odisseia/docs/icons/gamepad-2.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;As lojas de jogos e o Menor preço
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/lojas-jogos.webp" width="260" alt="As Lojas de jogos"></p>
 
